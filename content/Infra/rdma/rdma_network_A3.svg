@@ -1,0 +1,549 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 1190.55 841.89">
+<title>RoCEv2 RDMA network — how it all fits together (A3)</title>
+<defs><style>
+text{font-family:'Noto Sans','DejaVu Sans',Arial,Helvetica,sans-serif;fill:#0f172a}
+.b{font-weight:700} .s{font-weight:600} .w{font-weight:700;fill:#fff}
+.m{font-family:'Noto Sans Mono','DejaVu Sans Mono',Menlo,Consolas,monospace} .mb{font-family:'Noto Sans Mono','DejaVu Sans Mono',Menlo,Consolas,monospace;font-weight:700}
+.mu{fill:#475569} .i{font-style:italic;fill:#475569}
+.o{font-weight:600;fill:#c2410c} .r{font-weight:600;fill:#b91c1c} .p{font-weight:600;fill:#6d28d9}
+.bl{font-weight:600;fill:#0369a1}
+.halo{paint-order:stroke;stroke:#ffffff;stroke-width:3.2px;stroke-linejoin:round}
+</style><marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0.8 L10,5 L0,9.2 z" fill="#0f172a"/></marker><marker id="ah-org" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0.8 L10,5 L0,9.2 z" fill="#ea580c"/></marker><marker id="ah-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0.8 L10,5 L0,9.2 z" fill="#dc2626"/></marker><marker id="ah-gry" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0.8 L10,5 L0,9.2 z" fill="#64748b"/></marker><marker id="ah-blu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0.8 L10,5 L0,9.2 z" fill="#0284c7"/></marker><marker id="ah-fnt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0.8 L10,5 L0,9.2 z" fill="#94a3b8"/></marker></defs>
+<rect width="1190.55" height="841.89" fill="#ffffff"/>
+<text x="16.00" y="31.00" font-size="19" xml:space="preserve"><tspan class="b">RoCEv2 RDMA network — how it all fits together</tspan></text>
+<text x="16.00" y="45.50" font-size="8.0" xml:space="preserve"><tspan class="mu">Computer A writes straight into Computer B’s memory (one-sided </tspan><tspan class="b">RDMA WRITE</tspan><tspan class="mu">) through an </tspan><tspan class="b">FS N9550-64D</tspan><tspan class="mu"> switch.</tspan></text>
+<text x="16.00" y="56.50" font-size="8.0" xml:space="preserve"><tspan class="mu">RoCE traffic class: </tspan><tspan class="b">DSCP 26 → priority 3 → queue 3</tspan><tspan class="mu"> · kept lossless by </tspan><tspan class="o">ECN + DCQCN</tspan><tspan class="mu"> (soft brake) and </tspan><tspan class="r">PFC</tspan><tspan class="mu"> (emergency brake).</tspan></text>
+<rect x="664.00" y="10.00" width="510.00" height="50.00" rx="5" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.8"/>
+<rect x="672.00" y="17.00" width="11.00" height="8.00" rx="2" fill="#eef2ff" stroke="#6366f1" stroke-width="0.9"/>
+<text x="686.00" y="24.00" font-size="6.7" xml:space="preserve"><tspan>Application</tspan></text>
+<rect x="730.30" y="17.00" width="11.00" height="8.00" rx="2" fill="#e0f2fe" stroke="#0284c7" stroke-width="0.9"/>
+<text x="744.30" y="24.00" font-size="6.7" xml:space="preserve"><tspan>RDMA software</tspan></text>
+<rect x="801.88" y="17.00" width="11.00" height="8.00" rx="2" fill="#dcfce7" stroke="#16a34a" stroke-width="0.9"/>
+<text x="815.88" y="24.00" font-size="6.7" xml:space="preserve"><tspan>Linux TCP/IP</tspan></text>
+<rect x="864.38" y="17.00" width="11.00" height="8.00" rx="2" fill="#f1f5f9" stroke="#64748b" stroke-width="0.9"/>
+<text x="878.38" y="24.00" font-size="6.7" xml:space="preserve"><tspan>NIC / host hardware</tspan></text>
+<rect x="950.61" y="17.00" width="11.00" height="8.00" rx="2" fill="#ffffff" stroke="#a8a29e" stroke-width="0.9"/>
+<text x="964.61" y="24.00" font-size="6.7" xml:space="preserve"><tspan>Switch stage</tspan></text>
+<rect x="1013.08" y="17.00" width="11.00" height="8.00" rx="2" fill="#fff7ed" stroke="#ea580c" stroke-width="0.9"/>
+<text x="1027.08" y="24.00" font-size="6.7" xml:space="preserve"><tspan>ECN path</tspan></text>
+<rect x="1065.31" y="17.00" width="11.00" height="8.00" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="0.9"/>
+<text x="1079.31" y="24.00" font-size="6.7" xml:space="preserve"><tspan>PFC path</tspan></text>
+<path d="M672.00,35.50 L692.00,35.50" fill="none" stroke="#0f172a" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<text x="698.00" y="38.00" font-size="6.7" xml:space="preserve"><tspan>data path</tspan></text>
+<path d="M738.24,35.50 L758.24,35.50" fill="none" stroke="#0284c7" stroke-width="3.0" stroke-linejoin="round" marker-end="url(#ah-blu)"/>
+<text x="764.24" y="38.00" font-size="6.7" xml:space="preserve"><tspan>kernel-bypass data path</tspan></text>
+<path d="M849.85,35.50 L869.85,35.50" fill="none" stroke="#64748b" stroke-width="1.0" stroke-dasharray="3 2" stroke-linejoin="round" marker-end="url(#ah-gry)"/>
+<text x="875.85" y="38.00" font-size="6.7" xml:space="preserve"><tspan>setup / control path</tspan></text>
+<path d="M947.91,35.50 L967.91,35.50" fill="none" stroke="#ea580c" stroke-width="1.3" stroke-dasharray="4 2" stroke-linejoin="round" marker-end="url(#ah-org)"/>
+<text x="973.91" y="38.00" font-size="6.7" xml:space="preserve"><tspan>ECN → CNP loop</tspan></text>
+<path d="M1035.14,35.50 L1055.14,35.50" fill="none" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="4 2" stroke-linejoin="round" marker-end="url(#ah-red)"/>
+<text x="1061.14" y="38.00" font-size="6.7" xml:space="preserve"><tspan>PFC PAUSE</tspan></text>
+<rect x="673.26" y="44.90" width="12.74" height="9.4" rx="2.5" fill="#6d28d9"/>
+<text x="679.63" y="51.75" font-size="6" class="w" fill="#fff" text-anchor="middle">S4</text>
+<text x="690.00" y="52.00" font-size="6.7" xml:space="preserve"><tspan>= setting that must agree on every box that carries it (table </tspan><tspan class="b">S1–S8</tspan><tspan>)</tspan></text>
+<circle cx="913.52" cy="49.60" r="5.0" fill="#0f172a"/>
+<text x="913.52" y="51.76" font-size="6.0" class="w" fill="#fff" text-anchor="middle">9</text>
+<text x="922.52" y="52.00" font-size="6.7" xml:space="preserve"><tspan>= bring-up check (ladder </tspan><tspan class="b">1–13</tspan><tspan>)</tspan></text>
+<rect x="16.00" y="66.00" width="380.00" height="258.00" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.0"/>
+<text x="26.00" y="81.00" font-size="9.2" letter-spacing="0.35" xml:space="preserve"><tspan class="b">COMPUTER A · sender</tspan></text>
+<text x="281.52" y="81.00" font-size="6.9" xml:space="preserve"><tspan class="mu">B runs the same stack + settings</tspan></text>
+<rect x="26.00" y="86.00" width="360.00" height="28.00" rx="4" fill="#eef2ff" stroke="#6366f1" stroke-width="0.9"/>
+<text x="30.50" y="96.12" font-size="7.6" xml:space="preserve"><tspan class="b">Application — NCCL / MPI / UCX</tspan></text>
+<text x="30.50" y="105.24" font-size="6.8" xml:space="preserve"><tspan>intent: “write this buffer into Server B’s memory”</tspan></text>
+<rect x="26.00" y="124.00" width="196.00" height="40.00" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="0.9"/>
+<circle cx="213.50" cy="132.10" r="5.0" fill="#0f172a"/>
+<text x="213.50" y="134.26" font-size="6.0" class="w" fill="#fff" text-anchor="middle">8</text>
+<circle cx="201.50" cy="132.10" r="5.0" fill="#0f172a"/>
+<text x="201.50" y="134.26" font-size="6.0" class="w" fill="#fff" text-anchor="middle">7</text>
+<text x="30.50" y="134.12" font-size="7.6" xml:space="preserve"><tspan class="b">RDMA API — libibverbs / librdmacm</tspan></text>
+<text x="30.50" y="143.24" font-size="6.8" xml:space="preserve"><tspan>posts an </tspan><tspan class="b">RDMA WRITE</tspan><tspan> to a queue pair (QP): local buffer +</tspan></text>
+<text x="30.50" y="151.74" font-size="6.8" xml:space="preserve"><tspan>B’s address + rkey</tspan></text>
+<rect x="230.00" y="124.00" width="156.00" height="40.00" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="0.9"/>
+<text x="234.50" y="134.12" font-size="7.6" xml:space="preserve"><tspan class="b">Linux networking (TCP/IP)</tspan></text>
+<text x="234.50" y="143.24" font-size="6.8" xml:space="preserve"><tspan>kernel sockets · ARP · routing — what ping /</tspan></text>
+<text x="234.50" y="151.74" font-size="6.8" xml:space="preserve"><tspan>iperf3 test (not RDMA)</tspan></text>
+<rect x="64.00" y="174.00" width="158.00" height="38.00" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="0.9"/>
+<circle cx="213.50" cy="182.10" r="5.0" fill="#0f172a"/>
+<text x="213.50" y="184.26" font-size="6.0" class="w" fill="#fff" text-anchor="middle">6</text>
+<circle cx="201.50" cy="182.10" r="5.0" fill="#0f172a"/>
+<text x="201.50" y="184.26" font-size="6.0" class="w" fill="#fff" text-anchor="middle">5</text>
+<text x="68.50" y="184.12" font-size="7.6" xml:space="preserve"><tspan class="b">Linux RDMA core</tspan></text>
+<text x="68.50" y="193.24" font-size="6.8" xml:space="preserve"><tspan>device mlx5_0 ↔ its netdev; GID table: RoCEv2</tspan></text>
+<text x="68.50" y="201.74" font-size="6.8" xml:space="preserve"><tspan>GID = netdev’s IP</tspan></text>
+<rect x="230.00" y="174.00" width="156.00" height="38.00" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="0.9"/>
+<circle cx="377.50" cy="182.10" r="5.0" fill="#0f172a"/>
+<text x="377.50" y="184.26" font-size="6.0" class="w" fill="#fff" text-anchor="middle">4</text>
+<circle cx="365.50" cy="182.10" r="5.0" fill="#0f172a"/>
+<text x="365.50" y="184.26" font-size="6.0" class="w" fill="#fff" text-anchor="middle">3</text>
+<rect x="345.76" y="177.40" width="12.74" height="9.4" rx="2.5" fill="#6d28d9"/>
+<text x="352.13" y="184.25" font-size="6" class="w" fill="#fff" text-anchor="middle">S3</text>
+<rect x="331.02" y="177.40" width="12.74" height="9.4" rx="2.5" fill="#6d28d9"/>
+<text x="337.39" y="184.25" font-size="6" class="w" fill="#fff" text-anchor="middle">S2</text>
+<text x="234.50" y="184.12" font-size="7.6" xml:space="preserve"><tspan class="b">netdev (Ethernet port)</tspan></text>
+<text x="234.50" y="193.24" font-size="6.8" xml:space="preserve"><tspan>IP address · MTU 9000 · VLAN</tspan></text>
+<rect x="64.00" y="220.00" width="322.00" height="30.00" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="0.9"/>
+<rect x="369.76" y="223.40" width="12.74" height="9.4" rx="2.5" fill="#6d28d9"/>
+<text x="376.13" y="230.25" font-size="6" class="w" fill="#fff" text-anchor="middle">S8</text>
+<rect x="355.02" y="223.40" width="12.74" height="9.4" rx="2.5" fill="#6d28d9"/>
+<text x="361.39" y="230.25" font-size="6" class="w" fill="#fff" text-anchor="middle">S7</text>
+<rect x="340.29" y="223.40" width="12.74" height="9.4" rx="2.5" fill="#6d28d9"/>
+<text x="346.65" y="230.25" font-size="6" class="w" fill="#fff" text-anchor="middle">S6</text>
+<rect x="325.55" y="223.40" width="12.74" height="9.4" rx="2.5" fill="#6d28d9"/>
+<text x="331.92" y="230.25" font-size="6" class="w" fill="#fff" text-anchor="middle">S5</text>
+<rect x="310.81" y="223.40" width="12.74" height="9.4" rx="2.5" fill="#6d28d9"/>
+<text x="317.18" y="230.25" font-size="6" class="w" fill="#fff" text-anchor="middle">S4</text>
+<text x="68.50" y="230.12" font-size="7.6" xml:space="preserve"><tspan class="b">NVIDIA mlx5 driver (mlx5_core + mlx5_ib)</tspan></text>
+<text x="68.50" y="239.24" font-size="6.8" xml:space="preserve"><tspan>QoS set with </tspan><tspan class="m" font-size="6.26">mlnx_qos</tspan><tspan> · DCQCN knobs in sysfs </tspan><tspan class="m" font-size="6.26">…/ecn/roce_np|roce_rp</tspan></text>
+<rect x="26.00" y="254.00" width="360.00" height="11.00" rx="2" fill="#e2e8f0" stroke="#64748b" stroke-width="0.8"/>
+<text x="66.00" y="262.00" font-size="6.5" xml:space="preserve"><tspan class="b">PCIe</tspan><tspan> — doorbells + DMA between host memory and the NIC</tspan></text>
+<circle cx="379.00" cy="259.50" r="4.4" fill="#0f172a"/>
+<text x="379.00" y="261.66" font-size="6.0" class="w" fill="#fff" text-anchor="middle">1</text>
+<rect x="26.00" y="269.00" width="360.00" height="47.00" rx="4" fill="#f1f5f9" stroke="#64748b" stroke-width="0.9"/>
+<circle cx="377.50" cy="277.10" r="5.0" fill="#0f172a"/>
+<text x="377.50" y="279.26" font-size="6.0" class="w" fill="#fff" text-anchor="middle">2</text>
+<rect x="357.76" y="272.40" width="12.74" height="9.4" rx="2.5" fill="#6d28d9"/>
+<text x="364.13" y="279.25" font-size="6" class="w" fill="#fff" text-anchor="middle">S1</text>
+<text x="30.50" y="279.12" font-size="7.6" xml:space="preserve"><tspan class="b">ConnectX NIC — one card, two faces: RNIC + Ethernet NIC</tspan></text>
+<text x="30.50" y="288.24" font-size="6.8" xml:space="preserve"><tspan>in hardware: DMA-reads the buffer, builds RoCEv2 packets, marks </tspan><tspan class="b">DSCP 26</tspan><tspan> +</tspan></text>
+<text x="30.50" y="296.74" font-size="6.8" xml:space="preserve"><tspan>ECT, paces them (DCQCN), obeys PFC on prio 3</tspan></text>
+<rect x="292.00" y="287.00" width="90.00" height="25.00" rx="4" fill="#fff7ed" stroke="#ea580c" stroke-width="0.9"/>
+<text x="295.20" y="294.86" font-size="6.3" xml:space="preserve"><tspan class="o">DCQCN reaction point</tspan></text>
+<text x="295.20" y="302.90" font-size="6.0" xml:space="preserve"><tspan>CNP in → rate down, recovers</tspan></text>
+<path d="M150.00,114.00 L150.00,124.00" fill="none" stroke="#0f172a" stroke-width="1.1" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M300.00,114.00 L300.00,124.00" fill="none" stroke="#64748b" stroke-width="0.9" stroke-dasharray="3 2" stroke-linejoin="round" marker-end="url(#ah-gry)"/>
+<path d="M150.00,164.00 L150.00,174.00" fill="none" stroke="#64748b" stroke-width="0.9" stroke-dasharray="3 2" stroke-linejoin="round" marker-end="url(#ah-gry)"/>
+<path d="M150.00,212.00 L150.00,220.00" fill="none" stroke="#64748b" stroke-width="0.9" stroke-dasharray="3 2" stroke-linejoin="round" marker-end="url(#ah-gry)"/>
+<path d="M300.00,164.00 L300.00,174.00" fill="none" stroke="#64748b" stroke-width="0.9" stroke-dasharray="3 2" stroke-linejoin="round" marker-end="url(#ah-gry)"/>
+<path d="M300.00,212.00 L300.00,220.00" fill="none" stroke="#64748b" stroke-width="0.9" stroke-dasharray="3 2" stroke-linejoin="round" marker-end="url(#ah-gry)"/>
+<path d="M230.00,193.00 L223.00,193.00" fill="none" stroke="#64748b" stroke-width="0.9" stroke-linejoin="round" marker-end="url(#ah-gry)"/>
+<path d="M220.00,250.00 L220.00,269.00" fill="none" stroke="#64748b" stroke-width="0.9" stroke-dasharray="3 2" stroke-linejoin="round" marker-end="url(#ah-gry)"/>
+<path d="M41.00,164.00 L41.00,268.00" fill="none" stroke="#0284c7" stroke-width="3.0" stroke-linejoin="round" marker-end="url(#ah-blu)"/>
+<text x="-37.78" y="0.00" font-size="6.3" transform="translate(53.50,213.00) rotate(-90)" xml:space="preserve"><tspan class="bl">data path: kernel bypass</tspan></text>
+<rect x="794.00" y="66.00" width="380.00" height="258.00" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.0"/>
+<text x="804.00" y="81.00" font-size="9.2" letter-spacing="0.35" xml:space="preserve"><tspan class="b">COMPUTER B · receiver</tspan></text>
+<text x="1055.64" y="81.00" font-size="6.9" xml:space="preserve"><tspan class="mu">one-sided: B’s CPU is not involved</tspan></text>
+<rect x="804.00" y="86.00" width="128.00" height="48.00" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9" stroke-dasharray="2.5 2"/>
+<text x="808.00" y="94.96" font-size="6.7" xml:space="preserve"><tspan class="b">set up earlier (control path)</tspan></text>
+<text x="808.00" y="103.27" font-size="6.2" xml:space="preserve"><tspan>B registered the buffer (</tspan><tspan class="m" font-size="5.70">ibv_reg_mr</tspan><tspan>) →</tspan></text>
+<text x="808.00" y="111.02" font-size="6.2" xml:space="preserve"><tspan>got an </tspan><tspan class="b">rkey</tspan><tspan> → shared address + rkey</tspan></text>
+<text x="808.00" y="118.77" font-size="6.2" xml:space="preserve"><tspan>with A</tspan></text>
+<rect x="940.00" y="86.00" width="224.00" height="36.00" rx="4" fill="#f1f5f9" stroke="#64748b" stroke-width="0.9"/>
+<text x="944.50" y="95.98" font-size="7.4" xml:space="preserve"><tspan class="b">Host memory — B’s registered buffer (MR)</tspan></text>
+<text x="944.50" y="104.82" font-size="6.6" xml:space="preserve"><tspan>the written data just appears here; no B software runs per packet</tspan></text>
+<rect x="804.00" y="140.00" width="360.00" height="11.00" rx="2" fill="#e2e8f0" stroke="#64748b" stroke-width="0.8"/>
+<text x="810.00" y="148.00" font-size="6.5" xml:space="preserve"><tspan class="b">PCIe</tspan><tspan> — DMA write into host memory</tspan></text>
+<rect x="804.00" y="157.00" width="360.00" height="159.00" rx="4" fill="#f1f5f9" stroke="#64748b" stroke-width="0.9"/>
+<text x="808.50" y="167.12" font-size="7.6" xml:space="preserve"><tspan class="b">ConnectX RNIC — receive pipeline (all in hardware)</tspan></text>
+<rect x="944.00" y="175.00" width="212.00" height="20.00" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
+<text x="948.50" y="184.61" font-size="6.9" xml:space="preserve"><tspan class="b">DMA engine — payload → PCIe → memory</tspan></text>
+<rect x="944.00" y="205.00" width="212.00" height="40.00" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
+<text x="948.50" y="214.61" font-size="6.9" xml:space="preserve"><tspan class="b">Check QP / rkey</tspan></text>
+<text x="948.50" y="223.18" font-size="6.4" xml:space="preserve"><tspan>QP exists and PSN is in order · rkey matches the MR, address in</tspan></text>
+<text x="948.50" y="231.18" font-size="6.4" xml:space="preserve"><tspan>bounds, write allowed · any failure → NAK, nothing written</tspan></text>
+<rect x="944.00" y="255.00" width="212.00" height="31.00" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
+<text x="948.50" y="264.61" font-size="6.9" xml:space="preserve"><tspan class="b">Parse</tspan></text>
+<text x="948.50" y="273.18" font-size="6.4" xml:space="preserve"><tspan>Ethernet → IP / UDP 4791 → RoCEv2 headers (BTH + RETH)</tspan></text>
+<rect x="812.00" y="205.00" width="122.00" height="81.00" rx="4" fill="#fff7ed" stroke="#ea580c" stroke-width="0.9"/>
+<circle cx="925.50" cy="213.10" r="5.0" fill="#0f172a"/>
+<text x="925.50" y="214.97" font-size="5.2" class="w" fill="#fff" text-anchor="middle">12</text>
+<text x="816.50" y="214.46" font-size="6.7" xml:space="preserve"><tspan class="o">DCQCN notification point</tspan></text>
+<text x="816.50" y="222.90" font-size="6.3" xml:space="preserve"><tspan>the parser sees a CE-marked packet →</tspan></text>
+<text x="816.50" y="230.78" font-size="6.3" xml:space="preserve"><tspan>sends a </tspan><tspan class="b">CNP</tspan><tspan> back to A’s queue pair.</tspan></text>
+<text x="816.50" y="238.65" font-size="6.3" xml:space="preserve"><tspan>CNPs are rate-limited (not one per</tspan></text>
+<text x="816.50" y="246.53" font-size="6.3" xml:space="preserve"><tspan>packet).</tspan></text>
+<text x="812.00" y="184.00" font-size="6.4" xml:space="preserve"><tspan class="mu">B is the </tspan><tspan class="b">responder</tspan><tspan class="mu">: its RNIC</tspan></text>
+<text x="812.00" y="192.50" font-size="6.4" xml:space="preserve"><tspan class="mu">finishes the WRITE on its own.</tspan></text>
+<path d="M1050.00,255.00 L1050.00,245.00" fill="none" stroke="#0f172a" stroke-width="1.0" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M1050.00,205.00 L1050.00,195.00" fill="none" stroke="#0f172a" stroke-width="1.0" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M1050.00,175.00 L1050.00,122.00" fill="none" stroke="#0f172a" stroke-width="1.0" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M944.00,270.00 L935.00,270.00" fill="none" stroke="#ea580c" stroke-width="1.0" stroke-dasharray="2 1.5" stroke-linejoin="round" marker-end="url(#ah-org)"/>
+<rect x="406.00" y="66.00" width="378.00" height="258.00" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.0"/>
+<text x="416.00" y="81.00" font-size="9.2" letter-spacing="0.35" xml:space="preserve"><tspan class="b">ON THE WIRE · one RoCEv2 packet, field by field</tspan></text>
+<path d="M804.00,100.00 L386.00,100.00" fill="none" stroke="#64748b" stroke-width="0.9" stroke-dasharray="3 2" stroke-linejoin="round" marker-end="url(#ah-gry)" marker-start="url(#ah-gry)"/>
+<text x="427.45" y="110.50" font-size="6.6" xml:space="preserve"><tspan class="mu">before any data: the apps exchange QP numbers, B’s buffer address and rkey (via RDMA-CM or a TCP socket)</tspan></text>
+<text x="434.00" y="132.00" font-size="6.0" letter-spacing="0.4" xml:space="preserve"><tspan class="mu">FIELD</tspan></text>
+<text x="475.00" y="132.00" font-size="6.0" letter-spacing="0.4" xml:space="preserve"><tspan class="mu">CARRIES</tspan></text>
+<text x="638.00" y="132.00" font-size="6.0" letter-spacing="0.4" xml:space="preserve"><tspan class="mu">WHO USES IT</tspan></text>
+<rect x="414.00" y="137.00" width="56.00" height="15.80" rx="2" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.7"/>
+<text x="427.11" y="147.30" font-size="6.8" xml:space="preserve"><tspan class="b">Ethernet</tspan></text>
+<text x="477.00" y="146.60" font-size="7.0" xml:space="preserve"><tspan>dst / src MAC of the next hop (learned by ARP)</tspan></text>
+<text x="640.00" y="146.60" font-size="7.0" xml:space="preserve"><tspan class="mu">switch port: L2 forwarding</tspan></text>
+<line x1="414" y1="153.80" x2="776" y2="153.80" stroke="#e2e8f0" stroke-width="0.6"/>
+<rect x="414.00" y="154.80" width="56.00" height="15.80" rx="2" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.7"/>
+<text x="426.19" y="165.10" font-size="6.8" xml:space="preserve"><tspan class="b">VLAN tag</tspan></text>
+<text x="477.00" y="164.40" font-size="7.0" xml:space="preserve"><tspan>VLAN ID (802.1Q tag, if the port is tagged)</tspan></text>
+<text x="640.00" y="164.40" font-size="7.0" xml:space="preserve"><tspan class="mu">switch: VLAN membership</tspan></text>
+<rect x="619.26" y="157.10" width="12.74" height="9.4" rx="2.5" fill="#6d28d9"/>
+<text x="625.63" y="163.95" font-size="6" class="w" fill="#fff" text-anchor="middle">S2</text>
+<line x1="414" y1="171.60" x2="776" y2="171.60" stroke="#e2e8f0" stroke-width="0.6"/>
+<rect x="414.00" y="172.60" width="56.00" height="24.60" rx="2" fill="#fef3c7" stroke="#94a3b8" stroke-width="0.7"/>
+<text x="434.66" y="187.30" font-size="6.8" xml:space="preserve"><tspan class="b">IPv4</tspan></text>
+<text x="477.00" y="182.20" font-size="7.0" xml:space="preserve"><tspan>src / dst IP (= RoCEv2 GIDs) · ToS byte:</tspan></text>
+<text x="477.00" y="191.00" font-size="7.0" xml:space="preserve"><tspan class="b">DSCP 26</tspan><tspan> + ECN bits</tspan></text>
+<text x="640.00" y="182.20" font-size="7.0" xml:space="preserve"><tspan class="mu">switch: classifies on DSCP; sets </tspan><tspan class="b">CE</tspan><tspan class="mu"> when</tspan></text>
+<text x="640.00" y="191.00" font-size="7.0" xml:space="preserve"><tspan class="mu">queue 3 is deep</tspan></text>
+<rect x="619.26" y="174.90" width="12.74" height="9.4" rx="2.5" fill="#6d28d9"/>
+<text x="625.63" y="181.75" font-size="6" class="w" fill="#fff" text-anchor="middle">S6</text>
+<rect x="604.52" y="174.90" width="12.74" height="9.4" rx="2.5" fill="#6d28d9"/>
+<text x="610.89" y="181.75" font-size="6" class="w" fill="#fff" text-anchor="middle">S4</text>
+<line x1="414" y1="198.20" x2="776" y2="198.20" stroke="#e2e8f0" stroke-width="0.6"/>
+<rect x="414.00" y="199.20" width="56.00" height="15.80" rx="2" fill="#fef3c7" stroke="#94a3b8" stroke-width="0.7"/>
+<text x="434.78" y="209.50" font-size="6.8" xml:space="preserve"><tspan class="b">UDP</tspan></text>
+<text x="477.00" y="208.80" font-size="7.0" xml:space="preserve"><tspan>dst port </tspan><tspan class="b">4791</tspan><tspan> = RoCEv2</tspan></text>
+<text x="640.00" y="208.80" font-size="7.0" xml:space="preserve"><tspan class="mu">B’s NIC: “this is RoCE”</tspan></text>
+<line x1="414" y1="216.00" x2="776" y2="216.00" stroke="#e2e8f0" stroke-width="0.6"/>
+<rect x="414.00" y="217.00" width="56.00" height="15.80" rx="2" fill="#e0f2fe" stroke="#94a3b8" stroke-width="0.7"/>
+<text x="430.65" y="227.30" font-size="6.8" xml:space="preserve"><tspan class="b">IB BTH</tspan></text>
+<text x="477.00" y="226.60" font-size="7.0" xml:space="preserve"><tspan>opcode RDMA WRITE · destination </tspan><tspan class="b">QP</tspan><tspan> · PSN</tspan></text>
+<text x="640.00" y="226.60" font-size="7.0" xml:space="preserve"><tspan class="mu">B’s RNIC: which QP? in order?</tspan></text>
+<line x1="414" y1="233.80" x2="776" y2="233.80" stroke="#e2e8f0" stroke-width="0.6"/>
+<rect x="414.00" y="234.80" width="56.00" height="15.80" rx="2" fill="#e0f2fe" stroke="#94a3b8" stroke-width="0.7"/>
+<text x="433.28" y="245.10" font-size="6.8" xml:space="preserve"><tspan class="b">RETH</tspan></text>
+<text x="477.00" y="244.40" font-size="7.0" xml:space="preserve"><tspan>remote address · </tspan><tspan class="b">rkey</tspan><tspan> · length</tspan></text>
+<text x="640.00" y="244.40" font-size="7.0" xml:space="preserve"><tspan class="mu">B’s RNIC: allowed? where to DMA?</tspan></text>
+<line x1="414" y1="251.60" x2="776" y2="251.60" stroke="#e2e8f0" stroke-width="0.6"/>
+<rect x="414.00" y="252.60" width="56.00" height="15.80" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="0.7" stroke-dasharray="2 1.5"/>
+<text x="428.53" y="262.90" font-size="6.8" xml:space="preserve"><tspan class="b">Payload</tspan></text>
+<text x="477.00" y="262.20" font-size="7.0" xml:space="preserve"><tspan>≤ 4096 B per packet (RDMA path MTU)</tspan></text>
+<text x="640.00" y="262.20" font-size="7.0" xml:space="preserve"><tspan class="mu">DMA → B’s memory</tspan></text>
+<rect x="619.26" y="254.90" width="12.74" height="9.4" rx="2.5" fill="#6d28d9"/>
+<text x="625.63" y="261.75" font-size="6" class="w" fill="#fff" text-anchor="middle">S3</text>
+<line x1="414" y1="269.40" x2="776" y2="269.40" stroke="#e2e8f0" stroke-width="0.6"/>
+<rect x="414.00" y="270.40" width="56.00" height="15.80" rx="2" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.7"/>
+<text x="425.46" y="280.70" font-size="6.8" xml:space="preserve"><tspan class="b">ICRC · FCS</tspan></text>
+<text x="477.00" y="280.00" font-size="7.0" xml:space="preserve"><tspan>checksums</tspan></text>
+<text x="640.00" y="280.00" font-size="7.0" xml:space="preserve"><tspan class="mu">end-to-end + per-hop integrity</tspan></text>
+<line x1="414" y1="287.20" x2="776" y2="287.20" stroke="#e2e8f0" stroke-width="0.6"/>
+<text x="414.00" y="296.20" font-size="6.2" xml:space="preserve"><tspan class="mu">ToS byte = DSCP (6 bits) + ECN (2 bits): ToS 104 = DSCP 26 × 4 · ECN 10 = ECT (set by sender) → 11 = CE (set by a congested</tspan></text>
+<text x="414.00" y="304.07" font-size="6.2" xml:space="preserve"><tspan class="mu">switch)</tspan></text>
+<rect x="16.00" y="342.00" width="1158.00" height="192.00" rx="6" fill="#fbfaf8" stroke="#d6d3d1" stroke-width="1.0"/>
+<text x="140.00" y="358.00" font-size="9.2" letter-spacing="0.35" xml:space="preserve"><tspan class="b">FS N9550-64D SWITCH · what happens to every RoCE packet (in → out)</tspan></text>
+<rect x="26.00" y="414.00" width="124.00" height="42.00" rx="4" fill="#ffffff" stroke="#a8a29e" stroke-width="0.9"/>
+<rect x="133.76" y="417.40" width="12.74" height="9.4" rx="2.5" fill="#6d28d9"/>
+<text x="140.13" y="424.25" font-size="6" class="w" fill="#fff" text-anchor="middle">S3</text>
+<rect x="119.02" y="417.40" width="12.74" height="9.4" rx="2.5" fill="#6d28d9"/>
+<text x="125.39" y="424.25" font-size="6" class="w" fill="#fff" text-anchor="middle">S1</text>
+<text x="30.50" y="424.12" font-size="7.6" xml:space="preserve"><tspan class="b">Ethernet port (in)</tspan></text>
+<text x="30.50" y="433.24" font-size="6.8" xml:space="preserve"><tspan>link up · speed / FEC · MTU ≥ 9216</tspan></text>
+<rect x="166.00" y="414.00" width="92.00" height="42.00" rx="4" fill="#ffffff" stroke="#a8a29e" stroke-width="0.9"/>
+<rect x="241.76" y="417.40" width="12.74" height="9.4" rx="2.5" fill="#6d28d9"/>
+<text x="248.13" y="424.25" font-size="6" class="w" fill="#fff" text-anchor="middle">S2</text>
+<text x="170.50" y="424.12" font-size="7.6" xml:space="preserve"><tspan class="b">VLAN</tspan></text>
+<text x="170.50" y="433.24" font-size="6.8" xml:space="preserve"><tspan>port belongs to the RoCE</tspan></text>
+<text x="170.50" y="441.74" font-size="6.8" xml:space="preserve"><tspan>VLAN</tspan></text>
+<rect x="274.00" y="414.00" width="130.00" height="42.00" rx="4" fill="#ffffff" stroke="#a8a29e" stroke-width="0.9"/>
+<circle cx="395.50" cy="422.10" r="5.0" fill="#0f172a"/>
+<text x="395.50" y="424.26" font-size="6.0" class="w" fill="#fff" text-anchor="middle">9</text>
+<rect x="375.76" y="417.40" width="12.74" height="9.4" rx="2.5" fill="#6d28d9"/>
+<text x="382.13" y="424.25" font-size="6" class="w" fill="#fff" text-anchor="middle">S4</text>
+<text x="278.50" y="424.12" font-size="7.6" xml:space="preserve"><tspan class="b">DSCP classification</tspan></text>
+<text x="278.50" y="433.24" font-size="6.8" xml:space="preserve"><tspan>trust DSCP → reads </tspan><tspan class="b">26</tspan><tspan> from the IP</tspan></text>
+<text x="278.50" y="441.74" font-size="6.8" xml:space="preserve"><tspan>header</tspan></text>
+<rect x="420.00" y="414.00" width="118.00" height="42.00" rx="4" fill="#ffffff" stroke="#a8a29e" stroke-width="0.9"/>
+<rect x="521.76" y="417.40" width="12.74" height="9.4" rx="2.5" fill="#6d28d9"/>
+<text x="528.13" y="424.25" font-size="6" class="w" fill="#fff" text-anchor="middle">S5</text>
+<text x="424.50" y="424.12" font-size="7.6" xml:space="preserve"><tspan class="b">Local priority 3</tspan></text>
+<text x="424.50" y="433.24" font-size="6.8" xml:space="preserve"><tspan>DSCP 26 → prio 3 (lossless) · CNP</tspan></text>
+<text x="424.50" y="441.74" font-size="6.8" xml:space="preserve"><tspan>DSCP 48 → prio 6</tspan></text>
+<rect x="554.00" y="414.00" width="102.00" height="42.00" rx="4" fill="#ffffff" stroke="#a8a29e" stroke-width="0.9"/>
+<circle cx="647.50" cy="422.10" r="5.0" fill="#0f172a"/>
+<text x="647.50" y="423.97" font-size="5.2" class="w" fill="#fff" text-anchor="middle">10</text>
+<text x="558.50" y="424.12" font-size="7.6" xml:space="preserve"><tspan class="b">Queue 3</tspan></text>
+<text x="558.50" y="433.24" font-size="6.8" xml:space="preserve"><tspan>packets wait here</tspan></text>
+<rect x="560.00" y="440.00" width="7.00" height="9.00" rx="1" fill="#cbd5e1" stroke="#64748b" stroke-width="0.6"/>
+<rect x="569.00" y="440.00" width="7.00" height="9.00" rx="1" fill="#cbd5e1" stroke="#64748b" stroke-width="0.6"/>
+<rect x="578.00" y="440.00" width="7.00" height="9.00" rx="1" fill="#cbd5e1" stroke="#64748b" stroke-width="0.6"/>
+<rect x="587.00" y="440.00" width="7.00" height="9.00" rx="1" fill="#cbd5e1" stroke="#64748b" stroke-width="0.6"/>
+<rect x="596.00" y="440.00" width="7.00" height="9.00" rx="1" fill="#cbd5e1" stroke="#64748b" stroke-width="0.6"/>
+<rect x="605.00" y="440.00" width="7.00" height="9.00" rx="1" fill="#cbd5e1" stroke="#64748b" stroke-width="0.6"/>
+<text x="616.00" y="447.50" font-size="7" xml:space="preserve"><tspan class="mu">…</tspan></text>
+<rect x="984.00" y="414.00" width="92.00" height="42.00" rx="4" fill="#ffffff" stroke="#a8a29e" stroke-width="0.9"/>
+<rect x="1059.76" y="417.40" width="12.74" height="9.4" rx="2.5" fill="#6d28d9"/>
+<text x="1066.13" y="424.25" font-size="6" class="w" fill="#fff" text-anchor="middle">S8</text>
+<text x="988.50" y="424.12" font-size="7.6" xml:space="preserve"><tspan class="b">Scheduler</tspan></text>
+<text x="988.50" y="433.24" font-size="6.8" xml:space="preserve"><tspan>ETS / strict priority picks</tspan></text>
+<text x="988.50" y="441.74" font-size="6.8" xml:space="preserve"><tspan>the next queue</tspan></text>
+<rect x="1090.00" y="414.00" width="74.00" height="42.00" rx="4" fill="#ffffff" stroke="#a8a29e" stroke-width="0.9"/>
+<text x="1094.50" y="424.12" font-size="7.6" xml:space="preserve"><tspan class="b">Ethernet port</tspan></text>
+<text x="1094.50" y="433.24" font-size="7.6" xml:space="preserve"><tspan class="b">(out)</tspan></text>
+<text x="1094.50" y="442.36" font-size="6.8" xml:space="preserve"><tspan>→ Computer B</tspan></text>
+<rect x="680.00" y="374.00" width="280.00" height="30.00" rx="4" fill="#fff7ed" stroke="#ea580c" stroke-width="0.9"/>
+<circle cx="951.50" cy="382.10" r="5.0" fill="#0f172a"/>
+<text x="951.50" y="383.97" font-size="5.2" class="w" fill="#fff" text-anchor="middle">11</text>
+<rect x="931.76" y="377.40" width="12.74" height="9.4" rx="2.5" fill="#6d28d9"/>
+<text x="938.13" y="384.25" font-size="6" class="w" fill="#fff" text-anchor="middle">S6</text>
+<text x="684.50" y="384.12" font-size="7.6" xml:space="preserve"><tspan class="o">ECN marking</tspan></text>
+<text x="684.50" y="393.24" font-size="6.8" xml:space="preserve"><tspan>queue 3 deeper than Kmin → set the </tspan><tspan class="b">CE</tspan><tspan> bit in the IP header (mark, don’t drop)</tspan></text>
+<rect x="680.00" y="472.00" width="88.00" height="40.00" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="0.9"/>
+<text x="684.50" y="482.12" font-size="7.6" xml:space="preserve"><tspan class="r">Buffer</tspan></text>
+<text x="684.50" y="491.24" font-size="6.8" xml:space="preserve"><tspan>prio-3 share of switch</tspan></text>
+<text x="684.50" y="499.74" font-size="6.8" xml:space="preserve"><tspan>memory fills</tspan></text>
+<rect x="780.00" y="472.00" width="88.00" height="40.00" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="0.9"/>
+<rect x="851.76" y="475.40" width="12.74" height="9.4" rx="2.5" fill="#6d28d9"/>
+<text x="858.13" y="482.25" font-size="6" class="w" fill="#fff" text-anchor="middle">S7</text>
+<text x="784.50" y="482.12" font-size="7.6" xml:space="preserve"><tspan class="r">PFC threshold</tspan></text>
+<text x="784.50" y="491.24" font-size="6.8" xml:space="preserve"><tspan>XOFF level reached</tspan></text>
+<rect x="880.00" y="472.00" width="80.00" height="40.00" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="0.9"/>
+<circle cx="951.50" cy="480.10" r="5.0" fill="#0f172a"/>
+<text x="951.50" y="481.97" font-size="5.2" class="w" fill="#fff" text-anchor="middle">13</text>
+<text x="884.50" y="482.12" font-size="7.6" xml:space="preserve"><tspan class="r">PFC PAUSE</tspan></text>
+<text x="884.50" y="491.24" font-size="6.8" xml:space="preserve"><tspan>sent upstream, prio 3</tspan></text>
+<text x="884.50" y="499.74" font-size="6.8" xml:space="preserve"><tspan>only</tspan></text>
+<path d="M150.00,435.00 L166.00,435.00" fill="none" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M258.00,435.00 L274.00,435.00" fill="none" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M404.00,435.00 L420.00,435.00" fill="none" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M538.00,435.00 L554.00,435.00" fill="none" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M656.00,435.00 L984.00,435.00" fill="none" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<text x="752.84" y="431.50" font-size="6.4" xml:space="preserve"><tspan class="mu">dequeued when the scheduler picks queue 3</tspan></text>
+<path d="M1076.00,435.00 L1090.00,435.00" fill="none" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M605.00,414.00 L605.00,389.00 L680.00,389.00" fill="none" stroke="#ea580c" stroke-width="1.1" stroke-dasharray="4 2" stroke-linejoin="round" marker-end="url(#ah-org)"/>
+<text x="612.00" y="385.00" font-size="6.2" xml:space="preserve"><tspan class="o">queue depth</tspan></text>
+<path d="M605.00,456.00 L605.00,494.00 L680.00,494.00" fill="none" stroke="#dc2626" stroke-width="1.1" stroke-dasharray="4 2" stroke-linejoin="round" marker-end="url(#ah-red)"/>
+<text x="612.00" y="490.00" font-size="6.2" xml:space="preserve"><tspan class="r">buffer fill</tspan></text>
+<path d="M768.00,494.00 L780.00,494.00" fill="none" stroke="#dc2626" stroke-width="1.1" stroke-linejoin="round" marker-end="url(#ah-red)"/>
+<path d="M868.00,494.00 L880.00,494.00" fill="none" stroke="#dc2626" stroke-width="1.1" stroke-linejoin="round" marker-end="url(#ah-red)"/>
+<path d="M56.00,316.00 L56.00,414.00" fill="none" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<text x="-33.96" y="0.00" font-size="6.3" transform="translate(48.00,372.00) rotate(-90)" xml:space="preserve"><tspan class="s">RoCEv2 data · DSCP 26</tspan></text>
+<path d="M920.00,512.00 L920.00,527.00 L122.00,527.00 L122.00,456.00" fill="none" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="4 2" stroke-linejoin="round"/>
+<path d="M122.00,414.00 L122.00,316.00" fill="none" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="4 2" stroke-linejoin="round" marker-end="url(#ah-red)"/>
+<text x="130.00" y="389.00" font-size="6.6" xml:space="preserve"><tspan class="r">PFC PAUSE → A stops sending prio 3 only (other classes keep flowing) until the queue drains to XON</tspan></text>
+<path d="M1127.00,414.00 L1127.00,286.00" fill="none" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<text x="-40.63" y="0.00" font-size="6.3" transform="translate(1137.00,372.00) rotate(-90)" xml:space="preserve"><tspan class="s">packets (some CE-marked)</tspan></text>
+<path d="M873.00,286.00 L873.00,333.00 L337.00,333.00 L337.00,312.00" fill="none" stroke="#ea580c" stroke-width="1.3" stroke-dasharray="4 2" stroke-linejoin="round" marker-end="url(#ah-org)"/>
+<text x="457.37" y="335.30" font-size="6.6" class="halo" xml:space="preserve"><tspan class="o">CNP · B → A, crosses the switch as DSCP 48 / prio 6 (strict) → A’s DCQCN slows that flow</tspan></text>
+<rect x="16.00" y="544.00" width="548.00" height="282.00" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.0"/>
+<text x="26.00" y="559.00" font-size="9.2" letter-spacing="0.35" xml:space="preserve"><tspan class="b">SETTINGS THAT MUST AGREE · host ⇄ switch ⇄ host</tspan></text>
+<text x="26.00" y="570.00" font-size="6.5" xml:space="preserve"><tspan class="mu">Each tag sits on every box where that setting lives. One mismatch quietly breaks the chain DSCP → priority → queue → ECN / PFC.</tspan></text>
+<text x="26.00" y="584.00" font-size="5.9" letter-spacing="0.4" xml:space="preserve"></text>
+<text x="48.00" y="584.00" font-size="5.9" letter-spacing="0.4" xml:space="preserve"><tspan class="mu">SETTING</tspan></text>
+<text x="122.00" y="584.00" font-size="5.9" letter-spacing="0.4" xml:space="preserve"><tspan class="mu">HOST SIDE (A and B)</tspan></text>
+<text x="276.00" y="584.00" font-size="5.9" letter-spacing="0.4" xml:space="preserve"><tspan class="mu">SWITCH SIDE</tspan></text>
+<text x="394.00" y="584.00" font-size="5.9" letter-spacing="0.4" xml:space="preserve"><tspan class="mu">IF THEY DISAGREE</tspan></text>
+<text x="538.00" y="584.00" font-size="5.9" letter-spacing="0.4" xml:space="preserve"><tspan class="mu">CHECK</tspan></text>
+<line x1="26" y1="587.0" x2="554" y2="587.0" stroke="#cbd5e1" stroke-width="0.8"/>
+<rect x="29.26" y="592.30" width="12.74" height="9.4" rx="2.5" fill="#6d28d9"/>
+<text x="35.63" y="599.15" font-size="6" class="w" fill="#fff" text-anchor="middle">S1</text>
+<text x="48.00" y="599.60" font-size="6.9" xml:space="preserve"><tspan class="b">Link</tspan></text>
+<text x="122.00" y="599.60" font-size="6.9" xml:space="preserve"><tspan>speed / FEC, cable</tspan></text>
+<text x="276.00" y="599.60" font-size="6.9" xml:space="preserve"><tspan>port speed / FEC / breakout</tspan></text>
+<text x="394.00" y="599.60" font-size="6.9" xml:space="preserve"><tspan class="mu">link down, CRC errors, low rate</tspan></text>
+<circle cx="542.00" cy="597.00" r="4.6" fill="#0f172a"/>
+<text x="542.00" y="599.16" font-size="6.0" class="w" fill="#fff" text-anchor="middle">2</text>
+<line x1="26" y1="606.2" x2="554" y2="606.2" stroke="#e2e8f0" stroke-width="0.6"/>
+<rect x="29.26" y="609.50" width="12.74" height="9.4" rx="2.5" fill="#6d28d9"/>
+<text x="35.63" y="616.35" font-size="6" class="w" fill="#fff" text-anchor="middle">S2</text>
+<text x="48.00" y="616.80" font-size="6.9" xml:space="preserve"><tspan class="b">VLAN + IP</tspan></text>
+<text x="122.00" y="616.80" font-size="6.9" xml:space="preserve"><tspan>IP + subnet on the netdev; VLAN</tspan></text>
+<text x="122.00" y="625.50" font-size="6.9" xml:space="preserve"><tspan>sub-interface if the port is tagged</tspan></text>
+<text x="276.00" y="616.80" font-size="6.9" xml:space="preserve"><tspan>port in the same VLAN (access or</tspan></text>
+<text x="276.00" y="625.50" font-size="6.9" xml:space="preserve"><tspan>trunk)</tspan></text>
+<text x="394.00" y="616.80" font-size="6.9" xml:space="preserve"><tspan class="mu">no ping → no RoCEv2 GID, RDMA-CM</tspan></text>
+<text x="394.00" y="625.50" font-size="6.9" xml:space="preserve"><tspan class="mu">cannot reach B</tspan></text>
+<circle cx="542.00" cy="614.20" r="4.6" fill="#0f172a"/>
+<text x="542.00" y="616.36" font-size="6.0" class="w" fill="#fff" text-anchor="middle">3</text>
+<circle cx="552.50" cy="614.20" r="4.6" fill="#0f172a"/>
+<text x="552.50" y="616.36" font-size="6.0" class="w" fill="#fff" text-anchor="middle">6</text>
+<line x1="26" y1="632.1" x2="554" y2="632.1" stroke="#e2e8f0" stroke-width="0.6"/>
+<rect x="29.26" y="635.40" width="12.74" height="9.4" rx="2.5" fill="#6d28d9"/>
+<text x="35.63" y="642.25" font-size="6" class="w" fill="#fff" text-anchor="middle">S3</text>
+<text x="48.00" y="642.70" font-size="6.9" xml:space="preserve"><tspan class="b">MTU</tspan></text>
+<text x="122.00" y="642.70" font-size="6.9" xml:space="preserve"><tspan>netdev MTU 9000 → RDMA active_mtu 4096</tspan></text>
+<text x="276.00" y="642.70" font-size="6.9" xml:space="preserve"><tspan>port MTU ≥ 9216</tspan></text>
+<text x="394.00" y="642.70" font-size="6.9" xml:space="preserve"><tspan class="mu">small packets pass, big ones drop →</tspan></text>
+<text x="394.00" y="651.40" font-size="6.9" xml:space="preserve"><tspan class="mu">RDMA stalls</tspan></text>
+<circle cx="542.00" cy="640.10" r="4.6" fill="#0f172a"/>
+<text x="542.00" y="642.26" font-size="6.0" class="w" fill="#fff" text-anchor="middle">4</text>
+<circle cx="552.50" cy="640.10" r="4.6" fill="#0f172a"/>
+<text x="552.50" y="642.26" font-size="6.0" class="w" fill="#fff" text-anchor="middle">5</text>
+<line x1="26" y1="658.0" x2="554" y2="658.0" stroke="#e2e8f0" stroke-width="0.6"/>
+<rect x="29.26" y="661.30" width="12.74" height="9.4" rx="2.5" fill="#6d28d9"/>
+<text x="35.63" y="668.15" font-size="6" class="w" fill="#fff" text-anchor="middle">S4</text>
+<text x="48.00" y="668.60" font-size="6.9" xml:space="preserve"><tspan class="b">DSCP mark + trust</tspan></text>
+<text x="122.00" y="668.60" font-size="6.9" xml:space="preserve"><tspan class="m" font-size="6.35">mlnx_qos -i &lt;if&gt; --trust dscp</tspan><tspan>; RoCE ToS</tspan></text>
+<text x="122.00" y="677.30" font-size="6.9" xml:space="preserve"><tspan>104 (= DSCP 26)</tspan></text>
+<text x="276.00" y="668.60" font-size="6.9" xml:space="preserve"><tspan>trust DSCP on ingress</tspan></text>
+<text x="394.00" y="668.60" font-size="6.9" xml:space="preserve"><tspan class="mu">RoCE lands in the default, lossy queue</tspan></text>
+<circle cx="542.00" cy="666.00" r="4.6" fill="#0f172a"/>
+<text x="542.00" y="668.16" font-size="6.0" class="w" fill="#fff" text-anchor="middle">9</text>
+<line x1="26" y1="683.9" x2="554" y2="683.9" stroke="#e2e8f0" stroke-width="0.6"/>
+<rect x="29.26" y="687.20" width="12.74" height="9.4" rx="2.5" fill="#6d28d9"/>
+<text x="35.63" y="694.05" font-size="6" class="w" fill="#fff" text-anchor="middle">S5</text>
+<text x="48.00" y="694.50" font-size="6.9" xml:space="preserve"><tspan class="b">DSCP → prio →</tspan></text>
+<text x="48.00" y="703.20" font-size="6.9" xml:space="preserve"><tspan class="b">queue</tspan></text>
+<text x="122.00" y="694.50" font-size="6.9" xml:space="preserve"><tspan>DSCP 26 → prio 3 (default map is prio = DSCP</tspan></text>
+<text x="122.00" y="703.20" font-size="6.9" xml:space="preserve"><tspan>÷ 8, so 26 → 3, 48 → 6)</tspan></text>
+<text x="276.00" y="694.50" font-size="6.9" xml:space="preserve"><tspan>DSCP 26 → priority 3 → queue 3</tspan></text>
+<text x="394.00" y="694.50" font-size="6.9" xml:space="preserve"><tspan class="mu">ECN / PFC guard queue 3 while RoCE sits</tspan></text>
+<text x="394.00" y="703.20" font-size="6.9" xml:space="preserve"><tspan class="mu">elsewhere</tspan></text>
+<circle cx="542.00" cy="691.90" r="4.6" fill="#0f172a"/>
+<text x="542.00" y="693.77" font-size="5.2" class="w" fill="#fff" text-anchor="middle">10</text>
+<line x1="26" y1="709.8" x2="554" y2="709.8" stroke="#e2e8f0" stroke-width="0.6"/>
+<rect x="29.26" y="713.10" width="12.74" height="9.4" rx="2.5" fill="#6d28d9"/>
+<text x="35.63" y="719.95" font-size="6" class="w" fill="#fff" text-anchor="middle">S6</text>
+<text x="48.00" y="720.40" font-size="6.9" xml:space="preserve"><tspan class="b">ECN ⇄ DCQCN</tspan></text>
+<text x="122.00" y="720.40" font-size="6.9" xml:space="preserve"><tspan>DCQCN enabled for prio 3: </tspan><tspan class="m" font-size="6.35">roce_np</tspan><tspan></tspan></text>
+<text x="122.00" y="729.10" font-size="6.9" xml:space="preserve"><tspan>(receiver) + </tspan><tspan class="m" font-size="6.35">roce_rp</tspan><tspan> (sender)</tspan></text>
+<text x="276.00" y="720.40" font-size="6.9" xml:space="preserve"><tspan>ECN marking on queue 3 (Kmin /</tspan></text>
+<text x="276.00" y="729.10" font-size="6.9" xml:space="preserve"><tspan>Kmax)</tspan></text>
+<text x="394.00" y="720.40" font-size="6.9" xml:space="preserve"><tspan class="mu">no CE → no CNP → only PFC can stop the</tspan></text>
+<text x="394.00" y="729.10" font-size="6.9" xml:space="preserve"><tspan class="mu">queue</tspan></text>
+<circle cx="542.00" cy="717.80" r="4.6" fill="#0f172a"/>
+<text x="542.00" y="719.67" font-size="5.2" class="w" fill="#fff" text-anchor="middle">11</text>
+<circle cx="552.50" cy="717.80" r="4.6" fill="#0f172a"/>
+<text x="552.50" y="719.67" font-size="5.2" class="w" fill="#fff" text-anchor="middle">12</text>
+<line x1="26" y1="735.7" x2="554" y2="735.7" stroke="#e2e8f0" stroke-width="0.6"/>
+<rect x="29.26" y="739.00" width="12.74" height="9.4" rx="2.5" fill="#6d28d9"/>
+<text x="35.63" y="745.85" font-size="6" class="w" fill="#fff" text-anchor="middle">S7</text>
+<text x="48.00" y="746.30" font-size="6.9" xml:space="preserve"><tspan class="b">PFC (lossless)</tspan></text>
+<text x="122.00" y="746.30" font-size="6.9" xml:space="preserve"><tspan class="m" font-size="6.35">mlnx_qos --pfc 0,0,0,1,0,0,0,0</tspan><tspan> = PFC on</tspan></text>
+<text x="122.00" y="755.00" font-size="6.9" xml:space="preserve"><tspan>prio 3 only</tspan></text>
+<text x="276.00" y="746.30" font-size="6.9" xml:space="preserve"><tspan>PFC on prio 3 + buffer headroom</tspan></text>
+<text x="394.00" y="746.30" font-size="6.9" xml:space="preserve"><tspan class="mu">PAUSE ignored on one side → drops,</tspan></text>
+<text x="394.00" y="755.00" font-size="6.9" xml:space="preserve"><tspan class="mu">retransmits, throughput collapse</tspan></text>
+<circle cx="542.00" cy="743.70" r="4.6" fill="#0f172a"/>
+<text x="542.00" y="745.57" font-size="5.2" class="w" fill="#fff" text-anchor="middle">13</text>
+<line x1="26" y1="761.6" x2="554" y2="761.6" stroke="#e2e8f0" stroke-width="0.6"/>
+<rect x="29.26" y="764.90" width="12.74" height="9.4" rx="2.5" fill="#6d28d9"/>
+<text x="35.63" y="771.75" font-size="6" class="w" fill="#fff" text-anchor="middle">S8</text>
+<text x="48.00" y="772.20" font-size="6.9" xml:space="preserve"><tspan class="b">CNP class (typical)</tspan></text>
+<text x="122.00" y="772.20" font-size="6.9" xml:space="preserve"><tspan>CNPs leave as DSCP 48 / prio 6 (</tspan><tspan class="m" font-size="6.35">cnp_dscp</tspan><tspan>)</tspan></text>
+<text x="276.00" y="772.20" font-size="6.9" xml:space="preserve"><tspan>DSCP 48 → strict-priority queue</tspan></text>
+<text x="394.00" y="772.20" font-size="6.9" xml:space="preserve"><tspan class="mu">CNPs wait behind data → DCQCN reacts</tspan></text>
+<text x="394.00" y="780.90" font-size="6.9" xml:space="preserve"><tspan class="mu">late</tspan></text>
+<circle cx="542.00" cy="769.60" r="4.6" fill="#0f172a"/>
+<text x="542.00" y="771.47" font-size="5.2" class="w" fill="#fff" text-anchor="middle">12</text>
+<line x1="26" y1="787.5" x2="554" y2="787.5" stroke="#e2e8f0" stroke-width="0.6"/>
+<rect x="574.00" y="544.00" width="256.00" height="282.00" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.0"/>
+<text x="584.00" y="559.00" font-size="9.2" letter-spacing="0.35" xml:space="preserve"><tspan class="b">QUEUE 3 UNDER CONGESTION</tspan></text>
+<text x="584.00" y="570.00" font-size="6.5" xml:space="preserve"><tspan class="mu">Design rule: </tspan><tspan class="b">Kmin &lt; Kmax &lt; XOFF</tspan><tspan class="mu"> — ECN + DCQCN act first; PFC is the last</tspan></text>
+<text x="584.00" y="578.25" font-size="6.5" xml:space="preserve"><tspan class="mu">resort.</tspan></text>
+<defs><linearGradient id="ecnramp" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffedd5"/><stop offset="1" stop-color="#fb923c"/></linearGradient></defs>
+<rect x="590" y="700.00" width="22" height="48.00" fill="#f1f5f9"/>
+<rect x="590" y="661.60" width="22" height="38.40" fill="url(#ecnramp)"/>
+<rect x="590" y="626.40" width="22" height="35.20" fill="#fb923c"/>
+<rect x="590" y="596.00" width="22" height="30.40" fill="#fecaca"/>
+<rect x="590" y="588.00" width="22" height="8.00" fill="#b91c1c"/>
+<rect x="590.00" y="588.00" width="22.00" height="160.00" rx="1.5" fill="none" stroke="#475569" stroke-width="1.0"/>
+<text x="-37.27" y="0.00" font-size="6.0" transform="translate(583.00,668.00) rotate(-90)" xml:space="preserve"><tspan class="mu">buffer used by priority 3 →</tspan></text>
+<line x1="587" y1="700.00" x2="616" y2="700.00" stroke="#ea580c" stroke-width="1.4"/>
+<line x1="587" y1="661.60" x2="616" y2="661.60" stroke="#ea580c" stroke-width="1.4"/>
+<line x1="587" y1="642.40" x2="616" y2="642.40" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="2 1.5"/>
+<line x1="587" y1="626.40" x2="616" y2="626.40" stroke="#dc2626" stroke-width="1.4"/>
+<text x="620.00" y="726.30" font-size="6.5" xml:space="preserve"><tspan class="mu">below Kmin: forward normally</tspan></text>
+<text x="620.00" y="702.30" font-size="6.5" xml:space="preserve"><tspan class="o">Kmin</tspan><tspan> — ECN starts marking</tspan></text>
+<text x="620.00" y="683.10" font-size="6.5" xml:space="preserve"><tspan class="mu">CE-mark with rising probability</tspan></text>
+<text x="620.00" y="663.90" font-size="6.5" xml:space="preserve"><tspan class="o">Kmax</tspan><tspan> — mark every packet</tspan></text>
+<text x="620.00" y="644.70" font-size="6.5" xml:space="preserve"><tspan class="r">XON</tspan><tspan> — PAUSE released, resume</tspan></text>
+<text x="620.00" y="628.70" font-size="6.5" xml:space="preserve"><tspan class="r">XOFF</tspan><tspan> — send PFC PAUSE upstream</tspan></text>
+<text x="620.00" y="613.50" font-size="6.5" xml:space="preserve"><tspan class="mu">headroom absorbs bytes already in flight</tspan></text>
+<text x="620.00" y="594.30" font-size="6.5" xml:space="preserve"><tspan class="r">full → drop</tspan><tspan> (never, if PFC is right)</tspan></text>
+<text x="584.00" y="762.00" font-size="6.6" xml:space="preserve"></text>
+<text x="626.00" y="762.00" font-size="6.6" xml:space="preserve"><tspan class="o">ECN + DCQCN</tspan></text>
+<text x="726.00" y="762.00" font-size="6.6" xml:space="preserve"><tspan class="r">PFC</tspan></text>
+<text x="584.00" y="771.50" font-size="6.3" xml:space="preserve"><tspan class="mu">scope</tspan></text>
+<text x="626.00" y="771.50" font-size="6.3" xml:space="preserve"><tspan>end-to-end, per flow</tspan></text>
+<text x="726.00" y="771.50" font-size="6.3" xml:space="preserve"><tspan>one link, per priority</tspan></text>
+<text x="584.00" y="780.10" font-size="6.3" xml:space="preserve"><tspan class="mu">speed</tspan></text>
+<text x="626.00" y="780.10" font-size="6.3" xml:space="preserve"><tspan>≈ 1 round trip</tspan></text>
+<text x="726.00" y="780.10" font-size="6.3" xml:space="preserve"><tspan>immediate</tspan></text>
+<text x="584.00" y="788.70" font-size="6.3" xml:space="preserve"><tspan class="mu">action</tspan></text>
+<text x="626.00" y="788.70" font-size="6.3" xml:space="preserve"><tspan>sender lowers its rate</tspan></text>
+<text x="726.00" y="788.70" font-size="6.3" xml:space="preserve"><tspan>upstream stops prio 3</tspan></text>
+<text x="584.00" y="797.30" font-size="6.3" xml:space="preserve"><tspan class="mu">alone</tspan></text>
+<text x="626.00" y="797.30" font-size="6.3" xml:space="preserve"><tspan>too slow for bursts</tspan></text>
+<text x="726.00" y="797.30" font-size="6.3" xml:space="preserve"><tspan>HOL blocking, pause storms</tspan></text>
+<text x="584.00" y="809.30" font-size="6.3" xml:space="preserve"><tspan class="r">PFC counters keep climbing?</tspan><tspan class="mu"> ECN / DCQCN reacts too late: lower Kmin or tune</tspan></text>
+<text x="584.00" y="817.30" font-size="6.3" xml:space="preserve"><tspan class="mu">DCQCN rather than living on PAUSE.</tspan></text>
+<rect x="840.00" y="544.00" width="334.00" height="282.00" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.0"/>
+<text x="850.00" y="559.00" font-size="9.2" letter-spacing="0.35" xml:space="preserve"><tspan class="b">BRING-UP LADDER · test bottom-up</tspan></text>
+<text x="850.00" y="570.00" font-size="6.5" xml:space="preserve"><tspan class="mu">Fix each rung before climbing. Checks 11–13 need real congestion, e.g. two senders → one receiver</tspan></text>
+<text x="850.00" y="578.25" font-size="6.5" xml:space="preserve"><tspan class="mu">with </tspan><tspan class="m" font-size="5.98">ib_write_bw</tspan><tspan class="mu">.</tspan></text>
+<circle cx="870.00" cy="594.20" r="5.0" fill="#0f172a"/>
+<text x="870.00" y="596.36" font-size="6.0" class="w" fill="#fff" text-anchor="middle">1</text>
+<text x="880.00" y="596.40" font-size="6.9" xml:space="preserve"><tspan class="b">Hardware present?</tspan></text>
+<text x="1078.89" y="596.40" font-size="6.6" xml:space="preserve"><tspan class="m" font-size="6.07">lspci | grep -i mellanox</tspan></text>
+<text x="880.00" y="604.20" font-size="6.2" xml:space="preserve"><tspan class="mu">ConnectX listed; PCIe speed / width as expected</tspan></text>
+<line x1="864" y1="607.0" x2="1166" y2="607.0" stroke="#eef2f7" stroke-width="0.6"/>
+<circle cx="870.00" cy="611.80" r="5.0" fill="#0f172a"/>
+<text x="870.00" y="613.96" font-size="6.0" class="w" fill="#fff" text-anchor="middle">2</text>
+<text x="880.00" y="614.00" font-size="6.9" xml:space="preserve"><tspan class="b">Ethernet link up?</tspan></text>
+<text x="1122.44" y="614.00" font-size="6.6" xml:space="preserve"><tspan class="m" font-size="6.07">ethtool &lt;if&gt;</tspan></text>
+<text x="880.00" y="621.80" font-size="6.2" xml:space="preserve"><tspan class="mu">“is the cable really connected?” Link detected: yes, right speed</tspan></text>
+<line x1="864" y1="624.6" x2="1166" y2="624.6" stroke="#eef2f7" stroke-width="0.6"/>
+<circle cx="870.00" cy="629.40" r="5.0" fill="#0f172a"/>
+<text x="870.00" y="631.56" font-size="6.0" class="w" fill="#fff" text-anchor="middle">3</text>
+<text x="880.00" y="631.60" font-size="6.9" xml:space="preserve"><tspan class="b">IP works?</tspan></text>
+<text x="1100.67" y="631.60" font-size="6.6" xml:space="preserve"><tspan class="m" font-size="6.07">ip addr · ping &lt;B&gt;</tspan></text>
+<text x="880.00" y="639.40" font-size="6.2" xml:space="preserve"><tspan class="mu">“IP configured? reachable?” no reply → </tspan><tspan class="m" font-size="5.70">tcpdump</tspan><tspan class="mu"> for ARP / ICMP</tspan></text>
+<line x1="864" y1="642.2" x2="1166" y2="642.2" stroke="#eef2f7" stroke-width="0.6"/>
+<circle cx="870.00" cy="647.00" r="5.0" fill="#0f172a"/>
+<text x="870.00" y="649.16" font-size="6.0" class="w" fill="#fff" text-anchor="middle">4</text>
+<text x="880.00" y="649.20" font-size="6.9" xml:space="preserve"><tspan class="b">Jumbo MTU works?</tspan></text>
+<text x="1068.00" y="649.20" font-size="6.6" xml:space="preserve"><tspan class="m" font-size="6.07">ping -M do -s 8972 · iperf3</tspan></text>
+<text x="880.00" y="657.00" font-size="6.2" xml:space="preserve"><tspan class="mu">9000-byte frames pass; “is plain Ethernet / IP fast?”</tspan></text>
+<line x1="864" y1="659.8" x2="1166" y2="659.8" stroke="#eef2f7" stroke-width="0.6"/>
+<circle cx="870.00" cy="664.60" r="5.0" fill="#0f172a"/>
+<text x="870.00" y="666.76" font-size="6.0" class="w" fill="#fff" text-anchor="middle">5</text>
+<text x="880.00" y="666.80" font-size="6.9" xml:space="preserve"><tspan class="b">RDMA device works?</tspan></text>
+<text x="1082.52" y="666.80" font-size="6.6" xml:space="preserve"><tspan class="m" font-size="6.07">rdma link · ibv_devinfo</tspan></text>
+<text x="880.00" y="674.60" font-size="6.2" xml:space="preserve"><tspan class="mu">“does RDMA see the NIC?” PORT_ACTIVE, active_mtu 4096</tspan></text>
+<line x1="864" y1="677.4" x2="1166" y2="677.4" stroke="#eef2f7" stroke-width="0.6"/>
+<circle cx="870.00" cy="682.20" r="5.0" fill="#0f172a"/>
+<text x="870.00" y="684.36" font-size="6.0" class="w" fill="#fff" text-anchor="middle">6</text>
+<text x="880.00" y="684.40" font-size="6.9" xml:space="preserve"><tspan class="b">RoCEv2 address right?</tspan></text>
+<text x="1133.33" y="684.40" font-size="6.6" xml:space="preserve"><tspan class="m" font-size="6.07">show_gids</tspan></text>
+<text x="880.00" y="692.20" font-size="6.2" xml:space="preserve"><tspan class="mu">“is the RoCE address right?” a v2 GID with the IP (its index → </tspan><tspan class="m" font-size="5.70">-x</tspan><tspan class="mu">)</tspan></text>
+<line x1="864" y1="695.0" x2="1166" y2="695.0" stroke="#eef2f7" stroke-width="0.6"/>
+<circle cx="870.00" cy="699.80" r="5.0" fill="#0f172a"/>
+<text x="870.00" y="701.96" font-size="6.0" class="w" fill="#fff" text-anchor="middle">7</text>
+<text x="880.00" y="702.00" font-size="6.9" xml:space="preserve"><tspan class="b">RDMA connection works?</tspan></text>
+<text x="1064.37" y="702.00" font-size="6.6" xml:space="preserve"><tspan class="m" font-size="6.07">rping -s  /  rping -c -a &lt;B&gt;</tspan></text>
+<text x="880.00" y="709.80" font-size="6.2" xml:space="preserve"><tspan class="mu">“can an RDMA connection be set up?”</tspan></text>
+<line x1="864" y1="712.6" x2="1166" y2="712.6" stroke="#eef2f7" stroke-width="0.6"/>
+<circle cx="870.00" cy="717.40" r="5.0" fill="#0f172a"/>
+<text x="870.00" y="719.56" font-size="6.0" class="w" fill="#fff" text-anchor="middle">8</text>
+<text x="880.00" y="719.60" font-size="6.9" xml:space="preserve"><tspan class="b">RDMA bandwidth normal?</tspan></text>
+<text x="1078.89" y="719.60" font-size="6.6" xml:space="preserve"><tspan class="m" font-size="6.07">ib_write_bw -x &lt;gid&gt; &lt;B&gt;</tspan></text>
+<text x="880.00" y="727.40" font-size="6.2" xml:space="preserve"><tspan class="mu">“is the real RDMA data path fast?” ≈ line rate</tspan></text>
+<line x1="864" y1="730.2" x2="1166" y2="730.2" stroke="#eef2f7" stroke-width="0.6"/>
+<circle cx="870.00" cy="735.00" r="5.0" fill="#0f172a"/>
+<text x="870.00" y="737.16" font-size="6.0" class="w" fill="#fff" text-anchor="middle">9</text>
+<text x="880.00" y="737.20" font-size="6.9" xml:space="preserve"><tspan class="b">RoCE classified right?</tspan></text>
+<text x="1057.11" y="737.20" font-size="6.6" xml:space="preserve"><tspan class="m" font-size="6.07">switch RoCE stats · ethtool -S</tspan></text>
+<text x="880.00" y="745.00" font-size="6.2" xml:space="preserve"><tspan class="mu">DSCP 26 counted as prio 3; host </tspan><tspan class="m" font-size="5.70">tx_prio3_*</tspan><tspan class="mu"> counters grow</tspan></text>
+<line x1="864" y1="747.8" x2="1166" y2="747.8" stroke="#eef2f7" stroke-width="0.6"/>
+<circle cx="870.00" cy="752.60" r="5.0" fill="#0f172a"/>
+<text x="870.00" y="754.47" font-size="5.2" class="w" fill="#fff" text-anchor="middle">10</text>
+<text x="880.00" y="754.80" font-size="6.9" xml:space="preserve"><tspan class="b">Queue 3 correct?</tspan></text>
+<text x="1089.78" y="754.80" font-size="6.6" xml:space="preserve"><tspan class="m" font-size="6.07">switch queue counters</tspan></text>
+<text x="880.00" y="762.60" font-size="6.2" xml:space="preserve"><tspan class="mu">“did the packets really enter Queue 3?”</tspan></text>
+<line x1="864" y1="765.4" x2="1166" y2="765.4" stroke="#eef2f7" stroke-width="0.6"/>
+<circle cx="870.00" cy="770.20" r="5.0" fill="#0f172a"/>
+<text x="870.00" y="772.07" font-size="5.2" class="w" fill="#fff" text-anchor="middle">11</text>
+<text x="880.00" y="772.40" font-size="6.9" xml:space="preserve"><tspan class="b">ECN works?</tspan></text>
+<text x="1097.04" y="772.40" font-size="6.6" xml:space="preserve"><tspan class="m" font-size="6.07">switch ECN counters</tspan></text>
+<text x="880.00" y="780.20" font-size="6.2" xml:space="preserve"><tspan class="mu">“did the switch warn?” B: </tspan><tspan class="m" font-size="5.70">np_ecn_marked_roce_packets</tspan></text>
+<line x1="864" y1="783.0" x2="1166" y2="783.0" stroke="#eef2f7" stroke-width="0.6"/>
+<circle cx="870.00" cy="787.80" r="5.0" fill="#0f172a"/>
+<text x="870.00" y="789.67" font-size="5.2" class="w" fill="#fff" text-anchor="middle">12</text>
+<text x="880.00" y="790.00" font-size="6.9" xml:space="preserve"><tspan class="b">DCQCN works?</tspan></text>
+<text x="1122.44" y="790.00" font-size="6.6" xml:space="preserve"><tspan class="m" font-size="6.07">CNP counters</tspan></text>
+<text x="880.00" y="797.80" font-size="6.2" xml:space="preserve"><tspan class="mu">“did B give feedback?” B </tspan><tspan class="m" font-size="5.70">np_cnp_sent</tspan><tspan class="mu">, A </tspan><tspan class="m" font-size="5.70">rp_cnp_handled</tspan></text>
+<line x1="864" y1="800.6" x2="1166" y2="800.6" stroke="#eef2f7" stroke-width="0.6"/>
+<circle cx="870.00" cy="805.40" r="5.0" fill="#0f172a"/>
+<text x="870.00" y="807.27" font-size="5.2" class="w" fill="#fff" text-anchor="middle">13</text>
+<text x="880.00" y="807.60" font-size="6.9" xml:space="preserve"><tspan class="b">PFC works?</tspan></text>
+<text x="1122.44" y="807.60" font-size="6.6" xml:space="preserve"><tspan class="m" font-size="6.07">PFC counters</tspan></text>
+<text x="880.00" y="815.40" font-size="6.2" xml:space="preserve"><tspan class="mu">“did the emergency brake engage?” </tspan><tspan class="m" font-size="5.70">ethtool -S</tspan><tspan class="mu"> </tspan><tspan class="m" font-size="5.70">*prio3_pause</tspan></text>
+<rect x="848.00" y="588.80" width="9.00" height="34.40" rx="2" fill="#64748b" stroke="#64748b" stroke-width="0.5"/>
+<text x="-6.56" y="0.00" font-size="5.4" fill="#ffffff" transform="translate(853.80,606.00) rotate(-90)" xml:space="preserve"><tspan class="w">LINK</tspan></text>
+<rect x="848.00" y="624.00" width="9.00" height="34.40" rx="2" fill="#16a34a" stroke="#16a34a" stroke-width="0.5"/>
+<text x="-2.75" y="0.00" font-size="5.4" fill="#ffffff" transform="translate(853.80,641.20) rotate(-90)" xml:space="preserve"><tspan class="w">IP</tspan></text>
+<rect x="848.00" y="659.20" width="9.00" height="69.60" rx="2" fill="#0284c7" stroke="#0284c7" stroke-width="0.5"/>
+<text x="-8.19" y="0.00" font-size="5.4" fill="#ffffff" transform="translate(853.80,694.00) rotate(-90)" xml:space="preserve"><tspan class="w">RDMA</tspan></text>
+<rect x="848.00" y="729.60" width="9.00" height="34.40" rx="2" fill="#7c3aed" stroke="#7c3aed" stroke-width="0.5"/>
+<text x="-5.31" y="0.00" font-size="5.4" fill="#ffffff" transform="translate(853.80,746.80) rotate(-90)" xml:space="preserve"><tspan class="w">QoS</tspan></text>
+<rect x="848.00" y="764.80" width="9.00" height="52.00" rx="2" fill="#ea580c" stroke="#ea580c" stroke-width="0.5"/>
+<text x="-17.92" y="0.00" font-size="5.4" fill="#ffffff" transform="translate(853.80,790.80) rotate(-90)" xml:space="preserve"><tspan class="w">CONGESTION</tspan></text>
+<text x="16.00" y="836.00" font-size="5.9" xml:space="preserve"><tspan class="mu">Compiled from 8 note screenshots (2026-10-07). Commands, counter names and values such as CNP DSCP 48 / prio 6, MTU 9000 / 9216 and the GID index are common NVIDIA RoCE defaults added for context — confirm them on your hosts and switch.</tspan></text>
+</svg>

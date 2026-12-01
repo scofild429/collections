@@ -1,0 +1,527 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 4200 2970">
+<title>Helm workflow: from chart repository to a running Kubernetes release (JupyterHub example)</title>
+<desc>A3 landscape diagram. Companion to helm-kubernetes-chart-release-guide-explained.md. Verified 2026-11-27 against Helm 4.3.2 and chart jupyterhub 4.4.3.</desc>
+<defs><style>text{white-space:pre}.s{font-family:'DejaVu Sans','Segoe UI',Arial,Helvetica,sans-serif}.m{font-family:'DejaVu Sans Mono',Menlo,Consolas,'Liberation Mono',monospace}</style>
+<marker id="ah-2f6fd0" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f6fd0"/></marker>
+<marker id="ah-2b8a57" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b8a57"/></marker>
+<marker id="ah-c2372b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c2372b"/></marker>
+<marker id="ah-7a3fd1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7a3fd1"/></marker>
+<marker id="ah-57606a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+<marker id="ah-c27c0e" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c27c0e"/></marker>
+<marker id="ah-1b1f24" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b1f24"/></marker>
+</defs>
+<rect x="0" y="0" width="4200" height="2970" rx="0" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text class="s" x="100" y="160" font-size="72" fill="#1b1f24" font-weight="700" xml:space="preserve">Helm workflow: from chart repository to a running Kubernetes release</text>
+<text class="s" x="100" y="226" font-size="34" fill="#1b1f24" xml:space="preserve">Example: JupyterHub (z2jh) · Helm 4.x · Kubernetes 1.35 · chart jupyterhub 4.4.3 → JupyterHub 5.5.3 · release jhub-prod in namespace jupyter-prod</text>
+<text class="s" x="100" y="280" font-size="27" fill="#57606a" xml:space="preserve">Read left → right, top → bottom.  Steps 1–6 prepare on your workstation · step 7 deploys · steps 8–10 operate.  Details: helm-kubernetes-chart-release-guide-explained.md</text>
+<rect x="3250" y="82" width="850" height="218" rx="12" fill="#ffffff" stroke="#d0d7de" stroke-width="2"/>
+<rect x="3270" y="106" width="52" height="36" rx="8" fill="#eaf2fd" stroke="#2f6fd0" stroke-width="3"/>
+<text class="s" x="3336" y="133" font-size="24" fill="#1b1f24" xml:space="preserve">Your workstation (Helm CLI)</text>
+<rect x="3270" y="170" width="52" height="36" rx="8" fill="#fff4e2" stroke="#c27c0e" stroke-width="3"/>
+<text class="s" x="3336" y="197" font-size="24" fill="#1b1f24" xml:space="preserve">Chart repository (remote)</text>
+<rect x="3270" y="234" width="52" height="36" rx="8" fill="#e8f6ee" stroke="#2b8a57" stroke-width="3"/>
+<text class="s" x="3336" y="261" font-size="24" fill="#1b1f24" xml:space="preserve">Kubernetes cluster</text>
+<rect x="3690" y="106" width="52" height="36" rx="8" fill="#f3ecfd" stroke="#7a3fd1" stroke-width="3"/>
+<text class="s" x="3756" y="133" font-size="24" fill="#1b1f24" xml:space="preserve">Helm release record</text>
+<rect x="3690" y="170" width="52" height="36" rx="8" fill="#f6f8fa" stroke="#8c959f" stroke-width="3" stroke-dasharray="10,8"/>
+<text class="s" x="3756" y="197" font-size="24" fill="#1b1f24" xml:space="preserve">Not managed by Helm</text>
+<rect x="3690" y="234" width="52" height="36" rx="8" fill="#fdecea" stroke="#c2372b" stroke-width="3"/>
+<text class="s" x="3756" y="261" font-size="24" fill="#1b1f24" xml:space="preserve">Failure path</text>
+<rect x="80" y="318" width="4040" height="808" rx="20" fill="#fafbfc" stroke="#e1e4e8" stroke-width="2"/>
+<text class="s" x="110" y="372" font-size="40" xml:space="preserve"><tspan fill="#1d4f9c" font-weight="700">PREPARE</tspan><tspan fill="#1b1f24">  ·  steps 1–6 run on your workstation; nothing is installed in the cluster yet</tspan></text>
+<polyline points="734,430 768,430" fill="none" stroke="#2f6fd0" stroke-width="5" stroke-linejoin="round" marker-end="url(#ah-2f6fd0)"/>
+<polyline points="1408,430 1442,430" fill="none" stroke="#2f6fd0" stroke-width="5" stroke-linejoin="round" marker-end="url(#ah-2f6fd0)"/>
+<polyline points="2082,430 2116,430" fill="none" stroke="#2f6fd0" stroke-width="5" stroke-linejoin="round" marker-end="url(#ah-2f6fd0)"/>
+<polyline points="2756,430 2790,430" fill="none" stroke="#2f6fd0" stroke-width="5" stroke-linejoin="round" marker-end="url(#ah-2f6fd0)"/>
+<polyline points="3430,430 3464,430" fill="none" stroke="#2f6fd0" stroke-width="5" stroke-linejoin="round" marker-end="url(#ah-2f6fd0)"/>
+<rect x="100" y="395" width="630" height="712" rx="18" fill="#ffffff" stroke="none" stroke-width="0"/>
+<rect x="100" y="395" width="630" height="70" rx="18" fill="#eaf2fd"/>
+<rect x="100" y="445" width="630" height="20" fill="#eaf2fd"/>
+<line x1="100" y1="465" x2="730" y2="465" stroke="#2f6fd0" stroke-width="2"/>
+<rect x="100" y="395" width="630" height="712" rx="18" fill="none" stroke="#2f6fd0" stroke-width="3"/>
+<circle cx="142" cy="430" r="25" fill="#2f6fd0"/>
+<text class="s" x="142" y="439" font-size="26" fill="#ffffff" font-weight="700" text-anchor="middle" xml:space="preserve">1</text>
+<text class="s" x="180" y="441" font-size="31" fill="#1d4f9c" font-weight="700" xml:space="preserve">Target the right cluster</text>
+<rect x="124" y="495" width="582" height="122" rx="10" fill="#f1f3f5" stroke="#d0d7de" stroke-width="2"/>
+<text class="m" x="136" y="531" font-size="24" fill="#1b1f24" xml:space="preserve">kubectl config current-context</text>
+<text class="m" x="136" y="565" font-size="24" fill="#1b1f24" xml:space="preserve">kubectl version</text>
+<text class="m" x="136" y="599" font-size="24" fill="#1b1f24" xml:space="preserve">helm version</text>
+<text class="s" x="124" y="665" font-size="23" fill="#1b1f24" font-weight="700" xml:space="preserve">Server Version = API-server version.</text>
+<text class="s" x="124" y="697" font-size="23" fill="#1b1f24" xml:space="preserve">Use it for every compatibility check.</text>
+<text class="s" x="124" y="743" font-size="23" fill="#1b1f24" font-weight="700" xml:space="preserve">Helm and kubectl are independent</text>
+<text class="s" x="124" y="775" font-size="23" fill="#1b1f24" xml:space="preserve">clients of the API server. They read</text>
+<text class="s" x="124" y="807" font-size="23" fill="#1b1f24" xml:space="preserve">the same kubeconfig; Helm does not</text>
+<text class="s" x="124" y="839" font-size="23" fill="#1b1f24" xml:space="preserve">need the kubectl binary.</text>
+<text class="s" x="124" y="886" font-size="23" fill="#1b1f24" font-weight="700" xml:space="preserve">Pin the cluster in scripts:</text>
+<text class="m" x="124" y="918" font-size="23" fill="#1b1f24" xml:space="preserve">--kube-context NAME / --kubeconfig</text>
+<text class="s" x="124" y="964" font-size="23" fill="#1b1f24" font-weight="700" xml:space="preserve">Without -n, Helm uses the namespace</text>
+<text class="s" x="124" y="996" font-size="23" fill="#1b1f24" xml:space="preserve">of the current context (often default).</text>
+<rect x="774" y="395" width="630" height="712" rx="18" fill="#ffffff" stroke="none" stroke-width="0"/>
+<rect x="774" y="395" width="630" height="70" rx="18" fill="#eaf2fd"/>
+<rect x="774" y="445" width="630" height="20" fill="#eaf2fd"/>
+<line x1="774" y1="465" x2="1404" y2="465" stroke="#2f6fd0" stroke-width="2"/>
+<rect x="774" y="395" width="630" height="712" rx="18" fill="none" stroke="#2f6fd0" stroke-width="3"/>
+<circle cx="816" cy="430" r="25" fill="#2f6fd0"/>
+<text class="s" x="816" y="439" font-size="26" fill="#ffffff" font-weight="700" text-anchor="middle" xml:space="preserve">2</text>
+<text class="s" x="854" y="441" font-size="31" fill="#1d4f9c" font-weight="700" xml:space="preserve">Check compatibility</text>
+<text class="s" x="798" y="528" font-size="24" fill="#1d4f9c" font-weight="700" xml:space="preserve">kubectl ↔ API server</text>
+<text class="s" x="814" y="562" font-size="23" fill="#1b1f24" xml:space="preserve">±1 minor → for 1.35: kubectl 1.34 – 1.36</text>
+<text class="s" x="798" y="604" font-size="24" fill="#1d4f9c" font-weight="700" xml:space="preserve">Helm ↔ Kubernetes  (n-3)</text>
+<text class="s" x="814" y="638" font-size="23" fill="#1b1f24" xml:space="preserve">Helm 4.1.x → 1.32 – 1.35</text>
+<text class="s" x="814" y="672" font-size="23" fill="#1b1f24" xml:space="preserve">Helm 4.3.x → 1.34 – 1.37</text>
+<text class="s" x="798" y="714" font-size="24" fill="#1d4f9c" font-weight="700" xml:space="preserve">Chart ↔ Kubernetes</text>
+<text class="s" x="814" y="748" font-size="23" fill="#1b1f24" xml:space="preserve">kubeVersion &#x27;&gt;=1.28.0-0&#x27;, enforced</text>
+<text class="s" x="798" y="790" font-size="24" fill="#1d4f9c" font-weight="700" xml:space="preserve">Helm ↔ chart format</text>
+<text class="s" x="814" y="824" font-size="23" fill="#1b1f24" xml:space="preserve">apiVersion: v2 (Helm 3 and Helm 4)</text>
+<text class="s" x="798" y="866" font-size="24" fill="#1d4f9c" font-weight="700" xml:space="preserve">Your values ↔ chart version</text>
+<text class="s" x="814" y="900" font-size="23" fill="#1b1f24" xml:space="preserve">keys and defaults change: read the</text>
+<text class="s" x="814" y="934" font-size="23" fill="#1b1f24" xml:space="preserve">changelog / upgrade notes first</text>
+<text class="s" x="798" y="998" font-size="22" fill="#1b1f24" font-weight="700" xml:space="preserve">Helm gives no forward guarantee:</text>
+<text class="s" x="798" y="1029" font-size="22" fill="#1b1f24" xml:space="preserve">do not run Helm against a Kubernetes</text>
+<text class="s" x="798" y="1060" font-size="22" fill="#1b1f24" xml:space="preserve">newer than the one it was built for.</text>
+<rect x="1448" y="395" width="630" height="712" rx="18" fill="#ffffff" stroke="none" stroke-width="0"/>
+<rect x="1448" y="395" width="630" height="70" rx="18" fill="#eaf2fd"/>
+<rect x="1448" y="445" width="630" height="20" fill="#eaf2fd"/>
+<line x1="1448" y1="465" x2="2078" y2="465" stroke="#2f6fd0" stroke-width="2"/>
+<rect x="1448" y="395" width="630" height="712" rx="18" fill="none" stroke="#2f6fd0" stroke-width="3"/>
+<circle cx="1490" cy="430" r="25" fill="#2f6fd0"/>
+<text class="s" x="1490" y="439" font-size="26" fill="#ffffff" font-weight="700" text-anchor="middle" xml:space="preserve">3</text>
+<text class="s" x="1528" y="441" font-size="31" fill="#1d4f9c" font-weight="700" xml:space="preserve">Register the repository</text>
+<rect x="1472" y="495" width="582" height="156" rx="10" fill="#f1f3f5" stroke="#d0d7de" stroke-width="2"/>
+<text class="m" x="1484" y="531" font-size="24" fill="#1b1f24" xml:space="preserve">helm repo add jupyterhub \</text>
+<text class="m" x="1484" y="565" font-size="24" fill="#1b1f24" xml:space="preserve">  https://hub.jupyter.org/helm-chart/</text>
+<text class="m" x="1484" y="599" font-size="24" fill="#1b1f24" xml:space="preserve">helm repo update</text>
+<text class="m" x="1484" y="633" font-size="24" fill="#1b1f24" xml:space="preserve">helm repo list</text>
+<rect x="1472" y="681" width="262" height="236" rx="12" fill="#fff4e2" stroke="#c27c0e" stroke-width="3"/>
+<text class="s" x="1486" y="713" font-size="21" fill="#8a5600" font-weight="700" xml:space="preserve">remote repository</text>
+<text class="m" x="1486" y="751" font-size="19" fill="#1b1f24" xml:space="preserve">index.yaml</text>
+<text class="m" x="1486" y="785" font-size="19" fill="#1b1f24" xml:space="preserve">jupyterhub-4.4.5.tgz</text>
+<text class="m" x="1486" y="819" font-size="19" fill="#1b1f24" xml:space="preserve">jupyterhub-4.4.3.tgz</text>
+<text class="m" x="1486" y="853" font-size="19" fill="#1b1f24" xml:space="preserve">jupyterhub-4.2.0.tgz</text>
+<text class="m" x="1486" y="887" font-size="19" fill="#1b1f24" xml:space="preserve">…</text>
+<rect x="1792" y="681" width="262" height="236" rx="12" fill="#eaf2fd" stroke="#2f6fd0" stroke-width="3"/>
+<text class="s" x="1806" y="713" font-size="21" fill="#1d4f9c" font-weight="700" xml:space="preserve">your Helm client</text>
+<text class="m" x="1806" y="751" font-size="19" fill="#1b1f24" xml:space="preserve">repositories.yaml</text>
+<text class="m" x="1806" y="785" font-size="19" fill="#1b1f24" xml:space="preserve"> jupyterhub → URL</text>
+<text class="m" x="1806" y="819" font-size="19" fill="#1b1f24" xml:space="preserve">cache/</text>
+<text class="m" x="1806" y="853" font-size="19" fill="#1b1f24" xml:space="preserve"> jupyterhub-</text>
+<text class="m" x="1806" y="887" font-size="19" fill="#1b1f24" xml:space="preserve">  index.yaml</text>
+<polyline points="1740,799 1784,799" fill="none" stroke="#c27c0e" stroke-width="5" stroke-linejoin="round" marker-end="url(#ah-c27c0e)"/>
+<text class="s" x="1763" y="785" font-size="18" fill="#8a5600" text-anchor="middle" xml:space="preserve">index</text>
+<text class="s" x="1472" y="971" font-size="22" fill="#1b1f24" font-weight="700" xml:space="preserve">The alias is local to this client.</text>
+<text class="s" x="1472" y="1002" font-size="22" fill="#1b1f24" xml:space="preserve">Another admin or CI runner may use</text>
+<text class="s" x="1472" y="1033" font-size="22" fill="#1b1f24" xml:space="preserve">a different alias for the same URL.</text>
+<text class="s" x="1472" y="1064" font-size="22" fill="#1b1f24" font-weight="700" xml:space="preserve">Nothing is sent to the cluster.</text>
+<rect x="2122" y="395" width="630" height="712" rx="18" fill="#ffffff" stroke="none" stroke-width="0"/>
+<rect x="2122" y="395" width="630" height="70" rx="18" fill="#eaf2fd"/>
+<rect x="2122" y="445" width="630" height="20" fill="#eaf2fd"/>
+<line x1="2122" y1="465" x2="2752" y2="465" stroke="#2f6fd0" stroke-width="2"/>
+<rect x="2122" y="395" width="630" height="712" rx="18" fill="none" stroke="#2f6fd0" stroke-width="3"/>
+<circle cx="2164" cy="430" r="25" fill="#2f6fd0"/>
+<text class="s" x="2164" y="439" font-size="26" fill="#ffffff" font-weight="700" text-anchor="middle" xml:space="preserve">4</text>
+<text class="s" x="2202" y="441" font-size="31" fill="#1d4f9c" font-weight="700" xml:space="preserve">Find and inspect a version</text>
+<rect x="2146" y="495" width="582" height="269" rx="10" fill="#f1f3f5" stroke="#d0d7de" stroke-width="2"/>
+<text class="m" x="2158" y="529" font-size="22" fill="#1b1f24" xml:space="preserve">helm search repo \</text>
+<text class="m" x="2158" y="560" font-size="22" fill="#1b1f24" xml:space="preserve">  jupyterhub/jupyterhub --versions</text>
+<text class="m" x="2158" y="591" font-size="22" fill="#1b1f24" xml:space="preserve">helm show chart jupyterhub/jupyterhub \</text>
+<text class="m" x="2158" y="622" font-size="22" fill="#1b1f24" xml:space="preserve">  --version 4.4.3</text>
+<text class="m" x="2158" y="653" font-size="22" fill="#1b1f24" xml:space="preserve">helm show values jupyterhub/jupyterhub \</text>
+<text class="m" x="2158" y="684" font-size="22" fill="#1b1f24" xml:space="preserve">  --version 4.4.3 &gt; default-values.yaml</text>
+<text class="m" x="2158" y="715" font-size="22" fill="#1b1f24" xml:space="preserve">helm pull jupyterhub/jupyterhub \</text>
+<text class="m" x="2158" y="746" font-size="22" fill="#1b1f24" xml:space="preserve">  --version 4.4.3 --untar</text>
+<text class="m" x="2437" y="834" font-size="36" xml:space="preserve" text-anchor="middle"><tspan fill="#8a5600" font-weight="700">jupyterhub</tspan><tspan fill="#57606a"> / </tspan><tspan fill="#1b1f24" font-weight="700">jupyterhub</tspan></text>
+<text class="s" x="2296" y="872" font-size="20" fill="#8a5600" text-anchor="middle" xml:space="preserve">local alias (yours)</text>
+<text class="s" x="2578" y="872" font-size="20" fill="#1b1f24" text-anchor="middle" xml:space="preserve">chart name (author&#x27;s)</text>
+<text class="s" x="2146" y="926" font-size="22" fill="#1b1f24" font-weight="700" xml:space="preserve">search reads the cached index:</text>
+<text class="s" x="2146" y="957" font-size="22" fill="#1b1f24" xml:space="preserve">run helm repo update first;</text>
+<text class="s" x="2146" y="988" font-size="22" fill="#1b1f24" xml:space="preserve">add --devel to see pre-releases.</text>
+<rect x="2796" y="395" width="630" height="712" rx="18" fill="#ffffff" stroke="none" stroke-width="0"/>
+<rect x="2796" y="395" width="630" height="70" rx="18" fill="#eaf2fd"/>
+<rect x="2796" y="445" width="630" height="20" fill="#eaf2fd"/>
+<line x1="2796" y1="465" x2="3426" y2="465" stroke="#2f6fd0" stroke-width="2"/>
+<rect x="2796" y="395" width="630" height="712" rx="18" fill="none" stroke="#2f6fd0" stroke-width="3"/>
+<circle cx="2838" cy="430" r="25" fill="#2f6fd0"/>
+<text class="s" x="2838" y="439" font-size="26" fill="#ffffff" font-weight="700" text-anchor="middle" xml:space="preserve">5</text>
+<text class="s" x="2876" y="441" font-size="31" fill="#1d4f9c" font-weight="700" xml:space="preserve">Write only your overrides</text>
+<rect x="2820" y="495" width="582" height="207" rx="10" fill="#f1f3f5" stroke="#d0d7de" stroke-width="2"/>
+<text class="m" x="2832" y="529" font-size="22" xml:space="preserve"><tspan fill="#57606a"># config-prod.yaml</tspan></text>
+<text class="m" x="2832" y="560" font-size="22" fill="#1b1f24" xml:space="preserve">proxy:</text>
+<text class="m" x="2832" y="591" font-size="22" fill="#1b1f24" xml:space="preserve">  service: {type: LoadBalancer}</text>
+<text class="m" x="2832" y="622" font-size="22" fill="#1b1f24" xml:space="preserve">singleuser:</text>
+<text class="m" x="2832" y="653" font-size="22" fill="#1b1f24" xml:space="preserve">  memory: {limit: 4G, guarantee: 1G}</text>
+<text class="m" x="2832" y="684" font-size="22" fill="#1b1f24" xml:space="preserve">  storage: {capacity: 10Gi}</text>
+<text class="s" x="2820" y="740" font-size="24" fill="#1d4f9c" font-weight="700" xml:space="preserve">Values precedence (top wins)</text>
+<rect x="2820" y="754" width="582" height="70" rx="8" fill="#2f6fd0" stroke="none" stroke-width="0"/>
+<text class="s" x="2834" y="783" font-size="20" fill="#ffffff" font-weight="700" xml:space="preserve">--set / --set-json / --set-file</text>
+<text class="s" x="2834" y="811" font-size="20" fill="#ffffff" xml:space="preserve">(right-most wins)</text>
+<rect x="2820" y="830" width="582" height="70" rx="8" fill="#6f9be0" stroke="none" stroke-width="0"/>
+<text class="s" x="2834" y="859" font-size="20" fill="#ffffff" font-weight="700" xml:space="preserve">-f base.yaml -f prod.yaml</text>
+<text class="s" x="2834" y="887" font-size="20" fill="#ffffff" xml:space="preserve">(right-most file wins)</text>
+<rect x="2820" y="906" width="582" height="70" rx="8" fill="#b9cff2" stroke="none" stroke-width="0"/>
+<text class="s" x="2834" y="935" font-size="20" fill="#1b1f24" font-weight="700" xml:space="preserve">previous revision&#x27;s values: only if no</text>
+<text class="s" x="2834" y="963" font-size="20" fill="#1b1f24" xml:space="preserve">-f/--set is given, or with --reuse-values</text>
+<rect x="2820" y="982" width="582" height="42" rx="8" fill="#e3ecfb" stroke="none" stroke-width="0"/>
+<text class="s" x="2834" y="1011" font-size="20" fill="#1b1f24" font-weight="700" xml:space="preserve">chart defaults: values.yaml</text>
+<text class="s" x="2820" y="1056" font-size="21" fill="#57606a" xml:space="preserve">→ then validated by values.schema.json</text>
+<rect x="3470" y="395" width="630" height="712" rx="18" fill="#ffffff" stroke="none" stroke-width="0"/>
+<rect x="3470" y="395" width="630" height="70" rx="18" fill="#eaf2fd"/>
+<rect x="3470" y="445" width="630" height="20" fill="#eaf2fd"/>
+<line x1="3470" y1="465" x2="4100" y2="465" stroke="#2f6fd0" stroke-width="2"/>
+<rect x="3470" y="395" width="630" height="712" rx="18" fill="none" stroke="#2f6fd0" stroke-width="3"/>
+<circle cx="3512" cy="430" r="25" fill="#2f6fd0"/>
+<text class="s" x="3512" y="439" font-size="26" fill="#ffffff" font-weight="700" text-anchor="middle" xml:space="preserve">6</text>
+<text class="s" x="3550" y="441" font-size="31" fill="#1d4f9c" font-weight="700" xml:space="preserve">Render and dry-run</text>
+<rect x="3494" y="495" width="582" height="145" rx="10" fill="#f1f3f5" stroke="#d0d7de" stroke-width="2"/>
+<text class="m" x="3506" y="529" font-size="22" fill="#1b1f24" xml:space="preserve">helm template jhub-prod \</text>
+<text class="m" x="3506" y="560" font-size="22" fill="#1b1f24" xml:space="preserve">  jupyterhub/jupyterhub \</text>
+<text class="m" x="3506" y="591" font-size="22" fill="#1b1f24" xml:space="preserve">  -n jupyter-prod --version 4.4.3 \</text>
+<text class="m" x="3506" y="622" font-size="22" fill="#1b1f24" xml:space="preserve">  -f config-prod.yaml &gt; rendered.yaml</text>
+<text class="s" x="3494" y="676" font-size="22" fill="#1b1f24" font-weight="700" xml:space="preserve">Offline: merge → schema and</text>
+<text class="s" x="3494" y="706" font-size="22" fill="#1b1f24" xml:space="preserve">kubeVersion check → render. lookup()</text>
+<text class="s" x="3494" y="736" font-size="22" fill="#1b1f24" xml:space="preserve">is empty, Capabilities are defaults.</text>
+<rect x="3494" y="762" width="582" height="145" rx="10" fill="#f1f3f5" stroke="#d0d7de" stroke-width="2"/>
+<text class="m" x="3506" y="796" font-size="22" fill="#1b1f24" xml:space="preserve">helm upgrade --install jhub-prod \</text>
+<text class="m" x="3506" y="827" font-size="22" fill="#1b1f24" xml:space="preserve">  jupyterhub/jupyterhub -n jupyter-prod \</text>
+<text class="m" x="3506" y="858" font-size="22" fill="#1b1f24" xml:space="preserve">  --version 4.4.3 -f config-prod.yaml \</text>
+<text class="m" x="3506" y="889" font-size="22" fill="#1b1f24" xml:space="preserve">  --dry-run=server</text>
+<text class="s" x="3494" y="943" font-size="22" fill="#1b1f24" font-weight="700" xml:space="preserve">API server validates; nothing persists.</text>
+<text class="s" x="3494" y="973" font-size="22" fill="#1b1f24" xml:space="preserve">--dry-run=client still needs the cluster</text>
+<text class="s" x="3494" y="1003" font-size="22" fill="#1b1f24" xml:space="preserve">(it reads the release history).</text>
+<rect x="80" y="1146" width="4040" height="1124" rx="20" fill="#fafbfc" stroke="#e1e4e8" stroke-width="2"/>
+<text class="s" x="110" y="1198" font-size="40" xml:space="preserve"><tspan fill="#1d6640" font-weight="700">DEPLOY</tspan><tspan fill="#1b1f24">  ·  step 7: helm upgrade --install, what Helm does</tspan></text>
+<text class="s" x="2190" y="1198" font-size="40" xml:space="preserve"><tspan fill="#1d6640" font-weight="700">KUBERNETES CLUSTER</tspan><tspan fill="#1b1f24">  ·  what exists afterwards</tspan></text>
+<rect x="100" y="1222" width="2011" height="262" rx="14" fill="#ffffff" stroke="#d0d7de" stroke-width="2"/>
+<circle cx="146" cy="1268" r="26" fill="#2b8a57"/>
+<text class="s" x="146" y="1277" font-size="26" fill="#ffffff" font-weight="700" text-anchor="middle" xml:space="preserve">7</text>
+<text class="m" x="190" y="1284" font-size="33" xml:space="preserve"><tspan fill="#1b1f24" font-weight="700">helm upgrade </tspan><tspan fill="#57606a">--install --cleanup-on-fail</tspan><tspan fill="#1b1f24"> \</tspan></text>
+<text class="m" x="190" y="1336" font-size="33" xml:space="preserve"><tspan fill="#1b1f24">  </tspan><tspan fill="#5a2aa6" font-weight="700">jhub-prod</tspan><tspan fill="#1b1f24"> </tspan><tspan fill="#8a5600" font-weight="700">jupyterhub/jupyterhub</tspan><tspan fill="#1b1f24"> \</tspan></text>
+<text class="m" x="190" y="1388" font-size="33" xml:space="preserve"><tspan fill="#57606a">  --namespace </tspan><tspan fill="#1d6640" font-weight="700">jupyter-prod</tspan><tspan fill="#57606a"> --create-namespace</tspan><tspan fill="#1b1f24"> \</tspan></text>
+<text class="m" x="190" y="1440" font-size="33" xml:space="preserve"><tspan fill="#57606a">  --version </tspan><tspan fill="#1d4f9c" font-weight="700">4.4.3</tspan><tspan fill="#57606a"> --values </tspan><tspan fill="#b4235a" font-weight="700">config-prod.yaml</tspan></text>
+<circle cx="1206" cy="1253" r="8" fill="#5a2aa6"/>
+<text class="s" x="1224" y="1261" font-size="21" xml:space="preserve"><tspan fill="#5a2aa6" font-weight="700" class="m">jhub-prod</tspan><tspan fill="#1b1f24">: release name. You choose it; reuse it in every later command.</tspan></text>
+<circle cx="1206" cy="1286" r="8" fill="#8a5600"/>
+<text class="s" x="1224" y="1294" font-size="21" xml:space="preserve"><tspan fill="#8a5600" font-weight="700" class="m">jupyterhub/jupyterhub</tspan><tspan fill="#1b1f24">: chart reference = local repo alias / chart name.</tspan></text>
+<circle cx="1206" cy="1319" r="8" fill="#1d6640"/>
+<text class="s" x="1224" y="1327" font-size="21" xml:space="preserve"><tspan fill="#1d6640" font-weight="700" class="m">jupyter-prod</tspan><tspan fill="#1b1f24">: namespace; holds the release record and the resources.</tspan></text>
+<circle cx="1206" cy="1352" r="8" fill="#1d4f9c"/>
+<text class="s" x="1224" y="1360" font-size="21" xml:space="preserve"><tspan fill="#1d4f9c" font-weight="700" class="m">4.4.3</tspan><tspan fill="#1b1f24">: chart version (not Helm, not JupyterHub). Always pin it.</tspan></text>
+<circle cx="1206" cy="1385" r="8" fill="#b4235a"/>
+<text class="s" x="1224" y="1393" font-size="21" xml:space="preserve"><tspan fill="#b4235a" font-weight="700" class="m">config-prod.yaml</tspan><tspan fill="#1b1f24">: your overrides; repeat -f, the right-most file wins.</tspan></text>
+<circle cx="1206" cy="1418" r="8" fill="#57606a"/>
+<text class="s" x="1224" y="1426" font-size="21" xml:space="preserve"><tspan fill="#57606a" font-weight="700" class="m">--install</tspan><tspan fill="#1b1f24">: install if missing, otherwise upgrade (same command).</tspan></text>
+<circle cx="1206" cy="1451" r="8" fill="#57606a"/>
+<text class="s" x="1224" y="1459" font-size="21" xml:space="preserve"><tspan fill="#57606a" font-weight="700" class="m">--create-namespace, --cleanup-on-fail</tspan><tspan fill="#1b1f24">: effect depends on the path below.</tspan></text>
+<polygon points="805,1602 1105,1510 1405,1602 1105,1694" fill="#ffffff" stroke="#1b1f24" stroke-width="3"/>
+<text class="s" x="1105" y="1594" font-size="25" fill="#1b1f24" font-weight="700" text-anchor="middle" xml:space="preserve">Release jhub-prod already</text>
+<text class="s" x="1105" y="1628" font-size="25" fill="#1b1f24" font-weight="700" text-anchor="middle" xml:space="preserve">exists in jupyter-prod?</text>
+<rect x="100" y="1510" width="660" height="190" rx="14" fill="#ffffff" stroke="#2f6fd0" stroke-width="3"/>
+<text class="s" x="122" y="1550" font-size="25" xml:space="preserve"><tspan fill="#1d4f9c" font-weight="700">NO → INSTALL path</tspan><tspan fill="#57606a">  (first run)</tspan></text>
+<text class="s" x="122" y="1588" font-size="22" fill="#1b1f24" xml:space="preserve">• --create-namespace creates the namespace</text>
+<text class="s" x="122" y="1619" font-size="22" fill="#1b1f24" xml:space="preserve">• --cleanup-on-fail has no effect here</text>
+<text class="s" x="122" y="1650" font-size="22" fill="#1b1f24" xml:space="preserve">• the result becomes revision 1</text>
+<text class="s" x="122" y="1681" font-size="22" fill="#1b1f24" xml:space="preserve">• a failure leaves objects + a failed revision</text>
+<rect x="1451" y="1510" width="660" height="190" rx="14" fill="#ffffff" stroke="#2b8a57" stroke-width="3"/>
+<text class="s" x="1473" y="1550" font-size="25" xml:space="preserve"><tspan fill="#1d6640" font-weight="700">YES → UPGRADE path</tspan><tspan fill="#57606a">  (revision N+1)</tspan></text>
+<text class="s" x="1473" y="1588" font-size="22" fill="#1b1f24" xml:space="preserve">• -f/--set given → only those (+ defaults)</text>
+<text class="s" x="1473" y="1619" font-size="22" fill="#1b1f24" xml:space="preserve">• none given → previous values are reused</text>
+<text class="s" x="1473" y="1650" font-size="22" fill="#1b1f24" xml:space="preserve">• --cleanup-on-fail deletes objects new in N+1</text>
+<text class="s" x="1473" y="1681" font-size="22" fill="#1b1f24" xml:space="preserve">• latest revision pending-* → refused</text>
+<polyline points="805,1602 766,1602" fill="none" stroke="#1b1f24" stroke-width="4" stroke-linejoin="round" marker-end="url(#ah-1b1f24)"/>
+<polyline points="1405,1602 1445,1602" fill="none" stroke="#1b1f24" stroke-width="4" stroke-linejoin="round" marker-end="url(#ah-1b1f24)"/>
+<rect x="100" y="1748" width="472" height="120" rx="12" fill="#eaf2fd" stroke="#2f6fd0" stroke-width="3"/>
+<circle cx="130" cy="1780" r="18" fill="#2f6fd0"/>
+<text class="s" x="130" y="1788" font-size="22" fill="#ffffff" font-weight="700" text-anchor="middle" xml:space="preserve">a</text>
+<text class="s" x="158" y="1789" font-size="26" fill="#1d4f9c" font-weight="700" xml:space="preserve">Load the chart</text>
+<text class="s" x="118" y="1826" font-size="21" fill="#1b1f24" xml:space="preserve">jupyterhub-4.4.3.tgz from the</text>
+<text class="s" x="118" y="1854" font-size="21" fill="#1b1f24" xml:space="preserve">local cache or the repo URL</text>
+<rect x="613" y="1748" width="472" height="120" rx="12" fill="#eaf2fd" stroke="#2f6fd0" stroke-width="3"/>
+<circle cx="643" cy="1780" r="18" fill="#2f6fd0"/>
+<text class="s" x="643" y="1788" font-size="22" fill="#ffffff" font-weight="700" text-anchor="middle" xml:space="preserve">b</text>
+<text class="s" x="671" y="1789" font-size="26" fill="#1d4f9c" font-weight="700" xml:space="preserve">Merge values</text>
+<text class="s" x="631" y="1826" font-size="21" fill="#1b1f24" xml:space="preserve">defaults ⊕ previous? ⊕ -f ⊕ --set</text>
+<text class="s" x="631" y="1854" font-size="21" fill="#1b1f24" xml:space="preserve">(later sources win)</text>
+<rect x="1126" y="1748" width="472" height="120" rx="12" fill="#eaf2fd" stroke="#2f6fd0" stroke-width="3"/>
+<circle cx="1156" cy="1780" r="18" fill="#2f6fd0"/>
+<text class="s" x="1156" y="1788" font-size="22" fill="#ffffff" font-weight="700" text-anchor="middle" xml:space="preserve">c</text>
+<text class="s" x="1184" y="1789" font-size="26" fill="#1d4f9c" font-weight="700" xml:space="preserve">Validate</text>
+<text class="s" x="1144" y="1826" font-size="21" fill="#1b1f24" xml:space="preserve">values.schema.json, and</text>
+<text class="s" x="1144" y="1854" font-size="21" fill="#1b1f24" xml:space="preserve">kubeVersion vs. the API server</text>
+<rect x="1639" y="1748" width="472" height="120" rx="12" fill="#eaf2fd" stroke="#2f6fd0" stroke-width="3"/>
+<circle cx="1669" cy="1780" r="18" fill="#2f6fd0"/>
+<text class="s" x="1669" y="1788" font-size="22" fill="#ffffff" font-weight="700" text-anchor="middle" xml:space="preserve">d</text>
+<text class="s" x="1697" y="1789" font-size="26" fill="#1d4f9c" font-weight="700" xml:space="preserve">Render templates</text>
+<text class="s" x="1657" y="1826" font-size="21" fill="#1b1f24" xml:space="preserve">→ manifests, hooks, NOTES.txt</text>
+<text class="s" x="1657" y="1854" font-size="21" fill="#1b1f24" xml:space="preserve">.Release.Name = jhub-prod</text>
+<rect x="100" y="1922" width="472" height="120" rx="12" fill="#f3ecfd" stroke="#7a3fd1" stroke-width="3"/>
+<circle cx="130" cy="1954" r="18" fill="#7a3fd1"/>
+<text class="s" x="130" y="1962" font-size="22" fill="#ffffff" font-weight="700" text-anchor="middle" xml:space="preserve">e</text>
+<text class="s" x="158" y="1963" font-size="26" fill="#5a2aa6" font-weight="700" xml:space="preserve">Record revision N</text>
+<text class="s" x="118" y="2000" font-size="21" fill="#1b1f24" xml:space="preserve">Secret sh.helm.release.v1.</text>
+<text class="s" x="118" y="2028" font-size="21" fill="#1b1f24" xml:space="preserve">jhub-prod.vN = pending-*</text>
+<rect x="613" y="1922" width="472" height="120" rx="12" fill="#e8f6ee" stroke="#2b8a57" stroke-width="3"/>
+<circle cx="643" cy="1954" r="18" fill="#2b8a57"/>
+<text class="s" x="643" y="1962" font-size="22" fill="#ffffff" font-weight="700" text-anchor="middle" xml:space="preserve">f</text>
+<text class="s" x="671" y="1963" font-size="26" fill="#1d6640" font-weight="700" xml:space="preserve">Run pre-hooks</text>
+<text class="s" x="631" y="2000" font-size="21" fill="#1b1f24" xml:space="preserve">pre-install / pre-upgrade Jobs</text>
+<text class="s" x="631" y="2028" font-size="21" fill="#1b1f24" xml:space="preserve">z2jh image-puller, ≤ --timeout</text>
+<rect x="1126" y="1922" width="472" height="120" rx="12" fill="#e8f6ee" stroke="#2b8a57" stroke-width="3"/>
+<circle cx="1156" cy="1954" r="18" fill="#2b8a57"/>
+<text class="s" x="1156" y="1962" font-size="22" fill="#ffffff" font-weight="700" text-anchor="middle" xml:space="preserve">g</text>
+<text class="s" x="1184" y="1963" font-size="26" fill="#1d6640" font-weight="700" xml:space="preserve">Apply the objects</text>
+<text class="s" x="1144" y="2000" font-size="21" fill="#1b1f24" xml:space="preserve">create / update / delete via</text>
+<text class="s" x="1144" y="2028" font-size="21" fill="#1b1f24" xml:space="preserve">server-side apply (Helm 4)</text>
+<rect x="1639" y="1922" width="472" height="120" rx="12" fill="#e8f6ee" stroke="#2b8a57" stroke-width="3"/>
+<circle cx="1669" cy="1954" r="18" fill="#2b8a57"/>
+<text class="s" x="1669" y="1962" font-size="22" fill="#ffffff" font-weight="700" text-anchor="middle" xml:space="preserve">h</text>
+<text class="s" x="1697" y="1963" font-size="26" fill="#1d6640" font-weight="700" xml:space="preserve">Wait, then post-hooks</text>
+<text class="s" x="1657" y="2000" font-size="21" fill="#1b1f24" xml:space="preserve">--wait: until ready ≤ --timeout</text>
+<text class="s" x="1657" y="2028" font-size="21" fill="#1b1f24" xml:space="preserve">default hookOnly: hooks only</text>
+<polyline points="575,1808 608,1808" fill="none" stroke="#2f6fd0" stroke-width="5" stroke-linejoin="round" marker-end="url(#ah-2f6fd0)"/>
+<polyline points="575,1982 608,1982" fill="none" stroke="#2b8a57" stroke-width="5" stroke-linejoin="round" marker-end="url(#ah-2b8a57)"/>
+<polyline points="1088,1808 1121,1808" fill="none" stroke="#2f6fd0" stroke-width="5" stroke-linejoin="round" marker-end="url(#ah-2f6fd0)"/>
+<polyline points="1088,1982 1121,1982" fill="none" stroke="#2b8a57" stroke-width="5" stroke-linejoin="round" marker-end="url(#ah-2b8a57)"/>
+<polyline points="1601,1808 1634,1808" fill="none" stroke="#2f6fd0" stroke-width="5" stroke-linejoin="round" marker-end="url(#ah-2f6fd0)"/>
+<polyline points="1601,1982 1634,1982" fill="none" stroke="#2b8a57" stroke-width="5" stroke-linejoin="round" marker-end="url(#ah-2b8a57)"/>
+<polyline points="336,1700 336,1742" fill="none" stroke="#1b1f24" stroke-width="4" stroke-linejoin="round" marker-end="url(#ah-1b1f24)"/>
+<polyline points="1781,1700 1781,1722 336,1722" fill="none" stroke="#1b1f24" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="1875,1868 1875,1880 336,1880 336,1916" fill="none" stroke="#1b1f24" stroke-width="4" stroke-linejoin="round" marker-end="url(#ah-1b1f24)"/>
+<text class="s" x="1105" y="1910" font-size="20" fill="#57606a" text-anchor="middle" font-style="italic" xml:space="preserve">a–d run locally on your workstation  ·  e–h go through kube-apiserver</text>
+<polyline points="1875,2042 1875,2068 595,2068 595,2082" fill="none" stroke="#2b8a57" stroke-width="4" stroke-linejoin="round" marker-end="url(#ah-2b8a57)"/>
+<polyline points="1615,2068 1615,2082" fill="none" stroke="#c2372b" stroke-width="4" stroke-linejoin="round" marker-end="url(#ah-c2372b)"/>
+<rect x="100" y="2088" width="990" height="168" rx="14" fill="#e8f6ee" stroke="#2b8a57" stroke-width="3"/>
+<text class="s" x="122" y="2128" font-size="26" fill="#1d6640" font-weight="700" xml:space="preserve">✔ Success</text>
+<text class="s" x="122" y="2166" font-size="22" fill="#1b1f24" xml:space="preserve">revision N → deployed; the previous one → superseded</text>
+<text class="s" x="122" y="2197" font-size="22" fill="#1b1f24" xml:space="preserve">revisions beyond --history-max (default 10) are pruned</text>
+<text class="s" x="122" y="2228" font-size="22" fill="#1b1f24" xml:space="preserve">NOTES.txt is printed (later: helm get notes)</text>
+<rect x="1121" y="2088" width="990" height="168" rx="14" fill="#fdecea" stroke="#c2372b" stroke-width="3"/>
+<text class="s" x="1143" y="2128" font-size="26" xml:space="preserve"><tspan fill="#9b2a20" font-weight="700">✖ Failure</tspan><tspan fill="#57606a">  (errors in a–d stop before anything is written)</tspan></text>
+<text class="s" x="1143" y="2166" font-size="22" fill="#1b1f24" xml:space="preserve">revision N → failed (objects already applied stay)</text>
+<text class="s" x="1143" y="2197" font-size="22" fill="#1b1f24" xml:space="preserve">--cleanup-on-fail (upgrade path): delete objects created by N</text>
+<text class="s" x="1143" y="2228" font-size="22" fill="#1b1f24" xml:space="preserve">--rollback-on-failure: install → uninstall; upgrade → last good rev.</text>
+<rect x="2160" y="1222" width="1940" height="1034" rx="18" fill="#ffffff" stroke="#2b8a57" stroke-width="4"/>
+<rect x="2190" y="1282" width="1880" height="60" rx="10" fill="#e8f6ee" stroke="#2b8a57" stroke-width="3"/>
+<text class="s" x="3130" y="1322" font-size="24" xml:space="preserve" text-anchor="middle"><tspan fill="#1d6640" font-weight="700" class="m">kube-apiserver</tspan><tspan fill="#1b1f24">  ·  Kubernetes 1.35.x  ·  the single entry point for Helm and kubectl</tspan></text>
+<text class="s" x="2190" y="1262" font-size="22" fill="#57606a" font-style="italic" xml:space="preserve">current kube context</text>
+<polyline points="2114,1982 2136,1982 2136,1312 2183,1312" fill="none" stroke="#2b8a57" stroke-width="5" stroke-linejoin="round" marker-end="url(#ah-2b8a57)"/>
+<rect x="2190" y="1362" width="1282" height="874" rx="14" fill="#ffffff" stroke="#2b8a57" stroke-width="3"/>
+<text class="s" x="2212" y="1400" font-size="25" xml:space="preserve"><tspan fill="#1d6640" font-weight="700">namespace </tspan><tspan fill="#1d6640" font-weight="700" class="m">jupyter-prod</tspan><tspan fill="#1b1f24">  ·  release </tspan><tspan fill="#5a2aa6" font-weight="700" class="m">jhub-prod</tspan><tspan fill="#1b1f24">  ·  chart jupyterhub-4.4.3</tspan></text>
+<rect x="2210" y="1420" width="1242" height="372" rx="12" fill="#f7fbf8" stroke="#9bc9ab" stroke-width="2"/>
+<text class="s" x="2228" y="1452" font-size="22" fill="#1d6640" font-weight="700" xml:space="preserve">Helm-managed objects (helm get manifest), with fixed names</text>
+<rect x="2228" y="1470" width="393" height="66" rx="10" fill="#ffffff" stroke="#9bc9ab" stroke-width="2"/>
+<text class="s" x="2242" y="1494" font-size="18" fill="#57606a" xml:space="preserve">Deployment</text>
+<text class="m" x="2242" y="1522" font-size="21" fill="#1b1f24" font-weight="700" xml:space="preserve">hub</text>
+<rect x="2635" y="1470" width="393" height="66" rx="10" fill="#ffffff" stroke="#9bc9ab" stroke-width="2"/>
+<text class="s" x="2649" y="1494" font-size="18" fill="#57606a" xml:space="preserve">Deployment</text>
+<text class="m" x="2649" y="1522" font-size="21" fill="#1b1f24" font-weight="700" xml:space="preserve">proxy</text>
+<rect x="3041" y="1470" width="393" height="66" rx="10" fill="#ffffff" stroke="#9bc9ab" stroke-width="2"/>
+<text class="s" x="3055" y="1494" font-size="18" fill="#57606a" xml:space="preserve">Deployment</text>
+<text class="m" x="3055" y="1522" font-size="21" fill="#1b1f24" font-weight="700" xml:space="preserve">user-scheduler</text>
+<rect x="2228" y="1548" width="393" height="66" rx="10" fill="#ffffff" stroke="#9bc9ab" stroke-width="2"/>
+<text class="s" x="2242" y="1572" font-size="18" fill="#57606a" xml:space="preserve">Service</text>
+<text class="m" x="2242" y="1600" font-size="21" fill="#1b1f24" font-weight="700" xml:space="preserve">hub</text>
+<rect x="2635" y="1548" width="393" height="66" rx="10" fill="#ffffff" stroke="#9bc9ab" stroke-width="2"/>
+<text class="s" x="2649" y="1572" font-size="18" fill="#57606a" xml:space="preserve">Service</text>
+<text class="m" x="2649" y="1600" font-size="21" fill="#1b1f24" font-weight="700" xml:space="preserve">proxy-api</text>
+<rect x="3041" y="1548" width="393" height="66" rx="10" fill="#ffffff" stroke="#9bc9ab" stroke-width="2"/>
+<text class="s" x="3055" y="1572" font-size="18" fill="#57606a" xml:space="preserve">Service · type LoadBalancer</text>
+<text class="m" x="3055" y="1600" font-size="21" fill="#1b1f24" font-weight="700" xml:space="preserve">proxy-public</text>
+<rect x="2228" y="1626" width="393" height="66" rx="10" fill="#fff4e2" stroke="#c27c0e" stroke-width="2"/>
+<text class="s" x="2242" y="1650" font-size="18" fill="#57606a" xml:space="preserve">PVC · the hub database</text>
+<text class="m" x="2242" y="1678" font-size="21" fill="#1b1f24" font-weight="700" xml:space="preserve">hub-db-dir</text>
+<rect x="2635" y="1626" width="393" height="66" rx="10" fill="#ffffff" stroke="#9bc9ab" stroke-width="2"/>
+<text class="s" x="2649" y="1650" font-size="18" fill="#57606a" xml:space="preserve">Secret + ConfigMap</text>
+<text class="m" x="2649" y="1678" font-size="21" fill="#1b1f24" font-weight="700" xml:space="preserve">hub</text>
+<rect x="3041" y="1626" width="393" height="66" rx="10" fill="#ffffff" stroke="#9bc9ab" stroke-width="2"/>
+<text class="s" x="3055" y="1650" font-size="18" fill="#57606a" xml:space="preserve">NetworkPolicy ×3</text>
+<text class="m" x="3055" y="1678" font-size="21" fill="#1b1f24" font-weight="700" xml:space="preserve">hub · proxy · singleuser</text>
+<rect x="2228" y="1704" width="393" height="66" rx="10" fill="#ffffff" stroke="#9bc9ab" stroke-width="2"/>
+<text class="s" x="2242" y="1728" font-size="18" fill="#57606a" xml:space="preserve">DaemonSet</text>
+<text class="m" x="2242" y="1756" font-size="21" fill="#1b1f24" font-weight="700" xml:space="preserve">continuous-image-puller</text>
+<rect x="2635" y="1704" width="393" height="66" rx="10" fill="#ffffff" stroke="#9bc9ab" stroke-width="2"/>
+<text class="s" x="2649" y="1728" font-size="18" fill="#57606a" xml:space="preserve">StatefulSet</text>
+<text class="m" x="2649" y="1756" font-size="21" fill="#1b1f24" font-weight="700" xml:space="preserve">user-placeholder</text>
+<rect x="3041" y="1704" width="393" height="66" rx="10" fill="#ffffff" stroke="#9bc9ab" stroke-width="2"/>
+<text class="s" x="3055" y="1728" font-size="18" fill="#57606a" xml:space="preserve">ServiceAccount · Role · PDB …</text>
+<text class="m" x="3055" y="1756" font-size="21" fill="#1b1f24" font-weight="700" xml:space="preserve">hub, user-scheduler …</text>
+<text class="s" x="2212" y="1826" font-size="22" fill="#57606a" font-style="italic" xml:space="preserve">Fixed names → only one z2jh release per namespace.</text>
+<rect x="2210" y="1842" width="610" height="374" rx="12" fill="#f3ecfd" stroke="#7a3fd1" stroke-width="3"/>
+<text class="s" x="2228" y="1876" font-size="23" fill="#5a2aa6" font-weight="700" xml:space="preserve">Helm release records (Secrets)</text>
+<rect x="2228" y="1894" width="574" height="44" rx="8" fill="#ffffff" stroke="#7a3fd1" stroke-width="2"/>
+<text class="m" x="2240" y="1924" font-size="19" fill="#1b1f24" xml:space="preserve">sh.helm.release.v1.jhub-prod.v1</text>
+<text class="s" x="2790" y="1924" font-size="18" fill="#57606a" font-weight="700" text-anchor="end" xml:space="preserve">superseded</text>
+<rect x="2228" y="1946" width="574" height="44" rx="8" fill="#ffffff" stroke="#7a3fd1" stroke-width="2"/>
+<text class="m" x="2240" y="1976" font-size="19" fill="#1b1f24" xml:space="preserve">sh.helm.release.v1.jhub-prod.v2</text>
+<text class="s" x="2790" y="1976" font-size="18" fill="#57606a" font-weight="700" text-anchor="end" xml:space="preserve">superseded</text>
+<rect x="2228" y="1998" width="574" height="44" rx="8" fill="#ffffff" stroke="#7a3fd1" stroke-width="2"/>
+<text class="m" x="2240" y="2028" font-size="19" fill="#1b1f24" xml:space="preserve">sh.helm.release.v1.jhub-prod.vN</text>
+<text class="s" x="2790" y="2028" font-size="18" fill="#1d6640" font-weight="700" text-anchor="end" xml:space="preserve">deployed</text>
+<text class="s" x="2228" y="2074" font-size="20" fill="#1b1f24" xml:space="preserve">type helm.sh/release.v1 · label owner=helm</text>
+<text class="s" x="2228" y="2104" font-size="20" fill="#1b1f24" xml:space="preserve">each one holds chart + values + manifest</text>
+<text class="s" x="2228" y="2134" font-size="20" fill="#1b1f24" xml:space="preserve">→ rollback works without the repository</text>
+<text class="s" x="2228" y="2164" font-size="20" fill="#1b1f24" xml:space="preserve">→ readable by anyone who can read Secrets</text>
+<rect x="2840" y="1842" width="612" height="374" rx="12" fill="#f6f8fa" stroke="#8c959f" stroke-width="3" stroke-dasharray="12,9"/>
+<text class="s" x="2858" y="1876" font-size="23" fill="#57606a" font-weight="700" xml:space="preserve">Created at runtime by the hub</text>
+<text class="s" x="2858" y="1906" font-size="20" fill="#57606a" xml:space="preserve">(KubeSpawner), not part of the release</text>
+<rect x="2858" y="1928" width="576" height="66" rx="10" fill="#ffffff" stroke="#8c959f" stroke-width="2"/>
+<text class="s" x="2872" y="1952" font-size="18" fill="#57606a" xml:space="preserve">Pod (one per running user server)</text>
+<text class="m" x="2872" y="1980" font-size="21" fill="#1b1f24" font-weight="700" xml:space="preserve">jupyter-&lt;user&gt;</text>
+<rect x="2858" y="2008" width="576" height="66" rx="10" fill="#ffffff" stroke="#8c959f" stroke-width="2"/>
+<text class="s" x="2872" y="2032" font-size="18" fill="#57606a" xml:space="preserve">PersistentVolumeClaim (home directory)</text>
+<text class="m" x="2872" y="2060" font-size="21" fill="#1b1f24" font-weight="700" xml:space="preserve">claim-&lt;user&gt;</text>
+<text class="s" x="2858" y="2126" font-size="20" fill="#1b1f24" xml:space="preserve">Helm never rolls them back and</text>
+<text class="s" x="2858" y="2156" font-size="20" fill="#1b1f24" xml:space="preserve">helm uninstall does not delete them.</text>
+<rect x="3492" y="1362" width="578" height="214" rx="14" fill="#ffffff" stroke="#2b8a57" stroke-width="3"/>
+<text class="s" x="3512" y="1400" font-size="24" xml:space="preserve"><tspan fill="#1d6640" font-weight="700">namespace </tspan><tspan fill="#1d6640" font-weight="700" class="m">jupyter-test</tspan></text>
+<text class="s" x="3512" y="1438" font-size="21" fill="#1b1f24" font-weight="700" xml:space="preserve">release jhub-test</text>
+<text class="s" x="3512" y="1468" font-size="21" fill="#1b1f24" xml:space="preserve">chart jupyterhub-4.4.3 · config-test.yaml</text>
+<text class="s" x="3512" y="1498" font-size="21" fill="#1b1f24" xml:space="preserve">own revisions, own proxy-public LB/IP</text>
+<rect x="3492" y="1594" width="578" height="214" rx="14" fill="#ffffff" stroke="#2b8a57" stroke-width="3"/>
+<text class="s" x="3512" y="1632" font-size="24" xml:space="preserve"><tspan fill="#1d6640" font-weight="700">namespace </tspan><tspan fill="#1d6640" font-weight="700" class="m">jupyter-dev</tspan></text>
+<text class="s" x="3512" y="1670" font-size="21" fill="#1b1f24" font-weight="700" xml:space="preserve">release jhub-dev</text>
+<text class="s" x="3512" y="1700" font-size="21" fill="#1b1f24" xml:space="preserve">chart jupyterhub-4.2.0 · config-dev.yaml</text>
+<text class="s" x="3512" y="1730" font-size="21" fill="#1b1f24" xml:space="preserve">another chart version, same cluster</text>
+<rect x="3492" y="1826" width="578" height="410" rx="14" fill="#fff4e2" stroke="#c27c0e" stroke-width="3"/>
+<text class="s" x="3512" y="1864" font-size="24" fill="#8a5600" font-weight="700" xml:space="preserve">Cluster-scoped (no namespace)</text>
+<rect x="3512" y="1884" width="538" height="62" rx="10" fill="#ffffff" stroke="#c27c0e" stroke-width="2"/>
+<text class="s" x="3526" y="1908" font-size="18" fill="#57606a" xml:space="preserve">ClusterRole</text>
+<text class="m" x="3526" y="1932" font-size="20" fill="#1b1f24" font-weight="700" xml:space="preserve">jhub-prod-user-scheduler</text>
+<rect x="3512" y="1958" width="538" height="62" rx="10" fill="#ffffff" stroke="#c27c0e" stroke-width="2"/>
+<text class="s" x="3526" y="1982" font-size="18" fill="#57606a" xml:space="preserve">ClusterRoleBinding</text>
+<text class="m" x="3526" y="2006" font-size="20" fill="#1b1f24" font-weight="700" xml:space="preserve">jhub-prod-user-scheduler</text>
+<text class="s" x="3512" y="2062" font-size="21" fill="#1b1f24" font-weight="700" xml:space="preserve">The name contains the release name:</text>
+<text class="s" x="3512" y="2092" font-size="21" fill="#1b1f24" xml:space="preserve">two releases named jhub in different</text>
+<text class="s" x="3512" y="2122" font-size="21" fill="#1b1f24" xml:space="preserve">namespaces would collide here, so keep</text>
+<text class="s" x="3512" y="2152" font-size="21" fill="#1b1f24" xml:space="preserve">release names unique cluster-wide.</text>
+<text class="s" x="3512" y="2182" font-size="21" fill="#57606a" xml:space="preserve">(jhub-test-…, jhub-dev-… likewise)</text>
+<rect x="80" y="2290" width="4040" height="600" rx="20" fill="#fafbfc" stroke="#e1e4e8" stroke-width="2"/>
+<text class="s" x="110" y="2342" font-size="40" xml:space="preserve"><tspan fill="#5a2aa6" font-weight="700">OPERATE</tspan><tspan fill="#1b1f24">  ·  steps 8–10: verify, change, roll back, remove</tspan></text>
+<rect x="100" y="2366" width="800" height="508" rx="18" fill="#ffffff" stroke="none" stroke-width="0"/>
+<rect x="100" y="2366" width="800" height="64" rx="18" fill="#e8f6ee"/>
+<rect x="100" y="2410" width="800" height="20" fill="#e8f6ee"/>
+<line x1="100" y1="2430" x2="900" y2="2430" stroke="#2b8a57" stroke-width="2"/>
+<rect x="100" y="2366" width="800" height="508" rx="18" fill="none" stroke="#2b8a57" stroke-width="3"/>
+<circle cx="142" cy="2398" r="25" fill="#2b8a57"/>
+<text class="s" x="142" y="2407" font-size="26" fill="#ffffff" font-weight="700" text-anchor="middle" xml:space="preserve">8</text>
+<text class="s" x="180" y="2409" font-size="31" fill="#1d6640" font-weight="700" xml:space="preserve">Verify</text>
+<rect x="124" y="2450" width="752" height="269" rx="10" fill="#f1f3f5" stroke="#d0d7de" stroke-width="2"/>
+<text class="m" x="136" y="2484" font-size="22" fill="#1b1f24" xml:space="preserve">helm list -A</text>
+<text class="m" x="136" y="2515" font-size="22" fill="#1b1f24" xml:space="preserve">helm status  jhub-prod -n jupyter-prod</text>
+<text class="m" x="136" y="2546" font-size="22" fill="#1b1f24" xml:space="preserve">helm history jhub-prod -n jupyter-prod</text>
+<text class="m" x="136" y="2577" font-size="22" fill="#1b1f24" xml:space="preserve">helm get values jhub-prod -n jupyter-prod</text>
+<text class="m" x="136" y="2608" font-size="22" fill="#1b1f24" xml:space="preserve">helm get values … --all     # computed</text>
+<text class="m" x="136" y="2639" font-size="22" fill="#1b1f24" xml:space="preserve">helm get manifest jhub-prod -n jupyter-prod</text>
+<text class="m" x="136" y="2670" font-size="22" fill="#1b1f24" xml:space="preserve">kubectl get pods,svc,pvc -n jupyter-prod</text>
+<text class="m" x="136" y="2701" font-size="22" fill="#1b1f24" xml:space="preserve">kubectl get secrets -n jupyter-prod -l owner=helm</text>
+<text class="s" x="124" y="2755" font-size="21" fill="#1b1f24" xml:space="preserve">• helm get values: your values only; --all = computed</text>
+<text class="s" x="124" y="2784" font-size="21" fill="#1b1f24" xml:space="preserve">• kubectl get all skips PVCs, Secrets, ConfigMaps, Ingress …</text>
+<text class="s" x="124" y="2813" font-size="21" fill="#1b1f24" xml:space="preserve">• Helm 4: helm list shows releases in every state</text>
+<rect x="930" y="2366" width="1500" height="508" rx="18" fill="#ffffff" stroke="none" stroke-width="0"/>
+<rect x="930" y="2366" width="1500" height="64" rx="18" fill="#f3ecfd"/>
+<rect x="930" y="2410" width="1500" height="20" fill="#f3ecfd"/>
+<line x1="930" y1="2430" x2="2430" y2="2430" stroke="#7a3fd1" stroke-width="2"/>
+<rect x="930" y="2366" width="1500" height="508" rx="18" fill="none" stroke="#7a3fd1" stroke-width="3"/>
+<circle cx="972" cy="2398" r="25" fill="#7a3fd1"/>
+<text class="s" x="972" y="2407" font-size="26" fill="#ffffff" font-weight="700" text-anchor="middle" xml:space="preserve">9</text>
+<text class="s" x="1010" y="2409" font-size="31" fill="#5a2aa6" font-weight="700" xml:space="preserve">Upgrade, history and rollback (hypothetical jhub-prod history)</text>
+<rect x="975" y="2454" width="250" height="146" rx="12" fill="#ffffff" stroke="#7a3fd1" stroke-width="3"/>
+<text class="s" x="991" y="2488" font-size="25" fill="#5a2aa6" font-weight="700" xml:space="preserve">rev 1</text>
+<text class="s" x="991" y="2520" font-size="21" fill="#1b1f24" xml:space="preserve">Install</text>
+<text class="m" x="991" y="2548" font-size="19" fill="#1b1f24" xml:space="preserve">chart 4.2.0</text>
+<rect x="991" y="2560" width="218" height="30" rx="15" fill="#f6f8fa" stroke="#8c959f" stroke-width="2"/>
+<text class="s" x="1100" y="2582" font-size="18" fill="#57606a" font-weight="700" text-anchor="middle" xml:space="preserve">superseded</text>
+<polyline points="1228,2527 1260,2527" fill="none" stroke="#7a3fd1" stroke-width="4" stroke-linejoin="round" marker-end="url(#ah-7a3fd1)"/>
+<rect x="1265" y="2454" width="250" height="146" rx="12" fill="#ffffff" stroke="#7a3fd1" stroke-width="3"/>
+<text class="s" x="1281" y="2488" font-size="25" fill="#5a2aa6" font-weight="700" xml:space="preserve">rev 2</text>
+<text class="s" x="1281" y="2520" font-size="21" fill="#1b1f24" xml:space="preserve">Upgrade chart</text>
+<text class="m" x="1281" y="2548" font-size="19" fill="#1b1f24" xml:space="preserve">chart 4.4.3</text>
+<rect x="1281" y="2560" width="218" height="30" rx="15" fill="#f6f8fa" stroke="#8c959f" stroke-width="2"/>
+<text class="s" x="1390" y="2582" font-size="18" fill="#57606a" font-weight="700" text-anchor="middle" xml:space="preserve">superseded</text>
+<polyline points="1518,2527 1550,2527" fill="none" stroke="#7a3fd1" stroke-width="4" stroke-linejoin="round" marker-end="url(#ah-7a3fd1)"/>
+<rect x="1555" y="2454" width="250" height="146" rx="12" fill="#ffffff" stroke="#7a3fd1" stroke-width="3"/>
+<text class="s" x="1571" y="2488" font-size="25" fill="#5a2aa6" font-weight="700" xml:space="preserve">rev 3</text>
+<text class="s" x="1571" y="2520" font-size="21" fill="#1b1f24" xml:space="preserve">Change values</text>
+<text class="m" x="1571" y="2548" font-size="19" fill="#1b1f24" xml:space="preserve">chart 4.4.3</text>
+<rect x="1571" y="2560" width="218" height="30" rx="15" fill="#f6f8fa" stroke="#8c959f" stroke-width="2"/>
+<text class="s" x="1680" y="2582" font-size="18" fill="#57606a" font-weight="700" text-anchor="middle" xml:space="preserve">superseded</text>
+<polyline points="1808,2527 1840,2527" fill="none" stroke="#7a3fd1" stroke-width="4" stroke-linejoin="round" marker-end="url(#ah-7a3fd1)"/>
+<rect x="1845" y="2454" width="250" height="146" rx="12" fill="#ffffff" stroke="#7a3fd1" stroke-width="3"/>
+<text class="s" x="1861" y="2488" font-size="25" fill="#5a2aa6" font-weight="700" xml:space="preserve">rev 4</text>
+<text class="s" x="1861" y="2520" font-size="21" fill="#1b1f24" xml:space="preserve">Change values</text>
+<text class="m" x="1861" y="2548" font-size="19" fill="#1b1f24" xml:space="preserve">chart 4.4.3</text>
+<rect x="1861" y="2560" width="218" height="30" rx="15" fill="#fdecea" stroke="#c2372b" stroke-width="2"/>
+<text class="s" x="1970" y="2582" font-size="18" fill="#9b2a20" font-weight="700" text-anchor="middle" xml:space="preserve">failed</text>
+<polyline points="2098,2527 2130,2527" fill="none" stroke="#7a3fd1" stroke-width="4" stroke-linejoin="round" marker-end="url(#ah-7a3fd1)"/>
+<rect x="2135" y="2454" width="250" height="146" rx="12" fill="#ffffff" stroke="#7a3fd1" stroke-width="3"/>
+<text class="s" x="2151" y="2488" font-size="25" fill="#5a2aa6" font-weight="700" xml:space="preserve">rev 5</text>
+<text class="s" x="2151" y="2520" font-size="21" fill="#1b1f24" xml:space="preserve">Rollback to 3</text>
+<text class="m" x="2151" y="2548" font-size="19" fill="#1b1f24" xml:space="preserve">= copy of rev 3</text>
+<rect x="2151" y="2560" width="218" height="30" rx="15" fill="#e8f6ee" stroke="#2b8a57" stroke-width="2"/>
+<text class="s" x="2260" y="2582" font-size="18" fill="#1d6640" font-weight="700" text-anchor="middle" xml:space="preserve">deployed</text>
+<rect x="954" y="2622" width="1452" height="114" rx="10" fill="#f1f3f5" stroke="#d0d7de" stroke-width="2"/>
+<text class="m" x="966" y="2656" font-size="22" fill="#1b1f24" xml:space="preserve">helm upgrade jhub-prod jupyterhub/jupyterhub -n jupyter-prod \</text>
+<text class="m" x="966" y="2687" font-size="22" xml:space="preserve"><tspan fill="#1b1f24">  --version 4.4.3 -f config-prod.yaml           </tspan><tspan fill="#57606a"># each run → a new revision</tspan></text>
+<text class="m" x="966" y="2718" font-size="22" xml:space="preserve"><tspan fill="#1b1f24">helm rollback jhub-prod 3 -n jupyter-prod       </tspan><tspan fill="#57606a"># → revision 5 (copy of 3)</tspan></text>
+<text class="s" x="954" y="2768" font-size="21" fill="#1b1f24" xml:space="preserve">• Every upgrade or rollback that reaches the cluster creates a revision, even with no change; failed ones too.</text>
+<text class="s" x="954" y="2796" font-size="21" fill="#1b1f24" xml:space="preserve">• --history-max 10 (default): older revision Secrets are pruned and can no longer be rolled back to.</text>
+<text class="s" x="954" y="2824" font-size="21" fill="#1b1f24" xml:space="preserve">• Rollback restores objects + values, not data: hub DB in hub-db-dir, user PVCs, external DBs, CRDs.</text>
+<text class="s" x="954" y="2852" font-size="21" fill="#1b1f24" xml:space="preserve">• Pass ALL your -f files every time: giving -f silently drops values that earlier came from --set.</text>
+<rect x="2460" y="2366" width="800" height="508" rx="18" fill="#ffffff" stroke="none" stroke-width="0"/>
+<rect x="2460" y="2366" width="800" height="64" rx="18" fill="#fdecea"/>
+<rect x="2460" y="2410" width="800" height="20" fill="#fdecea"/>
+<line x1="2460" y1="2430" x2="3260" y2="2430" stroke="#c2372b" stroke-width="2"/>
+<rect x="2460" y="2366" width="800" height="508" rx="18" fill="none" stroke="#c2372b" stroke-width="3"/>
+<circle cx="2502" cy="2398" r="25" fill="#c2372b"/>
+<text class="s" x="2502" y="2406" font-size="22" fill="#ffffff" font-weight="700" text-anchor="middle" xml:space="preserve">10</text>
+<text class="s" x="2540" y="2409" font-size="31" fill="#9b2a20" font-weight="700" xml:space="preserve">Uninstall</text>
+<rect x="2484" y="2450" width="752" height="83" rx="10" fill="#f1f3f5" stroke="#d0d7de" stroke-width="2"/>
+<text class="m" x="2496" y="2484" font-size="22" fill="#1b1f24" xml:space="preserve">helm uninstall jhub-prod -n jupyter-prod</text>
+<text class="m" x="2496" y="2515" font-size="22" fill="#1b1f24" xml:space="preserve">  [--keep-history]</text>
+<text class="s" x="2484" y="2573" font-size="23" fill="#9b2a20" font-weight="700" xml:space="preserve">Deleted</text>
+<text class="s" x="2484" y="2604" font-size="21" fill="#1b1f24" xml:space="preserve">• every object in the release manifest</text>
+<text class="s" x="2484" y="2633" font-size="21" fill="#1b1f24" xml:space="preserve">• PVC hub-db-dir: the hub database (!)</text>
+<text class="s" x="2484" y="2662" font-size="21" fill="#1b1f24" xml:space="preserve">• release Secrets (unless --keep-history)</text>
+<text class="s" x="2484" y="2701" font-size="23" fill="#1d6640" font-weight="700" xml:space="preserve">Kept</text>
+<text class="s" x="2484" y="2732" font-size="21" fill="#1b1f24" xml:space="preserve">• namespace jupyter-prod (even with --create-namespace)</text>
+<text class="s" x="2484" y="2761" font-size="21" fill="#1b1f24" xml:space="preserve">• user pods jupyter-&lt;user&gt;, PVCs claim-&lt;user&gt;</text>
+<text class="s" x="2484" y="2790" font-size="21" fill="#1b1f24" xml:space="preserve">• CRDs installed from a chart&#x27;s crds/</text>
+<text class="s" x="2484" y="2819" font-size="21" fill="#1b1f24" xml:space="preserve">• disk data only if PV reclaimPolicy = Retain</text>
+<text class="m" x="2484" y="2860" font-size="20" fill="#9b2a20" xml:space="preserve">Full removal: kubectl delete namespace jupyter-prod</text>
+<rect x="3290" y="2366" width="810" height="508" rx="18" fill="#ffffff" stroke="none" stroke-width="0"/>
+<rect x="3290" y="2366" width="810" height="64" rx="18" fill="#eaf2fd"/>
+<rect x="3290" y="2410" width="810" height="20" fill="#eaf2fd"/>
+<line x1="3290" y1="2430" x2="4100" y2="2430" stroke="#2f6fd0" stroke-width="2"/>
+<rect x="3290" y="2366" width="810" height="508" rx="18" fill="none" stroke="#2f6fd0" stroke-width="3"/>
+<circle cx="3332" cy="2398" r="25" fill="#2f6fd0"/>
+<text class="s" x="3332" y="2407" font-size="26" fill="#ffffff" font-weight="700" text-anchor="middle" xml:space="preserve">#</text>
+<text class="s" x="3370" y="2409" font-size="31" fill="#1d4f9c" font-weight="700" xml:space="preserve">Which number is which?</text>
+<rect x="3304" y="2450" width="782" height="51" rx="6" fill="#f3f6fb" stroke="none" stroke-width="0"/>
+<text class="s" x="3316" y="2484" font-size="21" fill="#1b1f24" font-weight="700" xml:space="preserve">Kubernetes</text>
+<text class="m" x="3502" y="2484" font-size="21" fill="#1d4f9c" font-weight="700" xml:space="preserve">1.35.x</text>
+<text class="s" x="3730" y="2484" font-size="21" fill="#57606a" xml:space="preserve">kubectl version → Server</text>
+<text class="s" x="3316" y="2535" font-size="21" fill="#1b1f24" font-weight="700" xml:space="preserve">kubectl</text>
+<text class="m" x="3502" y="2535" font-size="21" fill="#1d4f9c" font-weight="700" xml:space="preserve">1.35.x</text>
+<text class="s" x="3730" y="2535" font-size="21" fill="#57606a" xml:space="preserve">±1 minor of the server</text>
+<rect x="3304" y="2552" width="782" height="51" rx="6" fill="#f3f6fb" stroke="none" stroke-width="0"/>
+<text class="s" x="3316" y="2586" font-size="21" fill="#1b1f24" font-weight="700" xml:space="preserve">Helm CLI</text>
+<text class="m" x="3502" y="2586" font-size="21" fill="#1d4f9c" font-weight="700" xml:space="preserve">4.1.0</text>
+<text class="s" x="3730" y="2586" font-size="21" fill="#57606a" xml:space="preserve">helm version</text>
+<text class="s" x="3316" y="2637" font-size="21" fill="#1b1f24" font-weight="700" xml:space="preserve">Chart</text>
+<text class="m" x="3502" y="2637" font-size="21" fill="#1d4f9c" font-weight="700" xml:space="preserve">4.4.3</text>
+<text class="s" x="3730" y="2637" font-size="21" fill="#57606a" xml:space="preserve">--version, Chart.yaml</text>
+<rect x="3304" y="2654" width="782" height="51" rx="6" fill="#f3f6fb" stroke="none" stroke-width="0"/>
+<text class="s" x="3316" y="2688" font-size="21" fill="#1b1f24" font-weight="700" xml:space="preserve">App</text>
+<text class="m" x="3502" y="2688" font-size="21" fill="#1d4f9c" font-weight="700" xml:space="preserve">5.5.3</text>
+<text class="s" x="3730" y="2688" font-size="21" fill="#57606a" xml:space="preserve">appVersion (informational)</text>
+<text class="s" x="3316" y="2739" font-size="21" fill="#1b1f24" font-weight="700" xml:space="preserve">Hub image</text>
+<text class="m" x="3502" y="2739" font-size="21" fill="#1d4f9c" font-weight="700" xml:space="preserve">k8s-hub:4.4.3</text>
+<text class="s" x="3730" y="2739" font-size="21" fill="#57606a" xml:space="preserve">values → what really runs</text>
+<rect x="3304" y="2756" width="782" height="51" rx="6" fill="#f3f6fb" stroke="none" stroke-width="0"/>
+<text class="s" x="3316" y="2790" font-size="21" fill="#1b1f24" font-weight="700" xml:space="preserve">Chart API</text>
+<text class="m" x="3502" y="2790" font-size="21" fill="#1d4f9c" font-weight="700" xml:space="preserve">v2</text>
+<text class="s" x="3730" y="2790" font-size="21" fill="#57606a" xml:space="preserve">chart format</text>
+<text class="s" x="3316" y="2841" font-size="21" fill="#1b1f24" font-weight="700" xml:space="preserve">Revision</text>
+<text class="m" x="3502" y="2841" font-size="21" fill="#1d4f9c" font-weight="700" xml:space="preserve">1, 2, 3 …</text>
+<text class="s" x="3730" y="2841" font-size="21" fill="#57606a" xml:space="preserve">helm history, Secret …vN</text>
+<text class="s" x="100" y="2940" font-size="21" fill="#57606a" xml:space="preserve">Verified 2026-11-27 against the Helm 4.3.2 CLI help, the official Helm and Kubernetes version-skew pages, and the real chart jupyterhub 4.4.3 (pulled and rendered locally). Version numbers are examples; re-check compatibility for your cluster.</text>
+<text class="s" x="4100" y="2940" font-size="21" fill="#57606a" text-anchor="end" xml:space="preserve">A3 · 420 × 297 mm</text>
+</svg>

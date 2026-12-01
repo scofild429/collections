@@ -1,0 +1,562 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 1680 1188" font-family="'Liberation Sans', Arial, Helvetica, 'Nimbus Sans', sans-serif" font-size="10" fill="#2b3545">
+<title>Ansible Usage Summary, page 1 of 2</title>
+<desc>A3 landscape summary of Ansible usage: architecture, inventory, playbook anatomy, modules, keywords, variables, roles, vault and CLI.</desc>
+<defs><marker id="ah_2" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7.5" markerHeight="7.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,1.2 L10,5 L0,8.8 z" fill="#1a5fb4"/></marker><marker id="ah_3" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7.5" markerHeight="7.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,1.2 L10,5 L0,8.8 z" fill="#b9530b"/></marker><marker id="ah_ch" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7.5" markerHeight="7.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,1.2 L10,5 L0,8.8 z" fill="#a16207"/></marker><marker id="ah_fa" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7.5" markerHeight="7.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,1.2 L10,5 L0,8.8 z" fill="#b3261e"/></marker><marker id="ah_g" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7.5" markerHeight="7.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,1.2 L10,5 L0,8.8 z" fill="#5f6b7d"/></marker><marker id="ah_inv" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7.5" markerHeight="7.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,1.2 L10,5 L0,8.8 z" fill="#1b7446"/></marker><marker id="ah_k" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7.5" markerHeight="7.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,1.2 L10,5 L0,8.8 z" fill="#18202e"/></marker><marker id="ah_ok" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7.5" markerHeight="7.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,1.2 L10,5 L0,8.8 z" fill="#1b7446"/></marker><marker id="ah_sk" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7.5" markerHeight="7.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,1.2 L10,5 L0,8.8 z" fill="#0e7490"/></marker><marker id="ah_var" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7.5" markerHeight="7.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,1.2 L10,5 L0,8.8 z" fill="#0b747c"/></marker></defs>
+<rect width="1680" height="1188" fill="#ffffff"/>
+<text xml:space="preserve" x="28" y="57" font-size="31" fill="#18202e" font-weight="700">Ansible Usage Summary</text>
+<text xml:space="preserve" x="30" y="78" font-size="12.2" fill="#5f6b7d">Big picture: how Ansible works, the inventory, playbook anatomy, the four-part model and what happens during a run</text>
+<text xml:space="preserve" x="930.72" y="46.5" font-size="9.6" fill="#5f6b7d" text-anchor="end">Colour code on both pages</text>
+<rect x="938.72" y="34" width="67.33" height="17.5" fill="#475569" rx="8.75"/>
+<text xml:space="preserve" x="945.72" y="46.5" font-size="9.6" fill="#ffffff" font-weight="700">1  Metadata</text>
+<rect x="1012.05" y="34" width="175.89" height="17.5" fill="#1a5fb4" rx="8.75"/>
+<text xml:space="preserve" x="1019.05" y="46.5" font-size="9.6" fill="#ffffff" font-weight="700">2  Operation: module + parameters</text>
+<rect x="1193.94" y="34" width="122.84" height="17.5" fill="#b9530b" rx="8.75"/>
+<text xml:space="preserve" x="1200.94" y="46.5" font-size="9.6" fill="#ffffff" font-weight="700">3  Execution: keywords</text>
+<rect x="1322.78" y="34" width="146.75" height="17.5" fill="#7636b0" rx="8.75"/>
+<text xml:space="preserve" x="1329.78" y="46.5" font-size="9.6" fill="#ffffff" font-weight="700">4  Capabilities: ATTRIBUTES</text>
+<rect x="1475.53" y="34" width="58.07" height="17.5" fill="#1b7446" rx="8.75"/>
+<text xml:space="preserve" x="1482.53" y="46.5" font-size="9.6" fill="#ffffff" font-weight="700">Inventory</text>
+<rect x="1539.6" y="34" width="57.01" height="17.5" fill="#0b747c" rx="8.75"/>
+<text xml:space="preserve" x="1546.6" y="46.5" font-size="9.6" fill="#ffffff" font-weight="700">Variables</text>
+<rect x="1602.61" y="34" width="49.39" height="17.5" fill="#b3261e" rx="8.75"/>
+<text xml:space="preserve" x="1609.61" y="46.5" font-size="9.6" fill="#ffffff" font-weight="700">Secrets</text>
+<text xml:space="preserve" x="1652" y="75.5" font-size="9.6" fill="#5f6b7d" text-anchor="end">Reference: ansible-core 2.21 documentation, as checked in the study notes on 2026-11-13. Your installation may differ: run <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.93">ansible --version</tspan>.</text>
+<line x1="28" y1="88" x2="1652" y2="88" stroke="#18202e" stroke-width="2"/>
+<text xml:space="preserve" x="400" y="57" font-size="13" fill="#8a94a4">page 1 of 2</text>
+<rect x="28" y="98" width="1092" height="308" fill="#ffffff" rx="7" stroke="#cfd6e0" stroke-width="1"/>
+<rect x="40" y="106.5" width="19" height="17" fill="#18202e" rx="4"/>
+<text xml:space="preserve" x="49.5" y="119" font-size="10.5" fill="#ffffff" font-weight="700" text-anchor="middle">A</text>
+<text xml:space="preserve" x="66" y="119.8" font-size="13.2" fill="#18202e" font-weight="700">How Ansible works: one control node pushes work to many managed nodes</text>
+<text xml:space="preserve" x="1108" y="119.5" font-size="9.4" fill="#5f6b7d" text-anchor="end">start here: the pieces and how they connect</text>
+<line x1="40" y1="129" x2="1108" y2="129" stroke="#18202e" stroke-width="1.2"/>
+<rect x="40" y="137" width="722" height="258" fill="#f8fafc" rx="8" stroke="#aab4c3" stroke-width="1"/>
+<text xml:space="preserve" x="50" y="152" font-size="9.6" fill="#5f6b7d"><tspan font-weight="700" fill="#18202e">CONTROL NODE</tspan>   where you run Ansible (Linux, macOS or WSL). ansible-core and Python are installed here only.</text>
+<text xml:space="preserve" x="50" y="170" font-size="9.6" fill="#18202e" font-weight="700">Project inputs: plain text files, kept in Git</text>
+<rect x="50" y="177" width="188" height="60" fill="#ffffff" rx="5" stroke="#475569" stroke-width="1"/>
+<rect x="50.5" y="181" width="3.5" height="52" fill="#475569" rx="1.5"/>
+<text xml:space="preserve" x="61" y="192" font-size="10.6" fill="#475569" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-weight="700">ansible.cfg</text>
+<text xml:space="preserve" x="61" y="205.42" font-size="9.2" fill="#2b3545">Settings: default inventory, remote user,</text>
+<text xml:space="preserve" x="61" y="216.92" font-size="9.2" fill="#2b3545">forks, become, roles path, SSH options</text>
+<rect x="246" y="177" width="188" height="60" fill="#ffffff" rx="5" stroke="#1b7446" stroke-width="1"/>
+<rect x="246.5" y="181" width="3.5" height="52" fill="#1b7446" rx="1.5"/>
+<text xml:space="preserve" x="257" y="192" font-size="10.6" fill="#1b7446" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-weight="700">inventory/</text>
+<text xml:space="preserve" x="257" y="205.42" font-size="9.2" fill="#2b3545">WHO: hosts and groups, plus variables</text>
+<text xml:space="preserve" x="257" y="216.92" font-size="9.2" fill="#2b3545">in group_vars/ and host_vars/</text>
+<rect x="50" y="245" width="188" height="60" fill="#ffffff" rx="5" stroke="#18202e" stroke-width="1"/>
+<rect x="50.5" y="249" width="3.5" height="52" fill="#18202e" rx="1.5"/>
+<text xml:space="preserve" x="61" y="260" font-size="10.6" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-weight="700">playbook.yml</text>
+<text xml:space="preserve" x="61" y="273.42" font-size="9.2" fill="#2b3545">WHAT: plays that map hosts to tasks;</text>
+<text xml:space="preserve" x="61" y="284.92" font-size="9.2" fill="#2b3545">each task calls one module</text>
+<rect x="246" y="245" width="188" height="60" fill="#ffffff" rx="5" stroke="#0b747c" stroke-width="1"/>
+<rect x="246.5" y="249" width="3.5" height="52" fill="#0b747c" rx="1.5"/>
+<text xml:space="preserve" x="257" y="260" font-size="10.6" fill="#0b747c" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-weight="700">roles/</text>
+<text xml:space="preserve" x="257" y="273.42" font-size="9.2" fill="#2b3545">Reusable bundles of tasks, handlers,</text>
+<text xml:space="preserve" x="257" y="284.92" font-size="9.2" fill="#2b3545">templates, files and default variables</text>
+<rect x="50" y="313" width="188" height="60" fill="#ffffff" rx="5" stroke="#1a5fb4" stroke-width="1"/>
+<rect x="50.5" y="317" width="3.5" height="52" fill="#1a5fb4" rx="1.5"/>
+<text xml:space="preserve" x="61" y="328" font-size="10.6" fill="#1a5fb4" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-weight="700">collections</text>
+<text xml:space="preserve" x="61" y="341.42" font-size="9.2" fill="#2b3545">Packaged modules and plugins:</text>
+<text xml:space="preserve" x="61" y="352.92" font-size="9.2" fill="#2b3545">ansible.builtin, ansible.posix,</text>
+<text xml:space="preserve" x="61" y="364.42" font-size="9.2" fill="#2b3545">kubernetes.core …</text>
+<rect x="246" y="313" width="188" height="60" fill="#ffffff" rx="5" stroke="#b3261e" stroke-width="1"/>
+<rect x="246.5" y="317" width="3.5" height="52" fill="#b3261e" rx="1.5"/>
+<text xml:space="preserve" x="257" y="328" font-size="10.6" fill="#b3261e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-weight="700">vault files</text>
+<text xml:space="preserve" x="257" y="341.42" font-size="9.2" fill="#2b3545">Encrypted variables (secrets), decrypted</text>
+<text xml:space="preserve" x="257" y="352.92" font-size="9.2" fill="#2b3545">only in memory during the run</text>
+<text xml:space="preserve" x="50" y="387" font-size="9.4" fill="#5f6b7d">Ad-hoc, without a playbook:  <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.74">ansible kube_node -m ansible.builtin.ping</tspan></text>
+<path d="M436,275 L458,275" fill="none" stroke="#18202e" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ah_k)"/>
+<rect x="460" y="163" width="292" height="222" fill="#ffffff" rx="6" stroke="#18202e" stroke-width="1.3"/>
+<text xml:space="preserve" x="470" y="180" font-size="10.6" fill="#18202e" font-weight="700"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="9.86">ansible-playbook</tspan>  the engine, step by step</text>
+<circle cx="476" cy="196.2" r="6.3" fill="#18202e"/>
+<text xml:space="preserve" x="476" y="199.3" font-size="8.6" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
+<text xml:space="preserve" x="488" y="199.22" font-size="9.5" fill="#2b3545">Load <tspan font-weight="700">settings</tspan>: <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.84" fill="#18202e">ansible.cfg</tspan>, environment, CLI flags</text>
+<circle cx="476" cy="212.7" r="6.3" fill="#18202e"/>
+<text xml:space="preserve" x="476" y="215.8" font-size="8.6" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
+<text xml:space="preserve" x="488" y="215.72" font-size="9.5" fill="#2b3545">Build the <tspan font-weight="700">inventory</tspan> and merge the <tspan font-weight="700">variables</tspan> of every host</text>
+<circle cx="476" cy="229.2" r="6.3" fill="#18202e"/>
+<text xml:space="preserve" x="476" y="232.3" font-size="8.6" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
+<text xml:space="preserve" x="488" y="232.22" font-size="9.5" fill="#2b3545">Parse the <tspan font-weight="700">playbook</tspan>; for each <tspan font-weight="700">play</tspan>, resolve <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.84" fill="#18202e">hosts:</tspan> into a</text>
+<text xml:space="preserve" x="488" y="244.12" font-size="9.5" fill="#2b3545">host list</text>
+<circle cx="476" cy="257.6" r="6.3" fill="#18202e"/>
+<text xml:space="preserve" x="476" y="260.7" font-size="8.6" fill="#ffffff" font-weight="700" text-anchor="middle">4</text>
+<text xml:space="preserve" x="488" y="260.62" font-size="9.5" fill="#2b3545"><tspan font-weight="700">Gather facts</tspan> with the <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.84" fill="#18202e">setup</tspan> module (unless</text>
+<text xml:space="preserve" x="488" y="272.51" font-size="9.5" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.84" fill="#18202e">gather_facts: false</tspan>)</text>
+<circle cx="476" cy="286" r="6.3" fill="#18202e"/>
+<text xml:space="preserve" x="476" y="289.1" font-size="8.6" fill="#ffffff" font-weight="700" text-anchor="middle">5</text>
+<text xml:space="preserve" x="488" y="289.01" font-size="9.5" fill="#2b3545">For each <tspan font-weight="700">task</tspan>, on each host (5 <tspan font-weight="700">forks</tspan> in parallel by default):</text>
+<text xml:space="preserve" x="488" y="300.91" font-size="9.5" fill="#2b3545">template the arguments with Jinja2, test <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.84" fill="#18202e">when</tspan>, send the</text>
+<text xml:space="preserve" x="488" y="312.81" font-size="9.5" fill="#2b3545">module</text>
+<circle cx="476" cy="326.3" r="6.3" fill="#18202e"/>
+<text xml:space="preserve" x="476" y="329.4" font-size="8.6" fill="#ffffff" font-weight="700" text-anchor="middle">6</text>
+<text xml:space="preserve" x="488" y="329.31" font-size="9.5" fill="#2b3545">Collect a <tspan font-weight="700">JSON result</tspan> per host: ok, changed or failed;</text>
+<text xml:space="preserve" x="488" y="341.21" font-size="9.5" fill="#2b3545">apply <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.84" fill="#18202e">register</tspan> and <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.84" fill="#18202e">notify</tspan></text>
+<circle cx="476" cy="354.7" r="6.3" fill="#18202e"/>
+<text xml:space="preserve" x="476" y="357.8" font-size="8.6" fill="#ffffff" font-weight="700" text-anchor="middle">7</text>
+<text xml:space="preserve" x="488" y="357.71" font-size="9.5" fill="#2b3545">Run the notified <tspan font-weight="700">handlers</tspan>, then print the <tspan font-weight="700">PLAY RECAP</tspan></text>
+<rect x="900" y="137" width="208" height="258" fill="#f8fafc" rx="8" stroke="#aab4c3" stroke-width="1"/>
+<text xml:space="preserve" x="910" y="152" font-size="9.6" fill="#18202e" font-weight="700">MANAGED NODES</text>
+<text xml:space="preserve" x="910" y="164.5" font-size="9.2" fill="#5f6b7d">the targets: they need only SSH and Python</text>
+<rect x="910" y="173" width="188" height="44" fill="#e2f2e9" rx="5" stroke="#1b7446" stroke-width="0.9"/>
+<text xml:space="preserve" x="918" y="186.5" font-size="9.2" fill="#1b7446">group  <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56">kube_control_plane</tspan></text>
+<rect x="918" y="193" width="36.52" height="17" fill="#ffffff" rx="3" stroke="#1b7446" stroke-width="0.9"/>
+<text xml:space="preserve" x="925" y="205.2" font-size="9.2" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">cp01</text>
+<rect x="910" y="224" width="188" height="66" fill="#e2f2e9" rx="5" stroke="#1b7446" stroke-width="0.9"/>
+<text xml:space="preserve" x="918" y="237.5" font-size="9.2" fill="#1b7446">group  <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56">kube_node</tspan></text>
+<rect x="918" y="244" width="59.05" height="17" fill="#ffffff" rx="3" stroke="#1b7446" stroke-width="0.9"/>
+<text xml:space="preserve" x="925" y="256.2" font-size="9.2" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">worker01</text>
+<rect x="983.05" y="244" width="59.05" height="17" fill="#ffffff" rx="3" stroke="#1b7446" stroke-width="0.9"/>
+<text xml:space="preserve" x="990.05" y="256.2" font-size="9.2" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">worker02</text>
+<rect x="918" y="266" width="59.05" height="17" fill="#ffffff" rx="3" stroke="#1b7446" stroke-width="0.9"/>
+<text xml:space="preserve" x="925" y="278.2" font-size="9.2" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">worker03</text>
+<rect x="983.05" y="266" width="19.63" height="17" fill="#ffffff" rx="3" stroke="#1b7446" stroke-width="0.9"/>
+<text xml:space="preserve" x="990.05" y="278.2" font-size="9.2" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">…</text>
+<text xml:space="preserve" x="910" y="305.92" font-size="9.2" fill="#2b3545">On every node the module <tspan font-weight="700">1)</tspan> compares the</text>
+<text xml:space="preserve" x="910" y="317.42" font-size="9.2" fill="#2b3545">current state with the wanted state, <tspan font-weight="700">2)</tspan></text>
+<text xml:space="preserve" x="910" y="328.92" font-size="9.2" fill="#2b3545">changes only what differs, <tspan font-weight="700">3)</tspan> returns JSON.</text>
+<text xml:space="preserve" x="910" y="340.42" font-size="9.2" fill="#2b3545">Its temporary files are then removed: nothing</text>
+<text xml:space="preserve" x="910" y="351.92" font-size="9.2" fill="#2b3545">stays installed, no agent keeps running.</text>
+<path d="M752,207 L898,207" fill="none" stroke="#1a5fb4" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah_2)"/>
+<text xml:space="preserve" x="831" y="200" font-size="9.4" fill="#1a5fb4" text-anchor="middle"><tspan font-weight="700">SSH</tspan> (default connection)</text>
+<text xml:space="preserve" x="831" y="220.5" font-size="9.1" fill="#5f6b7d" text-anchor="middle">module code + arguments,</text>
+<text xml:space="preserve" x="831" y="231.5" font-size="9.1" fill="#5f6b7d" text-anchor="middle"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.46">become</tspan> (sudo) if requested</text>
+<path d="M900,329 L754,329" fill="none" stroke="#1b7446" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah_inv)"/>
+<text xml:space="preserve" x="831" y="322" font-size="9.4" fill="#1b7446" text-anchor="middle"><tspan font-weight="700">JSON result</tspan> per host</text>
+<text xml:space="preserve" x="831" y="342.5" font-size="9.1" fill="#5f6b7d" text-anchor="middle">ok · changed · failed</text>
+<text xml:space="preserve" x="831" y="353.5" font-size="9.1" fill="#5f6b7d" text-anchor="middle">skipped · unreachable</text>
+<rect x="805.91" y="249" width="50.17" height="14.7" fill="#ffffff" rx="7.35" stroke="#5f6b7d" stroke-width="0.8"/>
+<text xml:space="preserve" x="810.91" y="259.57" font-size="9.2" fill="#5f6b7d">agentless</text>
+<rect x="801.74" y="268" width="58.52" height="14.7" fill="#ffffff" rx="7.35" stroke="#5f6b7d" stroke-width="0.8"/>
+<text xml:space="preserve" x="806.74" y="278.57" font-size="9.2" fill="#5f6b7d">push model</text>
+<rect x="802.78" y="287" width="56.43" height="14.7" fill="#ffffff" rx="7.35" stroke="#5f6b7d" stroke-width="0.8"/>
+<text xml:space="preserve" x="807.78" y="297.57" font-size="9.2" fill="#5f6b7d">idempotent</text>
+<rect x="1130" y="98" width="522" height="308" fill="#ffffff" rx="7" stroke="#cfd6e0" stroke-width="1"/>
+<rect x="1142" y="106.5" width="19" height="17" fill="#1b7446" rx="4"/>
+<text xml:space="preserve" x="1151.5" y="119" font-size="10.5" fill="#ffffff" font-weight="700" text-anchor="middle">B</text>
+<text xml:space="preserve" x="1168" y="119.8" font-size="13.2" fill="#1b7446" font-weight="700">Inventory: who gets managed</text>
+<text xml:space="preserve" x="1640" y="119.5" font-size="9.4" fill="#5f6b7d" text-anchor="end">feeds every play's <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.74">hosts:</tspan></text>
+<line x1="1142" y1="129" x2="1640" y2="129" stroke="#1b7446" stroke-width="1.2"/>
+<rect x="1142" y="137" width="232" height="170.81" fill="#f5f7fa" rx="4" stroke="#cfd6e0" stroke-width="0.8"/>
+<text xml:space="preserve" x="1152" y="151.3" font-size="9.3" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace"><tspan fill="#5f6b7d"># inventory/hosts.yml</tspan></text>
+<text xml:space="preserve" x="1152" y="163.67" font-size="9.3" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">all:</text>
+<text xml:space="preserve" x="1152" y="176.04" font-size="9.3" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">  children:</text>
+<text xml:space="preserve" x="1152" y="188.41" font-size="9.3" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">    kube_control_plane:</text>
+<text xml:space="preserve" x="1152" y="200.78" font-size="9.3" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">      hosts:</text>
+<text xml:space="preserve" x="1152" y="213.15" font-size="9.3" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">        cp01:</text>
+<text xml:space="preserve" x="1152" y="225.52" font-size="9.3" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">          ansible_host: 10.0.0.11</text>
+<text xml:space="preserve" x="1152" y="237.89" font-size="9.3" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">    kube_node:</text>
+<text xml:space="preserve" x="1152" y="250.26" font-size="9.3" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">      hosts:</text>
+<text xml:space="preserve" x="1152" y="262.63" font-size="9.3" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">        worker01:</text>
+<text xml:space="preserve" x="1152" y="275" font-size="9.3" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">        worker02:</text>
+<text xml:space="preserve" x="1152" y="287.37" font-size="9.3" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">      vars:</text>
+<text xml:space="preserve" x="1152" y="299.74" font-size="9.3" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">        ansible_user: admin</text>
+<text xml:space="preserve" x="1386" y="145" font-size="10" fill="#1b7446" font-weight="700">Host patterns: play <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="9.3">hosts:</tspan> and CLI <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="9.3">--limit</tspan></text>
+<text xml:space="preserve" x="1388" y="160.62" font-size="9.3" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">all</tspan>  every host</text>
+<text xml:space="preserve" x="1507.38" y="160.62" font-size="9.3" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">a:b</tspan>  a or b</text>
+<text xml:space="preserve" x="1388" y="175.63" font-size="9.3" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">kube_node</tspan>  a group</text>
+<text xml:space="preserve" x="1507.38" y="175.63" font-size="9.3" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">a:&amp;b</tspan>  a and b</text>
+<text xml:space="preserve" x="1388" y="190.64" font-size="9.3" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">worker01</tspan>  one host</text>
+<text xml:space="preserve" x="1507.38" y="190.64" font-size="9.3" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">a:!b</tspan>  a but not b</text>
+<text xml:space="preserve" x="1388" y="205.65" font-size="9.3" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">worker*</tspan>  wildcard</text>
+<text xml:space="preserve" x="1507.38" y="205.65" font-size="9.3" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">kube_node[0]</tspan>  first host</text>
+<text xml:space="preserve" x="1386" y="225.04" font-size="10" fill="#1b7446" font-weight="700">Variables beside the inventory, loaded by name</text>
+<text xml:space="preserve" x="1388" y="240.66" font-size="9.3" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">group_vars/all.yml</tspan></text>
+<text xml:space="preserve" x="1545.48" y="240.66" font-size="9.3" fill="#2b3545">every host</text>
+<text xml:space="preserve" x="1388" y="255.67" font-size="9.3" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">group_vars/kube_node.yml</tspan></text>
+<text xml:space="preserve" x="1545.48" y="255.67" font-size="9.3" fill="#2b3545">that group</text>
+<text xml:space="preserve" x="1388" y="270.68" font-size="9.3" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">host_vars/worker01.yml</tspan></text>
+<text xml:space="preserve" x="1545.48" y="270.68" font-size="9.3" fill="#2b3545">that host</text>
+<text xml:space="preserve" x="1386" y="290.07" font-size="10" fill="#1b7446" font-weight="700">Connection variables</text>
+<text xml:space="preserve" x="1388" y="304.09" font-size="9.3" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">ansible_host</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">ansible_user</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">ansible_port</tspan>,</text>
+<text xml:space="preserve" x="1388" y="315.89" font-size="9.3" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">ansible_connection</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">ansible_python_interpreter</tspan></text>
+<text xml:space="preserve" x="1142" y="335.79" font-size="9.4" fill="#8a94a4">•</text>
+<text xml:space="preserve" x="1151" y="335.79" font-size="9.4" fill="#2b3545"><tspan font-weight="700">Inspect:</tspan> <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.74" fill="#18202e">ansible-inventory -i inventory/hosts.yml --graph</tspan> shows the tree; <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.74" fill="#18202e">--list</tspan> prints JSON with</text>
+<text xml:space="preserve" x="1151" y="347.59" font-size="9.4" fill="#2b3545">every variable.</text>
+<text xml:space="preserve" x="1142" y="362.39" font-size="9.4" fill="#8a94a4">•</text>
+<text xml:space="preserve" x="1151" y="362.39" font-size="9.4" fill="#2b3545"><tspan font-weight="700">Dynamic inventory:</tspan> inventory plugins build the host list at run time from a cloud API, Kubernetes or a CMDB.</text>
+<text xml:space="preserve" x="1142" y="377.19" font-size="9.4" fill="#8a94a4">•</text>
+<text xml:space="preserve" x="1151" y="377.19" font-size="9.4" fill="#2b3545"><tspan font-weight="700">Implicit:</tspan> groups <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.74" fill="#18202e">all</tspan> and <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.74" fill="#18202e">ungrouped</tspan>; <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.74" fill="#18202e">localhost</tspan> exists without being listed. The file may be YAML or INI.</text>
+<rect x="28" y="416" width="556" height="744" fill="#ffffff" rx="7" stroke="#cfd6e0" stroke-width="1"/>
+<rect x="40" y="424.5" width="19" height="17" fill="#18202e" rx="4"/>
+<text xml:space="preserve" x="49.5" y="437" font-size="10.5" fill="#ffffff" font-weight="700" text-anchor="middle">C</text>
+<text xml:space="preserve" x="66" y="437.8" font-size="13.2" fill="#18202e" font-weight="700">Playbook anatomy: what contains what</text>
+<text xml:space="preserve" x="572" y="437.5" font-size="9.4" fill="#5f6b7d" text-anchor="end">the structure</text>
+<line x1="40" y1="447" x2="572" y2="447" stroke="#18202e" stroke-width="1.2"/>
+<rect x="40" y="455" width="532" height="474.9" fill="#ffffff" rx="7" stroke="#18202e" stroke-width="1.3"/>
+<text xml:space="preserve" x="49" y="469.5" font-size="9.6" fill="#5f6b7d"><tspan font-weight="700" fill="#18202e">PLAYBOOK</tspan>   <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.93">site.yml</tspan>: a YAML list of plays, run from top to bottom</text>
+<rect x="49" y="477" width="514" height="424.9" fill="#f8fafc" rx="6" stroke="#8f9bb0" stroke-width="1"/>
+<text xml:space="preserve" x="58" y="491.5" font-size="9.6" fill="#5f6b7d"><tspan font-weight="700" fill="#18202e">PLAY</tspan>   maps a set of hosts to an ordered list of work</text>
+<text xml:space="preserve" x="554" y="491.5" font-size="9.2" fill="#2b3545" text-anchor="end"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">- name: Prepare HPC workers</tspan></text>
+<rect x="58" y="499" width="496" height="38" fill="#fcecdd" rx="4" stroke="#b9530b" stroke-width="0.8"/>
+<text xml:space="preserve" x="65" y="512.5" font-size="9.3" fill="#b9530b"><tspan font-weight="700">Play keywords</tspan>: where and how. They become defaults for everything inside.</text>
+<rect x="65" y="518" width="36.24" height="14.4" fill="#ffffff" rx="7.2" stroke="#b9530b" stroke-width="0.8"/>
+<text xml:space="preserve" x="69.5" y="528.32" font-size="8.9" fill="#b9530b" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">hosts</text>
+<rect x="105.24" y="518" width="41.69" height="14.4" fill="#ffffff" rx="7.2" stroke="#b9530b" stroke-width="0.8"/>
+<text xml:space="preserve" x="109.74" y="528.32" font-size="8.9" fill="#b9530b" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">become</text>
+<rect x="150.92" y="518" width="74.37" height="14.4" fill="#ffffff" rx="7.2" stroke="#b9530b" stroke-width="0.8"/>
+<text xml:space="preserve" x="155.42" y="528.32" font-size="8.9" fill="#b9530b" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">gather_facts</text>
+<rect x="229.29" y="518" width="30.79" height="14.4" fill="#ffffff" rx="7.2" stroke="#b9530b" stroke-width="0.8"/>
+<text xml:space="preserve" x="233.79" y="528.32" font-size="8.9" fill="#b9530b" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">vars</text>
+<rect x="264.08" y="518" width="63.48" height="14.4" fill="#ffffff" rx="7.2" stroke="#b9530b" stroke-width="0.8"/>
+<text xml:space="preserve" x="268.58" y="528.32" font-size="8.9" fill="#b9530b" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">vars_files</text>
+<rect x="331.56" y="518" width="41.69" height="14.4" fill="#ffffff" rx="7.2" stroke="#b9530b" stroke-width="0.8"/>
+<text xml:space="preserve" x="336.06" y="528.32" font-size="8.9" fill="#b9530b" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">serial</text>
+<rect x="377.24" y="518" width="52.58" height="14.4" fill="#ffffff" rx="7.2" stroke="#b9530b" stroke-width="0.8"/>
+<text xml:space="preserve" x="381.74" y="528.32" font-size="8.9" fill="#b9530b" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">strategy</text>
+<rect x="433.82" y="518" width="68.92" height="14.4" fill="#ffffff" rx="7.2" stroke="#b9530b" stroke-width="0.8"/>
+<text xml:space="preserve" x="438.32" y="528.32" font-size="8.9" fill="#b9530b" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">environment</text>
+<rect x="506.75" y="518" width="30.79" height="14.4" fill="#ffffff" rx="7.2" stroke="#b9530b" stroke-width="0.8"/>
+<text xml:space="preserve" x="511.25" y="528.32" font-size="8.9" fill="#b9530b" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">tags</text>
+<rect x="58" y="541" width="496" height="18" fill="#ffffff" rx="3" stroke="#cfd6e0" stroke-width="0.8"/>
+<text xml:space="preserve" x="65" y="553.3" font-size="9.4" fill="#18202e"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.74">pre_tasks:</tspan></text>
+<text xml:space="preserve" x="126.51" y="553.3" font-size="9.2" fill="#5f6b7d">tasks that must run before the roles</text>
+<rect x="58" y="563" width="496" height="18" fill="#ffffff" rx="3" stroke="#cfd6e0" stroke-width="0.8"/>
+<text xml:space="preserve" x="65" y="575.3" font-size="9.4" fill="#18202e"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.74">roles:</tspan></text>
+<text xml:space="preserve" x="105.1" y="575.3" font-size="9.2" fill="#5f6b7d">each role = packaged tasks + handlers + templates + files + default variables</text>
+<rect x="58" y="585" width="496" height="236.1" fill="#ffffff" rx="4" stroke="#cfd6e0" stroke-width="0.8"/>
+<text xml:space="preserve" x="65" y="598.5" font-size="9.4" fill="#18202e"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.74">tasks:</tspan>   <tspan fill="#5f6b7d">the main list, run in order on every host of the play</tspan></text>
+<rect x="67" y="604" width="478" height="212.1" fill="#f8fafc" rx="5" stroke="#5f6b7d" stroke-width="0.9" stroke-dasharray="4 2.5"/>
+<text xml:space="preserve" x="74" y="617.5" font-size="9.3" fill="#5f6b7d"><tspan font-weight="700" fill="#18202e">BLOCK</tspan> (optional)   <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65">block:</tspan> groups tasks so they share <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65">when</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65">become</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65">tags</tspan></text>
+<rect x="76" y="623" width="460" height="153.1" fill="#ffffff" rx="4" stroke="#18202e" stroke-width="1.1"/>
+<text xml:space="preserve" x="83" y="636.5" font-size="9.3" fill="#5f6b7d"><tspan font-weight="700" fill="#18202e">TASK</tspan>   exactly one module call: three kinds of lines, plus what the docs say</text>
+<rect x="81" y="641.5" width="450" height="15.9" fill="#e9edf2" rx="2"/>
+<rect x="81" y="641.5" width="3" height="15.9" fill="#475569"/>
+<text xml:space="preserve" x="90" y="652.3" font-size="9.3" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">- name: Deploy chrony config</text>
+<text xml:space="preserve" x="280" y="651.62" font-size="9.2" fill="#475569"><tspan font-weight="700">1  Metadata</tspan>: the label shown in the run output</text>
+<rect x="81" y="658.9" width="450" height="40.7" fill="#e4eefb" rx="2"/>
+<rect x="81" y="658.9" width="3" height="40.7" fill="#1a5fb4"/>
+<text xml:space="preserve" x="90" y="669.7" font-size="9.3" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">  ansible.builtin.template:</text>
+<text xml:space="preserve" x="90" y="682.1" font-size="9.3" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">    src: chrony.conf.j2</text>
+<text xml:space="preserve" x="90" y="694.5" font-size="9.3" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">    dest: /etc/chrony.conf</text>
+<text xml:space="preserve" x="280" y="669.02" font-size="9.2" fill="#1a5fb4"><tspan font-weight="700">2  Operation</tspan>: the MODULE, written as FQCN, and its</text>
+<text xml:space="preserve" x="280" y="681.42" font-size="9.2" fill="#1a5fb4">PARAMETERS, which are indented under the module</text>
+<rect x="81" y="701.1" width="450" height="40.7" fill="#fcecdd" rx="2"/>
+<rect x="81" y="701.1" width="3" height="40.7" fill="#b9530b"/>
+<text xml:space="preserve" x="90" y="711.9" font-size="9.3" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">  become: true</text>
+<text xml:space="preserve" x="90" y="724.3" font-size="9.3" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">  tags: [time]</text>
+<text xml:space="preserve" x="90" y="736.7" font-size="9.3" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">  notify: <tspan font-weight="700" fill="#b9530b">Restart chronyd</tspan></text>
+<text xml:space="preserve" x="280" y="711.22" font-size="9.2" fill="#b9530b"><tspan font-weight="700">3  Execution</tspan>: TASK KEYWORDS. They line up with the</text>
+<text xml:space="preserve" x="280" y="723.62" font-size="9.2" fill="#b9530b">module name and never go inside it</text>
+<rect x="81" y="743.3" width="450" height="28.3" fill="#f0e7fa" rx="2" stroke="#7636b0" stroke-width="0.7" stroke-dasharray="3 2"/>
+<text xml:space="preserve" x="90" y="754.1" font-size="9.3" fill="#7636b0" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace"># not YAML: read the docs</text>
+<text xml:space="preserve" x="90" y="766.5" font-size="9.3" fill="#7636b0" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace"># ansible-doc &lt;module&gt;</text>
+<text xml:space="preserve" x="280" y="753.42" font-size="9.2" fill="#7636b0"><tspan font-weight="700">4  Capabilities</tspan>: does <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56">template</tspan> support check mode, diff,</text>
+<text xml:space="preserve" x="280" y="765.82" font-size="9.2" fill="#7636b0">async? See ATTRIBUTES in its docs</text>
+<rect x="76" y="780.1" width="460" height="17" fill="#ffffff" rx="4" stroke="#8a94a4" stroke-width="0.8" stroke-dasharray="3 2"/>
+<text xml:space="preserve" x="83" y="792.1" font-size="9.2" fill="#5f6b7d"><tspan font-weight="700" fill="#18202e">TASK</tspan>   … the next task; tasks run strictly in order</text>
+<text xml:space="preserve" x="74" y="810.6" font-size="9.2" fill="#5f6b7d"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56">rescue:</tspan> tasks that run only if the block fails    ·    <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56">always:</tspan> tasks that run in every case</text>
+<rect x="58" y="825.1" width="496" height="18" fill="#ffffff" rx="3" stroke="#cfd6e0" stroke-width="0.8"/>
+<text xml:space="preserve" x="65" y="837.4" font-size="9.4" fill="#18202e"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.74">post_tasks:</tspan></text>
+<text xml:space="preserve" x="131.86" y="837.4" font-size="9.2" fill="#5f6b7d">tasks that run after the main list</text>
+<rect x="58" y="847.1" width="496" height="49.8" fill="#fcecdd" rx="4" stroke="#b9530b" stroke-width="0.8"/>
+<text xml:space="preserve" x="65" y="860.6" font-size="9.3" fill="#18202e"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65">handlers:</tspan>   <tspan fill="#b9530b">tasks that run only when notified by a </tspan><tspan font-weight="700" fill="#b9530b">changed</tspan><tspan fill="#b9530b"> task, once, at the next flush</tspan></text>
+<text xml:space="preserve" x="82" y="875.4" font-size="9.3" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">- name: <tspan font-weight="700" fill="#b9530b">Restart chronyd</tspan></text>
+<text xml:space="preserve" x="82" y="887.8" font-size="9.3" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">  ansible.builtin.systemd_service: {name: chronyd, state: restarted}</text>
+<path d="M80,733.7 L57.5,733.7 Q53.5,733.7 53.5,737.7 L53.5,868.4 Q53.5,872.4 57.5,872.4 L78,872.4" fill="none" stroke="#b9530b" stroke-width="1.4" stroke-linejoin="round" stroke-dasharray="4 2.5" marker-end="url(#ah_3)"/>
+<rect x="49" y="905.9" width="514" height="19" fill="#f8fafc" rx="6" stroke="#8f9bb0" stroke-width="1" stroke-dasharray="4 2.5"/>
+<text xml:space="preserve" x="58" y="918.9" font-size="9.2" fill="#5f6b7d"><tspan font-weight="700" fill="#18202e">PLAY 2</tspan>   <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56">- name: Configure control plane</tspan>   <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56">hosts: kube_control_plane</tspan>   …</text>
+<text xml:space="preserve" x="40" y="948.1" font-size="10.2" fill="#18202e" font-weight="700">Which keyword is valid at which level</text>
+<line x1="40" y1="953.1" x2="572" y2="953.1" stroke="#cfd6e0" stroke-width="0.6"/>
+<text xml:space="preserve" x="43" y="964.22" font-size="9.2" fill="#2b3545"><tspan font-weight="700" fill="#b9530b">Play only</tspan></text>
+<text xml:space="preserve" x="141" y="964.22" font-size="9.2" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">hosts</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">gather_facts</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">serial</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">strategy</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">order</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">roles</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">pre_tasks</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">tasks</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">post_tasks</tspan>,</text>
+<text xml:space="preserve" x="141" y="975.72" font-size="9.2" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">handlers</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">vars_files</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">vars_prompt</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">max_fail_percentage</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">force_handlers</tspan></text>
+<line x1="40" y1="980.5" x2="572" y2="980.5" stroke="#cfd6e0" stroke-width="0.6"/>
+<text xml:space="preserve" x="43" y="991.62" font-size="9.2" fill="#2b3545"><tspan font-weight="700" fill="#b9530b">Block only</tspan></text>
+<text xml:space="preserve" x="141" y="991.62" font-size="9.2" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">block</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">rescue</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">always</tspan></text>
+<line x1="40" y1="996.4" x2="572" y2="996.4" stroke="#cfd6e0" stroke-width="0.6"/>
+<text xml:space="preserve" x="43" y="1007.52" font-size="9.2" fill="#2b3545"><tspan font-weight="700" fill="#b9530b">Task only</tspan></text>
+<text xml:space="preserve" x="141" y="1007.52" font-size="9.2" fill="#2b3545">the module itself, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">args</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">loop</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">loop_control</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">until</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">retries</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">delay</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">register</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">changed_when</tspan>,</text>
+<text xml:space="preserve" x="141" y="1019.02" font-size="9.2" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">failed_when</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">async</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">poll</tspan></text>
+<line x1="40" y1="1023.8" x2="572" y2="1023.8" stroke="#cfd6e0" stroke-width="0.6"/>
+<text xml:space="preserve" x="43" y="1034.92" font-size="9.2" fill="#2b3545"><tspan font-weight="700" fill="#b9530b">Play, block, task</tspan></text>
+<text xml:space="preserve" x="141" y="1034.92" font-size="9.2" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">name</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">become</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">vars</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">tags</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">environment</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">check_mode</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">diff</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">no_log</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">ignore_errors</tspan>,</text>
+<text xml:space="preserve" x="141" y="1046.42" font-size="9.2" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">any_errors_fatal</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">run_once</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">throttle</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">timeout</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">connection</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">remote_user</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">module_defaults</tspan></text>
+<line x1="40" y1="1051.2" x2="572" y2="1051.2" stroke="#cfd6e0" stroke-width="0.6"/>
+<text xml:space="preserve" x="43" y="1062.32" font-size="9.2" fill="#2b3545"><tspan font-weight="700" fill="#b9530b">Not on a play</tspan></text>
+<text xml:space="preserve" x="141" y="1062.32" font-size="9.2" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">when</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">delegate_to</tspan>: valid on roles, blocks and tasks</text>
+<line x1="40" y1="1067.1" x2="572" y2="1067.1" stroke="#cfd6e0" stroke-width="0.6"/>
+<text xml:space="preserve" x="40" y="1080.12" font-size="9.3" fill="#5f6b7d">A value set on a play, role or block is the default for every task inside it; the task's own value wins. <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65">when</tspan> and <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65">tags</tspan> on a block</text>
+<text xml:space="preserve" x="40" y="1091.82" font-size="9.3" fill="#5f6b7d">or role are applied to each task inside.</text>
+<text xml:space="preserve" x="40" y="1111.7" font-size="10.2" fill="#0b747c" font-weight="700">Variables connect the pieces: details on page 2, panel K</text>
+<rect x="40" y="1116.7" width="208" height="30" fill="#dff1f2" rx="4" stroke="#0b747c" stroke-width="0.9"/>
+<text xml:space="preserve" x="46" y="1128.73" font-size="9.1" fill="#2b3545"><tspan font-weight="700">Sources:</tspan> inventory variables, play and role</text>
+<text xml:space="preserve" x="46" y="1140.13" font-size="9.1" fill="#2b3545">variables, facts, registered results</text>
+<path d="M249,1131.7 L265,1131.7" fill="none" stroke="#0b747c" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#ah_var)"/>
+<rect x="266" y="1116.7" width="96" height="30" fill="#ffffff" rx="4" stroke="#0b747c" stroke-width="0.9"/>
+<text xml:space="preserve" x="314" y="1128.73" font-size="9.1" fill="#2b3545" text-anchor="middle">rendered by Jinja2</text>
+<text xml:space="preserve" x="314" y="1140.13" font-size="9.1" fill="#2b3545" text-anchor="middle"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.46" fill="#18202e">{{ name }}</tspan></text>
+<path d="M363,1131.7 L379,1131.7" fill="none" stroke="#0b747c" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#ah_var)"/>
+<rect x="380" y="1116.7" width="192" height="30" fill="#e4eefb" rx="4" stroke="#1a5fb4" stroke-width="0.9"/>
+<text xml:space="preserve" x="386" y="1128.73" font-size="9.1" fill="#2b3545"><tspan font-weight="700">Used in:</tspan> module parameters, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.46" fill="#18202e">when</tspan> and</text>
+<text xml:space="preserve" x="386" y="1140.13" font-size="9.1" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.46" fill="#18202e">until</tspan> conditions, template files</text>
+<rect x="594" y="416" width="600" height="744" fill="#ffffff" rx="7" stroke="#cfd6e0" stroke-width="1"/>
+<rect x="606" y="424.5" width="19" height="17" fill="#18202e" rx="4"/>
+<text xml:space="preserve" x="615.5" y="437" font-size="10.5" fill="#ffffff" font-weight="700" text-anchor="middle">D</text>
+<text xml:space="preserve" x="632" y="437.8" font-size="13.2" fill="#18202e" font-weight="700">The four-part model: classify every line you write</text>
+<text xml:space="preserve" x="1182" y="437.5" font-size="9.4" fill="#5f6b7d" text-anchor="end">the meaning of each line</text>
+<line x1="606" y1="447" x2="1182" y2="447" stroke="#18202e" stroke-width="1.2"/>
+<rect x="606" y="455" width="576" height="18.2" fill="#edf0f4" rx="2"/>
+<text xml:space="preserve" x="610" y="467.31" font-size="9.5" fill="#18202e" font-weight="700">Part</text>
+<text xml:space="preserve" x="706" y="467.31" font-size="9.5" fill="#18202e" font-weight="700">Question it answers</text>
+<text xml:space="preserve" x="846" y="467.31" font-size="9.5" fill="#18202e" font-weight="700">What you write in YAML</text>
+<text xml:space="preserve" x="1018" y="467.31" font-size="9.5" fill="#18202e" font-weight="700">Where it lives</text>
+<text xml:space="preserve" x="610" y="485.01" font-size="9.5" fill="#2b3545"><tspan font-weight="700" fill="#475569">1  Metadata</tspan></text>
+<text xml:space="preserve" x="706" y="485.01" font-size="9.5" fill="#2b3545">What is this play or task</text>
+<text xml:space="preserve" x="706" y="497.01" font-size="9.5" fill="#2b3545">called?</text>
+<text xml:space="preserve" x="846" y="485.01" font-size="9.5" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.84" fill="#18202e">name:</tspan></text>
+<text xml:space="preserve" x="1018" y="485.01" font-size="9.5" fill="#2b3545">A keyword that only labels. It</text>
+<text xml:space="preserve" x="1018" y="497.01" font-size="9.5" fill="#2b3545">appears in the output; <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.84" fill="#18202e">notify</tspan> and</text>
+<text xml:space="preserve" x="1018" y="509.01" font-size="9.5" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.84" fill="#18202e">--start-at-task</tspan> match on it</text>
+<line x1="606" y1="514.4" x2="1182" y2="514.4" stroke="#cfd6e0" stroke-width="0.6"/>
+<text xml:space="preserve" x="610" y="526.22" font-size="9.5" fill="#2b3545"><tspan font-weight="700" fill="#1a5fb4">2  Operation</tspan></text>
+<text xml:space="preserve" x="706" y="526.22" font-size="9.5" fill="#2b3545">What should be done, and</text>
+<text xml:space="preserve" x="706" y="538.22" font-size="9.5" fill="#2b3545">with which inputs?</text>
+<text xml:space="preserve" x="846" y="526.22" font-size="9.5" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.84" fill="#18202e">ansible.builtin.package:</tspan> with</text>
+<text xml:space="preserve" x="846" y="538.22" font-size="9.5" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.84" fill="#18202e">name</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.84" fill="#18202e">state</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.84" fill="#18202e">use</tspan></text>
+<text xml:space="preserve" x="1018" y="526.22" font-size="9.5" fill="#2b3545">The <tspan font-weight="700">module</tspan> and its <tspan font-weight="700">parameters</tspan>,</text>
+<text xml:space="preserve" x="1018" y="538.22" font-size="9.5" fill="#2b3545">indented under the module</text>
+<line x1="606" y1="543.6" x2="1182" y2="543.6" stroke="#cfd6e0" stroke-width="0.6"/>
+<text xml:space="preserve" x="610" y="555.42" font-size="9.5" fill="#2b3545"><tspan font-weight="700" fill="#b9530b">3  Execution</tspan></text>
+<text xml:space="preserve" x="706" y="555.42" font-size="9.5" fill="#2b3545">On which hosts, when, how,</text>
+<text xml:space="preserve" x="706" y="567.42" font-size="9.5" fill="#2b3545">as whom, and what happens</text>
+<text xml:space="preserve" x="706" y="579.42" font-size="9.5" fill="#2b3545">with the result?</text>
+<text xml:space="preserve" x="846" y="555.42" font-size="9.5" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.84" fill="#18202e">hosts</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.84" fill="#18202e">become</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.84" fill="#18202e">when</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.84" fill="#18202e">loop</tspan>,</text>
+<text xml:space="preserve" x="846" y="567.42" font-size="9.5" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.84" fill="#18202e">register</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.84" fill="#18202e">notify</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.84" fill="#18202e">tags</tspan>,</text>
+<text xml:space="preserve" x="846" y="579.42" font-size="9.5" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.84" fill="#18202e">check_mode</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.84" fill="#18202e">diff</tspan></text>
+<text xml:space="preserve" x="1018" y="555.42" font-size="9.5" fill="#2b3545">Play, block and task <tspan font-weight="700">keywords</tspan>, at</text>
+<text xml:space="preserve" x="1018" y="567.42" font-size="9.5" fill="#2b3545">the same indent as the module name</text>
+<line x1="606" y1="584.8" x2="1182" y2="584.8" stroke="#cfd6e0" stroke-width="0.6"/>
+<text xml:space="preserve" x="610" y="596.62" font-size="9.5" fill="#2b3545"><tspan font-weight="700" fill="#7636b0">4  Capabilities</tspan></text>
+<text xml:space="preserve" x="706" y="596.62" font-size="9.5" fill="#2b3545">Does the chosen module</text>
+<text xml:space="preserve" x="706" y="608.62" font-size="9.5" fill="#2b3545">support the feature I want to</text>
+<text xml:space="preserve" x="706" y="620.62" font-size="9.5" fill="#2b3545">use?</text>
+<text xml:space="preserve" x="846" y="596.62" font-size="9.5" fill="#2b3545">Nothing. You read <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.84" fill="#18202e">check_mode</tspan>,</text>
+<text xml:space="preserve" x="846" y="608.62" font-size="9.5" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.84" fill="#18202e">diff_mode</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.84" fill="#18202e">async</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.84" fill="#18202e">platform</tspan> …</text>
+<text xml:space="preserve" x="1018" y="596.62" font-size="9.5" fill="#2b3545">Module docs: <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.84" fill="#18202e">ansible-doc</tspan></text>
+<text xml:space="preserve" x="1018" y="608.62" font-size="9.5" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.84" fill="#18202e">&lt;module&gt;</tspan>, section <tspan font-weight="700">ATTRIBUTES</tspan></text>
+<line x1="606" y1="626" x2="1182" y2="626" stroke="#cfd6e0" stroke-width="0.6"/>
+<text xml:space="preserve" x="606" y="639.02" font-size="9.3" fill="#5f6b7d">The four parts are a way to classify, not four YAML blocks. The real structure is the containment shown in panel C.</text>
+<text xml:space="preserve" x="606" y="660.2" font-size="10.2" fill="#18202e" font-weight="700">One task, colour-coded</text>
+<rect x="606" y="665.2" width="576" height="108.96" fill="#f5f7fa" rx="4" stroke="#cfd6e0" stroke-width="0.8"/>
+<rect x="606.6" y="670.2" width="574.8" height="12.37" fill="#e9edf2"/>
+<rect x="606.6" y="670.2" width="3" height="12.37" fill="#475569"/>
+<text xml:space="preserve" x="616" y="679.5" font-size="9.3" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">- name: Install admin tools</text>
+<text xml:space="preserve" x="892" y="679.5" font-size="9.2" fill="#475569"><tspan font-weight="700">1</tspan>  label for humans and logs</text>
+<rect x="606.6" y="682.57" width="574.8" height="12.37" fill="#e4eefb"/>
+<rect x="606.6" y="682.57" width="3" height="12.37" fill="#1a5fb4"/>
+<text xml:space="preserve" x="616" y="691.87" font-size="9.3" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">  ansible.builtin.package:</text>
+<text xml:space="preserve" x="892" y="691.87" font-size="9.2" fill="#1a5fb4"><tspan font-weight="700">2</tspan>  module as FQCN: namespace.collection.module</text>
+<rect x="606.6" y="694.94" width="574.8" height="12.37" fill="#e4eefb"/>
+<rect x="606.6" y="694.94" width="3" height="12.37" fill="#1a5fb4"/>
+<text xml:space="preserve" x="616" y="704.24" font-size="9.3" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">    name: "{{ admin_packages }}"</text>
+<text xml:space="preserve" x="892" y="704.24" font-size="9.2" fill="#1a5fb4"><tspan font-weight="700">2</tspan>  parameter: which packages (a templated variable)</text>
+<rect x="606.6" y="707.31" width="574.8" height="12.37" fill="#e4eefb"/>
+<rect x="606.6" y="707.31" width="3" height="12.37" fill="#1a5fb4"/>
+<text xml:space="preserve" x="616" y="716.61" font-size="9.3" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">    state: present</text>
+<text xml:space="preserve" x="892" y="716.61" font-size="9.2" fill="#1a5fb4"><tspan font-weight="700">2</tspan>  parameter: wanted state: present, absent or latest</text>
+<rect x="606.6" y="719.68" width="574.8" height="12.37" fill="#fcecdd"/>
+<rect x="606.6" y="719.68" width="3" height="12.37" fill="#b9530b"/>
+<text xml:space="preserve" x="616" y="728.98" font-size="9.3" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">  become: true</text>
+<text xml:space="preserve" x="892" y="728.98" font-size="9.2" fill="#b9530b"><tspan font-weight="700">3</tspan>  keyword: run with privilege escalation (sudo)</text>
+<rect x="606.6" y="732.05" width="574.8" height="12.37" fill="#fcecdd"/>
+<rect x="606.6" y="732.05" width="3" height="12.37" fill="#b9530b"/>
+<text xml:space="preserve" x="616" y="741.35" font-size="9.3" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">  when: ansible_facts['os_family'] == 'Debian'</text>
+<text xml:space="preserve" x="892" y="741.35" font-size="9.2" fill="#b9530b"><tspan font-weight="700">3</tspan>  keyword: only on Debian and Ubuntu hosts</text>
+<rect x="606.6" y="744.42" width="574.8" height="12.37" fill="#fcecdd"/>
+<rect x="606.6" y="744.42" width="3" height="12.37" fill="#b9530b"/>
+<text xml:space="preserve" x="616" y="753.72" font-size="9.3" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">  register: pkg_result</text>
+<text xml:space="preserve" x="892" y="753.72" font-size="9.2" fill="#b9530b"><tspan font-weight="700">3</tspan>  keyword: keep the result as a variable</text>
+<rect x="606.6" y="756.79" width="574.8" height="12.37" fill="#fcecdd"/>
+<rect x="606.6" y="756.79" width="3" height="12.37" fill="#b9530b"/>
+<text xml:space="preserve" x="616" y="766.09" font-size="9.3" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">  tags: [packages]</text>
+<text xml:space="preserve" x="892" y="766.09" font-size="9.2" fill="#b9530b"><tspan font-weight="700">3</tspan>  keyword: select with <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56">--tags packages</tspan></text>
+<text xml:space="preserve" x="606" y="788.28" font-size="9.4" fill="#2b3545">An <tspan font-weight="700">operation</tspan> is a module plus its parameter values. <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.74" fill="#18202e">state:</tspan> usually picks the outcome: <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.74" fill="#18202e">present</tspan> / <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.74" fill="#18202e">absent</tspan> / <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.74" fill="#18202e">latest</tspan> for packages,</text>
+<text xml:space="preserve" x="606" y="800.18" font-size="9.4" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.74" fill="#18202e">directory</tspan> / <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.74" fill="#18202e">link</tspan> / <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.74" fill="#18202e">absent</tspan> for files, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.74" fill="#18202e">started</tspan> / <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.74" fill="#18202e">stopped</tspan> / <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.74" fill="#18202e">restarted</tspan> for services.</text>
+<text xml:space="preserve" x="610" y="819.96" font-size="11" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-weight="700">ansible</text>
+<line x1="610" y1="823.46" x2="657.13" y2="823.46" stroke="#5f6b7d" stroke-width="1.2"/>
+<text xml:space="preserve" x="633.57" y="833.46" font-size="8.6" fill="#5f6b7d" text-anchor="middle">namespace</text>
+<text xml:space="preserve" x="658.63" y="819.96" font-size="11" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-weight="700">.</text>
+<text xml:space="preserve" x="667.13" y="819.96" font-size="11" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-weight="700">builtin</text>
+<line x1="667.13" y1="823.46" x2="714.26" y2="823.46" stroke="#5f6b7d" stroke-width="1.2"/>
+<text xml:space="preserve" x="690.7" y="833.46" font-size="8.6" fill="#5f6b7d" text-anchor="middle">collection</text>
+<text xml:space="preserve" x="715.76" y="819.96" font-size="11" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-weight="700">.</text>
+<text xml:space="preserve" x="724.26" y="819.96" font-size="11" fill="#1a5fb4" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-weight="700">package</text>
+<line x1="724.26" y1="823.46" x2="771.39" y2="823.46" stroke="#1a5fb4" stroke-width="1.2"/>
+<text xml:space="preserve" x="747.83" y="833.46" font-size="8.6" fill="#1a5fb4" text-anchor="middle">module</text>
+<text xml:space="preserve" x="787.39" y="817.58" font-size="9.4" fill="#2b3545"><tspan font-weight="700">FQCN</tspan> = fully qualified collection name. The short form <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.74" fill="#18202e">package:</tspan> usually works, but the</text>
+<text xml:space="preserve" x="787.39" y="829.48" font-size="9.4" fill="#2b3545">FQCN is unambiguous and is the name you give to <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.74" fill="#18202e">ansible-doc</tspan>.</text>
+<rect x="606" y="843.96" width="576" height="165.25" fill="#f0e7fa" rx="5" stroke="#7636b0" stroke-width="0.8"/>
+<text xml:space="preserve" x="614" y="858.96" font-size="10" fill="#7636b0"><tspan font-weight="700">4  ATTRIBUTES</tspan> of <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="9.3">ansible.builtin.package</tspan>: capabilities you read, not YAML you write</text>
+<rect x="612" y="864.96" width="564" height="17" fill="#e3d3f5" rx="2"/>
+<text xml:space="preserve" x="616" y="876.68" font-size="9.3" fill="#7636b0" font-weight="700">Attribute in the docs</text>
+<text xml:space="preserve" x="728" y="876.68" font-size="9.3" fill="#7636b0" font-weight="700">Support for <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65">package</tspan></text>
+<text xml:space="preserve" x="924" y="876.68" font-size="9.3" fill="#7636b0" font-weight="700">How you use the feature (Part 3)</text>
+<text xml:space="preserve" x="616" y="893.18" font-size="9.3" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">check_mode</tspan></text>
+<text xml:space="preserve" x="728" y="893.18" font-size="9.3" fill="#2b3545">N/A: decided by the backend (<tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">apt</tspan>, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">dnf</tspan> …</text>
+<text xml:space="preserve" x="728" y="904.78" font-size="9.3" fill="#2b3545">support it)</text>
+<text xml:space="preserve" x="924" y="893.18" font-size="9.3" fill="#2b3545">CLI <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">--check</tspan>, or task keyword <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">check_mode: true</tspan></text>
+<line x1="612" y1="909.56" x2="1176" y2="909.56" stroke="#cfd6e0" stroke-width="0.6"/>
+<text xml:space="preserve" x="616" y="920.78" font-size="9.3" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">diff_mode</tspan></text>
+<text xml:space="preserve" x="728" y="920.78" font-size="9.3" fill="#2b3545">N/A: decided by the backend</text>
+<text xml:space="preserve" x="924" y="920.78" font-size="9.3" fill="#2b3545">CLI <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">--diff</tspan>, or task keyword <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">diff: true</tspan></text>
+<line x1="612" y1="925.56" x2="1176" y2="925.56" stroke="#cfd6e0" stroke-width="0.6"/>
+<text xml:space="preserve" x="616" y="936.78" font-size="9.3" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">async</tspan></text>
+<text xml:space="preserve" x="728" y="936.78" font-size="9.3" fill="#2b3545">full</text>
+<text xml:space="preserve" x="924" y="936.78" font-size="9.3" fill="#2b3545">task keywords <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">async:</tspan> and <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">poll:</tspan></text>
+<line x1="612" y1="941.56" x2="1176" y2="941.56" stroke="#cfd6e0" stroke-width="0.6"/>
+<text xml:space="preserve" x="616" y="952.78" font-size="9.3" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">action</tspan></text>
+<text xml:space="preserve" x="728" y="952.78" font-size="9.3" fill="#2b3545">full: a controller-side action plugin exists</text>
+<text xml:space="preserve" x="924" y="952.78" font-size="9.3" fill="#2b3545">automatic, nothing to write</text>
+<line x1="612" y1="957.56" x2="1176" y2="957.56" stroke="#cfd6e0" stroke-width="0.6"/>
+<text xml:space="preserve" x="616" y="968.78" font-size="9.3" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">bypass_host_loop</tspan></text>
+<text xml:space="preserve" x="728" y="968.78" font-size="9.3" fill="#2b3545">none: it runs once per host, as usual</text>
+<text xml:space="preserve" x="924" y="968.78" font-size="9.3" fill="#2b3545">not the same thing as <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">run_once</tspan></text>
+<line x1="612" y1="973.56" x2="1176" y2="973.56" stroke="#cfd6e0" stroke-width="0.6"/>
+<text xml:space="preserve" x="616" y="984.78" font-size="9.3" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">platform</tspan></text>
+<text xml:space="preserve" x="728" y="984.78" font-size="9.3" fill="#2b3545">all, limited by the package manager found</text>
+<text xml:space="preserve" x="924" y="984.78" font-size="9.3" fill="#2b3545">target the right hosts: inventory groups, <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">when</tspan> on facts</text>
+<line x1="612" y1="989.56" x2="1176" y2="989.56" stroke="#cfd6e0" stroke-width="0.6"/>
+<text xml:space="preserve" x="614" y="1002.39" font-size="9.1" fill="#7636b0"><tspan font-weight="700">full</tspan> supported  ·  <tspan font-weight="700">partial</tspan> supported with limits  ·  <tspan font-weight="700">none</tspan> unsupported  ·  <tspan font-weight="700">N/A</tspan> no simple yes or no: read the description</text>
+<text xml:space="preserve" x="606" y="1026.41" font-size="10.2" fill="#18202e" font-weight="700">Easily confused pairs</text>
+<text xml:space="preserve" x="606" y="1040.43" font-size="9.3" fill="#8a94a4">•</text>
+<text xml:space="preserve" x="615" y="1040.43" font-size="9.3" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">name:</tspan> on a task is a <tspan font-weight="700">label</tspan> (1); <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">name:</tspan> under <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">package:</tspan> is the</text>
+<text xml:space="preserve" x="615" y="1052.03" font-size="9.3" fill="#2b3545"><tspan font-weight="700">package name</tspan> (2).</text>
+<text xml:space="preserve" x="606" y="1066.23" font-size="9.3" fill="#8a94a4">•</text>
+<text xml:space="preserve" x="615" y="1066.23" font-size="9.3" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">check_mode: true</tspan> on a task is a <tspan font-weight="700">keyword</tspan> (3); <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">check_mode</tspan> in</text>
+<text xml:space="preserve" x="615" y="1077.83" font-size="9.3" fill="#2b3545">the docs is an <tspan font-weight="700">attribute</tspan> (4).</text>
+<text xml:space="preserve" x="606" y="1092.03" font-size="9.3" fill="#8a94a4">•</text>
+<text xml:space="preserve" x="615" y="1092.03" font-size="9.3" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">register</tspan> is a keyword that saves a task result; <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">set_fact</tspan> is a</text>
+<text xml:space="preserve" x="615" y="1103.63" font-size="9.3" fill="#2b3545">module that creates variables.</text>
+<text xml:space="preserve" x="606" y="1117.83" font-size="9.3" fill="#8a94a4">•</text>
+<text xml:space="preserve" x="615" y="1117.83" font-size="9.3" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">when</tspan> is a keyword that skips a task; <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">assert</tspan> is a module that</text>
+<text xml:space="preserve" x="615" y="1129.43" font-size="9.3" fill="#2b3545">fails when its test is false.</text>
+<text xml:space="preserve" x="901" y="1040.43" font-size="9.3" fill="#8a94a4">•</text>
+<text xml:space="preserve" x="910" y="1040.43" font-size="9.3" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">until</tspan> and <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">retries</tspan> are keywords that repeat a task; <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">wait_for</tspan></text>
+<text xml:space="preserve" x="910" y="1052.03" font-size="9.3" fill="#2b3545">is a module that waits for a port or file.</text>
+<text xml:space="preserve" x="901" y="1066.23" font-size="9.3" fill="#8a94a4">•</text>
+<text xml:space="preserve" x="910" y="1066.23" font-size="9.3" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">tags:</tspan> marks tasks in YAML; <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">--tags</tspan> selects the marked tasks</text>
+<text xml:space="preserve" x="910" y="1077.83" font-size="9.3" fill="#2b3545">on the command line.</text>
+<text xml:space="preserve" x="901" y="1092.03" font-size="9.3" fill="#8a94a4">•</text>
+<text xml:space="preserve" x="910" y="1092.03" font-size="9.3" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">notify:</tspan> names a handler; <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">handlers:</tspan> is where that handler is</text>
+<text xml:space="preserve" x="910" y="1103.63" font-size="9.3" fill="#2b3545">declared.</text>
+<text xml:space="preserve" x="901" y="1117.83" font-size="9.3" fill="#8a94a4">•</text>
+<text xml:space="preserve" x="910" y="1117.83" font-size="9.3" fill="#2b3545"><tspan font-weight="700">Indentation decides:</tspan> parameters sit under the module,</text>
+<text xml:space="preserve" x="910" y="1129.43" font-size="9.3" fill="#2b3545">keywords line up with it.</text>
+<rect x="1204" y="416" width="448" height="744" fill="#ffffff" rx="7" stroke="#cfd6e0" stroke-width="1"/>
+<rect x="1216" y="424.5" width="19" height="17" fill="#18202e" rx="4"/>
+<text xml:space="preserve" x="1225.5" y="437" font-size="10.5" fill="#ffffff" font-weight="700" text-anchor="middle">E</text>
+<text xml:space="preserve" x="1242" y="437.8" font-size="13.2" fill="#18202e" font-weight="700">A run, step by step</text>
+<text xml:space="preserve" x="1640" y="437.5" font-size="9.4" fill="#5f6b7d" text-anchor="end">what the engine does</text>
+<line x1="1216" y1="447" x2="1640" y2="447" stroke="#18202e" stroke-width="1.2"/>
+<text xml:space="preserve" x="1216" y="463.2" font-size="10.2" fill="#18202e" font-weight="700">Order inside one play</text>
+<rect x="1216" y="468.2" width="158" height="18" fill="#ffffff" rx="4" stroke="#5f6b7d" stroke-width="0.9"/>
+<text xml:space="preserve" x="1295" y="480.45" font-size="9.3" fill="#18202e" text-anchor="middle">Gather facts (implicit <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65">setup</tspan>)</text>
+<path d="M1295,486.2 L1295,494.7" fill="none" stroke="#5f6b7d" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah_g)"/>
+<rect x="1216" y="495.2" width="158" height="18" fill="#ffffff" rx="4" stroke="#5f6b7d" stroke-width="0.9"/>
+<text xml:space="preserve" x="1295" y="507.45" font-size="9.3" fill="#18202e" text-anchor="middle"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65">pre_tasks:</tspan></text>
+<path d="M1295,513.2 L1295,537.7" fill="none" stroke="#5f6b7d" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah_g)"/>
+<rect x="1258.33" y="517.7" width="73.35" height="13.5" fill="#fcecdd" rx="6.75" stroke="#b9530b" stroke-width="0.8"/>
+<text xml:space="preserve" x="1295" y="527.6" font-size="8.8" fill="#b9530b" font-weight="700" text-anchor="middle">flush handlers</text>
+<rect x="1216" y="538.2" width="158" height="18" fill="#ffffff" rx="4" stroke="#5f6b7d" stroke-width="0.9"/>
+<text xml:space="preserve" x="1295" y="550.46" font-size="9.3" fill="#18202e" text-anchor="middle"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65">roles:</tspan> in the listed order</text>
+<path d="M1295,556.2 L1295,564.7" fill="none" stroke="#5f6b7d" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah_g)"/>
+<rect x="1216" y="565.2" width="158" height="18" fill="#ffffff" rx="4" stroke="#5f6b7d" stroke-width="0.9"/>
+<text xml:space="preserve" x="1295" y="577.46" font-size="9.3" fill="#18202e" text-anchor="middle"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65">tasks:</tspan> from top to bottom</text>
+<path d="M1295,583.2 L1295,607.7" fill="none" stroke="#5f6b7d" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah_g)"/>
+<rect x="1258.33" y="587.7" width="73.35" height="13.5" fill="#fcecdd" rx="6.75" stroke="#b9530b" stroke-width="0.8"/>
+<text xml:space="preserve" x="1295" y="597.6" font-size="8.8" fill="#b9530b" font-weight="700" text-anchor="middle">flush handlers</text>
+<rect x="1216" y="608.2" width="158" height="18" fill="#ffffff" rx="4" stroke="#5f6b7d" stroke-width="0.9"/>
+<text xml:space="preserve" x="1295" y="620.46" font-size="9.3" fill="#18202e" text-anchor="middle"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65">post_tasks:</tspan></text>
+<path d="M1295,626.2 L1295,650.7" fill="none" stroke="#5f6b7d" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah_g)"/>
+<rect x="1258.33" y="630.7" width="73.35" height="13.5" fill="#fcecdd" rx="6.75" stroke="#b9530b" stroke-width="0.8"/>
+<text xml:space="preserve" x="1295" y="640.6" font-size="8.8" fill="#b9530b" font-weight="700" text-anchor="middle">flush handlers</text>
+<rect x="1216" y="651.2" width="158" height="18" fill="#ffffff" rx="4" stroke="#5f6b7d" stroke-width="0.9"/>
+<text xml:space="preserve" x="1295" y="663.46" font-size="9.3" fill="#18202e" text-anchor="middle">next play, or PLAY RECAP</text>
+<text xml:space="preserve" x="1388" y="476.22" font-size="9.3" fill="#8a94a4">•</text>
+<text xml:space="preserve" x="1397" y="476.22" font-size="9.3" fill="#2b3545">Default strategy <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">linear</tspan>: a task finishes on <tspan font-weight="700">all hosts</tspan> (5</text>
+<text xml:space="preserve" x="1397" y="487.82" font-size="9.3" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">forks</tspan> at a time) before the next task starts. <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">strategy:</tspan></text>
+<text xml:space="preserve" x="1397" y="499.42" font-size="9.3" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">free</tspan> lets each host run ahead.</text>
+<text xml:space="preserve" x="1388" y="514.02" font-size="9.3" fill="#8a94a4">•</text>
+<text xml:space="preserve" x="1397" y="514.02" font-size="9.3" fill="#2b3545"><tspan font-weight="700">Handlers</tspan> run at the flush points, in the order they are</text>
+<text xml:space="preserve" x="1397" y="525.62" font-size="9.3" fill="#2b3545"><tspan font-style="italic">defined</tspan>, once each, however many tasks notified them.</text>
+<text xml:space="preserve" x="1397" y="537.22" font-size="9.3" fill="#2b3545">Flush early with <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">ansible.builtin.meta:</tspan></text>
+<text xml:space="preserve" x="1397" y="548.82" font-size="9.3" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">flush_handlers</tspan>.</text>
+<text xml:space="preserve" x="1388" y="563.42" font-size="9.3" fill="#8a94a4">•</text>
+<text xml:space="preserve" x="1397" y="563.42" font-size="9.3" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">serial: 2</tspan> runs the whole play on 2 hosts at a time</text>
+<text xml:space="preserve" x="1397" y="575.02" font-size="9.3" fill="#2b3545">(rolling update). <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">throttle</tspan> caps one task; <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">run_once</tspan> runs</text>
+<text xml:space="preserve" x="1397" y="586.62" font-size="9.3" fill="#2b3545">it on a single host.</text>
+<text xml:space="preserve" x="1388" y="601.22" font-size="9.3" fill="#8a94a4">•</text>
+<text xml:space="preserve" x="1397" y="601.22" font-size="9.3" fill="#2b3545">A host that <tspan font-weight="700">fails</tspan> a task leaves the play; the other hosts</text>
+<text xml:space="preserve" x="1397" y="612.82" font-size="9.3" fill="#2b3545">carry on.</text>
+<text xml:space="preserve" x="1216" y="688.4" font-size="10.2" fill="#18202e" font-weight="700">One task on one host</text>
+<rect x="1216" y="693.4" width="424" height="18" fill="#ffffff" rx="4" stroke="#5f6b7d" stroke-width="0.9"/>
+<text xml:space="preserve" x="1428" y="705.66" font-size="9.3" fill="#18202e" text-anchor="middle">Template the arguments: variables + Jinja2</text>
+<path d="M1368,711.4 L1368,719.9" fill="none" stroke="#5f6b7d" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah_g)"/>
+<rect x="1293" y="720.4" width="150" height="18" fill="#ffffff" rx="4" stroke="#5f6b7d" stroke-width="0.9"/>
+<text xml:space="preserve" x="1368" y="732.66" font-size="9.3" fill="#18202e" text-anchor="middle"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65">when:</tspan> true?</text>
+<path d="M1443,729.4 L1485,729.4" fill="none" stroke="#0e7490" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah_sk)"/>
+<text xml:space="preserve" x="1464" y="725.9" font-size="8.6" fill="#0e7490" text-anchor="middle">no</text>
+<rect x="1488" y="721.9" width="45.46" height="14.7" fill="#e6f6f9" rx="7.35" stroke="#0e7490" stroke-width="0.8"/>
+<text xml:space="preserve" x="1493" y="732.47" font-size="9.2" fill="#0e7490" font-weight="700">skipped</text>
+<path d="M1368,738.4 L1368,750.9" fill="none" stroke="#5f6b7d" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah_g)"/>
+<text xml:space="preserve" x="1374" y="747.4" font-size="8.6" fill="#5f6b7d">yes</text>
+<rect x="1216" y="751.4" width="424" height="18" fill="#ffffff" rx="4" stroke="#5f6b7d" stroke-width="0.9"/>
+<text xml:space="preserve" x="1428" y="763.66" font-size="9.3" fill="#18202e" text-anchor="middle"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65">loop:</tspan> given? Repeat the steps below for each <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65">item</tspan></text>
+<path d="M1368,769.4 L1368,777.9" fill="none" stroke="#5f6b7d" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah_g)"/>
+<rect x="1216" y="778.4" width="424" height="18" fill="#ffffff" rx="4" stroke="#5f6b7d" stroke-width="0.9"/>
+<text xml:space="preserve" x="1428" y="790.66" font-size="9.3" fill="#18202e" text-anchor="middle">Connect as <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65">remote_user</tspan>, then <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65">become</tspan>  (or <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65">delegate_to</tspan> another host)</text>
+<path d="M1368,796.4 L1368,804.9" fill="none" stroke="#5f6b7d" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah_g)"/>
+<rect x="1216" y="805.4" width="424" height="18" fill="#e4eefb" rx="4" stroke="#1a5fb4" stroke-width="0.9"/>
+<text xml:space="preserve" x="1428" y="817.66" font-size="9.3" fill="#18202e" text-anchor="middle">Run the MODULE with its PARAMETERS  (<tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65">--check</tspan>: only predict)</text>
+<path d="M1368,823.4 L1368,831.9" fill="none" stroke="#5f6b7d" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah_g)"/>
+<rect x="1216" y="832.4" width="424" height="18" fill="#ffffff" rx="4" stroke="#5f6b7d" stroke-width="0.9"/>
+<text xml:space="preserve" x="1428" y="844.66" font-size="9.3" fill="#18202e" text-anchor="middle">Result JSON  →  <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65">changed_when</tspan> / <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65">failed_when</tspan>  →  <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65">register</tspan></text>
+<path d="M1262,850.4 L1262,861.9" fill="none" stroke="#1b7446" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah_ok)"/>
+<rect x="1216" y="863.4" width="92" height="39" fill="#e2f2e9" rx="4" stroke="#1b7446" stroke-width="0.9"/>
+<text xml:space="preserve" x="1262" y="875.82" font-size="9.2" fill="#2b3545" text-anchor="middle"><tspan font-weight="700" fill="#1b7446">ok</tspan></text>
+<text xml:space="preserve" x="1262" y="887.12" font-size="9.2" fill="#2b3545" text-anchor="middle">nothing had to</text>
+<text xml:space="preserve" x="1262" y="898.42" font-size="9.2" fill="#2b3545" text-anchor="middle">change</text>
+<path d="M1380,850.4 L1380,861.9" fill="none" stroke="#a16207" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah_ch)"/>
+<rect x="1316" y="863.4" width="128" height="39" fill="#fdf3d7" rx="4" stroke="#a16207" stroke-width="0.9"/>
+<text xml:space="preserve" x="1380" y="875.82" font-size="9.2" fill="#2b3545" text-anchor="middle"><tspan font-weight="700" fill="#a16207">changed</tspan></text>
+<text xml:space="preserve" x="1380" y="887.12" font-size="9.2" fill="#2b3545" text-anchor="middle"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">notify</tspan> → handlers</text>
+<path d="M1546,850.4 L1546,861.9" fill="none" stroke="#b3261e" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah_fa)"/>
+<rect x="1452" y="863.4" width="188" height="39" fill="#fbe7e5" rx="4" stroke="#b3261e" stroke-width="0.9"/>
+<text xml:space="preserve" x="1457" y="875.82" font-size="9.2" fill="#2b3545"><tspan font-weight="700" fill="#b3261e">failed</tspan>  → <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">until</tspan> retries → <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">rescue</tspan> or</text>
+<text xml:space="preserve" x="1457" y="887.12" font-size="9.2" fill="#2b3545"><tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.56" fill="#18202e">ignore_errors</tspan>, else the host leaves the</text>
+<text xml:space="preserve" x="1457" y="898.42" font-size="9.2" fill="#2b3545">play</text>
+<line x1="1262" y1="850.4" x2="1546" y2="850.4" stroke="#5f6b7d" stroke-width="1.2"/>
+<text xml:space="preserve" x="1216" y="921.6" font-size="10.2" fill="#18202e" font-weight="700">Result states, which are also the PLAY RECAP counters</text>
+<line x1="1216" y1="926.6" x2="1640" y2="926.6" stroke="#cfd6e0" stroke-width="0.6"/>
+<text xml:space="preserve" x="1220" y="937.62" font-size="9.3" fill="#2b3545"><tspan font-weight="700" fill="#1b7446">ok</tspan></text>
+<text xml:space="preserve" x="1300" y="937.62" font-size="9.3" fill="#2b3545">succeeded; the host was already in the wanted state</text>
+<line x1="1216" y1="942.2" x2="1640" y2="942.2" stroke="#cfd6e0" stroke-width="0.6"/>
+<text xml:space="preserve" x="1220" y="953.22" font-size="9.3" fill="#2b3545"><tspan font-weight="700" fill="#a16207">changed</tspan></text>
+<text xml:space="preserve" x="1300" y="953.22" font-size="9.3" fill="#2b3545">succeeded and modified the host; this is what triggers <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">notify</tspan></text>
+<line x1="1216" y1="957.8" x2="1640" y2="957.8" stroke="#cfd6e0" stroke-width="0.6"/>
+<text xml:space="preserve" x="1220" y="968.82" font-size="9.3" fill="#2b3545"><tspan font-weight="700" fill="#0e7490">skipped</tspan></text>
+<text xml:space="preserve" x="1300" y="968.82" font-size="9.3" fill="#2b3545">not run: <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">when</tspan> was false, or the module lacks check-mode support</text>
+<line x1="1216" y1="973.4" x2="1640" y2="973.4" stroke="#cfd6e0" stroke-width="0.6"/>
+<text xml:space="preserve" x="1220" y="984.42" font-size="9.3" fill="#2b3545"><tspan font-weight="700" fill="#b3261e">failed</tspan></text>
+<text xml:space="preserve" x="1300" y="984.42" font-size="9.3" fill="#2b3545">error; the host is dropped from the rest of the play</text>
+<line x1="1216" y1="989" x2="1640" y2="989" stroke="#cfd6e0" stroke-width="0.6"/>
+<text xml:space="preserve" x="1220" y="1000.02" font-size="9.3" fill="#2b3545"><tspan font-weight="700" fill="#b3261e">unreachable</tspan></text>
+<text xml:space="preserve" x="1300" y="1000.02" font-size="9.3" fill="#2b3545">no connection: SSH, authentication or Python problem</text>
+<line x1="1216" y1="1004.6" x2="1640" y2="1004.6" stroke="#cfd6e0" stroke-width="0.6"/>
+<text xml:space="preserve" x="1220" y="1015.62" font-size="9.3" fill="#2b3545"><tspan font-weight="700" fill="#7636b0">rescued</tspan></text>
+<text xml:space="preserve" x="1300" y="1015.62" font-size="9.3" fill="#2b3545">a failure that a <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">rescue:</tspan> section caught</text>
+<line x1="1216" y1="1020.2" x2="1640" y2="1020.2" stroke="#cfd6e0" stroke-width="0.6"/>
+<text xml:space="preserve" x="1220" y="1031.22" font-size="9.3" fill="#2b3545"><tspan font-weight="700" fill="#5f6b7d">ignored</tspan></text>
+<text xml:space="preserve" x="1300" y="1031.22" font-size="9.3" fill="#2b3545">a failure allowed by <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.65" fill="#18202e">ignore_errors: true</tspan></text>
+<line x1="1216" y1="1035.8" x2="1640" y2="1035.8" stroke="#cfd6e0" stroke-width="0.6"/>
+<text xml:space="preserve" x="1216" y="1050.92" font-size="9.4" fill="#2b3545"><tspan font-weight="700">Idempotency:</tspan> you describe the wanted state and modules change only what differs, so a playbook</text>
+<text xml:space="preserve" x="1216" y="1062.82" font-size="9.4" fill="#2b3545">is safe to run again. A healthy second run reports <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.74" fill="#18202e">changed=0</tspan>.</text>
+<rect x="1216" y="1069.6" width="424" height="34.48" fill="#f5f7fa" rx="4" stroke="#cfd6e0" stroke-width="0.8"/>
+<text xml:space="preserve" x="1226" y="1083.8" font-size="9.2" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">worker01 : ok=5  changed=2  unreachable=0  failed=0</text>
+<text xml:space="preserve" x="1226" y="1096.04" font-size="9.2" fill="#18202e" font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace">           skipped=1  rescued=0  ignored=0</text>
+<text xml:space="preserve" x="1216" y="1119.2" font-size="9.4" fill="#2b3545"><tspan font-weight="700">Check mode</tspan> (<tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.74" fill="#18202e">--check</tspan>) walks the same path, but modules only predict. Tasks whose module lacks</text>
+<text xml:space="preserve" x="1216" y="1131.1" font-size="9.4" fill="#2b3545">check-mode support are skipped, and later tasks may depend on changes that were never made,</text>
+<text xml:space="preserve" x="1216" y="1143" font-size="9.4" fill="#2b3545">so it is a preview, not a proof. <tspan font-family="'Liberation Mono', 'Courier New', 'Nimbus Mono PS', 'DejaVu Sans Mono', monospace" font-size="8.74" fill="#18202e">--diff</tspan> adds before and after text and can expose secrets.</text>
+<text xml:space="preserve" x="28" y="1177" font-size="8.8" fill="#8a94a4">Sources: Ansible documentation at docs.ansible.com (builtin collection index, playbook keywords, ansible-doc, check mode, variable precedence, roles, vault) and the study notes "Understanding Ansible Playbooks: Four-Part Study Notes".</text>
+<text xml:space="preserve" x="1652" y="1177" font-size="8.8" fill="#8a94a4" text-anchor="end">Ansible Usage Summary  ·  1 / 2  ·  A3 landscape</text>
+</svg>

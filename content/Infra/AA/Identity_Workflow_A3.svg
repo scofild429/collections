@@ -1,0 +1,507 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 4200 2970">
+<title>Unified identity and authentication workflow (A3)</title>
+<desc>OIDC with Keycloak and FreeIPA, Linux SSH login via SSSD, and Kubernetes / Slurm / CephFS identity mapping.</desc>
+<defs>
+<marker id="ah-front" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+<marker id="at-front" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2563eb"/></marker>
+<marker id="ah-back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+<marker id="at-back" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#7c3aed"/></marker>
+<marker id="ah-ldap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+<marker id="at-ldap" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#b45309"/></marker>
+<marker id="ah-krb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<marker id="at-krb" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#dc2626"/></marker>
+<marker id="ah-ipc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+<marker id="at-ipc" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#15803d"/></marker>
+<marker id="ah-ssh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="at-ssh" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#334155"/></marker>
+<marker id="ah-k8s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker>
+<marker id="at-k8s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#0f766e"/></marker>
+<marker id="ah-ceph" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9f1239"/></marker>
+<marker id="at-ceph" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#9f1239"/></marker>
+<marker id="ah-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#52606d"/></marker>
+</defs>
+<rect x="0" y="0" width="4200" height="2970" fill="#ffffff"/>
+<text x="40.0" y="92.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="64" font-weight="bold" fill="#0f172a" text-anchor="start">Unified Identity &amp; Authentication Workflow</text>
+<text x="42.0" y="148.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="30" font-weight="normal" fill="#334155" text-anchor="start">OIDC / OAuth 2.0 · Keycloak · FreeIPA (LDAP + Kerberos) · SSSD / NSS / PAM · Kubernetes · Slurm · CephFS</text>
+<text x="42.0" y="196.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="normal" fill="#52606d" text-anchor="start">Example: realm hpc at auth.example.org · web app portal.example.org · user alice (UID/GID 10001, group researchers 10020) · all values illustrative</text>
+<text x="4160.0" y="80.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="normal" fill="#52606d" text-anchor="end">A3 landscape · 420 × 297 mm</text>
+<text x="4160.0" y="112.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#52606d" text-anchor="end">Companion to Identity_Authentication_OIDC_Keycloak_SSSD_EN.md</text>
+<text x="4160.0" y="142.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#52606d" text-anchor="end">Step numbers match Review_Report_and_Workflow_Explanation.md</text>
+<text x="4160.0" y="172.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#52606d" text-anchor="end">Defaults: Keycloak 26.x · FreeIPA 4.x · SSSD 2.x · revised 2026-11-26</text>
+<line x1="40.0" y1="222.0" x2="4160.0" y2="222.0" stroke="#cbd2d9" stroke-width="2"/>
+<rect x="40.0" y="245.0" width="3000.0" height="1495.0" rx="16" fill="#ffffff" stroke="#cbd2d9" stroke-width="2.4"/>
+<rect x="40.0" y="245.0" width="14.0" height="1495.0" rx="7" fill="#1d4ed8" stroke="none" stroke-width="0"/>
+<text x="74.0" y="291.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="31" font-weight="bold" fill="#1d4ed8" text-anchor="start">A · Web path</text>
+<text x="322.4" y="291.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="21" font-weight="normal" fill="#52606d" text-anchor="start">OpenID Connect Authorization Code flow + PKCE → API call → SSO to a second app → refresh → logout</text>
+<line x1="240.0" y1="425.0" x2="240.0" y2="1726.0" stroke="#9aa5b1" stroke-width="2.2" stroke-dasharray="7 7"/>
+<line x1="940.0" y1="425.0" x2="940.0" y2="1726.0" stroke="#9aa5b1" stroke-width="2.2" stroke-dasharray="7 7"/>
+<line x1="1420.0" y1="425.0" x2="1420.0" y2="1726.0" stroke="#9aa5b1" stroke-width="2.2" stroke-dasharray="7 7"/>
+<line x1="1870.0" y1="425.0" x2="1870.0" y2="1726.0" stroke="#9aa5b1" stroke-width="2.2" stroke-dasharray="7 7"/>
+<line x1="2340.0" y1="425.0" x2="2340.0" y2="1726.0" stroke="#9aa5b1" stroke-width="2.2" stroke-dasharray="7 7"/>
+<line x1="2820.0" y1="425.0" x2="2820.0" y2="1726.0" stroke="#9aa5b1" stroke-width="2.2" stroke-dasharray="7 7"/>
+<rect x="132.0" y="662.0" width="2884.0" height="210.0" rx="6" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="10 6"/>
+<path d="M132,662 h48.416875000000005 v18 l-10,10 h-38.416875000000005 z" stroke="#94a3b8" stroke-width="1.5" fill="#f1f5f9"/>
+<text x="140.0" y="682.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" fill="#334155" text-anchor="start">alt</text>
+<text x="194.4" y="683.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="normal" fill="#334155" text-anchor="start" font-style="italic">no valid SSO session (or prompt=login, max_age exceeded, step-up via acr_values)</text>
+<line x1="132.0" y1="846.0" x2="3016.0" y2="846.0" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="10 6"/>
+<text x="144.0" y="866.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="normal" fill="#334155" text-anchor="start" font-style="italic">else: valid SSO cookie → session reused, no password prompt (see A21–A22)</text>
+<text x="74.0" y="480.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#1d4ed8" text-anchor="start">Login to the portal</text>
+<line x1="301.3" y1="473.0" x2="3016.0" y2="473.0" stroke="#1d4ed8" stroke-width="1.6" stroke-dasharray="3 6"/>
+<line x1="244.0" y1="514.0" x2="936.0" y2="514.0" stroke="#2563eb" stroke-width="2.8" marker-end="url(#ah-front)"/>
+<rect x="71.5" y="500.5" width="41.0" height="27.0" rx="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="520.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">A1</text>
+<text x="262.0" y="506.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">GET https://portal.example.org/   (no application session yet)</text>
+<rect x="954.0" y="528.0" width="1351.2" height="32.0" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+<text x="968.0" y="551.3" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="normal" fill="#1f2933" text-anchor="start">Generate state, nonce, code_verifier;  code_challenge = BASE64URL(SHA-256(code_verifier));  keep them in a short-lived pre-login session</text>
+<rect x="71.5" y="530.5" width="41.0" height="27.0" rx="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="550.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">A2</text>
+<line x1="936.0" y1="615.0" x2="244.0" y2="615.0" stroke="#2563eb" stroke-width="2.8" stroke-dasharray="12 7" marker-end="url(#ah-front)"/>
+<rect x="71.5" y="601.5" width="41.0" height="27.0" rx="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="621.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">A3</text>
+<text x="140.0" y="584.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">302 Found  →  Location: https://auth.example.org/realms/hpc/protocol/openid-connect/auth?client_id=portal</text>
+<text x="140.0" y="607.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">&amp;response_type=code &amp;scope=openid profile email &amp;redirect_uri=…/callback &amp;state &amp;nonce &amp;code_challenge &amp;code_challenge_method=S256</text>
+<line x1="244.0" y1="651.0" x2="2336.0" y2="651.0" stroke="#2563eb" stroke-width="2.8" marker-end="url(#ah-front)"/>
+<rect x="71.5" y="637.5" width="41.0" height="27.0" rx="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="657.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">A4</text>
+<text x="262.0" y="643.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">GET /realms/hpc/protocol/openid-connect/auth?…   (the browser follows the redirect)</text>
+<line x1="2336.0" y1="717.0" x2="244.0" y2="717.0" stroke="#2563eb" stroke-width="2.8" stroke-dasharray="12 7" marker-end="url(#ah-front)"/>
+<rect x="71.5" y="703.5" width="41.0" height="27.0" rx="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="723.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">A5</text>
+<text x="1831.7" y="709.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">Login page (realm &#x27;browser&#x27; authentication flow)</text>
+<line x1="244.0" y1="753.0" x2="2336.0" y2="753.0" stroke="#2563eb" stroke-width="2.8" marker-end="url(#ah-front)"/>
+<rect x="71.5" y="739.5" width="41.0" height="27.0" rx="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="759.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">A6</text>
+<text x="262.0" y="745.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">POST username + password, then OTP or passkey (MFA)</text>
+<line x1="2344.0" y1="789.0" x2="2816.0" y2="789.0" stroke="#b45309" stroke-width="2.8" marker-end="url(#ah-ldap)" marker-start="url(#at-ldap)"/>
+<rect x="71.5" y="775.5" width="41.0" height="27.0" rx="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="795.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">A7</text>
+<text x="2362.0" y="781.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">LDAPS search + bind as alice ⇄ attributes, groups</text>
+<rect x="1585.6" y="803.0" width="740.4" height="32.0" rx="8" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.8"/>
+<text x="1599.6" y="826.3" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="normal" fill="#1f2933" text-anchor="start">Create SSO session · set Keycloak SSO cookies (only for auth.example.org)</text>
+<rect x="71.5" y="805.5" width="41.0" height="27.0" rx="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="825.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">A8</text>
+<line x1="2336.0" y1="907.0" x2="244.0" y2="907.0" stroke="#2563eb" stroke-width="2.8" stroke-dasharray="12 7" marker-end="url(#ah-front)"/>
+<rect x="71.5" y="893.5" width="41.0" height="27.0" rx="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="913.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">A9</text>
+<text x="1292.6" y="899.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">302 → https://portal.example.org/callback?state · session_state · iss · code     (code: single use, 1 min)</text>
+<line x1="244.0" y1="943.0" x2="936.0" y2="943.0" stroke="#2563eb" stroke-width="2.8" marker-end="url(#ah-front)"/>
+<rect x="65.6" y="929.5" width="52.8" height="27.0" rx="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="949.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">A10</text>
+<text x="262.0" y="935.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">GET /callback?code&amp;state&amp;iss  →  backend checks state + iss against the pre-login session</text>
+<line x1="944.0" y1="979.0" x2="2336.0" y2="979.0" stroke="#7c3aed" stroke-width="2.8" marker-end="url(#ah-back)"/>
+<rect x="65.6" y="965.5" width="52.8" height="27.0" rx="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="985.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">A11</text>
+<text x="962.0" y="971.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">Back channel: POST /token  grant_type=authorization_code · code · redirect_uri · code_verifier · Authorization: Basic</text>
+<rect x="985.7" y="993.0" width="1340.3" height="32.0" rx="8" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.8"/>
+<text x="999.7" y="1016.3" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="normal" fill="#1f2933" text-anchor="start">Check client secret · code unused, unexpired, issued to portal · same redirect_uri · BASE64URL(SHA-256(code_verifier)) = code_challenge</text>
+<rect x="65.6" y="995.5" width="52.8" height="27.0" rx="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="1015.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">A12</text>
+<line x1="2336.0" y1="1057.0" x2="944.0" y2="1057.0" stroke="#7c3aed" stroke-width="2.8" stroke-dasharray="12 7" marker-end="url(#ah-back)"/>
+<rect x="65.6" y="1043.5" width="52.8" height="27.0" rx="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="1063.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">A13</text>
+<text x="1184.0" y="1049.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">200 OK  { id_token, access_token (expires_in 300), refresh_token (refresh_expires_in 1800), token_type: Bearer }</text>
+<rect x="954.0" y="1071.0" width="1388.0" height="32.0" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+<text x="968.0" y="1094.3" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="normal" fill="#1f2933" text-anchor="start">Validate ID token: JWKS signature (kid, RS256 allow-list) · iss · aud/azp = portal · exp · nonce  →  (iss, sub) → local user · issue a new session ID</text>
+<rect x="65.6" y="1073.5" width="52.8" height="27.0" rx="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="1093.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">A14</text>
+<line x1="936.0" y1="1135.0" x2="244.0" y2="1135.0" stroke="#2563eb" stroke-width="2.8" stroke-dasharray="12 7" marker-end="url(#ah-front)"/>
+<rect x="65.6" y="1121.5" width="52.8" height="27.0" rx="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="1141.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">A15</text>
+<text x="140.0" y="1127.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">Set-Cookie: __Host-portal_session; Secure; HttpOnly; SameSite=Lax    (tokens stay on the server)</text>
+<text x="74.0" y="1171.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#0369a1" text-anchor="start">API call with the access token</text>
+<line x1="426.4" y1="1164.0" x2="3016.0" y2="1164.0" stroke="#0369a1" stroke-width="1.6" stroke-dasharray="3 6"/>
+<line x1="944.0" y1="1205.0" x2="1416.0" y2="1205.0" stroke="#7c3aed" stroke-width="2.8" marker-end="url(#ah-back)"/>
+<rect x="65.6" y="1191.5" width="52.8" height="27.0" rx="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="1211.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">A16</text>
+<text x="962.0" y="1197.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">GET /api/jobs   Authorization: Bearer &lt;access_token&gt;</text>
+<rect x="1434.0" y="1219.0" width="1111.5" height="32.0" rx="8" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.8"/>
+<text x="1448.0" y="1242.3" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="normal" fill="#1f2933" text-anchor="start">Validate locally (cached JWKS): signature · iss · aud ∋ hpc-api · exp · typ = Bearer  →  then authorize roles / scope</text>
+<rect x="65.6" y="1221.5" width="52.8" height="27.0" rx="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="1241.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">A17</text>
+<line x1="1416.0" y1="1283.0" x2="944.0" y2="1283.0" stroke="#7c3aed" stroke-width="2.8" stroke-dasharray="12 7" marker-end="url(#ah-back)"/>
+<rect x="65.6" y="1269.5" width="52.8" height="27.0" rx="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="1289.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">A18</text>
+<text x="646.7" y="1275.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">200 OK    (401 = invalid or expired token · 403 = insufficient scope or role)</text>
+<text x="74.0" y="1319.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#6d28d9" text-anchor="start">Single sign-on to a second application</text>
+<line x1="520.6" y1="1312.0" x2="3016.0" y2="1312.0" stroke="#6d28d9" stroke-width="1.6" stroke-dasharray="3 6"/>
+<line x1="244.0" y1="1353.0" x2="1866.0" y2="1353.0" stroke="#2563eb" stroke-width="2.8" marker-end="url(#ah-front)"/>
+<rect x="65.6" y="1339.5" width="52.8" height="27.0" rx="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="1359.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">A19</text>
+<text x="262.0" y="1345.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">First visit to JupyterHub (no JupyterHub session)</text>
+<line x1="1866.0" y1="1389.0" x2="244.0" y2="1389.0" stroke="#2563eb" stroke-width="2.8" stroke-dasharray="12 7" marker-end="url(#ah-front)"/>
+<rect x="65.6" y="1375.5" width="52.8" height="27.0" rx="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="1395.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">A20</text>
+<text x="1104.9" y="1381.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">302 → Keycloak /auth  (client_id=jupyterhub, its own state · nonce · PKCE)</text>
+<line x1="244.0" y1="1425.0" x2="2336.0" y2="1425.0" stroke="#2563eb" stroke-width="2.8" marker-end="url(#ah-front)"/>
+<rect x="65.6" y="1411.5" width="52.8" height="27.0" rx="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="1431.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">A21</text>
+<text x="262.0" y="1417.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">Authorization request — the browser sends the Keycloak SSO cookie automatically</text>
+<line x1="2336.0" y1="1461.0" x2="244.0" y2="1461.0" stroke="#2563eb" stroke-width="2.8" stroke-dasharray="12 7" marker-end="url(#ah-front)"/>
+<rect x="65.6" y="1447.5" width="52.8" height="27.0" rx="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="1467.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">A22</text>
+<text x="1364.6" y="1453.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">SSO session valid → no login page → 302 → JupyterHub /hub/oauth_callback?code (a new code)</text>
+<line x1="244.0" y1="1497.0" x2="1866.0" y2="1497.0" stroke="#2563eb" stroke-width="2.8" marker-end="url(#ah-front)"/>
+<rect x="65.6" y="1483.5" width="52.8" height="27.0" rx="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="1503.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">A23</text>
+<text x="262.0" y="1489.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">Callback with code and state</text>
+<line x1="1874.0" y1="1533.0" x2="2336.0" y2="1533.0" stroke="#7c3aed" stroke-width="2.8" marker-end="url(#ah-back)" marker-start="url(#at-back)"/>
+<rect x="65.6" y="1519.5" width="52.8" height="27.0" rx="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="1539.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">A24</text>
+<text x="1892.0" y="1525.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">POST /token (JupyterHub&#x27;s own credentials) ⇄ its own tokens (aud = jupyterhub)</text>
+<text x="74.0" y="1569.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#6d28d9" text-anchor="start">Token refresh and logout</text>
+<line x1="372.4" y1="1562.0" x2="3016.0" y2="1562.0" stroke="#6d28d9" stroke-width="1.6" stroke-dasharray="3 6"/>
+<line x1="944.0" y1="1603.0" x2="2336.0" y2="1603.0" stroke="#7c3aed" stroke-width="2.8" marker-end="url(#ah-back)" marker-start="url(#at-back)"/>
+<rect x="65.6" y="1589.5" width="52.8" height="27.0" rx="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="1609.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">A25</text>
+<text x="962.0" y="1595.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">Access token expired → POST /token grant_type=refresh_token ⇄ new access token (only while SSO idle 30 min / max 10 h)</text>
+<line x1="244.0" y1="1639.0" x2="2336.0" y2="1639.0" stroke="#2563eb" stroke-width="2.8" marker-end="url(#ah-front)"/>
+<rect x="65.6" y="1625.5" width="52.8" height="27.0" rx="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="1645.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">A26</text>
+<text x="262.0" y="1631.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">Logout: GET /logout?id_token_hint=…&amp;post_logout_redirect_uri=…   → the SSO session ends</text>
+<line x1="2336.0" y1="1675.0" x2="944.0" y2="1675.0" stroke="#7c3aed" stroke-width="2.8" stroke-dasharray="12 7" marker-end="url(#ah-back)"/>
+<path d="M1884,1668 L1870,1675 L1884,1682 z" stroke="#7c3aed" stroke-width="0" fill="#7c3aed"/>
+<rect x="65.6" y="1661.5" width="52.8" height="27.0" rx="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="1681.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">A27</text>
+<text x="1246.3" y="1667.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">Back-channel logout: signed logout_token (sid) to every client  →  portal and JupyterHub end their sessions</text>
+<rect x="50.0" y="327.0" width="380.0" height="92.0" rx="10" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.4"/>
+<text x="240.0" y="363.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="bold" fill="#1e3a8a" text-anchor="middle">Browser (Alice)</text>
+<text x="240.0" y="397.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="middle">user agent · front channel</text>
+<rect x="750.0" y="327.0" width="380.0" height="92.0" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.4"/>
+<text x="940.0" y="363.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="bold" fill="#1d4ed8" text-anchor="middle">Portal backend</text>
+<text x="940.0" y="397.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="middle">confidential client &#x27;portal&#x27;</text>
+<rect x="1230.0" y="327.0" width="380.0" height="92.0" rx="10" fill="#e0f2fe" stroke="#0369a1" stroke-width="2.4"/>
+<text x="1420.0" y="363.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="bold" fill="#0369a1" text-anchor="middle">hpc-api</text>
+<text x="1420.0" y="397.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="middle">resource server</text>
+<rect x="1680.0" y="327.0" width="380.0" height="92.0" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.4"/>
+<text x="1870.0" y="363.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="bold" fill="#1d4ed8" text-anchor="middle">JupyterHub</text>
+<text x="1870.0" y="397.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="middle">second OIDC client</text>
+<rect x="2150.0" y="327.0" width="380.0" height="92.0" rx="10" fill="#ede9fe" stroke="#6d28d9" stroke-width="2.4"/>
+<text x="2340.0" y="363.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="bold" fill="#6d28d9" text-anchor="middle">Keycloak</text>
+<text x="2340.0" y="397.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="middle">realm hpc · auth.example.org</text>
+<rect x="2630.0" y="327.0" width="380.0" height="92.0" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2.4"/>
+<text x="2820.0" y="363.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="bold" fill="#b45309" text-anchor="middle">FreeIPA LDAP</text>
+<text x="2820.0" y="397.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="middle">389 DS · ipa.example.org</text>
+<rect x="40.0" y="1760.0" width="3000.0" height="732.0" rx="16" fill="#ffffff" stroke="#cbd2d9" stroke-width="2.4"/>
+<rect x="40.0" y="1760.0" width="14.0" height="732.0" rx="7" fill="#15803d" stroke="none" stroke-width="0"/>
+<text x="74.0" y="1806.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="31" font-weight="bold" fill="#15803d" text-anchor="start">B · Linux path</text>
+<text x="340.3" y="1806.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="21" font-weight="normal" fill="#52606d" text-anchor="start">ssh alice@node01 → sshd → NSS / PAM → SSSD → FreeIPA (LDAP for identity and policy, Kerberos for authentication)</text>
+<line x1="240.0" y1="1920.0" x2="240.0" y2="2478.0" stroke="#9aa5b1" stroke-width="2.2" stroke-dasharray="7 7"/>
+<line x1="940.0" y1="1920.0" x2="940.0" y2="2478.0" stroke="#9aa5b1" stroke-width="2.2" stroke-dasharray="7 7"/>
+<line x1="1600.0" y1="1920.0" x2="1600.0" y2="2478.0" stroke="#9aa5b1" stroke-width="2.2" stroke-dasharray="7 7"/>
+<line x1="2340.0" y1="1920.0" x2="2340.0" y2="2478.0" stroke="#9aa5b1" stroke-width="2.2" stroke-dasharray="7 7"/>
+<line x1="2820.0" y1="1920.0" x2="2820.0" y2="2478.0" stroke="#9aa5b1" stroke-width="2.2" stroke-dasharray="7 7"/>
+<line x1="244.0" y1="1975.0" x2="936.0" y2="1975.0" stroke="#334155" stroke-width="2.8" marker-end="url(#ah-ssh)"/>
+<rect x="71.6" y="1961.5" width="40.8" height="27.0" rx="13.5" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="1981.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">B1</text>
+<text x="262.0" y="1967.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">TCP 22 · key exchange · client verifies host key (known_hosts via SSSD / SSHFP) · login as alice</text>
+<line x1="944.0" y1="2008.0" x2="1596.0" y2="2008.0" stroke="#15803d" stroke-width="2.8" marker-end="url(#ah-ipc)"/>
+<rect x="71.6" y="1994.5" width="40.8" height="27.0" rx="13.5" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="2014.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">B2</text>
+<text x="962.0" y="2000.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">NSS getpwnam(alice): libnss_sss → nss responder (UNIX socket)</text>
+<line x1="1604.0" y1="2041.0" x2="2816.0" y2="2041.0" stroke="#b45309" stroke-width="2.8" marker-end="url(#ah-ldap)" marker-start="url(#at-ldap)"/>
+<rect x="71.6" y="2027.5" width="40.8" height="27.0" rx="13.5" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="2047.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">B3</text>
+<text x="1622.0" y="2033.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">Cache miss or expired: LDAP search as host/node01 (SASL/GSSAPI) ⇄ uidNumber 10001 · gidNumber 10001 · groups · home · shell</text>
+<line x1="1596.0" y1="2074.0" x2="944.0" y2="2074.0" stroke="#15803d" stroke-width="2.8" stroke-dasharray="12 7" marker-end="url(#ah-ipc)"/>
+<rect x="71.6" y="2060.5" width="40.8" height="27.0" rx="13.5" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="2080.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">B4</text>
+<text x="452.9" y="2066.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">passwd entry  alice:*:10001:10001:Alice Example:/home/alice:/bin/bash   (cached, entry_cache_timeout 5400 s)</text>
+<line x1="244.0" y1="2107.0" x2="936.0" y2="2107.0" stroke="#334155" stroke-width="2.8" marker-end="url(#ah-ssh)"/>
+<rect x="71.6" y="2093.5" width="40.8" height="27.0" rx="13.5" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="2113.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">B5</text>
+<text x="262.0" y="2099.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">Password (keyboard-interactive) inside the encrypted channel</text>
+<line x1="944.0" y1="2140.0" x2="1596.0" y2="2140.0" stroke="#15803d" stroke-width="2.8" marker-end="url(#ah-ipc)"/>
+<rect x="71.6" y="2126.5" width="40.8" height="27.0" rx="13.5" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="2146.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">B6</text>
+<text x="962.0" y="2132.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">PAM auth: pam_sss → pam responder</text>
+<line x1="1604.0" y1="2173.0" x2="2336.0" y2="2173.0" stroke="#dc2626" stroke-width="2.8" marker-end="url(#ah-krb)"/>
+<rect x="71.6" y="2159.5" width="40.8" height="27.0" rx="13.5" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="2179.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">B7</text>
+<text x="1622.0" y="2165.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">krb5_child: AS-REQ alice@EXAMPLE.ORG, pre-authentication from the password-derived key</text>
+<line x1="2336.0" y1="2206.0" x2="1604.0" y2="2206.0" stroke="#dc2626" stroke-width="2.8" stroke-dasharray="12 7" marker-end="url(#ah-krb)"/>
+<rect x="71.6" y="2192.5" width="40.8" height="27.0" rx="13.5" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="2212.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">B8</text>
+<text x="1801.7" y="2198.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">AS-REP: TGT, readable only with the right password</text>
+<line x1="1604.0" y1="2239.0" x2="2336.0" y2="2239.0" stroke="#dc2626" stroke-width="2.8" marker-end="url(#ah-krb)" marker-start="url(#at-krb)"/>
+<rect x="71.6" y="2225.5" width="40.8" height="27.0" rx="13.5" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="2245.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">B9</text>
+<text x="1622.0" y="2231.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">TGS-REQ host/node01.example.org ⇄ service ticket</text>
+<rect x="320.7" y="2250.0" width="1265.3" height="32.0" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.8"/>
+<text x="334.7" y="2273.3" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="normal" fill="#1f2933" text-anchor="start">Validate ticket with /etc/krb5.keytab (defeats a spoofed KDC) · store TGT in the KCM cache · cache credential hash for offline login</text>
+<rect x="65.7" y="2252.5" width="52.6" height="27.0" rx="13.5" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="2272.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">B10</text>
+<line x1="1596.0" y1="2314.0" x2="944.0" y2="2314.0" stroke="#15803d" stroke-width="2.8" stroke-dasharray="12 7" marker-end="url(#ah-ipc)"/>
+<rect x="65.7" y="2300.5" width="52.6" height="27.0" rx="13.5" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="2320.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">B11</text>
+<text x="1271.1" y="2306.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">PAM_SUCCESS (authenticated)</text>
+<line x1="944.0" y1="2347.0" x2="1596.0" y2="2347.0" stroke="#15803d" stroke-width="2.8" marker-end="url(#ah-ipc)"/>
+<rect x="65.7" y="2333.5" width="52.6" height="27.0" rx="13.5" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="2353.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">B12</text>
+<text x="962.0" y="2339.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">PAM account: HBAC rules (cached from LDAP) · account lock · expiry</text>
+<line x1="1596.0" y1="2380.0" x2="944.0" y2="2380.0" stroke="#15803d" stroke-width="2.8" stroke-dasharray="12 7" marker-end="url(#ah-ipc)"/>
+<rect x="65.7" y="2366.5" width="52.6" height="27.0" rx="13.5" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="2386.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">B13</text>
+<text x="802.4" y="2372.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">Allowed — HBAC: group researchers → host group login-nodes → service sshd</text>
+<rect x="954.0" y="2391.0" width="1041.4" height="32.0" rx="8" fill="#f1f5f9" stroke="#334155" stroke-width="1.8"/>
+<text x="968.0" y="2414.3" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="normal" fill="#1f2933" text-anchor="start">PAM session: oddjob-mkhomedir · pam_limits · pam_systemd;  initgroups();  setgid(10001);  setuid(10001)</text>
+<rect x="65.7" y="2393.5" width="52.6" height="27.0" rx="13.5" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="2413.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">B14</text>
+<line x1="936.0" y1="2455.0" x2="244.0" y2="2455.0" stroke="#334155" stroke-width="2.8" stroke-dasharray="12 7" marker-end="url(#ah-ssh)"/>
+<rect x="65.7" y="2441.5" width="52.6" height="27.0" rx="13.5" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="2461.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">B15</text>
+<text x="140.0" y="2447.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="normal" fill="#1f2933" text-anchor="start" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">Shell as uid=10001 with KRB5CCNAME=KCM:  → Kerberos SSO (GSSAPI) to other nodes and services</text>
+<rect x="50.0" y="1822.0" width="380.0" height="92.0" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="2.4"/>
+<text x="240.0" y="1858.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="bold" fill="#334155" text-anchor="middle">SSH client</text>
+<text x="240.0" y="1892.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="middle">Alice&#x27;s workstation</text>
+<rect x="750.0" y="1822.0" width="380.0" height="92.0" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="2.4"/>
+<text x="940.0" y="1858.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="bold" fill="#334155" text-anchor="middle">node01: sshd</text>
+<text x="940.0" y="1892.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="middle">NSS (libnss_sss) · PAM (pam_sss)</text>
+<rect x="1410.0" y="1822.0" width="380.0" height="92.0" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="2.4"/>
+<text x="1600.0" y="1858.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="bold" fill="#15803d" text-anchor="middle">node01: SSSD</text>
+<text x="1600.0" y="1892.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="middle">responders · cache · ipa backend</text>
+<rect x="2150.0" y="1822.0" width="380.0" height="92.0" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2.4"/>
+<text x="2340.0" y="1858.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="bold" fill="#b45309" text-anchor="middle">FreeIPA KDC</text>
+<text x="2340.0" y="1892.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="middle">Kerberos realm EXAMPLE.ORG</text>
+<rect x="2630.0" y="1822.0" width="380.0" height="92.0" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2.4"/>
+<text x="2820.0" y="1858.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="bold" fill="#b45309" text-anchor="middle">FreeIPA LDAP</text>
+<text x="2820.0" y="1892.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="middle">389 DS · same directory as A7</text>
+<rect x="2140.0" y="1786.0" width="880.0" height="34.0" rx="8" fill="#b45309" stroke="#b45309" stroke-width="1"/>
+<text x="2580.0" y="1811.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#ffffff" text-anchor="middle">FreeIPA · ipa.example.org · one identity source for A and B</text>
+<rect x="40.0" y="2515.0" width="3000.0" height="415.0" rx="16" fill="#ffffff" stroke="#cbd2d9" stroke-width="2.4"/>
+<rect x="40.0" y="2515.0" width="14.0" height="415.0" rx="7" fill="#0f766e" stroke="none" stroke-width="0"/>
+<text x="74.0" y="2561.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="31" font-weight="bold" fill="#0f766e" text-anchor="start">F · Workloads and shared storage</text>
+<text x="687.8" y="2561.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="21" font-weight="normal" fill="#52606d" text-anchor="start">identity becomes numeric UID/GID; every system still authorizes on its own</text>
+<rect x="70.0" y="2583.0" width="400.0" height="307.0" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2.2"/>
+<rect x="84.0" y="2591.5" width="39.4" height="27.0" rx="13.5" fill="#0f766e" stroke="#ffffff" stroke-width="2"/>
+<text x="103.7" y="2611.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">F1</text>
+<text x="133.4" y="2612.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#b45309" text-anchor="start">FreeIPA identity</text>
+<text x="84.0" y="2638.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">alice@EXAMPLE.ORG · uidNumber 10001 ·</text>
+<text x="84.0" y="2659.6" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">gidNumber 10001 (user private group) ·</text>
+<text x="84.0" y="2681.2" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">member of researchers (GID 10020) ·</text>
+<text x="84.0" y="2702.8" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">HBAC, sudo rules, SSH keys. Keycloak</text>
+<text x="84.0" y="2724.4" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">presents the same person as (iss, sub).</text>
+<rect x="540.0" y="2583.0" width="610.0" height="146.5" rx="10" fill="#ede9fe" stroke="#6d28d9" stroke-width="2.2"/>
+<rect x="554.0" y="2591.5" width="39.4" height="27.0" rx="13.5" fill="#0f766e" stroke="#ffffff" stroke-width="2"/>
+<text x="573.7" y="2611.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">F2</text>
+<text x="603.4" y="2612.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#6d28d9" text-anchor="start">Kubernetes API</text>
+<text x="554.0" y="2638.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">kubectl + OIDC plugin (browser or device flow) → kube-apiserver</text>
+<text x="554.0" y="2659.6" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">validates the Keycloak JWT (iss, aud = kubernetes) → RBAC on</text>
+<text x="554.0" y="2681.2" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">oidc:alice / oidc:researchers.</text>
+<rect x="540.0" y="2743.5" width="610.0" height="146.5" rx="10" fill="#ccfbf1" stroke="#0f766e" stroke-width="2.2"/>
+<rect x="554.0" y="2752.0" width="39.4" height="27.0" rx="13.5" fill="#0f766e" stroke="#ffffff" stroke-width="2"/>
+<text x="573.7" y="2771.6" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">F3</text>
+<text x="603.4" y="2772.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#0f766e" text-anchor="start">Trusted mapping + admission</text>
+<text x="554.0" y="2798.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">(iss, sub) → alice → 10001:10001 looked up in FreeIPA, never taken</text>
+<text x="554.0" y="2820.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">from user input or editable claims. Admission enforces runAsUser =</text>
+<text x="554.0" y="2841.7" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">mapped UID, Pod Security &#x27;restricted&#x27;, no privileged / hostPath.</text>
+<rect x="1250.0" y="2583.0" width="760.0" height="146.5" rx="10" fill="#ccfbf1" stroke="#0f766e" stroke-width="2.2"/>
+<rect x="1264.0" y="2591.5" width="39.4" height="27.0" rx="13.5" fill="#0f766e" stroke="#ffffff" stroke-width="2"/>
+<text x="1283.7" y="2611.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">F4</text>
+<text x="1313.4" y="2612.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#0f766e" text-anchor="start">Login / Jupyter Pod</text>
+<text x="1264.0" y="2638.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">securityContext: runAsUser 10001 · runAsGroup 10001 · supplementalGroups</text>
+<text x="1264.0" y="2659.6" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">[10020] · drop ALL capabilities · allowPrivilegeEscalation false · passwd entry injected</text>
+<text x="1264.0" y="2681.2" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">or SSSD.</text>
+<rect x="1250.0" y="2743.5" width="760.0" height="146.5" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="2.2"/>
+<rect x="1264.0" y="2752.0" width="39.4" height="27.0" rx="13.5" fill="#0f766e" stroke="#ffffff" stroke-width="2"/>
+<text x="1283.7" y="2771.6" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">F5</text>
+<text x="1313.4" y="2772.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#15803d" text-anchor="start">Slurm job</text>
+<text x="1264.0" y="2798.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">sbatch on the login node → slurmctld (MUNGE) → slurmd on the compute node</text>
+<text x="1264.0" y="2820.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">resolves alice through NSS/SSSD → job runs as 10001:10001 · SSH to nodes gated by</text>
+<text x="1264.0" y="2841.7" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">pam_slurm_adopt.</text>
+<rect x="2100.0" y="2583.0" width="430.0" height="307.0" rx="10" fill="#ffe4e6" stroke="#9f1239" stroke-width="2.2"/>
+<rect x="2114.0" y="2591.5" width="39.4" height="27.0" rx="13.5" fill="#0f766e" stroke="#ffffff" stroke-width="2"/>
+<text x="2133.7" y="2611.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">F6</text>
+<text x="2163.4" y="2612.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#9f1239" text-anchor="start">Ceph client on node</text>
+<text x="2114.0" y="2638.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">Kernel mount or ceph-csi plugin holds the</text>
+<text x="2114.0" y="2659.6" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">CephX key (e.g. client.home-alice). Caps: allow</text>
+<text x="2114.0" y="2681.2" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">rw path=/home/alice, root_squash. Keys never</text>
+<text x="2114.0" y="2702.8" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">enter user containers.</text>
+<rect x="2610.0" y="2583.0" width="400.0" height="307.0" rx="10" fill="#ffe4e6" stroke="#9f1239" stroke-width="2.2"/>
+<rect x="2624.0" y="2591.5" width="39.4" height="27.0" rx="13.5" fill="#0f766e" stroke="#ffffff" stroke-width="2"/>
+<text x="2643.7" y="2611.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">F7</text>
+<text x="2673.4" y="2612.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#9f1239" text-anchor="start">CephFS /home/alice</text>
+<text x="2624.0" y="2638.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">Owner 10001:10001 · mode 0700 · quota</text>
+<text x="2624.0" y="2659.6" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">ceph.quota.max_bytes. The MDS checks</text>
+<text x="2624.0" y="2681.2" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">POSIX bits and ACLs against the UID/GID</text>
+<text x="2624.0" y="2702.8" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">the client reports.</text>
+<path d="M470,2656.25 L536,2656.25" stroke="#0f766e" stroke-width="2.6" fill="none" marker-end="url(#ah-k8s)"/>
+<path d="M470,2816.75 L536,2816.75" stroke="#0f766e" stroke-width="2.6" fill="none" marker-end="url(#ah-k8s)"/>
+<text x="505.0" y="2646.2" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="normal" fill="#52606d" text-anchor="middle" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">token</text>
+<text x="505.0" y="2806.8" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="normal" fill="#52606d" text-anchor="middle" style="paint-order:stroke;stroke:#ffffff;stroke-width:7;stroke-linejoin:round">lookup</text>
+<path d="M845.0,2729.5 L845.0,2739.5" stroke="#0f766e" stroke-width="2.6" fill="none" marker-end="url(#ah-k8s)"/>
+<path d="M1150,2816.75 C1200,2816.75 1190,2656.25 1246,2656.25" stroke="#0f766e" stroke-width="2.6" fill="none" marker-end="url(#ah-k8s)"/>
+<path d="M270.0,2890 L270.0,2910 L1390,2910 L1390,2894" stroke="#15803d" stroke-width="2.6" fill="none" marker-end="url(#ah-ipc)"/>
+<rect x="544.0" y="2897.0" width="572.0" height="26.0" rx="4" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="830.0" y="2916.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="normal" fill="#15803d" text-anchor="middle">UID/GID via NSS → SSSD → FreeIPA on every compute node (panel B)</text>
+<path d="M2010,2656.25 C2055,2656.25 2055,2736.5 2096,2736.5" stroke="#9f1239" stroke-width="2.6" fill="none" marker-end="url(#ah-ceph)"/>
+<path d="M2010,2816.75 C2055,2816.75 2055,2736.5 2096,2736.5" stroke="#9f1239" stroke-width="2.6" fill="none" marker-end="url(#ah-ceph)"/>
+<path d="M2530,2736.5 L2606,2736.5" stroke="#9f1239" stroke-width="3" fill="none" marker-end="url(#ah-ceph)"/>
+<rect x="3075.0" y="245.0" width="1085.0" height="660.0" rx="16" fill="#ffffff" stroke="#cbd2d9" stroke-width="2.4"/>
+<rect x="3075.0" y="245.0" width="14.0" height="660.0" rx="7" fill="#b45309" stroke="none" stroke-width="0"/>
+<text x="3109.0" y="291.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="31" font-weight="bold" fill="#b45309" text-anchor="start">P · Phase 0: provisioning</text>
+<text x="3566.8" y="291.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="21" font-weight="normal" fill="#52606d" text-anchor="start">before any login</text>
+<rect x="3110.9" y="308.5" width="40.3" height="27.0" rx="13.5" fill="#b45309" stroke="#ffffff" stroke-width="2"/>
+<text x="3131.0" y="328.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">P1</text>
+<text x="3161.0" y="329.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#b45309" text-anchor="start">FreeIPA user</text>
+<text x="3161.0" y="354.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="start">ipa user-add alice → UID/GID from the ID range, user private group (GID = UID); add to researchers; initial</text>
+<text x="3161.0" y="376.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="start">password or OTP token; SSH public key (ipaSshPubKey).</text>
+<rect x="3110.9" y="385.5" width="40.3" height="27.0" rx="13.5" fill="#b45309" stroke="#ffffff" stroke-width="2"/>
+<text x="3131.0" y="405.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">P2</text>
+<text x="3161.0" y="406.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#b45309" text-anchor="start">Policies</text>
+<text x="3161.0" y="431.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="start">HBAC rule researchers → login-nodes → sshd; sudo rules; Kerberos ticket policy (1 day, renewable 7 days);</text>
+<text x="3161.0" y="453.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="start">password policy and lockout.</text>
+<rect x="3110.9" y="462.5" width="40.3" height="27.0" rx="13.5" fill="#b45309" stroke="#ffffff" stroke-width="2"/>
+<text x="3131.0" y="482.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">P3</text>
+<text x="3161.0" y="483.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#b45309" text-anchor="start">Host enrollment</text>
+<text x="3161.0" y="508.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="start">ipa-client-install → host principal + /etc/krb5.keytab, krb5.conf, sssd.conf (id/auth/access = ipa), authselect</text>
+<text x="3161.0" y="530.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="start">sssd with-mkhomedir with-sudo, sshd AuthorizedKeysCommand.</text>
+<rect x="3110.9" y="539.5" width="40.3" height="27.0" rx="13.5" fill="#b45309" stroke="#ffffff" stroke-width="2"/>
+<text x="3131.0" y="559.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">P4</text>
+<text x="3161.0" y="560.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#b45309" text-anchor="start">Keycloak realm hpc</text>
+<text x="3161.0" y="585.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="start">LDAP federation → ldaps://ipa.example.org (READ_ONLY, uid, ipaUniqueID, group mapper, system bind</text>
+<text x="3161.0" y="607.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="start">account); browser flow with OTP/passkey; RS256 realm key published as JWKS.</text>
+<rect x="3110.9" y="616.5" width="40.3" height="27.0" rx="13.5" fill="#b45309" stroke="#ffffff" stroke-width="2"/>
+<text x="3131.0" y="636.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">P5</text>
+<text x="3161.0" y="637.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#b45309" text-anchor="start">OIDC clients</text>
+<text x="3161.0" y="662.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="start">portal (confidential, PKCE S256, exact redirect URI, back-channel logout URL), jupyterhub, kubernetes;</text>
+<text x="3161.0" y="684.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="start">audience mapper for hpc-api. RPs read /.well-known/openid-configuration, cache JWKS.</text>
+<rect x="3110.9" y="693.5" width="40.3" height="27.0" rx="13.5" fill="#b45309" stroke="#ffffff" stroke-width="2"/>
+<text x="3131.0" y="713.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">P6</text>
+<text x="3161.0" y="714.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#b45309" text-anchor="start">Storage</text>
+<text x="3161.0" y="739.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="start">Create /home/alice on CephFS owned 10001:10001, mode 0700, with a quota; CephX keys only for nodes</text>
+<text x="3161.0" y="761.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="start">and ceph-csi, caps limited by path (ceph fs authorize).</text>
+<rect x="3110.9" y="770.5" width="40.3" height="27.0" rx="13.5" fill="#b45309" stroke="#ffffff" stroke-width="2"/>
+<text x="3131.0" y="790.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">P7</text>
+<text x="3161.0" y="791.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#b45309" text-anchor="start">Auditing</text>
+<text x="3161.0" y="816.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="start">Collect Keycloak login and admin events, KDC and LDAP logs, SSSD, sshd and sudo logs, Kubernetes audit</text>
+<text x="3161.0" y="838.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="start">and Slurm accounting in one place — authentication without accounting is only half of IAM.</text>
+<rect x="3075.0" y="925.0" width="1085.0" height="815.0" rx="16" fill="#ffffff" stroke="#cbd2d9" stroke-width="2.4"/>
+<rect x="3075.0" y="925.0" width="14.0" height="815.0" rx="7" fill="#6d28d9" stroke="none" stroke-width="0"/>
+<text x="3109.0" y="971.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="31" font-weight="bold" fill="#6d28d9" text-anchor="start">Tokens, tickets and caches</text>
+<rect x="3097.0" y="985.0" width="1045.0" height="36.0" rx="6" fill="#f1f5f9" stroke="none" stroke-width="0"/>
+<text x="3105.0" y="1011.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#334155" text-anchor="start">Artifact</text>
+<text x="3425.0" y="1011.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#334155" text-anchor="start">Issued by → held by / sent to</text>
+<text x="3885.0" y="1011.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#334155" text-anchor="start">Lifetime (default)</text>
+<text x="3105.0" y="1051.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="bold" fill="#1f2933" text-anchor="start">state · nonce · code_verifier</text>
+<text x="3425.0" y="1051.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">portal pre-login session; the verifier is sent only to</text>
+<text x="3425.0" y="1072.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">/token</text>
+<text x="3885.0" y="1051.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">one login attempt</text>
+<rect x="3097.0" y="1086.0" width="1045.0" height="33.5" rx="4" fill="#f8fafc" stroke="none" stroke-width="0"/>
+<text x="3105.0" y="1106.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="bold" fill="#1f2933" text-anchor="start">Authorization code</text>
+<text x="3425.0" y="1106.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">Keycloak → browser → portal backend</text>
+<text x="3885.0" y="1106.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">1 min, single use</text>
+<text x="3105.0" y="1139.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="bold" fill="#1f2933" text-anchor="start">ID token (JWT, aud = portal)</text>
+<text x="3425.0" y="1139.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">Keycloak → portal only; proves the login to the</text>
+<text x="3425.0" y="1161.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">app</text>
+<text x="3885.0" y="1139.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">same as access token (5</text>
+<text x="3885.0" y="1161.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">min)</text>
+<rect x="3097.0" y="1174.5" width="1045.0" height="55.0" rx="4" fill="#f8fafc" stroke="none" stroke-width="0"/>
+<text x="3105.0" y="1194.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="bold" fill="#1f2933" text-anchor="start">Access token (JWT, aud =</text>
+<text x="3105.0" y="1216.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="bold" fill="#1f2933" text-anchor="start">hpc-api)</text>
+<text x="3425.0" y="1194.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">Keycloak → portal → hpc-api as Bearer</text>
+<text x="3885.0" y="1194.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">5 min</text>
+<text x="3105.0" y="1249.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="bold" fill="#1f2933" text-anchor="start">JWKS (public keys)</text>
+<text x="3425.0" y="1249.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">Keycloak /certs → cached by portal, APIs,</text>
+<text x="3425.0" y="1271.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">kube-apiserver</text>
+<text x="3885.0" y="1249.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">until key rotation; refetch</text>
+<text x="3885.0" y="1271.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">on unknown kid</text>
+<rect x="3097.0" y="1284.5" width="1045.0" height="33.5" rx="4" fill="#f8fafc" stroke="none" stroke-width="0"/>
+<text x="3105.0" y="1304.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="bold" fill="#1f2933" text-anchor="start">Refresh token</text>
+<text x="3425.0" y="1304.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">Keycloak → portal; only ever sent back to /token</text>
+<text x="3885.0" y="1304.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">SSO idle 30 min, max 10 h</text>
+<text x="3105.0" y="1338.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="bold" fill="#1f2933" text-anchor="start">Offline token</text>
+<text x="3425.0" y="1338.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">offline_access scope; survives the SSO session</text>
+<text x="3885.0" y="1338.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">offline idle 30 days</text>
+<rect x="3097.0" y="1351.5" width="1045.0" height="33.5" rx="4" fill="#f8fafc" stroke="none" stroke-width="0"/>
+<text x="3105.0" y="1371.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="bold" fill="#1f2933" text-anchor="start">Keycloak SSO cookies</text>
+<text x="3425.0" y="1371.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">Keycloak → browser; only for auth.example.org</text>
+<text x="3885.0" y="1371.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">the SSO session</text>
+<text x="3105.0" y="1405.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="bold" fill="#1f2933" text-anchor="start">App session cookie</text>
+<text x="3425.0" y="1405.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">portal → browser; random ID, tokens kept</text>
+<text x="3425.0" y="1426.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">server-side</text>
+<text x="3885.0" y="1405.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">app-defined (e.g. 4 h)</text>
+<rect x="3097.0" y="1440.0" width="1045.0" height="33.5" rx="4" fill="#f8fafc" stroke="none" stroke-width="0"/>
+<text x="3105.0" y="1460.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="bold" fill="#1f2933" text-anchor="start">Kerberos TGT</text>
+<text x="3425.0" y="1460.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">KDC → KCM cache on node01 after password login</text>
+<text x="3885.0" y="1460.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">1 day, renewable 7 days</text>
+<text x="3105.0" y="1493.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="bold" fill="#1f2933" text-anchor="start">Service ticket</text>
+<text x="3425.0" y="1493.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">KDC → client → service (validated with keytab)</text>
+<text x="3885.0" y="1493.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">≤ TGT lifetime</text>
+<rect x="3097.0" y="1507.0" width="1045.0" height="55.0" rx="4" fill="#f8fafc" stroke="none" stroke-width="0"/>
+<text x="3105.0" y="1527.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="bold" fill="#1f2933" text-anchor="start">Host keytab</text>
+<text x="3425.0" y="1527.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">FreeIPA → /etc/krb5.keytab on each enrolled host</text>
+<text x="3885.0" y="1527.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">until re-enrolment or key</text>
+<text x="3885.0" y="1548.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">rotation</text>
+<text x="3105.0" y="1582.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="bold" fill="#1f2933" text-anchor="start">SSSD cache / cached</text>
+<text x="3105.0" y="1603.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="bold" fill="#1f2933" text-anchor="start">credentials</text>
+<text x="3425.0" y="1582.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">SSSD on every enrolled host</text>
+<text x="3885.0" y="1582.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">5400 s / offline policy</text>
+<rect x="3097.0" y="1617.0" width="1045.0" height="33.5" rx="4" fill="#f8fafc" stroke="none" stroke-width="0"/>
+<text x="3105.0" y="1637.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="bold" fill="#1f2933" text-anchor="start">CephX key</text>
+<text x="3425.0" y="1637.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">Ceph monitors → node or ceph-csi</text>
+<text x="3885.0" y="1637.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="normal" fill="#1f2933" text-anchor="start">until removed or rotated</text>
+<text x="3105.0" y="1666.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#7f1d1d" text-anchor="start">Revocation is never instant: disabling alice stops new logins, but tokens, tickets, sessions and caches already</text>
+<text x="3105.0" y="1689.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#7f1d1d" text-anchor="start">issued live until they expire or are revoked (see document §14.6).</text>
+<rect x="3075.0" y="1760.0" width="1085.0" height="732.0" rx="16" fill="#ffffff" stroke="#cbd2d9" stroke-width="2.4"/>
+<rect x="3075.0" y="1760.0" width="14.0" height="732.0" rx="7" fill="#7f1d1d" stroke="none" stroke-width="0"/>
+<text x="3109.0" y="1806.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="31" font-weight="bold" fill="#7f1d1d" text-anchor="start">Checks and authorization boundaries</text>
+<text x="3109.0" y="1846.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#7f1d1d" text-anchor="start">Portal checks the ID token (A14)</text>
+<text x="3109.0" y="1873.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="start">iss = issuer · aud contains portal (azp if several) · signature with the JWKS key named by kid, alg on an allow-list</text>
+<text x="3109.0" y="1895.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="start">(never none, never HS* for RSA keys) · exp / iat · nonce · auth_time / acr if requested.</text>
+<text x="3109.0" y="1936.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#7f1d1d" text-anchor="start">API checks the access token (A17)</text>
+<text x="3109.0" y="1963.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="start">signature · iss · aud ∋ hpc-api · exp / nbf · typ = Bearer, then scopes and roles. A JWT stays valid until exp: keep</text>
+<text x="3109.0" y="1985.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="start">lifetimes short or use introspection.</text>
+<text x="3109.0" y="2026.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#7f1d1d" text-anchor="start">Linux asks three separate questions</text>
+<text x="3109.0" y="2053.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="start">NSS: who is alice (UID/GID)? · PAM auth: can she prove it (Kerberos TGT)? · PAM account: is she allowed here,</text>
+<text x="3109.0" y="2075.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="start">now (HBAC, lock, expiry)? A successful NSS lookup is not a login.</text>
+<text x="3109.0" y="2116.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#7f1d1d" text-anchor="start">Other SSH methods</text>
+<text x="3109.0" y="2143.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="start">Public key: sss_ssh_authorizedkeys; PAM account + session still run, but no TGT (run kinit). GSSAPI: an existing</text>
+<text x="3109.0" y="2165.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="start">TGT → host ticket. Password + OTP: FAST-armored Kerberos.</text>
+<text x="3109.0" y="2206.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#7f1d1d" text-anchor="start">Each system authorizes on its own</text>
+<text x="3109.0" y="2233.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="start">Web API → scopes/roles · Kubernetes → RBAC · Pods → securityContext + admission · Slurm → associations, QoS,</text>
+<text x="3109.0" y="2255.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="start">pam_slurm_adopt · sudo → FreeIPA rules · Ceph → CephX caps · CephFS → POSIX + ACL.</text>
+<text x="3109.0" y="2296.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#7f1d1d" text-anchor="start">Operational prerequisites</text>
+<text x="3109.0" y="2323.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="start">TLS everywhere (HTTPS, LDAPS) · synchronized clocks (Kerberos tolerates 5 min; token exp) · exact redirect URIs</text>
+<text x="3109.0" y="2345.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="start">· overlapping JWKS keys during rotation · a local break-glass admin that does not depend on SSSD.</text>
+<text x="3109.0" y="2386.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#7f1d1d" text-anchor="start">Web and Linux are not bridged automatically</text>
+<text x="3109.0" y="2413.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="start">A Keycloak login gives no TGT or SSH credential. Bridges: FreeIPA external IdP (device grant → TGT), SSSD idp</text>
+<text x="3109.0" y="2435.5" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#1f2933" text-anchor="start">provider (2.11+), OIDC-backed SSH CA, trusted launcher (Open OnDemand, spawners).</text>
+<rect x="3075.0" y="2515.0" width="1085.0" height="415.0" rx="16" fill="#ffffff" stroke="#cbd2d9" stroke-width="2.4"/>
+<rect x="3075.0" y="2515.0" width="14.0" height="415.0" rx="7" fill="#334155" stroke="none" stroke-width="0"/>
+<text x="3109.0" y="2561.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="31" font-weight="bold" fill="#334155" text-anchor="start">Legend</text>
+<line x1="3109.0" y1="2590.0" x2="3209.0" y2="2590.0" stroke="#2563eb" stroke-width="3" marker-end="url(#ah-front)"/>
+<text x="3225.0" y="2597.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">HTTPS front channel (through the browser)</text>
+<line x1="3109.0" y1="2621.0" x2="3209.0" y2="2621.0" stroke="#7c3aed" stroke-width="3" marker-end="url(#ah-back)"/>
+<text x="3225.0" y="2628.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">HTTPS back channel (server to server)</text>
+<line x1="3109.0" y1="2652.0" x2="3209.0" y2="2652.0" stroke="#b45309" stroke-width="3" marker-end="url(#ah-ldap)"/>
+<text x="3225.0" y="2659.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">LDAP over TLS / SASL</text>
+<line x1="3109.0" y1="2683.0" x2="3209.0" y2="2683.0" stroke="#dc2626" stroke-width="3" marker-end="url(#ah-krb)"/>
+<text x="3225.0" y="2690.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">Kerberos (AS / TGS exchanges)</text>
+<line x1="3109.0" y1="2714.0" x2="3209.0" y2="2714.0" stroke="#15803d" stroke-width="3" marker-end="url(#ah-ipc)"/>
+<text x="3225.0" y="2721.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">Local UNIX socket (NSS / PAM → SSSD)</text>
+<line x1="3109.0" y1="2745.0" x2="3209.0" y2="2745.0" stroke="#334155" stroke-width="3" marker-end="url(#ah-ssh)"/>
+<text x="3225.0" y="2752.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">SSH protocol</text>
+<line x1="3109.0" y1="2780.0" x2="3209.0" y2="2780.0" stroke="#52606d" stroke-width="3" marker-end="url(#ah-gray)"/>
+<text x="3225.0" y="2787.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">solid = request</text>
+<line x1="3405.0" y1="2780.0" x2="3505.0" y2="2780.0" stroke="#52606d" stroke-width="3" stroke-dasharray="12 7" marker-end="url(#ah-gray)"/>
+<text x="3521.0" y="2787.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">dashed = response   ⇄ = request + response</text>
+<rect x="3778.9" y="2576.5" width="40.3" height="27.0" rx="13.5" fill="#b45309" stroke="#ffffff" stroke-width="2"/>
+<text x="3799.0" y="2596.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">P1</text>
+<text x="3831.0" y="2597.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">provisioning</text>
+<rect x="3778.5" y="2607.5" width="41.0" height="27.0" rx="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="3799.0" y="2627.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">A1</text>
+<text x="3831.0" y="2628.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">web / OIDC</text>
+<rect x="3778.6" y="2638.5" width="40.8" height="27.0" rx="13.5" fill="#15803d" stroke="#ffffff" stroke-width="2"/>
+<text x="3799.0" y="2658.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">B1</text>
+<text x="3831.0" y="2659.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">Linux / SSH</text>
+<rect x="3779.3" y="2669.5" width="39.4" height="27.0" rx="13.5" fill="#0f766e" stroke="#ffffff" stroke-width="2"/>
+<text x="3799.0" y="2689.1" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">F1</text>
+<text x="3831.0" y="2690.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">workloads</text>
+<rect x="3779.0" y="2701.0" width="40.0" height="26.0" rx="6" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>
+<text x="3831.0" y="2721.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">note = local processing</text>
+<rect x="3779.0" y="2732.0" width="40.0" height="26.0" rx="4" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="3831.0" y="2752.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">alt = alternative path</text>
+<text x="3109.0" y="2845.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#334155" text-anchor="start">How to read</text>
+<text x="3109.0" y="2871.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">Start with P (setup), then read A (web) and B (Linux) top to bottom: the badge in the left gutter gives the order of each</text>
+<text x="3109.0" y="2892.0" font-family="'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="normal" fill="#1f2933" text-anchor="start">arrow or note. F shows how the same identity reaches Pods, Slurm jobs and CephFS.</text>
+</svg>

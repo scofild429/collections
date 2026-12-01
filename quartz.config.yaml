@@ -273,6 +273,30 @@ plugins:
       darkMode: auto
       exportPadding: 20
     order: 50
+  - source: github:quartz-community/obsidian-flavored-markdown
+    enabled: true
+    options:
+      preset: legacy
+      comments: true
+      highlight: true
+      math: true
+      wikilinks: true
+      callouts: true
+      mermaid: true
+      parseTags: true
+      parseBlockReferences: true
+      enableInHtmlEmbed: false
+      enableYouTubeEmbed: true
+      enableTweetEmbed: true
+      enableVideoEmbed: true
+      enableCheckbox: false
+      enableObsidianUri: true
+      markdownEmbeds: true
+      blockWrappers: true
+      foldHeadings: false
+      foldLists: false
+      diagramRenderer: pele
+    order: 40
 layout:
   groups:
     toolbar:

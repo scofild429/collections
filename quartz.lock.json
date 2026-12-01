@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "plugins": {
+    "obsidian-flavored-markdown": {
+      "source": "github:quartz-community/obsidian-flavored-markdown",
+      "resolved": "https://github.com/quartz-community/obsidian-flavored-markdown.git",
+      "commit": "44c64367f93bbdfc0dbbba622350903501a99232",
+      "installedAt": "2026-12-01T18:23:31.853Z"
+    }
+  }
+}

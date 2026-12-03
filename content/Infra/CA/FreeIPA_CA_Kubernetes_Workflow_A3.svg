@@ -10,7 +10,7 @@
 </defs>
 <rect x="0.0" y="0.0" width="1680.0" height="1188.0" rx="0" fill="#ffffff" stroke="none" stroke-width="0"/>
 <text x="30.0" y="52.0" font-family="'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif" font-size="27" font-weight="bold" fill="#1f2933" text-anchor="start">FreeIPA Integrated CA → Kubernetes · End-to-End PKI Workflow</text>
-<text x="30.0" y="78.0" font-family="'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">Rocky Linux 9 VM (Proxmox) · FreeIPA + Dogtag CA · external DNS · Kubernetes (Kubespray) · e.g. ipa01.hpc.example.org, app.hpc.example.org, ns pki-demo</text>
+<text x="30.0" y="78.0" font-family="'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif" font-size="12.5" font-weight="normal" fill="#52606d" text-anchor="start">Rocky Linux 10 VM (Proxmox) · FreeIPA + Dogtag CA · external DNS · Kubernetes (Kubespray) · e.g. ipa01.idm.example.com, app.idm.example.com, ns pki-demo</text>
 <rect x="1080.0" y="18.0" width="570.0" height="64.0" rx="6" fill="#f5f6f8" stroke="#d5d9e0" stroke-width="1"/>
 <rect x="1090.0" y="28.0" width="16.0" height="12.0" rx="3" fill="#edf3fb" stroke="#2f6db5" stroke-width="1.5"/>
 <text x="1112.0" y="38.5" font-family="'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif" font-size="11" font-weight="normal" fill="#1f2933" text-anchor="start">FreeIPA VM</text>
@@ -36,7 +36,7 @@
 <rect x="30.0" y="128.0" width="1620.0" height="200.0" rx="0" fill="#edf3fb" stroke="#2f6db5" stroke-width="1"/>
 <rect x="30.0" y="128.0" width="92.0" height="200.0" rx="0" fill="#2f6db5" stroke="#2f6db5" stroke-width="0"/>
 <text x="76.0" y="226.0" font-family="'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif" font-size="13.5" font-weight="bold" fill="#ffffff" text-anchor="middle">FreeIPA VM</text>
-<text x="76.0" y="243.0" font-family="'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif" font-size="11" font-weight="normal" fill="#ffffff" text-anchor="middle">Rocky Linux 9</text>
+<text x="76.0" y="243.0" font-family="'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif" font-size="11" font-weight="normal" fill="#ffffff" text-anchor="middle">Rocky Linux 10</text>
 <rect x="30.0" y="328.0" width="1620.0" height="162.0" rx="0" fill="#fff6e6" stroke="#b7791f" stroke-width="1"/>
 <rect x="30.0" y="328.0" width="92.0" height="162.0" rx="0" fill="#b7791f" stroke="#b7791f" stroke-width="0"/>
 <text x="76.0" y="407.0" font-family="'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif" font-size="13.5" font-weight="bold" fill="#ffffff" text-anchor="middle">Admin</text>
@@ -47,10 +47,10 @@
 <text x="76.0" y="595.0" font-family="'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif" font-size="11" font-weight="normal" fill="#ffffff" text-anchor="middle">cluster</text>
 <rect x="137.0" y="137.0" width="203.0" height="182.0" rx="7" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>
 <text x="147.0" y="159.0" font-family="'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#334155" text-anchor="start">VM facts (example)</text>
-<text x="147.0" y="176.6" font-family="'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif" font-size="11.2" font-weight="normal" fill="#1f2933" text-anchor="start">Rocky Linux 9 on Proxmox</text>
-<text x="147.0" y="191.2" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.6" font-weight="normal" fill="#1f2933" text-anchor="start">ipa01.hpc.example.org</text>
-<text x="147.0" y="205.8" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.6" font-weight="normal" fill="#1f2933" text-anchor="start">192.0.2.10</text>
-<text x="147.0" y="220.4" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.6" font-weight="normal" fill="#1f2933" text-anchor="start">realm HPC.EXAMPLE.ORG</text>
+<text x="147.0" y="176.6" font-family="'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif" font-size="11.2" font-weight="normal" fill="#1f2933" text-anchor="start">Rocky Linux 10 on Proxmox</text>
+<text x="147.0" y="191.2" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.6" font-weight="normal" fill="#1f2933" text-anchor="start">ipa01.idm.example.com</text>
+<text x="147.0" y="205.8" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.6" font-weight="normal" fill="#1f2933" text-anchor="start">192.168.1.50</text>
+<text x="147.0" y="220.4" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.6" font-weight="normal" fill="#1f2933" text-anchor="start">realm IDM.EXAMPLE.COM</text>
 <text x="147.0" y="235.0" font-family="'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif" font-size="11.2" font-weight="normal" fill="#1f2933" text-anchor="start">≥ 4 GB RAM, SELinux enforcing</text>
 <text x="147.0" y="249.6" font-family="'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif" font-size="11.2" font-weight="normal" fill="#1f2933" text-anchor="start">static IP, stable FQDN</text>
 <text x="147.0" y="264.2" font-family="'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif" font-size="11.2" font-weight="normal" fill="#1f2933" text-anchor="start">IPv6 stack enabled</text>
@@ -61,7 +61,7 @@
 <text x="390.0" y="159.0" font-family="'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#1d4f8f" text-anchor="start">Prepare the VM</text>
 <text x="364.0" y="176.6" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.6" font-weight="normal" fill="#1f2933" text-anchor="start">hostnamectl set-hostname</text>
 <text x="364.0" y="191.2" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.6" font-weight="normal" fill="#1f2933" text-anchor="start">getent ahostsv4 + dig A</text>
-<text x="364.0" y="205.8" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.6" font-weight="normal" fill="#1f2933" text-anchor="start">dig +short -x 192.0.2.10</text>
+<text x="364.0" y="205.8" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.6" font-weight="normal" fill="#1f2933" text-anchor="start">dig +short -x 192.168.1.50</text>
 <text x="364.0" y="220.4" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.6" font-weight="normal" fill="#1f2933" text-anchor="start">chronyc tracking</text>
 <text x="364.0" y="235.0" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.6" font-weight="normal" fill="#1f2933" text-anchor="start">dnf install ipa-server</text>
 <text x="364.0" y="249.6" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.6" font-weight="normal" fill="#1f2933" text-anchor="start">  ipa-healthcheck bind-utils</text>
@@ -103,10 +103,10 @@
 <text x="798.0" y="308.0" font-family="'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif" font-size="11.2" font-weight="normal" fill="#52606d" text-anchor="start" font-style="italic">→ return code 0 (ok)</text>
 <rect x="1222.0" y="137.0" width="420.0" height="182.0" rx="7" fill="#ffffff" stroke="#2f6db5" stroke-width="1.6"/>
 <text x="1232.0" y="159.0" font-family="'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#1d4f8f" text-anchor="start">FreeIPA endpoints the Pod reaches</text>
-<text x="1232.0" y="176.6" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.6" font-weight="normal" fill="#1f2933" text-anchor="start">https://ipa01.hpc.example.org:443      UI / JSON-RPC</text>
-<text x="1232.0" y="191.2" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.6" font-weight="normal" fill="#1f2933" text-anchor="start">ldaps://ipa01.hpc.example.org:636      LDAP over TLS</text>
-<text x="1232.0" y="205.8" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.6" font-weight="normal" fill="#1f2933" text-anchor="start">ldap://ipa01.hpc.example.org:389 -ZZ   mandatory StartTLS</text>
-<text x="1232.0" y="220.4" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.6" font-weight="normal" fill="#1f2933" text-anchor="start">http://ipa-ca.hpc.example.org:80       OCSP / CRL</text>
+<text x="1232.0" y="176.6" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.6" font-weight="normal" fill="#1f2933" text-anchor="start">https://ipa01.idm.example.com:443      UI / JSON-RPC</text>
+<text x="1232.0" y="191.2" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.6" font-weight="normal" fill="#1f2933" text-anchor="start">ldaps://ipa01.idm.example.com:636      LDAP over TLS</text>
+<text x="1232.0" y="205.8" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.6" font-weight="normal" fill="#1f2933" text-anchor="start">ldap://ipa01.idm.example.com:389 -ZZ   mandatory StartTLS</text>
+<text x="1232.0" y="220.4" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.6" font-weight="normal" fill="#1f2933" text-anchor="start">http://ipa-ca.idm.example.com:80       OCSP / CRL</text>
 <text x="1232.0" y="235.0" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.6" font-weight="normal" fill="#1f2933" text-anchor="start">kerberos 88, kpasswd 464               (not TLS)</text>
 <text x="1232.0" y="249.6" font-family="'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif" font-size="11.2" font-weight="normal" fill="#52606d" text-anchor="start" font-style="italic">Their leaf certificates were issued by the IPA CA in phase 2.</text>
 <text x="1232.0" y="264.2" font-family="'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif" font-size="11.2" font-weight="bold" fill="#1f2933" text-anchor="start">Server proves possession of its leaf key;</text>
@@ -125,11 +125,11 @@
 <text x="147.0" y="460.0" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.3" font-weight="normal" fill="#1f2933" text-anchor="start">--random-serial-numbers</text>
 <rect x="571.0" y="337.0" width="420.0" height="144.0" rx="7" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>
 <text x="581.0" y="359.0" font-family="'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif" font-size="13" font-weight="bold" fill="#334155" text-anchor="start">DNS administrator (external DNS)</text>
-<text x="581.0" y="376.0" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.3" font-weight="normal" fill="#1f2933" text-anchor="start">A + PTR   ipa01 ↔ 192.0.2.10</text>
+<text x="581.0" y="376.0" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.3" font-weight="normal" fill="#1f2933" text-anchor="start">A + PTR   ipa01 ↔ 192.168.1.50</text>
 <text x="581.0" y="390.0" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.3" font-weight="normal" fill="#1f2933" text-anchor="start">SRV       _ldap._tcp  _kerberos._udp/_tcp</text>
 <text x="581.0" y="404.0" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.3" font-weight="normal" fill="#1f2933" text-anchor="start">TXT       _kerberos</text>
 <text x="581.0" y="418.0" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.3" font-weight="normal" fill="#1f2933" text-anchor="start">A         ipa-ca → CA servers (OCSP/CRL/ACME)</text>
-<text x="581.0" y="432.0" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.3" font-weight="normal" fill="#1f2933" text-anchor="start">check:    dig +short SRV _ldap._tcp.hpc.example.org</text>
+<text x="581.0" y="432.0" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.3" font-weight="normal" fill="#1f2933" text-anchor="start">check:    dig +short SRV _ldap._tcp.idm.example.com</text>
 <text x="581.0" y="446.0" font-family="'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif" font-size="10.9" font-weight="normal" fill="#52606d" text-anchor="start" font-style="italic">Review the nsupdate file; never apply it blindly.</text>
 <rect x="1005.0" y="337.0" width="203.0" height="144.0" rx="7" fill="#ffffff" stroke="#b7791f" stroke-width="1.6"/>
 <circle cx="1024.0" cy="354.0" r="11" fill="#b7791f"/>
@@ -265,7 +265,7 @@
 <text x="978.0" y="767.4" font-family="'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif" font-size="10.8" font-weight="normal" fill="#1f2933" text-anchor="start">maintained Ingress)</text>
 <text x="978.0" y="781.6" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.200000000000001" font-weight="normal" fill="#1f2933" text-anchor="start">certificateRefs: app-tls</text>
 <text x="978.0" y="795.8" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.200000000000001" font-weight="normal" fill="#1f2933" text-anchor="start">curl --cacert … https://</text>
-<text x="978.0" y="810.0" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.200000000000001" font-weight="normal" fill="#1f2933" text-anchor="start">  app.hpc.example.org/</text>
+<text x="978.0" y="810.0" font-family="'DejaVu Sans Mono','Liberation Mono',Consolas,monospace" font-size="10.200000000000001" font-weight="normal" fill="#1f2933" text-anchor="start">  app.idm.example.com/</text>
 <text x="978.0" y="824.2" font-family="'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif" font-size="10.8" font-weight="normal" fill="#52606d" text-anchor="start" font-style="italic">ingress-nginx retired</text>
 <text x="978.0" y="838.4" font-family="'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif" font-size="10.8" font-weight="normal" fill="#52606d" text-anchor="start" font-style="italic">  2026-03</text>
 <path d="M200.0,784.0 L215.6,784.0" fill="none" stroke="#374151" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-dark)"/>
@@ -280,7 +280,7 @@
 <rect x="30.0" y="864.0" width="1108.0" height="44.0" rx="6" fill="#f5f6f8" stroke="#64748b" stroke-width="1" stroke-dasharray="4 3"/>
 <text x="42.0" y="882.0" font-family="'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif" font-size="11.2" font-weight="bold" fill="#334155" text-anchor="start">Automate instead of repeating 8a–8e:</text>
 <text x="300.0" y="882.0" font-family="'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif" font-size="11" font-weight="normal" fill="#1f2933" text-anchor="start">certmonger on an enrolled host (ipa service-add-host HTTP/app… --hosts=certops…), or</text>
-<text x="42.0" y="899.0" font-family="'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif" font-size="11" font-weight="normal" fill="#1f2933" text-anchor="start">FreeIPA ACME (ipa-acme-manage enable) + cert-manager ClusterIssuer   server: https://ipa-ca.hpc.example.org/acme/directory   + caBundle</text>
+<text x="42.0" y="899.0" font-family="'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif" font-size="11" font-weight="normal" fill="#1f2933" text-anchor="start">FreeIPA ACME (ipa-acme-manage enable) + cert-manager ClusterIssuer   server: https://ipa-ca.idm.example.com/acme/directory   + caBundle</text>
 <rect x="1154.0" y="714.0" width="496.0" height="194.0" rx="7" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>
 <circle cx="1173.0" cy="731.0" r="11" fill="#64748b"/>
 <text x="1173.0" y="735.5" font-family="'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">9</text>

@@ -1,3 +1,39 @@
 @use "./variables.scss" as *;
 
 // put your custom CSS here!
+/* Full-width Reader Mode for Quartz v5.0.0 */
+
+@media screen and (min-width: 1201px) {
+
+  :root[reader-mode="on"] {
+
+    .page[data-frame="default"]:has(> #quartz-body > .center .readermode) {
+
+      max-width: none;
+
+      > #quartz-body {
+
+        display: block;
+        padding: 0 2rem;
+        box-sizing: border-box;
+
+        > .sidebar {
+          display: none !important;
+        }
+
+        > .center {
+          width: 100%;
+          max-width: none;
+          min-width: 0;
+        }
+      }
+    }
+
+    /* Keep navigation visible on pages without a toggle */
+    .page[data-frame="default"]:not(:has(> #quartz-body > .center .readermode)) {
+      > #quartz-body > .sidebar {
+        opacity: 1;
+      }
+    }
+  }
+}

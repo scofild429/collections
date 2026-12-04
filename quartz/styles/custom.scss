@@ -1,3 +1,54 @@
 @use "./variables.scss" as *;
 
 // put your custom CSS here!
+/* Full-width Reader Mode */
+
+:root[reader-mode="on"] {
+
+  /* Remove the maximum page width */
+  .page {
+    max-width: 100% !important;
+  }
+
+  /* Replace the three-column grid */
+  .page > #quartz-body {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+
+    grid-template-areas:
+      "grid-center"
+      "grid-footer" !important;
+
+    padding: 0 2rem;
+    box-sizing: border-box;
+  }
+
+  /* Completely remove both sidebars */
+  .page > #quartz-body > .sidebar.left,
+  .page > #quartz-body > .sidebar.right {
+    display: none !important;
+  }
+
+  /* Expand the middle content area */
+  .page > #quartz-body > .center {
+    grid-area: grid-center;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+}
+
+
+/* Use the entire browser width on desktop */
+
+@media screen and (min-width: 1200px) {
+
+  .page {
+    max-width: 100%;
+  }
+
+  .page[data-frame="default"] > #quartz-body {
+    grid-template-columns:
+      280px minmax(0, 1fr) 280px;
+  }
+}

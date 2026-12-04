@@ -15,6 +15,7 @@ English version: [[Linux_Network_Troubleshooting_EN]] · 总览：[[Network_Over
 | 层次 | 命令 | 用来检查什么 | 概念 |
 |---|---|---|---|
 | 接口 | `ip link` | 接口名称、MAC、接口状态、MTU 等 | [[Network_Building_Blocks_ZH#1. 网络由什么组成\|基本组成]] |
+| 物理链路 | `ethtool IFACE`（有线） | 是否检测到网线链路（`Link detected: yes`），以及速率和双工模式 | [[Network_Building_Blocks_ZH#1. 网络由什么组成\|基本组成]] |
 | 地址 | `ip addr`、`ip -4 addr`、`ip -brief address` | 接口的 IP、前缀及 IPv4 广播地址等 | [[IPv4_Subnetting_and_CIDR_ZH\|子网划分]] |
 | 策略路由 | `ip rule show` | 哪些规则决定使用哪张路由表 | [[Routing_Tables_and_Route_Selection_ZH#6. 策略路由：ip rule\|路由表 §6]] |
 | 路由 | `ip route`、`ip -6 route` | IPv4 / IPv6 主路由表，包括直连和默认路由 | [[Routing_Tables_and_Route_Selection_ZH\|路由表]] |
@@ -78,7 +79,7 @@ flowchart TD
 
 | 检查顺序 | 查看或探测 | 重点判断 |
 |---|---|---|
-| 1. 接口与接入 | `ip link`，有线连接 / Wi-Fi 状态 | 接口是否启用，是否有实际链路或无线关联？ |
+| 1. 接口与接入 | `ip link`，有线链路用 `ethtool IFACE`，Wi-Fi 状态 | 接口是否启用，是否有实际链路或无线关联？ |
 | 2. 地址与前缀 | `ip -4 addr` | 有没有预期的地址，前缀是否正确？ |
 | 3. 路由 | `ip rule show`、`ip route`、`ip route get 目标IP` | 有没有匹配路由，出口和下一跳是否符合预期？ |
 | 4. 本地下一跳 | `ip neigh`，必要时 `ping -c 3 网关IP` | 能否解析并联系网关？目标在本地时改查目标设备 |

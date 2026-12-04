@@ -6,7 +6,7 @@ title: "DNS 与名称解析"
 
 English version: [[DNS_and_Name_Resolution_EN]] · 总览：[[Network_Overview_ZH|网络总览]]
 
-本篇说明名称解析在通信中的位置、DNS 做什么，以及 Linux 上的应用怎样把主机名解析成地址：NSS、`/etc/hosts`、`/etc/resolv.conf` 和 systemd-resolved。配置文件的逐项说明、Ubuntu 默认值和永久修改 DNS 的方法，见 Linux 手册的 [[linux_ubuntu_handbook#DNS and Name Resolution|DNS and Name Resolution]] 一节（英文）。IdM/FreeIPA 域需要的 DNS 记录见 [[FreeIPA_DNS_Records_ZH|FreeIPA DNS 记录]]。
+本篇说明名称解析在通信中的位置、DNS 做什么，以及 Linux 上的应用怎样把主机名解析成地址：NSS、`/etc/hosts`、`/etc/resolv.conf` 和 systemd-resolved。配置文件的逐项说明、Ubuntu 默认值和永久修改 DNS 的方法，见 Linux 手册中的 [[Ubuntu_DNS_Resolver_Configuration_ZH|Ubuntu 的 DNS 解析配置]]。IdM/FreeIPA 域需要的 DNS 记录见 [[FreeIPA_DNS_Records_ZH|FreeIPA DNS 记录]]。
 
 ## 1. 名称解析与路由是两件事
 

@@ -15,6 +15,7 @@ Examples use the computer `192.168.1.100/24`, the local peer `192.168.1.20`, the
 | Layer | Command | What it shows | Concept |
 |---|---|---|---|
 | Interface | `ip link` | Interface names, MACs, state, MTU, ... | [[Network_Building_Blocks_EN#1. What a network is made of\|Building Blocks]] |
+| Physical link | `ethtool IFACE` (wired) | Whether a cable link is detected (`Link detected: yes`), with its speed and duplex | [[Network_Building_Blocks_EN#1. What a network is made of\|Building Blocks]] |
 | Address | `ip addr`, `ip -4 addr`, `ip -brief address` | Interface IPs and prefixes, IPv4 broadcast addresses, ... | [[IPv4_Subnetting_and_CIDR_EN\|Subnetting]] |
 | Policy routing | `ip rule show` | Which rules select which routing table | [[Routing_Tables_and_Route_Selection_EN#6. Policy routing: ip rule\|Routing Tables §6]] |
 | Routes | `ip route`, `ip -6 route` | The main IPv4 / IPv6 routing tables, including connected and default routes | [[Routing_Tables_and_Route_Selection_EN\|Routing Tables]] |
@@ -78,7 +79,7 @@ flowchart TD
 
 | Step | Inspect or probe | What to decide |
 |---|---|---|
-| 1. Interface and access | `ip link`, wired link / Wi-Fi status | Is the interface up, with a real link or wireless association? |
+| 1. Interface and access | `ip link`, `ethtool IFACE` for a wired link, Wi-Fi status | Is the interface up, with a real link or wireless association? |
 | 2. Address and prefix | `ip -4 addr` | Is the expected address there, with the right prefix? |
 | 3. Routes | `ip rule show`, `ip route`, `ip route get DEST_IP` | Is there a matching route, with the expected interface and next hop? |
 | 4. Local next hop | `ip neigh`; if needed, `ping -c 3 GATEWAY_IP` | Can the gateway be resolved and reached? For a local destination, check the destination device instead |

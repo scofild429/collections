@@ -74,4 +74,4 @@ Turning names into addresses, and checking each layer when something fails.
 - [[Ethernet_Switch_Internals_EN|Inside an Ethernet Switch]]: goes past the MAC table into the switch pipeline, QoS, buffers and scheduling.
 - [[Data_Center_Fabric_EN|Data Center Fabric]]: leaf-spine topologies, ECMP, oversubscription and incast.
 - [[FreeIPA_DNS_Records_EN|FreeIPA DNS Records]]: the DNS records an IdM domain needs.
-- [[linux_ubuntu_handbook#DNS and Name Resolution|Linux handbook: DNS and Name Resolution]]: file-by-file reference for Ubuntu's resolver setup.
+- [[Ubuntu_DNS_Resolver_Configuration_EN|Linux handbook: DNS Resolver Configuration on Ubuntu]]: file-by-file reference for Ubuntu's resolver setup.

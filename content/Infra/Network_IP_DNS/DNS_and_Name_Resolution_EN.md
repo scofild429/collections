@@ -6,7 +6,7 @@ title: "DNS and Name Resolution"
 
 中文版：[[DNS_and_Name_Resolution_ZH]] · Overview: [[Network_Overview_EN|Networking Overview]]
 
-This note explains where name resolution fits into communication, what DNS does, and how applications on Linux turn a hostname into an address: NSS, `/etc/hosts`, `/etc/resolv.conf` and systemd-resolved. A file-by-file reference, Ubuntu's defaults and how to change DNS servers permanently are in the Linux handbook section [[linux_ubuntu_handbook#DNS and Name Resolution|DNS and Name Resolution]]. The DNS records an IdM/FreeIPA domain needs are in [[FreeIPA_DNS_Records_EN|FreeIPA DNS Records]].
+This note explains where name resolution fits into communication, what DNS does, and how applications on Linux turn a hostname into an address: NSS, `/etc/hosts`, `/etc/resolv.conf` and systemd-resolved. A file-by-file reference, Ubuntu's defaults and how to change DNS servers permanently are in the Linux handbook note [[Ubuntu_DNS_Resolver_Configuration_EN|DNS Resolver Configuration on Ubuntu]]. The DNS records an IdM/FreeIPA domain needs are in [[FreeIPA_DNS_Records_EN|FreeIPA DNS Records]].
 
 ## 1. Name resolution and routing are separate
 

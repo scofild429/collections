@@ -6,25 +6,25 @@ title: "Linux 网络查看与排障"
 
 English version: [[Linux_Network_Troubleshooting_EN]] · 总览：[[Network_Overview_ZH|网络总览]]
 
-本篇按层次列出 Linux 上查看网络状态的命令，给出一个只读的观察练习，并说明出现故障时按什么顺序缩小范围。命令背后的概念见：路由与 ARP —— [[Routing_ARP_and_Switching_ZH|数据包如何送达]]；DNS —— [[DNS_and_Name_Resolution_ZH|DNS 与名称解析]]。
+本篇按层次列出 Linux 上查看网络状态的命令，给出一个只读的观察练习，说明出现故障时按什么顺序缩小范围，以及每种探测能证明什么、不能证明什么。每条命令背后的概念，见第 1 节表格中该行链接的笔记。
 
 示例沿用：电脑 `192.168.1.100/24`、本地对端 `192.168.1.20`、网关 `192.168.1.1`、无线接口 `wlan0`。输出取决于你的机器，文中的接口名和地址只是例子。
 
-## 1. 常用命令
+## 1. 按层次的常用命令
 
-| 层次 | 命令 | 用来检查什么 |
-|---|---|---|
-| 接口 | `ip link` | 接口名称、MAC、接口状态、MTU 等 |
-| 地址 | `ip addr`、`ip -4 addr`、`ip -brief address` | 接口的 IP、前缀及 IPv4 广播地址等 |
-| 策略路由 | `ip rule show` | 哪些规则决定使用哪张路由表 |
-| 路由 | `ip route`、`ip -6 route` | IPv4 / IPv6 主路由表，包括直连和默认路由 |
-| 路由决定 | `ip route get 目标IP` | 内核对具体目标选择的下一跳、接口和源地址 |
-| 邻居 | `ip neigh` | 邻居表；IPv4 中可查看 ARP 映射及状态 |
-| 名称解析 | `getent ahosts 名称`、`dig 名称` | 系统 NSS 的结果；单纯的 DNS 结果 |
-| DNS 配置 | `resolvectl status` | 使用 systemd-resolved 的系统上，各接口的 DNS 配置 |
-| 连通性 | `ping -c 3 目标IP` | ICMP Echo 是否有回应 |
-| 路径 | `traceroute 目标IP`、`tracepath 目标IP` | 通过探测估计经过的路由跳点；`tracepath` 也可帮助观察路径 MTU |
-| 服务 | `sudo ss -ltnp`（在服务器上运行） | 哪些进程在监听哪些 TCP 端口 |
+| 层次 | 命令 | 用来检查什么 | 概念 |
+|---|---|---|---|
+| 接口 | `ip link` | 接口名称、MAC、接口状态、MTU 等 | [[Network_Building_Blocks_ZH#1. 网络由什么组成\|基本组成]] |
+| 地址 | `ip addr`、`ip -4 addr`、`ip -brief address` | 接口的 IP、前缀及 IPv4 广播地址等 | [[IPv4_Subnetting_and_CIDR_ZH\|子网划分]] |
+| 策略路由 | `ip rule show` | 哪些规则决定使用哪张路由表 | [[Routing_Tables_and_Route_Selection_ZH#6. 策略路由：ip rule\|路由表 §6]] |
+| 路由 | `ip route`、`ip -6 route` | IPv4 / IPv6 主路由表，包括直连和默认路由 | [[Routing_Tables_and_Route_Selection_ZH\|路由表]] |
+| 路由决定 | `ip route get 目标IP` | 内核对具体目标选择的下一跳、接口和源地址 | [[Routing_Tables_and_Route_Selection_ZH#7. 先查路由，再决定直接交付还是交给网关\|路由表 §7]] |
+| 邻居 | `ip neigh` | 邻居表；IPv4 中可查看 ARP 映射及状态 | [[ARP_and_Neighbor_Table_ZH#4. 读懂邻居表\|ARP §4]] |
+| 名称解析 | `getent ahosts 名称`、`dig 名称` | 系统 NSS 的结果；单纯的 DNS 结果 | [[DNS_and_Name_Resolution_ZH#6. 检查名称解析\|DNS §6]] |
+| DNS 配置 | `resolvectl status` | 使用 systemd-resolved 的系统上，各接口的 DNS 配置 | [[DNS_and_Name_Resolution_ZH#5. systemd-resolved\|DNS §5]] |
+| 连通性 | `ping -c 3 目标IP` | ICMP Echo 是否有回应 | 第 4 节 |
+| 路径 | `traceroute 目标IP`、`tracepath 目标IP` | 通过探测估计经过的路由跳点；`tracepath` 也可帮助观察路径 MTU | [[IP_Forwarding_Hop_by_Hop_ZH#3. TTL 与 ICMP 超时\|IP 逐跳转发 §3]] |
+| 服务 | `sudo ss -ltnp`（在服务器上运行） | 哪些进程在监听哪些 TCP 端口 | [[Network_Building_Blocks_ZH#4. 端口、TCP 与 UDP\|基本组成 §4]] |
 
 MTU（Maximum Transmission Unit，最大传输单元）描述链路可承载的网络层数据包大小上限。初学时先知道：不是任意大小的数据都能直接装进一个包跨越整条路径。
 
@@ -66,15 +66,15 @@ ip route get 8.8.8.8
 
 第一条直接交付，第二条有 `via` 网关。`ip route get` 要用真实的、已经解析出的目标地址，而不是主机名。
 
-再看 `ip neigh`，可能出现：
-
-```text
-192.168.1.1 dev wlan0 lladdr 02:00:00:00:00:01 REACHABLE
-```
-
-`lladdr` 后面是二层地址。`STALE` 通常表示缓存需要重新确认，不等于已经断网；`INCOMPLETE` 或 `FAILED` 则可能说明邻居解析尚未完成或失败。没有近期通信时，邻居表也可能没有你期待的条目。
+最后，`ip neigh` 会列出网关的 MAC 及该记录的状态；各状态的含义见[[ARP_and_Neighbor_Table_ZH#4. 读懂邻居表|ARP 第 4 节]]。
 
 ## 3. 按顺序缩小故障范围
+
+```mermaid
+flowchart TD
+    S1["1. 接口与接入"] --> S2["2. 地址与前缀"] --> S3["3. 路由"] --> S4["4. 本地下一跳"]
+    S4 --> S5["5. 远端 IP 路径"] --> S6["6. 名称解析"] --> S7["7. 应用服务"]
+```
 
 | 检查顺序 | 查看或探测 | 重点判断 |
 |---|---|---|
@@ -87,11 +87,11 @@ ip route get 8.8.8.8
 | 7. 应用服务 | 浏览器或对应协议的客户端；服务器上的 `sudo ss -ltnp` | 服务是否监听正确端口，防火墙是否允许？ |
 
 - 若能访问已知 IP，却无法正常使用域名，优先检查 DNS。
-- 若路由和 ARP 看起来正常但应用仍失败，则继续检查防火墙、NAT、返回路由和服务状态。
+- 若路由和 ARP 看起来正常但应用仍失败，则继续检查防火墙、NAT、返回路由和服务状态，见[[Firewalls_and_DMZ_ZH#2. 有路由不等于允许|防火墙第 2 节]]。
 
 ## 4. 读结果时的注意事项
 
 - `ip route get` 只显示内核选中的路由，**不**测试包能否送达，也不测试防火墙策略、服务端口是否开放或 TLS 是否正常。
 - `ping` 使用 ICMP Echo。超时可能只是设备过滤了 ICMP；`traceroute` 中的 `*` 也可能只是某一跳不回复探测。它们都不能单独证明目标服务不可用。
 - 反过来，能 ping 通也不代表 TCP 443 或其他应用端口一定可用。
-- `getent ahosts` 与 `dig` 的结果可能不同：前者经过 NSS，可能命中 `/etc/hosts`；后者只问 DNS。
+- `getent ahosts` 与 `dig` 结果不同时，见[[DNS_and_Name_Resolution_ZH#6. 检查名称解析|DNS 第 6 节]]。

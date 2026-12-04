@@ -1,0 +1,70 @@
+---
+title: "主机网络配置：静态地址与 DHCP"
+---
+
+# 主机网络配置：静态地址与 DHCP
+
+English version: [[Host_Network_Configuration_and_DHCP_EN]] · 总览：[[Network_Overview_ZH|网络总览]]
+
+主机开始通信之前，需要四项配置：地址、前缀、默认网关和 DNS 服务器。本篇说明每一项的作用，以及主机获得它们的两种方式：静态配置和 DHCP。主机发送时怎样使用这些参数，见 [[Packet_Delivery_ZH|数据包交付]] 和 [[DNS_and_Name_Resolution_ZH|DNS 与名称解析]]；在 Linux 上怎样查看它们，见[[Linux_Network_Troubleshooting_ZH#2. 一个只读观察练习|排障第 2 节]]。
+
+## 1. 四项基本参数
+
+| 参数 | 示例 | 回答的问题 | 详见 |
+|---|---|---|---|
+| IP Address | `192.168.1.100` | 这个接口使用哪个地址？ | [[IPv4_Addresses_ZH\|IPv4 地址]] |
+| Prefix / Subnet Mask | `/24` 或 `255.255.255.0` | 本地直连子网的地址范围是什么？ | [[IPv4_Subnetting_and_CIDR_ZH#2. CIDR 写法与前缀长度\|子网划分 §2]] |
+| Default Gateway | `192.168.1.1` | 没有更具体路由时，交给哪个路由器？ | [[Routing_Tables_and_Route_Selection_ZH#3. 默认路由与默认网关\|路由表 §3]] |
+| DNS Server | `192.168.1.1` | 应向谁查询域名对应的地址？ | [[DNS_and_Name_Resolution_ZH#4. 选择 DNS 服务器：resolv.conf 与搜索域\|DNS §4]] |
+
+DNS 和网关可以使用同一个地址，因为家庭路由器可能兼任 DNS 转发器；也可以完全不同。DNS 服务器甚至可以位于其他子网，只要存在可用路由和访问权限。
+
+## 2. 静态配置
+
+静态配置由管理员明确指定参数。例如计算节点：
+
+```text
+IP Address:       10.20.0.10
+Prefix:           /24
+Default Gateway:  10.20.0.1
+DNS Server:       10.10.0.53
+```
+
+服务器、路由器接口和交换机管理接口经常需要稳定地址。这里 DNS 位于管理子网，因此计算节点还需要到管理子网的路由和允许 DNS 查询的策略。静态地址与 DHCP 范围怎样错开，属于[[Site_Network_Design_ZH#2. HPC 与 AI 集群的地址规划|地址规划]]的内容。
+
+## 3. DHCP：自动领取配置
+
+DHCP（Dynamic Host Configuration Protocol，动态主机配置协议）让主机自动获得 IP、掩码、网关、DNS 等参数。典型的首次获取过程叫 **DORA**：
+
+```mermaid
+sequenceDiagram
+    participant C as 客户端
+    participant S as DHCP Server
+    C->>S: Discover：寻找服务器
+    S-->>C: Offer：提供地址及配置
+    C->>S: Request：请求使用该配置
+    S-->>C: Acknowledge / ACK：确认租约
+```
+
+- 客户端刚加入网络、还没有可用地址时，初始发现通常通过广播完成，见[[IPv4_Broadcast_ZH#4. 依赖广播的协议|IPv4 广播第 4 节]]。
+- 得到的是有期限的 **Lease（租约）**，客户端之后需要续租。
+- 续租不一定重新走完整四步，也不是每条 DHCP 消息都必须广播。
+
+## 4. DHCP 中继
+
+如果 DHCP 服务器在其他子网，通常由 DHCP Relay（中继）把请求转交给服务器。路由器并不是直接把本地广播扩散到所有网络。
+
+```mermaid
+flowchart LR
+    C["VLAN 20 中的客户端"] -->|"广播 Discover"| R["DHCP 中继"]
+    R -->|"单播给服务器"| S["其他子网中的 DHCP 服务器"]
+```
+
+## 5. 拿到租约不等于能通信
+
+主机成功拿到地址，只代表配置这一步完成；网关、DNS、路由和防火墙仍可能影响后续通信。排查顺序见[[Linux_Network_Troubleshooting_ZH#3. 按顺序缩小故障范围|排障第 3 节]]。
+
+| 容易误解的说法 | 应如何理解 |
+|---|---|
+| “拿到 DHCP 地址就一定能上网” | 网关、DNS、路由和防火墙仍可能出问题 |
+| “DNS 服务器必须就是网关” | 两者可以是同一地址，也可以不同，甚至位于不同子网 |

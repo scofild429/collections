@@ -6,25 +6,25 @@ title: "Linux Network Inspection and Troubleshooting"
 
 中文版：[[Linux_Network_Troubleshooting_ZH]] · Overview: [[Network_Overview_EN|Networking Overview]]
 
-This note lists the Linux commands that show each layer of the network, walks through a read-only observation exercise, and gives an order for narrowing down a fault. The concepts behind the commands are in [[Routing_ARP_and_Switching_EN|Packet Delivery]] (routing and ARP) and [[DNS_and_Name_Resolution_EN|DNS and Name Resolution]].
+This note lists the Linux commands that show each layer of the network, walks through a read-only observation exercise, gives an order for narrowing down a fault, and explains what each probe does and does not prove. The concepts behind each command are in the note linked from its row in section 1.
 
 Examples use the computer `192.168.1.100/24`, the local peer `192.168.1.20`, the gateway `192.168.1.1` and the wireless interface `wlan0`. Output depends on your machine; interface names and addresses here are only examples.
 
 ## 1. Commands by layer
 
-| Layer | Command | What it shows |
-|---|---|---|
-| Interface | `ip link` | Interface names, MACs, state, MTU, ... |
-| Address | `ip addr`, `ip -4 addr`, `ip -brief address` | Interface IPs and prefixes, IPv4 broadcast addresses, ... |
-| Policy routing | `ip rule show` | Which rules select which routing table |
-| Routes | `ip route`, `ip -6 route` | The main IPv4 / IPv6 routing tables, including connected and default routes |
-| Route decision | `ip route get DEST_IP` | The next hop, interface and source address the kernel picks for one destination |
-| Neighbors | `ip neigh` | The neighbor table; for IPv4, the ARP mappings and their state |
-| Name resolution | `getent ahosts NAME`, `dig NAME` | The system (NSS) result; the plain DNS result |
-| DNS configuration | `resolvectl status` | Per-interface DNS settings on systems using systemd-resolved |
-| Connectivity | `ping -c 3 DEST_IP` | Whether ICMP Echo gets a reply |
-| Path | `traceroute DEST_IP`, `tracepath DEST_IP` | Estimates the router hops along the path; `tracepath` also helps observe the path MTU |
-| Service | `sudo ss -ltnp` (run on the server) | Which processes listen on which TCP ports |
+| Layer | Command | What it shows | Concept |
+|---|---|---|---|
+| Interface | `ip link` | Interface names, MACs, state, MTU, ... | [[Network_Building_Blocks_EN#1. What a network is made of\|Building Blocks]] |
+| Address | `ip addr`, `ip -4 addr`, `ip -brief address` | Interface IPs and prefixes, IPv4 broadcast addresses, ... | [[IPv4_Subnetting_and_CIDR_EN\|Subnetting]] |
+| Policy routing | `ip rule show` | Which rules select which routing table | [[Routing_Tables_and_Route_Selection_EN#6. Policy routing: ip rule\|Routing Tables §6]] |
+| Routes | `ip route`, `ip -6 route` | The main IPv4 / IPv6 routing tables, including connected and default routes | [[Routing_Tables_and_Route_Selection_EN\|Routing Tables]] |
+| Route decision | `ip route get DEST_IP` | The next hop, interface and source address the kernel picks for one destination | [[Routing_Tables_and_Route_Selection_EN#7. Route first, then deliver directly or via a gateway\|Routing Tables §7]] |
+| Neighbors | `ip neigh` | The neighbor table; for IPv4, the ARP mappings and their state | [[ARP_and_Neighbor_Table_EN#4. Reading the neighbor table\|ARP §4]] |
+| Name resolution | `getent ahosts NAME`, `dig NAME` | The system (NSS) result; the plain DNS result | [[DNS_and_Name_Resolution_EN#6. Checking name resolution\|DNS §6]] |
+| DNS configuration | `resolvectl status` | Per-interface DNS settings on systems using systemd-resolved | [[DNS_and_Name_Resolution_EN#5. systemd-resolved\|DNS §5]] |
+| Connectivity | `ping -c 3 DEST_IP` | Whether ICMP Echo gets a reply | Section 4 |
+| Path | `traceroute DEST_IP`, `tracepath DEST_IP` | Estimates the router hops along the path; `tracepath` also helps observe the path MTU | [[IP_Forwarding_Hop_by_Hop_EN#3. TTL and ICMP Time Exceeded\|IP Forwarding §3]] |
+| Service | `sudo ss -ltnp` (run on the server) | Which processes listen on which TCP ports | [[Network_Building_Blocks_EN#4. Ports, TCP and UDP\|Building Blocks §4]] |
 
 MTU (Maximum Transmission Unit) is the largest network-layer packet a link can carry. For now it is enough to know that data of arbitrary size cannot always fit into one packet along the whole path.
 
@@ -66,15 +66,15 @@ Under the example assumptions, the key output looks roughly like this; the syste
 
 The first is delivered directly; the second goes `via` the gateway. Give `ip route get` an actual, already resolved destination address, not a hostname.
 
-`ip neigh` might then show:
+Finally, `ip neigh` lists the gateway's MAC and the entry's state; how to read the states is in [[ARP_and_Neighbor_Table_EN#4. Reading the neighbor table|ARP, section 4]].
 
-```text
-192.168.1.1 dev wlan0 lladdr 02:00:00:00:00:01 REACHABLE
+## 3. Narrowing down a fault
+
+```mermaid
+flowchart TD
+    S1["1. Interface and access"] --> S2["2. Address and prefix"] --> S3["3. Routes"] --> S4["4. Local next hop"]
+    S4 --> S5["5. Remote IP path"] --> S6["6. Name resolution"] --> S7["7. Application service"]
 ```
-
-The value after `lladdr` is the Layer 2 address. `STALE` usually means the entry needs to be reconfirmed, not that the network is down; `INCOMPLETE` or `FAILED` may mean neighbor resolution has not finished or has failed. Without recent traffic, the table may simply not contain the entry you expect.
-
-## 3. Narrowing down a fault, step by step
 
 | Step | Inspect or probe | What to decide |
 |---|---|---|
@@ -87,11 +87,11 @@ The value after `lladdr` is the Layer 2 address. `STALE` usually means the entry
 | 7. Application service | A browser or the protocol's client; `sudo ss -ltnp` on the server | Is the service listening on the right port, and does the firewall allow it? |
 
 - If a known IP works but names do not, check DNS first.
-- If routes and ARP look fine but the application still fails, move on to firewalls, NAT, return routes and the service's state.
+- If routes and ARP look fine but the application still fails, move on to firewalls, NAT, return routes and the service's state; see [[Firewalls_and_DMZ_EN#2. A route is not permission|Firewalls, section 2]].
 
 ## 4. Reading the results correctly
 
 - `ip route get` only shows the route the kernel selected; it does **not** test packet delivery, firewall policy, an open service port or TLS.
 - `ping` uses ICMP Echo. A timeout may only mean a device filters ICMP, and a `*` in `traceroute` may only mean one hop does not answer probes. Neither, on its own, proves that the destination service is unavailable.
 - Conversely, a successful ping does not mean TCP 443 or any other application port works.
-- `getent ahosts` and `dig` can disagree: the first goes through NSS and may hit `/etc/hosts`; the second asks DNS only.
+- When `getent ahosts` and `dig` disagree, see [[DNS_and_Name_Resolution_EN#6. Checking name resolution|DNS, section 6]].

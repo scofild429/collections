@@ -9,7 +9,7 @@ aliases:
 
 中文版：[[Identity_and_PKI_Overview_ZH]]
 
-This folder explains how machines and people prove who they are in our infrastructure: the cryptography underneath, certificates and TLS, SSH keys, FreeIPA on **Rocky Linux 10** as the identity authority and certificate authority, Kubernetes workloads that trust it or get certificates from it, and web login through OIDC and Keycloak. Start here: this note gives the map, the reading order and the few ideas that hold everything together. Every other note covers one topic and links to the others instead of repeating them.
+These notes explain how machines and people prove who they are in our infrastructure: the cryptography underneath, certificates and TLS, SSH keys, FreeIPA on **Rocky Linux 10** as the identity authority and certificate authority, Kubernetes workloads that trust it or get certificates from it, and web login through OIDC and Keycloak. Start here: this note gives the map, the reading order and the few ideas that hold everything together. Every other note covers one topic and links to the others instead of repeating them.
 
 ## 1. The mental model
 
@@ -36,6 +36,8 @@ And five problems that are solved separately:
 **Identity can be central; authorisation never is.**
 
 ## 2. Map of the notes
+
+The notes live in three folders: [[Cryptography_and_Certificates/index|Cryptography and Certificates]] (the foundations and this overview), [[SSH_FreeIPA_and_Kubernetes/index|SSH, FreeIPA and Kubernetes]], and [[Web_and_Cross_System_Identity/index|Web and Cross-System Identity]].
 
 ```mermaid
 flowchart LR
@@ -161,7 +163,7 @@ Shared file system:   UID/GID → POSIX permissions / ACL → CephFS;  Ceph clie
 
 ## 7. The posters
 
-The folder holds four drawings; the notes embed them and refer to their panel and step numbers.
+The folders hold four drawings; the notes embed them and refer to their panel and step numbers.
 
 | Poster | Explained in |
 |---|---|

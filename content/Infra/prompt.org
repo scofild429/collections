@@ -1,0 +1,17 @@
+Organize my notes 
+
+1. Split the content by topic: one note per topic, cross-linked with wikilinks to the
+   section that holds the detail. No topic may appear in two notes.
+2. Restructure each note for easy reading: short intro, numbered sections, tables,
+   mermaid diagrams where they help.
+3. Use the images in the folder: embed them in the notes that explain them and
+   refer to their panel/step numbers. Update text in an image only if it is
+   outdated or names a deleted file.
+4. Write every note in English and Chinese: Name_EN.md and Name_ZH.md, with
+   frontmatter title and a link to the other language at the top.
+5. Check that every link, section anchor and image resolves (Quartz resolves links
+   and images by unique file name), and that no old content was lost.
+6. add a index.md inside to group the related topic and give a nice readability with briefly introduction
+7. Delete the old files when done. Back them up first, and tell me which ones git
+   cannot restore.
+Do not commit.

@@ -6,7 +6,7 @@ title: "身份与 PKI：总览与阅读指南"
 
 English version: [[Identity_and_PKI_Overview_EN]]
 
-本目录讲解在我们的基础设施中，机器和人如何证明自己是谁：底层的密码学、证书与 TLS、SSH 密钥、作为身份权威和证书颁发机构的 **Rocky Linux 10** 上的 FreeIPA、信任它或从它获取证书的 Kubernetes 工作负载，以及通过 OIDC 和 Keycloak 的 Web 登录。从这里开始：本篇给出地图、阅读顺序，以及把一切串起来的几个核心思想。其他每篇笔记只讲一个主题，需要时链接到别的笔记，而不是重复内容。
+这组笔记讲解在我们的基础设施中，机器和人如何证明自己是谁：底层的密码学、证书与 TLS、SSH 密钥、作为身份权威和证书颁发机构的 **Rocky Linux 10** 上的 FreeIPA、信任它或从它获取证书的 Kubernetes 工作负载，以及通过 OIDC 和 Keycloak 的 Web 登录。从这里开始：本篇给出地图、阅读顺序，以及把一切串起来的几个核心思想。其他每篇笔记只讲一个主题，需要时链接到别的笔记，而不是重复内容。
 
 ## 1. 心智模型
 
@@ -33,6 +33,8 @@ English version: [[Identity_and_PKI_Overview_EN]]
 **身份可以集中；授权永远不会集中。**
 
 ## 2. 笔记地图
+
+笔记分布在三个目录中：[[Cryptography_and_Certificates/index|密码学与证书]]（基础知识和本篇总览）、[[SSH_FreeIPA_and_Kubernetes/index|SSH、FreeIPA 与 Kubernetes]]，以及[[Web_and_Cross_System_Identity/index|Web 与跨系统身份]]。各目录的 index 页面只链接英文版。
 
 ```mermaid
 flowchart LR
@@ -158,7 +160,7 @@ Kubernetes API：  kubectl + OIDC 插件 → kube-apiserver（验证 JWT）→ R
 
 ## 7. 图
 
-本目录有四张图；笔记中嵌入了它们，并引用其中的面板和步骤编号。
+这些目录中共有四张图；笔记中嵌入了它们，并引用其中的面板和步骤编号。
 
 | 图 | 讲解它的笔记 |
 |---|---|

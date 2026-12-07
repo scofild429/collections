@@ -1,0 +1,95 @@
+---
+title: "Ansible Inventory and Connections"
+---
+
+# Ansible Inventory and Connections
+
+中文版：[[Ansible_Inventory_and_Connections_ZH]] · Overview: [[Ansible_Overview_EN|Ansible Overview]]
+
+The inventory says **who gets managed**: hosts, the groups they belong to and the variables attached to them. Every play's `hosts:` line and every `--limit` on the command line selects from it. This note covers the inventory file, host patterns, the variable files that sit beside it, and how Ansible then reaches each host. It follows panel B of the poster.
+
+![Panel B of the poster: inventory, host patterns and connection variables](ansible_summary_A3_page1.svg)
+
+## 1. Inventory: who gets managed
+
+An inventory file in YAML. The groups match the managed nodes drawn in panel A (`cp01` in `kube_control_plane`, the workers in `kube_node`):
+
+```yaml
+# inventory/hosts.yml
+all:
+  children:
+    kube_control_plane:
+      hosts:
+        cp01:
+          ansible_host: 10.0.0.11
+    kube_node:
+      hosts:
+        worker01:
+        worker02:
+      vars:
+        ansible_user: admin
+```
+
+- `all` contains every host; `children` nests groups.
+- A host entry can carry variables (`ansible_host` above); a group's `vars:` apply to all its hosts.
+- The file may be **YAML or INI**.
+
+Inspect what Ansible actually built:
+
+```bash
+ansible-inventory -i inventory/hosts.yml --graph   # the group/host tree
+ansible-inventory -i inventory/hosts.yml --list    # JSON with every variable
+```
+
+## 2. Host patterns
+
+The same patterns work in a play's `hosts:` and in the CLI option `--limit`:
+
+| Pattern | Selects |
+|---|---|
+| `all` | every host |
+| `kube_node` | a group |
+| `worker01` | one host |
+| `worker*` | wildcard |
+| `a:b` | a or b |
+| `a:&b` | a and b |
+| `a:!b` | a but not b |
+| `kube_node[0]` | the first host of the group |
+
+## 3. Variables beside the inventory
+
+Files next to the inventory are **loaded by name**: the file name must match a group or host name.
+
+| File | Applies to |
+|---|---|
+| `group_vars/all.yml` | every host |
+| `group_vars/kube_node.yml` | that group |
+| `host_vars/worker01.yml` | that host |
+
+Where these sources sit in the precedence order is in [[Ansible_Variables_Jinja2_and_Vault_EN#2. Variable precedence|variable precedence]] (levels 2 and 4).
+
+**Connection variables** tell Ansible how to reach a host: `ansible_host`, `ansible_user`, `ansible_port`, `ansible_connection`, `ansible_python_interpreter`.
+
+## 4. Dynamic and implicit inventory
+
+- **Dynamic inventory:** inventory plugins build the host list at run time from a cloud API, Kubernetes or a CMDB, instead of a static file.
+- **Implicit groups and hosts:** the groups `all` and `ungrouped` always exist, and `localhost` exists without being listed.
+
+## 5. Connections and transport
+
+Ansible's **connection plugin** controls transport. The default for Linux hosts is `ansible.builtin.ssh`: the module code and its arguments travel over SSH, and the JSON result comes back the same way (panel A). Other plugins exist (`local`, network CLI, NETCONF, HTTP APIs), and many network modules run on the control node and talk to the device from there. You pick a plugin with the `ansible_connection` variable or the `connection` keyword ([[Ansible_Task_Keywords_and_Error_Handling_EN#1.4 Connection, privileges and delegation|connection keywords]]).
+
+The managed node needs only SSH and Python; no agent is installed. The SSH keys that let a control node log in to many nodes, and the host keys it must trust, are set up in [[SSH_Key_Mesh_for_Ansible_and_HPC_EN|SSH Key Mesh for Ansible and HPC]].
+
+## 6. SSH file transfer
+
+SSH also executes the remote commands; file transfer is only one part of the connection workflow. For `ansible.builtin.ssh`, the default transfer method is `smart`: try SFTP, then SCP, then a piped transfer. It is more precise to say "SFTP is tried first" than "Ansible always uses SFTP."
+
+To select SFTP explicitly in `ansible.cfg`:
+
+```ini
+[ssh_connection]
+transfer_method = sftp
+```
+
+Legacy SCP can be selected with `transfer_method = scp`; the documented OpenSSH 9+ compatibility setting is `scp_extra_args = -O`. Use this only when the legacy protocol is actually required. See [SSH connection options](https://docs.ansible.com/ansible/latest/collections/ansible/builtin/ssh_connection.html).

@@ -1,0 +1,31 @@
+---
+title: "进程与端口"
+---
+
+# 进程与端口
+
+English version: [[Linux_Processes_and_Ports_EN]] · 总览：[[Linux_Handbook_Overview_ZH|Linux 手册]]
+
+本篇介绍查找正在运行的进程、查找占用某个网络端口的进程，以及礼貌地或强制地结束进程。`kill` 背后的信号见 [[Linux_IPC_Mechanisms_ZH#7. 信号|进程间通信 §7]]；整体的 CPU 和内存用量见 [[Linux_Memory_and_System_Monitoring_ZH|内存与监视]]。
+
+## 1. 查找进程
+
+```bash
+pgrep -af mongo                          # 匹配的进程及其完整命令行
+ps aux | grep '[m]ongo'                  # 同上；[m] 使 grep 不会匹配到自己
+```
+
+## 2. 哪个进程占用了端口
+
+```bash
+sudo ss -ltnp                            # 正在监听的 TCP 端口及其进程
+sudo ss -ltnp 'sport = :80'              # 只看 80 端口
+sudo lsof -i :80                         # 谁在使用 80 端口
+```
+
+## 3. 结束进程
+
+| 命令 | 信号 | 效果 |
+|---|---|---|
+| `kill PID` | SIGTERM | 礼貌地请求退出；程序可以做清理 |
+| `kill -9 PID` | SIGKILL | 强制结束；最后手段，不做清理 |

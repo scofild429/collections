@@ -1,0 +1,93 @@
+---
+title: "并行与分布式文件系统"
+---
+
+# 并行与分布式文件系统
+
+English version: [[HPC_Parallel_File_Systems_EN]] · 总览：[[HPC_Overview_ZH|HPC 总览]]
+
+本篇说明 HPC 站点怎样让成千上万个进程同时读写同一批文件、站点通常提供哪些存储层级，以及四种常见系统：Lustre、IBM Storage Scale（GPFS）、BeeGFS 和 CephFS。底层的驱动器见 [[HPC_Storage_Devices_HDD_SSD_NVMe_ZH|存储设备]]。
+
+## 1. 为什么需要并行文件系统
+
+当成千上万个进程同时读写时，单台 NFS 服务器会成为瓶颈。并行文件系统用两个思路解决这个问题：
+
+1. **把元数据和数据分开。** 元数据（名称、目录、权限、文件布局）由元数据服务器处理；文件内容存放在许多存储服务器上。
+2. **把文件条带化到多台服务器上。** 一个大文件被切成块分布在许多存储目标上，于是许多客户端，或一个客户端的多个数据流，可以利用所有服务器的总带宽。
+
+```mermaid
+flowchart LR
+  CL["客户端<br/>（计算节点）"] -->|"1. 打开：名称、权限、布局"| MD["元数据服务器"]
+  CL -->|"2. 读/写条带 1"| S1["存储目标 1"]
+  CL -->|"2. 读/写条带 2"| S2["存储目标 2"]
+  CL -->|"2. 读/写条带 N"| SN["存储目标 N"]
+```
+
+## 2. HPC 站点的典型存储层级
+
+| 层级 | 用途 | 典型特性 |
+|---|---|---|
+| Home | 源代码、配置、小文件 | 配额小、有备份，常为 NFS |
+| Project / work | 课题组共享数据 | 配额较大，可能有备份 |
+| Scratch | 运行中作业的 I/O | 最快的并行文件系统，不备份，旧文件会被清除 |
+| Archive | 长期保存 | 磁带或对象存储，取回较慢 |
+
+哪个文件系统承担哪一层，由站点自行决定。
+
+## 3. Lustre
+
+Lustre（不是“Luster”）是大型超级计算机上使用最广的开源并行文件系统。它向客户端呈现普通的 POSIX 文件系统视图。其组件：
+
+| 服务 | 目标（存储） | 作用 |
+|---|---|---|
+| MGS：管理服务器 | MGT | 集群配置 |
+| MDS：元数据服务器 | MDT | 命名空间：目录、名称、权限、文件布局 |
+| OSS：对象存储服务器 | OST | 文件内容，条带化分布在各 OST 上 |
+
+- **扩展元数据**：*DNE*（Distributed Namespace，分布式命名空间）把目录分布到多个 MDT 上。
+- **小文件**：*Data-on-MDT*（DoM）可以把文件的开头部分放在 MDT 上，所以数据与元数据的分离并不是绝对的。
+- 服务器在内核中运行，后端为 ldiskfs（基于 ext4）或 ZFS，与特定内核版本绑定很紧。功能强大，但运维要求高。
+
+常用客户端命令：
+
+```bash
+lfs df -h                          # 每个 MDT 和 OST 的容量
+lfs getstripe file                 # 文件是怎样条带化的
+lfs setstripe -c 8 -S 4M dir/      # dir/ 中的新文件：8 个 OST，4 MiB 条带
+```
+
+更宽的条带有利于被并行访问的大文件，但对大量小文件不利。参见 [Lustre 架构](https://wiki.lustre.org/Lustre_Architecture_for_Admins)。
+
+## 4. IBM Storage Scale（GPFS）
+
+一种在 HPC 和企业中广泛使用的商业并行文件系统。与 Lustre 不同，它**没有专门的元数据服务器**：元数据分布在各节点上，每个文件的元数据由当前正在使用它的某个节点协调。它把数据条带化到所有磁盘上，并提供基于策略的分层（例如下沉到磁带）。
+
+## 5. BeeGFS
+
+BeeGFS 同样划分为**管理**、**元数据**和**存储**服务以及**客户端**，并把文件条带化到各存储目标上。参见 [BeeGFS 架构](https://doc.beegfs.io/latest/architecture/overview.html)。
+
+它常被称为“比 Lustre 简单”，因为它的服务器是普通的**用户态守护进程**，运行在标准本地文件系统（ext4、XFS、ZFS）之上；只有客户端是内核模块。这使安装和升级更简单。不过“简单”仍取决于规模以及高可用的实现方式。
+
+## 6. Ceph 与 CephFS
+
+Ceph 是构建在 **RADOS**（可靠的对象存储）之上的通用分布式存储系统。它在 RADOS 之上提供三种接口：对象（**RGW**，兼容 S3）、块（**RBD**）和文件系统（**CephFS**）。参见 [Ceph 架构](https://docs.ceph.com/en/latest/architecture/)。
+
+| 组件 | 作用 |
+|---|---|
+| OSD | 在一块磁盘上存储对象；处理副本/纠删码和恢复 |
+| MON | 维护集群映射（仲裁） |
+| MGR | 监控和管理模块 |
+| MDS | 仅用于 CephFS：协调命名空间并缓存元数据 |
+
+- CephFS 的元数据和文件数据都作为对象存放在 **RADOS 池**中；MDS 守护进程管理元数据，但并不拥有单独的磁盘。
+- **CRUSH** 规则把每个池的数据映射到 OSD 和故障域。没有任何机制会自动把元数据放到 SSD 上，但可以给元数据池指定一条选择 SSD/NVMe OSD 的规则；Ceph 也建议元数据池使用快速存储。参见 [创建 CephFS 文件系统](https://docs.ceph.com/en/latest/cephfs/createfs/) 和 [CRUSH 映射](https://docs.ceph.com/en/latest/rados/operations/crush-map/)。
+- 优势：自愈、灵活的副本/纠删码、一个集群同时提供对象、块和文件服务。选择它更多是为了灵活性和韧性，而不是为了最高的流式带宽。一些 HPC 站点用 CephFS 做 home 或 project 空间；scratch 更常用 Lustre、Storage Scale 或 BeeGFS。
+
+## 7. 对比
+
+| | Lustre | Storage Scale（GPFS） | BeeGFS | CephFS | NFS |
+|---|---|---|---|---|---|
+| 元数据 | 专用 MDS/MDT；DNE 横向扩展 | 分布在各节点 | 专用元数据服务 | MDS 守护进程；存于 RADOS | 单台服务器 |
+| 数据 | 条带化到各 OST | 条带化到所有磁盘 | 条带化到各存储目标 | 由 CRUSH 放置的对象 | 单台服务器 |
+| 服务器软件 | 内核态 | 内核态 | 用户态 | 用户态 | 内核态或用户态 |
+| 典型 HPC 角色 | 大规模 scratch | scratch、project、企业 | 中小集群的 scratch | home/project、云存储 | home、软件目录 |

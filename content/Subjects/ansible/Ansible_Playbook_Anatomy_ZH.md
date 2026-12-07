@@ -1,0 +1,143 @@
+---
+title: "Ansible Playbook 结构"
+---
+
+# Ansible Playbook 结构
+
+English version: [[Ansible_Playbook_Anatomy_EN]] · 总览：[[Ansible_Overview_ZH|Ansible 总览]]
+
+Playbook 是一个 YAML 文件，但其中的每一行并不是同一类东西。本篇说明谁包含谁（playbook → play → block → task）、哪个关键字可以出现在哪一层，以及**四部分模型**：把任务中的每一行归为元数据、操作、执行或能力。对应海报面板 C 和 D。Playbook 运行时发生了什么，见 [[Ansible_Play_Execution_and_Results_ZH|Play 执行与结果]]。
+
+![海报面板 C 和 D：playbook 结构与四部分模型（英文）](ansible_summary_A3_page1.svg)
+
+## 1. 包含关系：playbook、play、block、task
+
+```mermaid
+flowchart TD
+    PB["PLAYBOOK site.yml<br/>由 play 组成的 YAML 列表，自上而下运行"] --> P1["PLAY：主机 → 有序的工作列表"]
+    PB --> P2["PLAY 2 …"]
+    P1 --> K["play 关键字：作为内部所有内容的默认值"]
+    P1 --> PRE["pre_tasks"]
+    P1 --> R["roles"]
+    P1 --> T["tasks"]
+    P1 --> POST["post_tasks"]
+    P1 --> H["handlers"]
+    T --> B["BLOCK（可选）：block / rescue / always"]
+    B --> TK["TASK：恰好调用一个模块"]
+```
+
+| 层级 | 是什么 |
+|---|---|
+| **Playbook**（`site.yml`） | 由 play 组成的 YAML 列表，自上而下运行 |
+| **Play** | 把一组主机映射到一个有序的工作列表，例如 `- name: Prepare HPC workers` |
+| Play 关键字 | *在哪里*、*怎样*：`hosts`、`become`、`gather_facts`、`vars`、`vars_files`、`serial`、`strategy`、`environment`、`tags`。它们成为 play 内部所有内容的默认值 |
+| `pre_tasks:` | 必须在角色之前运行的任务 |
+| `roles:` | 每个角色 = 打包好的任务 + handler + 模板 + 文件 + 默认变量（[[Ansible_Roles_ZH\|角色]]） |
+| `tasks:` | 主任务列表，在 play 的每台主机上按顺序运行 |
+| **Block**（可选） | `block:` 把任务分成一组，共享 `when`、`become`、`tags`；`rescue:` 只在 block 失败时运行，`always:` 无论如何都运行（[[Ansible_Task_Keywords_and_Error_Handling_ZH#2. 用 block、rescue 和 always 处理错误\|错误处理]]） |
+| **Task** | 恰好调用一个模块；任务严格按顺序运行 |
+| `post_tasks:` | 在主列表之后运行的任务 |
+| `handlers:` | 只有被**changed** 的任务通知时才运行，在下一次刷新时只运行一次 |
+
+面板 C 中画出的任务及其 handler：
+
+```yaml
+- name: Deploy chrony config
+  ansible.builtin.template:
+    src: chrony.conf.j2
+    dest: /etc/chrony.conf
+  become: true
+  tags: [time]
+  notify: Restart chronyd
+
+# 在 play 的 handlers 中：
+- name: Restart chronyd
+  ansible.builtin.systemd_service: {name: chronyd, state: restarted}
+```
+
+## 2. 哪个关键字在哪一层有效
+
+| 有效位置 | 关键字 |
+|---|---|
+| **只在 play** | `hosts`、`gather_facts`、`serial`、`strategy`、`order`、`roles`、`pre_tasks`、`tasks`、`post_tasks`、`handlers`、`vars_files`、`vars_prompt`、`max_fail_percentage`、`force_handlers` |
+| **只在 block** | `block`、`rescue`、`always` |
+| **只在 task** | 模块本身、`args`、`loop`、`loop_control`、`until`、`retries`、`delay`、`register`、`changed_when`、`failed_when`、`async`、`poll` |
+| **play、block、task 都可以** | `name`、`become`、`vars`、`tags`、`environment`、`check_mode`、`diff`、`no_log`、`ignore_errors`、`any_errors_fatal`、`run_once`、`throttle`、`timeout`、`connection`、`remote_user`、`module_defaults` |
+| **不能用在 play 上** | `when`、`delegate_to`：可用于角色、block 和 task |
+
+在 play、角色或 block 上设置的值是其内部每个任务的**默认值**；任务自己的值优先。block 或角色上的 `when` 和 `tags` 会应用到其中的每个任务。每个任务关键字的作用见 [[Ansible_Task_Keywords_and_Error_Handling_ZH#1. 按用途划分的任务关键字|任务关键字]]。
+
+## 3. 四部分模型
+
+按每一行回答的问题来归类：
+
+| 部分 | 回答的问题 | 在 YAML 中写什么 | 位于何处 |
+|---|---|---|---|
+| **1 元数据** | 这个 play 或任务叫什么？ | `name:` | 只起标签作用的关键字。会出现在输出中；`notify` 和 `--start-at-task` 按它匹配 |
+| **2 操作** | 要做什么，用哪些输入？ | `ansible.builtin.package:` 及 `name`、`state`、`use` | **模块**及其**参数**，参数缩进在模块之下 |
+| **3 执行** | 在哪些主机上、何时、怎样、以谁的身份运行，结果怎么处理？ | `hosts`、`become`、`when`、`loop`、`register`、`notify`、`tags`、`check_mode`、`diff` | play、block 和 task 的**关键字**，与模块名同一缩进 |
+| **4 能力** | 选用的模块是否支持我要用的功能？ | 什么都不写。你去查 `check_mode`、`diff_mode`、`async`、`platform` … | 模块文档：`ansible-doc <module>` 的 **ATTRIBUTES** 部分（[[Ansible_Modules_ZH#7. 属性：模块支持什么\|属性]]） |
+
+这四部分是一种分类方法，并不是四个 YAML 块。真正的结构是第 1 节中的包含关系。
+
+## 4. 一个任务的颜色标注
+
+```yaml
+- name: Install admin tools                    # 1 给人和日志看的标签
+  ansible.builtin.package:                     # 2 模块，FQCN 形式：namespace.collection.module
+    name: "{{ admin_packages }}"               # 2 参数：哪些软件包（模板化的变量）
+    state: present                             # 2 参数：期望状态：present、absent 或 latest
+  become: true                                 # 3 关键字：提权运行（sudo）
+  when: ansible_facts['os_family'] == 'Debian' # 3 关键字：只在 Debian 和 Ubuntu 主机上运行
+  register: pkg_result                         # 3 关键字：把结果保存为变量
+  tags: [packages]                             # 3 关键字：可用 --tags packages 选中
+```
+
+一个**操作**就是一个模块加上它的参数值。`state:` 通常决定结果：软件包用 `present` / `absent` / `latest`，文件用 `directory` / `link` / `absent`，服务用 `started` / `stopped` / `restarted`。模块名是 FQCN（`ansible.builtin.package` = 命名空间 . 集合 . 模块；见 [[Ansible_Modules_ZH#2. 完全限定集合名（FQCN）|FQCN]]）。
+
+## 5. 完整示例（install.yml）
+
+`install.yml`：
+
+```yaml
+---
+- name: Install an HTTP server
+  hosts: webservers
+  become: true
+
+  tasks:
+    - name: Ensure Nginx is installed
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+```
+
+运行：
+
+```bash
+ansible-playbook -i inventory.ini install.yml
+```
+
+解读：
+
+- `- name: Ensure Nginx is installed` 是**任务名**（第 1 部分）。
+- `ansible.builtin.apt` 是该任务选用的**模块**（第 2 部分）。
+- `name`、`state` 和 `update_cache` 是**模块参数**（第 2 部分）。
+- `become: true` 是开启提权（通常是 `sudo`）的 **play 设置**（第 3 部分，被任务继承）。
+
+## 6. 容易混淆的成对概念
+
+| 看起来相似 | 其实 |
+|---|---|
+| 任务上的 `name:` / `package:` 下的 `name:` | 一个标签（1）/ 软件包名（2） |
+| 任务上的 `check_mode: true` / 文档中的 `check_mode` | 一个关键字（3）/ 一个属性（4） |
+| `register` / `set_fact` | 保存任务结果的关键字 / 创建变量的模块 |
+| `when` / `assert` | 跳过任务的关键字 / 测试为假时让任务失败的模块 |
+| `until` + `retries` / `wait_for` | 重复执行任务的关键字 / 等待端口或文件的模块 |
+| `tags:` / `--tags` | 在 YAML 中标记任务 / 在命令行中选中带标记的任务 |
+| `notify:` / `handlers:` | 指明一个 handler 的名字 / 声明该 handler 的位置 |
+
+**缩进决定一切：**参数在模块*之下*，关键字与模块*对齐*。
+
+参见 [Ansible — Working with playbooks](https://docs.ansible.com/ansible/latest/playbook_guide/index.html)。

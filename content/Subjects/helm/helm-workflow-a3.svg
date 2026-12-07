@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 4200 2970">
 <title>Helm workflow: from chart repository to a running Kubernetes release (JupyterHub example)</title>
-<desc>A3 landscape diagram. Companion to helm-kubernetes-chart-release-guide-explained.md. Verified 2026-11-27 against Helm 4.3.2 and chart jupyterhub 4.4.3.</desc>
+<desc>A3 landscape diagram. Companion to the Helm notes, starting at Helm_Overview_EN.md. Verified 2026-11-27 against Helm 4.3.2 and chart jupyterhub 4.4.3.</desc>
 <defs><style>text{white-space:pre}.s{font-family:'DejaVu Sans','Segoe UI',Arial,Helvetica,sans-serif}.m{font-family:'DejaVu Sans Mono',Menlo,Consolas,'Liberation Mono',monospace}</style>
 <marker id="ah-2f6fd0" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f6fd0"/></marker>
 <marker id="ah-2b8a57" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b8a57"/></marker>
@@ -13,7 +13,7 @@
 <rect x="0" y="0" width="4200" height="2970" rx="0" fill="#ffffff" stroke="none" stroke-width="0"/>
 <text class="s" x="100" y="160" font-size="72" fill="#1b1f24" font-weight="700" xml:space="preserve">Helm workflow: from chart repository to a running Kubernetes release</text>
 <text class="s" x="100" y="226" font-size="34" fill="#1b1f24" xml:space="preserve">Example: JupyterHub (z2jh) · Helm 4.x · Kubernetes 1.35 · chart jupyterhub 4.4.3 → JupyterHub 5.5.3 · release jhub-prod in namespace jupyter-prod</text>
-<text class="s" x="100" y="280" font-size="27" fill="#57606a" xml:space="preserve">Read left → right, top → bottom.  Steps 1–6 prepare on your workstation · step 7 deploys · steps 8–10 operate.  Details: helm-kubernetes-chart-release-guide-explained.md</text>
+<text class="s" x="100" y="280" font-size="27" fill="#57606a" xml:space="preserve">Read left → right, top → bottom.  Steps 1–6 prepare on your workstation · step 7 deploys · steps 8–10 operate.  Details: Helm_Overview_EN.md and the notes it links</text>
 <rect x="3250" y="82" width="850" height="218" rx="12" fill="#ffffff" stroke="#d0d7de" stroke-width="2"/>
 <rect x="3270" y="106" width="52" height="36" rx="8" fill="#eaf2fd" stroke="#2f6fd0" stroke-width="3"/>
 <text class="s" x="3336" y="133" font-size="24" fill="#1b1f24" xml:space="preserve">Your workstation (Helm CLI)</text>

@@ -1,0 +1,96 @@
+---
+title: "Helm 历史、回滚与卸载"
+---
+
+# Helm 历史、回滚与卸载
+
+English version: [[Helm_History_Rollback_and_Uninstall_EN]] · 总览：[[Helm_Overview_ZH|Helm 总览]]
+
+Release 安装之后的运维：每次变更都会产生一个带编号的修订，可以查看旧修订并回滚到它们；卸载会删除 Helm 管理的内容，但不会删除应用创建的所有东西。本篇对应工作流程海报的步骤 ⑨ 和 ⑩。
+
+![Helm 工作流程海报（英文）：步骤 ⑨ 升级、历史与回滚；步骤 ⑩ 卸载](helm-workflow-a3.svg)
+
+## 1. 升级 release
+
+**只**升级或重新配置生产 release。每次都传入同样的名字、命名空间、固定版本和 values 文件：
+
+```bash
+helm upgrade jhub-prod jupyterhub/jupyterhub \
+  --namespace jupyter-prod \
+  --version 4.4.3 \
+  --values config-prod.yaml \
+  --cleanup-on-fail
+```
+
+这条命令内部做了什么以及它的参数，见 [[Helm_Install_and_Upgrade_ZH#4. helm upgrade --install 逐步做了什么|安装与升级]]。每次都要传入**全部** `-f` 文件：给出 `-f` 会悄悄丢掉之前通过 `--set` 设置的值（[[Helm_Values_and_Rendering_ZH#5. 一个经典错误|一个经典错误]]）。
+
+## 2. 修订历史
+
+到达集群的**每一次** `helm upgrade` 或 `helm rollback` 都会创建一个新修订，即使什么都没变。失败的尝试也会被记录。
+
+下面是一个**假设的历史**：某个 release 最初用 chart 4.2.0 安装（与 [[Helm_Release_Identity_and_Storage_ZH#4. 同一个 chart 的多个 release|Release 标识]]中多个 release 的例子无关，那里的 `jhub-prod` 从 4.4.3 开始）：
+
+| 修订 | Chart | 状态 | 操作（`helm history` 的 DESCRIPTION） |
+|---:|---|---|---|
+| 1 | jupyterhub-4.2.0 | superseded | Install complete |
+| 2 | jupyterhub-4.4.3 | superseded | Upgrade complete（chart 升级） |
+| 3 | jupyterhub-4.4.3 | superseded | Upgrade complete（配置修改） |
+| 4 | jupyterhub-4.4.3 | failed | Upgrade "jhub-prod" failed: …（错误的配置） |
+| 5 | jupyterhub-4.4.3 | **deployed** | Rollback to 3 |
+
+```mermaid
+flowchart LR
+    R1["修订 1<br/>安装 4.2.0<br/>superseded"] --> R2["修订 2<br/>升级 chart 到 4.4.3<br/>superseded"] --> R3["修订 3<br/>修改 values<br/>superseded"] --> R4["修订 4<br/>修改 values<br/>failed"] --> R5["修订 5<br/>回滚到 3<br/>deployed"]
+```
+
+Helm 只保留最近 `--history-max` 个修订（默认 10）；见[[Helm_Install_and_Upgrade_ZH#3. 还应了解的其他参数|其他参数]]。
+
+## 3. 查看 values 和清单
+
+```bash
+helm history jhub-prod -n jupyter-prod
+helm get values   jhub-prod -n jupyter-prod              # 当前修订中用户提供的 values
+helm get values   jhub-prod -n jupyter-prod --all        # 计算后的 values（默认值 + 覆盖值）
+helm get values   jhub-prod -n jupyter-prod --revision 3 # 较早修订的 values
+helm get manifest jhub-prod -n jupyter-prod              # Helm 应用了什么
+helm get all      jhub-prod -n jupyter-prod              # values、清单、hook 和说明一起显示
+```
+
+## 4. 回滚
+
+回滚到修订 3：
+
+```bash
+helm rollback jhub-prod 3 -n jupyter-prod          # 省略编号（或用 0）表示“上一个修订”
+```
+
+回滚的行为：
+
+- **回滚会创建一个新修订**（上例中的修订 5），它复制了修订 3 的 chart 和 values。Helm 从保存的 release 中读取二者，所以不需要访问仓库（[[Helm_Release_Identity_and_Storage_ZH#3. Helm 把 release 存在哪里|Helm 把 release 存在哪里]]）。
+- **回滚接受与升级相同的安全参数：**`--wait`、`--timeout`、`--cleanup-on-fail`、`--dry-run`、`--history-max`、`--force-replace`、`--no-hooks`。
+- **只能回滚到仍然存在的修订。**在默认的 `--history-max 10` 下，处于修订 25 的 release 最多只能回滚到修订 16。
+- **Helm 回滚恢复的是 Kubernetes 对象，而不是数据。**它不会恢复数据库内容（`hub-db-dir` 中 hub 的 SQLite 文件、外部 PostgreSQL）、用户 PVC 中的文件、CRD，或外部系统（DNS、OAuth 应用）。JupyterHub 在升级时可能迁移数据库 schema，所以升级 chart 之前要做备份，并阅读 z2jh 的升级说明。
+
+## 5. 卡住的 pending 操作
+
+如果 Helm 进程被中断（Ctrl-C、CI 超时），最新的修订可能停留在 `pending-install`、`pending-upgrade` 或 `pending-rollback`，之后的命令会以 “another operation (install/upgrade/rollback) is in progress” 拒绝执行。先用 `helm history` 检查，然后回滚到最后一个 `deployed` 修订。如果卡住的是首次安装，就卸载它。
+
+## 6. 卸载
+
+```bash
+helm uninstall jhub-prod -n jupyter-prod
+helm uninstall jhub-prod -n jupyter-prod --keep-history   # 保留 release Secret（状态：uninstalled）
+```
+
+z2jh release 的各部分会怎样：
+
+| 项目 | `helm uninstall` 之后 |
+|---|---|
+| release 清单中的所有对象：Deployment、Service、ConfigMap、Secret、RBAC … | **删除** |
+| **PVC `hub-db-dir`**（hub 数据库：用户、令牌、服务器状态）。它属于清单，并且没有 `helm.sh/resource-policy: keep`。 | **删除。**底层磁盘是否保留取决于 PV 的 `reclaimPolicy`（动态供给的卷通常是 `Delete`；只有 `Retain` 会保留数据）。 |
+| Release Secret `sh.helm.release.v1.jhub-prod.v*` | **删除**，除非传入 `--keep-history` |
+| hub（KubeSpawner）在运行时创建的用户服务器 Pod `jupyter-<user>` 和用户 PVC `claim-<user>` | **不**删除，因为它们不由 Helm 管理 |
+| 命名空间（即使是用 `--create-namespace` 创建的） | **不**删除 |
+| 从 chart 的 `crds/` 目录安装的 CRD | **不**删除 |
+
+删除生产 release 之前，先检查存储策略并做好备份。要删除一切（包括用户数据），在卸载之后删除命名空间：`kubectl delete namespace jupyter-prod`。这一步不可逆。

@@ -1,0 +1,83 @@
+---
+title: "CephFS 挂载与权限"
+---
+
+# CephFS 挂载与权限
+
+English version: [[CephFS_Mounting_and_Permissions_EN]] · 总览：[[Ceph_Overview_ZH|Ceph 总览]]
+
+挂载把 CephFS 的一个目录接到 Linux 的一个目录上，让它像普通文件夹一样使用。之后由两个独立的层决定访问：Ceph 用户（CephX caps）决定一台机器*能否*挂载某个路径，普通的 Linux 属主决定*谁*能对每个文件做什么。本篇介绍可以挂载什么、内核客户端和 FUSE 客户端、受限挂载的步骤、开机挂载、NFS 导出，以及挂载后属主的行为。对应 *Ceph at a glance* 第 2 页（`Ceph_Structure.pdf`）的面板 ⑨、⑩ 和 ⑮（客户端部分），以及 *Ceph Overview* 海报的第 09 B 节。通过 Kubernetes 挂载见 [[Ceph_CSI_on_Kubernetes_ZH|Kubernetes 上的 Ceph CSI]]。
+
+![Ceph Overview 海报第 09 节（英文）：Linux 客户端、命令行与 CephFS 挂载](Ceph_Storage.svg)
+
+## 1. CephFS 还是 RBD
+
+| | CephFS | RBD |
+|---|---|---|
+| 类型 | 共享文件系统 | 块设备（虚拟磁盘） |
+| 用法 | 直接挂载 | 先 `rbd map`，再格式化，然后挂载（[[Ceph_RBD_Block_Devices_ZH#3. 在 Linux 客户端上映射\|RBD 映射]]） |
+| 客户端 | 可同时多个 | 通常一次一个 |
+
+## 2. 可以挂载什么
+
+CephFS 文件系统是一棵从 `/` 开始的目录树，下面有 `/a`、`/b` 等子目录。你可以把 `/`、`/a` 或 `/b` 挂载到任意一个空的 Linux 目录上。
+
+```bash
+# 内核客户端（通常需要 sudo）
+mount -t ceph bb@.cephfs=/filebb /home/aa/tmp
+#             │   │      │       └── 挂载点（空的 Linux 目录）
+#             │   │      └────────── CephFS 路径
+#             │   └───────────────── 文件系统
+#             └───────────────────── Ceph 用户（client.bb）
+
+# FUSE 客户端（普通用户即可运行）
+ceph-fuse -n client.bb -r /filebb /home/aa/tmp
+```
+
+*Ceph administration* 速查表（第 10 节）中的简写：`sudo mount -t ceph USER@.FS=/ /mnt`（辅助程序从 `/etc/ceph` 读取 MON 地址和密钥），FUSE 则是 `ceph-fuse --id USER /mnt`。
+
+## 3. 受限挂载的步骤
+
+*Ceph Overview* 第 09 B 节：一棵受限的子树。
+
+1. 管理员为 `client.student` 授权：`/students` 读写（`ceph fs authorize labfs client.student /students rw`；见[[Ceph_Access_Control_and_CephX_ZH#8. 管理身份|管理身份]]）。
+2. `ceph.conf` 和密钥环放进 `/etc/ceph`（属主 root，权限 0600）。
+3. `mount.ceph` 把两者交给内核。
+4. 内核做 CephX 登录并获取集群映射。
+5. MDS 检查挂载根是否位于允许的路径之内。
+6. `open` / `mkdir` → MDS；`read` / `write` → OSD。
+
+设备串 `student@.labfs=/students` 的读法是：*身份* `@` *FSID*（来自 `ceph.conf`；为空表示“ceph.conf 中的那个”）`.` *文件系统* `=` *CephFS 路径*。内核客户端默认使用 6789 端口上的旧协议；加上 `ms_mode` 选项可使用 3300 端口上的 msgr v2。
+
+## 4. 开机挂载、客户端要求与 NFS
+
+- **开机挂载：**在 `/etc/fstab` 中加一条带 `_netdev` 选项的条目。
+- **客户端要求：**`ceph-common`、`ceph.conf`，以及该 Ceph 用户的密钥环。
+- **NFS：**用 `ceph nfs export create cephfs --cluster-id NFS --fsname FS --pseudo-path /PSEUDO` 通过 NFS-Ganesha 导出 CephFS。先执行：`ceph nfs cluster create NFS "H1,H2"`。
+
+## 5. 已挂载 CephFS 上的权限
+
+面板 ⑩：两个独立的层。
+
+| 层 | 控制什么 | 在哪里设置 |
+|---|---|---|
+| **Ceph 用户**（CephX），例如 `client.bb` | 一台机器能否挂载某个路径，以及能否读写 | 在集群上：`ceph fs authorize cephfs client.bb /filebb rw` |
+| **Linux 属主**（uid/gid + 权限位） | 挂载后谁能读写每个文件 | 保存在 CephFS 中，用 `chown` 和 `chmod` 管理 |
+
+- CephFS 没有单一的“属主”。对路径的访问权来自 caps。
+- **良好做法：**每个路径一个受限的 Ceph 用户。普通客户端不要用 `client.admin`。
+
+**挂载后的属主：**
+
+- 文件保持 CephFS 中保存的 uid/gid。执行挂载的 Linux 用户（`aa`）和 Ceph 用户（`bb`）都不会成为属主。
+- 挂载点呈现被挂载的 CephFS 目录的属主和权限。
+- `ls -l` 用客户端自己的 `/etc/passwd` 把保存的 uid 数字翻译成名字。**所有客户端上每个用户的 uid/gid 都要保持一致。**
+- 新文件归创建它的 Linux 用户所有。
+- 属主可以 `chmod` 自己的文件。只有 root 能 `chown`；修改保存在 CephFS 中，所以每个客户端都能看到。
+- 卸载之后，属主和权限仍保留在 CephFS 中。
+
+**两层之间可选的关联。**默认情况下这两层相互独立。Ceph caps 可以选择**把 Ceph 用户限制在某些 uid/gid**（`uid=`、`gids=`），或者**阻止 root 访问**（`root_squash`）。
+
+**一句话：**Ceph 用户决定一台机器*能否*挂载某个路径；普通的 Linux 权限决定*谁*能对每个文件做什么。
+
+如何在登录节点、Slurm 作业和 Pod 之间保持 UID/GID 一致（以及为什么 MDS 信任客户端报告的 UID），见 [[Identity_Across_Kubernetes_HPC_CephFS_ZH#7. CephFS 与共享家目录|跨 Kubernetes、HPC 与 CephFS 的身份]]。

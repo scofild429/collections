@@ -1,0 +1,76 @@
+---
+title: "Oracles and the Hadamard Transform"
+---
+
+# Oracles and the Hadamard Transform
+
+中文版：[[Quantum_Oracles_and_Hadamard_Transform_ZH]] · Overview: [[Quantum_Computation_Overview_EN|Quantum Computation]]
+
+The two building blocks of query algorithms: an **oracle** that evaluates a Boolean function $f$ inside a circuit, and the **Hadamard transform** that spreads a register over all inputs and later reads out the result. Both are combined in the [[Quantum_Deutsch_Jozsa_Algorithm_EN|Deutsch–Jozsa Algorithm]].
+
+## 1. Bit oracle and phase oracle
+
+For a Boolean function $f:\{0,1\}^n\to\{0,1\}$, a **bit oracle** acts as
+
+$$
+O_f|x\rangle|y\rangle=|x\rangle|y\oplus f(x)\rangle.
+$$
+
+A **phase oracle** acts on the input register as
+
+$$
+U_f|x\rangle=(-1)^{f(x)}|x\rangle.
+$$
+
+| Oracle | Acts on | Writes $f(x)$ into |
+|---|---|---|
+| Bit oracle $O_f$ | Input register + one target qubit | The target bit, by XOR ($\oplus$, see [[Quantum_Two_Qubit_Gates_and_Entanglement_EN#1. Tensor products\|Two-Qubit Gates §1]]) |
+| Phase oracle $U_f$ | Input register only | The sign of the amplitude |
+
+## 2. Phase kickback
+
+To obtain the phase-oracle action using the bit oracle, prepare the target qubit in $|-\rangle$:
+
+$$
+O_f\bigl(|x\rangle\otimes|-\rangle\bigr)
+=(-1)^{f(x)}|x\rangle\otimes|-\rangle
+=(U_f|x\rangle)\otimes|-\rangle.
+$$
+
+This is **phase kickback**. The target remains $|-\rangle$; the same phase-oracle action does not follow for an arbitrary target state $|y\rangle$.
+
+```mermaid
+flowchart LR
+  X["input |x⟩"] --> O["bit oracle O_f"]
+  T["target |−⟩"] --> O
+  O --> X2["(−1)^f(x) |x⟩<br/>phase kicked back"]
+  O --> T2["target still |−⟩"]
+```
+
+## 3. Hadamard on one qubit
+
+For $x\in\{0,1\}$,
+
+$$
+H|x\rangle=\frac{1}{\sqrt{2}}
+\sum_{k\in\{0,1\}}(-1)^{kx}|k\rangle.
+$$
+
+This is the matrix $H$ from [[Quantum_Single_Qubit_Gates_and_Measurement_EN#2. Hadamard and phase gates|Single-Qubit Gates §2]] written as a sum.
+
+## 4. Hadamard on an n-qubit register
+
+For a bit string $x\in\{0,1\}^n$,
+
+$$
+H^{\otimes n}|x\rangle
+=\frac{1}{\sqrt{2^n}}
+\sum_{k\in\{0,1\}^n}(-1)^{k\cdot x}|k\rangle,
+$$
+
+where $k\cdot x=\sum_{r=1}^n k_rx_r\pmod 2$ is the binary inner product. In particular,
+
+$$
+H^{\otimes n}|0\rangle^{\otimes n}
+=\frac{1}{\sqrt{2^n}}\sum_x|x\rangle.
+$$

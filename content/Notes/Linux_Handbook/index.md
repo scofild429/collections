@@ -46,6 +46,7 @@ Working with files, text and processes in the terminal.
 2. [[Linux_Text_Processing_EN|Text Processing: grep, sort, awk and sed]]: searching, sorting, and replacing across files.
 3. [[Linux_Shell_Redirection_and_Terminal_EN|Shell Redirection and Terminal Tools]]: redirection, readline keys, `less`, Zsh, and history search.
 4. [[Linux_Processes_and_Ports_EN|Processes and Ports]]: finding a process or the holder of a port, and stopping it.
+5. [[Linux_Dropbox_Ignore_with_attr_EN|Dropbox Ignore Flag with attr]]: extended attributes, and keeping a folder local while Dropbox skips it.
 
 ## Networking and servers
 

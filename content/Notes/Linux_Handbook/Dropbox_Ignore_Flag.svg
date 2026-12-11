@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="760" viewBox="0 0 1320 760" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <title>Dropbox ignore flag: extended attributes on Linux</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <style>
+      .h1 { font-size: 26px; font-weight: bold; fill: #0f172a; }
+      .sub { font-size: 15px; fill: #475569; }
+      .ph { font-size: 20px; font-weight: bold; fill: #0f172a; }
+      .bt { font-size: 15px; font-weight: bold; fill: #0f172a; }
+      .tx { font-size: 13.5px; fill: #334155; }
+      .muted { font-size: 12.5px; fill: #64748b; }
+      .mono { font-family: DejaVu Sans Mono, Menlo, Consolas, monospace; font-size: 12.5px; fill: #0f172a; }
+      .blue { fill: #1d4ed8; }
+      .good { font-size: 14px; fill: #15803d; font-weight: bold; }
+      .bad { font-size: 14px; fill: #b91c1c; font-weight: bold; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1320" height="760" fill="#f1f5f9"/>
+  <text x="30" y="44" class="h1">Dropbox ignore flag: extended attributes on Linux</text>
+  <text x="30" y="68" class="sub">attr -s com.dropbox.ignored -V 1 PATH puts a label on PATH; Dropbox sees the label and stops syncing PATH.</text>
+
+  <!-- Panel 1 -->
+  <rect x="30" y="88" width="410" height="642" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="50" y="122" class="ph">① What a file carries</text>
+
+  <rect x="50" y="140" width="370" height="88" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="66" y="166" class="bt">Content</text>
+  <text x="66" y="190" class="tx">the bytes in the file's data blocks</text>
+  <text x="66" y="213" class="muted">seen with: cat, less</text>
+
+  <rect x="50" y="244" width="370" height="108" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="66" y="270" class="bt">Standard metadata (inode)</text>
+  <text x="66" y="294" class="tx">name, size, owner, permissions,</text>
+  <text x="66" y="314" class="tx">timestamps</text>
+  <text x="66" y="338" class="muted">seen with: ls -l, stat</text>
+
+  <rect x="50" y="368" width="370" height="196" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="66" y="394" class="bt blue">Extended attributes (xattrs)</text>
+  <text x="66" y="418" class="tx">extra name = value labels</text>
+  <text x="66" y="446" class="mono">user.com.dropbox.ignored = "1"</text>
+  <text x="66" y="466" class="muted">  set by you: "do not sync this"</text>
+  <text x="66" y="492" class="mono">user.com.dropbox.attrs   = …</text>
+  <text x="66" y="512" class="muted">  set by Dropbox: its sync bookkeeping</text>
+  <text x="66" y="546" class="muted">seen with: getfattr -d, attr -l</text>
+
+  <text x="50" y="600" class="tx">The prefix before the first dot is the namespace.</text>
+  <text x="50" y="620" class="tx">user. is the one any program may use; attr adds it</text>
+  <text x="50" y="640" class="tx">for you, getfattr and setfattr need the full name.</text>
+  <text x="50" y="676" class="tx">The kernel only stores the bytes. The meaning</text>
+  <text x="50" y="696" class="tx">comes from the program that reads them.</text>
+
+  <!-- Panel 2 -->
+  <rect x="455" y="88" width="410" height="642" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="475" y="122" class="ph">② How Dropbox learns about it</text>
+
+  <rect x="475" y="140" width="370" height="64" rx="6" fill="#eff6ff" stroke="#3b82f6"/>
+  <text x="491" y="164" class="bt">1  You set the flag</text>
+  <text x="491" y="189" class="mono">attr -s com.dropbox.ignored -V 1 DIR</text>
+  <line x1="660" y1="206" x2="660" y2="222" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="475" y="226" width="370" height="64" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="491" y="250" class="bt">2  setxattr() system call</text>
+  <text x="491" y="274" class="tx">the same call setfattr and Python make</text>
+  <line x1="660" y1="292" x2="660" y2="308" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="475" y="312" width="370" height="64" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="491" y="336" class="bt">3  Kernel and ext4 store the label</text>
+  <text x="491" y="360" class="tx">on DIR's inode, beside its normal metadata</text>
+  <line x1="660" y1="378" x2="660" y2="394" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="475" y="398" width="370" height="64" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="491" y="422" class="bt">4  inotify reports IN_ATTRIB</text>
+  <text x="491" y="446" class="tx">"the attributes of DIR changed"</text>
+  <line x1="660" y1="464" x2="660" y2="480" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="475" y="484" width="370" height="64" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="491" y="508" class="bt">5  Dropbox reads it with getxattr()</text>
+  <text x="491" y="532" class="mono">user.com.dropbox.ignored = "1"</text>
+  <line x1="660" y1="550" x2="660" y2="566" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="475" y="570" width="370" height="64" rx="6" fill="#f0fdf4" stroke="#22c55e"/>
+  <text x="491" y="594" class="bt">6  Dropbox stops syncing DIR</text>
+  <text x="491" y="618" class="tx">cloud copy deleted, local copy kept</text>
+
+  <text x="475" y="670" class="tx">Every other inotify watcher gets these events</text>
+  <text x="475" y="690" class="tx">too. Dropbox's own attrs labels made Quartz</text>
+  <text x="475" y="710" class="tx">--serve rebuild again and again (§4).</text>
+
+  <!-- Panel 3 -->
+  <rect x="880" y="88" width="410" height="642" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="900" y="122" class="ph">③ Ignore vs selective sync</text>
+
+  <rect x="900" y="140" width="370" height="246" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <line x1="900" y1="192" x2="1270" y2="192" stroke="#cbd5e1"/>
+  <line x1="900" y1="252" x2="1270" y2="252" stroke="#cbd5e1"/>
+  <line x1="900" y1="312" x2="1270" y2="312" stroke="#cbd5e1"/>
+  <line x1="1000" y1="140" x2="1000" y2="386" stroke="#cbd5e1"/>
+  <line x1="1125" y1="140" x2="1125" y2="386" stroke="#cbd5e1"/>
+
+  <text x="1010" y="162" class="bt">Ignore</text>
+  <text x="1010" y="182" class="mono">attr flag</text>
+  <text x="1135" y="162" class="bt">Selective sync</text>
+  <text x="1135" y="182" class="mono">dropbox exclude</text>
+
+  <text x="910" y="218" class="tx">This</text>
+  <text x="910" y="236" class="tx">computer</text>
+  <text x="1010" y="227" class="good">keeps files</text>
+  <text x="1135" y="218" class="bad">local copy</text>
+  <text x="1135" y="236" class="bad">deleted</text>
+
+  <text x="910" y="278" class="tx">Cloud and</text>
+  <text x="910" y="296" class="tx">other PCs</text>
+  <text x="1010" y="287" class="bad">deleted</text>
+  <text x="1135" y="287" class="good">keeps files</text>
+
+  <text x="910" y="345" class="tx">Use for</text>
+  <text x="1010" y="338" class="tx">node_modules,</text>
+  <text x="1010" y="356" class="tx">.quartz, .venv</text>
+  <text x="1135" y="338" class="tx">big folders not</text>
+  <text x="1135" y="356" class="tx">needed here</text>
+
+  <text x="900" y="420" class="bt">The flag is lost or missing when</text>
+  <text x="900" y="444" class="tx">• the item is deleted and recreated (npm ci)</text>
+  <text x="900" y="466" class="tx">• it is copied without cp -a or --preserve=xattr</text>
+  <text x="900" y="488" class="tx">• it moves to a FAT or exFAT disk</text>
+  <text x="900" y="510" class="tx">• you use another computer: set it there too</text>
+
+  <rect x="900" y="532" width="370" height="178" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="916" y="558" class="bt">Commands</text>
+  <text x="916" y="586" class="muted">set</text>
+  <text x="976" y="586" class="mono">attr -s com.dropbox.ignored -V 1 DIR</text>
+  <text x="916" y="614" class="muted">check</text>
+  <text x="976" y="614" class="mono">attr -g com.dropbox.ignored DIR</text>
+  <text x="916" y="642" class="muted">remove</text>
+  <text x="976" y="642" class="mono">attr -r com.dropbox.ignored DIR</text>
+  <text x="916" y="670" class="muted">list</text>
+  <text x="976" y="670" class="mono">attr -l DIR</text>
+  <text x="916" y="698" class="muted">status</text>
+  <text x="976" y="698" class="mono">dropbox filestatus DIR</text>
+</svg>

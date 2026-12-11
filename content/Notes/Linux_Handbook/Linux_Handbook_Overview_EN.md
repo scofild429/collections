@@ -41,7 +41,7 @@ flowchart LR
 | Install and boot | [[Linux_Disks_and_Bootable_USB_EN\|Disks and Bootable USB]], [[Linux_System_Backup_and_Restore_EN\|Backup and Restore]], [[Linux_GRUB_Repair_and_Boot_Keys_EN\|GRUB Repair and Boot Keys]] |
 | GNOME desktop | [[GNOME_Keyboard_and_Touchpad_EN\|Keyboard and Touchpad]], [[Ubuntu_Chinese_Language_Support_EN\|Chinese Language Support]], [[GNOME_Desktop_Entries_EN\|Desktop Entries]], [[GNOME_Wayland_App_Fixes_EN\|Wayland App Fixes]], [[Linux_Legacy_X11_Tips_EN\|Legacy X11 Tips]], [[Ubuntu_Lid_Close_Suspend_External_Monitor_EN\|Lid Close with External Monitor]] |
 | System administration | [[Ubuntu_APT_Package_Management_EN\|APT]], [[Ubuntu_pipx_Python_Applications_EN\|pipx]], [[Ubuntu_NVIDIA_Drivers_EN\|NVIDIA Drivers]], [[Linux_Hardware_Devices_and_Drivers_EN\|PCIe Devices and NPU]], [[Linux_Hostname_and_Users_EN\|Hostname and Users]], [[Linux_Firewall_UFW_and_firewalld_EN\|Firewall]], [[Linux_Memory_and_System_Monitoring_EN\|Memory and Monitoring]], [[Linux_inotify_Watch_Limit_EN\|inotify Limit]] |
-| Shell and command line | [[Linux_File_Management_EN\|Files, Links and Archives]], [[Linux_Text_Processing_EN\|Text Processing]], [[Linux_Shell_Redirection_and_Terminal_EN\|Redirection and Terminal]], [[Linux_Processes_and_Ports_EN\|Processes and Ports]] |
+| Shell and command line | [[Linux_File_Management_EN\|Files, Links and Archives]], [[Linux_Text_Processing_EN\|Text Processing]], [[Linux_Shell_Redirection_and_Terminal_EN\|Redirection and Terminal]], [[Linux_Processes_and_Ports_EN\|Processes and Ports]], [[Linux_Dropbox_Ignore_with_attr_EN\|Dropbox Ignore Flag]] |
 | Networking and servers | [[Ubuntu_DNS_Resolver_Configuration_EN\|DNS Resolver]], [[Linux_SSH_Client_and_Server_EN\|SSH]], [[Linux_TLS_Certificates_in_Practice_EN\|TLS Certificates]], [[Django_Deployment_uWSGI_Nginx_EN\|Django Deployment]]; Docker is in [[Docker_Engine_Setup_and_Usage_EN\|Docker Engine Setup]] |
 | C and systems programming | [[C_GCC_and_Libraries_EN\|GCC and Libraries]], [[C_Makefiles_EN\|Makefiles]], [[Linux_IPC_Mechanisms_EN\|IPC and Signals]], [[C_POSIX_Threads_EN\|POSIX Threads]] |
 | Git | [[Git_Workflow_and_Undo_EN\|Git Workflow and Undo]], [[GitHub_Tips_and_Actions_Triggers_EN\|GitHub and Actions]] |
@@ -57,6 +57,7 @@ flowchart LR
 | Blurry text or wrong keys in Emacs/Electron apps | [[GNOME_Wayland_App_Fixes_EN#1. Symptom and cause\|Wayland App Fixes §1]] |
 | Pinyin stops working in an Electron app on Wayland | [[GNOME_Wayland_App_Fixes_EN#3. Electron and Chromium apps\|Wayland App Fixes §3]] |
 | "System limit for number of file watchers reached" | [[Linux_inotify_Watch_Limit_EN\|inotify Limit]] |
+| A file watcher (e.g. `quartz build --serve`) in Dropbox rebuilds again and again | [[Linux_Dropbox_Ignore_with_attr_EN#4. How Dropbox notices the flag\|Dropbox Ignore §4]] |
 | "Could not get lock /var/lib/dpkg/lock-frontend" | [[Ubuntu_APT_Package_Management_EN#2. Lock errors\|APT §2]] |
 | NVIDIA driver doesn't load with Secure Boot on | [[Ubuntu_NVIDIA_Drivers_EN#2. Secure Boot and MOK enrollment\|NVIDIA §2]] |
 | `sudo` warns "unable to resolve host" | [[Linux_Hostname_and_Users_EN#1. Hostname\|Hostname §1]] |

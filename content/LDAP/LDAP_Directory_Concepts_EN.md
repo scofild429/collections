@@ -1,0 +1,77 @@
+---
+title: "What LDAP and a Directory Are"
+---
+
+# What LDAP and a Directory Are
+
+中文版：[[LDAP_Directory_Concepts_ZH]] · Overview: [[LDAP_Overview_EN|LDAP Overview]]
+
+A directory keeps people and groups in one place so that every system can look them up, and LDAP is the standard protocol for doing so. This note explains why directories exist, what LDAP is and is not, what a directory is good at, and maps LDAP's vocabulary onto a file system. The design reasons behind these properties are in [[LDAP_Design_Principles_EN|LDAP Design]].
+
+## 1. Why a directory
+
+In the early days every system managed its own users: the mail system had a user table, the file server had another, the VPN a third. A new employee needed several accounts, a password change had to be made in several places, and when someone left there was always a system or two where the account was forgotten. The more systems, the worse the duplication and the omissions.
+
+A directory service takes "people and groups" out of the individual systems and stores them once, centrally, and every system looks them up there. It works like an electronic phone book: consulted constantly, changed rarely, arranged by the organization's hierarchy, with one page per person holding a set of "attribute: value" pairs.
+
+For systems from different vendors to use the same directory, they need a standard access protocol. LDAP is the standard that won.
+
+```mermaid
+flowchart LR
+  subgraph BEFORE["Without a directory"]
+    direction TB
+    M1["Mail<br/>own account table"]
+    V1["VPN<br/>own account table"]
+    W1["Wiki<br/>own account table"]
+    C1["Code repository<br/>own account table"]
+  end
+  subgraph AFTER["With a directory"]
+    direction TB
+    M2["Mail"] --> DIR[("Directory<br/>LDAP / AD")]
+    V2["VPN"] --> DIR
+    W2["Wiki"] --> DIR
+    C2["Code repository"] --> DIR
+  end
+  BEFORE ~~~ AFTER
+```
+
+Without a directory, every system keeps its own accounts and a departing employee has to be deleted several times. With a directory, one account works everywhere and is disabled once.
+
+## 2. LDAP is a protocol, not a product
+
+LDAP (Lightweight Directory Access Protocol) defines how a client connects to a directory server, authenticates, and queries and modifies data. It runs over TCP. The current version is LDAPv3, specified in RFC 4510–4519 from 2006; how it got there is in [[LDAP_History_EN#4. LDAPv3 and its extension points|History §4]].
+
+LDAP is not a product. Microsoft Active Directory (AD), OpenLDAP, 389 Directory Server (also the base of Red Hat Directory Server and FreeIPA), and the directory products of Oracle and Ping (ForgeRock) all speak LDAP; see [[LDAP_Implementations_EN|Implementations]]. Learn this common language once and it still works at your next company. Products differ mainly in their schema (which attributes exist) and in a few extensions; the differences between AD and OpenLDAP are collected in [[LDAP_Users_and_Groups_EN#9. Active Directory and OpenLDAP compared|Users and Groups §9]].
+
+The "Lightweight" in the name is relative to DAP, the access protocol of the X.500 directory. DN, objectClass and abbreviations such as cn, ou and dc all come from X.500, which is why they look a little old-fashioned; the background is in [[LDAP_History_EN#2. X.500 and the data model LDAP inherited|History §2]].
+
+## 3. What a directory is good at
+
+Think of the directory as the company's electronic phone book: read far more often than it is written, organized as a hierarchy, each record a set of "attribute: value" pairs.
+
+| Good at | Not good at |
+|---|---|
+| Finding people quickly by conditions | Transactions |
+| Checking passwords | Queries that join records |
+| Replicating between many servers | Data that changes all the time, or bulky business data ([[LDAP_Use_Cases_EN#6. What not to put in LDAP\|Use Cases §6]]) |
+
+LDAP has no join. "Which groups is this person in?" is answered either by a reverse attribute or by a second query ([[LDAP_Users_and_Groups_EN#3. Finding a user's groups|Users and Groups §3]]). Why the design makes these trade-offs is explained in [[LDAP_Design_Principles_EN#2. A directory is not a database|Design §2]].
+
+A company's LDAP usually does several jobs at once: it is the single source of employee accounts and passwords, it holds departments and permission groups, it feeds the mail address book, it controls logins to Linux servers, and it provides one login for the internal systems. Your application is simply one more reader. The full list of uses is in [[LDAP_Use_Cases_EN|What Directories Are Used For]].
+
+## 4. A file-system analogy
+
+| File system | LDAP | Example |
+|---|---|---|
+| File or folder | Entry | An employee, a group, a department |
+| Full path `/home/zhangsan` | DN | `uid=zhangsan,ou=People,dc=example,dc=com` |
+| File name | RDN | `uid=zhangsan` |
+| File contents | Attributes, most of which can hold several values | `mail: zhangsan@example.com` |
+| File type | objectClass | `inetOrgPerson` requires `cn` and `sn` |
+| Root directory `/` | Suffix, often used as the Base DN | `dc=example,dc=com` |
+| The `find` command | Search | base + scope + filter |
+| File permissions | Access control (ACL) | The service account may only read; passwords cannot be read |
+
+The order is reversed: a path is written from the root to the leaf, a DN from the leaf to the root, just like a domain name or an e-mail address.
+
+Where each row is explained: entries, DNs, RDNs, attributes and objectClass in [[LDAP_Data_Model_EN|Data Model]]; Search in [[LDAP_Operations_and_Search_EN#3. Search parameters|Operations and Search §3]]; access control in [[LDAP_Security_EN#6. Authorization and access control|Security §6]].

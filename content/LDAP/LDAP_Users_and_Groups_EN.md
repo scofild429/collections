@@ -1,0 +1,145 @@
+---
+title: "LDAP Users and Groups"
+---
+
+# LDAP Users and Groups
+
+中文版：[[LDAP_Users_and_Groups_ZH]] · Overview: [[LDAP_Overview_EN|LDAP Overview]]
+
+Group membership is a reference, not a level in the tree. This is the point that confuses beginners most, and the rest follows from it: how to find someone's groups, the kinds of group you will meet, nested groups, the primary-group trap in Active Directory (AD), which attribute to use as a user's permanent ID, and how to read account status. The note ends with a side-by-side comparison of AD and OpenLDAP. The examples use [[LDAP_Sample_Directory_EN|the example directory]].
+
+## 1. OUs place entries and groups grant access
+
+| | Organizational unit (OU) | Group |
+|---|---|---|
+| Decides | Where an entry is placed, like a folder | Whom an entry belongs to |
+| Per entry | An entry sits in exactly one OU | A person can be in many groups at once |
+| Use it for | Limiting which entries a search can reach | Deciding what someone may do |
+| Keep in mind | OUs reflect administrative divisions, which are reorganized often | A member's entry stays under `ou=People` whatever groups they join |
+
+Limiting "who can be found" with an OU is fine. "What they may do" should always come from groups.
+
+## 2. Membership is a reference
+
+Membership is stored as attribute values: a group entry's `member` attribute holds the full DNs of its members. In the other direction, many servers maintain a `memberOf` attribute on the user entry that lists the groups the user belongs to directly. The server generates it from the groups' `member` values; you do not need to, and usually cannot, change it yourself.
+
+```mermaid
+flowchart LR
+  subgraph GROUPS["ou=Groups"]
+    ENG["cn=engineering<br/>member: cn=developers,…<br/>member: cn=ops,…"]
+    DEV["cn=developers<br/>member: uid=zhangsan,…<br/>member: uid=lisi,…"]
+  end
+  subgraph PEOPLE["ou=People"]
+    ZS["uid=zhangsan<br/>memberOf: cn=developers,…"]
+  end
+  ENG -- member --> DEV
+  DEV -- member --> ZS
+  ZS -. "memberOf, generated in reverse" .-> DEV
+  ENG == "indirect membership: needs recursion" ==> ZS
+  linkStyle 3 stroke:#d6336c,stroke-width:3px
+```
+
+The solid arrows are `member` values, which hold the members' DNs. The dashed arrow is `memberOf`, which the server derives from `member`; it lists direct groups only. Zhang San belongs to engineering only indirectly, through developers (the thick pink arrow). That level appears only after recursive expansion, or with AD's recursive matching rule (§5).
+
+## 3. Finding a user's groups
+
+There are two ways, and both return only the groups the user belongs to directly:
+
+| Method | How | Requirement |
+|---|---|---|
+| Read `memberOf` on the user entry | A single query | The server must provide the attribute (see below) |
+| Search the groups subtree | `(&(objectClass=groupOfNames)(member=<user DN>))` | Works on any server, as long as the service account can read the groups |
+
+Where `memberOf` comes from:
+
+| Server | memberOf |
+|---|---|
+| Active Directory | Built in |
+| OpenLDAP | Not there by default. An administrator has to enable the memberof overlay; newer versions recommend providing it with the dynlist overlay instead |
+| 389 DS | The MemberOf plugin |
+| FreeIPA | Present by default |
+
+Ask the administrator whether `memberOf` is available. If it is, use the first method; if not, use the second. A user DN placed in a filter must be escaped with the filter rules ([[LDAP_Search_Filters_EN#3. Escaping values|Search Filters §3]]). Both methods are run on real data in [[LDAP_Sample_Directory_EN#4. Searches to try|Sample Directory §4]].
+
+## 4. Five kinds of group
+
+| Kind | objectClass | Member attribute | What it stores | Finding someone's groups | Note |
+|---|---|---|---|---|---|
+| Standard static group | `groupOfNames` | `member` | The members' full DNs | `(member=<user DN>)` | Needs at least one member (MUST), so an empty group cannot be created |
+| Unique-name group | `groupOfUniqueNames` | `uniqueMember` | Member DNs, optionally with a `#'…'B` suffix | `(uniqueMember=<user DN>)` | Common in older systems |
+| POSIX group | `posixGroup` | `memberUid` | User names, not DNs | `(memberUid=zhangsan)` | Used by Linux and carries a `gidNumber` ([[LDAP_Linux_Integration_EN#1. POSIX attributes on the user entry\|Linux §1]]); breaks when a user is renamed |
+| AD group | `group` | `member` | Member DNs | Read `memberOf`, or `(member=<user DN>)` | `groupType` tells security groups and distribution groups apart |
+| Dynamic group | `groupOfURLs` | `memberURL` | An LDAP URL; members are computed from its condition | Depends on server support | AD does not support it |
+
+## 5. Nested groups
+
+Zhang San is in developers, and developers is in engineering, so Zhang San belongs to engineering indirectly. Neither method in §3 sees that level.
+
+| Server | How to expand nesting |
+|---|---|
+| Active Directory | The matching rule `1.2.840.113556.1.4.1941` (LDAP_MATCHING_RULE_IN_CHAIN) makes the server recurse. Searching the groups subtree with `(member:1.2.840.113556.1.4.1941:=<user DN>)` returns all of the user's groups. Searching the user's DN with scope `base` and `(memberOf:1.2.840.113556.1.4.1941:=<group DN>)` tells you whether the user belongs to that group indirectly. These queries are slow in large directories, so cache the results. |
+| Active Directory, the other way | Read the user's `tokenGroups`. It is a constructed attribute, returned only when the user entry is read with scope `base`. It holds the SIDs of all the user's security groups, nested groups and the primary group included, which then have to be mapped back to groups. |
+| Other servers | The application expands the levels itself, as in the diagram below |
+
+Expanding nested groups in the application:
+
+```mermaid
+flowchart TD
+  S["Start with the user's direct groups (§3)"] --> Q{"Any group not yet visited?"}
+  Q -- "yes" --> F["Search for the groups that list it<br/>in their member attribute"]
+  F --> A["Mark it visited and add any new groups<br/>stop at the depth limit"]
+  A --> Q
+  Q -- "no" --> D["All groups, nesting included"]
+```
+
+Remembering the visited groups prevents endless loops, and the depth limit bounds the work. Ask first whether the company uses nested groups at all; if it does not, do not build this.
+
+## 6. The AD primary group trap
+
+> [!warning] Domain Users is invisible to the usual queries
+> Every AD user has a primary group (`primaryGroupID`, by default 513, which is Domain Users). This relationship is written neither in the user's `memberOf` nor in the group's `member`, so none of the methods above finds it. Do not grant permissions based on Domain Users. If you really need it, read `tokenGroups` (§5).
+
+## 7. A permanent ID for each user
+
+| Server | Attribute | Note |
+|---|---|---|
+| OpenLDAP and others | `entryUUID` | RFC 4530, a UUID string. It is an operational attribute, so request it by name ([[LDAP_Data_Model_EN#4. Operational attributes\|Data Model §4]]) |
+| Active Directory | `objectGUID` | 16 bytes of binary. To turn it into the usual GUID string, reverse the byte order of the first three groups |
+| Active Directory | `objectSid` | The Windows security identifier; it changes when the account moves to another domain |
+| 389 DS, RHDS | `nsUniqueId` | A unique ID generated by the server |
+| FreeIPA | `ipaUniqueID` | A unique ID generated by the server |
+
+An example of the `objectGUID` byte order:
+
+| | Group 1 | Group 2 | Group 3 | Groups 4 and 5 |
+|---|---|---|---|---|
+| Raw bytes from LDAP | `79 66 9e 7c` | `25 74` | `de 40` | `94 4b e0 7f c1 f9 0a e7` |
+| GUID string | `7c9e6679` | `7425` | `40de` | `944b-e07fc1f90ae7` |
+
+Use this ID as the foreign key in the application's local user table. User names change and are recycled for new people, and DNs change when people are renamed or move department, so neither is suitable.
+
+## 8. Account status
+
+| Server | How to tell |
+|---|---|
+| Active Directory | A `userAccountControl` value with the bit 2 set means the account is disabled. Whether it is locked right now is in the constructed attribute `msDS-User-Account-Control-Computed`. `accountExpires` counts 100-nanosecond intervals since 1601; 0 or 9223372036854775807 means the account never expires |
+| OpenLDAP (ppolicy) | A `pwdAccountLockedTime` attribute means the account is locked |
+| 389 DS, FreeIPA | `nsAccountLock: TRUE` means the account is deactivated |
+
+A disabled or locked account fails to Bind, so the login itself needs no extra check. A sync job, however, must use these attributes to deactivate the matching local users in the application ([[LDAP_App_Integration_EN#5. Account lifecycle|App Integration §5]]). The password policies that lock accounts are in [[LDAP_Security_EN#5. Password storage and policy|Security §5]].
+
+## 9. Active Directory and OpenLDAP compared
+
+| Item | OpenLDAP, 389 DS and others (typical setup) | Active Directory |
+|---|---|---|
+| objectClass of a user | `inetOrgPerson`, plus `posixAccount` for Linux | `user`; add `objectCategory=person` to select people |
+| Login name attribute | `uid` | `sAMAccountName` or `userPrincipalName` |
+| User RDN | `uid=zhangsan` | `CN=张三`, the display name, which changes when the person is renamed |
+| Bind name | Only the full DN | The DN, the UPN or `CORP\zhangsan` |
+| Permanent ID | `entryUUID` | `objectGUID` |
+| Groups | `groupOfNames`, `groupOfUniqueNames`, `posixGroup` | `group` |
+| memberOf | Must be enabled by an administrator | Built in; direct groups only, without the primary group |
+| Nested groups | The application expands them | Rule `1.2.840.113556.1.4.1941` or `tokenGroups` |
+| Disabled accounts | Depends on the server: ppolicy, `nsAccountLock` | Bit 2 of `userAccountControl` |
+| Most entries per search | 500 by default | 1000 per page |
+| Ports | 389, 636 | 389, 636, plus 3268 and 3269 for the Global Catalog |

@@ -1,0 +1,40 @@
+---
+title: "LDAP Learning Path and References"
+---
+
+# LDAP Learning Path and References
+
+中文版：[[LDAP_Learning_Path_and_References_ZH]] · Overview: [[LDAP_Overview_EN|LDAP Overview]]
+
+A staged path from first concepts to a production integration, where every stage ends with a result you can check, followed by the original sources worth bookmarking.
+
+## 1. Learning path
+
+```mermaid
+flowchart LR
+  S1["1 Concepts"] --> S2["2 Read-only exploration"] --> S3["3 Local lab"] --> S4["4 Application integration"] --> S5["5 Advanced topics"]
+```
+
+| Stage | What to do | Check that you can | Notes to use |
+|---|---|---|---|
+| 1. Concepts | Read these notes: the history, the design and the uses, plus DN, objectClass, Bind, and the base, scope and filter of Search | Read any piece of LDIF and write filters by hand | [[LDAP_Directory_Concepts_EN\|Directory Concepts]], [[LDAP_Data_Model_EN\|Data Model]], [[LDAP_Operations_and_Search_EN\|Operations and Search]], [[LDAP_Search_Filters_EN\|Search Filters]] |
+| 2. Read-only exploration | Connect to the company directory with `ldapsearch` or Apache Directory Studio, and find your own entry and your groups | Explain the company's user and group model | [[LDAP_Exploring_a_Directory_EN\|Exploring a Company Directory]], [[LDAP_Users_and_Groups_EN\|Users and Groups]] |
+| 3. Local lab | Run OpenLDAP in Docker, import LDIF, and practice adding, changing and deleting entries, creating and nesting groups, ACLs and password policies | Write LDIF on your own to change data | [[LDAP_Data_Model_EN#6. LDIF\|Data Model §6]], [[LDAP_Security_EN\|Security]] |
+| 4. Application integration | Implement search then bind, group-to-role mapping and a scheduled sync, and write automated tests against the local directory | Pass every item of the go-live checklist | [[LDAP_App_Integration_EN\|App Integration]], [[LDAP_Code_Examples_EN\|Code Examples]], [[LDAP_Go_Live_Checklist_EN\|Go-Live Checklist]] |
+| 5. Advanced topics | Replication (syncrepl, AD multi-master replication), ACL design, SASL and Kerberos, password policies, and how OIDC, SAML and LDAP divide the work | Review someone else's LDAP integration design | [[LDAP_Distribution_and_Replication_EN\|Distribution and Replication]], [[LDAP_Kerberos_EN\|Kerberos]], [[LDAP_Identity_Ecosystem_EN\|Identity Ecosystem]] |
+
+## 2. References
+
+| Source | What it is good for |
+|---|---|
+| [RFC 4510](https://www.rfc-editor.org/rfc/rfc4510) | The road map of the LDAPv3 specification. From here go on to 4511 (the protocol), 4512 (the information model), 4513 (authentication and security), 4514 (DNs), 4515 (filters) and 4519 (the common schema) |
+| [RFC 2849](https://www.rfc-editor.org/rfc/rfc2849) | The LDIF format |
+| [The basic concepts series on ldap.com](https://ldap.com/basic-ldap-concepts/) | A clear explanation in English, good to read alongside these notes |
+| [OpenLDAP Administrator's Guide](https://www.openldap.org/doc/admin26/) | For the local lab, and for understanding ACLs and overlays |
+| [Microsoft: Search Filter Syntax](https://learn.microsoft.com/en-us/windows/win32/adsi/search-filter-syntax) | AD filters and the OIDs of its matching rules |
+| [Apache Directory Studio](https://directory.apache.org/studio/) | A cross-platform graphical LDAP client |
+| [RFC 1487](https://www.rfc-editor.org/rfc/rfc1487) and [RFC 1777](https://www.rfc-editor.org/rfc/rfc1777) | The first LDAP specification (1993) and LDAPv2 (1995); they show how closely LDAP is related to X.500 |
+| [The history of 389 Directory Server](https://www.port389.org/docs/389ds/FAQ/history.html) | The story from the University of Michigan to Netscape and on to Red Hat |
+| [Howard Chu on the history of OpenLDAP](https://mail.openldap.org/conf/odd-tuebingen-2018/HowardHist.pdf) | A PDF in English: a look back by OpenLDAP's chief architect |
+| [SSSD documentation](https://sssd.io/) and the [Keycloak Server Administration Guide](https://www.keycloak.org/docs/latest/server_admin/index.html) | First-hand material on connecting Linux, and on user federation in an IdP |
+| [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html) and [RFC 7644, the SCIM protocol](https://www.rfc-editor.org/rfc/rfc7644) | Understanding federated login and account provisioning beyond LDAP |

@@ -1,0 +1,2370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LDAP 全面指南</title>
+<meta name="claude:search" content="一份中文的 LDAP 全面指南，分八章讲 LDAP 的来历（X.500、密歇根大学、主要实现的家谱）、设计原理（四个模型、BER 编码、复制、schema、安全）、用途场景、日常使用、应用接入，以及和 Kerberos、RADIUS、SAML、OIDC、SCIM、SSSD、Keycloak 等系统的集成。页面带可点击的示例目录树和搜索模拟器，还有时期色带、协议字节图、LDIF、配置示例、Python/Java/Go 代码和术语表。也可以叫 LDAP 教程、目录服务入门、AD 集成手册。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono:wght@400;600&family=Red+Hat+Text:wght@400;500;700&display=swap">
+<style>
+/* VOICE everyday learning: a senior engineer's field guide, calm and exact
+   IDEA the company directory itself, a tree you can click, search and read as LDIF
+   PICTURE live DIT explorer: indented tree with member arcs, entry inspector, search simulator
+   COLOUR oxford blue band #0b1f4b, white panels, magenta #cc0e57 for search hits and the key step; night #08112b
+   TYPE Red Hat Display 800 + Red Hat Text + Red Hat Mono; CJK falls back to PingFang SC / Noto Sans SC
+   LAYOUT title across the top, explorer full width beneath (tree | inspector, search under); below 900px it all stacks */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#08112b);--ink:light-dark(#131a30,#e7ecf8);--mute:light-dark(#59637f,#a0abc9);--line:light-dark(#dde2ec,#233158);--line2:light-dark(#a9b2c8,#4a5b8e);--soft:light-dark(#f2f4f9,#0f1a3a);--panel:light-dark(#fff,#0c1634);--band:light-dark(#0b1f4b,#0f2152);--rail:light-dark(#0b1f4b,#8aa2e0);--mag:light-dark(#cc0e57,#ff62a0);--sel:light-dark(#e3e9f9,#1d2d61);--link:light-dark(#1a44b8,#a9c0ff);--fh:"Red Hat Display","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;--ft:"Red Hat Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;--fm:"Red Hat Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"PingFang SC",monospace}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+:root{--g:clamp(16px,2.5vw,40px);--pl:max(var(--g),env(safe-area-inset-left,0px));--pr:max(var(--g),env(safe-area-inset-right,0px))}
+html{scroll-padding-top:calc(var(--tb,52px) + 12px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--ft);overflow-x:clip}
+a{color:var(--link);text-underline-offset:2px}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:var(--pl);padding-right:var(--pr)}
+.wrap{width:100%}
+.wrap>p,.prose{max-width:64em}
+h1,h2,h3{font-family:var(--fh);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(30px,4.2vw,44px);font-weight:800;line-height:1.15;max-width:22em}
+h2{font-size:clamp(22px,2.6vw,27px);line-height:1.3;margin-bottom:20px;max-width:32em}
+h3{font-size:16px;line-height:1.45;margin:26px 0 6px}
+.cols>div>h3:first-child,.three h3{margin-top:0}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 12px;padding-left:1.3em}
+li{margin:4px 0}
+code,pre{font-family:var(--fm);font-size:14px}
+code{background:var(--soft);border-radius:4px;padding:1px 5px;overflow-wrap:anywhere}
+pre{margin:0 0 14px;overflow-x:auto;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 14px;line-height:1.55}
+.small{font-size:14px}
+.mute{color:var(--mute)}
+.tw{overflow-x:auto;margin:6px 0 16px}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.5}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--soft);font-weight:700;white-space:nowrap}
+.nw{white-space:nowrap}
+.note{background:var(--soft);border-radius:10px;padding:12px 14px;font-size:14px;margin:0 0 14px}
+.warn{background:color-mix(in srgb,var(--mag) 10%,var(--bg));border-radius:10px;padding:12px 14px;margin:16px 0}
+.warn b{color:var(--mag)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 52px;align-items:start}
+.cols+.cols,.tw+.cols,.cols+.tw,.cols+h3,.three+.cols{margin-top:22px}
+section.band{border-bottom:1px solid var(--line)}
+details{margin:6px 0 16px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.btn,.chip,.tab{font:600 14px var(--ft);color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+.btn:hover,.chip:hover,.tab:hover{border-color:var(--mag)}
+.btn:focus-visible,.chip:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--mag);outline-offset:2px}
+.chip{border-radius:999px;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.codebar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;margin:14px 0 6px;font-size:14px;color:var(--mute)}
+.toc{display:flex;flex-wrap:wrap;column-gap:22px;background:var(--bg);border-bottom:1px solid var(--line);padding-left:var(--pl);padding-right:var(--pr);font-size:14px}
+.toc a{flex:none;white-space:nowrap;color:var(--ink);text-decoration:none;padding:12px 0;font-weight:500}
+.toc a:hover{color:var(--mag)}
+.topbar{position:sticky;top:0;display:flex;flex-wrap:wrap;align-items:center;column-gap:24px;background:var(--bg);border-bottom:1px solid var(--line);padding-left:var(--pl);padding-right:var(--pr);font-size:14px;z-index:10}
+.brand{font:800 16px var(--fh);color:var(--ink);text-decoration:none;padding:10px 0;flex:none}
+.chs{display:flex;flex-wrap:wrap;column-gap:18px;flex:1 1 0}
+.chs a{flex:none;white-space:nowrap;color:var(--mute);text-decoration:none;padding:10px 0 8px;font-weight:500;border-bottom:2px solid transparent}
+.chs a:hover{color:var(--ink)}
+.chs a[aria-current=true]{color:var(--ink);border-bottom-color:var(--mag)}
+@media(max-width:600px){.brand{display:none}.chs{column-gap:14px}.chs a{padding:8px 0 6px}}
+.top{background:var(--band);color:#fff}
+.top .lead{color:#d3dcf4;max-width:52em;margin:14px 0 0}
+.ex{margin-top:28px;background:var(--panel);color:var(--ink);border-radius:14px;overflow:hidden;border:1px solid color-mix(in srgb,#fff 14%,transparent)}
+.exhead{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--line);font-size:14px}
+.exhead b{font:700 16px var(--fh);margin-right:10px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .s1{stroke:var(--line2);fill:none;stroke-width:1.5}
+.legend .s2{stroke:var(--ink);fill:none;stroke-width:1.8}
+.legend .s3{fill:var(--mag)}
+.exbody{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.fig{position:relative;min-height:420px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.insp{padding:16px 18px;border-left:1px solid var(--line);font-size:14px}
+.kind{font-weight:700;color:var(--mute);margin-bottom:6px}
+.dn{font:14px/1.5 var(--fm);color:var(--mute);background:var(--soft);border-radius:8px;padding:8px 10px;overflow-wrap:anywhere}
+.dn b{color:var(--ink)}
+.rdn{margin:8px 0 6px}
+.facts{margin:0;padding-left:1.2em}
+.ldif{max-height:300px;overflow:auto;white-space:pre;margin:0 0 8px}
+.ldif .k{color:var(--link)}
+.ldif .c{color:var(--mute)}
+.search{border-top:1px solid var(--line);padding:16px 18px 18px;display:grid;gap:12px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end}
+.fl{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.ctl .fl{flex:1 1 320px}
+select,input[type=text]{font:16px var(--fm);color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:8px 10px;min-height:44px;width:100%}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label{display:flex;align-items:center;min-height:42px;padding:0 16px;font:14px var(--fm);color:var(--ink);cursor:pointer}
+.seg label+input+label{border-left:1px solid var(--line2)}
+.seg input:checked+label{background:var(--ink);color:var(--bg)}
+.seg input:focus-visible+label{outline:2px solid var(--mag);outline-offset:-3px}
+.pnote{margin:0;font-size:14px;color:var(--mute);min-height:1.5em}
+.res{margin:0;font-size:14px}
+.res .n,.err{color:var(--mag)}
+#cmd{margin:0;white-space:pre}
+#tree text{font:14px var(--fm);fill:var(--ink)}
+#tree .cn{font:14px var(--ft);fill:var(--mute)}
+#tree .br{fill:none;stroke:var(--line2);stroke-width:1.4}
+#tree .arc{fill:none;stroke:var(--mute);stroke-width:1.3;opacity:.5}
+#tree .arc.on{stroke:var(--ink);stroke-width:2;opacity:1}
+#tree .ld{stroke:var(--mute);stroke-dasharray:1 4;stroke-linecap:round;opacity:.7}
+#tree .dot,#tree .ahp{fill:var(--mute)}
+#tree .ahp2,#tree .hole{fill:var(--ink)}
+#tree .ic{fill:var(--panel);stroke:var(--ink);stroke-width:1.4}
+#tree .selr{fill:var(--sel)}
+#tree .hitbox{fill:transparent;cursor:pointer}
+#tree .row.hit .lab{fill:var(--mag);font-weight:600}
+#tree .hd{fill:var(--mag)}
+#tree .pop{animation:pop .4s ease-out;transform-box:fill-box;transform-origin:center}
+#tree .row:focus{outline:none}
+#tree .row:focus-visible .hitbox{stroke:var(--mag);stroke-width:2}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.seq{position:relative;display:grid;gap:10px;font-size:14px;line-height:1.4;padding-bottom:6px}
+.seq::before{content:"";position:absolute;top:34px;bottom:0;left:0;right:0;background:linear-gradient(var(--line2),var(--line2)) 16.667% 0/1px 100% no-repeat,linear-gradient(var(--line2),var(--line2)) 50% 0/1px 100% no-repeat,linear-gradient(var(--line2),var(--line2)) 83.333% 0/1px 100% no-repeat}
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;position:relative;z-index:1}
+.who span{margin:0 4px;background:var(--band);color:#fff;border-radius:8px;padding:5px 4px;font-weight:700}
+.m{position:relative;z-index:1;padding:0 8px 7px;text-align:center}
+.m::after{content:"";position:absolute;left:0;right:0;bottom:0;border-bottom:1.6px solid currentColor}
+.m::before{content:"";position:absolute;bottom:-4.2px;border-style:solid;border-color:transparent}
+.m.r::before{right:-2px;border-width:5px 0 5px 9px;border-left-color:currentColor}
+.m.l::before{left:-2px;border-width:5px 9px 5px 0;border-right-color:currentColor}
+.m.ret{color:var(--mute)}
+.m.ret::after{border-bottom-style:dashed}
+.m.key{color:var(--mag);font-weight:700}
+.m.ab{margin-left:16.667%;width:33.333%}
+.m.bc{margin-left:50%;width:33.333%}
+.seq .nt{position:relative;z-index:1;justify-self:center;width:min(60%,320px);background:var(--panel);border:1px solid var(--line2);border-radius:8px;padding:7px 10px;text-align:center}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--mute);margin-top:10px}
+.gfig svg{display:block;width:100%;height:auto;max-width:560px;color:var(--ink)}
+.gfig .zone{fill:color-mix(in srgb,var(--ink) 4%,transparent);stroke:var(--line2);stroke-dasharray:4 4}
+.gfig .box{fill:var(--panel);stroke:var(--line2);stroke-width:1.2}
+.gfig text{font:12px var(--fm);fill:currentColor}
+.gfig .hl{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.gfig .bt{font-weight:600;font-size:13px}
+.gfig .zl{fill:var(--mute);font-weight:600}
+.gfig .cj{font-family:var(--ft)}
+.gfig .ln{stroke:currentColor;stroke-width:1.5;fill:none}
+.gfig .ds{stroke-dasharray:5 4}
+.gfig .mg{stroke:var(--mag);stroke-width:2;fill:none;stroke-dasharray:2 5;stroke-linecap:round}
+.gfig .mt{fill:var(--mag);font:600 13px var(--ft)}
+.gfig .arr{fill:currentColor}
+.gfig .arm{fill:var(--mag)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 44px;margin:26px 0 6px}
+.three>div{border-top:1px solid var(--line2);padding-top:14px}
+.cmp{display:grid;gap:10px;margin-top:12px}
+.cmp pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}
+.verdict{font-size:14px;margin:0}
+.bad{color:var(--mag)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.route{list-style:none;margin:6px 0 30px;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px;position:relative}
+.route::before{content:"";position:absolute;left:9px;right:9px;top:8px;height:3px;background:var(--rail);border-radius:2px}
+.route li{position:relative;margin:0;padding-top:34px;font-size:14px}
+.route li::before{content:"";position:absolute;left:0;top:0;width:19px;height:19px;border-radius:50%;background:var(--bg);border:3px solid var(--rail)}
+.route li:first-child::before{background:var(--mag);border-color:var(--mag)}
+.route b{display:block;font:700 16px var(--fh);margin-bottom:4px}
+.route .ok{display:block;margin-top:6px;color:var(--mute)}
+.pits{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:0 44px}
+.pits li{margin:0;padding:12px 0;border-top:1px solid var(--line)}
+.pits b{display:block}
+.check{list-style:none;padding:0;margin:0 0 8px}
+.check li{margin:0;border-bottom:1px solid var(--line)}
+.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;min-height:44px;cursor:pointer}
+.check input{width:20px;height:20px;margin:3px 0 0;flex:none;accent-color:var(--mag)}
+.check input:checked+span{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--line2)}
+.refs li{margin:6px 0}
+@media(max-width:900px){.cols,.three,.exbody{grid-template-columns:minmax(0,1fr)}.insp{border-left:0;border-top:1px solid var(--line)}.route{grid-template-columns:minmax(0,1fr);gap:16px}.route::before{left:8px;right:auto;top:6px;bottom:6px;width:3px;height:auto}.route li{padding:0 0 0 36px}}
+@media(max-width:600px){th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.fig{min-height:400px}}
+.cht{font-size:clamp(28px,3.8vw,40px);font-weight:800;line-height:1.18;max-width:24em;color:#fff}
+.next{margin:0;padding:22px var(--pr) 22px var(--pl);border-bottom:1px solid var(--line);font-weight:600}
+.next a{text-decoration:none}
+.next a:hover{text-decoration:underline}
+.panel{margin-top:26px;background:var(--panel);color:var(--ink);border-radius:14px;border:1px solid color-mix(in srgb,#fff 14%,transparent);padding:clamp(14px,2vw,22px)}
+.panel>b:first-child{display:block;font:700 16px var(--fh);margin-bottom:10px}
+.pp{display:inline-block;font:600 13px var(--fm);padding:2px 8px;border-radius:999px;white-space:nowrap;color:var(--pc);background:color-mix(in srgb,var(--pc) 12%,transparent);border:1px solid color-mix(in srgb,var(--pc) 35%,transparent)}
+.p-ldap{--pc:var(--link)}
+.p-krb{--pc:light-dark(#9a4a00,#ffb36b)}
+.p-rad{--pc:light-dark(#6a3aa2,#cfb0ff)}
+.p-fed{--pc:var(--mag)}
+.p-scim{--pc:light-dark(#00707a,#62d3dc)}
+.map{display:grid;grid-template-columns:minmax(0,.9fr) auto minmax(0,1fr) auto minmax(0,1.5fr);gap:14px;align-items:center}
+.mcol{display:grid;gap:10px}
+.mcol>b{font-size:14px;color:var(--mute)}
+.node{border:1px solid var(--line2);border-radius:10px;padding:8px 12px;font-weight:700}
+.node small,.lane small{display:block;font-weight:400;font-size:14px;color:var(--mute)}
+.arrow{display:grid;justify-items:center;gap:2px;color:var(--mute);font-size:14px;font-weight:600}
+.arrow i{font-style:normal;font-size:24px;line-height:1}
+.dirbox{background:var(--ink);color:var(--bg);border-radius:14px;padding:16px;text-align:center}
+.dirbox b{display:block;font:800 16px var(--fh)}
+.dirbox span{display:block;font-size:14px;opacity:.85}
+.dirbox svg{display:block;width:100%;max-width:230px;height:auto;margin:12px auto}
+.dirbox svg text{font:12px var(--fm);fill:currentColor}
+.dirbox svg .t{stroke:currentColor;stroke-width:1.4;fill:none;opacity:.7}
+.dirbox svg .d{fill:currentColor}
+.lane{display:grid;grid-template-columns:8.4em minmax(0,1fr);gap:0 12px;align-items:center;border-bottom:1px solid var(--line);padding:7px 0}
+.lane:last-child{border-bottom:0}
+.lane .pp{justify-self:start}
+@media(max-width:860px){.map{grid-template-columns:minmax(0,1fr)}.arrow i{transform:rotate(90deg)}}
+.five{margin:0 0 8px;padding-left:1.4em;display:grid;gap:8px;max-width:52em}
+.five li{margin:0}
+.chgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px 34px;margin-top:6px}
+.chgrid a{display:block;color:var(--ink);text-decoration:none;border-top:1px solid var(--line2);padding-top:12px}
+.chgrid a b{display:block;font:700 16px var(--fh);color:var(--link);margin-bottom:2px}
+.chgrid a span{font-size:14px;color:var(--mute)}
+.chgrid a:hover b{text-decoration:underline}
+.era{display:flex;gap:4px;margin-top:26px;border-radius:12px;overflow:hidden}
+.era>div{flex:var(--y) 1 0;padding:12px 12px 14px;color:#fff;background:rgba(255,255,255,var(--k))}
+.era b{display:block;font:700 16px var(--fh)}
+.era .yr{display:block;font:600 14px var(--fm);color:#c9d4f2;margin-bottom:6px}
+.era ul{list-style:none;margin:0;padding:0;font-size:14px;color:#e4eafb}
+.era li{margin:5px 0;line-height:1.45}
+.era li span{font-family:var(--fm);color:#fff;margin-right:6px}
+@media(max-width:1100px){.era{flex-direction:column}.era>div{flex:none}}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px 28px;margin:10px 0 16px}
+.mini .cap{fill:var(--mute)}
+.mini svg{display:block;width:100%;max-width:420px;height:auto;color:var(--ink)}
+.mini text{font:13px var(--ft);fill:currentColor}
+.mini .ttl{font-weight:700}
+.mini .bx{fill:var(--soft);stroke:var(--line2)}
+.mini .dk{fill:var(--ink)}
+.mini .dkt{fill:var(--bg);font-weight:700}
+.mini .rl{stroke:var(--line2);stroke-width:1.2}
+.mini .ln{stroke:currentColor;stroke-width:1.5;fill:none}
+.mini .arr{fill:currentColor}
+.lin{list-style:none;margin:0;padding:0}
+.lin li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:10px 0;border-top:1px solid var(--line);margin:0}
+.lin .n{border:1px solid var(--line2);border-radius:8px;padding:2px 10px;font-size:14px;background:var(--bg)}
+.lin .n.now{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lin .to{color:var(--mute)}
+.lin .n i{font-style:normal;font-family:var(--fm);color:var(--mute);margin-left:6px}
+.lin .n.now i{color:inherit;opacity:.75}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 14px;font-size:14px}
+.flow .n{border:1px solid var(--line2);border-radius:8px;padding:4px 10px;background:var(--bg)}
+.flow .n.dk{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.flow .to{color:var(--mute);font-family:var(--fm)}
+.prow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:4px 18px;align-items:start;padding:7px 0;border-top:1px solid var(--line)}
+.prow:first-of-type{border-top:0}
+.hx{font:14px/1.6 var(--fm);overflow-wrap:anywhere;padding-left:calc(var(--d,0)*22px)}
+.hx b{font-weight:600;background:var(--sel);border-radius:4px;padding:1px 4px}
+.ds{font-size:14px}
+.prow.key .ds,.prow.key .hx{color:var(--mag)}
+.prow.key .hx b{background:color-mix(in srgb,var(--mag) 16%,transparent)}
+.pfoot{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px;margin:4px 0 0}
+@media(max-width:700px){.prow{grid-template-columns:minmax(0,1fr)}.ds{padding-left:calc(var(--d,0)*22px)}}
+.four{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:20px 32px}
+.four>div{border-top:1px solid var(--line2);padding-top:12px}
+.four h3{margin-top:0}
+.four p{font-size:14px;margin-bottom:8px}
+.four .q{color:var(--mute)}
+.m.ac{margin-left:16.667%;width:66.667%}
+.seq.small{max-width:520px}
+.day{list-style:none;margin:0;padding:0}
+.day li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:4px 16px;padding:12px 0;border-top:1px solid var(--line);margin:0}
+.day li:first-child{border-top:0}
+.day time{font:800 clamp(20px,2.4vw,26px)/1.15 var(--fh);font-variant-numeric:tabular-nums;white-space:nowrap}
+.day p{margin:2px 0 6px;font-size:14px}
+.day .pp{margin:0 6px 4px 0}
+.day small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.day li.end time{color:var(--mag)}
+.lcols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.lcol{display:grid;gap:6px;align-content:start}
+.lcell{border:1px solid var(--line2);border-radius:10px;padding:8px 10px;font-size:14px;background:var(--panel)}
+.lcell b{display:block;font-size:16px}
+.lcell.mid{background:var(--soft)}
+.lcell.pc{border-style:dashed;text-align:center}
+.ldown{justify-self:center;color:var(--mute);line-height:1}
+.lbase{margin-top:12px;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 16px;text-align:center;font-size:14px}
+.lbase b{display:block;font:800 16px var(--fh)}
+@media(max-width:860px){.lcols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.lcols{grid-template-columns:minmax(0,1fr)}}
+.gloss{columns:3 320px;column-gap:44px;margin:0}
+.gloss div{break-inside:avoid;padding:8px 0;border-top:1px solid var(--line)}
+.gloss dt{font-weight:700}
+.gloss dd{margin:2px 0 0;font-size:14px}
+.pros{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 44px}
+@media(prefers-reduced-motion:reduce){#tree .pop{animation:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<nav class="topbar" aria-label="章节">
+  <a class="brand" href="#overview">LDAP 全面指南</a>
+  <div class="chs" id="chs">
+    <a href="#overview">总览</a><a href="#history">背景与历史</a><a href="#design">设计与原理</a><a href="#uses">用途与场景</a><a href="#usage">使用</a><a href="#app">接入应用</a><a href="#ecosystem">生态集成</a><a href="#appendix">路线与术语</a>
+  </div>
+</nav>
+
+<main>
+
+<article class="ch" id="overview">
+<header class="band top">
+<div class="wrap">
+  <h1>LDAP 全面指南：它从哪里来，怎么设计，用在哪里，怎样和其他系统配合</h1>
+  <p class="lead">LDAP 是访问“目录服务”的标准协议。目录里存着公司的人、组、电脑和服务账号，几乎所有需要回答“你是谁、你属于哪个组”的系统，最后都会来读它。这份指南先讲来历和设计，再讲用途和日常操作，最后讲怎样接入你的应用，以及它和 Kerberos、RADIUS、SAML、OIDC、SCIM 等身份技术的分工。</p>
+  <div class="panel">
+    <b>LDAP 在公司 IT 里的位置</b>
+    <div class="map" role="img" aria-label="左边的人事系统、IT 管理员和员工自助写入目录；中间是目录服务；右边五类系统通过不同协议读取目录">
+      <div class="mcol">
+        <b>谁写入</b>
+        <div class="node">人事系统<small>入职、调岗、离职，触发建号和禁用</small></div>
+        <div class="node">IT 管理员<small>建组、授权、重置密码</small></div>
+        <div class="node">员工自助<small>修改密码和联系方式</small></div>
+      </div>
+      <div class="arrow"><i>→</i>写入</div>
+      <div class="mcol">
+        <div class="dirbox">
+          <b>目录服务</b>
+          <span>Active Directory、OpenLDAP、FreeIPA</span>
+          <svg viewBox="0 0 230 112" aria-hidden="true">
+            <path class="t" d="M115 18L40 46M115 18V46M115 18L190 46M40 72L24 94M40 72V94M40 72L56 94M115 72L103 94M115 72L127 94M190 72L178 94M190 72L202 94"/>
+            <circle class="d" cx="115" cy="13" r="5"/>
+            <text x="124" y="15">dc=example</text>
+            <circle class="d" cx="40" cy="50" r="4.5"/><circle class="d" cx="115" cy="50" r="4.5"/><circle class="d" cx="190" cy="50" r="4.5"/>
+            <text x="40" y="67" text-anchor="middle">ou=People</text>
+            <text x="115" y="67" text-anchor="middle">ou=Groups</text>
+            <text x="190" y="67" text-anchor="middle">ou=Hosts</text>
+            <g class="d"><circle cx="24" cy="98" r="3.5"/><circle cx="40" cy="98" r="3.5"/><circle cx="56" cy="98" r="3.5"/><circle cx="103" cy="98" r="3.5"/><circle cx="127" cy="98" r="3.5"/><circle cx="178" cy="98" r="3.5"/><circle cx="202" cy="98" r="3.5"/></g>
+          </svg>
+          <span>人、组、电脑、服务账号、证书</span>
+        </div>
+      </div>
+      <div class="arrow"><i>→</i>读取</div>
+      <div class="mcol">
+        <b>谁读取</b>
+        <div class="lane"><span class="pp p-ldap">LDAP</span><div><b>应用直连</b><small>GitLab、Jenkins、Grafana、数据库、你的应用</small></div></div>
+        <div class="lane"><span class="pp p-fed">OIDC、SAML</span><div><b>经身份提供方</b><small>Keycloak、Entra ID、Okta，再到 SaaS 和云平台</small></div></div>
+        <div class="lane"><span class="pp p-krb">Kerberos、SSSD</span><div><b>操作系统</b><small>Windows 域登录，Linux 的 SSH 和 sudo</small></div></div>
+        <div class="lane"><span class="pp p-rad">RADIUS</span><div><b>网络接入</b><small>VPN、Wi‑Fi、交换机和防火墙</small></div></div>
+        <div class="lane"><span class="pp p-scim">同步、SCIM</span><div><b>云目录和 SaaS 账号</b><small>同步到 Entra ID，再预配到各个 SaaS</small></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</header>
+<section class="band"><div class="wrap">
+  <div class="cols">
+    <div>
+      <h2>先记住五句话</h2>
+      <ol class="five">
+        <li><b>LDAP 是协议，目录是数据。</b>目录服务器（AD、OpenLDAP 等）存数据，LDAP 规定客户端怎样连上去认证、查询和修改。</li>
+        <li><b>数据是一棵树。</b>每个条目有全局唯一的 DN 和一组属性，objectClass 决定它能有哪些属性。</li>
+        <li><b>两个操作最重要。</b>Bind 校验身份，Search 读取数据；应用接入的标准做法是“先搜索、再绑定”。</li>
+        <li><b>组是引用，不是层级。</b>组的 member 属性指向成员的 DN；授权看组，不看人放在哪个 OU。</li>
+        <li><b>今天它常在幕后。</b>身份提供方（IdP）把 LDAP 当数据源，对外讲 SAML 和 OIDC；账号再用 SCIM 推到各个 SaaS。</li>
+      </ol>
+    </div>
+    <div>
+      <h2>怎么读这份指南</h2>
+      <div class="chgrid">
+        <a href="#history"><b>背景与历史</b><span>X.500、LDAP 的诞生、主要实现的家谱，以及云时代的位置。</span></a>
+        <a href="#design"><b>设计与原理</b><span>四个模型、二进制协议、分布与复制、schema、存储和安全。</span></a>
+        <a href="#uses"><b>用途与场景</b><span>一个员工的一天：目录被谁读、读了什么，哪些东西不该放进去。</span></a>
+        <a href="#usage"><b>使用</b><span>在示例目录树上动手：条目、操作、过滤器、用户与组。</span></a>
+        <a href="#app"><b>接入你的应用</b><span>先搜索再绑定、三种语言的代码、探索命令、上线检查。</span></a>
+        <a href="#ecosystem"><b>生态集成</b><span>和 Kerberos、RADIUS、IdP、SCIM、Linux 以及常见软件怎样配合。</span></a>
+        <a href="#appendix"><b>路线与术语</b><span>学习路线、术语表和参考资料。</span></a>
+      </div>
+    </div>
+  </div>
+</div></section>
+<p class="next"><a href="#history">下一章：背景与历史 →</a></p>
+</article>
+
+<article class="ch" id="history">
+<header class="band top">
+<div class="wrap">
+  <h2 class="cht">背景与历史：从 X.500 的全球电话簿，到今天企业身份的底座</h2>
+  <p class="lead">LDAP 诞生于 1993 年，起初只是 X.500 目录的一个“轻量入口”；后来独立的 LDAP 服务器取代了 X.500 本身。三十多年里，它成了企业账号体系的公共语言；到了云时代，又退到幕后，成为身份平台背后的数据源。</p>
+  <div class="era" role="img" aria-label="LDAP 的五个时期：1988 到 1992 年 X.500 时代；1993 到 1996 年 LDAP 诞生；1997 到 2005 年 LDAPv3 与商业化；2006 到 2013 年成熟与普及；2014 年至今云与联合身份">
+    <div style="--y:9;--k:.06"><b>X.500 时代</b><span class="yr">1988–1992</span><ul><li><span>1988</span>X.500 第一版发布</li><li><span>1991</span>DAS、DIXIE 尝试轻量访问</li></ul></div>
+    <div style="--y:8;--k:.10"><b>LDAP 诞生</b><span class="yr">1993–1996</span><ul><li><span>1993</span>RFC 1487 定义 LDAP</li><li><span>1995</span>RFC 1777，即 LDAPv2</li><li><span>1996</span>密歇根大学团队加入 Netscape</li></ul></div>
+    <div style="--y:13;--k:.14"><b>LDAPv3 与商业化</b><span class="yr">1997–2005</span><ul><li><span>1997</span>RFC 2251 定义 LDAPv3</li><li><span>1998</span>OpenLDAP 成立；RFC 2307 让 Unix 账号进入 LDAP</li><li><span>2000</span>Windows 2000 带来 Active Directory</li><li><span>2004</span>Red Hat 收购 Netscape 目录服务器</li></ul></div>
+    <div style="--y:12;--k:.18"><b>成熟与普及</b><span class="yr">2006–2013</span><ul><li><span>2006</span>RFC 4510–4519 修订 LDAPv3</li><li><span>2009</span>389 DS 改名；FreeIPA、SSSD 成型</li><li><span>2011</span>OpenLDAP 推出 LMDB</li><li><span>2012</span>Samba 4 能当 AD 域控</li></ul></div>
+    <div style="--y:17;--k:.22"><b>云与联合身份</b><span class="yr">2014 至今</span><ul><li><span>2014</span>OpenID Connect 发布</li><li><span>2015</span>SCIM 2.0 发布</li><li><span>2023</span>Azure AD 更名 Entra ID；Ping 与 ForgeRock 合并</li></ul></div>
+  </div>
+</div>
+</header>
+
+<section class="band" id="why-dir"><div class="wrap">
+  <h2>为什么需要目录：同一个人，不该在十个系统里各有一份账号</h2>
+  <div class="cols">
+    <div>
+      <p>早期每个系统自己管用户：邮件系统有一张用户表，文件服务器有一张，VPN 又有一张。员工入职要建好几次账号，改密码要改好几处，离职时总有一两个系统忘了删。系统越多，重复和遗漏越严重。</p>
+      <p>目录服务的思路，是把“人和组”单独拿出来集中存一份，所有系统都来这里查。它像一本电子通讯录：大家频繁查阅，偶尔才改；内容按组织层级排列；每个人一页，上面是一组“属性: 值”。</p>
+      <p>要让不同厂商的系统都能来查，就需要一个标准的访问协议。LDAP 就是在这个需求下胜出的标准。</p>
+    </div>
+    <div class="mini">
+      <figure>
+        <svg viewBox="0 0 280 210" role="img" aria-label="没有目录时，四个系统各有一份账号表">
+          <text class="ttl" x="8" y="18">没有目录时</text>
+          <rect class="bx" x="8" y="32" width="126" height="64" rx="8"/><text x="18" y="54">邮件</text>
+          <path class="rl" d="M18 68H124M18 77H124M18 86H96"/>
+          <rect class="bx" x="146" y="32" width="126" height="64" rx="8"/><text x="156" y="54">VPN</text>
+          <path class="rl" d="M156 68H262M156 77H262M156 86H234"/>
+          <rect class="bx" x="8" y="108" width="126" height="64" rx="8"/><text x="18" y="130">Wiki</text>
+          <path class="rl" d="M18 144H124M18 153H124M18 162H96"/>
+          <rect class="bx" x="146" y="108" width="126" height="64" rx="8"/><text x="156" y="130">代码仓库</text>
+          <path class="rl" d="M156 144H262M156 153H262M156 162H234"/>
+          <text class="cap" x="8" y="198">每个系统一份账号，离职要删好几遍</text>
+        </svg>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 280 210" role="img" aria-label="有了目录后，四个系统都去同一个目录查账号">
+          <defs><marker id="hm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arr" d="M0 0L10 5L0 10z"/></marker></defs>
+          <text class="ttl" x="8" y="18">有了目录</text>
+          <rect class="bx" x="8" y="32" width="60" height="34" rx="8"/><text x="38" y="54" text-anchor="middle">邮件</text>
+          <rect class="bx" x="76" y="32" width="60" height="34" rx="8"/><text x="106" y="54" text-anchor="middle">VPN</text>
+          <rect class="bx" x="144" y="32" width="60" height="34" rx="8"/><text x="174" y="54" text-anchor="middle">Wiki</text>
+          <rect class="bx" x="212" y="32" width="60" height="34" rx="8"/><text x="242" y="54" text-anchor="middle">代码库</text>
+          <path class="ln" d="M38 68L80 114" marker-end="url(#hm)"/>
+          <path class="ln" d="M106 68L120 114" marker-end="url(#hm)"/>
+          <path class="ln" d="M174 68L160 114" marker-end="url(#hm)"/>
+          <path class="ln" d="M242 68L200 114" marker-end="url(#hm)"/>
+          <rect class="dk" x="50" y="118" width="180" height="52" rx="10"/>
+          <text class="dkt" x="140" y="149" text-anchor="middle">目录（LDAP / AD）</text>
+          <text class="cap" x="8" y="198">一份账号处处可用，离职只需禁用一次</text>
+        </svg>
+      </figure>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="x500"><div class="wrap">
+  <h2>X.500：一个宏大的全球目录设想，LDAP 继承了它的数据模型</h2>
+  <div class="cols">
+    <div>
+      <p>1988 年，国际电信联盟（当时叫 CCITT）发布了 X.500 系列标准，ISO 随后发布了对应的标准。它设想一本覆盖全世界的电子电话簿：按国家、组织、部门一级级分下去，每个国家、每家公司运营自己那一段，合起来是一棵全球的树。</p>
+      <p>X.500 设计得很完整：客户端（DUA）用 DAP 协议访问服务器（DSA）；服务器之间用 DSP 互相转发请求，用 DISP 复制数据。问题在于它跑在完整的 OSI 七层协议栈上，实现复杂，对当时的 PC 和工作站来说太重了，而互联网很快选择了 TCP/IP。</p>
+      <p>于是 1991 年前后出现了几种“轻量访问”方案，例如 DAS（RFC 1202）和密歇根大学的 DIXIE（RFC 1249）：客户端用简单的 TCP 协议访问一个网关，由网关去说 DAP。LDAP 是这条思路的集大成者。</p>
+      <p>值得记住的是：LDAP 换掉的是访问协议，数据模型几乎原样保留。今天看到的 DN、objectClass，以及 c、o、ou、cn 这些缩写，都是 X.500 的遗产。早期的 DN 也按 X.500 的方式写成 <code>cn=张三,o=Example,c=CN</code>，后来才普遍改用基于域名的 <code>dc=example,dc=com</code>（RFC 2247，1998 年）。</p>
+    </div>
+    <div>
+      <div class="tw"><table class="stack">
+        <thead><tr><th>X.500 概念</th><th>含义</th><th>到了 LDAP</th></tr></thead>
+        <tbody>
+          <tr><td>DIT、DN、RDN</td><td>全球一棵树，用层级名字定位条目</td><td>原样保留</td></tr>
+          <tr><td>属性、objectClass</td><td>条目的数据模型</td><td>原样保留，连 OID 都沿用</td></tr>
+          <tr><td>DSA</td><td>存数据的服务器</td><td>就是 LDAP 服务器</td></tr>
+          <tr><td>DUA</td><td>访问目录的客户端</td><td>就是 LDAP 客户端</td></tr>
+          <tr><td>DAP</td><td>客户端访问协议，跑在 OSI 协议栈上</td><td>被 LDAP 取代，直接跑在 TCP/IP 上</td></tr>
+          <tr><td>DSP</td><td>服务器之间转发请求（链接）</td><td>LDAP 更多用引用，让客户端自己去问</td></tr>
+          <tr><td>DISP</td><td>服务器之间复制数据</td><td>LDAP 没有统一的复制标准，各家自己实现</td></tr>
+          <tr><td>c=CN、o=公司</td><td>按国家和组织命名</td><td>后来更常用 dc=域名 的写法</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="birth"><div class="wrap">
+  <h2>LDAP 的诞生：先做翻译网关，再做独立服务器</h2>
+  <div class="cols">
+    <div>
+      <p>1993 年 7 月，Wengyik Yeong、Tim Howes 和 Steve Kille 发表 RFC 1487，定义了 LDAP。最初的设计很务实：客户端用 LDAP 通过 TCP 连到一个网关，网关把请求翻译成 DAP，再去访问真正的 X.500 服务器。客户端从此不用实现 OSI 协议栈。</p>
+      <p>密歇根大学的 Tim Howes 团队随后迈出了关键一步：既然客户端都只说 LDAP，何不让服务器直接用 LDAP 存取数据？他们做出的 slapd 自己存数据，不再依赖后面的 X.500。从这时起，LDAP 不再只是 X.500 的入口，而是一种独立的目录技术。</p>
+      <p>1995 年，RFC 1777 取代 RFC 1487，也就是通常说的 LDAPv2。1996 年，密歇根大学发布了最后一个版本 3.3，slapd 的核心开发者加入 Netscape，开始做商业目录服务器。</p>
+    </div>
+    <div>
+      <h3>第一步：网关</h3>
+      <div class="flow"><span class="n">客户端</span><span class="to">— LDAP / TCP →</span><span class="n">ldapd 网关</span><span class="to">— DAP / OSI →</span><span class="n">X.500 服务器</span></div>
+      <h3>第二步：独立服务器</h3>
+      <div class="flow"><span class="n">客户端</span><span class="to">— LDAP / TCP →</span><span class="n dk">slapd，自己存数据</span></div>
+      <p class="note">这个转变决定了 LDAP 后来的样子：数据模型来自 X.500，协议和实现却完全属于互联网世界。今天说“LDAP 服务器”，指的就是这种独立的目录服务器。</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="v3"><div class="wrap">
+  <h2>LDAPv3：为扩展而设计，所以一直用到今天</h2>
+  <div class="cols">
+    <div>
+      <p>1997 年 12 月发布的 RFC 2251 定义了 LDAPv3。和 v2 相比，最重要的变化是给协议留了扩展口：任何操作都可以附加“控制”，可以定义新的“扩展操作”，认证可以接入 SASL，服务器还要公开自己的 schema 和能力。各家因此能在不改协议的前提下加功能，这正是 LDAPv3 能用近三十年的原因。</p>
+      <p>2006 年，IETF 把散落在十几份文档里的 LDAPv3 规范整理修订为 RFC 4510–4519，修正了歧义，加强了安全要求。LDAPv2 则在 2003 年被 RFC 3494 列为“历史”状态，不再推荐使用。</p>
+    </div>
+    <div>
+      <div class="tw"><table class="stack">
+        <thead><tr><th>LDAPv3 新增</th><th>作用</th><th>例子</th></tr></thead>
+        <tbody>
+          <tr><td>控制（control）</td><td>给已有操作加参数</td><td>分页、排序、代理授权</td></tr>
+          <tr><td>扩展操作</td><td>定义全新的操作</td><td>StartTLS、改密码、Who am I</td></tr>
+          <tr><td>SASL 认证</td><td>接入任意认证机制</td><td>Kerberos（GSSAPI）、客户端证书</td></tr>
+          <tr><td>引用（referral）</td><td>把请求指向别的服务器</td><td>跨分区、跨域的目录</td></tr>
+          <tr><td>schema 公开</td><td>客户端能读出服务器的 schema</td><td>RootDSE 里的 subschemaSubentry</td></tr>
+          <tr><td>UTF-8</td><td>字符串统一用 UTF-8</td><td>中文姓名、中文部门</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="family"><div class="wrap">
+  <h2>主要实现的家谱：今天的产品大多能追溯到几个源头</h2>
+  <ul class="lin">
+    <li><span class="n">密歇根大学 slapd<i>1993–1996</i></span><span class="to">→</span><span class="n now">OpenLDAP<i>1998 至今</i></span></li>
+    <li><span class="n">Netscape Directory Server<i>1996</i></span><span class="to">→</span><span class="n">iPlanet、Sun ONE</span><span class="to">→</span><span class="n">Sun Java System DS</span><span class="to">→</span><span class="n now">Oracle DSEE</span></li>
+    <li><span class="n">Netscape 目录服务器源码</span><span class="to">→</span><span class="n">Red Hat 收购<i>2004</i></span><span class="to">→</span><span class="n">Fedora Directory Server<i>2005 开源</i></span><span class="to">→</span><span class="n now">389 Directory Server<i>2009 改名</i></span><span class="to">→</span><span class="n now">Red Hat Directory Server、FreeIPA</span></li>
+    <li><span class="n">Sun OpenDS（Java）</span><span class="to">→</span><span class="n now">Oracle Unified Directory</span><span class="to">；分支</span><span class="n">OpenDJ<i>ForgeRock，2010</i></span><span class="to">→</span><span class="n now">PingDS<i>2023 合并后</i></span></li>
+    <li><span class="n">Novell NDS<i>1993</i></span><span class="to">→</span><span class="n now">eDirectory<i>现属 OpenText</i></span></li>
+    <li><span class="n">Exchange 的目录服务</span><span class="to">→</span><span class="n now">Active Directory<i>2000</i></span><span class="to">→</span><span class="n now">AD LDS、Entra Domain Services</span></li>
+    <li><span class="n">Samba</span><span class="to">→</span><span class="n now">Samba 4 AD 域控<i>2012</i></span></li>
+  </ul>
+  <p class="small mute" style="margin-top:10px">深色方框是今天仍在使用的产品。其他还有 IBM Security Directory Server（用 DB2 存储）、Oracle Internet Directory（用 Oracle 数据库存储）、Apache Directory Server（Java），以及面向小团队的轻量实现 lldap、glauth。</p>
+  <div class="cols">
+    <div>
+      <h3>微软：Active Directory 让 LDAP 进入几乎每一家公司</h3>
+      <p>Windows 2000 带来了 Active Directory。它把 LDAP 目录、Kerberos 认证和 DNS 装进同一台域控，用来管理用户、电脑和组策略。随着 Windows 在企业里普及，AD 成了大多数公司事实上的目录，很多人第一次接触 LDAP，其实是在查 AD。</p>
+    </div>
+    <div>
+      <h3>开源：OpenLDAP 和 389 DS 两条主线</h3>
+      <p>1998 年 Kurt Zeilenga 在密歇根大学代码的基础上创立 OpenLDAP 项目，如今由 Symas 的 Howard Chu 主导开发，2011 年推出的 LMDB 存储引擎让它的读性能非常突出。另一条线来自 Netscape：Red Hat 收购后开源，成为 389 Directory Server，FreeIPA 就建立在它之上。</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="unix"><div class="wrap">
+  <h2>Unix 和 Linux：从 NIS 到 LDAP，再到 SSSD 和 FreeIPA</h2>
+  <div class="cols">
+    <div>
+      <p>在 LDAP 之前，Unix 服务器共享账号靠的是 Sun 在 1985 年推出的 NIS（最初叫 Yellow Pages）。NIS 简单好用，但数据是平的，安全性也弱。1998 年的 RFC 2307 定义了 posixAccount、posixGroup 等 objectClass，把 /etc/passwd、/etc/group 里的信息搬进 LDAP，从此 Linux 和 Windows 可以共用一个目录。</p>
+      <p>最早的 Linux 客户端是 nss_ldap 和 pam_ldap 两个模块，后来演变成 nslcd。2009 年前后 Red Hat 推出 SSSD，加入了缓存、离线登录和对 AD 的原生支持，成为今天的主流。</p>
+    </div>
+    <div>
+      <p>Red Hat 还推出了 FreeIPA：把 389 DS（LDAP）、MIT Kerberos、证书服务（Dogtag）和 DNS 组合在一起，给 Linux 世界提供类似 AD 的一站式身份管理，并能和 AD 建立信任关系。</p>
+      <p>这条线说明了一件事：LDAP 擅长存“谁是谁”，但完整的身份系统还需要 Kerberos、证书、DNS 配合。AD 和 FreeIPA 都是这样的组合产品。</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="cloud"><div class="wrap">
+  <h2>云时代：LDAP 从台前退到幕后，但没有消失</h2>
+  <div class="cols">
+    <div>
+      <p>Web 和 SaaS 带来了新需求：用户要在浏览器里登录几十个外部服务，应用也分布在公司网络之外。LDAP 不适合直接暴露在互联网上，于是出现了一批新标准：SAML 2.0（2005 年）负责 Web 单点登录，OAuth 2.0（2012 年）负责授权，OpenID Connect（2014 年）在 OAuth 之上加了身份层，SCIM 2.0（2015 年）负责跨系统建号和删号。</p>
+      <p>微软的云目录 Entra ID（2023 年前叫 Azure AD）对外提供的是 Microsoft Graph API 以及 OIDC、SAML，而不是 LDAP。需要 LDAP 的老应用搬上云时，可以用 Entra Domain Services、AWS Managed Microsoft AD 这类托管服务，或者 JumpCloud、Google Secure LDAP 这类目录即服务。</p>
+    </div>
+    <div>
+      <h3>LDAP 今天的三个位置</h3>
+      <ul>
+        <li><b>公司内部的权威数据源。</b>人和组在 AD 或 LDAP 里维护，其他系统从这里同步。</li>
+        <li><b>身份提供方的后端。</b>Keycloak、Okta、Entra Connect 读 LDAP，对外讲 SAML 和 OIDC。</li>
+        <li><b>基础设施的直接依赖。</b>Linux 服务器、网络设备、数据库和大量内部工具仍然直接说 LDAP。</li>
+      </ul>
+      <p>所以今天学 LDAP，学的是企业身份体系的地基。</p>
+    </div>
+  </div>
+</div></section>
+<p class="next"><a href="#design">下一章：设计与原理 →</a></p>
+</article>
+
+<article class="ch" id="design">
+<header class="band top">
+<div class="wrap">
+  <h2 class="cht">设计与原理：为“读多写少、分布各地”而生的协议</h2>
+  <p class="lead">LDAP 的设计可以拆成四个模型：信息模型规定数据长什么样，命名模型规定数据放在哪，功能模型规定能做哪些操作，安全模型规定谁能做。协议本身是一串二进制消息，下面就是一次登录请求在网线上的真实字节。</p>
+  <figure class="panel">
+    <b>一次简单绑定请求，共 46 字节</b>
+    <div class="prow"><span class="hx"><b>30 2c</b></span><span class="ds">LDAPMessage：一个 SEQUENCE，后面还有 44 字节</span></div>
+    <div class="prow" style="--d:1"><span class="hx"><b>02 01</b> 01</span><span class="ds">messageID = 1。客户端给每个请求编号，响应带回同一个编号</span></div>
+    <div class="prow" style="--d:1"><span class="hx"><b>60 27</b></span><span class="ds">BindRequest：[APPLICATION 0]，后面还有 39 字节</span></div>
+    <div class="prow" style="--d:2"><span class="hx"><b>02 01</b> 03</span><span class="ds">version = 3</span></div>
+    <div class="prow" style="--d:2"><span class="hx"><b>04 1a</b> 63 6e 3d 61 64 6d 69 6e 2c 64 63 3d 65 78 61 6d 70 6c 65 2c 64 63 3d 63 6f 6d</span><span class="ds">name：26 字节的字符串 cn=admin,dc=example,dc=com</span></div>
+    <div class="prow key" style="--d:2"><span class="hx"><b>80 06</b> 73 65 63 72 65 74</span><span class="ds">simple 认证：[0]，6 字节，就是密码 secret 本身。没有 TLS 时，网络上谁都能看到</span></div>
+    <p class="pfoot">每个字段都是“类型、长度、值”三段，这叫 BER 编码，灰底的是类型和长度。服务器的回复是 <code>30 0c 02 01 01 61 07 0a 01 00 04 00 04 00</code>：messageID 1，BindResponse，resultCode 0，也就是成功。</p>
+  </figure>
+</div>
+</header>
+
+<section class="band" id="models"><div class="wrap">
+  <h2>四个模型：数据长什么样、放在哪、能做什么、谁能做</h2>
+  <div class="four">
+    <div><h3>信息模型</h3><p class="q">数据长什么样？</p><p>条目由属性组成，属性可以多值；objectClass 规定必须有和可以有的属性；schema 用 OID 定义每个属性的语法和比较规则。</p><p><b>取舍：</b>全行业共享 inetOrgPerson 这类标准 schema，换一家产品，数据照样能读；代价是扩展要守 OID 的规矩。</p></div>
+    <div><h3>命名模型</h3><p class="q">数据放在哪、怎么称呼？</p><p>条目排成一棵树（DIT），每个条目用 DN 定位；一台服务器负责一棵或几棵子树，叫命名上下文。</p><p><b>取舍：</b>层级命名便于按子树分区、复制和委派管理；代价是改名或挪 OU 都会改变 DN。</p></div>
+    <div><h3>功能模型</h3><p class="q">能做什么？</p><p>查询类：Search、Compare；更新类：Add、Delete、Modify、ModifyDN；认证与会话：Bind、Unbind、Abandon；外加可自定义的 Extended。</p><p><b>取舍：</b>操作少而通用，靠控制和扩展操作演进；没有 join，也没有跨条目事务。</p></div>
+    <div><h3>安全模型</h3><p class="q">谁能做？</p><p>认证：匿名、简单绑定、SASL；加密：TLS；授权：服务器上的访问控制规则；另有密码策略。</p><p><b>取舍：</b>认证和加密有标准，访问控制却从未统一，每家产品各写各的。</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="vsdb"><div class="wrap">
+  <h2>目录不是数据库：每个设计都在为“大量读、少量写”让路</h2>
+  <div class="cols">
+    <div>
+      <p>一家公司的员工数据一天改不了几次，却要被读成千上万次：每次登录、每次查通讯录、每台服务器的每次权限检查。目录的设计就围绕这个比例展开：读要快、要能在各地复制；写慢一点、一致性松一点都可以接受。</p>
+      <p>这也解释了 LDAP 的很多“怪”地方。没有 join，是因为关系用 DN 引用就够了，查询保持简单，才好在任意副本上快速执行；没有跨条目事务，是因为多副本、多处写入时很难实现；schema 在全行业共享，是因为同一份目录要被不同厂商的系统一起读。</p>
+    </div>
+    <div class="tw"><table class="stack">
+      <thead><tr><th>方面</th><th>目录（LDAP）</th><th>关系数据库</th></tr></thead>
+      <tbody>
+        <tr><td>数据形状</td><td>树状条目，属性可多值</td><td>表和行，列通常单值</td></tr>
+        <tr><td>读写比例</td><td>为大量读、少量写优化</td><td>读写兼顾</td></tr>
+        <tr><td>关系</td><td>用 DN 引用（如 member），没有 join</td><td>外键和 join</td></tr>
+        <tr><td>事务</td><td>单个条目的修改是原子的；跨条目事务基本没有（RFC 5805 很少实现）</td><td>完整的 ACID 事务</td></tr>
+        <tr><td>一致性</td><td>多副本，最终一致</td><td>通常强一致</td></tr>
+        <tr><td>schema</td><td>行业共享的标准 schema，可扩展</td><td>每个应用自己设计</td></tr>
+        <tr><td>访问方式</td><td>标准协议，跨厂商互通</td><td>SQL 方言加各家驱动</td></tr>
+        <tr><td>典型数据</td><td>人、组、设备、证书</td><td>订单、日志、业务数据</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div></section>
+
+<section class="band" id="wire"><div class="wrap">
+  <h2>协议：带编号的二进制消息，一条连接可以同时跑多个请求</h2>
+  <div class="cols">
+    <div>
+      <p>LDAP 消息用 ASN.1 定义、用 BER 编码，这是从 X.500 继承来的。每条消息都带一个 messageID，客户端不必等上一个请求结束就能发下一个，服务器的响应用同一个编号对回去。一次 Search 的结果是一串消息：每个命中的条目一条 SearchResultEntry，最后一条 SearchResultDone 带回结果码。</p>
+      <p>连接是有状态的：Bind 成功后，这条连接上的后续操作都以该身份执行，再次 Bind 就换了身份。StartTLS 能把明文连接升级为加密连接。服务器要异常关闭连接时，会先发一条“断开通知”。</p>
+      <p>扩展靠两种机制，都用 OID 标识；服务器在 RootDSE 的 supportedControl 和 supportedExtension 里公开自己支持哪些：</p>
+      <ul>
+        <li><b>控制：</b>附加在已有操作上，带一个“是否关键”的标志。服务器不认识关键控制时必须拒绝整个操作，不认识非关键控制可以忽略。</li>
+        <li><b>扩展操作：</b>定义全新的请求和响应，例如 StartTLS、Who am I。</li>
+      </ul>
+    </div>
+    <div>
+      <h3>同一条连接上交错进行的两个搜索</h3>
+      <div class="tw"><table>
+        <thead><tr><th>方向</th><th>编号</th><th>消息</th></tr></thead>
+        <tbody>
+          <tr><td class="nw">客户端 → 服务器</td><td>2</td><td>SearchRequest：ou=People，(uid=zhang*)</td></tr>
+          <tr><td class="nw">客户端 → 服务器</td><td>3</td><td>SearchRequest：ou=Groups，(member=…)</td></tr>
+          <tr><td class="nw">服务器 → 客户端</td><td>3</td><td>SearchResultEntry：cn=developers</td></tr>
+          <tr><td class="nw">服务器 → 客户端</td><td>2</td><td>SearchResultEntry：uid=zhangsan</td></tr>
+          <tr><td class="nw">服务器 → 客户端</td><td>3</td><td>SearchResultDone：success</td></tr>
+          <tr><td class="nw">服务器 → 客户端</td><td>2</td><td>SearchResultDone：success</td></tr>
+        </tbody>
+      </table></div>
+      <h3>常见的控制和扩展操作</h3>
+      <div class="tw"><table class="stack">
+        <thead><tr><th>名称</th><th>OID</th><th>用途</th></tr></thead>
+        <tbody>
+          <tr><td>分页（RFC 2696）</td><td><code>1.2.840.113556.1.4.319</code></td><td>分批取回大量结果</td></tr>
+          <tr><td>服务器端排序（RFC 2891）</td><td><code>1.2.840.113556.1.4.473</code></td><td>让服务器排好序再返回</td></tr>
+          <tr><td>ManageDsaIT（RFC 3296）</td><td><code>2.16.840.1.113730.3.4.2</code></td><td>把引用条目当普通条目修改</td></tr>
+          <tr><td>代理授权（RFC 4370）</td><td><code>2.16.840.1.113730.3.4.18</code></td><td>以另一个用户的身份执行操作</td></tr>
+          <tr><td>内容同步（RFC 4533）</td><td><code>1.3.6.1.4.1.4203.1.9.1.1</code></td><td>OpenLDAP 的 syncrepl 复制</td></tr>
+          <tr><td>StartTLS，扩展操作</td><td><code>1.3.6.1.4.1.1466.20037</code></td><td>升级为加密连接</td></tr>
+          <tr><td>Password Modify，扩展操作（RFC 3062）</td><td><code>1.3.6.1.4.1.4203.1.11.1</code></td><td>修改密码</td></tr>
+          <tr><td>Who am I，扩展操作（RFC 4532）</td><td><code>1.3.6.1.4.1.4203.1.11.3</code></td><td>查询当前身份</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small mute">OID 的前缀透露了出处：1.2.840.113556 属于微软，2.16.840.1.113730 属于 Netscape，1.3.6.1.4.1.4203 属于 OpenLDAP。分页控制在微软名下，是因为这份规范主要由微软的工程师撰写。</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="dist"><div class="wrap">
+  <h2>分布式：一棵树可以分给多台服务器，靠引用或链接连起来</h2>
+  <div class="cols">
+    <div>
+      <p>X.500 的设想是全球一棵树、由许多服务器分段负责，LDAP 保留了这个能力。一台服务器负责的子树叫命名上下文，它的根就是“后缀”。子树还可以继续往下分：比如把 ou=China 这一段交给另一台服务器，上层服务器只留一个指向它的引用条目。</p>
+      <p>客户端查到别人负责的部分时，有两种处理方式。<b>引用（referral）</b>：服务器回一个 LDAP URL，让客户端自己去问，这在 LDAP 里最常见。<b>链接（chaining）</b>：服务器替客户端去问，再把结果转回来，客户端察觉不到；OpenLDAP 的 chain 叠加层做的就是这件事。</p>
+      <p>AD 是现实中的例子：每个域是一个分区，每台域控保存本域、配置和 schema 三个命名上下文，DNS 区域还可以放在应用分区里。在林的根部搜索时，AD 会对其他域返回引用；全局编录（端口 3268）保存了全林对象的部分属性，所以跨域搜索通常改用它。</p>
+    </div>
+    <div>
+      <h3>引用：客户端自己跑两趟</h3>
+      <div class="seq small" role="img" aria-label="引用：客户端先问服务器 A，A 返回指向 B 的引用，客户端再去问 B 并得到结果">
+        <div class="who"><span>客户端</span><span>服务器 A</span><span>服务器 B</span></div>
+        <div class="m r ab">① 搜索</div>
+        <div class="m l ab ret">② 引用：去问 B</div>
+        <div class="m r ac">③ 再搜索一次</div>
+        <div class="m l ac ret">④ 结果</div>
+      </div>
+      <h3>链接：服务器替客户端去问</h3>
+      <div class="seq small" role="img" aria-label="链接：客户端问服务器 A，A 去问 B，B 把结果给 A，A 再转给客户端">
+        <div class="who"><span>客户端</span><span>服务器 A</span><span>服务器 B</span></div>
+        <div class="m r ab">① 搜索</div>
+        <div class="m r bc">② 代为查询</div>
+        <div class="m l bc ret">③ 结果</div>
+        <div class="m l ab ret">④ 转回结果</div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="repl"><div class="wrap">
+  <h2>复制：多个副本、最终一致，写入路径要单独设计</h2>
+  <div class="cols">
+    <div>
+      <p>目录要让各地办公室、各个机房都能就近读，还要在某台服务器宕机时继续工作，所以几乎总是多副本部署。</p>
+      <h3>单主复制</h3>
+      <div class="flow"><span class="n dk">主服务器，可写</span><span class="to">— 复制 →</span><span class="n">副本 1，只读</span><span class="n">副本 2，只读</span></div>
+      <p>写只发生在主服务器上。客户端把写请求发给副本时，副本返回引用指向主服务器，或者替它转发。</p>
+      <h3>多主复制</h3>
+      <div class="flow"><span class="n dk">服务器 A</span><span class="to">⇄</span><span class="n dk">服务器 B</span><span class="to">⇄</span><span class="n dk">服务器 C</span></div>
+      <p>每台都能写，相互复制。两边同时改了同一个属性就要裁决：AD 先比版本号，再比修改时间，最后比服务器的 GUID；389 DS 按变更序列号（CSN，里面带时间戳）取最新的一次。</p>
+    </div>
+    <div>
+      <h3>各家怎么实现</h3>
+      <ul>
+        <li><b>OpenLDAP：</b>syncrepl（RFC 4533）。副本定期拉取，或保持长连接接收推送；几台服务器互为提供方，就是多主。</li>
+        <li><b>389 DS：</b>复制协议加变更日志，支持多主；FreeIPA 的多台服务器就靠它保持一致。</li>
+        <li><b>AD：</b>天生多主，用更新序列号（USN）跟踪变化。同一站点内，变更大约 15 秒后通知其他域控；站点之间按计划复制，默认每 180 分钟一次；密码修改会优先发给 PDC 模拟器。</li>
+      </ul>
+      <p>IETF 曾设立 LDUP 工作组，想统一复制协议，但没有形成被各家采用的标准，所以不同厂商的服务器之间不能直接互相复制。</p>
+      <p class="note"><b>对应用的影响：</b>刚写入的数据，马上去另一台副本读可能还读不到。改完密码立即登录、建完账号立即查询，都可能撞上复制延迟。需要写后即读时，读写都指向同一台服务器。</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="schema"><div class="wrap">
+  <h2>schema：用 OID 给每个属性和类型一个全球唯一的编号</h2>
+  <div class="cols">
+    <div>
+      <p>schema 里的每个元素都有一个 OID。下面是 RFC 4519 里 cn 属性和 person 类型的原始定义：</p>
+      <pre>( 2.5.4.3 NAME ( 'cn' 'commonName' ) SUP name )
+
+( 2.5.6.6 NAME 'person' SUP top STRUCTURAL
+    MUST ( sn $ cn )
+    MAY ( userPassword $ telephoneNumber $ seeAlso $ description ) )</pre>
+      <p>属性定义里还有语法（SYNTAX，比如字符串、整数、DN）、匹配规则（EQUALITY、ORDERING、SUBSTR，决定比较时是否区分大小写），以及 SINGLE-VALUE 等标记。cn 通过 <code>SUP name</code> 继承了这些设置。</p>
+      <h3>扩展 schema 的正确做法</h3>
+      <ul>
+        <li>向 IANA 免费申请一个私有企业号（PEN），所有自定义 OID 都放在 <code>1.3.6.1.4.1.你的编号</code> 下面。</li>
+        <li>不改标准定义，新属性挂在自己的辅助型 objectClass 上。</li>
+        <li>名字加公司前缀，避免和别人撞名。</li>
+        <li>所有副本的 schema 必须一致。AD 的 schema 扩展作用于整个林，加上就删不掉，只能停用。</li>
+      </ul>
+    </div>
+    <div>
+      <h3>OID 里藏着历史</h3>
+      <div class="tw"><table class="stack">
+        <thead><tr><th>前缀</th><th>归属</th><th>例子</th></tr></thead>
+        <tbody>
+          <tr><td><code>2.5.4</code>、<code>2.5.6</code></td><td>X.500 的属性和对象类</td><td>cn、sn、person</td></tr>
+          <tr><td><code>0.9.2342.19200300.100</code></td><td>早期互联网目录试点（COSINE）</td><td>uid、mail、dc</td></tr>
+          <tr><td><code>2.16.840.1.113730</code></td><td>Netscape</td><td>inetOrgPerson</td></tr>
+          <tr><td><code>1.2.840.113556</code></td><td>微软</td><td>AD 的属性、分页控制</td></tr>
+          <tr><td><code>1.3.6.1.4.1.4203</code></td><td>OpenLDAP</td><td>Who am I、syncrepl</td></tr>
+          <tr><td><code>1.3.6.1.1</code></td><td>IETF 登记的 LDAP 扩展</td><td>entryUUID</td></tr>
+        </tbody>
+      </table></div>
+      <h3>一个自定义扩展的样子</h3>
+      <pre>attributetype ( 1.3.6.1.4.1.32473.1.1 NAME 'exampleCostCenter'
+    DESC '成本中心编号'
+    EQUALITY caseIgnoreMatch
+    SYNTAX 1.3.6.1.4.1.1466.115.121.1.15 SINGLE-VALUE )
+
+objectclass ( 1.3.6.1.4.1.32473.2.1 NAME 'examplePerson'
+    DESC '公司扩展属性' SUP top AUXILIARY
+    MAY ( exampleCostCenter ) )</pre>
+      <p class="small mute">这是 OpenLDAP 的写法。32473 是 RFC 5612 专门留给文档示例的企业号，实际使用时换成你们自己申请的编号。</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="storage"><div class="wrap">
+  <h2>存储与索引：读得快，靠内存映射和为过滤器建的索引</h2>
+  <div class="cols">
+    <div>
+      <p>LDAP 只规定协议，不规定怎么存。各家的存储引擎不同，但都为读优化：</p>
+      <ul>
+        <li><b>OpenLDAP：</b>back-mdb 后端，底层是 LMDB。它把数据库文件映射进内存，用写时复制的 B+ 树，读者之间互不加锁，读取几乎没有额外开销；同一时刻只允许一个写者。</li>
+        <li><b>AD：</b>用 Windows 的 ESE 存储引擎，数据在域控的 ntds.dit 文件里。</li>
+        <li><b>389 DS：</b>长期使用 Berkeley DB，新版本转向 LMDB。</li>
+      </ul>
+      <p>搜索快不快，主要看过滤器能不能用上索引。没有索引的属性只能逐条扫描，在大目录上会很慢，有的服务器会直接拒绝，或在日志里报警。</p>
+    </div>
+    <div>
+      <div class="tw"><table class="stack">
+        <thead><tr><th>索引类型</th><th>加速哪种过滤器</th><th>例子</th></tr></thead>
+        <tbody>
+          <tr><td>pres（存在）</td><td>有没有这个属性</td><td><code>(mail=*)</code></td></tr>
+          <tr><td>eq（相等）</td><td>等值匹配</td><td><code>(uid=zhangsan)</code></td></tr>
+          <tr><td>sub（子串）</td><td>通配匹配</td><td><code>(cn=张*)</code></td></tr>
+          <tr><td>approx（近似）</td><td>近似匹配</td><td><code>(cn~=zhang)</code></td></tr>
+        </tbody>
+      </table></div>
+      <pre>olcDbIndex: objectClass eq
+olcDbIndex: uid,mail eq,sub
+olcDbIndex: member,memberOf eq
+olcDbIndex: entryUUID eq</pre>
+      <p class="small mute">这是 OpenLDAP 的索引配置示例。AD 的索引在 schema 里用 searchFlags 标记，常用属性默认已经建好。写应用时尽量用有索引的属性过滤，少用以 * 开头的通配，只请求需要的属性。</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="secmodel"><div class="wrap">
+  <h2>安全模型：认证和加密有标准，授权各家自定</h2>
+  <div class="cols">
+    <div>
+      <h3>认证</h3>
+      <p>分匿名、简单绑定（DN + 密码）和 SASL 三类。SASL 是个框架，常见机制有 GSSAPI（用 Kerberos 票据，Windows 域里不用再输密码）、EXTERNAL（用 TLS 客户端证书）、SCRAM（网络上不传明文密码）。</p>
+      <h3>加密</h3>
+      <p>用 LDAPS（636 端口）或 StartTLS（在 389 端口上升级）。AD 还能用 SASL 的签名和加密层保护明文端口；微软在 2020 年前后发布安全公告，推动各家启用 LDAP 签名和通道绑定，防范中间人和中继攻击。</p>
+      <h3>密码存储与策略</h3>
+      <p>OpenLDAP 的 userPassword 存哈希，比如 {SSHA}，新版本可以用 {ARGON2} 等更强的算法；AD 把 NT 哈希和 Kerberos 密钥存在 unicodePwd 等属性里，任何人都无法通过 LDAP 读出。锁定、过期、历史密码由密码策略控制：OpenLDAP 和 389 DS 实现的是 draft-behera-ldap-password-policy 草案（pwdMaxFailure、pwdLockout、pwdMaxAge 等属性），AD 用域策略和细粒度密码策略。</p>
+    </div>
+    <div>
+      <h3>授权：同一个意思，各家写法不同</h3>
+      <p>“服务账号能读 People 子树，用户能改自己的密码，其他人什么都看不到”，在两种开源服务器里分别这样写：</p>
+      <pre># OpenLDAP（cn=config 里的 olcAccess）
+olcAccess: {0}to attrs=userPassword
+  by self write
+  by anonymous auth
+  by * none
+olcAccess: {1}to dn.subtree="ou=People,dc=example,dc=com"
+  by dn.exact="cn=svc-myapp,ou=Services,dc=example,dc=com" read
+  by self read
+  by * none</pre>
+      <pre># 389 DS（写在条目上的 aci 属性）
+aci: (targetattr="cn || mail || uid")(version 3.0; acl "svc-myapp read";
+  allow (read, search, compare)
+  userdn="ldap:///cn=svc-myapp,ou=Services,dc=example,dc=com";)</pre>
+      <p class="small">AD 没有文本形式的规则：每个对象带一个安全描述符，里面是访问控制项（ACE），通常用“委派控制”向导或 PowerShell 设置。</p>
+      <p class="small mute">IETF 曾经起草统一的 LDAP 访问控制模型，最终没有成为标准，所以换一种服务器，权限规则就得重写。</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="tradeoffs"><div class="wrap">
+  <h2>设计的得与失：为什么它能用三十年，又为什么需要 SAML 和 OIDC 来补位</h2>
+  <div class="pros">
+    <div>
+      <h3>做对了什么</h3>
+      <ul>
+        <li><b>标准协议跨厂商互通。</b>同一个客户端可以查 AD、OpenLDAP 和 389 DS。</li>
+        <li><b>层级命名。</b>天然适合按组织分区、复制和委派管理。</li>
+        <li><b>可扩展。</b>控制、扩展操作和 schema 让协议近三十年不用大改。</li>
+        <li><b>为读优化。</b>几千台机器同时查询也撑得住，副本可以放到离用户最近的地方。</li>
+      </ul>
+    </div>
+    <div>
+      <h3>留下的问题</h3>
+      <ul>
+        <li><b>访问控制和复制没有统一标准。</b>换厂商就得重做权限和复制。</li>
+        <li><b>对新手不友好。</b>二进制协议、DN 转义、过滤器语法都要专门学。</li>
+        <li><b>没有事务。</b>跨条目的一致性只能靠应用自己保证。</li>
+        <li><b>不适合直接面向互联网。</b>应用要经手用户密码，也没有现代的授权和多因素认证模型，所以 Web 和 SaaS 时代需要 SAML、OIDC 在前面补位。</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+<p class="next"><a href="#uses">下一章：用途与场景 →</a></p>
+</article>
+
+<article class="ch" id="uses">
+<header class="band top">
+<div class="wrap">
+  <h2 class="cht">用途与场景：一个员工的一天里，目录被读了多少次</h2>
+  <p class="lead">目录本身不显眼，但公司里“你是谁、你能做什么”的问题，大多最后都落到它身上。下面跟着虚构员工张三过一天，看看每一步背后是谁在查目录、查的是什么。</p>
+  <div class="panel">
+    <b>张三的一天（示例）</b>
+    <ol class="day">
+      <li><time>08:50</time><div><b>开机，登录 Windows</b><p>电脑用域账号向域控申请 Kerberos 票据；登录后再通过 LDAP 读取他所在的组和组策略。</p><span class="pp p-krb">Kerberos</span><span class="pp p-ldap">LDAP</span><small>读到：sAMAccountName、memberOf、组策略链接 gPLink</small></div></li>
+      <li><time>08:55</time><div><b>连上办公室 Wi‑Fi</b><p>无线接入点把 802.1X 认证交给 RADIUS 服务器，RADIUS 再去查 AD，按所在的组把他分进办公网的 VLAN。</p><span class="pp p-rad">RADIUS</span><span class="pp p-ldap">LDAP</span><small>读到：账号状态、所在组</small></div></li>
+      <li><time>09:05</time><div><b>在 Outlook 里查同事李四</b><p>全局地址列表（GAL）显示李四的部门、电话和直属上级，这些都来自目录。</p><span class="pp p-ldap">LDAP</span><small>读到：displayName、mail、telephoneNumber、department、manager</small></div></li>
+      <li><time>09:30</time><div><b>SSH 登录 Linux 服务器，用 sudo 重启服务</b><p>服务器上的 SSSD 查到他的 UID、家目录和 SSH 公钥；sudo 规则同样存放在目录里。</p><span class="pp p-krb">SSSD</span><span class="pp p-ldap">LDAP</span><small>读到：uidNumber、homeDirectory、sshPublicKey、sudoRole</small></div></li>
+      <li><time>10:15</time><div><b>打开 GitLab 和 Jenkins</b><p>这两个系统直连 LDAP：先搜到他的 DN，再用他输入的密码做 Bind，然后按组授权。</p><span class="pp p-ldap">LDAP</span><small>读到：uid、mail、所在组</small></div></li>
+      <li><time>11:00</time><div><b>打开公司订阅的 SaaS</b><p>浏览器跳到公司的统一登录页（Keycloak 或 Entra ID）。身份提供方查目录验证他，再签发 SAML 断言或 OIDC 令牌，组信息随令牌一起带过去。</p><span class="pp p-fed">SAML、OIDC</span><span class="pp p-ldap">LDAP</span><small>读到：账号、所在组，转成令牌里的声明</small></div></li>
+      <li><time>15:00</time><div><b>新同事赵六入职</b><p>人事系统建档后，身份管理工具在目录里建号、加组；账号同步到云目录，再用 SCIM 推到各个 SaaS。</p><span class="pp p-scim">同步、SCIM</span><small>写入：新条目、组成员关系</small></div></li>
+      <li><time>17:30</time><div><b>在家连 VPN 加班</b><p>VPN 网关经 RADIUS 或直接用 LDAP 验证账号，再按组决定他能访问哪些网段。</p><span class="pp p-rad">RADIUS</span><span class="pp p-ldap">LDAP</span><small>读到：账号状态、所在组</small></div></li>
+      <li><time>18:00</time><div><b>在自助门户修改密码</b><p>新密码写入目录，所有依赖目录的系统立刻都改用新密码。</p><span class="pp p-ldap">LDAP</span><small>写入：userPassword，或 AD 的 unicodePwd</small></div></li>
+      <li class="end"><time>离职日</time><div><b>管理员禁用账号</b><p>Windows、Wi‑Fi、服务器、GitLab、SaaS 的入口同时关闭。只改一处就全部生效，这是集中目录最大的价值。</p><small>写入：AD 的 userAccountControl，或 OpenLDAP 的锁定属性</small></div></li>
+    </ol>
+  </div>
+</div>
+</header>
+
+<section class="band" id="usecases"><div class="wrap">
+  <h2>按用途归类：目录里存的远不止“人”</h2>
+  <div class="tw"><table class="stack">
+    <thead><tr><th>用途</th><th>目录里存什么</th><th>谁来读</th><th>协议</th></tr></thead>
+    <tbody>
+      <tr><td>统一认证</td><td>账号、密码哈希、账号状态</td><td>应用、操作系统、网络设备</td><td>LDAP Bind、Kerberos、RADIUS</td></tr>
+      <tr><td>授权</td><td>组和成员关系</td><td>应用、sudo、VPN、文件共享</td><td>LDAP</td></tr>
+      <tr><td>通讯录与组织架构</td><td>姓名、邮箱、电话、部门、直属上级</td><td>邮件客户端、内网门户、人事系统</td><td>LDAP、Exchange 地址簿</td></tr>
+      <tr><td>Linux 账号与配置</td><td>UID 和 GID、家目录、sudo 规则、自动挂载表、SSH 公钥</td><td>SSSD、sudo、autofs、sshd</td><td>LDAP</td></tr>
+      <tr><td>Windows 域</td><td>计算机账号、组策略、服务主体名称（SPN）</td><td>Windows 客户端和服务器</td><td>LDAP、Kerberos</td></tr>
+      <tr><td>邮件系统</td><td>邮箱地址、别名、投递目标</td><td>Postfix、Dovecot、Exchange</td><td>LDAP</td></tr>
+      <tr><td>网络接入</td><td>账号和组，对应 VLAN 与访问策略</td><td>RADIUS 服务器</td><td>RADIUS 加 LDAP</td></tr>
+      <tr><td>证书</td><td>用户证书、CA 证书、证书吊销列表（CRL）</td><td>邮件加密、PKI 客户端</td><td>LDAP</td></tr>
+      <tr><td>基础设施配置</td><td>AD 集成的 DNS 区域、打印机、Samba 共享</td><td>DNS、打印、Samba</td><td>LDAP</td></tr>
+      <tr><td>身份平台的后端</td><td>全部用户和组</td><td>Keycloak、Entra Connect、Okta 代理</td><td>LDAP</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="usecases-detail"><div class="wrap">
+  <h2>几个典型场景细看</h2>
+  <div class="cols">
+    <div>
+      <h3>Linux 账号：同一个条目同时服务 Windows 和 Linux</h3>
+      <p>给用户条目加上 posixAccount（RFC 2307）和 ldapPublicKey 两个类，Linux 就能从目录拿到登录所需的一切：</p>
+      <pre>dn: uid=zhangsan,ou=People,dc=example,dc=com
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: ldapPublicKey
+uid: zhangsan
+cn: zhangsan
+sn: Zhang
+uidNumber: 10086
+gidNumber: 10000
+homeDirectory: /home/zhangsan
+loginShell: /bin/bash
+sshPublicKey: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKq… zhangsan@laptop</pre>
+      <p>sudo 规则也可以放进目录，用 sudoRole 条目描述“谁能在哪些机器上运行什么命令”：</p>
+      <pre>dn: cn=ops-restart,ou=SUDOers,dc=example,dc=com
+objectClass: top
+objectClass: sudoRole
+cn: ops-restart
+sudoUser: %ops
+sudoHost: ALL
+sudoCommand: /usr/bin/systemctl restart *</pre>
+      <p class="small mute">sshPublicKey 由 sshd 的 AuthorizedKeysCommand 配合 sss_ssh_authorizedkeys 读取；%ops 表示 ops 这个 Unix 组。</p>
+    </div>
+    <div>
+      <h3>通讯录和组织架构</h3>
+      <p>Outlook 的全局地址列表来自 AD；Thunderbird、macOS 通讯录等客户端可以直接配置 LDAP 地址簿。每个人条目上的 manager 属性指向上级的 DN，AD 还会自动维护反向的 directReports，一棵组织架构树可以直接从目录画出来。</p>
+      <h3>网络接入：RADIUS 在中间</h3>
+      <p>交换机、无线控制器、VPN 网关只会说 RADIUS，由 RADIUS 服务器（FreeRADIUS、微软 NPS）去查目录。要注意认证方式和密码存储的搭配：Windows 客户端常用的 PEAP-MSCHAPv2 需要 NT 哈希，配合 AD（用 NPS，或 Samba 的 ntlm_auth）最顺；纯 OpenLDAP 环境通常改用 EAP-TTLS 加 PAP，由 RADIUS 拿着密码去做 LDAP Bind。</p>
+      <h3>证书</h3>
+      <p>目录也是发布证书的地方：用户证书放在 userCertificate，CA 证书放在 cACertificate，吊销列表放在 certificateRevocationList。AD 证书服务会把 CA 证书和吊销列表发布到 AD，证书里的吊销列表地址常常就是 <code>ldap:///CN=…</code> 形式的 LDAP URL。</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="not-for"><div class="wrap">
+  <h2>哪些东西不该放进 LDAP</h2>
+  <div class="cols">
+    <ul>
+      <li><b>频繁变化的数据。</b>会话、在线状态、计数器、最后访问时间。每次写入都要复制到所有副本，代价很高。</li>
+      <li><b>业务数据和大文件。</b>订单、工单、文档、原尺寸照片，这些放数据库和对象存储。</li>
+      <li><b>需要事务和复杂查询的数据。</b>报表、统计、多表关联，LDAP 都做不了。</li>
+    </ul>
+    <ul>
+      <li><b>应用内部的细粒度权限。</b>目录里放粗粒度的组，比如“谁是管理员”；具体到某个项目、某条记录的权限，留在应用里。</li>
+      <li><b>面向互联网用户的大规模注册登录。</b>通常用专门的客户身份平台，LDAP 不该直接暴露在公网。</li>
+      <li><b>秘密。</b>API 密钥、证书私钥放进密钥管理系统。</li>
+    </ul>
+  </div>
+</div></section>
+<p class="next"><a href="#usage">下一章：使用 →</a></p>
+</article>
+
+<article class="ch" id="usage">
+<header class="band top">
+<div class="wrap">
+  <h2 class="cht">使用：在一棵示例目录树上学会条目、操作和查询</h2>
+  <p class="lead">这一章把日常操作讲透：条目和 DN 怎么读，Bind 和 Search 怎么用，过滤器怎么写，用户和组怎么查。点下面的条目，或者改搜索条件，边看边试。</p>
+
+  <div class="ex">
+    <div class="exhead">
+      <div><b>示例目录 dc=example,dc=com</b><span class="mute">虚构公司的数据。点任意条目看它的 DN 和属性，下面可以对这棵树执行搜索。</span></div>
+      <div class="legend" aria-hidden="true">
+        <span><svg width="22" height="12"><path class="s1" d="M3 1V9H21"/></svg>树线：条目放在哪</span>
+        <span><svg width="20" height="14"><path class="s2" d="M3 2C17 2 17 12 3 12"/></svg>弧线：组的 member 指向谁</span>
+        <span><svg width="12" height="12"><circle class="s3" cx="6" cy="6" r="4.5"/></svg>搜索命中</span>
+      </div>
+    </div>
+    <div class="exbody">
+      <div class="fig"><svg id="tree" role="group" aria-label="示例目录树。用上下方向键在条目间移动。"></svg></div>
+      <div class="insp" aria-live="polite">
+        <div class="kind" id="kind"></div>
+        <div class="dn" id="dn"></div>
+        <p class="rdn" id="rdn"></p>
+        <ul class="facts" id="facts"></ul>
+        <div class="codebar"><span>这个条目的 LDIF</span><button class="btn" id="useBase" type="button">以它为搜索起点</button></div>
+        <pre class="ldif" id="ldif"></pre>
+        <p class="mute" style="margin:0">为便于阅读，中文值直接显示；ldapsearch 实际会输出 Base64，例如 <code>cn:: 5byg5LiJ</code>。</p>
+      </div>
+    </div>
+    <div class="search">
+      <div class="ctl">
+        <label class="fl" for="base">搜索起点 base<select id="base"></select></label>
+        <div class="fl"><span>范围 scope</span>
+          <div class="seg" id="scope" role="radiogroup" aria-label="搜索范围">
+            <input type="radio" name="scope" id="sc-base" value="base"><label for="sc-base">base</label>
+            <input type="radio" name="scope" id="sc-one" value="one"><label for="sc-one">one</label>
+            <input type="radio" name="scope" id="sc-sub" value="sub" checked><label for="sc-sub">sub</label>
+          </div>
+        </div>
+      </div>
+      <label class="fl" for="flt">过滤器 filter<input id="flt" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" value="(objectClass=inetOrgPerson)"></label>
+      <div class="chips" id="pre"></div>
+      <p class="pnote" id="pnote">objectClass 是最常用的“类型”条件。试试上面的预设，或者自己改过滤器。</p>
+      <p class="res" id="res" aria-live="polite"></p>
+      <div class="codebar" style="margin:0"><span>等价的 ldapsearch 命令</span><button class="btn" type="button" data-copy="cmd">复制</button></div>
+      <pre id="cmd"></pre>
+    </div>
+  </div>
+</div>
+</header>
+
+<nav class="toc" aria-label="本章小节">
+  <a href="#what">概念</a><a href="#model">数据模型</a><a href="#ops">操作</a><a href="#filter">过滤器</a><a href="#groups">用户与组</a>
+</nav>
+
+<section class="band" id="what"><div class="wrap">
+  <h2>LDAP 是协议，不是数据库；它访问的“目录”是一棵为查询优化的树</h2>
+  <div class="cols">
+    <div>
+      <p>LDAP（Lightweight Directory Access Protocol，轻量目录访问协议）规定了客户端怎样连上目录服务器、怎样认证、怎样查询和修改数据。它跑在 TCP 上，现行版本是 LDAPv3，标准是 2006 年发布的 RFC 4510–4519。</p>
+      <p>它不是某个产品。Microsoft Active Directory（AD）、OpenLDAP、389 Directory Server（也是 Red Hat Directory Server 和 FreeIPA 的底层）、Oracle 和 Ping（ForgeRock）的目录产品，都说 LDAP。学会这套“通用语”，换一家公司照样用得上；各家不同的主要是 schema（有哪些属性）和少数扩展，后文会把 AD 和 OpenLDAP 的差异单独列出来。</p>
+      <p>“目录”可以理解成公司的电子通讯录：读多写少，数据按层级组织，每条记录是一组“属性: 值”。它擅长按条件快速找人、校验密码、在多台服务器之间复制；不擅长事务和关联查询。LDAP 没有 join，“查某人在哪些组”要么靠反向属性，要么再查一次。</p>
+      <p>名字里的 Lightweight 是相对 X.500 目录的 DAP 协议而言。DN、objectClass，以及 cn、ou、dc 这些缩写都继承自 X.500，所以看上去有点古老，来龙去脉见<a href="#history">背景与历史</a>一章。</p>
+      <p>公司的 LDAP 通常同时承担好几件事：员工账号和密码的唯一来源、部门和权限组、邮件通讯录、Linux 服务器登录、各个内部系统的统一认证。你的应用只是又多了一个读者。</p>
+    </div>
+    <div>
+      <h3>用文件系统来类比</h3>
+      <div class="tw"><table class="stack">
+        <thead><tr><th>文件系统</th><th>LDAP</th><th>例子</th></tr></thead>
+        <tbody>
+          <tr><td>文件或文件夹</td><td>条目 entry</td><td>一个员工、一个组、一个部门</td></tr>
+          <tr><td>完整路径 /home/zhangsan</td><td>DN</td><td><code>uid=zhangsan,ou=People,dc=example,dc=com</code></td></tr>
+          <tr><td>文件名</td><td>RDN</td><td><code>uid=zhangsan</code></td></tr>
+          <tr><td>文件内容</td><td>属性，多数可以多值</td><td><code>mail: zhangsan@example.com</code></td></tr>
+          <tr><td>文件类型</td><td>objectClass</td><td>inetOrgPerson 规定必须有 cn 和 sn</td></tr>
+          <tr><td>根目录 /</td><td>后缀，常作 Base DN</td><td><code>dc=example,dc=com</code></td></tr>
+          <tr><td>find 命令</td><td>Search</td><td>base + scope + filter</td></tr>
+          <tr><td>文件权限</td><td>ACL 访问控制</td><td>服务账号只读，密码不可读</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small mute">顺序正好相反：路径从根写到叶，DN 从叶写到根，和域名、邮箱地址的写法一样。</p>
+      <h3>端口</h3>
+      <div class="tw"><table>
+        <thead><tr><th>端口</th><th>用途</th></tr></thead>
+        <tbody>
+          <tr><td class="nw">389</td><td>LDAP。默认明文，可以用 StartTLS 升级成加密连接</td></tr>
+          <tr><td class="nw">636</td><td>LDAPS，连接一建立就是 TLS</td></tr>
+          <tr><td class="nw">3268、3269</td><td>仅 AD：全局编录（Global Catalog），一次搜遍整个林；前者明文，后者 TLS</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="model"><div class="wrap">
+  <h2>条目 = DN + 一组属性；objectClass 决定它能有哪些属性</h2>
+  <div class="cols">
+    <div>
+      <h3>DN 和 RDN</h3>
+      <p>DN（Distinguished Name）是条目在整棵树里的唯一名字，由若干 RDN 用逗号连接，从叶子一直写到根。<code>uid=zhangsan,ou=People,dc=example,dc=com</code> 读作：dc=com 下的 dc=example 下的 ou=People 里，uid 为 zhangsan 的那个条目。</p>
+      <p>RDN（Relative DN）是 DN 最左边的一段，只要求在同一个父条目下唯一。用哪个属性做 RDN 由建树的人决定：OpenLDAP 习惯用 <code>uid=zhangsan</code>，AD 用的是 <code>CN=张三</code> 这样的显示名。</p>
+      <h3>属性</h3>
+      <p>属性名不区分大小写，mail 和 Mail 是同一个。大多数属性可以有多个值，比如一个人有两个邮箱。值怎么比较由 schema 里的匹配规则决定，多数字符串属性比较时不区分大小写。</p>
+      <h3>objectClass 和 schema</h3>
+      <p>objectClass 是条目的类型标签，一个条目可以有好几个。每个 objectClass 规定必须有（MUST）和可以有（MAY）的属性，而且可以继承：inetOrgPerson 继承 organizationalPerson，后者再继承 person，所以 inetOrgPerson 条目必须有 person 要求的 cn 和 sn。</p>
+      <p>objectClass 分三种。结构型（STRUCTURAL）决定条目“是什么”，每个条目恰好有一条结构型继承链，例如 inetOrgPerson、groupOfNames；辅助型（AUXILIARY）给条目挂上额外属性，例如 posixAccount 增加 uidNumber、homeDirectory；抽象型（ABSTRACT）只用来被继承，例如 top。</p>
+      <p>所有属性类型和 objectClass 的定义合起来叫 schema，包括名字、OID、语法、匹配规则、是否单值。服务器会公开它：RootDSE 里的 subschemaSubentry 指向 schema 条目，可以直接读出来。</p>
+      <h3>操作属性</h3>
+      <p>有些属性由服务器自己维护，比如 createTimestamp、modifyTimestamp、entryUUID，以及（启用了的话）memberOf。它们默认不出现在搜索结果里，要么点名要，要么用特殊的属性名 <code>+</code> 一次全要。</p>
+      <h3>DN 的几条规矩</h3>
+      <ul>
+        <li><b>大小写和空格不敏感。</b><code>CN=Zhang San, OU=People</code> 和 <code>cn=zhang san,ou=people</code> 通常是同一个条目，代码里比较 DN 不要直接比字符串。</li>
+        <li><b>特殊字符要转义。</b>值里出现 <code>, + " \ &lt; &gt; ;</code>，以及开头的空格或 #、结尾的空格，要加反斜杠（RFC 4514）。AD 里常见 <code>CN=Zhang\, San,OU=Staff,…</code>。拼 DN 一律用库的转义函数。</li>
+        <li><b>RDN 可以是多值的。</b>如 <code>cn=张三+employeeNumber=10086</code>，少见但合法。</li>
+        <li><b>DN 会变。</b>改名、调部门挪 OU 都会改 DN。DN 用来定位，不要当主键；主键用 entryUUID（AD 是 objectGUID）。</li>
+      </ul>
+    </div>
+    <div>
+      <h3>LDIF：条目的文本格式</h3>
+      <p>LDIF（RFC 2849）是导入导出和命令行工具使用的纯文本格式。一个条目是一段，以 <code>dn:</code> 开头，条目之间用空行分隔。</p>
+      <pre>dn: uid=zhangsan,ou=People,dc=example,dc=com
+objectClass: top
+objectClass: person
+objectClass: organizationalPerson
+objectClass: inetOrgPerson
+uid: zhangsan
+cn:: 5byg5LiJ
+sn:: 5byg
+givenName:: 5LiJ
+mail: zhangsan@example.com
+title:: 5ZCO56uv5bel56iL5biI</pre>
+      <ul>
+        <li><b>双冒号后面是 Base64。</b>LDIF 只允许 ASCII 明文，中文等值会被编码。<code>5byg5LiJ</code> 解码后是“张三”，<code>5ZCO56uv5bel56iL5biI</code> 是“后端工程师”。终端里用 <code>echo 5byg5LiJ | base64 -d</code> 就能看。</li>
+        <li><b>长行会被折断，</b>续行以一个空格开头；ldapsearch 加 <code>-o ldif-wrap=no</code> 可以关掉折行。</li>
+        <li><b>LDIF 也能描述修改：</b></li>
+      </ul>
+      <pre>dn: uid=zhangsan,ou=People,dc=example,dc=com
+changetype: modify
+replace: title
+title: Tech Lead
+-
+add: mail
+mail: san.zhang@example.com</pre>
+      <h3>常见属性</h3>
+      <div class="tw"><table class="stack">
+        <thead><tr><th>属性</th><th>全称</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td><code>dc</code></td><td>domainComponent</td><td>域名的一段，常用在树根</td></tr>
+          <tr><td><code>ou</code></td><td>organizationalUnitName</td><td>组织单元，相当于文件夹</td></tr>
+          <tr><td><code>cn</code></td><td>commonName</td><td>通用名：人名或组名</td></tr>
+          <tr><td><code>sn</code>、<code>givenName</code></td><td>surname、givenName</td><td>姓、名</td></tr>
+          <tr><td><code>uid</code></td><td>userid</td><td>登录名（OpenLDAP 习惯）</td></tr>
+          <tr><td><code>mail</code></td><td></td><td>邮箱，可以多值</td></tr>
+          <tr><td><code>member</code>、<code>uniqueMember</code></td><td></td><td>组成员的 DN</td></tr>
+          <tr><td><code>memberUid</code></td><td></td><td>posixGroup 成员的用户名，不是 DN</td></tr>
+          <tr><td><code>memberOf</code></td><td></td><td>所属的组，由服务器反向生成</td></tr>
+          <tr><td><code>sAMAccountName</code>、<code>userPrincipalName</code></td><td></td><td>AD 的登录名，以及 zhangsan@corp.example.com 形式的登录名</td></tr>
+          <tr><td><code>entryUUID</code>、<code>objectGUID</code></td><td></td><td>条目永久不变的唯一 ID（OpenLDAP、AD）</td></tr>
+          <tr><td><code>userPassword</code>、<code>unicodePwd</code></td><td></td><td>密码哈希，通常不可读（OpenLDAP、AD）</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="ops"><div class="wrap">
+  <h2>常用操作只有几个：Bind 回答“你是谁”，Search 负责几乎所有读取</h2>
+  <div class="cols">
+    <div>
+      <div class="tw"><table class="stack">
+        <thead><tr><th>操作</th><th>作用</th><th>你的应用会用吗</th></tr></thead>
+        <tbody>
+          <tr><td>Bind</td><td>给当前连接确认身份</td><td>会：服务账号登录；校验用户密码</td></tr>
+          <tr><td>Search</td><td>按 base、scope、filter 查条目</td><td>会：找用户、取属性、查组</td></tr>
+          <tr><td>Compare</td><td>判断某属性是否等于某值</td><td>很少</td></tr>
+          <tr><td>Add、Delete</td><td>新增、删除条目</td><td>一般没有这个权限</td></tr>
+          <tr><td>Modify</td><td>增加、删除、替换属性值</td><td>只在做自助改资料时</td></tr>
+          <tr><td>ModifyDN</td><td>改名或移动条目</td><td>管理工具才用</td></tr>
+          <tr><td>Extended</td><td>扩展操作：StartTLS、Who am I（RFC 4532）、Password Modify（RFC 3062）等</td><td>StartTLS 加密；用户改密码</td></tr>
+          <tr><td>Unbind、Abandon</td><td>关闭连接；放弃进行中的操作</td><td>连接管理</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Bind 的几种方式</h3>
+      <ul>
+        <li><b>匿名：</b>不带 DN 和密码。很多公司已经禁用，或者只允许匿名读 RootDSE。</li>
+        <li><b>简单绑定：</b>DN + 密码，最常用。密码原样发给服务器，所以必须在 TLS 里做。AD 还接受 <code>zhangsan@corp.example.com</code>（UPN）和 <code>CORP\zhangsan</code> 作为绑定名；OpenLDAP 等只认完整 DN。</li>
+        <li><b>SASL：</b>GSSAPI（Kerberos，Windows 域内免密登录）、EXTERNAL（客户端证书）等。应用集成一般用不到。</li>
+      </ul>
+      <div class="warn"><b>最危险的一个细节：</b>带 DN、但密码为空的 Bind 在协议里叫“未认证绑定”，得到的是匿名身份。不少服务器（包括默认配置的 AD）会对它返回成功。如果代码只判断 Bind 是否成功，任何人留空密码就能登录任何账号。调用 Bind 之前，先拒绝空密码。</div>
+    </div>
+    <div>
+      <h3>Search 的参数</h3>
+      <div class="tw"><table class="stack">
+        <thead><tr><th>参数</th><th>含义</th><th>例子</th></tr></thead>
+        <tbody>
+          <tr><td>base</td><td>从哪个条目开始找</td><td><code>ou=People,dc=example,dc=com</code></td></tr>
+          <tr><td>scope</td><td>base：只看起点自己；one：只看直接子条目；sub：起点和全部后代</td><td><code>sub</code></td></tr>
+          <tr><td>filter</td><td>匹配条件，见下一节</td><td><code>(uid=zhangsan)</code></td></tr>
+          <tr><td>attributes</td><td>要返回的属性。不写返回全部普通属性；<code>+</code> 返回操作属性；<code>1.1</code> 只要 DN</td><td><code>cn mail entryUUID</code></td></tr>
+          <tr><td>sizeLimit、timeLimit</td><td>最多返回几条、最多花几秒；服务器另有上限</td><td><code>2</code>、<code>10</code></td></tr>
+          <tr><td>derefAliases</td><td>是否跟随别名条目</td><td><code>never</code></td></tr>
+          <tr><td>controls</td><td>附加控制，比如分页（RFC 2696）、排序</td><td>每页 500 条</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">服务器有硬上限：OpenLDAP 默认一次最多返回 500 条，AD 每页最多 1000 条（MaxPageSize）。全量读取一定要用分页，否则只拿到前一部分，还会收到 sizeLimitExceeded。在页首的示例目录里切换 scope，可以直观看到三种范围的区别。</p>
+      <h3>结果码速查</h3>
+      <div class="tw"><table class="stack">
+        <thead><tr><th>码</th><th>名称</th><th>常见原因</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>success</td><td>成功</td></tr>
+          <tr><td>4</td><td>sizeLimitExceeded</td><td>结果超过上限，改用分页</td></tr>
+          <tr><td>10</td><td>referral</td><td>AD 跨域；关闭自动追踪或改用全局编录</td></tr>
+          <tr><td>32</td><td>noSuchObject</td><td>base DN 写错，或者没有权限看到它</td></tr>
+          <tr><td>34</td><td>invalidDNSyntax</td><td>DN 格式错，比如逗号没转义</td></tr>
+          <tr><td>49</td><td>invalidCredentials</td><td>密码错、用户不存在、账号被锁或过期</td></tr>
+          <tr><td>50</td><td>insufficientAccessRights</td><td>服务账号权限不够</td></tr>
+          <tr><td>53</td><td>unwillingToPerform</td><td>服务器拒绝执行，比如在明文连接上改密码</td></tr>
+          <tr><td>-1</td><td>Can't contact LDAP server</td><td>客户端连不上：地址、端口、防火墙或 TLS 握手</td></tr>
+        </tbody>
+      </table></div>
+      <details>
+        <summary>AD 的 49 后面藏着具体原因</summary>
+        <p class="small">AD 在错误信息里附带 data 码，例如 <code>AcceptSecurityContext error, data 52e, v4563</code>。</p>
+        <div class="tw"><table>
+          <thead><tr><th>data</th><th>含义</th></tr></thead>
+          <tbody>
+            <tr><td>525</td><td>用户不存在</td></tr>
+            <tr><td>52e</td><td>密码错误</td></tr>
+            <tr><td>530</td><td>此时段不允许登录</td></tr>
+            <tr><td>531</td><td>不允许从这台机器登录</td></tr>
+            <tr><td>532</td><td>密码已过期</td></tr>
+            <tr><td>533</td><td>账号已禁用</td></tr>
+            <tr><td>701</td><td>账号已过期</td></tr>
+            <tr><td>773</td><td>必须先修改密码</td></tr>
+            <tr><td>775</td><td>账号已锁定</td></tr>
+          </tbody>
+        </table></div>
+        <p class="small">这些细节只写进日志。返回给用户的一律是“用户名或密码错误”，否则等于告诉别人谁在公司。</p>
+      </details>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="filter"><div class="wrap">
+  <h2>过滤器是括号里的前缀表达式；拼接用户输入之前必须转义</h2>
+  <div class="cols">
+    <div>
+      <p>过滤器（RFC 4515）总是包在括号里，逻辑运算符写在最前面：先写 <code>&amp;</code>，再依次写各个条件。条件之间不加空格，括号里也不要多余的空格。</p>
+      <div class="tw"><table class="stack">
+        <thead><tr><th>写法</th><th>含义</th><th>例子</th></tr></thead>
+        <tbody>
+          <tr><td><code>(a=v)</code></td><td>等于</td><td><code>(uid=zhangsan)</code></td></tr>
+          <tr><td><code>(a=*)</code></td><td>有这个属性</td><td><code>(mail=*)</code></td></tr>
+          <tr><td><code>(a=前*中*后)</code></td><td>子串，<code>*</code> 是通配</td><td><code>(cn=张*)</code></td></tr>
+          <tr><td><code>(a&gt;=v)</code>、<code>(a&lt;=v)</code></td><td>大于等于、小于等于；没有 &gt; 和 &lt;</td><td><code>(modifyTimestamp&gt;=20261201000000Z)</code></td></tr>
+          <tr><td><code>(a~=v)</code></td><td>近似匹配，各家实现不同，少用</td><td><code>(cn~=zhangsan)</code></td></tr>
+          <tr><td><code>(&amp;(…)(…))</code></td><td>并且</td><td><code>(&amp;(objectClass=inetOrgPerson)(departmentNumber=研发))</code></td></tr>
+          <tr><td><code>(|(…)(…))</code></td><td>或者</td><td><code>(|(uid=zhangsan)(mail=zhangsan@example.com))</code></td></tr>
+          <tr><td><code>(!(…))</code></td><td>非</td><td><code>(!(employeeType=外包))</code></td></tr>
+          <tr><td><code>(a:规则:=v)</code></td><td>扩展匹配，指定匹配规则</td><td>见下方 AD 写法</td></tr>
+        </tbody>
+      </table></div>
+      <h3>AD 常用写法</h3>
+      <ul>
+        <li>只要人，不要计算机账号：<code>(&amp;(objectCategory=person)(objectClass=user))</code>，更快的写法是 <code>(sAMAccountType=805306368)</code>。</li>
+        <li>排除已禁用账号：<code>(!(userAccountControl:1.2.840.113556.1.4.803:=2))</code>，规则 803 表示按位与。</li>
+        <li>递归查组成员：<code>(memberOf:1.2.840.113556.1.4.1941:=CN=engineering,OU=Groups,DC=corp,DC=example,DC=com)</code>。</li>
+      </ul>
+    </div>
+    <div>
+      <h3>必须转义的五个字符</h3>
+      <div class="tw"><table>
+        <thead><tr><th>字符</th><th>写成</th><th>字符</th><th>写成</th></tr></thead>
+        <tbody>
+          <tr><td><code>*</code></td><td><code>\2a</code></td><td><code>\</code></td><td><code>\5c</code></td></tr>
+          <tr><td><code>(</code></td><td><code>\28</code></td><td>NUL</td><td><code>\00</code></td></tr>
+          <tr><td><code>)</code></td><td><code>\29</code></td><td></td><td></td></tr>
+        </tbody>
+      </table></div>
+      <p>这是过滤器的规则（RFC 4515），和 DN 的转义规则（RFC 4514）不同，不能混用。把 DN 放进过滤器时，比如 <code>(member=用户DN)</code>，要再按过滤器规则转义一次。各语言的库都有现成函数：Python ldap3 的 <code>escape_filter_chars</code>、Go 的 <code>ldap.EscapeFilter</code>；Spring 的 <code>{0}</code> 占位符会自动转义。</p>
+      <h3>试一试：过滤器注入</h3>
+      <p>假设登录代码这样拼过滤器：<code>(&amp;(objectClass=inetOrgPerson)(uid=</code> + 用户名 + <code>))</code>。在下面输入用户名，对比转义前后。</p>
+      <label class="fl" for="uname">登录框里输入的用户名<input id="uname" type="text" value="zhang*" spellcheck="false" autocomplete="off" autocapitalize="off"></label>
+      <div class="chips" id="ipre" style="margin-top:10px">
+        <button type="button" class="chip" data-u="zhangsan">zhangsan</button>
+        <button type="button" class="chip" data-u="*">*</button>
+        <button type="button" class="chip" data-u="zhang*">zhang*</button>
+        <button type="button" class="chip" data-u="*)(departmentNumber=研发">*)(departmentNumber=研发</button>
+      </div>
+      <div class="cmp">
+        <div><b>直接拼接</b><pre id="rawF"></pre><p class="verdict bad" id="rawR"></p></div>
+        <div><b>转义之后</b><pre id="safeF"></pre><p class="verdict" id="safeR"></p></div>
+      </div>
+      <p class="small" style="margin-top:12px">不转义时，<code>zhang*</code> 只靠前缀就“找到”了 zhangsan，攻击者可以借此逐字猜出账号名；<code>*)(departmentNumber=研发</code> 这样的输入能探测别的属性。更糟的老写法是把密码也拼进过滤器 <code>(&amp;(uid=…)(userPassword=…))</code>，输入 <code>*</code> 就直接绕过认证。永远不要这样写。</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="groups"><div class="wrap">
+  <h2>组成员关系是“引用”，不是树的层级</h2>
+  <div class="cols">
+    <div>
+      <p>这是初学者最容易混淆的一点。OU 决定条目“放在哪”，像文件夹，一个条目只能在一个 OU 里；组决定条目“属于谁”，一个人可以同时在很多组里，而他的条目始终住在 ou=People 下面。用 OU 限定“哪些人能被搜到”没问题，“能做什么”要看组：OU 反映的是管理上的划分，经常调整。</p>
+      <p>成员关系存成属性值：组条目的 member 属性里写着成员的完整 DN。反过来，很多服务器会在用户条目上维护一个 memberOf，列出他直接所属的组。它由服务器根据组的 member 自动生成，你不需要、通常也不能去改它。</p>
+      <h3>查一个人在哪些组，有两种办法</h3>
+      <ul>
+        <li><b>读用户条目上的 memberOf：</b>一次查询就够。前提是服务器有这个属性：AD 自带；OpenLDAP 默认没有，要管理员启用 memberof 叠加层（新版本更推荐用 dynlist 叠加层提供）；389 DS 用 MemberOf 插件；FreeIPA 默认就有。</li>
+        <li><b>在组的子树里反查：</b><code>(&amp;(objectClass=groupOfNames)(member=用户DN))</code>。任何服务器都能用，只要服务账号能读组。</li>
+      </ul>
+      <p>两种办法都只返回直接所属的组。先问管理员有没有 memberOf：有就用第一种，没有就用第二种。</p>
+    </div>
+    <figure class="gfig">
+      <svg viewBox="0 0 540 330" role="img" aria-label="组的 member 指向成员的 DN；用户的 memberOf 由服务器反向生成，只含直接组；经由嵌套组的间接关系要递归才能查到">
+        <defs>
+          <marker id="ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arr" d="M0 0L10 5L0 10z"/></marker>
+          <marker id="gm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arm" d="M0 0L10 5L0 10z"/></marker>
+        </defs>
+        <rect class="zone" x="8" y="118" width="206" height="204" rx="12"/>
+        <text class="zl hl" x="22" y="140">ou=People</text>
+        <rect class="zone" x="300" y="8" width="232" height="314" rx="12"/>
+        <text class="zl hl" x="314" y="30">ou=Groups</text>
+        <rect class="box" x="314" y="44" width="204" height="86" rx="9"/>
+        <text class="bt" x="328" y="68">cn=engineering</text>
+        <text x="328" y="94">member: cn=developers,…</text>
+        <text x="328" y="116">member: cn=ops,…</text>
+        <rect class="box" x="314" y="186" width="204" height="86" rx="9"/>
+        <text class="bt" x="328" y="210">cn=developers</text>
+        <text x="328" y="236">member: uid=zhangsan,…</text>
+        <text x="328" y="258">member: uid=lisi,…</text>
+        <rect class="box" x="22" y="172" width="178" height="100" rx="9"/>
+        <text class="bt" x="36" y="198">uid=zhangsan</text>
+        <text x="36" y="226">memberOf:</text>
+        <text x="36" y="248">cn=developers,…</text>
+        <path class="ln" d="M416 130V182" marker-end="url(#ga)"/>
+        <text class="hl" x="424" y="162">member</text>
+        <path class="ln" d="M312 222H204" marker-end="url(#ga)"/>
+        <text class="hl" x="257" y="212" text-anchor="middle">member</text>
+        <path class="ln ds" d="M202 252H310" marker-end="url(#ga)"/>
+        <text class="hl" x="257" y="272" text-anchor="middle">memberOf</text>
+        <text class="hl cj" x="257" y="290" text-anchor="middle">反向生成</text>
+        <path class="mg" d="M312 88C200 88 112 100 112 166" marker-end="url(#gm)"/>
+        <text class="mt hl" x="20" y="58">间接成员：</text>
+        <text class="mt hl" x="20" y="80">要递归才查得到</text>
+      </svg>
+      <figcaption>组条目的 member 存着成员的 DN（实线）。用户条目上的 memberOf 由服务器根据 member 反向生成（虚线），只包含直接所属的组。张三经由 developers 间接属于 engineering（粉色），这一层要递归展开，或在 AD 里用递归匹配规则才查得到。</figcaption>
+    </figure>
+  </div>
+
+  <h3>五种常见的组</h3>
+  <div class="tw"><table class="stack">
+    <thead><tr><th>类型</th><th>objectClass</th><th>成员属性</th><th>存的是什么</th><th>查某人在哪些组</th><th>注意</th></tr></thead>
+    <tbody>
+      <tr><td>标准静态组</td><td class="nw"><code>groupOfNames</code></td><td class="nw"><code>member</code></td><td>成员的完整 DN</td><td><code>(member=用户DN)</code></td><td>至少要有一个成员（MUST），空组建不出来</td></tr>
+      <tr><td>唯一名组</td><td class="nw"><code>groupOfUniqueNames</code></td><td class="nw"><code>uniqueMember</code></td><td>成员 DN，可带 <code>#'…'B</code> 后缀</td><td><code>(uniqueMember=用户DN)</code></td><td>老系统里常见</td></tr>
+      <tr><td>POSIX 组</td><td class="nw"><code>posixGroup</code></td><td class="nw"><code>memberUid</code></td><td>用户名，不是 DN</td><td><code>(memberUid=zhangsan)</code></td><td>给 Linux 用，带 gidNumber；用户改名就断</td></tr>
+      <tr><td>AD 组</td><td class="nw"><code>group</code></td><td class="nw"><code>member</code></td><td>成员的 DN</td><td>读 memberOf，或 <code>(member=用户DN)</code></td><td>安全组和通讯组由 groupType 区分</td></tr>
+      <tr><td>动态组</td><td class="nw"><code>groupOfURLs</code></td><td class="nw"><code>memberURL</code></td><td>一条 LDAP URL，成员按条件自动算出</td><td>依赖服务器支持</td><td>AD 不支持</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="cols">
+    <div>
+      <h3>嵌套组：组里套组</h3>
+      <p>张三在 developers 里，developers 又在 engineering 里，那么张三间接属于 engineering。前面两种查法都看不到这一层。</p>
+      <ul>
+        <li><b>AD：</b>用匹配规则 1.2.840.113556.1.4.1941（LDAP_MATCHING_RULE_IN_CHAIN）让服务器递归。在组的子树里搜 <code>(member:1.2.840.113556.1.4.1941:=用户DN)</code> 得到他的全部组；在用户 DN 上以 scope=base 搜 <code>(memberOf:1.2.840.113556.1.4.1941:=组DN)</code>，可以判断他是否间接属于某组。大目录里这类查询偏慢，结果要缓存。</li>
+        <li><b>AD 的另一条路：</b>读用户的 tokenGroups。这是构造属性，要以 scope=base 读用户条目才会返回，内容是全部安全组（含嵌套和主要组）的 SID，需要再换成组。</li>
+        <li><b>其他服务器：</b>应用自己逐层展开。查到直接组后，再查这些组又是谁的成员，直到没有新组；记录已访问的组防止成环，并限制深度。</li>
+        <li><b>先问清楚</b>公司有没有在用嵌套组。没有就不要实现这一层。</li>
+      </ul>
+      <h3>AD 的主要组陷阱</h3>
+      <p>AD 用户有一个主要组（primaryGroupID，默认 513，即 Domain Users）。这层关系不写在用户的 memberOf 里，也不写在组的 member 里，所以前面的方法都查不到。不要拿 Domain Users 做授权；确实需要时读 tokenGroups。</p>
+    </div>
+    <div>
+      <h3>用什么当用户的永久 ID</h3>
+      <div class="tw"><table class="stack">
+        <thead><tr><th>服务器</th><th>属性</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>OpenLDAP 等</td><td class="nw"><code>entryUUID</code></td><td>RFC 4530，UUID 字符串；是操作属性，要点名请求</td></tr>
+          <tr><td>AD</td><td class="nw"><code>objectGUID</code></td><td>16 字节二进制；转成常见的 GUID 字符串时，前三段要按字节反序</td></tr>
+          <tr><td>AD</td><td class="nw"><code>objectSid</code></td><td>Windows 安全标识；账号迁到别的域时会变</td></tr>
+          <tr><td>389 DS、RHDS</td><td class="nw"><code>nsUniqueId</code></td><td>服务器生成的唯一 ID</td></tr>
+          <tr><td>FreeIPA</td><td class="nw"><code>ipaUniqueID</code></td><td>服务器生成的唯一 ID</td></tr>
+        </tbody>
+      </table></div>
+      <p>应用里的本地用户表用它做外键。用户名会改、会被回收再分配，DN 会随改名和调部门变化，都不适合。</p>
+      <h3>账号状态</h3>
+      <div class="tw"><table class="stack">
+        <thead><tr><th>服务器</th><th>怎么判断</th></tr></thead>
+        <tbody>
+          <tr><td>AD</td><td><code>userAccountControl</code> 的值含 2 这一位表示已禁用；当前是否锁定看构造属性 <code>msDS-User-Account-Control-Computed</code>；<code>accountExpires</code> 是从 1601 年起的 100 纳秒计数，0 或 9223372036854775807 表示永不过期</td></tr>
+          <tr><td>OpenLDAP（ppolicy）</td><td>有 <code>pwdAccountLockedTime</code> 表示被锁定</td></tr>
+          <tr><td>389 DS、FreeIPA</td><td><code>nsAccountLock: TRUE</code> 表示停用</td></tr>
+        </tbody>
+      </table></div>
+      <p>禁用或锁定的账号 Bind 会失败，所以登录这一步不用额外判断；但同步任务要据此停用应用里的本地用户。</p>
+    </div>
+  </div>
+
+  <h3>AD 和 OpenLDAP 对照</h3>
+  <div class="tw"><table class="stack">
+    <thead><tr><th>项目</th><th>OpenLDAP、389 DS 等（典型配置）</th><th>Active Directory</th></tr></thead>
+    <tbody>
+      <tr><td>用户的 objectClass</td><td><code>inetOrgPerson</code>，Linux 场景再加 <code>posixAccount</code></td><td><code>user</code>，筛人时加 <code>objectCategory=person</code></td></tr>
+      <tr><td>登录名属性</td><td><code>uid</code></td><td><code>sAMAccountName</code> 或 <code>userPrincipalName</code></td></tr>
+      <tr><td>用户的 RDN</td><td><code>uid=zhangsan</code></td><td><code>CN=张三</code>，显示名，改名就变</td></tr>
+      <tr><td>绑定名</td><td>只认完整 DN</td><td>DN、UPN、<code>CORP\zhangsan</code> 都可以</td></tr>
+      <tr><td>永久 ID</td><td class="nw"><code>entryUUID</code></td><td><code>objectGUID</code></td></tr>
+      <tr><td>组</td><td><code>groupOfNames</code>、<code>groupOfUniqueNames</code>、<code>posixGroup</code></td><td><code>group</code></td></tr>
+      <tr><td>memberOf</td><td>要管理员启用</td><td>自带；只含直接组，不含主要组</td></tr>
+      <tr><td>嵌套组</td><td>应用自己展开</td><td>规则 1.2.840.113556.1.4.1941 或 tokenGroups</td></tr>
+      <tr><td>禁用账号</td><td>看实现：ppolicy、nsAccountLock</td><td><code>userAccountControl</code> 的 2 这一位</td></tr>
+      <tr><td>单次返回上限</td><td>默认 500 条</td><td>每页 1000 条</td></tr>
+      <tr><td>端口</td><td>389、636</td><td>389、636，全局编录 3268、3269</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<p class="next"><a href="#app">下一章：接入你的应用 →</a></p>
+</article>
+
+<article class="ch" id="app">
+<header class="band top">
+<div class="wrap">
+  <h2 class="cht">接入你的应用：先搜索、再绑定，再把组映射成角色</h2>
+  <p class="lead">把公司 LDAP 接进你的应用，核心只有三步：先用只读服务账号搜到用户的 DN；再用这个 DN 和用户输入的密码做一次 Bind，成功就算认证通过；最后查出他属于哪些组，映射成应用里的角色。这一章给出完整流程、三种语言的代码、探索公司目录的命令和上线前的检查清单。</p>
+</div>
+</header>
+<nav class="toc" aria-label="本章小节">
+  <a href="#integrate">登录流程</a><a href="#code">代码</a><a href="#explore">动手探索</a><a href="#pitfalls">常见坑</a>
+</nav>
+
+<section class="band" id="integrate"><div class="wrap">
+  <h2>推荐流程是“先搜索、再绑定”：应用不读、也不存用户密码</h2>
+  <div class="cols">
+    <figure>
+      <div class="seq" role="img" aria-label="先搜索再绑定的登录时序：应用先用服务账号 Bind 并搜索用户，再用用户 DN 和密码 Bind，然后查组、映射角色并签发会话">
+        <div class="who"><span>浏览器</span><span>你的应用</span><span>LDAP 服务器</span></div>
+        <div class="m r ab">① 用户名 + 密码</div>
+        <div class="m r bc">② Bind：服务账号</div>
+        <div class="m l bc ret">成功（0）</div>
+        <div class="m r bc">③ Search ou=People<br>(uid=zhangsan)</div>
+        <div class="m l bc ret">恰好 1 条：DN、entryUUID</div>
+        <div class="m r bc key">④ Bind：用户 DN + 用户的密码</div>
+        <div class="m l bc ret key">0 通过；49 拒绝</div>
+        <div class="m r bc">⑤ Search ou=Groups<br>(member=用户 DN)</div>
+        <div class="m l bc ret">developers、app-admins</div>
+        <div class="nt">⑥ 组映射成角色<br>按 entryUUID 更新本地用户</div>
+        <div class="m l ab ret">⑦ 应用自己的会话</div>
+      </div>
+      <figcaption>实线是请求，虚线是返回。粉色的第 ④ 步是真正的密码校验：由 LDAP 服务器完成，应用从头到尾不读、不存、不比对密码。</figcaption>
+    </figure>
+    <div>
+      <p><b>①</b> 收到用户名和密码后先检查：用户名非空、长度合理；密码非空，防止未认证绑定。</p>
+      <p><b>②</b> 用服务账号 Bind。这是专门给应用申请的只读账号，密码放在密钥管理系统或环境变量里，不进代码仓库。</p>
+      <p><b>③</b> 在用户子树里搜索。用户名要转义，过滤器里限定 objectClass，需要时排除禁用账号。结果必须恰好 1 条：0 条是查无此人，多条说明配置有问题，都按登录失败处理。顺便取回 entryUUID、cn、mail。</p>
+      <p><b>④</b> 用一条新连接，以“用户 DN + 用户输入的密码”Bind，返回 0 才算通过。密码由服务器校验，公司的密码策略、锁定和过期规则自动生效。</p>
+      <p><b>⑤</b> 回到服务账号的身份查组。复用同一条连接时，要重新 Bind 成服务账号。</p>
+      <p><b>⑥</b> 把组映射成应用角色，按 entryUUID 创建或更新本地用户。首次登录时自动建号，这叫 JIT 预配。</p>
+      <p><b>⑦</b> 签发应用自己的会话或 Token。之后的请求只认会话，不再访问 LDAP。</p>
+      <h3>为什么不直接拼 DN 去 Bind</h3>
+      <p>直接用 <code>uid=用户名,ou=People,…</code> 绑定，只在所有用户都在同一个 OU、而且 RDN 就是登录名时可行；AD 的 RDN 是显示名，根本拼不出来。先搜索还能顺便限定范围、排除禁用账号、拿到属性。AD 另有一条路：直接用 UPN（<code>zhangsan@corp.example.com</code>）绑定，成功后再搜索取 DN 和组。</p>
+    </div>
+  </div>
+
+  <div class="three">
+    <div><h3>接公司 SSO：有就优先</h3><p>如果公司已有统一登录（Keycloak、Microsoft Entra ID、ADFS、Okta、Authentik 等，它们背后连的往往就是这套 LDAP 或 AD），让应用走 OIDC 或 SAML：应用碰不到密码，自带单点登录和多因素认证，组通过 Token 里的 claims 传过来。动手之前先问 IT。</p></div>
+    <div><h3>先搜索、再绑定：直连的标准做法</h3><p>就是本节的流程。适合内部工具、没有 SSO 的环境，或者需要读取目录属性的场景。GitLab、Jenkins、Grafana 等系统的 LDAP 登录也都是这样实现的。</p></div>
+    <div><h3>比对密码：不要用</h3><p>用 Compare 操作比对 userPassword，或者读出哈希在应用里比较。这样绕过了密码策略和锁定，还需要读密码的权限；AD 根本不允许。</p></div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h3>组到角色的映射写进配置</h3>
+      <pre>ldap:
+  url: ldaps://ldap.example.com:636
+  bind_dn: cn=svc-myapp,ou=Services,dc=example,dc=com
+  bind_password: ${LDAP_BIND_PASSWORD}
+  user_base: ou=People,dc=example,dc=com
+  user_filter: (&amp;(objectClass=inetOrgPerson)(uid={username}))
+  group_base: ou=Groups,dc=example,dc=com
+  group_filter: (&amp;(objectClass=groupOfNames)(member={user_dn}))
+
+role_mapping:              # LDAP 组 DN → 应用角色
+  cn=app-admins,ou=Groups,dc=example,dc=com: admin
+  cn=developers,ou=Groups,dc=example,dc=com: editor
+default_role: viewer       # 能登录、但不在上述组里的人</pre>
+      <ul>
+        <li>最好请 IT 为应用建专属组，比如 <code>cn=app-myapp-admins</code>。权限边界清楚，人员进出走公司的审批流程，应用不用改。</li>
+        <li>用组的 DN 做映射，不要只用 cn：不同 OU 下可能有同名组。</li>
+        <li>只拉和应用有关的组。AD 里一个人可能在几百个组里，用 group_base 或名字前缀缩小范围。</li>
+        <li>不在任何映射组里的人能不能登录，要明确决定：给默认角色，或者直接拒绝。</li>
+      </ul>
+    </div>
+    <div>
+      <h3>账号生命周期</h3>
+      <ul>
+        <li>每次登录时，更新本地用户的姓名、邮箱和角色。</li>
+        <li>离职或被禁用的人无法再登录，但手里已有的会话仍然有效。会话要设合理的有效期并定期重新校验，再加一个定时同步任务（比如每晚），把目录里已禁用或已删除的人在应用里停用。</li>
+        <li>增量同步可以按 <code>modifyTimestamp&gt;=上次时间</code> 搜索（AD 用 whenChanged 或 uSNChanged）。删除在增量搜索里看不到，要定期按永久 ID 做一次全量对比。OpenLDAP 的 syncrepl（RFC 4533）和 AD 的 DirSync 能做实时同步，一般应用用不着。</li>
+      </ul>
+      <h3>连接和运维</h3>
+      <ul>
+        <li><b>加密：</b>用 ldaps:// 或 StartTLS，并校验证书。公司内部 CA 签发的证书，要把 CA 加进应用的信任库，不要关掉校验。</li>
+        <li><b>超时：</b>连接超时（约 5 秒）和操作超时（约 10 秒）都要设，否则 LDAP 一慢，登录接口全部卡住。</li>
+        <li><b>高可用：</b>配置多个服务器地址。AD 的域控可以从 DNS SRV 记录 <code>_ldap._tcp.dc._msdcs.域名</code> 查到。</li>
+        <li><b>连接池：</b>服务账号的连接可以池化复用；校验用户密码用单独的短连接，免得池里的连接身份被换成普通用户。</li>
+        <li><b>分页和 referral：</b>全量同步用分页；在 AD 域根搜索会收到 referral，一般关闭自动追踪，或者改用全局编录。</li>
+        <li><b>缓存与限流：</b>组信息可以缓存几分钟，“密码正确”的结果不要缓存。登录失败会计入员工账号的锁定次数，登录接口要按 IP 和用户名限流；健康检查不要用错误密码去 Bind。</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>第三方系统的 LDAP 配置项，对应的就是上面这些概念</h3>
+  <p>GitLab、Jenkins、Grafana、Harbor 等系统的 LDAP 设置页字段名各不相同，含义都一样。占位符写法也不同，<code>{0}</code>、<code>%s</code>、<code>%u</code>、<code>{username}</code> 都有，以各自文档为准。</p>
+  <div class="tw"><table class="stack">
+    <thead><tr><th>配置项（常见叫法）</th><th>含义</th><th>OpenLDAP 示例</th><th>AD 示例</th></tr></thead>
+    <tbody>
+      <tr><td>Server URL</td><td>协议、地址、端口</td><td><code>ldaps://ldap.example.com:636</code></td><td><code>ldaps://dc01.corp.example.com:636</code></td></tr>
+      <tr><td>Bind DN / Manager DN</td><td>服务账号</td><td><code>cn=svc-myapp,ou=Services,dc=example,dc=com</code></td><td><code>svc-myapp@corp.example.com</code></td></tr>
+      <tr><td>Bind password</td><td>服务账号密码</td><td>放在密钥管理里</td><td>同左</td></tr>
+      <tr><td>User search base</td><td>从哪里找用户</td><td><code>ou=People,dc=example,dc=com</code></td><td><code>OU=Staff,DC=corp,DC=example,DC=com</code></td></tr>
+      <tr><td>User search filter</td><td>怎么用登录名找人</td><td><code>(uid={0})</code></td><td><code>(sAMAccountName={0})</code></td></tr>
+      <tr><td>Username attribute</td><td>登录名属性</td><td><code>uid</code></td><td><code>sAMAccountName</code> 或 <code>userPrincipalName</code></td></tr>
+      <tr><td>Unique ID attribute</td><td>永久 ID</td><td class="nw"><code>entryUUID</code></td><td><code>objectGUID</code></td></tr>
+      <tr><td>Group search base</td><td>从哪里找组</td><td><code>ou=Groups,dc=example,dc=com</code></td><td><code>OU=Groups,DC=corp,DC=example,DC=com</code></td></tr>
+      <tr><td>Group membership</td><td>怎么判断成员</td><td><code>(member={dn})</code></td><td>读 memberOf，或 <code>(member={dn})</code></td></tr>
+      <tr><td>StartTLS / CA certificate</td><td>加密和证书信任</td><td>公司 CA 证书</td><td>公司 CA 证书</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="code"><div class="wrap">
+  <h2>同一段逻辑的三种写法：服务账号查人，用户密码 Bind，再查组</h2>
+  <p class="prose">示例对应前面的 OpenLDAP 风格目录。换成 AD 时，把 uid 换成 sAMAccountName，entryUUID 换成 objectGUID，查组可以直接读 memberOf。</p>
+  <div class="tabs" role="tablist" aria-label="代码语言">
+    <button class="tab" role="tab" id="t-py" aria-controls="p-py" aria-selected="true" data-pre="c-py" type="button">Python · ldap3</button>
+    <button class="tab" role="tab" id="t-java" aria-controls="p-java" aria-selected="false" tabindex="-1" data-pre="c-java" type="button">Java · Spring Security</button>
+    <button class="tab" role="tab" id="t-go" aria-controls="p-go" aria-selected="false" tabindex="-1" data-pre="c-go" type="button">Go · go-ldap</button>
+  </div>
+  <div class="codebar" style="margin-top:0"><span>完整示例</span><button class="btn" type="button" id="codeCopy" data-copy="c-py">复制</button></div>
+  <div role="tabpanel" id="p-py" aria-labelledby="t-py"><pre id="c-py"># pip install ldap3
+import os
+import ssl
+
+from ldap3 import Connection, Server, SUBTREE, Tls
+from ldap3.utils.conv import escape_filter_chars
+
+# ldap3 默认不校验服务器证书，必须显式打开，并指定公司 CA
+TLS = Tls(validate=ssl.CERT_REQUIRED, ca_certs_file="/etc/ssl/corp-ca.pem")
+SERVER = Server("ldaps://ldap.example.com:636", use_ssl=True, tls=TLS, connect_timeout=5)
+
+SVC_DN = "cn=svc-myapp,ou=Services,dc=example,dc=com"
+SVC_PW = os.environ["LDAP_BIND_PASSWORD"]
+USER_BASE = "ou=People,dc=example,dc=com"
+GROUP_BASE = "ou=Groups,dc=example,dc=com"
+ROLE_MAP = {  # 组 DN（小写）→ 应用角色
+    "cn=app-admins,ou=groups,dc=example,dc=com": "admin",
+    "cn=developers,ou=groups,dc=example,dc=com": "editor",
+}
+
+
+def service_conn():
+    # 在 with 块里自动 Bind，离开时自动 Unbind
+    return Connection(SERVER, SVC_DN, SVC_PW, receive_timeout=10)
+
+
+def login(username, password):
+    if not username or not password:  # 空密码 = 未认证绑定，先拦住
+        return None
+
+    with service_conn() as svc:
+        svc.search(USER_BASE,
+                   f"(&amp;(objectClass=inetOrgPerson)(uid={escape_filter_chars(username)}))",
+                   search_scope=SUBTREE, size_limit=2,
+                   attributes=["entryUUID", "cn", "mail"])
+        if len(svc.entries) != 1:  # 0 条：查无此人；多条：配置有问题
+            return None
+        user = svc.entries[0]
+
+    user_conn = Connection(SERVER, user.entry_dn, password, receive_timeout=10)
+    try:
+        if not user_conn.bind():  # 失败原因在 user_conn.result 里，只写日志
+            return None
+    finally:
+        user_conn.unbind()
+
+    with service_conn() as svc:
+        svc.search(GROUP_BASE,
+                   f"(&amp;(objectClass=groupOfNames)(member={escape_filter_chars(user.entry_dn)}))",
+                   attributes=["cn"])
+        group_dns = {e.entry_dn.lower() for e in svc.entries}
+
+    return {
+        "id": user.entryUUID.value,  # 本地用户表用它做主键
+        "dn": user.entry_dn,
+        "name": user.cn.value,
+        "mail": user.mail.value,
+        "roles": sorted({role for dn, role in ROLE_MAP.items() if dn in group_dns}),
+    }</pre></div>
+  <div role="tabpanel" id="p-java" aria-labelledby="t-java" hidden><pre id="c-java">// 依赖：spring-boot-starter-security、spring-security-ldap
+// ldaps 用公司 CA：把 CA 导入 JVM 信任库，或用 -Djavax.net.ssl.trustStore 指定
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.ldap.core.support.BaseLdapPathContextSource;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.ldap.LdapBindAuthenticationManagerFactory;
+import org.springframework.security.ldap.DefaultSpringSecurityContextSource;
+import org.springframework.security.ldap.userdetails.DefaultLdapAuthoritiesPopulator;
+import org.springframework.security.ldap.userdetails.LdapAuthoritiesPopulator;
+
+@Configuration
+public class LdapSecurityConfig {
+
+    @Bean
+    DefaultSpringSecurityContextSource contextSource() {
+        var cs = new DefaultSpringSecurityContextSource(
+                "ldaps://ldap.example.com:636/dc=example,dc=com");
+        cs.setUserDn("cn=svc-myapp,ou=Services,dc=example,dc=com"); // 服务账号
+        cs.setPassword(System.getenv("LDAP_BIND_PASSWORD"));
+        return cs;
+    }
+
+    @Bean
+    LdapAuthoritiesPopulator authorities(BaseLdapPathContextSource cs) {
+        var p = new DefaultLdapAuthoritiesPopulator(cs, "ou=Groups");
+        p.setGroupSearchFilter("(member={0})"); // {0} 是用户 DN，{1} 是用户名
+        p.setGroupRoleAttribute("cn");          // cn=app-admins 变成 ROLE_APP-ADMINS
+        return p;
+    }
+
+    @Bean
+    AuthenticationManager authenticationManager(BaseLdapPathContextSource cs,
+                                                LdapAuthoritiesPopulator authorities) {
+        var factory = new LdapBindAuthenticationManagerFactory(cs);
+        factory.setUserSearchBase("ou=People");
+        factory.setUserSearchFilter("(&amp;(objectClass=inetOrgPerson)(uid={0}))"); // 参数自动转义
+        factory.setLdapAuthoritiesPopulator(authorities);
+        return factory.createAuthenticationManager(); // 内部会拒绝空密码
+    }
+}
+
+// AD 可以改用 ActiveDirectoryLdapAuthenticationProvider：
+//   new ActiveDirectoryLdapAuthenticationProvider("corp.example.com", "ldaps://dc01.corp.example.com")
+// 它用 UPN 绑定，并把 memberOf 里的组转成权限。</pre></div>
+  <div role="tabpanel" id="p-go" aria-labelledby="t-go" hidden><pre id="c-go">// go get github.com/go-ldap/ldap/v3
+package auth
+
+import (
+	"crypto/tls"
+	"crypto/x509"
+	"errors"
+	"fmt"
+	"os"
+	"time"
+
+	"github.com/go-ldap/ldap/v3"
+)
+
+const (
+	ldapURL   = "ldaps://ldap.example.com:636"
+	svcDN     = "cn=svc-myapp,ou=Services,dc=example,dc=com"
+	userBase  = "ou=People,dc=example,dc=com"
+	groupBase = "ou=Groups,dc=example,dc=com"
+)
+
+var ErrInvalid = errors.New("用户名或密码错误")
+
+type User struct {
+	ID, DN, Name, Mail string
+	Groups             []string
+}
+
+func dial() (*ldap.Conn, error) {
+	pem, err := os.ReadFile("/etc/ssl/corp-ca.pem")
+	if err != nil {
+		return nil, err
+	}
+	pool := x509.NewCertPool()
+	if !pool.AppendCertsFromPEM(pem) {
+		return nil, errors.New("CA 证书无效")
+	}
+	conn, err := ldap.DialURL(ldapURL, ldap.DialWithTLSConfig(&amp;tls.Config{RootCAs: pool}))
+	if err != nil {
+		return nil, err
+	}
+	conn.SetTimeout(10 * time.Second)
+	return conn, nil
+}
+
+func Login(username, password string) (*User, error) {
+	if username == "" || password == "" { // 空密码 = 未认证绑定，先拦住
+		return nil, ErrInvalid
+	}
+	conn, err := dial()
+	if err != nil {
+		return nil, err
+	}
+	defer conn.Close()
+
+	svcPW := os.Getenv("LDAP_BIND_PASSWORD")
+	if err := conn.Bind(svcDN, svcPW); err != nil {
+		return nil, fmt.Errorf("服务账号绑定失败: %w", err)
+	}
+	res, err := conn.Search(ldap.NewSearchRequest(
+		userBase, ldap.ScopeWholeSubtree, ldap.NeverDerefAliases, 2, 10, false,
+		fmt.Sprintf("(&amp;(objectClass=inetOrgPerson)(uid=%s))", ldap.EscapeFilter(username)),
+		[]string{"entryUUID", "cn", "mail"}, nil))
+	if err != nil &amp;&amp; !ldap.IsErrorWithCode(err, ldap.LDAPResultSizeLimitExceeded) {
+		return nil, err
+	}
+	if res == nil || len(res.Entries) != 1 { // 0 条：查无此人；多条：配置有问题
+		return nil, ErrInvalid
+	}
+	e := res.Entries[0]
+
+	if err := conn.Bind(e.DN, password); err != nil { // 用户自己的密码
+		if ldap.IsErrorWithCode(err, ldap.LDAPResultInvalidCredentials) {
+			return nil, ErrInvalid
+		}
+		return nil, err
+	}
+	if err := conn.Bind(svcDN, svcPW); err != nil { // 换回服务账号
+		return nil, err
+	}
+	gr, err := conn.Search(ldap.NewSearchRequest(
+		groupBase, ldap.ScopeWholeSubtree, ldap.NeverDerefAliases, 0, 10, false,
+		fmt.Sprintf("(&amp;(objectClass=groupOfNames)(member=%s))", ldap.EscapeFilter(e.DN)),
+		[]string{"cn"}, nil))
+	if err != nil {
+		return nil, err
+	}
+	u := &amp;User{ID: e.GetAttributeValue("entryUUID"), DN: e.DN,
+		Name: e.GetAttributeValue("cn"), Mail: e.GetAttributeValue("mail")}
+	for _, g := range gr.Entries {
+		u.Groups = append(u.Groups, g.GetAttributeValue("cn"))
+	}
+	return u, nil
+}</pre></div>
+  <p>其他语言：Node.js 用 ldapts，.NET 用 System.DirectoryServices.Protocols，PHP 用自带的 ldap 扩展，Rust 用 ldap3 crate。写自动化测试时，Java 可以用 UnboundID LDAP SDK 的内存目录服务器（Spring Boot 的嵌入式 LDAP 也基于它），其他语言用 Testcontainers 起一个 OpenLDAP 容器，导入 LDIF 当测试数据。</p>
+</div></section>
+
+<section class="band" id="explore"><div class="wrap">
+  <h2>动手之前，先向 IT 要齐信息，再用 ldapsearch 只读地看一看</h2>
+  <div class="cols">
+    <div>
+      <h3>向 IT 要的清单</h3>
+      <ul class="check" id="check">
+        <li><label><input type="checkbox" id="ck1"><span>服务器类型：AD、OpenLDAP、FreeIPA，还是别的</span></label></li>
+        <li><label><input type="checkbox" id="ck2"><span>地址和端口，用 LDAPS 还是 StartTLS，以及公司 CA 证书</span></label></li>
+        <li><label><input type="checkbox" id="ck3"><span>Base DN，以及用户和组分别在哪个子树</span></label></li>
+        <li><label><input type="checkbox" id="ck4"><span>给应用的只读服务账号（Bind DN 和密码），它能读哪些属性</span></label></li>
+        <li><label><input type="checkbox" id="ck5"><span>用户的 objectClass、登录名属性、永久 ID 属性</span></label></li>
+        <li><label><input type="checkbox" id="ck6"><span>组的 objectClass 和成员属性；有没有 memberOf；有没有嵌套组</span></label></li>
+        <li><label><input type="checkbox" id="ck7"><span>禁用、锁定、过期在目录里怎么表示；密码输错几次会锁定</span></label></li>
+        <li><label><input type="checkbox" id="ck8"><span>能否为应用建专属组，比如 cn=app-myapp-admins</span></label></li>
+        <li><label><input type="checkbox" id="ck9"><span>公司有没有 SSO（OIDC 或 SAML），应用能否直接接 SSO</span></label></li>
+        <li><label><input type="checkbox" id="ck10"><span>一个用于测试的普通账号</span></label></li>
+      </ul>
+      <p class="small mute">勾选状态只保存在你这台设备的浏览器里。</p>
+      <h3>探索时的规矩</h3>
+      <ul>
+        <li><b>只读。</b>探索阶段只用 Search，不要拿 ldapmodify、ldapadd、ldapdelete 碰公司目录。</li>
+        <li><b>密码别写在命令行上。</b><code>-w 密码</code> 会留在 shell 历史里，也能被 ps 看到。用 <code>-W</code> 交互输入，或者 <code>-y</code> 指向一个权限为 600 的文件。</li>
+        <li><b>小心锁定。</b>用服务账号反复试错可能把它锁住，整个应用都会登录失败。</li>
+        <li><b>想放手练习</b>增删改、建组、试嵌套，就在本机用 Docker 跑一个 OpenLDAP 或 389 DS，随便折腾。图形界面可以用 Apache Directory Studio 浏览树、看 schema、导出 LDIF。</li>
+      </ul>
+    </div>
+    <div>
+      <div class="codebar"><span>看服务器的自我介绍（RootDSE），通常匿名就能读</span><button class="btn" type="button" data-copy="x1">复制</button></div>
+      <pre id="x1">ldapsearch -x -H ldaps://ldap.example.com -b "" -s base "(objectClass=*)" "*" "+"</pre>
+      <p class="small">关注 namingContexts（有哪些 Base DN）、supportedControl、supportedSASLMechanisms、subschemaSubentry。出现 defaultNamingContext、forestFunctionality、dnsHostName 的是 AD；有 vendorName 的会直接写着厂商。</p>
+      <div class="codebar"><span>用服务账号查一个人</span><button class="btn" type="button" data-copy="x2">复制</button></div>
+      <pre id="x2">ldapsearch -x -H ldaps://ldap.example.com \
+  -D "cn=svc-myapp,ou=Services,dc=example,dc=com" -W \
+  -b "ou=People,dc=example,dc=com" -LLL -o ldif-wrap=no \
+  "(uid=zhangsan)" cn mail memberOf entryUUID</pre>
+      <div class="codebar"><span>查他直接所在的组</span><button class="btn" type="button" data-copy="x3">复制</button></div>
+      <pre id="x3">ldapsearch -x -H ldaps://ldap.example.com \
+  -D "cn=svc-myapp,ou=Services,dc=example,dc=com" -W \
+  -b "ou=Groups,dc=example,dc=com" -LLL \
+  "(member=uid=zhangsan,ou=People,dc=example,dc=com)" cn</pre>
+      <div class="codebar"><span>校验某个账号的密码，相当于应用的第 ④ 步</span><button class="btn" type="button" data-copy="x4">复制</button></div>
+      <pre id="x4">ldapwhoami -x -H ldaps://ldap.example.com -D "uid=zhangsan,ou=People,dc=example,dc=com" -W</pre>
+      <p class="small">成功时 OpenLDAP 返回 <code>dn:uid=zhangsan,…</code>，AD 返回 <code>u:CORP\zhangsan</code>；失败返回 <code>Invalid credentials (49)</code>。</p>
+      <div class="codebar"><span>AD 版本：分页查人，带上 AD 特有属性</span><button class="btn" type="button" data-copy="x5">复制</button></div>
+      <pre id="x5">ldapsearch -x -H ldaps://dc01.corp.example.com \
+  -D "svc-myapp@corp.example.com" -W \
+  -b "DC=corp,DC=example,DC=com" -LLL -E pr=500/noprompt \
+  "(&amp;(sAMAccountType=805306368)(sAMAccountName=zhangsan))" \
+  cn mail memberOf objectGUID userAccountControl</pre>
+      <p class="note"><b>macOS 上的 TLS：</b>系统自带的 ldapsearch 是苹果编译的 OpenLDAP 2.4.28 客户端，它用系统钥匙串判断服务器证书是否可信，不读 LDAPTLS_CACERT。公司 CA 已经在钥匙串里的话（统一管理的 Mac 往往如此），ldaps:// 直接能用；报证书错误时，把公司 CA 导入钥匙串，或者用 Homebrew 装新版客户端（<code>brew install openldap</code>，程序在 <code>$(brew --prefix openldap)/bin</code>），再设置 <code>LDAPTLS_CACERT=/path/to/ca.pem</code>。Linux 上的 ldapsearch 直接认 LDAPTLS_CACERT。</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="pitfalls"><div class="wrap">
+  <h2>上线前，逐条核对这些坑</h2>
+  <ul class="pits">
+    <li><b>空密码能登录</b>未认证绑定被服务器当成成功。Bind 之前拒绝空密码。</li>
+    <li><b>过滤器注入</b>用户名不转义，通配符和括号会改写查询。用库的转义函数，并要求结果恰好 1 条。</li>
+    <li><b>拿 DN 或用户名当主键</b>改名、调部门后变成“新用户”，或者和别人的历史数据串在一起。用 entryUUID 或 objectGUID。</li>
+    <li><b>明文传密码</b>在 389 端口上直接简单绑定，密码明文过网。用 LDAPS 或 StartTLS。</li>
+    <li><b>不校验证书</b>等于没加密，中间人可以冒充 LDAP 服务器收集密码。Python ldap3 默认就不校验，要显式打开。</li>
+    <li><b>只查直接组</b>公司在用嵌套组时，权限会算少。先确认，再决定要不要递归。</li>
+    <li><b>忘了 AD 的主要组</b>Domain Users 不出现在 memberOf 里，按它授权会落空。</li>
+    <li><b>结果不全</b>超过 500 或 1000 条会被截断。全量读取用分页。</li>
+    <li><b>用字符串比较 DN</b>大小写、空格、转义写法不同，就被判成两个人。先规范化，或者改比永久 ID。</li>
+    <li><b>当成单值处理</b>mail、memberOf 等都可能有多个值。</li>
+    <li><b>特殊格式</b>objectGUID、objectSid 是二进制；AD 的时间有两种格式，一种是 <code>20261209083000.0Z</code> 这样的 GeneralizedTime，一种是 pwdLastSet、accountExpires 这样从 1601 年起算的 100 纳秒计数；LDIF 里的非 ASCII 值是 Base64。</li>
+    <li><b>不设超时</b>LDAP 一卡，登录接口跟着全部挂住。</li>
+    <li><b>登录接口不限流</b>被人撞库时，真实员工的账号被锁住。</li>
+    <li><b>离职员工的会话还活着</b>会话有效期加定时同步。</li>
+    <li><b>拿个人账号当服务账号</b>人一走，应用就登录不了。申请专用账号，约定密码轮换流程。</li>
+    <li><b>错误提示太细</b>分开提示“用户不存在”和“密码错误”，等于公开谁在公司。对外统一提示，细节写日志，日志里不能有密码。</li>
+  </ul>
+</div></section>
+
+<p class="next"><a href="#ecosystem">下一章：生态集成 →</a></p>
+</article>
+
+<article class="ch" id="ecosystem">
+<header class="band top">
+<div class="wrap">
+  <h2 class="cht">生态集成：LDAP、Kerberos、RADIUS、SAML/OIDC、SCIM 各管一段</h2>
+  <p class="lead">身份体系里的协议各有分工：LDAP 管数据和密码校验，Kerberos 管内网单点登录，RADIUS 管网络接入，SAML 和 OIDC 管 Web 与 SaaS 的联合登录，SCIM 管账号预配。它们几乎都把目录当作最终的数据来源。</p>
+  <div class="panel">
+    <b>四条接入路径，最后都汇到目录</b>
+    <div class="lcols">
+      <div class="lcol">
+        <div class="lcell"><b>浏览器与 SaaS</b>Salesforce、Slack、云控制台、Kubernetes</div>
+        <div class="ldown">↓ <span class="pp p-fed">SAML、OIDC</span></div>
+        <div class="lcell mid"><b>身份提供方</b>Keycloak、Entra ID、Okta；另用 SCIM 给 SaaS 建号</div>
+      </div>
+      <div class="lcol">
+        <div class="lcell"><b>内部应用</b>GitLab、Jenkins、Grafana、数据库、你的应用</div>
+        <div class="ldown">↓ <span class="pp p-ldap">LDAP</span></div>
+        <div class="lcell mid pc">直接连目录，没有中间组件</div>
+      </div>
+      <div class="lcol">
+        <div class="lcell"><b>操作系统</b>Windows 域登录，Linux 的 SSH 和 sudo</div>
+        <div class="ldown">↓ <span class="pp p-krb">Kerberos、SSSD</span></div>
+        <div class="lcell mid"><b>域控或 SSSD</b>KDC 签发票据，SSSD 缓存账号</div>
+      </div>
+      <div class="lcol">
+        <div class="lcell"><b>网络设备</b>VPN 网关、无线控制器、交换机</div>
+        <div class="ldown">↓ <span class="pp p-rad">RADIUS</span></div>
+        <div class="lcell mid"><b>RADIUS 服务器</b>FreeRADIUS、微软 NPS</div>
+      </div>
+    </div>
+    <div class="ldown" style="text-align:center;margin-top:8px">↓ <span class="pp p-ldap">LDAP</span></div>
+    <div class="lbase"><b>目录：AD、OpenLDAP、389 DS、FreeIPA</b>人、组、密码哈希、账号状态</div>
+  </div>
+</div>
+</header>
+
+<section class="band" id="protocols"><div class="wrap">
+  <h2>协议分工：先分清各自解决什么问题</h2>
+  <div class="tw"><table class="stack">
+    <thead><tr><th>协议</th><th>解决什么问题</th><th>谁和谁通信</th><th>典型实现</th><th>和 LDAP 的关系</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pp p-ldap">LDAP</span></td><td>存取目录数据，校验密码</td><td>应用、系统 ↔ 目录服务器</td><td>AD、OpenLDAP、389 DS</td><td>就是它本身</td></tr>
+      <tr><td><span class="pp p-krb">Kerberos</span></td><td>内网单点登录：登录一次拿到票据，访问各个服务不再输密码</td><td>客户端 ↔ KDC ↔ 服务</td><td>AD 域控、MIT Kerberos、FreeIPA</td><td>账号数据存在目录里；AD 的域控同时提供两者</td></tr>
+      <tr><td><span class="pp p-rad">RADIUS</span></td><td>网络接入认证：VPN、Wi‑Fi、交换机登录</td><td>网络设备 ↔ RADIUS 服务器</td><td>FreeRADIUS、微软 NPS</td><td>RADIUS 服务器再去查目录</td></tr>
+      <tr><td><span class="pp p-fed">SAML 2.0</span></td><td>Web 单点登录，用 XML 断言传递身份</td><td>浏览器 ↔ IdP ↔ 应用</td><td>AD FS、Keycloak、Okta、Entra ID</td><td>IdP 用目录做用户来源</td></tr>
+      <tr><td><span class="pp p-fed">OIDC</span></td><td>Web 和移动端登录，用 JSON 格式的 ID Token</td><td>浏览器或 App ↔ IdP ↔ 应用</td><td>Keycloak、Entra ID、Okta、Dex</td><td>IdP 用目录做用户来源</td></tr>
+      <tr><td><span class="pp p-fed">OAuth 2.0</span></td><td>授权：让应用代表用户调用 API，本身不回答“你是谁”</td><td>客户端 ↔ 授权服务器 ↔ API</td><td>Keycloak、Entra ID、Okta</td><td>间接相关</td></tr>
+      <tr><td><span class="pp p-scim">SCIM 2.0</span></td><td>账号预配：在别的系统里自动建号、改号、停号</td><td>IdP 或人事系统 ↔ SaaS 的 REST 接口</td><td>Entra ID、Okta</td><td>把目录里的人和组推给 SaaS</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">一句话区分：LDAP 是查名册，Kerberos 和 SAML、OIDC 是发通行证，RADIUS 是网络门禁，SCIM 是替你去别处开户。</p>
+</div></section>
+
+<section class="band" id="choose"><div class="wrap">
+  <h2>四种接入方式怎么选：新的 Web 应用优先接身份提供方</h2>
+  <div class="tw"><table class="stack">
+    <thead><tr><th>方式</th><th>适合</th><th>好处</th><th>代价</th></tr></thead>
+    <tbody>
+      <tr><td>应用直连 LDAP</td><td>内部工具、没有 SSO 的环境、需要读取目录属性</td><td>简单，不需要中间组件</td><td>应用经手用户密码；每个应用都要单独配置；做不了多因素认证</td></tr>
+      <tr><td>经身份提供方（SAML、OIDC）</td><td>Web 应用、SaaS、需要单点登录和多因素认证</td><td>应用碰不到密码；统一的登录页、多因素认证和审计</td><td>多一个组件要部署和维护</td></tr>
+      <tr><td>操作系统层（SSSD、Kerberos）</td><td>服务器和桌面登录</td><td>离线缓存，统一的 UID 和 GID</td><td>配置项多，排错要懂 PAM 和 NSS</td></tr>
+      <tr><td>网络层（RADIUS）</td><td>VPN、Wi‑Fi、网络设备</td><td>几乎所有网络设备都支持</td><td>协议老旧；能用哪些认证方式，受密码存储格式限制</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="idp"><div class="wrap">
+  <h2>身份提供方：把 LDAP 变成单点登录</h2>
+  <div class="cols">
+    <div>
+      <p>IdP 把认证从各个应用里拿出来集中做：用户在 IdP 的登录页输入密码，IdP 去 LDAP 校验，再给应用签发 SAML 断言或 OIDC 令牌。应用只需信任 IdP 的签名，从头到尾碰不到密码。组信息沿着这条链传递：LDAP 组 → IdP 里的组或角色 → 令牌里的 groups 声明或 SAML 属性 → 应用里的角色。</p>
+      <h3>常见选择</h3>
+      <ul>
+        <li><b>Keycloak：</b>开源，用“用户联合”功能接 LDAP 或 AD，右表是关键设置。</li>
+        <li><b>Microsoft Entra ID：</b>用 Entra Connect 或 Cloud Sync 把本地 AD 同步上云。登录方式有三种：密码哈希同步、直通身份验证、联合到 AD FS。</li>
+        <li><b>Okta：</b>在内网装 AD Agent 或 LDAP Agent，导入用户，并把密码校验委托回目录。</li>
+        <li><b>其他开源方案：</b>Authentik（能从 LDAP 导入用户，也能对外提供 LDAP 接口）、Authelia（用 LDAP 做用户后端）、Dex（LDAP 连接器，常用来给 Kubernetes 提供 OIDC 登录）。</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Keycloak 接 LDAP 的关键设置</h3>
+      <div class="tw"><table class="stack">
+        <thead><tr><th>设置</th><th>含义</th><th>示例</th></tr></thead>
+        <tbody>
+          <tr><td>Vendor</td><td>目录类型，决定默认属性</td><td>Active Directory 或 Other</td></tr>
+          <tr><td>Connection URL</td><td>目录地址</td><td><code>ldaps://ldap.example.com</code></td></tr>
+          <tr><td>Bind DN、Bind credentials</td><td>服务账号</td><td><code>cn=svc-keycloak,ou=Services,…</code></td></tr>
+          <tr><td>Edit mode</td><td>READ_ONLY 只读；WRITABLE 可回写目录；UNSYNCED 改动只留在 Keycloak</td><td>READ_ONLY</td></tr>
+          <tr><td>Users DN</td><td>用户所在子树</td><td><code>ou=People,dc=example,dc=com</code></td></tr>
+          <tr><td>Username、RDN、UUID 属性</td><td>登录名、RDN、永久 ID 各用哪个属性</td><td>uid、uid、entryUUID；AD 用 sAMAccountName、cn、objectGUID</td></tr>
+          <tr><td>Import users、Sync</td><td>是否把用户导入 Keycloak 数据库，以及定期全量或增量同步</td><td>导入，每天全量</td></tr>
+          <tr><td>Mappers</td><td>把 LDAP 属性和组映射进来</td><td>group-ldap-mapper、role-ldap-mapper、msad-user-account-control-mapper</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small mute">Keycloak 还能配合 Kerberos 做 SPNEGO：已登录 Windows 域的电脑打开网页时自动完成登录。</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="linux"><div class="wrap">
+  <h2>Linux：SSSD 把目录接进 NSS 和 PAM</h2>
+  <div class="cols">
+    <div>
+      <p>Linux 程序通过两套接口和账号打交道：NSS 负责“查”，比如把用户名变成 UID；PAM 负责“验”，比如 sshd 校验密码。SSSD 实现了这两套接口，后面连 LDAP、Kerberos 或 AD，并把结果缓存在本地，目录暂时连不上时也能登录。</p>
+      <p>接 AD 时通常用 <code>realm join</code> 加入域，SSSD 会自动配置成 <code>id_provider = ad</code>；接 OpenLDAP 或 389 DS 时手写配置，像右边这样。配好后用下面几条命令检查：</p>
+      <pre>getent passwd zhangsan     # 能查到用户，说明 NSS 通了
+id zhangsan                # 看 UID 和所在的组
+sss_cache -E               # 清空 SSSD 缓存，让目录里的改动立即生效</pre>
+    </div>
+    <div>
+      <pre># /etc/sssd/sssd.conf，权限必须是 600
+[sssd]
+services = nss, pam, ssh, sudo
+domains = example.com
+
+[domain/example.com]
+id_provider = ldap
+auth_provider = ldap
+access_provider = ldap
+ldap_uri = ldaps://ldap.example.com
+ldap_search_base = dc=example,dc=com
+ldap_schema = rfc2307bis
+ldap_default_bind_dn = cn=svc-sssd,ou=Services,dc=example,dc=com
+ldap_default_authtok = ********
+ldap_tls_cacert = /etc/pki/tls/certs/corp-ca.pem
+ldap_access_filter = (memberOf=cn=linux-users,ou=Groups,dc=example,dc=com)
+cache_credentials = true</pre>
+      <p class="small mute">ldap_schema 决定组成员怎么存：rfc2307 用 memberUid 存用户名，rfc2307bis 用 member 存 DN。ldap_access_filter 只让 linux-users 组的人登录。</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="kerberos"><div class="wrap">
+  <h2>Kerberos：和 LDAP 是一对搭档，一个发票据，一个存数据</h2>
+  <div class="cols">
+    <div>
+      <p>Kerberos 解决的是“只输一次密码”：登录时向 KDC 换一张票据授权票据（TGT），之后访问文件服务器、数据库、网站时，用它去换各服务的服务票据，密码不再出现在网络上。</p>
+      <p>AD 的域控既是 LDAP 服务器也是 KDC：账号、由密码派生的密钥、服务主体名称（SPN）都存在目录里，KDC 从这里读。FreeIPA 是同样的组合；单独部署的 MIT Kerberos 也可以用 LDAP 做存储后端。</p>
+    </div>
+    <div>
+      <ul>
+        <li><b>用 Kerberos 登录 LDAP：</b>拿到票据的客户端可以用 SASL GSSAPI 绑定，不传密码。例如先 <code>kinit zhangsan</code>，再 <code>ldapsearch -Y GSSAPI -H ldap://dc01.corp.example.com …</code>。</li>
+        <li><b>浏览器免密登录：</b>内网网站开启 SPNEGO（HTTP Negotiate）后，已登录域的电脑打开网页会自动用票据完成认证；Keycloak、Apache、IIS 都支持。</li>
+        <li><b>排错时先查三样：</b>客户端和服务器时钟相差不能超过 5 分钟；DNS 正向和反向解析要对；SPN 不能缺，也不能重复。</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="software"><div class="wrap">
+  <h2>常见软件怎样接 LDAP</h2>
+  <div class="tw"><table class="stack">
+    <thead><tr><th>软件</th><th>接入方式</th><th>组和授权</th><th>备注</th></tr></thead>
+    <tbody>
+      <tr><td>GitLab</td><td>原生支持，配置在 gitlab.rb</td><td>LDAP 组同步需要付费版</td><td>也支持 OIDC、SAML</td></tr>
+      <tr><td>Jenkins</td><td>LDAP 插件</td><td>组可用于矩阵授权</td><td></td></tr>
+      <tr><td>Grafana</td><td>原生支持，配置在 ldap.toml</td><td>group_mappings 把组映射成组织角色</td><td>团队同步需要企业版</td></tr>
+      <tr><td>Harbor</td><td>认证模式选 LDAP</td><td>LDAP 组可以绑定项目角色</td><td>也支持 OIDC</td></tr>
+      <tr><td>Nexus Repository、SonarQube</td><td>原生支持</td><td>映射或同步外部组</td><td></td></tr>
+      <tr><td>Jira、Confluence</td><td>用户目录选 LDAP，或经 Crowd</td><td>同步组</td><td></td></tr>
+      <tr><td>Nextcloud</td><td>user_ldap 应用</td><td>LDAP 组</td><td></td></tr>
+      <tr><td>HashiCorp Vault</td><td>LDAP 认证方法</td><td>组映射到策略</td><td>LDAP 密钥引擎还能自动轮换服务账号密码</td></tr>
+      <tr><td>PostgreSQL</td><td>pg_hba.conf 的 ldap 方法</td><td>不涉及，只校验密码</td><td>数据库里仍要有同名角色</td></tr>
+      <tr><td>MySQL、MongoDB</td><td>企业版的 LDAP 插件</td><td>可以把组映射成角色</td><td>社区版可以借助 PAM</td></tr>
+      <tr><td>Kubernetes</td><td>不直接支持</td><td>经 Dex 或 Keycloak 的 OIDC 登录，再用 RBAC 绑定组</td><td></td></tr>
+      <tr><td>Apache httpd</td><td>mod_authnz_ldap</td><td><code>Require ldap-group</code></td><td></td></tr>
+      <tr><td>Nginx</td><td>不直接支持</td><td>用 auth_request 转给外部认证服务</td><td>或用 oauth2-proxy 走 OIDC</td></tr>
+      <tr><td>Postfix、Dovecot</td><td>LDAP 查表；passdb 和 userdb</td><td></td><td>邮件地址、别名、投递目标</td></tr>
+      <tr><td>FreeRADIUS</td><td>rlm_ldap 模块</td><td>按组下发 VLAN</td><td></td></tr>
+      <tr><td>OpenVPN、pfSense</td><td>插件或内置的 LDAP 认证</td><td>按组控制访问</td><td></td></tr>
+    </tbody>
+  </table></div>
+  <div class="cols">
+    <div>
+      <div class="codebar"><span>PostgreSQL：pg_hba.conf，先搜索再绑定</span><button class="btn" type="button" data-copy="e1">复制</button></div>
+      <pre id="e1">host  all  all  10.0.0.0/8  ldap ldapserver=ldap.example.com ldapscheme=ldaps ldapbasedn="ou=People,dc=example,dc=com" ldapsearchattribute=uid ldapbinddn="cn=svc-pg,ou=Services,dc=example,dc=com" ldapbindpasswd="********"</pre>
+      <p class="small mute">PostgreSQL 只用 LDAP 校验密码，用户能做什么仍由数据库里的同名角色和授权决定。ldapscheme=ldaps 需要 PostgreSQL 11 及以上。</p>
+      <div class="codebar"><span>Apache httpd：只允许 developers 组访问</span><button class="btn" type="button" data-copy="e2">复制</button></div>
+      <pre id="e2">&lt;Location /internal&gt;
+  AuthType Basic
+  AuthName "公司账号"
+  AuthBasicProvider ldap
+  AuthLDAPURL "ldaps://ldap.example.com/ou=People,dc=example,dc=com?uid?sub?(objectClass=inetOrgPerson)"
+  AuthLDAPBindDN "cn=svc-web,ou=Services,dc=example,dc=com"
+  AuthLDAPBindPassword "exec:/usr/local/bin/get-ldap-password"
+  Require ldap-group cn=developers,ou=Groups,dc=example,dc=com
+&lt;/Location&gt;</pre>
+      <p class="small mute">AuthLDAPURL 本身就是一个 LDAP URL：地址、Base DN、用哪个属性当用户名、范围、过滤器。服务器级别还要用 LDAPTrustedGlobalCert 指定公司 CA。</p>
+    </div>
+    <div>
+      <div class="codebar"><span>Grafana：ldap.toml，用 memberOf 映射角色</span><button class="btn" type="button" data-copy="e3">复制</button></div>
+      <pre id="e3">[[servers]]
+host = "ldap.example.com"
+port = 636
+use_ssl = true
+root_ca_cert = "/etc/grafana/corp-ca.pem"
+bind_dn = "cn=svc-grafana,ou=Services,dc=example,dc=com"
+bind_password = "$__env{LDAP_BIND_PASSWORD}"
+search_filter = "(uid=%s)"
+search_base_dns = ["ou=People,dc=example,dc=com"]
+
+[servers.attributes]
+username = "uid"
+name = "cn"
+email = "mail"
+member_of = "memberOf"
+
+[[servers.group_mappings]]
+group_dn = "cn=app-admins,ou=Groups,dc=example,dc=com"
+org_role = "Admin"
+
+[[servers.group_mappings]]
+group_dn = "*"
+org_role = "Viewer"</pre>
+      <p class="small mute">目录没有 memberOf 时，改用 group_search_filter 和 group_search_base_dns 在组里反查。</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="scim"><div class="wrap">
+  <h2>预配与同步：账号怎样从人事系统流到每一个 SaaS</h2>
+  <div class="cols">
+    <div>
+      <div class="flow"><span class="n">人事系统</span><span class="to">→</span><span class="n">身份管理工具</span><span class="to">→</span><span class="n dk">目录（AD、LDAP）</span><span class="to">→</span><span class="n">IdP、云目录</span><span class="to">— SCIM →</span><span class="n">各个 SaaS</span></div>
+      <p>入职、调岗、离职最好由人事系统驱动：身份管理工具（开源的 midPoint，商业的 SailPoint 等）读取人事数据，在目录里建号、调整组、禁用账号。云和 SaaS 一侧，IdP 再通过 SCIM 把变化推出去，这样员工离职时，SaaS 里的账号也会被及时停用。</p>
+      <p>LDAP 和 SCIM 的方向正好相反：LDAP 是使用方主动来“拉”数据；SCIM 是身份源主动把变化“推”给对方的 REST 接口。</p>
+    </div>
+    <div>
+      <div class="codebar"><span>SCIM 2.0：IdP 在 SaaS 里创建用户</span><button class="btn" type="button" data-copy="e4">复制</button></div>
+      <pre id="e4">POST /scim/v2/Users
+Content-Type: application/scim+json
+
+{
+  "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"],
+  "userName": "zhangsan@example.com",
+  "name": { "familyName": "张", "givenName": "三" },
+  "emails": [{ "value": "zhangsan@example.com", "primary": true }],
+  "active": true
+}</pre>
+      <p class="small mute">员工离职时，IdP 再发一个 PATCH 请求，把 active 改成 false。</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="deploy"><div class="wrap">
+  <h2>目录服务的几种部署形态</h2>
+  <div class="tw"><table class="stack">
+    <thead><tr><th>形态</th><th>代表</th><th>适合</th></tr></thead>
+    <tbody>
+      <tr><td>自建，以 Windows 为主</td><td>Active Directory、Samba AD</td><td>有大量 Windows 电脑、需要组策略的公司</td></tr>
+      <tr><td>自建，以 Linux 为主</td><td>FreeIPA、389 DS、OpenLDAP</td><td>服务器以 Linux 为主，或需要开源方案</td></tr>
+      <tr><td>云上托管</td><td>Entra Domain Services、AWS Managed Microsoft AD、Google Cloud 的托管 AD</td><td>把依赖 AD 或 LDAP 的老应用搬上云</td></tr>
+      <tr><td>目录即服务</td><td>JumpCloud、Google Secure LDAP</td><td>没有机房的小公司，也想给设备和应用提供 LDAP</td></tr>
+      <tr><td>轻量实现</td><td>lldap、glauth</td><td>小团队、家庭实验室，只需要“用户加组”的认证</td></tr>
+      <tr><td>代理和虚拟目录</td><td>OpenLDAP 的 back-ldap、back-meta，Radiant Logic</td><td>把多个目录拼成一个视图，或在中间加缓存和改写</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+<p class="next"><a href="#appendix">下一章：路线与术语 →</a></p>
+</article>
+
+<article class="ch" id="appendix">
+<header class="band top">
+<div class="wrap">
+  <h2 class="cht">路线与术语：接下来怎么学，遇到生词查哪里</h2>
+  <p class="lead">最后一章给出分阶段的学习路线、常用术语的中文解释，以及值得收藏的原始资料。</p>
+</div>
+</header>
+
+<section class="band" id="path"><div class="wrap">
+  <h2>学习路线：从概念到上线，每一站都有可检验的结果</h2>
+  <ol class="route">
+    <li><b>概念</b>读完本指南：来历、设计、用途，以及 DN、objectClass、Bind 和 Search 的 base、scope、filter。<span class="ok">检验：能看懂任意一段 LDIF，能手写过滤器。</span></li>
+    <li><b>只读探索</b>用 ldapsearch 或 Apache Directory Studio 连上公司目录，找到自己的条目和所在的组。<span class="ok">检验：能说清公司的用户和组模型。</span></li>
+    <li><b>本地实验</b>用 Docker 跑一个 OpenLDAP，导入 LDIF，练增删改、建组、嵌套、ACL 和密码策略。<span class="ok">检验：能独立写 LDIF 改数据。</span></li>
+    <li><b>应用集成</b>实现先搜索再绑定、组到角色映射、定时同步，并对着本地目录写自动化测试。<span class="ok">检验：上一节的坑全部核对通过。</span></li>
+    <li><b>进阶</b>复制（syncrepl、AD 多主复制）、ACL 设计、SASL 和 Kerberos、密码策略，以及 OIDC、SAML 和 LDAP 的分工。<span class="ok">检验：能评审别人的 LDAP 集成方案。</span></li>
+  </ol>
+  <h3>参考资料</h3>
+  <ul class="refs">
+    <li><a href="https://www.rfc-editor.org/rfc/rfc4510">RFC 4510</a>：LDAPv3 规范的路线图，从这里进入 4511（协议）、4512（信息模型）、4513（认证与安全）、4514（DN）、4515（过滤器）、4519（常用 schema）。</li>
+    <li><a href="https://www.rfc-editor.org/rfc/rfc2849">RFC 2849</a>：LDIF 格式。</li>
+    <li><a href="https://ldap.com/basic-ldap-concepts/">ldap.com 的基础概念系列</a>：英文，讲得清楚，适合配合本页阅读。</li>
+    <li><a href="https://www.openldap.org/doc/admin26/">OpenLDAP 管理员指南</a>：本地实验和理解 ACL、叠加层时用。</li>
+    <li><a href="https://learn.microsoft.com/en-us/windows/win32/adsi/search-filter-syntax">Microsoft：Search Filter Syntax</a>：AD 过滤器和匹配规则 OID。</li>
+    <li><a href="https://directory.apache.org/studio/">Apache Directory Studio</a>：跨平台的 LDAP 图形客户端。</li>
+    <li><a href="https://www.rfc-editor.org/rfc/rfc1487">RFC 1487</a> 和 <a href="https://www.rfc-editor.org/rfc/rfc1777">RFC 1777</a>：1993 年的第一份 LDAP 规范和 1995 年的 LDAPv2，读来能看出它和 X.500 的渊源。</li>
+    <li><a href="https://www.port389.org/docs/389ds/FAQ/history.html">389 Directory Server 的历史</a>：从密歇根大学到 Netscape、再到 Red Hat 的来龙去脉。</li>
+    <li><a href="https://mail.openldap.org/conf/odd-tuebingen-2018/HowardHist.pdf">Howard Chu 讲 OpenLDAP 的历史</a>（PDF，英文）：OpenLDAP 首席架构师的回顾。</li>
+    <li><a href="https://sssd.io/">SSSD 文档</a>、<a href="https://www.keycloak.org/docs/latest/server_admin/index.html">Keycloak 管理指南</a>：Linux 接入和 IdP 用户联合的一手资料。</li>
+    <li><a href="https://openid.net/specs/openid-connect-core-1_0.html">OpenID Connect Core 1.0</a> 和 <a href="https://www.rfc-editor.org/rfc/rfc7644">RFC 7644（SCIM 协议）</a>：理解 LDAP 之外的联合登录和账号预配。</li>
+  </ul>
+</div></section>
+
+<section class="band" id="glossary"><div class="wrap">
+  <h2>术语表：按主题排列，遇到缩写回来查</h2>
+  <dl class="gloss">
+    <div><dt>目录服务</dt><dd>按层级存放人、组、设备等对象并提供查询的服务，为读多写少而优化。</dd></div>
+    <div><dt>DIT（目录信息树）</dt><dd>目录里全部条目组成的那棵树。</dd></div>
+    <div><dt>条目（entry）</dt><dd>树上的一个节点，由一个 DN 和一组属性组成。</dd></div>
+    <div><dt>DN</dt><dd>条目的全局唯一名字，从叶写到根，如 uid=zhangsan,ou=People,dc=example,dc=com。</dd></div>
+    <div><dt>RDN</dt><dd>DN 最左边的一段，只要求在同一个父条目下唯一。</dd></div>
+    <div><dt>后缀、命名上下文</dt><dd>一台服务器负责的子树的根，如 dc=example,dc=com。</dd></div>
+    <div><dt>Base DN</dt><dd>搜索的起点，应用的 LDAP 配置里几乎都有这一项。</dd></div>
+    <div><dt>属性（attribute）</dt><dd>条目里的“名字: 值”，多数可以有多个值。</dd></div>
+    <div><dt>操作属性</dt><dd>由服务器维护的属性，如 entryUUID、modifyTimestamp、memberOf，默认不返回。</dd></div>
+    <div><dt>objectClass</dt><dd>条目的类型，规定必须有和可以有的属性；分结构型、辅助型、抽象型。</dd></div>
+    <div><dt>schema</dt><dd>全部属性类型和 objectClass 的定义，包括名字、OID、语法和匹配规则。</dd></div>
+    <div><dt>OID</dt><dd>点分数字形式的全球唯一标识。schema 元素、控制、扩展操作都用它命名。</dd></div>
+    <div><dt>LDIF</dt><dd>描述条目和修改的纯文本格式（RFC 2849）。</dd></div>
+    <div><dt>RootDSE</dt><dd>DN 为空的特殊条目，服务器在这里介绍自己：支持的版本、控制、命名上下文等。</dd></div>
+    <div><dt>BER</dt><dd>ASN.1 的二进制编码规则，每个字段都是“类型、长度、值”三段。LDAP 消息用它编码。</dd></div>
+    <div><dt>Bind</dt><dd>确认当前连接身份的操作。</dd></div>
+    <div><dt>匿名绑定、未认证绑定</dt><dd>不带凭据的绑定。有 DN 但密码为空属于后者，得到的同样是匿名身份。</dd></div>
+    <div><dt>SASL</dt><dd>可插拔的认证框架，常见机制有 GSSAPI（Kerberos）和 EXTERNAL（客户端证书）。</dd></div>
+    <div><dt>StartTLS、LDAPS</dt><dd>前者在 389 端口的明文连接上升级为 TLS；后者在 636 端口一开始就用 TLS。</dd></div>
+    <div><dt>控制（control）</dt><dd>附加在一次操作上的可选参数，比如分页、排序，用 OID 标识。</dd></div>
+    <div><dt>扩展操作</dt><dd>协议预留的自定义操作，如 StartTLS、Who am I、Password Modify。</dd></div>
+    <div><dt>引用（referral）</dt><dd>服务器告诉客户端去另一台服务器继续操作。</dd></div>
+    <div><dt>链接（chaining）</dt><dd>服务器替客户端去另一台服务器查询，再把结果转回来。</dd></div>
+    <div><dt>syncrepl</dt><dd>OpenLDAP 的复制机制，基于 RFC 4533 的内容同步操作。</dd></div>
+    <div><dt>多主复制</dt><dd>多台服务器都能写，相互复制并按规则解决冲突。</dd></div>
+    <div><dt>ACL、ACI</dt><dd>访问控制规则。OpenLDAP 写在 olcAccess，389 DS 叫 ACI，AD 用对象上的安全描述符。</dd></div>
+    <div><dt>ppolicy</dt><dd>基于草案 draft-behera-ldap-password-policy 的密码策略，管锁定、过期和历史密码。</dd></div>
+    <div><dt>服务账号</dt><dd>给应用或系统用的非个人账号，通常只读。</dd></div>
+    <div><dt>memberOf</dt><dd>用户条目上反向列出所属组的属性，由服务器生成，只含直接组。</dd></div>
+    <div><dt>嵌套组</dt><dd>组的成员又是组，要递归展开才能得到全部成员。</dd></div>
+    <div><dt>entryUUID、objectGUID</dt><dd>条目的永久唯一 ID，改名、移动都不变；前者是标准属性，后者是 AD 的。</dd></div>
+    <div><dt>域控（DC）</dt><dd>运行 AD 的服务器，同时提供 LDAP、Kerberos 和 DNS。</dd></div>
+    <div><dt>全局编录（GC）</dt><dd>保存整个林所有对象部分属性的 AD 服务器，端口 3268、3269。</dd></div>
+    <div><dt>UPN、sAMAccountName</dt><dd>AD 的两种登录名：zhangsan@corp.example.com 形式，以及最长 20 个字符的传统登录名。</dd></div>
+    <div><dt>SID、SPN</dt><dd>Windows 的安全标识（objectSid）；Kerberos 用来找到服务所属账号的服务主体名称。</dd></div>
+    <div><dt>主要组</dt><dd>AD 用户的默认组（primaryGroupID，通常是 Domain Users），不出现在 memberOf 里。</dd></div>
+    <div><dt>Kerberos、KDC</dt><dd>基于票据的认证协议，以及签发票据的密钥分发中心。</dd></div>
+    <div><dt>SSSD</dt><dd>Linux 上对接 LDAP、Kerberos 和 AD 的系统服务，带缓存和离线登录。</dd></div>
+    <div><dt>NSS、PAM</dt><dd>Linux 查询用户和组的名字服务开关，以及可插拔认证模块。</dd></div>
+    <div><dt>RADIUS</dt><dd>网络设备使用的认证协议，常见于 VPN 和 Wi‑Fi 的 802.1X 认证。</dd></div>
+    <div><dt>IdP</dt><dd>身份提供方：负责认证用户，再给应用签发断言或令牌，例如 Keycloak、Entra ID、Okta。</dd></div>
+    <div><dt>SP、RP</dt><dd>接入单点登录的应用。SAML 里叫服务提供方，OIDC 里叫依赖方。</dd></div>
+    <div><dt>SAML 2.0</dt><dd>基于 XML 断言的 Web 单点登录标准，2005 年发布。</dd></div>
+    <div><dt>OIDC</dt><dd>建立在 OAuth 2.0 之上的身份层，用 JSON 格式的 ID Token，2014 年发布。</dd></div>
+    <div><dt>SCIM 2.0</dt><dd>用 REST 和 JSON 创建、更新、删除账号的预配标准，2015 年发布（RFC 7643、7644）。</dd></div>
+    <div><dt>JIT 预配</dt><dd>用户第一次登录时，应用自动为他建号。</dd></div>
+  </dl>
+</div></section>
+</article>
+
+</main>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+
+//<engine>
+const SUF='dc=example,dc=com';
+const P=','+SUF;
+const PERSON=['top','person','organizationalPerson','inetOrgPerson'];
+const HIDDEN='{SSHA}…（ACL 一般不允许读取）';
+const E=[
+ {dn:SUF,k:'root',a:{objectClass:['top','dcObject','organization'],dc:['example'],o:['Example 公司']}},
+ {dn:'ou=People'+P,k:'ou',a:{objectClass:['top','organizationalUnit'],ou:['People'],description:['全体员工账号']}},
+ {dn:'uid=zhangsan,ou=People'+P,k:'user',a:{objectClass:PERSON,uid:['zhangsan'],cn:['张三'],sn:['张'],givenName:['三'],mail:['zhangsan@example.com'],title:['后端工程师'],departmentNumber:['研发'],employeeNumber:['10086'],employeeType:['正式'],userPassword:[HIDDEN]},op:{entryUUID:['7c9e6679-7425-40de-944b-e07fc1f90ae7'],modifyTimestamp:['20261118093012Z']}},
+ {dn:'uid=lisi,ou=People'+P,k:'user',a:{objectClass:PERSON,uid:['lisi'],cn:['李四'],sn:['李'],givenName:['四'],mail:['lisi@example.com','si.li@example.com'],title:['前端工程师'],departmentNumber:['研发'],employeeNumber:['10087'],employeeType:['正式'],userPassword:[HIDDEN]},op:{entryUUID:['1b4e28ba-2fa1-41d2-883f-0016d3cca427'],modifyTimestamp:['20261203154407Z']}},
+ {dn:'uid=wangwu,ou=People'+P,k:'user',a:{objectClass:PERSON,uid:['wangwu'],cn:['王五'],sn:['王'],givenName:['五'],mail:['wangwu@example.com'],title:['SRE'],departmentNumber:['运维'],employeeNumber:['20311'],employeeType:['外包'],userPassword:[HIDDEN]},op:{entryUUID:['9f1a2b3c-4d5e-4f60-8a7b-6c5d4e3f2a1b'],modifyTimestamp:['20261020110258Z']}},
+ {dn:'ou=Groups'+P,k:'ou',a:{objectClass:['top','organizationalUnit'],ou:['Groups'],description:['部门组和权限组']}},
+ {dn:'cn=developers,ou=Groups'+P,k:'group',a:{objectClass:['top','groupOfNames'],cn:['developers'],description:['研发组'],member:['uid=zhangsan,ou=People'+P,'uid=lisi,ou=People'+P]}},
+ {dn:'cn=ops,ou=Groups'+P,k:'group',a:{objectClass:['top','groupOfNames'],cn:['ops'],description:['运维组'],member:['uid=wangwu,ou=People'+P]}},
+ {dn:'cn=engineering,ou=Groups'+P,k:'group',a:{objectClass:['top','groupOfNames'],cn:['engineering'],description:['工程部，嵌套了 developers 和 ops'],member:['cn=developers,ou=Groups'+P,'cn=ops,ou=Groups'+P]}},
+ {dn:'cn=app-admins,ou=Groups'+P,k:'group',a:{objectClass:['top','groupOfNames'],cn:['app-admins'],description:['你的应用的管理员'],member:['uid=zhangsan,ou=People'+P]}},
+ {dn:'ou=Services'+P,k:'ou',a:{objectClass:['top','organizationalUnit'],ou:['Services'],description:['系统和应用用的服务账号']}},
+ {dn:'cn=svc-myapp,ou=Services'+P,k:'svc',a:{objectClass:['top','applicationProcess','simpleSecurityObject'],cn:['svc-myapp'],description:['应用专用的只读账号'],userPassword:[HIDDEN]}}
+];
+const DNA=new Set(['member','memberof','uniquemember']);
+const ndn=v=>String(v).toLowerCase().replace(/\s*([,=+])\s*/g,'$1').trim();
+const nv=(a,v)=>DNA.has(a)?ndn(v):String(v).toLowerCase().replace(/\s+/g,' ').trim();
+E.forEach((e,i)=>{e.i=i;const c=e.dn.indexOf(',');e.rdn=e.k==='root'?e.dn:e.dn.slice(0,c);e.parent=e.k==='root'?null:e.dn.slice(c+1);e.depth=e.k==='root'?0:e.dn.split(',').length-2;e.op=e.op||{};});
+const byDn=new Map(E.map(e=>[ndn(e.dn),e]));
+E.forEach(g=>(g.a.member||[]).forEach(m=>{const t=byDn.get(ndn(m));if(t)(t.op.memberOf=t.op.memberOf||[]).push(g.dn);}));
+const directGroups=x=>E.filter(g=>(g.a.member||[]).some(m=>ndn(m)===ndn(x.dn)));
+function allGroups(e){const out=[],seen=new Set(),q=[e];while(q.length){const x=q.shift();for(const g of directGroups(x))if(!seen.has(g)){seen.add(g);out.push({g,via:x===e?null:x});q.push(g);}}return out;}
+function members(g){const out=[],seen=new Set([g]),q=[g];while(q.length){const x=q.shift();for(const m of x.a.member||[]){const t=byDn.get(ndn(m));if(!t||seen.has(t))continue;seen.add(t);if(t.k==='group')q.push(t);else out.push({u:t,via:x===g?null:x});}}return out;}
+function vals(e,attr){for(const src of [e.a,e.op])for(const k in src)if(k.toLowerCase()===attr)return src[k];return [];}
+function unesc(t){const b=[],enc=new TextEncoder();for(let p=0;p<t.length;){if(t[p]==='\\'){const h=t.slice(p+1,p+3);if(!/^[0-9a-fA-F]{2}$/.test(h))throw new Error('反斜杠后面要跟两位十六进制数，例如 \\2a');b.push(parseInt(h,16));p+=3;}else{const ch=String.fromCodePoint(t.codePointAt(p));b.push(...enc.encode(ch));p+=ch.length;}}return new TextDecoder().decode(new Uint8Array(b));}
+function parse(src){
+ const s=src.trim();let i=0;
+ const fail=m=>{throw new Error(m);};
+ const item=()=>{
+  const st=i;
+  while(i<s.length&&!'=()<>~'.includes(s[i]))i++;
+  let left=s.slice(st,i),op,rule=null;
+  if(s[i]==='='){op='=';i++;}
+  else if(i<s.length&&'<>~'.includes(s[i])&&s[i+1]==='='){op=s[i]+'=';i+=2;}
+  else fail('缺少比较符号，应该像 (uid=zhangsan) 这样');
+  if(op==='='&&left.endsWith(':')){op=':=';const p=left.slice(0,-1).split(':');left=p[0];rule=p.slice(1).filter(x=>x&&x.toLowerCase()!=='dn').join(':')||null;}
+  if(!/^[A-Za-z][A-Za-z0-9-]*$/.test(left))fail('属性名“'+left+'”不合法，注意括号里不能有多余的空格');
+  const vs=i;
+  while(i<s.length&&s[i]!==')'){if(s[i]==='(')fail('值里的“(”要写成 \\28');i++;}
+  const raw=s.slice(vs,i);
+  if(op!=='='&&raw.includes('*'))fail('只有 = 能配合 * 通配');
+  raw.split('*').forEach(unesc);
+  return {op,attr:left.toLowerCase(),rule,raw};
+ };
+ const node=()=>{
+  if(s[i]!=='(')fail('第 '+(i+1)+' 个字符应该是“(”');
+  i++;
+  let n;
+  if(s[i]==='&'||s[i]==='|'){const op=s[i++],kids=[];while(s[i]==='(')kids.push(node());if(!kids.length)fail(op+' 后面至少要跟一个 (…) 条件');n={op,kids};}
+  else if(s[i]==='!'){i++;n={op:'!',kid:node()};}
+  else n=item();
+  if(s[i]!==')')fail('第 '+(i+1)+' 个字符应该是“)”');
+  i++;
+  return n;
+ };
+ if(!s)fail('过滤器不能为空');
+ const r=node();
+ if(i!==s.length)fail('最外层括号后面还有多余的字符');
+ return r;
+}
+const IN_CHAIN='1.2.840.113556.1.4.1941';
+function test(n,e){
+ if(n.op==='&')return n.kids.every(k=>test(k,e));
+ if(n.op==='|')return n.kids.some(k=>test(k,e));
+ if(n.op==='!')return !test(n.kid,e);
+ const vs=vals(e,n.attr);
+ if(n.op===':='){
+  const want=unesc(n.raw);
+  if(n.rule===IN_CHAIN){
+   if(n.attr==='memberof')return allGroups(e).some(({g})=>ndn(g.dn)===ndn(want));
+   if(n.attr==='member'){const t=byDn.get(ndn(want));return !!t&&allGroups(t).some(({g})=>g===e);}
+   throw new Error('演示器里的递归规则只支持 member 和 memberOf');
+  }
+  if(n.rule)throw new Error('演示器只模拟了 AD 的 '+IN_CHAIN+' 规则');
+  return vs.some(v=>nv(n.attr,v)===nv(n.attr,want));
+ }
+ if(n.op==='='&&n.raw==='*')return vs.length>0;
+ if(n.op==='='&&n.raw.includes('*')){
+  const re=new RegExp('^'+n.raw.split('*').map(p=>nv(n.attr,unesc(p)).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('.*')+'$','s');
+  return vs.some(v=>re.test(nv(n.attr,v)));
+ }
+ const want=unesc(n.raw);
+ if(n.op==='>='||n.op==='<='){
+  return vs.some(v=>{const a=Number(v),b=Number(want);const c=(v!==''&&want!==''&&!isNaN(a)&&!isNaN(b))?a-b:(v<want?-1:v>want?1:0);return n.op==='>='?c>=0:c<=0;});
+ }
+ return vs.some(v=>nv(n.attr,v)===nv(n.attr,want));
+}
+function inScope(e,base,scope){const d=ndn(e.dn),b=ndn(base);if(scope==='base')return d===b;if(scope==='one')return !!e.parent&&ndn(e.parent)===b;return d===b||d.endsWith(','+b);}
+function search(base,scope,f){const ast=parse(f);return E.filter(e=>inScope(e,base,scope)&&test(ast,e));}
+//</engine>
+
+const KIND={root:'树根（后缀）',ou:'组织单元 OU',user:'用户',group:'组',svc:'服务账号'};
+const svg=$('#tree');
+let sel=2,hits=new Set(),fresh=false;
+const arcs=[];
+E.forEach(g=>(g.a.member||[]).forEach(m=>{const t=byDn.get(ndn(m));if(t)arcs.push([g.i,t.i]);}));
+const inArc=new Set(arcs.flat());
+
+function icon(k,x,y){
+ if(k==='root')return `<path class="ic" d="M${x} ${y-7}l7 7-7 7-7-7z"/>`;
+ if(k==='ou')return `<path class="ic" d="M${x-7} ${y-5}h5l2 2h7v9h-14z"/>`;
+ if(k==='user')return `<circle class="ic" cx="${x}" cy="${y-3.5}" r="3.2"/><path class="ic" d="M${x-6} ${y+6.5}a6 5.5 0 0 1 12 0z"/>`;
+ if(k==='group')return `<circle class="ic" cx="${x-3}" cy="${y}" r="4.6"/><circle class="ic" cx="${x+3}" cy="${y}" r="4.6"/>`;
+ return `<rect class="ic" x="${x-5.5}" y="${y-5.5}" width="11" height="11" rx="2.5"/><circle class="hole" cx="${x}" cy="${y}" r="2"/>`;
+}
+
+function draw(){
+ const W=svg.clientWidth,H=svg.clientHeight;
+ if(!W||!H)return;
+ const n=E.length,pad=12,rh=Math.min(38,(H-pad*2)/n),narrow=W<460,ind=narrow?18:24,x0=22,cw=8.4;
+ const R=E.map(e=>{const y=pad+rh*(e.i+.5),x=x0+e.depth*ind,sub=e.k==='user'&&!narrow?e.a.cn[0]:'';return {e,x,y,sub,end:x+14+e.rdn.length*cw+(sub?10+sub.length*14:0)};});
+ const ax=Math.min(Math.max(...R.map(r=>r.end))+18,W-64);
+ const s=R[sel];
+ let h=`<rect class="selr" x="3" y="${s.y-rh/2+1}" width="${W-6}" height="${rh-2}" rx="7"/>`;
+ for(const r of R){if(!r.e.parent)continue;const p=R[byDn.get(ndn(r.e.parent)).i];h+=`<path class="br" d="M${p.x} ${p.y+8}V${r.y}H${r.x-10}"/>`;}
+ for(const r of R)if(inArc.has(r.e.i))h+=`<path class="ld" d="M${r.end+4} ${r.y}H${ax}"/><circle class="dot" cx="${ax}" cy="${r.y}" r="2.4"/>`;
+ arcs.forEach(([a,b],k)=>{const A=R[a],B=R[b],on=a===sel||b===sel,bu=Math.max(14,Math.min(W-ax-10,18+Math.abs(B.y-A.y)*.4+k*5));h+=`<path class="arc${on?' on':''}" d="M${ax} ${A.y}C${ax+bu} ${A.y} ${ax+bu} ${B.y} ${ax+5} ${B.y}" marker-end="url(#${on?'ah2':'ah'})"/>`;});
+ for(const r of R){
+  const i=r.e.i,hit=hits.has(i);
+  h+=`<g class="row${hit?' hit':''}" data-i="${i}" tabindex="${i===sel?0:-1}" role="button" aria-pressed="${i===sel}" aria-label="${esc(r.e.dn)}"><rect class="hitbox" x="0" y="${r.y-rh/2}" width="${W}" height="${rh}"/>${hit?`<circle class="hd${fresh?' pop':''}" cx="8" cy="${r.y}" r="4"/>`:''}${icon(r.e.k,r.x,r.y)}<text class="lab" x="${r.x+12}" y="${r.y}" dy=".35em">${esc(r.e.rdn)}</text>${r.sub?`<text class="cn" x="${r.x+20+r.e.rdn.length*cw}" y="${r.y}" dy=".35em">${esc(r.sub)}</text>`:''}</g>`;
+ }
+ const mk=(id,c)=>`<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="${c}" d="M0 0L10 5L0 10z"/></marker>`;
+ svg.innerHTML=`<defs>${mk('ah','ahp')}${mk('ah2','ahp2')}</defs>`+h;
+ fresh=false;
+}
+
+const cnOf=g=>`<code>${esc(g.a.cn[0])}</code>`;
+function facts(e){
+ if(e.k==='user'){
+  const d=directGroups(e).map(cnOf),all=allGroups(e).map(({g,via})=>cnOf(g)+(via?`（经由 ${esc(via.a.cn[0])}）`:''));
+  return [`登录时，应用用 <code>(uid=${esc(e.a.uid[0])})</code> 搜到这个条目，再用它的 DN 加上用户输入的密码做 Bind。`,`直接所在的组（memberOf）：${d.join('、')||'无'}`,`算上嵌套后的全部组：${all.join('、')||'无'}`];
+ }
+ if(e.k==='group'){
+  const m=(e.a.member||[]).map(x=>`<code>${esc(x.split(',')[0])}</code>`),u=members(e).map(({u,via})=>`<code>${esc(u.a.uid[0])}</code>`+(via?`（经由 ${esc(via.a.cn[0])}）`:''));
+  return [`直接成员（member，存的是 DN）：${m.join('、')}`,`展开嵌套后的全部用户：${u.join('、')}`,'成员关系只是引用：这些人的条目仍然在 ou=People 下面。'];
+ }
+ if(e.k==='ou')return [`OU 像文件夹，决定条目放在哪。这里有 ${E.filter(x=>x.parent===e.dn).length} 个直接子条目。`,'OU 不代表权限，授权要看组。'];
+ if(e.k==='root')return ['整棵树的后缀，通常由公司域名得来：example.com 变成 dc=example,dc=com。','应用配置里的 Base DN 一般是它，或它下面的某个 OU。'];
+ return ['应用专用的只读账号：应用先用它 Bind，再去搜索用户和组。','不要拿员工个人账号代替：人离职、改密码或账号被锁，应用就跟着无法登录。'];
+}
+function inspect(){
+ const e=E[sel];
+ $('#kind').textContent=KIND[e.k];
+ $('#dn').innerHTML=e.parent?`<b>${esc(e.rdn)}</b>,${esc(e.parent)}`:`<b>${esc(e.dn)}</b>`;
+ $('#rdn').innerHTML=e.parent?`RDN 是 <code>${esc(e.rdn)}</code>，父条目是 <code>${esc(e.parent)}</code>。`:'树根没有父条目，它本身就是整棵树的后缀。';
+ const L=[`<span class="k">dn</span>: ${esc(e.dn)}`];
+ for(const [k,vs] of Object.entries(e.a))for(const v of vs)L.push(`<span class="k">${esc(k)}</span>: ${esc(v)}`);
+ const ops=Object.entries(e.op);
+ if(ops.length){L.push('<span class="c"># 以下是操作属性：默认不返回，要点名或用 "+" 请求</span>');for(const [k,vs] of ops)for(const v of vs)L.push(`<span class="k">${esc(k)}</span>: ${esc(v)}`);}
+ $('#ldif').innerHTML=L.join('\n');
+ $('#facts').innerHTML=facts(e).map(x=>`<li>${x}</li>`).join('');
+}
+function pick(i,focus){sel=i;inspect();draw();if(focus){const g=svg.querySelector(`[data-i="${i}"]`);if(g)g.focus();}}
+svg.addEventListener('click',ev=>{const g=ev.target.closest('[data-i]');if(g)pick(+g.dataset.i,true);});
+svg.addEventListener('keydown',ev=>{
+ const g=ev.target.closest('[data-i]');if(!g)return;const i=+g.dataset.i;
+ if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();pick(i,true);}
+ else if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();pick((i+(ev.key==='ArrowDown'?1:E.length-1))%E.length,true);}
+});
+
+const baseSel=$('#base'),flt=$('#flt');
+baseSel.innerHTML=E.map(e=>`<option value="${esc(e.dn)}">${esc(e.dn)}</option>`).join('');
+const PRE=[
+ ['所有用户','(objectClass=inetOrgPerson)','objectClass 是最常用的“类型”条件。'],
+ ['登录时找人','(&(objectClass=inetOrgPerson)(uid=zhangsan))','应用登录时就是这样找用户的，结果必须恰好 1 条。'],
+ ['研发部','(&(objectClass=inetOrgPerson)(departmentNumber=研发))','& 表示“并且”，两个条件都要满足。'],
+ ['排除外包','(&(objectClass=inetOrgPerson)(!(employeeType=外包)))','! 表示“非”，把 employeeType=外包 的人排除掉。'],
+ ['姓张','(&(objectClass=inetOrgPerson)(cn=张*))','* 是通配符：cn 以“张”开头。'],
+ ['张三在哪些组','(&(objectClass=groupOfNames)(member=uid=zhangsan,ou=People,dc=example,dc=com))','在组上反查 member：任何服务器都支持的“查某人所在组”的方法。'],
+ ['memberOf 只含直接组','(memberOf=cn=engineering,ou=Groups,dc=example,dc=com)','命中的是 developers 和 ops 两个组，而不是人：memberOf 只记录直接所属的组。'],
+ ['递归成员（AD）','(&(objectClass=inetOrgPerson)(memberOf:1.2.840.113556.1.4.1941:=cn=engineering,ou=Groups,dc=example,dc=com))','1.2.840.113556.1.4.1941 是 AD 专有的递归匹配规则，这里模拟它：三个人都经由子组属于 engineering。']
+];
+$('#pre').innerHTML=PRE.map((p,i)=>`<button type="button" class="chip" data-p="${i}">${esc(p[0])}</button>`).join('');
+function run(){
+ const base=baseSel.value,scope=$('#scope input:checked').value,f=flt.value,res=$('#res');
+ try{
+  const m=search(base,scope,f);
+  hits=new Set(m.map(e=>e.i));
+  res.innerHTML=`命中 <b class="n">${m.length}</b> 条`+(m.length?'：'+m.map(e=>`<code>${esc(e.rdn)}</code>`).join(' '):'。'+(scope==='base'?'scope=base 只检查起点这一个条目。':scope==='one'?'scope=one 只看起点的直接子条目，更深的层级不算。':'换个条件试试，或者检查属性名和值。'));
+ }catch(err){hits=new Set();res.innerHTML=`<span class="err">过滤器有误：${esc(err.message)}</span>`;}
+ fresh=true;
+ const q=f.trim().replace(/["\\$\x60]/g,'\\$&');
+ $('#cmd').textContent=`ldapsearch -x -H ldaps://ldap.example.com \\\n  -D "cn=svc-myapp,ou=Services,dc=example,dc=com" -W \\\n  -b "${base}" -s ${scope} \\\n  "${q}" cn mail`;
+ draw();
+}
+$('#pre').addEventListener('click',ev=>{const b=ev.target.closest('[data-p]');if(!b)return;const p=PRE[+b.dataset.p];flt.value=p[1];baseSel.value=SUF;$('#sc-sub').checked=true;$('#pnote').textContent=p[2];run();});
+flt.addEventListener('input',()=>{$('#pnote').textContent='';run();});
+baseSel.addEventListener('change',run);
+$('#scope').addEventListener('change',run);
+$('#useBase').addEventListener('click',()=>{baseSel.value=E[sel].dn;$('#pnote').textContent='起点改成了当前条目。切换 scope 看看 base、one、sub 的区别。';run();$('#res').scrollIntoView({block:'nearest'});});
+
+const tpl=u=>`(&(objectClass=inetOrgPerson)(uid=${u}))`;
+const escF=v=>v.replace(/[\\*()\0]/g,c=>'\\'+c.charCodeAt(0).toString(16).padStart(2,'0'));
+function verdict(f){
+ try{const m=search('ou=People'+P,'sub',f);return m.length===1?`1 条（${m[0].a.uid[0]}）→ 应用会接着用这个 DN 去 Bind`:m.length?`${m.length} 条（${m.map(x=>x.a.uid[0]).join('、')}）→ 应该拒绝，但查询已经被改写`:'0 条 → 按查无此人处理';}
+ catch(err){return '语法错误 → 服务器会返回 filter error';}
+}
+function inj(){const u=$('#uname').value,a=tpl(u),b=tpl(escF(u));$('#rawF').textContent=a;$('#rawR').textContent=verdict(a);$('#safeF').textContent=b;$('#safeR').textContent=verdict(b);}
+$('#uname').addEventListener('input',inj);
+$('#ipre').addEventListener('click',ev=>{const b=ev.target.closest('[data-u]');if(!b)return;$('#uname').value=b.dataset.u;inj();});
+
+const CK='ldap-guide-checklist';
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(CK)||'{}')||{};}catch(err){saved={};}
+document.querySelectorAll('#check input').forEach(c=>{c.checked=!!saved[c.id];c.addEventListener('change',()=>{saved[c.id]=c.checked;try{localStorage.setItem(CK,JSON.stringify(saved));}catch(err){}});});
+
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function showTab(t){tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on?'true':'false');x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on;});$('#codeCopy').dataset.copy=t.dataset.pre;}
+tabs.forEach(t=>{
+ t.addEventListener('click',()=>showTab(t));
+ t.addEventListener('keydown',ev=>{if(ev.key!=='ArrowRight'&&ev.key!=='ArrowLeft')return;const i=tabs.indexOf(t),nx=tabs[(i+(ev.key==='ArrowRight'?1:tabs.length-1))%tabs.length];showTab(nx);nx.focus();});
+});
+
+document.addEventListener('click',async ev=>{
+ const b=ev.target.closest('[data-copy]');if(!b)return;
+ const t=document.getElementById(b.dataset.copy);if(!t)return;
+ try{await navigator.clipboard.writeText(t.textContent);b.textContent='已复制';}
+ catch(err){b.textContent='复制失败，请手动选中';}
+ setTimeout(()=>{b.textContent='复制';},1800);
+});
+
+inspect();
+run();
+inj();
+const ro=new ResizeObserver(()=>draw());
+ro.observe(svg);
+
+const chs=$('#chs'),links=[...chs.querySelectorAll('a')];
+const spy=new IntersectionObserver(es=>{
+ for(const en of es){
+  if(!en.isIntersecting)continue;
+  const id='#'+en.target.id;
+  for(const a of links)a.setAttribute('aria-current',a.getAttribute('href')===id?'true':'false');
+ }
+},{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('.ch').forEach(c=>spy.observe(c));
+
+const tb=$('.topbar');
+const setTb=()=>document.documentElement.style.setProperty('--tb',tb.offsetHeight+'px');
+const tro=new ResizeObserver(setTb);
+tro.observe(tb);
+setTb();
+}
+</script>
+</body>
+</html>

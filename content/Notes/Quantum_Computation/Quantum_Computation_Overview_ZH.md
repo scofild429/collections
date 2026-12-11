@@ -5,7 +5,7 @@ unlisted: true
 
 # 量子计算总览
 
-English version: [[Quantum_Computation_Overview_EN]] · 索引：[[Quantum_Computation/index|量子计算]]
+English version: [[Quantum_Computation_Overview_EN]] · 索引：[[Notes/Quantum_Computation/index|量子计算]]
 
 这组笔记从单个量子比特一直讲到第一个算法：量子比特状态、量子门与测量、纠缠、量子隐形传态、预言机（oracle），以及 Deutsch–Jozsa 算法。本篇说明各篇笔记之间的依赖关系和阅读顺序。
 

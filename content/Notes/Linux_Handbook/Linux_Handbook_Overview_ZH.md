@@ -5,7 +5,7 @@ unlisted: true
 
 # Linux 手册总览
 
-English version: [[Linux_Handbook_Overview_EN]] · 索引：[[Linux_Handbook/index|Linux 手册]]
+English version: [[Linux_Handbook_Overview_EN]] · 索引：[[Notes/Linux_Handbook/index|Linux 手册]]
 
 这是我关于 **Ubuntu + GNOME 桌面**的个人参考手册：安装与修复系统、桌面、系统管理、shell、服务器、C 开发、Git 以及日常应用。本篇说明手册所针对的机器和各篇共用的约定，给出笔记地图，并按症状列出常见问题。
 

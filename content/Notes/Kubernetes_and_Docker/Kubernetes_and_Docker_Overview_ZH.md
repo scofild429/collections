@@ -5,7 +5,7 @@ unlisted: true
 
 # Kubernetes 与 Docker 总览
 
-English version: [[Kubernetes_and_Docker_Overview_EN]] · 索引：[[Kubernetes_and_Docker/index|Kubernetes 与 Docker]]
+English version: [[Kubernetes_and_Docker_Overview_EN]] · 索引：[[Notes/Kubernetes_and_Docker/index|Kubernetes 与 Docker]]
 
 本组笔记收集用 Docker 构建容器镜像、在 Kubernetes 上运行它们的实用说明、命令和示例。本篇展示各对象如何组合在一起，说明所有示例遵循的约定，并给出阅读顺序。每个主题只在一篇笔记中讲解。
 

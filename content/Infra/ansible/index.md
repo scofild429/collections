@@ -39,6 +39,6 @@ Packaging work so other plays and projects can use it.
 
 - [[SSH_Key_Mesh_for_Ansible_and_HPC_EN|SSH Key Mesh for Ansible and HPC]]: the SSH keys and host trust a control node needs before its first run.
 - [[Ubuntu_pipx_Python_Applications_EN|pipx Python Applications]]: installing Ansible itself on Ubuntu.
-- [[Subjects/helm/index|Helm]]: Kubernetes releases, which a playbook can drive ([[Helm_Automation_with_Ansible_EN|Helm Automation with Ansible]]).
+- [[Infra/helm/index|Helm]]: Kubernetes releases, which a playbook can drive ([[Helm_Automation_with_Ansible_EN|Helm Automation with Ansible]]).
 
 The poster is in this folder as `ansible_summary_A3_page1.svg` and `ansible_summary_A3_page2.svg`, with PDF versions `ansible_summary.pdf`, `page1.pdf` and `page2.pdf`.

@@ -5,7 +5,7 @@ unlisted: true
 
 # HPC 总览：计算、内存与存储
 
-English version: [[HPC_Overview_EN]] · 索引：[[HPC/index|HPC]]
+English version: [[HPC_Overview_EN]] · 索引：[[Notes/HPC/index|HPC]]
 
 一台 HPC 系统实际能跑多快，取决于三件事：核心每秒能发出多少浮点运算（**计算**）、内存能否足够快地供给数据（**内存**）、以及能否大规模地读写数据（**存储**）。本篇把每个限制对应到讲解它的笔记，并给出阅读顺序。这些笔记讲的是通用体系结构，不针对任何具体的 HPC 中心。
 

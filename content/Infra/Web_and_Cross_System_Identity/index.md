@@ -4,7 +4,7 @@ title: "Web and Cross-System Identity"
 
 # Web and Cross-System Identity
 
-How one person's identity, held in FreeIPA ([[SSH_FreeIPA_and_Kubernetes/index|SSH, FreeIPA and Kubernetes]]), reaches web applications, Linux, Kubernetes, Slurm and CephFS. The token signatures and TLS underneath are explained in [[Cryptography_and_Certificates/index|Cryptography and Certificates]]. Every note below links to its Chinese version at the top.
+How one person's identity, held in FreeIPA ([[Infra/SSH_FreeIPA_and_Kubernetes/index|SSH, FreeIPA and Kubernetes]]), reaches web applications, Linux, Kubernetes, Slurm and CephFS. The token signatures and TLS underneath are explained in [[Infra/Cryptography_and_Certificates/index|Cryptography and Certificates]]. Every note below links to its Chinese version at the top.
 
 The identity reaches people through two paths, the web (Keycloak) and Linux (SSSD). The last note joins both paths.
 

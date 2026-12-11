@@ -4,7 +4,7 @@ title: "Kubernetes and Docker Overview"
 
 # Kubernetes and Docker Overview
 
-中文版：[[Kubernetes_and_Docker_Overview_ZH]] · Index: [[Kubernetes_and_Docker/index|Kubernetes and Docker]]
+中文版：[[Kubernetes_and_Docker_Overview_ZH]] · Index: [[Notes/Kubernetes_and_Docker/index|Kubernetes and Docker]]
 
 Practical notes, commands and examples for building container images with Docker and running them on Kubernetes. This overview shows how the objects fit together, states the conventions every example follows, and gives a reading order. Each topic is explained in exactly one note.
 

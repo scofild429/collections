@@ -10,7 +10,7 @@ imported: 2026-09-27
 
 # 修复 iPhone → Mac 通用剪贴板单向失效
 
-English version: [[macOS_Universal_Clipboard_Fix_EN]] · 索引：[[macOS/index|macOS]]
+English version: [[macOS_Universal_Clipboard_Fix_EN]] · 索引：[[Notes/macOS/index|macOS]]
 
 本篇记录一次通用剪贴板单向失效的排查：Mac → iPhone 能粘贴，iPhone → Mac 却不行。下面依次说明现象、通用剪贴板的工作原理（以及为什么会只坏一个方向）、Apple 的官方前提，以及从轻到重的排查顺序。
 

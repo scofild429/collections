@@ -34,4 +34,4 @@ Poster steps 7–10, against the cluster.
 
 - [[K8s_Milvus_on_kind_with_Helm_EN|Milvus on kind with Helm]]: a smaller worked example on a local cluster.
 - [[K8s_Contexts_Namespaces_and_Pods_EN|Contexts, Namespaces and Pods]]: the kubeconfig contexts that decide which cluster Helm talks to.
-- [[Subjects/ansible/index|Ansible]]: the automation tool behind the last note.
+- [[Infra/ansible/index|Ansible]]: the automation tool behind the last note.

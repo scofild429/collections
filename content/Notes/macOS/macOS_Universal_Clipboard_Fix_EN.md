@@ -4,7 +4,7 @@ title: "Fix One-Way Universal Clipboard (iPhone → Mac)"
 
 # Fix One-Way Universal Clipboard (iPhone → Mac)
 
-中文版：[[macOS_Universal_Clipboard_Fix_ZH]] · Index: [[macOS/index|macOS]]
+中文版：[[macOS_Universal_Clipboard_Fix_ZH]] · Index: [[Notes/macOS/index|macOS]]
 
 A record of troubleshooting a Universal Clipboard that worked in only one direction: pasting from Mac to iPhone worked, from iPhone to Mac did not. The sections cover the symptom, how Universal Clipboard works (and why only one direction can break), Apple's official prerequisites, and a troubleshooting order from least to most disruptive.
 

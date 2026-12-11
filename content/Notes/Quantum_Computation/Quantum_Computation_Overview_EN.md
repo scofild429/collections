@@ -7,7 +7,7 @@ id: 41A504A9-DFF6-4CA8-9531-E56BCFDFC1C7
 
 # Quantum Computation Overview
 
-中文版：[[Quantum_Computation_Overview_ZH]] · Index: [[Quantum_Computation/index|Quantum Computation]]
+中文版：[[Quantum_Computation_Overview_ZH]] · Index: [[Notes/Quantum_Computation/index|Quantum Computation]]
 
 These notes build up quantum computation from a single qubit to a first algorithm: qubit states, gates and measurement, entanglement, quantum teleportation, oracles, and the Deutsch–Jozsa algorithm. This overview shows how the notes depend on each other and in which order to read them.
 

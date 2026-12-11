@@ -35,7 +35,7 @@ English version: [[Identity_and_PKI_Overview_EN]]
 
 ## 2. 笔记地图
 
-笔记分布在三个目录中：[[Cryptography_and_Certificates/index|密码学与证书]]（基础知识和本篇总览）、[[SSH_FreeIPA_and_Kubernetes/index|SSH、FreeIPA 与 Kubernetes]]，以及[[Web_and_Cross_System_Identity/index|Web 与跨系统身份]]。各目录的 index 页面只链接英文版。
+笔记分布在三个目录中：[[Infra/Cryptography_and_Certificates/index|密码学与证书]]（基础知识和本篇总览）、[[Infra/SSH_FreeIPA_and_Kubernetes/index|SSH、FreeIPA 与 Kubernetes]]，以及[[Infra/Web_and_Cross_System_Identity/index|Web 与跨系统身份]]。各目录的 index 页面只链接英文版。
 
 ```mermaid
 flowchart LR

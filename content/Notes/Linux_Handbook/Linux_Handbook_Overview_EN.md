@@ -7,7 +7,7 @@ org_id: "E679EB60-C52C-4489-8164-5892DE601136"
 
 # Linux Handbook Overview
 
-中文版：[[Linux_Handbook_Overview_ZH]] · Index: [[Linux_Handbook/index|Linux Handbook]]
+中文版：[[Linux_Handbook_Overview_ZH]] · Index: [[Notes/Linux_Handbook/index|Linux Handbook]]
 
 My personal reference for **Ubuntu with the GNOME desktop**: installing and repairing the system, the desktop, administration, the shell, servers, C development, Git and everyday applications. This overview states the machine and the conventions all handbook notes use, maps the notes, and lists problems by symptom.
 

@@ -9,7 +9,7 @@ imported: 2026-09-27
 
 # HPC Overview: Compute, Memory and Storage
 
-中文版：[[HPC_Overview_ZH]] · Index: [[HPC/index|HPC]]
+中文版：[[HPC_Overview_ZH]] · Index: [[Notes/HPC/index|HPC]]
 
 How fast an HPC system really runs depends on three things: how many floating-point operations the cores can issue (**compute**), whether memory can feed them fast enough (**memory**), and whether data can be read and written at scale (**storage**). This overview maps each limit to the note that explains it and gives a reading order. The notes describe general architecture, not any particular HPC center.
 

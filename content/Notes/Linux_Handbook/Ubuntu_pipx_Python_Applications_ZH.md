@@ -1,5 +1,6 @@
 ---
 title: "用 pipx 安装 Python 命令行应用"
+unlisted: true
 ---
 
 # 用 pipx 安装 Python 命令行应用

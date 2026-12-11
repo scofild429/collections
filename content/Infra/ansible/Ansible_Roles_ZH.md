@@ -1,5 +1,6 @@
 ---
 title: "Ansible 角色"
+unlisted: true
 ---
 
 # Ansible 角色

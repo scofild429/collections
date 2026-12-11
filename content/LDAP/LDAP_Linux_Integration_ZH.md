@@ -1,5 +1,6 @@
 ---
 title: "Linux 接入 LDAP：SSSD、POSIX 账号、sudo 与 SSH 公钥"
+unlisted: true
 ---
 
 # Linux 接入 LDAP：SSSD、POSIX 账号、sudo 与 SSH 公钥

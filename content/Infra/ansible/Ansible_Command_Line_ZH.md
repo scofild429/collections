@@ -1,5 +1,6 @@
 ---
 title: "Ansible 命令行"
+unlisted: true
 ---
 
 # Ansible 命令行

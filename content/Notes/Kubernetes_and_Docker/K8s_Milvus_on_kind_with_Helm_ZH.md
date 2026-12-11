@@ -1,5 +1,6 @@
 ---
 title: "用 kind 和 Helm 在本地部署 Milvus"
+unlisted: true
 ---
 
 # 用 kind 和 Helm 在本地部署 Milvus

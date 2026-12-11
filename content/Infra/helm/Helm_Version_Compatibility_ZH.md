@@ -1,5 +1,6 @@
 ---
 title: "Helm 版本兼容性"
+unlisted: true
 ---
 
 # Helm 版本兼容性

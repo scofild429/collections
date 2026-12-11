@@ -1,5 +1,6 @@
 ---
 title: "存储设备：HDD、SSD 与 NVMe"
+unlisted: true
 ---
 
 # 存储设备：HDD、SSD 与 NVMe

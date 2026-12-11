@@ -1,5 +1,6 @@
 ---
 title: "LDAP 的 Schema 与 OID"
+unlisted: true
 ---
 
 # LDAP 的 Schema 与 OID

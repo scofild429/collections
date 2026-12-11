@@ -1,5 +1,6 @@
 ---
 title: "LDAP 在身份生态中的位置"
+unlisted: true
 ---
 
 # LDAP 在身份生态中的位置

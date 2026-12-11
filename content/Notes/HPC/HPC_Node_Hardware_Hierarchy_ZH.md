@@ -1,5 +1,6 @@
 ---
 title: "HPC 节点硬件层次"
+unlisted: true
 ---
 
 # HPC 节点硬件层次

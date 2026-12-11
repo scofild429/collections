@@ -1,5 +1,6 @@
 ---
 title: "inotify：文件监视数上限"
+unlisted: true
 ---
 
 # inotify：文件监视数上限

@@ -1,5 +1,6 @@
 ---
 title: "Rocky Linux 10 上的 FreeIPA 副本与拓扑"
+unlisted: true
 ---
 
 # Rocky Linux 10 上的 FreeIPA 副本与拓扑

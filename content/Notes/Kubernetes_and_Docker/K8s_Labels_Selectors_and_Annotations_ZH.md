@@ -1,5 +1,6 @@
 ---
 title: "Kubernetes 标签、选择器与注解"
+unlisted: true
 ---
 
 # Kubernetes 标签、选择器与注解

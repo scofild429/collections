@@ -1,5 +1,6 @@
 ---
 title: "Helm 历史、回滚与卸载"
+unlisted: true
 ---
 
 # Helm 历史、回滚与卸载

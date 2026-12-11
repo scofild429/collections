@@ -1,5 +1,6 @@
 ---
 title: "Ceph 集群运维"
+unlisted: true
 ---
 
 # Ceph 集群运维

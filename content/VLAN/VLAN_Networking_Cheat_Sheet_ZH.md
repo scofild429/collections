@@ -1,5 +1,6 @@
 ---
 title: "VLAN 与 DHCP 速查表：命令与术语"
+unlisted: true
 ---
 
 # VLAN 与 DHCP 速查表：命令与术语

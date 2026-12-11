@@ -1,5 +1,6 @@
 ---
 title: "Kubernetes：来自 FreeIPA CA 的工作负载证书"
+unlisted: true
 ---
 
 # Kubernetes：来自 FreeIPA CA 的工作负载证书

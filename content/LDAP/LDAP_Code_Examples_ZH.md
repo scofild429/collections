@@ -1,5 +1,6 @@
 ---
 title: "LDAP 登录代码：Python、Java、Go"
+unlisted: true
 ---
 
 # LDAP 登录代码：Python、Java、Go

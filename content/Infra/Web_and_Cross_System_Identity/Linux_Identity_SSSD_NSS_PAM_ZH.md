@@ -1,5 +1,6 @@
 ---
 title: "Linux 身份：SSSD、NSS 与 PAM"
+unlisted: true
 ---
 
 # Linux 身份：SSSD、NSS 与 PAM

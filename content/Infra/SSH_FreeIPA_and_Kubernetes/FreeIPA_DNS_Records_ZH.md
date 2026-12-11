@@ -1,5 +1,6 @@
 ---
 title: "FreeIPA DNS 记录：外部 PowerDNS 与集成 DNS"
+unlisted: true
 ---
 
 # FreeIPA DNS 记录：外部 PowerDNS 与集成 DNS

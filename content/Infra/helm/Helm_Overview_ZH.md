@@ -1,5 +1,6 @@
 ---
 title: "Helm 总览"
+unlisted: true
 ---
 
 # Helm 总览

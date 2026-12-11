@@ -1,5 +1,6 @@
 ---
 title: "LDAP 的存储引擎与索引"
+unlisted: true
 ---
 
 # LDAP 的存储引擎与索引

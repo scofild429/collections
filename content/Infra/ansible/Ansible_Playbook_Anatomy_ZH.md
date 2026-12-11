@@ -1,5 +1,6 @@
 ---
 title: "Ansible Playbook 结构"
+unlisted: true
 ---
 
 # Ansible Playbook 结构

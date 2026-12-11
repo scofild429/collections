@@ -1,5 +1,6 @@
 ---
 title: "用 uWSGI 和 Nginx 部署 Django"
+unlisted: true
 ---
 
 # 用 uWSGI 和 Nginx 部署 Django

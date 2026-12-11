@@ -1,5 +1,6 @@
 ---
 title: "在 Rocky Linux 10 上安装 FreeIPA 服务器"
+unlisted: true
 ---
 
 # 在 Rocky Linux 10 上安装 FreeIPA 服务器

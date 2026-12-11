@@ -1,5 +1,6 @@
 ---
 title: "Ceph OSD、池与 PG 管理"
+unlisted: true
 ---
 
 # Ceph OSD、池与 PG 管理

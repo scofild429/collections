@@ -1,5 +1,6 @@
 ---
 title: "Deutsch–Jozsa 算法"
+unlisted: true
 ---
 
 # Deutsch–Jozsa 算法

@@ -1,5 +1,6 @@
 ---
 title: "Wayland 应用中的模糊文字与错键"
+unlisted: true
 ---
 
 # Wayland 应用中的模糊文字与错键

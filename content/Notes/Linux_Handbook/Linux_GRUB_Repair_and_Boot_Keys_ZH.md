@@ -1,5 +1,6 @@
 ---
 title: "GRUB 修复与启动按键"
+unlisted: true
 ---
 
 # GRUB 修复与启动按键

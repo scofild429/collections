@@ -1,5 +1,6 @@
 ---
 title: "Rocky Linux 10 上的 FreeIPA 证书颁发机构（Dogtag）"
+unlisted: true
 ---
 
 # Rocky Linux 10 上的 FreeIPA 证书颁发机构（Dogtag）

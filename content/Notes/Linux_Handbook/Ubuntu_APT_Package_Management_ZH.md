@@ -1,5 +1,6 @@
 ---
 title: "APT 软件包管理"
+unlisted: true
 ---
 
 # APT 软件包管理

@@ -1,5 +1,6 @@
 ---
 title: "排查拿不到 DHCP 地址的 VLAN 接口"
+unlisted: true
 ---
 
 # 排查拿不到 DHCP 地址的 VLAN 接口

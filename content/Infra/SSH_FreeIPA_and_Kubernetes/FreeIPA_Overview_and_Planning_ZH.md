@@ -1,5 +1,6 @@
 ---
 title: "Rocky Linux 10 上的 FreeIPA：总览与规划"
+unlisted: true
 ---
 
 # Rocky Linux 10 上的 FreeIPA：总览与规划

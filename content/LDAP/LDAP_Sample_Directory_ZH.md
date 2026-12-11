@@ -1,5 +1,6 @@
 ---
 title: "示例目录 dc=example,dc=com"
+unlisted: true
 ---
 
 # 示例目录 dc=example,dc=com

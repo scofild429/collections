@@ -1,5 +1,6 @@
 ---
 title: "Shell 重定向与终端工具"
+unlisted: true
 ---
 
 # Shell 重定向与终端工具

@@ -1,5 +1,6 @@
 ---
 title: "LDAP 的用户与组"
+unlisted: true
 ---
 
 # LDAP 的用户与组

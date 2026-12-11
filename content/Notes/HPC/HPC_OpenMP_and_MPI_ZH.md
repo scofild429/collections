@@ -1,5 +1,6 @@
 ---
 title: "OpenMP 与 MPI"
+unlisted: true
 ---
 
 # OpenMP 与 MPI

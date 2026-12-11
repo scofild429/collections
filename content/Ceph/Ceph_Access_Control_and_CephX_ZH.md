@@ -1,5 +1,6 @@
 ---
 title: "Ceph 访问控制与 CephX"
+unlisted: true
 ---
 
 # Ceph 访问控制与 CephX

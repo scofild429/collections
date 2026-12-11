@@ -1,5 +1,6 @@
 ---
 title: "DNS 与名称解析"
+unlisted: true
 ---
 
 # DNS 与名称解析

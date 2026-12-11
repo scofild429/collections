@@ -1,5 +1,6 @@
 ---
 title: "Ubuntu 中文支持"
+unlisted: true
 ---
 
 # Ubuntu 中文支持

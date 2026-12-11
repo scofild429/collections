@@ -1,5 +1,6 @@
 ---
 title: "Helm Values 与渲染"
+unlisted: true
 ---
 
 # Helm Values 与渲染

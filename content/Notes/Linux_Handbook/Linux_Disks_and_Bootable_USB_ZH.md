@@ -1,5 +1,6 @@
 ---
 title: "磁盘、分区与启动 U 盘"
+unlisted: true
 ---
 
 # 磁盘、分区与启动 U 盘

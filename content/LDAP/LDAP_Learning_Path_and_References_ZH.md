@@ -1,5 +1,6 @@
 ---
 title: "LDAP 学习路线与参考资料"
+unlisted: true
 ---
 
 # LDAP 学习路线与参考资料

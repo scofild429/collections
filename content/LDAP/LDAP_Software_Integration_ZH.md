@@ -1,5 +1,6 @@
 ---
 title: "常见软件怎样接 LDAP"
+unlisted: true
 ---
 
 # 常见软件怎样接 LDAP

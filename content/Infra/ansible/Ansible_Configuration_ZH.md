@@ -1,5 +1,6 @@
 ---
 title: "Ansible 配置"
+unlisted: true
 ---
 
 # Ansible 配置

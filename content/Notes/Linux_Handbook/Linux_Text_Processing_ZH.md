@@ -1,5 +1,6 @@
 ---
 title: "文本处理：grep、sort、awk 与 sed"
+unlisted: true
 ---
 
 # 文本处理：grep、sort、awk 与 sed

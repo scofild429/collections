@@ -1,5 +1,6 @@
 ---
 title: "Ceph 存储基础"
+unlisted: true
 ---
 
 # Ceph 存储基础

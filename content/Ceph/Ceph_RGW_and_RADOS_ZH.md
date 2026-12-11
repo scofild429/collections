@@ -1,5 +1,6 @@
 ---
 title: "Ceph RGW 与原始 RADOS"
+unlisted: true
 ---
 
 # Ceph RGW 与原始 RADOS

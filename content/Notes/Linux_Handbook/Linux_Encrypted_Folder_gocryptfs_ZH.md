@@ -1,5 +1,6 @@
 ---
 title: "用 gocryptfs 建立加密文件夹"
+unlisted: true
 ---
 
 # 用 gocryptfs 建立加密文件夹

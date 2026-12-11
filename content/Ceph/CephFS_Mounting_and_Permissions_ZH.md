@@ -1,5 +1,6 @@
 ---
 title: "CephFS 挂载与权限"
+unlisted: true
 ---
 
 # CephFS 挂载与权限

@@ -1,5 +1,6 @@
 ---
 title: "FreeIPA 客户端注册：Rocky、Kubernetes 节点与 Ubuntu"
+unlisted: true
 ---
 
 # FreeIPA 客户端注册：Rocky、Kubernetes 节点与 Ubuntu

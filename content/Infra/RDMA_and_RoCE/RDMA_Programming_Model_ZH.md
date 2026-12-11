@@ -1,5 +1,6 @@
 ---
 title: "RDMA 编程模型：Verbs、内存注册与完成语义"
+unlisted: true
 ---
 
 # RDMA 编程模型：Verbs、内存注册与完成语义

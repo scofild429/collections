@@ -1,5 +1,6 @@
 ---
 title: "Kubernetes 上的 Ceph CSI"
+unlisted: true
 ---
 
 # Kubernetes 上的 Ceph CSI

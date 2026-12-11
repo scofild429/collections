@@ -1,5 +1,6 @@
 ---
 title: "Ansible Play 执行与结果"
+unlisted: true
 ---
 
 # Ansible Play 执行与结果

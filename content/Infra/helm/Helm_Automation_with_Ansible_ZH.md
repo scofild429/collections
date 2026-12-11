@@ -1,5 +1,6 @@
 ---
 title: "用 Ansible 自动化 Helm"
+unlisted: true
 ---
 
 # 用 Ansible 自动化 Helm

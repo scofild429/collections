@@ -1,5 +1,6 @@
 ---
 title: "案例报告：经由 VLAN 3032 访问网络 A"
+unlisted: true
 ---
 
 # 案例报告：经由 VLAN 3032 访问网络 A

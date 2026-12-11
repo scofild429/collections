@@ -1,5 +1,6 @@
 ---
 title: "Kubernetes 工作负载与滚动发布"
+unlisted: true
 ---
 
 # Kubernetes 工作负载与滚动发布

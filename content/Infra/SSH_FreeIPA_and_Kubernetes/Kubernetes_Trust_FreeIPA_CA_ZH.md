@@ -1,5 +1,6 @@
 ---
 title: "Kubernetes：在 Pod 中信任 FreeIPA CA"
+unlisted: true
 ---
 
 # Kubernetes：在 Pod 中信任 FreeIPA CA

@@ -1,5 +1,6 @@
 ---
 title: "Kubernetes 资源与自动扩缩容"
+unlisted: true
 ---
 
 # Kubernetes 资源与自动扩缩容

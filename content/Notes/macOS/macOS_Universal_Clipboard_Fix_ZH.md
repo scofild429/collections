@@ -1,5 +1,6 @@
 ---
 title: "修复 iPhone → Mac 通用剪贴板单向失效"
+unlisted: true
 aliases:
   - Mac
 craft_id: FE960577-F583-4F1A-A152-364F03E6D5DE

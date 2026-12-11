@@ -1,5 +1,6 @@
 ---
 title: "Ceph 数据放置"
+unlisted: true
 ---
 
 # Ceph 数据放置

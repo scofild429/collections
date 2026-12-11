@@ -1,5 +1,6 @@
 ---
 title: "GitHub 技巧与 Actions 触发条件"
+unlisted: true
 ---
 
 # GitHub 技巧与 Actions 触发条件

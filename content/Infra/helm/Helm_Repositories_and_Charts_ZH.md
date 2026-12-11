@@ -1,5 +1,6 @@
 ---
 title: "Helm 仓库与 Chart"
+unlisted: true
 ---
 
 # Helm 仓库与 Chart

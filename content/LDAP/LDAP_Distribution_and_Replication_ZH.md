@@ -1,5 +1,6 @@
 ---
 title: "LDAP 的分布与复制"
+unlisted: true
 ---
 
 # LDAP 的分布与复制

@@ -1,5 +1,6 @@
 ---
 title: "Netplan VLAN 接口：配置、应用与验证"
+unlisted: true
 ---
 
 # Netplan VLAN 接口：配置、应用与验证

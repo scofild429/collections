@@ -1,5 +1,6 @@
 ---
 title: "Kubernetes 卷与持久存储"
+unlisted: true
 ---
 
 # Kubernetes 卷与持久存储

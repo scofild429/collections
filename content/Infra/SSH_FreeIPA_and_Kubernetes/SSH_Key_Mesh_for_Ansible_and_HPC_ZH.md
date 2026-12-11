@@ -1,5 +1,6 @@
 ---
 title: "面向 Ansible 与 HPC 集群的 SSH 密钥网格"
+unlisted: true
 ---
 
 # 面向 Ansible 与 HPC 集群的 SSH 密钥网格

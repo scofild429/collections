@@ -1,5 +1,6 @@
 ---
 title: "把应用接入 LDAP"
+unlisted: true
 ---
 
 # 把应用接入 LDAP

@@ -1,5 +1,6 @@
 ---
 title: "Ubuntu 的 DNS 解析配置"
+unlisted: true
 ---
 
 # Ubuntu 的 DNS 解析配置

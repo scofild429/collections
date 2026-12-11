@@ -1,5 +1,6 @@
 ---
 title: "以太网交换与 MAC 地址表"
+unlisted: true
 ---
 
 # 以太网交换与 MAC 地址表

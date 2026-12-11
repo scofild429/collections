@@ -1,5 +1,6 @@
 ---
 title: "Ansible 变量、Jinja2 与 Vault"
+unlisted: true
 ---
 
 # Ansible 变量、Jinja2 与 Vault

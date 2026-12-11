@@ -1,5 +1,6 @@
 ---
 title: "主机名、用户与 root 账户"
+unlisted: true
 ---
 
 # 主机名、用户与 root 账户

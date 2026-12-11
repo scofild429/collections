@@ -1,5 +1,6 @@
 ---
 title: "动手探索公司的 LDAP 目录"
+unlisted: true
 ---
 
 # 动手探索公司的 LDAP 目录

@@ -1,5 +1,6 @@
 ---
 title: "预配与同步：SCIM"
+unlisted: true
 ---
 
 # 预配与同步：SCIM

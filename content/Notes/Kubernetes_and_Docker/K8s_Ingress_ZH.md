@@ -1,5 +1,6 @@
 ---
 title: "Kubernetes Ingress"
+unlisted: true
 ---
 
 # Kubernetes Ingress

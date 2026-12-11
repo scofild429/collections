@@ -1,5 +1,6 @@
 ---
 title: "Ansible 集合"
+unlisted: true
 ---
 
 # Ansible 集合

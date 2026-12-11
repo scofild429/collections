@@ -1,5 +1,6 @@
 ---
 title: "用 Kubo 使用 IPFS"
+unlisted: true
 ---
 
 # 用 Kubo 使用 IPFS

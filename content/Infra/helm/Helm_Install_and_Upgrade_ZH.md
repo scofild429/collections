@@ -1,5 +1,6 @@
 ---
 title: "Helm 安装与升级"
+unlisted: true
 ---
 
 # Helm 安装与升级

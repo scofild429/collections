@@ -1,5 +1,6 @@
 ---
 title: "GCC、静态库与共享库"
+unlisted: true
 ---
 
 # GCC、静态库与共享库

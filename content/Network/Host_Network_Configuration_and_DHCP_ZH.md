@@ -1,5 +1,6 @@
 ---
 title: "主机网络配置：静态地址与 DHCP"
+unlisted: true
 ---
 
 # 主机网络配置：静态地址与 DHCP

@@ -1,5 +1,6 @@
 ---
 title: "GNOME 键盘与触控板"
+unlisted: true
 ---
 
 # GNOME 键盘与触控板

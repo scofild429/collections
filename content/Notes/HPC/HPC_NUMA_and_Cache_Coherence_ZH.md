@@ -1,5 +1,6 @@
 ---
 title: "NUMA 与缓存一致性"
+unlisted: true
 ---
 
 # NUMA 与缓存一致性

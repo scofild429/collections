@@ -1,5 +1,6 @@
 ---
 title: "LDAP 数据模型：条目、DN、属性与 LDIF"
+unlisted: true
 ---
 
 # LDAP 数据模型：条目、DN、属性与 LDIF

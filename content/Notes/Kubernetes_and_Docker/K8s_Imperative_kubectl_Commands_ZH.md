@@ -1,5 +1,6 @@
 ---
 title: "命令式 kubectl 与试运行"
+unlisted: true
 ---
 
 # 命令式 kubectl 与试运行

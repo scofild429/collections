@@ -1,5 +1,6 @@
 ---
 title: "Linux 手册总览"
+unlisted: true
 ---
 
 # Linux 手册总览

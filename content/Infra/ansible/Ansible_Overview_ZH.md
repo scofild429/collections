@@ -1,5 +1,6 @@
 ---
 title: "Ansible 总览"
+unlisted: true
 ---
 
 # Ansible 总览

@@ -1,5 +1,6 @@
 ---
 title: "FreeIPA 运维：服务、Web UI、备份、监控、更新与故障排查"
+unlisted: true
 ---
 
 # FreeIPA 运维：服务、Web UI、备份、监控、更新与故障排查

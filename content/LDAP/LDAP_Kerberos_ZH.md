@@ -1,5 +1,6 @@
 ---
 title: "Kerberos 与 LDAP"
+unlisted: true
 ---
 
 # Kerberos 与 LDAP

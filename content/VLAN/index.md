@@ -1,8 +1,8 @@
 ---
-title: "VLAN 3032 Notes · VLAN 3032 笔记"
+title: "VLAN 3032 Notes"
 ---
 
-# VLAN 3032 Notes · VLAN 3032 笔记
+# VLAN 3032 Notes
 
 English · [[#中文|中文在下方]]
 

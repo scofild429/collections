@@ -1,5 +1,6 @@
 ---
 title: "FreeIPA 的 LDAP 与 Kerberos：目录、票据以及两者如何协作"
+unlisted: true
 ---
 
 # FreeIPA 的 LDAP 与 Kerberos：目录、票据以及两者如何协作

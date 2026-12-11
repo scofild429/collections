@@ -1,5 +1,6 @@
 ---
 title: "LDAP 的设计：四个模型与取舍"
+unlisted: true
 ---
 
 # LDAP 的设计：四个模型与取舍

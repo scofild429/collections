@@ -1,5 +1,6 @@
 ---
 title: "Ceph 总览"
+unlisted: true
 ---
 
 # Ceph 总览

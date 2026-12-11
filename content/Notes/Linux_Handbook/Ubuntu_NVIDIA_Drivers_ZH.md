@@ -1,5 +1,6 @@
 ---
 title: "Ubuntu 上的 NVIDIA 驱动"
+unlisted: true
 ---
 
 # Ubuntu 上的 NVIDIA 驱动

@@ -1,5 +1,6 @@
 ---
 title: "旧版 X11 技巧"
+unlisted: true
 ---
 
 # 旧版 X11 技巧

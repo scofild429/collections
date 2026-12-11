@@ -1,5 +1,6 @@
 ---
 title: "Ceph RBD 块设备"
+unlisted: true
 ---
 
 # Ceph RBD 块设备

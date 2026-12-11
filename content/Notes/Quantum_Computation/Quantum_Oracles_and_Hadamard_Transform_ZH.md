@@ -1,5 +1,6 @@
 ---
 title: "预言机与 Hadamard 变换"
+unlisted: true
 ---
 
 # 预言机与 Hadamard 变换

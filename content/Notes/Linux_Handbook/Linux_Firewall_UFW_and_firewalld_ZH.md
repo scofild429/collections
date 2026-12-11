@@ -1,5 +1,6 @@
 ---
 title: "防火墙：UFW 或 firewalld"
+unlisted: true
 ---
 
 # 防火墙：UFW 或 firewalld

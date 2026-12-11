@@ -1,5 +1,6 @@
 ---
 title: "身份提供方：在 LDAP 之上做单点登录"
+unlisted: true
 ---
 
 # 身份提供方：在 LDAP 之上做单点登录

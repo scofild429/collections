@@ -1,5 +1,6 @@
 ---
 title: "FreeIPA 用户、组与访问策略"
+unlisted: true
 ---
 
 # FreeIPA 用户、组与访问策略

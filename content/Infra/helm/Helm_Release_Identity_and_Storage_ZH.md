@@ -1,5 +1,6 @@
 ---
 title: "Helm Release 标识与存储"
+unlisted: true
 ---
 
 # Helm Release 标识与存储

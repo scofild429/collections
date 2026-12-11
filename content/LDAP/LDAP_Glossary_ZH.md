@@ -1,5 +1,6 @@
 ---
 title: "LDAP 术语表"
+unlisted: true
 ---
 
 # LDAP 术语表

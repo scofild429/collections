@@ -1,5 +1,6 @@
 ---
 title: "DHCP：交互过程、中继与作用域选择"
+unlisted: true
 ---
 
 # DHCP：交互过程、中继与作用域选择

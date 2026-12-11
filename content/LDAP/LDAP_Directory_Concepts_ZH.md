@@ -1,5 +1,6 @@
 ---
 title: "LDAP 与目录是什么"
+unlisted: true
 ---
 
 # LDAP 与目录是什么

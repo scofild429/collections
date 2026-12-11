@@ -1,5 +1,6 @@
 ---
 title: "跨 Kubernetes、HPC 与 CephFS 的身份"
+unlisted: true
 ---
 
 # 跨 Kubernetes、HPC 与 CephFS 的身份

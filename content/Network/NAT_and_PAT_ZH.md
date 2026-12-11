@@ -1,5 +1,6 @@
 ---
 title: "NAT 与 PAT：私有地址怎样访问公网"
+unlisted: true
 ---
 
 # NAT 与 PAT：私有地址怎样访问公网

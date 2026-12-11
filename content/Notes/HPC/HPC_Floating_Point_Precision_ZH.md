@@ -1,5 +1,6 @@
 ---
 title: "浮点精度"
+unlisted: true
 ---
 
 # 浮点精度

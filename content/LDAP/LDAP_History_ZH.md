@@ -1,5 +1,6 @@
 ---
 title: "LDAP 的历史"
+unlisted: true
 ---
 
 # LDAP 的历史

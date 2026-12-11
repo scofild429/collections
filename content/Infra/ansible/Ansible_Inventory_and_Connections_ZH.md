@@ -1,5 +1,6 @@
 ---
 title: "Ansible 清单与连接"
+unlisted: true
 ---
 
 # Ansible 清单与连接

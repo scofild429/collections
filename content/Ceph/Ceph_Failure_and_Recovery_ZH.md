@@ -1,5 +1,6 @@
 ---
 title: "Ceph 故障与恢复"
+unlisted: true
 ---
 
 # Ceph 故障与恢复

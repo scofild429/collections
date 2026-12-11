@@ -1,5 +1,6 @@
 ---
 title: "LDAP 上线检查清单"
+unlisted: true
 ---
 
 # LDAP 上线检查清单

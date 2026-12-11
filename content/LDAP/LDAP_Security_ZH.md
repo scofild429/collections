@@ -86,6 +86,8 @@ flowchart TD
 - 有的库默认不校验，比如 Python 的 ldap3，要显式打开（见[[LDAP_Code_Examples_ZH#1. Python 与 ldap3|代码示例 §1]]）。
 - macOS 自带的 `ldapsearch` 用系统钥匙串判断证书是否可信（见[[LDAP_Exploring_a_Directory_ZH#7. macOS 上的 TLS|动手探索 §7]]）。
 
+TLS 客户端在每次连接时检查什么，见[[TLS_Handshake_and_Verification_ZH#3. 客户端在每次连接时检查什么|TLS 握手与证书验证第 3 节]]；怎样用 `openssl s_client` 测试 LDAPS 或 StartTLS 端点，见[[TLS_Handshake_and_Verification_ZH#5. 测试 TLS 端点|该篇第 5 节]]。
+
 ## 5. 密码存储与密码策略
 
 | 服务器 | 密码存在哪里 | 能否经 LDAP 读出 |
@@ -110,7 +112,7 @@ flowchart TD
 
 OpenLDAP 把规则写在 `cn=config` 里的 `olcAccess` 属性中：
 
-```
+```text
 # OpenLDAP（cn=config 里的 olcAccess）
 olcAccess: {0}to attrs=userPassword
   by self write
@@ -134,7 +136,7 @@ olcAccess: {1}to dn.subtree="ou=People,dc=example,dc=com"
 
 389 DS 把规则写成条目上的 `aci` 属性：
 
-```
+```text
 # 389 DS（写在条目上的 aci 属性）
 aci: (targetattr="cn || mail || uid")(version 3.0; acl "svc-myapp read";
   allow (read, search, compare)

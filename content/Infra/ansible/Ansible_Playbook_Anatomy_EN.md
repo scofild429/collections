@@ -76,7 +76,7 @@ Classify every line you write by the question it answers:
 | **1 Metadata** | What is this play or task called? | `name:` | A keyword that only labels. It appears in the output; `notify` and `--start-at-task` match on it |
 | **2 Operation** | What should be done, and with which inputs? | `ansible.builtin.package:` with `name`, `state`, `use` | The **module** and its **parameters**, indented under the module |
 | **3 Execution** | On which hosts, when, how, as whom, and what happens with the result? | `hosts`, `become`, `when`, `loop`, `register`, `notify`, `tags`, `check_mode`, `diff` | Play, block and task **keywords**, at the same indent as the module name |
-| **4 Capabilities** | Does the chosen module support the feature I want to use? | Nothing. You read `check_mode`, `diff_mode`, `async`, `platform` … | Module docs: `ansible-doc <module>`, section **ATTRIBUTES** ([[Ansible_Modules_EN#7. Attributes: what a module supports\|attributes]]) |
+| **4 Capabilities** | Does the chosen module support the feature I want to use? | Nothing. You read `check_mode`, `diff_mode`, `async`, `platform` … | Module docs: `ansible-doc MODULE`, section **ATTRIBUTES** ([[Ansible_Modules_EN#7. Attributes: what a module supports\|attributes]]) |
 
 The four parts are a way to classify, not four YAML blocks. The real structure is the containment in section 1.
 

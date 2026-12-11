@@ -5,9 +5,9 @@ unlisted: true
 
 # VLAN 标签与交换机端口：802.1Q 如何工作
 
-English version: [[VLAN_Tagging_and_Switch_Ports_EN]]
+English version: [[VLAN_Tagging_and_Switch_Ports_EN]] · 索引：[[VLAN/index|VLAN 3032 笔记]]
 
-VLAN 是与其他 VLAN 共用交换机硬件的一个独立二层网络。本篇说明 802.1Q 标签位于何处、交换机怎样按 VLAN 转发帧、为什么直接通信既需要同一 VLAN *又* 需要同一子网、标签为何在不同端口上可以不同，以及交换机哪些靠配置、哪些靠学习。Linux 主机怎样加入 VLAN 见 [[Netplan_VLAN_Interface_ZH|Netplan VLAN 接口]]；怎样测试两台主机是否在同一 VLAN 见[[Connecting_Two_Subnets_ZH#2. 测试两个子网是否共享二层|连接两个子网第 2 节]]。
+VLAN 是与其他 VLAN 共用交换机硬件的一个独立二层网络。本篇说明 802.1Q 标签位于何处、交换机怎样按 VLAN 转发帧、为什么直接通信既需要同一 VLAN *又* 需要同一子网、标签为何在不同端口上可以不同，以及交换机哪些靠配置、哪些靠学习。Linux 主机怎样加入 VLAN 见 [[Netplan_VLAN_Interface_ZH|Netplan VLAN 接口]]；怎样测试两台主机是否在同一 VLAN 见[[Connecting_Two_Subnets_ZH#2. 测试两个子网是否共享二层|连接两个子网第 2 节]]。一般概念，即 VLAN 是什么、它与子网有何不同、VLAN 之间的流量怎样路由，见 [[VLANs_and_Inter_VLAN_Routing_ZH|VLAN 与 VLAN 间路由]]。
 
 ## 1. 标签位于以太网帧中
 
@@ -48,7 +48,9 @@ VLAN   MAC                 Port
 2. **只在该 VLAN 的表中**查找目的 MAC，并且只转发到该 VLAN 的成员端口。
 3. 广播（ARP、DHCP Discover）**只在该 VLAN 内**泛洪。
 
-因此，一个 VLAN 的行为就像**共用同一硬件的一台独立交换机**。只要中间的 trunk 允许它的 ID，它就可以跨越多台交换机。**不同 VLAN 在二层上互相看不见，在任何交换机上都是如此。** 它们只在路由器处相遇。
+第 2、3 步就是[[Ethernet_Switching_and_MAC_Tables_ZH|以太网交换]]中普通的学习、转发和泛洪规则，只是每次只在一个 VLAN 内进行。
+
+因此，一个 VLAN 的行为就像**共用同一硬件的一台独立交换机**。只要中间的 trunk 允许它的 ID，它就可以跨越多台交换机。**不同 VLAN 在二层上互相看不见，在任何交换机上都是如此。** 它们只在路由器处相遇，这个路由器常常是三层交换机上的 SVI（见[[VLANs_and_Inter_VLAN_Routing_ZH#3. VLAN 之间的路由：三层交换机与 SVI|VLAN 间路由第 3 节]]）。
 
 | 通信 | 路径 | 会经过防火墙吗？ |
 |---|---|---|
@@ -92,7 +94,7 @@ flowchart LR
 
 ## 6. 交换机如何学习 MAC 地址
 
-交换机自动**学习**的是 MAC 地址。node01 与 server 1 的第一次接触过程如下：
+交换机自动**学习**的是 MAC 地址，规则见[[Ethernet_Switching_and_MAC_Tables_ZH#1. 学习：源 MAC 对应端口|以太网交换第 1 节]]。跨越两台交换机和一条 trunk 时，node01 与 server 1 的第一次接触过程如下：
 
 1. node01 不知道 server 1 的 MAC，于是从 `vlan3032` 发出一个带 3032 标签的 ARP 广播。
 2. 交换机 2 把它泛洪到自己所有 VLAN 3032 端口（包括上联口），并学到“node01 的 MAC：VLAN 3032，在这个端口后面”。

@@ -77,7 +77,7 @@ flowchart TD
 | **1 元数据** | 这个 play 或任务叫什么？ | `name:` | 只起标签作用的关键字。会出现在输出中；`notify` 和 `--start-at-task` 按它匹配 |
 | **2 操作** | 要做什么，用哪些输入？ | `ansible.builtin.package:` 及 `name`、`state`、`use` | **模块**及其**参数**，参数缩进在模块之下 |
 | **3 执行** | 在哪些主机上、何时、怎样、以谁的身份运行，结果怎么处理？ | `hosts`、`become`、`when`、`loop`、`register`、`notify`、`tags`、`check_mode`、`diff` | play、block 和 task 的**关键字**，与模块名同一缩进 |
-| **4 能力** | 选用的模块是否支持我要用的功能？ | 什么都不写。你去查 `check_mode`、`diff_mode`、`async`、`platform` … | 模块文档：`ansible-doc <module>` 的 **ATTRIBUTES** 部分（[[Ansible_Modules_ZH#7. 属性：模块支持什么\|属性]]） |
+| **4 能力** | 选用的模块是否支持我要用的功能？ | 什么都不写。你去查 `check_mode`、`diff_mode`、`async`、`platform` … | 模块文档：`ansible-doc MODULE` 的 **ATTRIBUTES** 部分（[[Ansible_Modules_ZH#7. 属性：模块支持什么\|属性]]） |
 
 这四部分是一种分类方法，并不是四个 YAML 块。真正的结构是第 1 节中的包含关系。
 

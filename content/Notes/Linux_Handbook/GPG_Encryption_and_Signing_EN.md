@@ -6,7 +6,7 @@ title: "GPG Encryption and Signing"
 
 中文版：[[GPG_Encryption_and_Signing_ZH]] · Overview: [[Linux_Handbook_Overview_EN|Linux Handbook]]
 
-GnuPG commands for managing keys, encrypting and decrypting files, and making and checking signatures, including the two Emacs commands for the same job. TLS certificates, a different public-key system, are in [[Linux_TLS_Certificates_in_Practice_EN|TLS Certificates in Practice]]. To keep a whole folder encrypted, use [[Linux_Encrypted_Folder_gocryptfs_EN|gocryptfs]].
+GnuPG commands for managing keys, encrypting and decrypting files, and making and checking signatures, including the two Emacs commands for the same job. TLS certificates, a different public-key system, are in [[Linux_TLS_Certificates_in_Practice_EN|TLS Certificates in Practice]]. To keep a whole folder encrypted, use [[Linux_Encrypted_Folder_gocryptfs_EN|gocryptfs]]. What `gpg -e` does underneath, encrypting the file with a random key and protecting that key for each recipient, is explained in [[Cryptography_Fundamentals_EN#6.2 Hybrid encryption|Cryptography Fundamentals, section 6.2]].
 
 ```mermaid
 flowchart LR

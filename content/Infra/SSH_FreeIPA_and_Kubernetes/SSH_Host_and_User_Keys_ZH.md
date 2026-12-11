@@ -5,9 +5,9 @@ unlisted: true
 
 # SSH：主机密钥、用户密钥与 SSH 证书
 
-English version: [[SSH_Host_and_User_Keys_EN]]
+English version: [[SSH_Host_and_User_Keys_EN]] · 总览：[[Identity_and_PKI_Overview_ZH|身份与 PKI 总览]]
 
-SSH 用**两个不同的密钥对认证两件不同的事**：服务器（主机密钥）和用户（用户密钥、密码或 Kerberos 票据）。本篇解释 SSH 会话如何建立、双方各自如何获得信任、`known_hosts` 与 `authorized_keys` 的区别、HPC 中常用的替代方案（基于主机的认证、Kerberos、SSH 证书）以及排错方法。用 Ansible 在集群中分发密钥，见 [[SSH_Key_Mesh_for_Ansible_and_HPC_ZH|面向 Ansible 与 HPC 的 SSH 密钥网格]]；基础原语见[[Cryptography_Fundamentals_ZH|密码学基础]]。
+SSH 用**两个不同的密钥对认证两件不同的事**：服务器（主机密钥）和用户（用户密钥、密码或 Kerberos 票据）。本篇解释 SSH 会话如何建立、双方各自如何获得信任、`known_hosts` 与 `authorized_keys` 的区别、HPC 中常用的替代方案（基于主机的认证、Kerberos、SSH 证书）以及排错方法。用 Ansible 在集群中分发密钥，见 [[SSH_Key_Mesh_for_Ansible_and_HPC_ZH|面向 Ansible 与 HPC 的 SSH 密钥网格]]；基础原语见[[Cryptography_Fundamentals_ZH|密码学基础]]。单台机器上日常的客户端与服务器设置（密钥登录、主机别名、agent、`sshd` 加固）见 [[Linux_SSH_Client_and_Server_ZH|SSH 客户端与服务器]]。
 
 ![海报面板 ⑥（SSH 的两种身份）和面板 ⑨（SSH 证书与排错）（英文）](cryptography_ssh_workflow_A3.svg)
 

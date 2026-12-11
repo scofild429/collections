@@ -7,7 +7,7 @@ aliases:
 
 # Kubernetes: Workload Certificates from the FreeIPA CA
 
-中文版：[[Kubernetes_Workload_Certificates_ZH]]
+中文版：[[Kubernetes_Workload_Certificates_ZH]] · Overview: [[Identity_and_PKI_Overview_EN|Identity and PKI Overview]]
 
 [[Kubernetes_Trust_FreeIPA_CA_EN|Trusting the FreeIPA CA]] covers a Pod that is a TLS **client** of FreeIPA. This note reverses the roles: a service running *in* Kubernetes is the TLS **server** and needs its own certificate issued by the IdM CA. This is optional; Pods do not need it to reach FreeIPA.
 
@@ -78,9 +78,9 @@ ipa cert-request app.csr \
 
 | Argument | Purpose |
 |---|---|
-| `host-add <fqdn>` | Creates the host identity. With external DNS, IdM checks for an A/AAAA record; `--force` only if you deliberately publish DNS later |
-| `service-add HTTP/<fqdn>` | The service principal the certificate is issued to |
-| `cert-request <csr>` | Submits the CSR file |
+| `host-add FQDN` | Creates the host identity. With external DNS, IdM checks for an A/AAAA record; `--force` only if you deliberately publish DNS later |
+| `service-add HTTP/FQDN` | The service principal the certificate is issued to |
+| `cert-request CSR_FILE` | Submits the CSR file |
 | `--principal` | Every DNS SAN in the CSR must belong to this principal's host (or a host it manages) |
 | `--profile-id=caIPAserviceCert` | The default TLS server profile, stated explicitly; allowed by the CA ACL `hosts_services_caIPAserviceCert` |
 | `--certificate-out` | Writes the issued PEM certificate |
@@ -282,7 +282,7 @@ spec:
 |---|---|---|
 | Workload leaf near expiry | Re-issue (or let certmonger/cert-manager do it), `kubectl apply` the Secret, reload the server | No |
 | Workload key compromised | Revoke the certificate, new key and certificate, investigate | No |
-| IdM CA certificate renewed or replaced | Follow [[FreeIPA_Certificate_Authority_EN#11. The CA certificate's own life cycle|CA life cycle]] | Yes, in every trust copy ([[Kubernetes_Trust_FreeIPA_CA_EN#8. Rotating the CA bundle|rotation]]) |
+| IdM CA certificate renewed or replaced | Follow [[FreeIPA_Certificate_Authority_EN#11. The CA certificate's own life cycle\|CA life cycle]] | Yes, in every trust copy ([[Kubernetes_Trust_FreeIPA_CA_EN#8. Rotating the CA bundle\|rotation]]) |
 
 ```bash
 # Alarm at 30 days for a leaf you track yourself
@@ -308,7 +308,7 @@ Revocation reason codes and how revocation is published: [[FreeIPA_Certificate_A
 | Browser shows the ingress default certificate | Ingress `tls.hosts`/`secretName` or Gateway hostname mismatch | Check the Ingress/Gateway events and the Secret name and namespace |
 | cert-manager `Order` stuck pending | ACME challenge not reachable | From an IdM server, fetch the challenge URL; check DNS, firewall and solver class |
 | cert-manager: `x509: certificate signed by unknown authority` to the directory | Missing `caBundle` | Put the base64 of the verified CA into the `ClusterIssuer` |
-| Clients fail with error 20 / 19 | Client does not trust the IdM CA | Give clients the CA ([[Kubernetes_Trust_FreeIPA_CA_EN#9. Troubleshooting|trust troubleshooting]]) |
+| Clients fail with error 20 / 19 | Client does not trust the IdM CA | Give clients the CA ([[Kubernetes_Trust_FreeIPA_CA_EN#9. Troubleshooting\|trust troubleshooting]]) |
 
 ## 9. References
 

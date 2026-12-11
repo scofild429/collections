@@ -75,6 +75,8 @@ flowchart LR
 
 15. [[K8s_Milvus_on_kind_with_Helm_EN|Milvus on kind with Helm]]: a multi-node local cluster and a pinned Helm chart.
 
+Helm itself, with charts, values, releases and upgrades, is covered in the [[Helm_Overview_EN|Helm notes]], with JupyterHub as the running example.
+
 ## 4. About these notes
 
 The notes were converted from an Org file. The conversion consolidated repeated selector, affinity and rollout sections; removed stale captured Pod names and command output; fixed malformed YAML and command flags; and replaced the obsolete Ingress controller installation with an application example that states its prerequisites. The Org export settings were dropped because they do not apply to Markdown.

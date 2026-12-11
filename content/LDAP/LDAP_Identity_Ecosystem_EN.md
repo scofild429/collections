@@ -43,7 +43,7 @@ flowchart TB
 | OAuth 2.0 | Authorization: lets an application call APIs on a user's behalf; it does not itself answer "who are you" | Client, authorization server and API | Keycloak, Entra ID, Okta | Only indirectly related |
 | SCIM 2.0 | Account provisioning: creating, changing and disabling accounts in other systems automatically | IdP or HR system with a SaaS REST API | Entra ID, Okta | Pushes the people and groups in the directory to SaaS |
 
-In one sentence: LDAP looks people up in the roster, Kerberos, SAML and OIDC hand out passes, RADIUS guards the network's door, and SCIM opens accounts elsewhere on your behalf.
+In one sentence: LDAP looks people up in the roster, Kerberos, SAML and OIDC hand out passes, RADIUS guards the network's door, and SCIM opens accounts elsewhere on your behalf. How OAuth 2.0 and OIDC work step by step, with the tokens they issue and how a JWT is verified, is in [[OAuth2_OIDC_and_JWT_EN|OAuth 2.0, OIDC and JWT]].
 
 ## 3. Choosing an integration path
 

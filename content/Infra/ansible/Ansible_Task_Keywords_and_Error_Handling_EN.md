@@ -12,7 +12,7 @@ Task keywords are part 3 of the [[Ansible_Playbook_Anatomy_EN#3. The four-part m
 
 ## 1. Task keywords by purpose
 
-Check any keyword with `ansible-doc -t keyword <name>`.
+Check any keyword with `ansible-doc -t keyword KEYWORD`.
 
 ### 1.1 Describe the task and feed the module
 

@@ -4,9 +4,9 @@ title: "Troubleshooting a VLAN Interface That Gets No DHCP Address"
 
 # Troubleshooting a VLAN Interface That Gets No DHCP Address
 
-中文版：[[VLAN_Interface_DHCP_Troubleshooting_ZH]]
+中文版：[[VLAN_Interface_DHCP_Troubleshooting_ZH]] · Index: [[VLAN/index|VLAN 3032 Notes]]
 
-A new VLAN interface that stays without an address can fail at several layers: the switch may not deliver the VLAN, DHCP may not answer, or the address may arrive but not work. This note is the method, bottom-up: read the state, check that tagged frames arrive, watch and decode the DHCP exchange, find and check the server, isolate the path with a static IP, and capture evidence before any reboot. The examples come from [[VLAN3032_Case_Report_EN|the VLAN 3032 case]]; the protocol itself is in [[DHCP_Exchange_Relay_and_Scopes_EN|DHCP: Exchange, Relay and Scope Selection]]; all commands on one page are in the [[VLAN_Networking_Cheat_Sheet_EN|Cheat Sheet]].
+A new VLAN interface that stays without an address can fail at several layers: the switch may not deliver the VLAN, DHCP may not answer, or the address may arrive but not work. This note is the method, bottom-up: read the state, check that tagged frames arrive, watch and decode the DHCP exchange, find and check the server, isolate the path with a static IP, and capture evidence before any reboot. The examples come from [[VLAN3032_Case_Report_EN|the VLAN 3032 case]]; the protocol itself is in [[DHCP_Exchange_Relay_and_Scopes_EN|DHCP: Exchange, Relay and Scope Selection]]; all commands on one page are in the [[VLAN_Networking_Cheat_Sheet_EN|Cheat Sheet]]. The general layer-by-layer commands for any Linux host, and the order for narrowing down other faults, are in [[Linux_Network_Troubleshooting_EN|Linux Network Inspection and Troubleshooting]].
 
 ## 1. Troubleshooting flow
 
@@ -152,7 +152,7 @@ With access to the server, this is what to look at:
 |---|---|
 | Which software | Linux: `sudo ss -ulnp \| grep ':67'`, `systemctl list-units \| grep -iE 'dhcp\|kea\|dnsmasq'`. Windows: Server Manager → Tools → DHCP |
 | The scope for `10.107.32.x` | Free pool, or reservations only? MAC filter (Windows: Filters → Allow)? |
-| The log, for `7c:c2:55:42:72:98` | Windows: `C:\Windows\System32\dhcp\DhcpSrvLog-<Day>.log`. Linux: `journalctl -u <dhcp service>` |
+| The log, for `7c:c2:55:42:72:98` | Windows: `C:\Windows\System32\dhcp\DhcpSrvLog-<Day>.log`. Linux: `journalctl -u DHCP_SERVICE` |
 
 | Log says | Meaning |
 |---|---|
@@ -162,13 +162,13 @@ With access to the server, this is what to look at:
 
 ## 7. Static IP isolation test
 
-To separate "the VLAN path is broken" from "DHCP is broken", give the interface a temporary address by hand:
+To separate "the VLAN path is broken" from "DHCP is broken", give the interface a temporary address by hand. `FREE` is a last octet in `10.107.32.x` that no host uses, `PREFIX` is network A's prefix length (for example `24`), and `SERVER1_IP` is server 1's address in network A:
 
 ```bash
-sudo arping -D -I vlan3032 -c 3 10.107.32.<free>              # duplicate check: no reply = free
-sudo ip addr add 10.107.32.<free>/<prefix> dev vlan3032       # same prefix as network A, e.g. /24
-ping -c 3 <server 1's network-A IP>
-sudo ip addr del 10.107.32.<free>/<prefix> dev vlan3032       # remove after the test
+sudo arping -D -I vlan3032 -c 3 10.107.32.FREE          # duplicate check: no reply = free
+sudo ip addr add 10.107.32.FREE/PREFIX dev vlan3032     # same prefix as network A
+ping -c 3 SERVER1_IP
+sudo ip addr del 10.107.32.FREE/PREFIX dev vlan3032     # remove after the test
 ```
 
 | Ping result | Meaning |

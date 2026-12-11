@@ -5,11 +5,11 @@ unlisted: true
 
 # 在 Rocky Linux 10 上安装 FreeIPA 服务器
 
-English version: [[FreeIPA_Server_Installation_EN]]
+English version: [[FreeIPA_Server_Installation_EN]] · 总览：[[Identity_and_PKI_Overview_ZH|身份与 PKI 总览]]
 
 本篇安装我们域中的**第一台** IdM 服务器：外部 DNS，集成的自签名根 CA。内容包括准备 Rocky Linux 10 虚拟机、开放防火墙、用[[FreeIPA_Overview_and_Planning_ZH#5. 参数表：设置与密码|参数表]]中的值运行安装程序、验证结果，以及第一天的设置。第 8 节介绍其他安装场景（集成 DNS、外部签名的 CA、无 CA、HSM、加密 DNS）。发布安装程序生成的 DNS 记录见 [[FreeIPA_DNS_Records_ZH|DNS 记录]]；更多服务器见[[FreeIPA_Replicas_and_Topology_ZH|副本与拓扑]]。
 
-![FreeIPA CA 到 Kubernetes 的工作流程（A3）。左侧 A 区的阶段 0–3 对应本篇：选择 CA 模型、准备虚拟机、安装、验证](FreeIPA_CA_Kubernetes_Workflow_A3.svg)
+![FreeIPA CA 到 Kubernetes 的工作流程（A3，英文）。左侧 A 区的阶段 0–3 对应本篇：选择 CA 模型、准备虚拟机、安装、验证](FreeIPA_CA_Kubernetes_Workflow_A3.svg)
 
 ## 1. 准备 Rocky Linux 10 虚拟机
 

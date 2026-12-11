@@ -6,9 +6,9 @@ aliases:
 
 # SSH: Host Keys, User Keys and SSH Certificates
 
-中文版：[[SSH_Host_and_User_Keys_ZH]]
+中文版：[[SSH_Host_and_User_Keys_ZH]] · Overview: [[Identity_and_PKI_Overview_EN|Identity and PKI Overview]]
 
-SSH authenticates **two different things with two different key pairs**: the server (host key) and the user (user key, password or Kerberos ticket). This note explains how an SSH session is established, how each side is trusted, how `known_hosts` and `authorized_keys` differ, the alternatives used in HPC (host-based authentication, Kerberos, SSH certificates), and how to troubleshoot. Distributing keys across a cluster with Ansible is in [[SSH_Key_Mesh_for_Ansible_and_HPC_EN|SSH Key Mesh for Ansible and HPC]]; the primitives are in [[Cryptography_Fundamentals_EN|Cryptography Fundamentals]].
+SSH authenticates **two different things with two different key pairs**: the server (host key) and the user (user key, password or Kerberos ticket). This note explains how an SSH session is established, how each side is trusted, how `known_hosts` and `authorized_keys` differ, the alternatives used in HPC (host-based authentication, Kerberos, SSH certificates), and how to troubleshoot. Distributing keys across a cluster with Ansible is in [[SSH_Key_Mesh_for_Ansible_and_HPC_EN|SSH Key Mesh for Ansible and HPC]]; the primitives are in [[Cryptography_Fundamentals_EN|Cryptography Fundamentals]]. Everyday client and server setup on one machine (key login, host aliases, the agent, `sshd` hardening) is in [[Linux_SSH_Client_and_Server_EN|SSH Client and Server]].
 
 ![Panel ⑥ (SSH, two identities) and panel ⑨ (SSH certificates, troubleshooting) of the poster](cryptography_ssh_workflow_A3.svg)
 

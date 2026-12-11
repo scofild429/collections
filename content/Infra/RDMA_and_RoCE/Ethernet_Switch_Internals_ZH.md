@@ -5,7 +5,7 @@ unlisted: true
 
 # Ethernet 交换机内部：处理流水线、QoS、缓冲与调度
 
-English version: [[Ethernet_Switch_Internals_EN]]
+English version: [[Ethernet_Switch_Internals_EN]] · 总览：[[RDMA_RoCE_Overview_ZH|RDMA 与 RoCE 总览]]
 
 本篇跟随一个数据包穿过一台数据中心交换机：它如何被解析和分类、在哪里等待、缓冲如何共享、Scheduler 如何决定下一个发送谁。这些机制属于通用 Ethernet 知识，RoCE 流量只是示例类别。作用在这些队列上的拥塞控制机制——ECN、CNP、DCQCN 和 PFC——见 [[RoCE_Congestion_Control_ZH|RoCE 拥塞控制]]；多台交换机如何组成网络，见 [[Data_Center_Fabric_ZH|数据中心 Fabric]]。
 
@@ -52,7 +52,7 @@ RoCEv2 报文的结构是 `Ethernet → IP → UDP → RoCEv2`，因此这些字
 | 转发查表（Forwarding Lookup） | 目的 MAC / IP、路由表、ECMP Hash | 下一跳、出口端口、转发动作 |
 | QoS 分类（QoS Classification） | DSCP、PCP、端口策略、分类规则 | 内部优先级、入口 Priority Group、出口 Traffic Class / Queue |
 
-例如：目的 IP → 路由表 → 出口 Port 8；同时 DSCP 26 → QoS 分类 → RoCE Priority → RoCE Queue。这些是逻辑关系，并不代表所有 ASIC 都严格按同一串行顺序执行。
+例如：目的 IP → 路由表 → 出口 Port 8；同时 DSCP 26 → QoS 分类 → RoCE Priority → RoCE Queue。这些是逻辑关系，并不代表所有 ASIC 都严格按同一串行顺序执行。二层查表所用的 MAC 表怎样学习，见[[Ethernet_Switching_and_MAC_Tables_ZH|以太网交换与 MAC 地址表]]；路由表怎样选出最长的匹配前缀，见[[Routing_Tables_and_Route_Selection_ZH#5. 最长前缀匹配|路由表第 5 节]]。
 
 ## 4. Switching Fabric
 

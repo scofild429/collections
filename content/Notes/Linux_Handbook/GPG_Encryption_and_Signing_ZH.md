@@ -7,7 +7,7 @@ unlisted: true
 
 English version: [[GPG_Encryption_and_Signing_EN]] · 总览：[[Linux_Handbook_Overview_ZH|Linux 手册]]
 
-用 GnuPG 管理密钥、加密和解密文件、制作和检查签名的命令，包括在 Emacs 中完成同样工作的两个命令。TLS 证书是另一套公钥体系，见 [[Linux_TLS_Certificates_in_Practice_ZH|TLS 证书实践]]。要让整个文件夹保持加密，用 [[Linux_Encrypted_Folder_gocryptfs_ZH|gocryptfs]]。
+用 GnuPG 管理密钥、加密和解密文件、制作和检查签名的命令，包括在 Emacs 中完成同样工作的两个命令。TLS 证书是另一套公钥体系，见 [[Linux_TLS_Certificates_in_Practice_ZH|TLS 证书实践]]。要让整个文件夹保持加密，用 [[Linux_Encrypted_Folder_gocryptfs_ZH|gocryptfs]]。`gpg -e` 在底层做了什么，即用一个随机密钥加密文件、再为每个接收方保护这个密钥，见[[Cryptography_Fundamentals_ZH#6.2 混合加密|密码学基础第 6.2 节]]。
 
 ```mermaid
 flowchart LR

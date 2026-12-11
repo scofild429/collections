@@ -30,11 +30,11 @@ The options of `ansible-playbook` you will use daily, the other `ansible-*` comm
 
 | Command | Use |
 |---|---|
-| `ansible <hosts> -m <module> -a "k=v"` | Ad hoc: one module, no playbook |
+| `ansible HOSTS -m MODULE -a "k=v"` | Ad hoc: one module, no playbook |
 | `ansible-inventory --graph` \| `--list` | Hosts, groups, their variables |
 | `ansible-config dump --only-changed` | Settings that differ from defaults ([[Ansible_Configuration_EN#4. Inspecting the configuration\|configuration]]) |
 | `ansible-galaxy collection list` | Installed collections; also `install`, `role init` ([[Ansible_Collections_EN#5. Installing collections and roles\|installing]]) |
-| `ansible-doc <fqcn>` | Module and keyword documentation ([[Ansible_Modules_EN#6. Reading module docs with ansible-doc\|ansible-doc]]) |
+| `ansible-doc FQCN` | Module and keyword documentation ([[Ansible_Modules_EN#6. Reading module docs with ansible-doc\|ansible-doc]]) |
 | `ansible-vault …` | Encrypted variable files ([[Ansible_Variables_Jinja2_and_Vault_EN#5. Secrets with Ansible Vault\|Vault]]) |
 | `ansible-console` · `ansible-pull` | Ad-hoc shell; a node pulls and runs a Git repo |
 

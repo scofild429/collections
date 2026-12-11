@@ -19,6 +19,8 @@ The common ways to spread one computation over many cores, inside a node and acr
 
 "OpenMP = shared memory, MPI = distributed memory" is a good starting rule, not a hard restriction. See [OpenMP scope](https://www.openmp.org/spec-html/5.2/openmpse1.html) and [MPI background](https://www.mpi-forum.org/docs/mpi-4.1/mpi41-report/node13.htm).
 
+Writing threads by hand instead, with the pthread functions and their locks, is in [[C_POSIX_Threads_EN|POSIX Threads (pthreads)]].
+
 ## 2. Hybrid MPI + OpenMP on Slurm
 
 Example: 4 MPI ranks per node, 8 OpenMP threads each, every thread pinned to its own core.

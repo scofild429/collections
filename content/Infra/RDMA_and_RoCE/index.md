@@ -6,6 +6,8 @@ title: "RDMA and RoCE"
 
 How one server writes directly into another server's memory over Ethernet, and what the network must do to keep that fast. The notes cover RoCEv2 on NVIDIA ConnectX NICs and build on the Ethernet and IP basics in [[Network/index|Networking]]. Every note below links to its Chinese version at the top.
 
+中文：从 [[RDMA_RoCE_Overview_ZH|RDMA 与 RoCE 总览]] 开始；每篇笔记顶部都有中文版链接。
+
 Start with [[RDMA_RoCE_Overview_EN|RDMA and RoCE Overview]]: the example values all notes share, which layer does what, and one RDMA WRITE followed end to end.
 
 ## Endpoints

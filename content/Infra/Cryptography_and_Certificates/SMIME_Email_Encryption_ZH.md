@@ -5,7 +5,7 @@ unlisted: true
 
 # S/MIME：用证书签名和加密电子邮件
 
-English version: [[SMIME_Email_Encryption_EN]]
+English version: [[SMIME_Email_Encryption_EN]] · 总览：[[Identity_and_PKI_Overview_ZH|身份与 PKI 总览]]
 
 S/MIME 把[[Cryptography_Fundamentals_ZH|密码学基础]]中的构件（签名和混合加密）以及 [[PKI_and_X509_Certificates_ZH|X.509 证书]]用于存储的电子邮件。本篇解释签名与加密、哪些信息仍然可见、如何用 `openssl cms` 动手测试，以及如何在 Thunderbird 中配置大学邮件证书。与 TLS 和 SSH 不同，S/MIME 保护的是*静态存储*的消息，这也是它没有前向保密的原因。
 

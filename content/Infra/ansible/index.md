@@ -4,7 +4,7 @@ title: "Ansible"
 
 # Ansible
 
-Ansible configures many machines from one control node. You describe the wanted state in YAML, and Ansible pushes small programs (modules) over SSH, runs them and collects the results. Nothing stays installed on the managed hosts, and a correct playbook can be run again safely. These notes follow the two-page *Ansible Usage Summary* poster (panels A–Q, ansible-core 2.21). Every note links to its Chinese version at the top.
+Ansible configures many machines from one control node. You describe the wanted state in YAML, and Ansible pushes small programs (modules) over SSH, runs them and collects the results. Nothing stays installed on the managed hosts, and a correct playbook can be run again safely. These notes follow the two-page *Ansible Usage Summary* poster (panels A–Q, ansible-core 2.21), kept in this folder as `ansible_summary_A3_page1.svg` and `ansible_summary_A3_page2.svg`, and as [[ansible_summary.pdf]] for printing. Every note links to its Chinese version at the top.
 
 中文：从 [[Ansible_Overview_ZH|Ansible 总览]] 开始；每篇笔记顶部都有中文版链接。
 
@@ -34,11 +34,3 @@ Packaging work so other plays and projects can use it.
 
 1. [[Ansible_Roles_EN|Roles]]: role layout, three ways to call a role, static import vs dynamic include.
 2. [[Ansible_Collections_EN|Collections]]: what a collection contains, installing with `ansible-galaxy`, combining content across collections, and an HPC example.
-
-## Related
-
-- [[SSH_Key_Mesh_for_Ansible_and_HPC_EN|SSH Key Mesh for Ansible and HPC]]: the SSH keys and host trust a control node needs before its first run.
-- [[Ubuntu_pipx_Python_Applications_EN|pipx Python Applications]]: installing Ansible itself on Ubuntu.
-- [[Infra/helm/index|Helm]]: Kubernetes releases, which a playbook can drive ([[Helm_Automation_with_Ansible_EN|Helm Automation with Ansible]]).
-
-The poster is in this folder as `ansible_summary_A3_page1.svg` and `ansible_summary_A3_page2.svg`, with PDF versions `ansible_summary.pdf`, `page1.pdf` and `page2.pdf`.

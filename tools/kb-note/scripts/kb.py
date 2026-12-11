@@ -18,6 +18,7 @@ anything with a "/" is a path from the content root).
 import argparse
 import datetime as _dt
 import hashlib
+import html
 import json
 import os
 import posixpath
@@ -597,8 +598,8 @@ def run_checks(v):
                 svg = (v.root / rel).read_text(encoding="utf-8", errors="replace")
             except OSError:
                 continue
-            texts = " ".join(re.findall(r">([^<>]{2,})<", svg))
-            seen = set()
+            texts = svg_text(svg)
+            seen = set(n for c in SVG_IGNORE_RE.findall(svg) for n in re.split(r"[\s,]+", c) if n)
             for tok in re.findall(r"[A-Za-z0-9][\w.\-]*?(?:_EN|_ZH|\.md|\.svg|\.pdf|\.png|\.jpe?g)\b", texts):
                 key = path_slug(tok)
                 if tok in seen or key in names or posixpath.basename(key) in names:
@@ -606,6 +607,28 @@ def run_checks(v):
                 seen.add(tok)
                 add(Issue("WARN", "image-stale-name", rel, 0, "image text names '%s', which is not in the vault" % tok, tok))
     return issues
+
+
+SVG_IGNORE_RE = re.compile(r"<!--\s*kb-ignore:(.*?)-->", re.S)
+SVG_NODE_RE = re.compile(r"<!--.*?-->|<!\[CDATA\[.*?\]\]>|<(/?)([A-Za-z][\w:.\-]*)([^>]*)>|([^<]+)", re.S)
+
+
+def svg_text(svg):
+    """Visible text of an SVG. Inkscape splits one word into several <tspan>s for
+    kerning; such a span has no absolute x/y and continues the text before it, so it
+    is joined without a space. Every other element starts a new piece of text.
+    Names that are only examples in a picture can be declared with
+    <!-- kb-ignore: NAME NAME --> anywhere in the file."""
+    out, sep = [], ""
+    for m in SVG_NODE_RE.finditer(svg):
+        if m.group(4) is not None:
+            if m.group(4).strip():
+                out.append(sep + html.unescape(m.group(4)))
+                sep = " "
+        elif m.group(2) and not m.group(1):
+            cont = m.group(2) == "tspan" and not re.search(r"\s(?:x|y)\s*=", m.group(3))
+            sep = "" if cont else " "
+    return "".join(out)
 
 
 # --------------------------------------------------------------------------
@@ -654,7 +677,11 @@ def loss_report(v, snap):
         rels = [r for r in v.docs if family == "other" or v.docs[r].family in (family, "other")]
         return "\n".join(norm_all[r] for r in rels)
 
-    space_cache = {}
+    def heading_set(family):
+        rels = [r for r in v.docs if family == "other" or v.docs[r].family in (family, "other")]
+        return {norm_ws(strip_num(h[2])) for r in rels for h in v.docs[r].headings}
+
+    space_cache, head_cache = {}, {}
     cur_embeds = set()
     for d in v.docs.values():
         for l in d.links:
@@ -666,6 +693,7 @@ def loss_report(v, snap):
         fam = info.get("family", "other")
         if fam not in space_cache:
             space_cache[fam] = space(fam)
+            head_cache[fam] = heading_set(fam)
         sp = space_cache[fam]
         atoms = info["atoms"]
         miss = []
@@ -679,7 +707,8 @@ def loss_report(v, snap):
                 miss.append(("image", e))
         if miss:
             lost[rel] = miss
-        hs = [h for h in atoms.get("heading", []) if norm_ws(strip_num(h)) not in sp]
+        hs = [h for h in atoms.get("heading", [])
+              if norm_ws(strip_num(h)) not in sp and norm_ws(strip_num(h)) not in head_cache[fam]]
         if hs:
             moved_headings[rel] = hs
         before = atoms.get("mermaid", 0)

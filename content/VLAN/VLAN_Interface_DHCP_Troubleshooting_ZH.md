@@ -5,9 +5,9 @@ unlisted: true
 
 # 排查拿不到 DHCP 地址的 VLAN 接口
 
-English version: [[VLAN_Interface_DHCP_Troubleshooting_EN]]
+English version: [[VLAN_Interface_DHCP_Troubleshooting_EN]] · 索引：[[VLAN/index|VLAN 3032 笔记]]
 
-一个新建的 VLAN 接口一直没有地址，可能在几个层面出了问题：交换机没有送达该 VLAN，DHCP 没有应答，或者地址到了却不能用。本篇是一套自下而上的方法：读取状态，检查带标签的帧是否到达，观察并解读 DHCP 交互，找到并检查服务器，用静态 IP 隔离路径，并在任何重启之前先收集证据。示例来自 [[VLAN3032_Case_Report_ZH|VLAN 3032 案例]]；协议本身见 [[DHCP_Exchange_Relay_and_Scopes_ZH|DHCP：交互过程、中继与作用域选择]]；所有命令汇总在[[VLAN_Networking_Cheat_Sheet_ZH|速查表]]中。
+一个新建的 VLAN 接口一直没有地址，可能在几个层面出了问题：交换机没有送达该 VLAN，DHCP 没有应答，或者地址到了却不能用。本篇是一套自下而上的方法：读取状态，检查带标签的帧是否到达，观察并解读 DHCP 交互，找到并检查服务器，用静态 IP 隔离路径，并在任何重启之前先收集证据。示例来自 [[VLAN3032_Case_Report_ZH|VLAN 3032 案例]]；协议本身见 [[DHCP_Exchange_Relay_and_Scopes_ZH|DHCP：交互过程、中继与作用域选择]]；所有命令汇总在[[VLAN_Networking_Cheat_Sheet_ZH|速查表]]中。适用于任何 Linux 主机的分层命令，以及排查其他故障的顺序，见 [[Linux_Network_Troubleshooting_ZH|Linux 网络查看与排障]]。
 
 ## 1. 排查流程
 
@@ -89,11 +89,9 @@ sudo tcpdump -i enp1s0f0np0 -e -n -c 20 vlan 3032
 ### 4.1 抓包
 
 ```bash
-sudo tcpdump -i vlan3032 -n -v port 67 or port 68     # terminal 1
-sudo networkctl reconfigure vlan3032                  # terminal 2: trigger a new attempt
+sudo tcpdump -i vlan3032 -n -v port 67 or port 68     # 终端 1：抓包
+sudo networkctl reconfigure vlan3032                  # 终端 2：触发一次新的 DHCP 尝试
 ```
-
-（终端 1 抓包；终端 2 触发一次新的 DHCP 尝试。）
 
 ### 4.2 解读 Discover 报文
 
@@ -141,11 +139,11 @@ tcpdump 在主机防火墙（netfilter：ufw、nftables）*之前*捕获进入�
 客户端从不指定 DHCP 服务器（见 [[DHCP_Exchange_Relay_and_Scopes_ZH#4. 客户端如何找到正确的服务器和地址池|DHCP 第 4 节]]）。要知道目前是谁在为该 VLAN 服务，就去看一台已在该 VLAN 中拿到 DHCP 租约的节点：
 
 ```bash
-sudo cat /run/systemd/netif/leases/*     # on the other node
+sudo cat /run/systemd/netif/leases/*     # 在另一台节点上执行
 # ADDRESS=10.107.32.xx   NETMASK=…   SERVER_ADDRESS=…   ROUTER=…   DNS=…
 ```
 
-（在另一台节点上执行。）`SERVER_ADDRESS` 就是应答的服务器。另一台节点上有效的租约说明：该子网的作用域存在，并且从该 VLAN 到服务器存在某条路径（服务器在 VLAN 内，或网关上有中继）。但它不能证明*新*客户端会得到服务：见 [[DHCP_Exchange_Relay_and_Scopes_ZH#3. 续租不能证明新客户端能得到服务|DHCP 第 3 节]]。
+`SERVER_ADDRESS` 就是应答的服务器。另一台节点上有效的租约说明：该子网的作用域存在，并且从该 VLAN 到服务器存在某条路径（服务器在 VLAN 内，或网关上有中继）。但它不能证明*新*客户端会得到服务：见 [[DHCP_Exchange_Relay_and_Scopes_ZH#3. 续租不能证明新客户端能得到服务|DHCP 第 3 节]]。
 
 ## 6. 检查 DHCP 服务器
 
@@ -155,7 +153,7 @@ sudo cat /run/systemd/netif/leases/*     # on the other node
 |---|---|
 | 使用哪种软件 | Linux：`sudo ss -ulnp \| grep ':67'`、`systemctl list-units \| grep -iE 'dhcp\|kea\|dnsmasq'`。Windows：服务器管理器 → 工具 → DHCP |
 | `10.107.32.x` 的作用域 | 有空闲地址池，还是只有保留？有没有 MAC 过滤（Windows：筛选器 → 允许）？ |
-| 日志中关于 `7c:c2:55:42:72:98` 的记录 | Windows：`C:\Windows\System32\dhcp\DhcpSrvLog-<Day>.log`。Linux：`journalctl -u <dhcp service>` |
+| 日志中关于 `7c:c2:55:42:72:98` 的记录 | Windows：`C:\Windows\System32\dhcp\DhcpSrvLog-<Day>.log`。Linux：`journalctl -u DHCP_SERVICE` |
 
 | 日志内容 | 含义 |
 |---|---|
@@ -165,16 +163,14 @@ sudo cat /run/systemd/netif/leases/*     # on the other node
 
 ## 7. 静态 IP 隔离测试
 
-为了区分“VLAN 路径坏了”和“DHCP 坏了”，手动给接口一个临时地址：
+为了区分“VLAN 路径坏了”和“DHCP 坏了”，手动给接口一个临时地址。`FREE` 是 `10.107.32.x` 中没有主机使用的末段，`PREFIX` 是网络 A 的前缀长度（例如 `24`），`SERVER1_IP` 是 server 1 在网络 A 中的地址：
 
 ```bash
-sudo arping -D -I vlan3032 -c 3 10.107.32.<free>              # duplicate check: no reply = free
-sudo ip addr add 10.107.32.<free>/<prefix> dev vlan3032       # same prefix as network A, e.g. /24
-ping -c 3 <server 1's network-A IP>
-sudo ip addr del 10.107.32.<free>/<prefix> dev vlan3032       # remove after the test
+sudo arping -D -I vlan3032 -c 3 10.107.32.FREE          # 重复地址检测：无回复即空闲
+sudo ip addr add 10.107.32.FREE/PREFIX dev vlan3032     # 与网络 A 相同的前缀
+ping -c 3 SERVER1_IP
+sudo ip addr del 10.107.32.FREE/PREFIX dev vlan3032     # 测试后删除
 ```
-
-（依次为：重复地址检测，无回复即空闲；添加与网络 A 相同前缀的地址，例如 `/24`；ping server 1 的网络 A 地址；测试后删除。）
 
 | ping 结果 | 含义 |
 |---|---|
@@ -207,10 +203,8 @@ networkctl status vlan3032
 journalctl -u systemd-networkd -b --no-pager | grep -i vlan3032 | tail -50
 ip -d link show vlan3032
 ip -br addr show vlan3032
-ps aux | grep -i [d]hclient                     # a competing DHCP client?
+ps aux | grep -i [d]hclient                     # 有没有相互竞争的 DHCP 客户端？
 ```
-
-（最后一行检查是否有一个相互竞争的 DHCP 客户端。）
 
 ### 9.2 在父接口上寻找 Offer
 
@@ -238,14 +232,12 @@ sudo tcpdump -i enp1s0f0np0 -e -n '(port 67 or port 68) or (vlan and (port 67 or
 不重启而干净地重启单个接口的完整步骤（即 b，并先清除残留）：
 
 ```bash
-sudo ip addr flush dev vlan3032      # remove leftover (e.g. static test) addresses
-sudo pkill dhclient                  # only if dhclient was ever started by hand
-sudo ip link delete vlan3032         # remove the VLAN interface completely
-sudo netplan apply                   # recreate it from the YAML (DHCP version!)
+sudo ip addr flush dev vlan3032      # 清除残留地址（例如静态测试的地址）
+sudo pkill dhclient                  # 仅当曾经手动启动过 dhclient 时才需要
+sudo ip link delete vlan3032         # 彻底删除 VLAN 接口
+sudo netplan apply                   # 按 YAML 重新创建（注意是 DHCP 版本！）
 sleep 15; networkctl status vlan3032
 ```
-
-（依次为：清除残留地址，例如静态测试地址；仅当曾手动启动过 dhclient 时才结束它；彻底删除 VLAN 接口；按 YAML 重新创建，注意是 DHCP 版本；等待后查看状态。）
 
 ### 9.4 询问 DHCP 管理员
 

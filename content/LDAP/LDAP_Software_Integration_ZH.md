@@ -51,7 +51,7 @@ GitLab、Jenkins、Grafana、Harbor 等系统的 LDAP 设置页字段名各不�
 
 `pg_hba.conf` 里的一行，先搜索再绑定：
 
-```
+```text
 host  all  all  10.0.0.0/8  ldap ldapserver=ldap.example.com ldapscheme=ldaps ldapbasedn="ou=People,dc=example,dc=com" ldapsearchattribute=uid ldapbinddn="cn=svc-pg,ou=Services,dc=example,dc=com" ldapbindpasswd="********"
 ```
 

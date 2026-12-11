@@ -7,7 +7,7 @@ aliases:
 
 # FreeIPA on Rocky Linux 10: Overview and Planning
 
-中文版：[[FreeIPA_Overview_and_Planning_ZH]]
+中文版：[[FreeIPA_Overview_and_Planning_ZH]] · Overview: [[Identity_and_PKI_Overview_EN|Identity and PKI Overview]]
 
 This is the entry point to the FreeIPA notes. It explains what FreeIPA is made of, what Rocky Linux 10 ships, which decisions are fixed at installation time, and how **our** domain is laid out, with every installer value and every management secret recorded in one parameter sheet. The other FreeIPA notes do the work:
 
@@ -64,7 +64,7 @@ FreeIPA is not one daemon. It is a set of standard services that share **one rep
 | certmonger | `certmonger` | Tracks every IdM certificate and renews it before expiry | `/var/lib/certmonger/` |
 | Samba/winbind (optional) | `smb`, `winbind` | Only with an Active Directory trust | — |
 
-The 389-ds instance name is the realm with dots replaced by dashes. The client side is deliberately small: **SSSD** (identity, authentication, caching, HBAC/sudo/automount rules), **certmonger**, Kerberos configuration (`/etc/krb5.conf`), the CA bundle (`/etc/ipa/ca.crt`) and the `ipa` CLI. How LDAP and Kerberos divide the work is in [[FreeIPA_LDAP_and_Kerberos_EN|LDAP and Kerberos]].
+The 389-ds instance name is the realm with dots replaced by dashes. The client side is deliberately small: **SSSD** (identity, authentication, caching, HBAC/sudo/automount rules), **certmonger**, Kerberos configuration (`/etc/krb5.conf`), the CA bundle (`/etc/ipa/ca.crt`) and the `ipa` CLI. How LDAP and Kerberos divide the work is in [[FreeIPA_LDAP_and_Kerberos_EN|LDAP and Kerberos]]. How FreeIPA compares with Active Directory, OpenLDAP and 389 DS, and why an identity system needs more than LDAP, is in [[LDAP_Implementations_EN#4. FreeIPA and the full identity stack|LDAP Implementations, section 4]].
 
 ## 2. What Rocky Linux 10 ships
 
@@ -233,7 +233,7 @@ Generate each secret in the password manager. The last column is the only thing 
 | 1 | **Directory Manager** password | `cn=Directory Manager`: LDAP super-user, bypasses all access controls, **not** a Kerberos principal | `ipa-server-install` prompt | `ipa-restore`, `ipa-ca-install`, `ipa-kra-install`, `ipa-server-certinstall`, `ldapmodify` on `cn=config`. It also encrypts `/root/cacert.p12` (root CA key backup) and `/root/ca-agent.p12` | 8 to **63** characters (longer breaks the CA installation). Replicas copy it at installation; a later change must be repeated on every server | Vault `ipadm_password`; PW manager "IdM / Directory Manager" |
 | 2 | **`admin`** password | `admin@IDM.EXAMPLE.COM`, `uid=admin,cn=users,cn=accounts,dc=idm,dc=example,dc=com`, member of `admins` | `ipa-server-install` prompt | Full IdM administration: Web UI, `ipa` CLI, enrolling hosts, installing replicas | At least 8 characters. Break-glass account; subject to the password policy, so check its expiry (`ipa user-show admin --all`) | Vault `ipaadmin_password`; PW manager "IdM / admin" |
 | 3 | Named administrators | e.g. `alice-adm@IDM.EXAMPLE.COM` in group `admins` | `ipa user-add` (day-1 settings) | Day-to-day administration, auditable per person | Personal; optional OTP second factor | Each admin's own password manager |
-| 4 | Host one-time passwords | host entry, e.g. `k8s-w01.idm.example.com` | `ipa host-add <fqdn> --random` | Enrolling a client or replica without handing out admin credentials | Single use; invalid once the host is enrolled. Do not store | – |
+| 4 | Host one-time passwords | host entry, e.g. `k8s-w01.idm.example.com` | `ipa host-add FQDN --random` | Enrolling a client or replica without handing out admin credentials | Single use; invalid once the host is enrolled. Do not store | – |
 | 5 | Application bind accounts | `uid=jupyterhub,cn=sysaccounts,cn=etc,dc=idm,dc=example,dc=com` | `ipa sysaccount-add jupyterhub --random` | LDAP binds by JupyterHub, Keycloak, Grafana and similar | One per application; read-only by default; rotate | Kubernetes Secret or external secret store |
 | 6 | Backup encryption key | GPG key "IdM backup" on `ipa03` | `gpg --quick-generate-key` | `ipa-backup --gpg` encrypts with it; restores need key and passphrase | Keep an exported copy off the server, or the backups are unreadable after losing `ipa03` | PW manager "IdM / backup GPG" + offline key file |
 | 7 | Off-site copy credential | root SSH key on `ipa03` for `backup01` | `ssh-keygen` | `rsync` of backups to the backup server | Restrict it on `backup01` to the backup directory | Server-local key |

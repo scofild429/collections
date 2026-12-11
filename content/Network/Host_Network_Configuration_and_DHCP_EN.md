@@ -50,6 +50,8 @@ sequenceDiagram
 - What it receives is a time-limited **lease**, which it must renew later.
 - Renewal does not necessarily repeat all four steps, and not every DHCP message is a broadcast.
 
+Each message with its addresses and ports, the renewal timers T1 and T2, and why a host that renews its lease does not prove that new clients are served are in [[DHCP_Exchange_Relay_and_Scopes_EN#2. The DORA exchange|DHCP: Exchange, Relay and Scope Selection, sections 2 and 3]].
+
 ## 4. DHCP relay
 
 If the DHCP server is in another subnet, a DHCP relay usually forwards the requests to it. Routers do not simply spread local broadcasts to every network.
@@ -59,6 +61,8 @@ flowchart LR
     C["Client in VLAN 20"] -->|"broadcast Discover"| R["DHCP relay"]
     R -->|"unicast to the server"| S["DHCP server in another subnet"]
 ```
+
+The relay writes its own address in the client's VLAN into the `giaddr` field, and the server uses it to pick the scope; see [[DHCP_Exchange_Relay_and_Scopes_EN#4. How a client reaches the right server and pool|DHCP, section 4]].
 
 ## 5. A lease is not connectivity
 

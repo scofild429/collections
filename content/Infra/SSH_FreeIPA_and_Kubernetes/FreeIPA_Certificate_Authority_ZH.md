@@ -5,11 +5,11 @@ unlisted: true
 
 # Rocky Linux 10 上的 FreeIPA 证书颁发机构（Dogtag）
 
-English version: [[FreeIPA_Certificate_Authority_EN]]
+English version: [[FreeIPA_Certificate_Authority_EN]] · 总览：[[Identity_and_PKI_Overview_ZH|身份与 PKI 总览]]
 
 FreeIPA 的集成 CA 是一个 Dogtag PKI 实例，运行在每台安装了 CA 角色的 IdM 服务器上。本篇介绍安装程序构建了什么、其他机器如何信任它、如何签发、限制、续期和吊销证书，以及证书过期后如何恢复。通用概念（CSR、证书链、信任库、吊销）见 [[PKI_and_X509_Certificates_ZH|PKI 与 X.509 证书]]；CA 的安装见[[FreeIPA_Server_Installation_ZH|服务器安装]]；把它的证书分发到 Kubernetes 见 [[Kubernetes_Trust_FreeIPA_CA_ZH|Kubernetes：信任 FreeIPA CA]]。
 
-![FreeIPA CA 到 Kubernetes 的工作流程（A3）。阶段 2–4（创建 CA、验证 CA、建立初始信任）以及 B 区的生命周期循环是本篇的主题](FreeIPA_CA_Kubernetes_Workflow_A3.svg)
+![FreeIPA CA 到 Kubernetes 的工作流程（A3，英文）。阶段 2–4（创建 CA、验证 CA、建立初始信任）以及 B 区的生命周期循环是本篇的主题](FreeIPA_CA_Kubernetes_Workflow_A3.svg)
 
 我们的域：集成的**自签名根** `CN=IDM.EXAMPLE.COM Root CA,O=IDM.EXAMPLE.COM`，CA 服务器为 `ipa01`（续期服务器、CRL 发布者）和 `ipa02`，都在 `idm.example.com` 中。
 
@@ -263,7 +263,7 @@ ipa cert-request user.csr --principal=alice --profile-id=smime
 
 - 用 `ipa certprofile-mod svc90d --file=svc90d.cfg` 原地更新配置文件。
 - `admin` 以及拥有 *Request Certificate ignoring CA ACLs* 权限的用户会绕过 CA ACL 检查。
-- 要快速停止签发某一类证书：`ipa caacl-disable <acl>`，或禁用对应的子 CA。
+- 要快速停止签发某一类证书：`ipa caacl-disable ACL`，或禁用对应的子 CA。
 
 ## 8. 轻量级子 CA
 
@@ -323,7 +323,7 @@ sudo certbot certonly --standalone \
 | 通过 CSR 签发的叶证书即将到期 | 重新签发（或改用 certmonger/ACME），部署，重新加载服务 | 否 |
 | IdM CA 证书续期，密钥不变 | `ipa-cacert-manage renew`，然后在所有地方运行 `ipa-certupdate`；更新每一份未注册的副本 | **是，必须在旧证书到期前完成** |
 | CA 密钥轮换或新的根 | 同时分发**新旧两个**根，迁移叶证书，然后移除旧根 | 是 |
-| 叶证书私钥泄露 | `ipa cert-revoke <序列号> --revocation-reason=1`，新密钥和新证书，调查原因 | 否 |
+| 叶证书私钥泄露 | `ipa cert-revoke SERIAL --revocation-reason=1`，新密钥和新证书，调查原因 | 否 |
 | CA 私钥泄露 | 按事件预案：新建 CA，重新签发一切，在所有地方移除旧信任锚 | 是，紧急 |
 
 “未注册的副本”指 Kubernetes ConfigMap（见 [[Kubernetes_Trust_FreeIPA_CA_ZH|Kubernetes 信任]]）、Java 信任库、内嵌 CA 的容器镜像，以及未注册机器上的浏览器。新 CA 证书要在用它签发任何东西**之前**分发出去，并且在每台服务器都出示新 CA 签发的叶证书之前，证书包中要保留旧证书。

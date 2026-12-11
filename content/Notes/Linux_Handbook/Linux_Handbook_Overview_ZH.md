@@ -17,7 +17,7 @@ English version: [[Linux_Handbook_Overview_EN]] · 索引：[[Notes/Linux_Handbo
 |---|---|
 | `大写` 单词、`sdX`、`example.com`、`user` | **占位符**：请替换 |
 | ⚠️ | 如果目标选错，会**销毁数据**或把自己锁在外面的命令 |
-| **(personal)** | 我自己的按键绑定或配置，不是系统默认值 |
+| **（个人）** | 我自己的按键绑定或配置，不是系统默认值 |
 
 Ubuntu 26.04 的 GNOME **没有 Xorg 会话**，只有 Wayland。只适用于 X11 的工具（`xinput`、`setxkbmap`、`xscreensaver`）集中在 [[Linux_Legacy_X11_Tips_ZH|旧版 X11 技巧]]。
 

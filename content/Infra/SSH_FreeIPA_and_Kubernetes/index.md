@@ -6,6 +6,10 @@ title: "SSH, FreeIPA and Kubernetes"
 
 The building blocks from [[Infra/Cryptography_and_Certificates/index|Cryptography and Certificates]], applied to our machines on Rocky Linux 10. SSH trusts keys directly, without a CA. FreeIPA is our identity authority and certificate authority, and it also stores SSH keys and gives SSH a Kerberos login. Kubernetes uses FreeIPA's CA. Every note below links to its Chinese version at the top.
 
+中文：从 [[Identity_and_PKI_Overview_ZH|身份与 PKI 总览]] 开始；每篇笔记顶部都有中文版链接。
+
+The shared [[Identity_and_PKI_Overview_EN|Identity and PKI: Overview and Reading Guide]] covers this folder together with the other two: the mental model, the reading paths and the security rules that apply everywhere.
+
 ## SSH
 
 Same primitives as the certificate notes, but SSH usually trusts keys one by one instead of through a CA.

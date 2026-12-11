@@ -5,7 +5,7 @@ unlisted: true
 
 # Rocky Linux 10 上的 FreeIPA 副本与拓扑
 
-English version: [[FreeIPA_Replicas_and_Topology_EN]]
+English version: [[FreeIPA_Replicas_and_Topology_EN]] · 总览：[[Identity_and_PKI_Overview_ZH|身份与 PKI 总览]]
 
 副本是一台完整的 IdM 服务器，拥有自己的一份 LDAP 数据库。副本提供高可用、分担负载，并在某台服务器丢失时保留一份 CA 密钥。本篇为第一台服务器添加 `ipa02` 和 `ipa03`，把它们连接起来，并移除或替换服务器。每台新服务器都像第一台那样准备（见[[FreeIPA_Server_Installation_ZH#1. 准备 Rocky Linux 10 虚拟机|服务器安装第 1–2 节]]）；*客户端*节点只需注册（见[[FreeIPA_Client_Enrollment_ZH|客户端注册]]）。
 
@@ -24,7 +24,7 @@ flowchart LR
 | 自动复制（LDAP 多供应者复制） | 每台服务器单独处理：每台新服务器都要重复 |
 |---|---|
 | 用户、组、主机、主机组、服务及其 Kerberos 密钥 | 操作系统更新、防火墙、chrony、`/etc/hosts`、Proxmox 设置 |
-| HBAC 和 sudo 规则、密码和票据策略、RBAC 角色、ID 视图、automount | 外部 DNS：A/PTR，然后是 SRV/TXT/`ipa-ca`（见 [[FreeIPA_DNS_Records_ZH|DNS 记录]]） |
+| HBAC 和 sudo 规则、密码和票据策略、RBAC 角色、ID 视图、automount | 外部 DNS：A/PTR，然后是 SRV/TXT/`ipa-ca`（见 [[FreeIPA_DNS_Records_ZH\|DNS 记录]]） |
 | 全局配置（`ipa config-mod`）、证书配置文件、CA ACL | `ipa-healthcheck.timer`、监控、备份定时器（仅备份主机） |
 | CA 服务器之间的证书、请求和 CRL 数据（`ca` 后缀） | Directory Server 的 `cn=config` 修改（匿名访问限制、审计日志）以及之后对 Directory Manager 密码的任何修改 |
 | CA 密钥：在安装新 CA 副本时复制过去 | CA 续期服务器和 CRL 发布者角色：各自恰好一台 |

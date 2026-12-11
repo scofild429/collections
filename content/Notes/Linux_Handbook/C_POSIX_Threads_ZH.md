@@ -7,7 +7,7 @@ unlisted: true
 
 English version: [[C_POSIX_Threads_EN]] · 总览：[[Linux_Handbook_Overview_ZH|Linux 手册]]
 
-同一进程的线程共享内存，因此需要锁来协调。本篇列出 pthread 函数和三种锁（互斥锁、条件变量、读写锁），最后介绍线程属性和无锁的原子操作。**进程之间**的通信见 [[Linux_IPC_Mechanisms_ZH|进程间通信机制]]；为什么仅靠缓存一致性无法保证共享数据安全，见 [[HPC_NUMA_and_Cache_Coherence_ZH#3. 缓存一致性与伪共享|NUMA 与缓存一致性 §3]]。
+同一进程的线程共享内存，因此需要锁来协调。本篇列出 pthread 函数和三种锁（互斥锁、条件变量、读写锁），最后介绍线程属性和无锁的原子操作。**进程之间**的通信见 [[Linux_IPC_Mechanisms_ZH|进程间通信机制]]；为什么仅靠缓存一致性无法保证共享数据安全，见 [[HPC_NUMA_and_Cache_Coherence_ZH#3. 缓存一致性与伪共享|NUMA 与缓存一致性 §3]]。用 OpenMP 指令或 MPI 进程把计算分散到多个核心、而不是手工管理线程，见 [[HPC_OpenMP_and_MPI_ZH|OpenMP 与 MPI]]。
 
 用 `-pthread` 编译和链接。大多数 pthread 函数**返回**错误码（0 = 成功），而不是设置 `errno`；实际代码中要检查它。下面的代码片段假设已经 `#include <pthread.h>`，有一个 `pthread_t tid` 和一个线程函数 `void *func(void *arg)`。
 

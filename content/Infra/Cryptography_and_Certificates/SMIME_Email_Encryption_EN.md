@@ -6,7 +6,7 @@ aliases:
 
 # S/MIME: Signing and Encrypting E-mail with Certificates
 
-中文版：[[SMIME_Email_Encryption_ZH]]
+中文版：[[SMIME_Email_Encryption_ZH]] · Overview: [[Identity_and_PKI_Overview_EN|Identity and PKI Overview]]
 
 S/MIME applies the building blocks from [[Cryptography_Fundamentals_EN|Cryptography Fundamentals]] (signatures and hybrid encryption) and [[PKI_and_X509_Certificates_EN|X.509 certificates]] to stored e-mail. This note explains signing and encryption, what stays visible, a hands-on test with `openssl cms`, and the setup of a university e-mail certificate in Thunderbird. Unlike TLS and SSH, S/MIME protects messages *at rest*, which is why it has no forward secrecy.
 

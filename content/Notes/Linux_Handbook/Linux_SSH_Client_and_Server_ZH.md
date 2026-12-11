@@ -20,6 +20,7 @@ ssh user@host                            # 现在用密钥登录
 - `ssh-copy-id localhost` 会安装你的密钥，用于以当前用户登录**你自己的机器**；那些通过 SSH 连接 `localhost` 的工具需要它（例如 Hadoop、某些 MPI 环境）。
 - 权限过于宽松时，密钥登录会无声无息地失败：`chmod 700 ~/.ssh`，以及 `chmod 600 ~/.ssh/authorized_keys ~/.ssh/id_ed25519`。
 - 脚本中要配合 `ssh-agent` 使用密钥，绝不能写明文密码。
+- 对整个集群，每个节点都要能登录其他每个节点时，按[[SSH_Key_Mesh_for_Ansible_and_HPC_ZH|面向 Ansible 与 HPC 的 SSH 密钥网格]]用 Ansible 分发密钥。
 
 ## 2. 客户端配置：主机别名
 
@@ -73,7 +74,7 @@ sudo systemctl reload ssh
 
 ## 5. 示例：GWDG 云服务器（历史记录）
 
-**(personal)** 我当年申请 GWDG 云主机的过程。未按 GWDG 当前的服务重新核对；照做之前请先向 GWDG 确认。
+**（个人）** 我当年申请 GWDG 云主机的过程。未按 GWDG 当前的服务重新核对；照做之前请先向 GWDG 确认。
 
 1. 用大学邮箱给 support@gwdg.de 发邮件，申请云服务器权限。
 2. GWDG 网站 → Cloud Server → Self-service → Create Instance。

@@ -5,7 +5,7 @@ unlisted: true
 
 # Rocky Linux 10 上的 FreeIPA：总览与规划
 
-English version: [[FreeIPA_Overview_and_Planning_EN]]
+English version: [[FreeIPA_Overview_and_Planning_EN]] · 总览：[[Identity_and_PKI_Overview_ZH|身份与 PKI 总览]]
 
 本篇是 FreeIPA 笔记的入口。它说明 FreeIPA 由哪些部分组成、Rocky Linux 10 提供什么版本、哪些决定在安装时就固定下来，以及**我们的**域如何布局，并把每个安装参数和每个管理密钥记录在一张参数表中。具体工作由其他 FreeIPA 笔记完成：
 
@@ -62,7 +62,7 @@ FreeIPA 不是单个守护进程，而是一组标准服务，它们共享**一�
 | certmonger | `certmonger` | 跟踪每张 IdM 证书并在到期前续期 | `/var/lib/certmonger/` |
 | Samba/winbind（可选） | `smb`、`winbind` | 仅在与 Active Directory 建立信任时需要 | — |
 
-389-ds 实例名就是把领域名中的点换成短横线。客户端一侧刻意保持精简：**SSSD**（身份、认证、缓存，以及 HBAC/sudo/automount 规则）、**certmonger**、Kerberos 配置（`/etc/krb5.conf`）、CA 证书包（`/etc/ipa/ca.crt`）和 `ipa` 命令行。LDAP 与 Kerberos 如何分工，见 [[FreeIPA_LDAP_and_Kerberos_ZH|LDAP 与 Kerberos]]。
+389-ds 实例名就是把领域名中的点换成短横线。客户端一侧刻意保持精简：**SSSD**（身份、认证、缓存，以及 HBAC/sudo/automount 规则）、**certmonger**、Kerberos 配置（`/etc/krb5.conf`）、CA 证书包（`/etc/ipa/ca.crt`）和 `ipa` 命令行。LDAP 与 Kerberos 如何分工，见 [[FreeIPA_LDAP_and_Kerberos_ZH|LDAP 与 Kerberos]]。FreeIPA 与 Active Directory、OpenLDAP、389 DS 相比如何，以及为什么身份系统不能只有 LDAP，见[[LDAP_Implementations_ZH#4. FreeIPA 与完整的身份系统|LDAP 的实现第 4 节]]。
 
 ## 2. Rocky Linux 10 提供的版本
 
@@ -231,7 +231,7 @@ flowchart LR
 | 1 | **Directory Manager** 密码 | `cn=Directory Manager`：LDAP 超级用户，绕过所有访问控制，**不是** Kerberos 主体 | `ipa-server-install` 提示 | `ipa-restore`、`ipa-ca-install`、`ipa-kra-install`、`ipa-server-certinstall`、对 `cn=config` 的 `ldapmodify`。它还用于加密 `/root/cacert.p12`（根 CA 密钥备份）和 `/root/ca-agent.p12` | 8 到 **63** 个字符（更长会导致 CA 安装失败）。副本在安装时复制它；之后修改必须在每台服务器上重复 | Vault `ipadm_password`；密码管理器 “IdM / Directory Manager” |
 | 2 | **`admin`** 密码 | `admin@IDM.EXAMPLE.COM`、`uid=admin,cn=users,cn=accounts,dc=idm,dc=example,dc=com`，`admins` 组成员 | `ipa-server-install` 提示 | 完整的 IdM 管理：Web UI、`ipa` 命令行、注册主机、安装副本 | 至少 8 个字符。应急账户；受密码策略约束，注意检查其到期时间（`ipa user-show admin --all`） | Vault `ipaadmin_password`；密码管理器 “IdM / admin” |
 | 3 | 具名管理员 | 如 `admins` 组中的 `alice-adm@IDM.EXAMPLE.COM` | `ipa user-add`（第一天的设置） | 日常管理，可按人审计 | 个人账户；可选 OTP 第二因素 | 各管理员自己的密码管理器 |
-| 4 | 主机一次性密码 | 主机条目，如 `k8s-w01.idm.example.com` | `ipa host-add <fqdn> --random` | 无需交出管理员凭据即可注册客户端或副本 | 一次性；主机注册后即失效。不必保存 | – |
+| 4 | 主机一次性密码 | 主机条目，如 `k8s-w01.idm.example.com` | `ipa host-add FQDN --random` | 无需交出管理员凭据即可注册客户端或副本 | 一次性；主机注册后即失效。不必保存 | – |
 | 5 | 应用绑定账户 | `uid=jupyterhub,cn=sysaccounts,cn=etc,dc=idm,dc=example,dc=com` | `ipa sysaccount-add jupyterhub --random` | JupyterHub、Keycloak、Grafana 等的 LDAP 绑定 | 每个应用一个；默认只读；定期轮换 | Kubernetes Secret 或外部密钥库 |
 | 6 | 备份加密密钥 | `ipa03` 上的 GPG 密钥 “IdM backup” | `gpg --quick-generate-key` | `ipa-backup --gpg` 用它加密；恢复时需要密钥和口令 | 在服务器之外保留一份导出副本，否则失去 `ipa03` 后备份将无法读取 | 密码管理器 “IdM / backup GPG” + 离线密钥文件 |
 | 7 | 异地复制凭据 | `ipa03` 上用于 `backup01` 的 root SSH 密钥 | `ssh-keygen` | 用 `rsync` 把备份传到备份服务器 | 在 `backup01` 上限制其只能访问备份目录 | 服务器本地密钥 |

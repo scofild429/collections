@@ -7,7 +7,7 @@ unlisted: true
 
 English version: [[Helm_Overview_EN]]
 
-Helm 是 Kubernetes 的包管理器。这组笔记以 JupyterHub（[Zero to JupyterHub](https://z2jh.jupyter.org)，简称“z2jh”）为贯穿全篇的例子，讲解 chart、仓库、values 和 release：chart `jupyterhub/jupyterhub` 4.4.3，release `jhub-prod`，命名空间 `jupyter-prod`。本篇给出全局图景、术语、工作流程海报的导览、命令速查和审阅记录；每个步骤各有一篇笔记。
+Helm 是 Kubernetes 的包管理器。这组笔记以 JupyterHub（[Zero to JupyterHub](https://z2jh.jupyter.org)，简称“z2jh”）为贯穿全篇的例子，讲解 chart、仓库、values 和 release：chart `jupyterhub/jupyterhub` 4.4.3，release `jhub-prod`，命名空间 `jupyter-prod`。本篇给出全局图景、术语、工作流程海报的导览、命令速查以及本材料如何核对；每个步骤各有一篇笔记。chart 渲染出的 Kubernetes 对象（Pod、Deployment、Service、卷）在 [[Kubernetes_and_Docker_Overview_ZH|Kubernetes 与 Docker 笔记]]中讲解。
 
 ![Helm 工作流程（A3，英文）：从 chart 仓库到运行中的 Kubernetes release](helm-workflow-a3.svg)
 
@@ -23,25 +23,25 @@ Helm 做四件事：
 chart 的一个已安装实例称为 **Helm release**。
 
 ```text
-Remote chart repository (https://hub.jupyter.org/helm-chart/)
-  ├── index.yaml                      ← list of charts and versions
+远程 chart 仓库（https://hub.jupyter.org/helm-chart/）
+  ├── index.yaml                      ← chart 及其版本的列表
   └── chart jupyterhub
       ├── 4.2.0  (JupyterHub 5.3.0)
       └── 4.4.3  (JupyterHub 5.5.3)
-                  │  helm repo add / update  (downloads index.yaml into a local cache)
+                  │  helm repo add / update（把 index.yaml 下载到本地缓存）
                   ▼
-Your workstation: Helm CLI + kubeconfig + config-prod.yaml
-   selected chart version  +  your values
-                  │  merge → validate → render templates
+你的工作站：Helm CLI + kubeconfig + config-prod.yaml
+   选定的 chart 版本 + 你的 values
+                  │  合并 → 校验 → 渲染模板
                   ▼
-        Rendered Kubernetes manifests
-                  │  HTTPS (kubeconfig credentials)
+        渲染出的 Kubernetes 清单
+                  │  HTTPS（kubeconfig 中的凭据）
                   ▼
-        Kubernetes API server  ◄──── kubectl (independent client)
+        Kubernetes API 服务器  ◄──── kubectl（独立的客户端）
                   │
-        Kubernetes cluster
-        ├── namespace jupyter-prod:  release jhub-prod  (+ release Secrets sh.helm.release.v1.jhub-prod.vN)
-        └── namespace jupyter-test:  release jhub-test
+        Kubernetes 集群
+        ├── 命名空间 jupyter-prod：release jhub-prod（+ release Secret sh.helm.release.v1.jhub-prod.vN）
+        └── 命名空间 jupyter-test：release jhub-test
 ```
 
 Helm 和 kubectl 是 Kubernetes API 的两个**相互独立的客户端**。它们通常读取同一个 kubeconfig（`$KUBECONFIG` 或 `~/.kube/config`；上下文见 [[K8s_Contexts_Namespaces_and_Pods_ZH#1. 上下文与命名空间|上下文与命名空间]]），但 Helm 不需要 `kubectl` 可执行文件，它有自己的 Kubernetes 客户端库。Helm 可以运行在笔记本、管理节点或 CI/自动化主机上，只要这台机器能访问目标集群的网络，并有相应的 RBAC 权限。
@@ -101,7 +101,7 @@ Helm **没有服务器端组件**（Helm 2 的“Tiller”已经取消）。所�
 6. [[Helm_History_Rollback_and_Uninstall_ZH|历史、回滚与卸载]]：之后如何运维一个 release（步骤 9–10）。
 7. [[Helm_Automation_with_Ansible_ZH|用 Ansible 自动化]]：把上述一切固定在 playbook 中。
 
-一个更小的完整示例（在本地 kind 集群上部署 Milvus）见 [[K8s_Milvus_on_kind_with_Helm_ZH|用 Helm 在 kind 上部署 Milvus]]。
+一个更小的完整示例（在本地 kind 集群上部署 Milvus）见 [[K8s_Milvus_on_kind_with_Helm_ZH|用 Helm 在 kind 上部署 Milvus]]。最后一篇用到的 Ansible 本身，见 [[Ansible_Overview_ZH|Ansible 笔记]]。
 
 ## 5. 命令速查
 
@@ -139,19 +139,19 @@ Helm **没有服务器端组件**（Helm 2 的“Tiller”已经取消）。所�
 ## 6. 小结
 
 ```text
-Repository        = collection of available chart packages (index.yaml + .tgz)
-Repository alias  = your local nickname for a repository URL
-Chart             = application deployment blueprint (templates + default values)
-Chart version     = edition of the blueprint            (--version 4.4.3)
-App version       = what the blueprint says it ships    (appVersion 5.5.3, informational)
-Values            = chart defaults + your overrides     (-f config-prod.yaml)
-Helm              = client tool that renders, applies and records the blueprint
-Release           = one installed instance of the blueprint in one namespace
-Release name      = persistent identifier of that installation  (jhub-prod)
-Release revision  = history of changes to that installation      (1, 2, 3 …)
-Release record    = Secret sh.helm.release.v1.<name>.v<revision> in the release namespace
-Kubernetes        = platform where the rendered resources run
-kubectl           = independent tool for directly managing Kubernetes resources
+Repository        = 可用 chart 包的集合（index.yaml + .tgz）
+Repository alias  = 你在本地给仓库 URL 起的别名
+Chart             = 应用的部署蓝图（模板 + 默认 values）
+Chart version     = 蓝图的版本（--version 4.4.3）
+App version       = 蓝图声称交付的应用版本（appVersion 5.5.3，仅供参考）
+Values            = chart 默认值 + 你的覆盖值（-f config-prod.yaml）
+Helm              = 渲染、应用并记录蓝图的客户端工具
+Release           = 蓝图在一个命名空间中的一个已安装实例
+Release name      = 这次安装的持久标识（jhub-prod）
+Release revision  = 这次安装的变更历史（1, 2, 3 …）
+Release record    = release 命名空间中的 Secret sh.helm.release.v1.RELEASE.vREVISION
+Kubernetes        = 渲染出的资源所运行的平台
+kubectl           = 直接管理 Kubernetes 资源的独立工具
 ```
 
 **仓库 → chart → chart 版本 + 你的 values → `helm upgrade --install` → Helm release（修订 N）→ Kubernetes 资源。**
@@ -167,47 +167,13 @@ flowchart LR
 
 核对日期 2026-11-27：
 
-- **命令和参数：**与 **Helm 4.3.2** CLI 的帮助文本（`helm <command> --help`）比对。还运行了 Helm 3 的旧参数名，确认它们仍然可用。
+- **命令和参数：**与 **Helm 4.3.2** CLI 的帮助文本（`helm COMMAND --help`）比对。还运行了 Helm 3 的旧参数名，确认它们仍然可用。
 - **兼容性规则：**与官方的 [Helm version-skew](https://helm.sh/docs/topics/version_skew/) 和 [Kubernetes version-skew](https://kubernetes.io/releases/version-skew-policy/) 页面比对。
 - **Chart 事实：**对照真实的 chart `jupyterhub/jupyterhub` **4.4.3** 核对。从 `https://hub.jupyter.org/helm-chart/` 拉取 chart，解包并用 `helm template` 渲染，确认了它的元数据、文件结构、生成的资源、hook、`kubeVersion` 强制检查和 values schema 校验。
 - **没有连接任何集群。**需要真实 API 服务器的行为（例如 `--dry-run=server`、实际安装或回滚）来自文档，这里没有复现。
 - **版本号只是示例。**请始终针对你自己的集群重新检查兼容性。
 
-## 8. 审阅发现
-
-本材料是对一份早期指南（`helm-kubernetes-chart-release-guide.md`）审阅、修正和扩充后的版本。下表记录了那次审阅的发现；第一列现在链接到存放修正后文字的笔记小节。
-
-严重程度：**错误** = 不正确或自相矛盾；**不完整** = 内容属实，但缺了一部分会造成误导；**缺失** = 没有提到某个重要参数或行为。
-
-| # | 现在的位置（原小节） | 严重程度 | 发现与修正 |
-|---:|---|---|---|
-| 1 | [[Helm_Install_and_Upgrade_ZH#2. 示例中的每个参数\|安装 §2]]（§7 `--cleanup-on-fail`） | 不完整 | 它只在**升级路径**上起作用。第一次运行 `helm upgrade --install` 时 Helm 执行的是*安装*，而安装没有 cleanup-on-fail（`helm install --help` 中没有这个参数）。所以首次安装失败会留下它的资源和一个 `failed` 修订。如果希望失败的安装被自动清除，用 `--rollback-on-failure`（Helm 4；Helm 3 中是 `--atomic`）。 |
-| 2 | [[Helm_Install_and_Upgrade_ZH#3. 还应了解的其他参数\|安装 §3]]（§7 参数表） | 缺失 | Helm 4 改了两个常用参数的名字：`--atomic` → `--rollback-on-failure`，`--force` → `--force-replace`。旧名字仍然可用，但会给出弃用警告（已在 4.3.2 上验证）。Helm 4 还增加了 `--server-side`（新安装默认使用服务器端应用）、`--force-conflicts` 和 `--wait` 策略（默认 `hookOnly`，另有 `watcher`、`legacy`）。 |
-| 3 | [[Helm_Install_and_Upgrade_ZH#2. 示例中的每个参数\|安装 §2]]（§7 `--create-namespace`） | 不完整 | 只有在 `--install` 真正执行安装时才生效。Helm **不**拥有这个命名空间，所以 `helm uninstall` 永远不会删除它。 |
-| 4 | [[Helm_Install_and_Upgrade_ZH#2. 示例中的每个参数\|安装 §2]]（§7 `--version`） | 不完整 | 该参数接受精确版本*或 semver 约束*（`^4.4.0`、`~4.4`）。省略时 Helm 使用最新的稳定版本，结果不可重现。请固定精确版本。 |
-| 5 | [[Helm_Values_and_Rendering_ZH#3. 升级时的 values 参数\|Values §3]]（§7 `--values` / `-f`） | 不完整 | 该参数可以重复；最右边的文件优先，`--set*` 优先于所有文件。**升级**时，只要传了任何 `-f` 或 `--set`，上一个修订的用户 values 就会被**丢弃**，除非加上 `--reuse-values` 或 `--reset-then-reuse-values`。一个都不传时，会沿用上一次的 values。 |
-| 6 | [[Helm_Install_and_Upgrade_ZH#3. 还应了解的其他参数\|安装 §3]]（§7 参数表） | 缺失 | 表中没有 `-n`（短形式）、`--kube-context`、`--timeout`（默认 `5m0s`；对 z2jh 的 pre-install/pre-upgrade 镜像预拉取 hook 很重要）、`--wait`、`--dry-run`、`--set`、`--history-max` 和 `--reset-values`。不加 `-n` 时，Helm 使用当前 kube 上下文的命名空间（通常是 `default`）。 |
-| 7 | [[Helm_History_Rollback_and_Uninstall_ZH#2. 修订历史\|历史 §2]]（§9 修订表） | **错误** | 表中写修订 1 = chart 4.2.0，但多实例安装的例子用 4.4.3 安装 `jhub-prod` 作为修订 1。现在它被标为一个独立的、假设的 release 历史。 |
-| 8 | [[Helm_History_Rollback_and_Uninstall_ZH#2. 修订历史\|历史 §2]]（§9 “升级……**可能**创建新修订”） | 不完整 | 到达集群的**每一次**升级或回滚都会创建新修订，即使没有任何变化。失败的也会（状态 `failed`）。Helm 默认只保留 **10** 个修订（`--history-max`），所以无法回滚到更早的修订。 |
-| 9 | [[Helm_Release_Identity_and_Storage_ZH#2. 命名规则\|Release §2]]（§6 release 命名规则） | 不精确 | 准确的规则是最多 53 个字符，并符合正则 `^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$`。补充了测试过的例子。 |
-| 10 | [[Helm_Release_Identity_and_Storage_ZH#5. 为什么每个 z2jh release 用一个命名空间\|Release §5]]（§6/§8 release 标识） | 不完整 | Helm 允许两个命名空间中有同名 release，但**这个 chart** 会把 release 名放进集群级对象（`ClusterRole`/`ClusterRoleBinding` `jhub-prod-user-scheduler`）。z2jh 的 release 名要在**整个集群内**唯一。 |
-| 11 | [[Helm_Release_Identity_and_Storage_ZH#3. Helm 把 release 存在哪里\|Release §3]]（§6 “release 元数据保存在 Secret 中”） | 不完整 | Secret 中保存的是**整个 release**：chart（模板和默认值）、你的 values、渲染后的清单、hook 和状态。这就是回滚可以离线完成的原因。这也意味着在该命名空间有权读取 Secret 的任何人都能读到你的 values（例如 OAuth 客户端密钥）。存储方式可以用 `HELM_DRIVER` 选择。 |
-| 12 | [[Helm_Version_Compatibility_ZH#6. chart 版本不是应用版本\|版本 §6]]（§4 `appVersion`） | 改进 | 假设的表格换成了真实数据。chart 4.0.0 和 4.1.0 都包含 JupyterHub 5.2.1，而 hub 镜像的标签是 **chart** 版本（`quay.io/jupyterhub/k8s-hub:4.4.3`），不是 `appVersion` 5.5.3。 |
-| 13 | [[Helm_Version_Compatibility_ZH#5. 真实的 chart 元数据\|版本 §5]]（§4 `kubeVersion`） | 不完整 | Helm 会**强制检查**这个约束并拒绝安装（错误信息已验证）。`-0` 后缀让预发布版和厂商构建版（如 `1.30.2-gke.…`）也能匹配。 |
-| 14 | [[Helm_Version_Compatibility_ZH#3. 兼容性规则\|版本 §3]]（§4 Helm ↔ Kubernetes） | 具体化 | 现在包含了官方表格中的行：Helm 4.1.x → Kubernetes 1.35–1.32，Helm 4.3.x → 1.37–1.34。Helm 不保证向前兼容。 |
-| 15 | [[Helm_Version_Compatibility_ZH#3. 兼容性规则\|版本 §3]]（§4 kubectl 版本偏差） | 缺少细节 | 在 API 服务器版本不一的高可用集群中，kubectl 支持的版本范围会变窄。 |
-| 16 | [[Helm_Repositories_and_Charts_ZH#2. chart 的目录结构\|Chart §2]]（§3 chart 目录树） | 不完整 | 现在展示了 z2jh 4.4.3 的真实结构：没有 `charts/`，有 `files/`、`README.md` 和 `.helmignore`，模板放在子目录中。其他 chart 还可能有 `crds/`、`Chart.lock`、`NOTES.txt` 和 `_helpers.tpl`。 |
-| 17 | [[Helm_Values_and_Rendering_ZH#6. 用 helm template 离线渲染\|Values §6–7]]（§5 `helm template`） | 不完整 | 它只在客户端运行：`lookup` 什么也不返回，`.Capabilities` 使用默认值。Helm 4 的 `helm template` 没有 `--validate` 参数。`helm upgrade --install --dry-run=client` 仍会从集群读取 release 历史（已验证），所以要做服务器端验证，请用 `--dry-run=server`。 |
-| 18 | [[Helm_Repositories_and_Charts_ZH#5. 查找 chart 版本\|Chart §5]]（§5 `helm search repo`） | 缺失 | 它搜索的是**本地缓存**的索引，所以先运行 `helm repo update`。除非加 `--devel`，预发布版会被隐藏。 |
-| 19 | [[Helm_History_Rollback_and_Uninstall_ZH#3. 查看 values 和清单\|历史 §3]]（§9/§11 `helm get values`） | 不完整 | 不加 `--all` 只显示用户提供的 values；`--all` 显示计算后的 values。`--revision N` 选择更早的修订。 |
-| 20 | [[Helm_History_Rollback_and_Uninstall_ZH#4. 回滚\|历史 §4]]（§9 回滚） | 缺失 | 修订参数是可选的（省略或为 `0` 表示上一个修订）。chart 来自保存的 release，所以不需要仓库。CRD 不会被回滚。 |
-| 21 | [[Helm_History_Rollback_and_Uninstall_ZH#6. 卸载\|历史 §6]]（§9 卸载） | 精确化 | 对 z2jh 而言，Helm 管理的 PVC **`hub-db-dir`（hub 数据库）会被删除**。运行时创建的用户 Pod 和 PVC（`claim-<user>`）、命名空间和 CRD 不会被删除。release Secret 会被删除，除非传入 `--keep-history`。 |
-| 22 | [[Helm_Release_Identity_and_Storage_ZH#4. 同一个 chart 的多个 release\|Release §4]]（§8 `helm list` 输出） | 不完整 | 补上了真实的列（`UPDATED`、`STATUS`、`APP VERSION`）。Helm 4 默认列出所有状态的 release；Helm 3 只列出 deployed 和 failed 的。 |
-| 23 | [[Helm_Release_Identity_and_Storage_ZH#5. 为什么每个 z2jh release 用一个命名空间\|Release §5]]（§8 共存） | 缺失 | `proxy-public` 默认是 `LoadBalancer` 类型的 Service，所以每个 release 都会申请自己的外部负载均衡器或 IP。 |
-| 24 | [[Helm_Automation_with_Ansible_ZH#2. kubernetes.core 任务\|自动化 §2]]（§10 Ansible） | 缺失 | 增加了一个 `kubernetes.core.helm` 任务示例。该模块调用 `helm` 可执行文件，所以要确认你的集合版本支持 Helm 4。 |
-| 25 | 上面的第 6 节（§12 链条） | 有歧义 | “Helm installation”可能被理解为安装 Helm 本身。现在写作 `helm upgrade --install`。 |
-
-## 9. 参考资料
+## 8. 参考资料
 
 - [Helm documentation](https://helm.sh/docs/)
 - [Using Helm](https://helm.sh/docs/intro/using_helm/)

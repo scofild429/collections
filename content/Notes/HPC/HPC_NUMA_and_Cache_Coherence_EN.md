@@ -42,7 +42,7 @@ Two practical consequences:
 | Consequence | Detail |
 |---|---|
 | **False sharing** | Coherence works on whole cache lines (typically 64 bytes). If two threads write *different* variables that sit in the same line, the line ping-pongs between their caches and performance collapses. Fix it by padding or aligning per-thread data to the line size. |
-| Coherence is **not synchronization** | It does not make a sequence of operations atomic or ordered; use atomics, locks, and the language's memory model for that (see [[C_POSIX_Threads_EN|POSIX Threads]]). |
+| Coherence is **not synchronization** | It does not make a sequence of operations atomic or ordered; use atomics, locks, and the language's memory model for that (see [[C_POSIX_Threads_EN\|POSIX Threads]]). |
 
 ## 4. Working with NUMA in practice
 

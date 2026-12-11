@@ -4,7 +4,7 @@ title: "Case Report: Reaching Network A over VLAN 3032"
 
 # Case Report: Reaching Network A over VLAN 3032
 
-中文版：[[VLAN3032_Case_Report_ZH]]
+中文版：[[VLAN3032_Case_Report_ZH]] · Index: [[VLAN/index|VLAN 3032 Notes]]
 
 On 7–8 December 2026, `node01` could not reach server 1 in network A, because a firewall/ACL on the router blocked the routed path. We solved it by giving node01 its own interface inside network A's VLAN 3032. This note tells the story: what we saw at each step, what we concluded, what is still unexplained, and what we learned. The how-to detail lives in the topic notes it links to: [[Connecting_Two_Subnets_EN|Connecting Two Subnets]], [[Netplan_VLAN_Interface_EN|Netplan VLAN Interface]] and [[VLAN_Interface_DHCP_Troubleshooting_EN|Troubleshooting a VLAN Interface]], with the concepts in [[VLAN_Tagging_and_Switch_Ports_EN|VLAN Tagging]], [[Multi_Homed_Route_Selection_EN|Route Selection]] and [[DHCP_Exchange_Relay_and_Scopes_EN|DHCP]].
 
@@ -136,7 +136,7 @@ flowchart LR
 - **Step 11.** You doubted the reservation theory, and rightly so. Three tests were prepared to check it from node01 alone ([[VLAN_Interface_DHCP_Troubleshooting_EN#8. Probe the DHCP server from the client|Troubleshooting, section 8]]). They also showed a subtle point: the other node keeping its lease does **not** prove that new clients are answered ([[DHCP_Exchange_Relay_and_Scopes_EN#3. Renewals do not prove that new clients are served|DHCP, section 3]]). The reboot solved the problem before these tests were needed. They remain the right next step if this ever happens again ([[VLAN_Interface_DHCP_Troubleshooting_EN#9. Before you reboot|Troubleshooting, section 9]]).
 - **Step 12.** You asked whether the VLAN's DHCP setting needed a reboot. In principle, no: `netplan apply` creates the VLAN and starts its DHCP client at runtime. But state left over from all the testing *can* get in the way, and a reboot starts everything fresh from the YAML. The clean restart without a reboot is in [[VLAN_Interface_DHCP_Troubleshooting_EN#9.3 Reset gently, one layer at a time|Troubleshooting, section 9.3]].
   **Result:** ✅ **After the reboot, `vlan3032` got a `10.107.32.x` address by DHCP.** No reservation was needed, so your assumption was right. Why the reboot helped is discussed in [[#6. Why DHCP stayed silent until the reboot|section 6]].
-- **Step 13.** The final checks passed ([[Netplan_VLAN_Interface_EN#9. Verify the result|Netplan, section 9]]): a `10.107.32.x` address from a DHCP lease, still exactly one `default via` line, and `ip route get <server 1's network-A IP>` showing `dev vlan3032` with no `via`. What is left to do is in [[#7. Loose ends|section 7]].
+- **Step 13.** The final checks passed ([[Netplan_VLAN_Interface_EN#9. Verify the result|Netplan, section 9]]): a `10.107.32.x` address from a DHCP lease, still exactly one `default via` line, and `ip route get SERVER1_IP` (`SERVER1_IP` = server 1's address in network A) showing `dev vlan3032` with no `via`. What is left to do is in [[#7. Loose ends|section 7]].
 
 ## 6. Why DHCP stayed silent until the reboot
 
@@ -181,7 +181,7 @@ To find the real cause next time, follow [[VLAN_Interface_DHCP_Troubleshooting_E
 | # | Where | What must exist | Status | How we knew |
 |---|---|---|---|---|
 | 1 | Switches | VLAN 3032 defined; node01's port carries it (tagged); trunks in between allow it | ✅ | Incoming tagged ARP + working ping. Direct check: `show vlan brief`, `show interfaces trunk` (Cisco), `display vlan`, `display port vlan` (Huawei/H3C) |
-| 2 | Router / gateway | A VLAN 3032 interface with the gateway IP; a DHCP relay if the server is elsewhere | ⚠️ Inferred | The other node gets leases from a central server. Direct check: `arping -I vlan3032 <ROUTER from the lease>`, or `show ip interface brief` and `ip helper-address` on the router |
+| 2 | Router / gateway | A VLAN 3032 interface with the gateway IP; a DHCP relay if the server is elsewhere | ⚠️ Inferred | The other node gets leases from a central server. Direct check: `arping -I vlan3032 ROUTER_IP` (`ROUTER_IP` = the router address from the lease), or `show ip interface brief` and `ip helper-address` on the router |
 | 3 | DHCP server | A scope for `10.107.32.x`, with a pool and/or reservations | ✅ Exists and serves node01 (after the reboot) | Other node's lease; node01's lease now |
 | 4 | Router firewall/ACL | Rules between VLANs | Not needed | node01 ↔ server 1 stays inside VLAN 3032 |
 | 5 | Host | `vlan3032` in netplan | ✅ | `networkctl status`, `ip route get` |
@@ -215,13 +215,13 @@ This connects to the 7–8 December note `Ceph_Kubernetes_Network_Discussion_202
 |---|---|
 | Kubernetes nodes don't *have* to share a VLAN or subnet with the Ceph public network; routed access works *if the firewall allows it* | The routed path was blocked by a firewall/ACL, so joining the VLAN was the practical fix ([[Connecting_Two_Subnets_EN#4. Route through the gateway or join the VLAN\|comparison]]) |
 | The Ceph public network doesn't have to be the default route | `use-routes: false` keeps network C's default route and reaches network A through its connected route only ([[Multi_Homed_Route_Selection_EN#5. Keep exactly one default route\|one default route]]) |
-| Use `ip route get` to see the local decision | `ip route get <server 1's network-A IP>` → `dev vlan3032`, no `via` |
+| Use `ip route get` to see the local decision | `ip route get SERVER1_IP` → `dev vlan3032`, no `via` |
 
 **Next steps, if `10.107.32.x` is the Ceph public network:**
 
 1. Check that the advertised Ceph addresses are in it: `ceph mon dump`, `ceph fs dump`, `ceph osd dump`.
-2. From node01: `ip route get <mon-ip>` must show `dev vlan3032` with no `via`.
-3. Run the targeted TCP tests from that note's §6 over the VLAN: `nc -vz -w 3 <mon-ip> 3300`, then the advertised MDS and OSD endpoints. Coordinate them with the security team, as that note says, so they aren't flagged as a port scan.
+2. From node01: `ip route get MON_IP` (`MON_IP` = a monitor address from `ceph mon dump`) must show `dev vlan3032` with no `via`.
+3. Run the targeted TCP tests from that note's §6 over the VLAN: `nc -vz -w 3 MON_IP 3300`, then the advertised MDS and OSD endpoints. Coordinate them with the security team, as that note says, so they aren't flagged as a port scan.
 4. **The other four nodes:** each needs VLAN 3032 on its switch port (check with `tcpdump -e … vlan 3032` first) plus the same netplan block.
 5. **Pods:** Ceph CSI mounts in the node context, so the node's `vlan3032` address is the source. Clients running *inside* Pods depend on the CNI's routing and NAT (that note's §3.4).
 
@@ -243,3 +243,28 @@ This connects to the 7–8 December note `Ceph_Kubernetes_Network_Discussion_202
 | 12 | **Separate evidence from inference.** Mark what a test proved and what you guessed. A fix (like a reboot) doesn't explain the cause | [[#6. Why DHCP stayed silent until the reboot\|§6]] |
 | 13 | **Before rebooting, capture state and reset gently, one layer at a time.** Otherwise the evidence disappears with the problem | [[VLAN_Interface_DHCP_Troubleshooting_EN#9. Before you reboot\|Troubleshooting §9]] |
 | 14 | **Document static IPs and keep them outside the DHCP pool**, and watch for DHCP snooping / IP Source Guard | [[Netplan_VLAN_Interface_EN#10.2 The static block\|Netplan §10.2]] |
+
+## 12. Where each topic is explained
+
+The case relies on six topic notes and a cheat sheet. The map shows which note leads to which; start from the one that matches your question. The general background for any network, VLANs and inter-VLAN routing, routing tables, host configuration and DHCP, and troubleshooting, is in the [[Network_Overview_EN|Networking notes]].
+
+```mermaid
+flowchart LR
+    CASE["Case report<br/>(this note)"] --> CONN["Connecting<br/>two subnets"]
+    CASE --> NET["Netplan<br/>VLAN interface"]
+    CASE --> TS["Troubleshooting<br/>no DHCP address"]
+    CONN --> VLAN["VLAN tagging<br/>and switch ports"]
+    NET --> ROUTE["Route selection<br/>on a multi-homed host"]
+    TS --> DHCP["DHCP exchange,<br/>relay and scopes"]
+    TS --> CHEAT["Cheat sheet"]
+```
+
+| Note | What it covers |
+|---|---|
+| [[Connecting_Two_Subnets_EN\|Connecting Two Subnets]] | Testing whether two hosts share Layer 2, every option, routing versus joining the VLAN |
+| [[Netplan_VLAN_Interface_EN\|Netplan VLAN Interface]] | The `vlans:` block key by key, applying without a reboot, verifying, DHCP versus static |
+| [[VLAN_Interface_DHCP_Troubleshooting_EN\|Troubleshooting a VLAN Interface]] | Bottom-up method: tagged frames, decoding a Discover, server checks, static test, evidence before rebooting |
+| [[VLAN_Tagging_and_Switch_Ports_EN\|VLAN Tagging and Switch Ports]] | The 802.1Q tag, per-VLAN forwarding, access and trunk ports, MAC learning |
+| [[Multi_Homed_Route_Selection_EN\|Route Selection on a Multi-Homed Host]] | Connected routes, longest prefix match, `ip route get`, one default route, `rp_filter` |
+| [[DHCP_Exchange_Relay_and_Scopes_EN\|DHCP: Exchange, Relay and Scope Selection]] | DORA, renewals, relays and `giaddr`, scopes and reservations, the lease file |
+| [[VLAN_Networking_Cheat_Sheet_EN\|VLAN and DHCP Cheat Sheet]] | Every command and term on one page, each linked to its explanation |

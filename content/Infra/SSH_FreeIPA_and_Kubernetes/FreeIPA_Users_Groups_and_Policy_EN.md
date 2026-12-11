@@ -7,7 +7,7 @@ aliases:
 
 # FreeIPA Users, Groups and Access Policy
 
-中文版：[[FreeIPA_Users_Groups_and_Policy_ZH]]
+中文版：[[FreeIPA_Users_Groups_and_Policy_ZH]] · Overview: [[Identity_and_PKI_Overview_EN|Identity and PKI Overview]]
 
 This note manages the identities in IdM (users, groups, hosts) and the policies that decide what they may do: password policy, host-based access control (HBAC), sudo rules, delegated administration, two-factor authentication, ID views and ID ranges. Everything here is stored in LDAP and replicates to every server; enrolled clients receive it through SSSD ([[FreeIPA_Client_Enrollment_EN|Client Enrollment]]). The examples use the `ipa` CLI with a ticket (`kinit alice-adm`); the Web UI offers the same operations.
 
@@ -67,6 +67,8 @@ ipa group-add-member hpc-users --users=alice --users=bob --groups=hpc-staff
 ipa group-add-member-manager hpc-users --users=carol      # carol may manage the membership
 ipa group-show hpc-users
 ```
+
+How membership is stored in LDAP (`member` and `memberOf`), nested groups and the kinds of group in general are in [[LDAP_Users_and_Groups_EN#2. Membership is a reference|LDAP Users and Groups, sections 2 to 5]].
 
 **Automatic membership** (automember) puts new entries into groups by attribute:
 

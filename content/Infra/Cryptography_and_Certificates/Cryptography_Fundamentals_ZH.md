@@ -5,7 +5,7 @@ unlisted: true
 
 # 密码学基础：加密、哈希、MAC 与数字签名
 
-English version: [[Cryptography_Fundamentals_EN]]
+English version: [[Cryptography_Fundamentals_EN]] · 总览：[[Identity_and_PKI_Overview_ZH|身份与 PKI 总览]]
 
 后面的每一篇笔记（证书、TLS、SSH、FreeIPA、OIDC 令牌）都由同样几种基本构件组合而成。本篇解释这些构件，以及每一种能保证什么、不能保证什么。公钥如何与名字绑定，是下一步的内容：[[PKI_and_X509_Certificates_ZH|PKI 与 X.509 证书]]。全部笔记的地图见[[Identity_and_PKI_Overview_ZH|总览]]。
 
@@ -134,7 +134,7 @@ RSA 只能加密小于“模长减去填充”的数据。RSA-3072 配合 OAEP-S
   2. 用 K 解密并校验消息。
 ```
 
-S/MIME 和 OpenPGP 消息正是这种结构。加密给多个接收方（包括自己），只是多加几份“受保护的 K”（见 [[SMIME_Email_Encryption_ZH|S/MIME]]）。
+S/MIME 和 OpenPGP 消息正是这种结构。加密给多个接收方（包括自己），只是多加几份“受保护的 K”（见 [[SMIME_Email_Encryption_ZH|S/MIME]]）。日常使用的 OpenPGP 命令见 [[GPG_Encryption_and_Signing_ZH|GPG 加密与签名]]。
 
 ### 6.3 交互式协议改用临时密钥协商
 

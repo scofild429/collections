@@ -25,6 +25,8 @@ sequenceDiagram
   S-->>C: Access granted, no password sent
 ```
 
+The exchange in full, with the AS and TGS steps, keytabs and ticket lifetimes, is in [[FreeIPA_LDAP_and_Kerberos_EN#10. Kerberos essentials|FreeIPA LDAP and Kerberos, section 10]], with FreeIPA as the example.
+
 ## 2. One server with two roles
 
 An AD domain controller is both an LDAP server and a KDC. The accounts, the keys derived from passwords and the service principal names (SPN) are all stored in the directory, and the KDC reads them from there.
@@ -80,3 +82,5 @@ Check these three things first:
 | Clocks | Client and server clocks may differ by no more than 5 minutes |
 | DNS | Forward and reverse DNS lookups must both be correct |
 | SPN | The service principal name must exist, and must not be registered twice |
+
+Why clocks and DNS matter so much is explained in [[FreeIPA_LDAP_and_Kerberos_EN#11.7 Why DNS and time matter|FreeIPA LDAP and Kerberos, section 11.7]].

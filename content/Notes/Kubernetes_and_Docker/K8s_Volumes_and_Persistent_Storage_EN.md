@@ -63,6 +63,7 @@ flowchart LR
 - Binding considers storage class, capacity, access modes, volume mode, and other constraints. `volumeName` requests a particular PV but does not bypass compatibility checks.
 - Key fields: `spec.capacity.storage` and `spec.persistentVolumeReclaimPolicy` on a PV; `spec.resources.requests.storage` on a PVC.
 - `Retain` preserves storage for manual reclamation; `Delete` requests deletion of the volume and backing storage when supported by the provisioner.
+- A real dynamic provisioner, Ceph CSI with CephFS and RBD StorageClasses, is in [[Ceph_CSI_on_Kubernetes_EN|Ceph CSI on Kubernetes]].
 - Protection finalizers defer deletion of in-use PVCs or bound PVs. Stop consumers before deleting their storage.
 
 See [persistent volumes](https://kubernetes.io/docs/concepts/storage/persistent-volumes/).

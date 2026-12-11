@@ -47,7 +47,7 @@ values 文件 `config-prod.yaml` 见 [[Helm_Values_and_Rendering_ZH#1. 只写你
 | `ALIAS/CHART`（第 2 个位置参数） | `jupyterhub/jupyterhub` | Chart 引用：本地仓库别名加上仓库中的 chart 名。也可以是本地目录（`./jupyterhub`）、`.tgz`、URL 或 `oci://` 引用。 |
 | `--namespace` / `-n` | `jupyter-prod` | Release 命名空间：release Secret 存放于此，命名空间级资源也放在这里（除非模板自己指定了命名空间）。不加时，Helm 使用 kube 上下文的命名空间。 |
 | `--create-namespace` | — | 仅在安装路径上：命名空间不存在时创建它。之后 Helm 不再管理这个命名空间，`helm uninstall` 也不会删除它。 |
-| `--version` | `4.4.3` | **Chart** 版本，或 semver 约束（`^4.4.0`）。既不是 Helm 版本，也不是应用版本。省略时使用最新的稳定版本，结果不可重现，所以务必固定。 |
+| `--version` | `4.4.3` | **Chart** 版本，或 semver 约束（`^4.4.0`、`~4.4`）。既不是 Helm 版本，也不是应用版本。省略时使用最新的稳定版本，结果不可重现，所以务必固定。 |
 | `--values` / `-f` | `config-prod.yaml` | 你的覆盖值；可以重复（[[Helm_Values_and_Rendering_ZH#2. values 优先级\|values 优先级]]） |
 
 ## 3. 还应了解的其他参数
@@ -61,7 +61,7 @@ values 文件 `config-prod.yaml` 见 [[Helm_Values_and_Rendering_ZH#1. 只写你
 | `--history-max` | `10` | 保留的修订数。更早的修订 Secret 会被删除，无法再回滚到它们。`0` 表示不限制。 |
 | `--server-side=true\|false\|auto` | 安装：`true`，升级：`auto` | Helm 4：用 Kubernetes 服务器端应用（server-side apply）来应用对象。`auto` 沿用上一个修订所用的方式。 |
 | `--force-conflicts` | 关 | 使用服务器端应用时：接管被其他字段管理者（例如某人的 `kubectl edit`）拥有的字段 |
-| `--force-replace` | 关 | Helm 3 中 `--force` 在 Helm 4 中的新名字：删除并重建无法更新的资源。会造成中断。 |
+| `--force-replace` | 关 | Helm 3 中 `--force` 在 Helm 4 中的新名字（旧名字仍可用，但有警告）：删除并重建无法更新的资源。会造成中断。 |
 | `--take-ownership` | 关 | 接管不是由 Helm 创建的已有资源。通常 Helm 会以 “invalid ownership metadata” 拒绝。 |
 | `--description` | — | 保存在修订上的自由文本（在 `helm history` 中显示） |
 | `--kube-context`、`--kubeconfig` | 当前 | **全局**参数：显式指定目标集群。在脚本中强烈推荐。 |
@@ -88,25 +88,35 @@ flowchart TD
 步骤 ⓐ–ⓓ 在你的工作站本地运行；ⓔ–ⓗ 经过 kube-apiserver。ⓐ–ⓓ 中出错，命令会在向集群写入任何内容之前停止。
 
 ```text
-1. Resolve the target       kubeconfig/context + namespace; read release history (Secrets labelled owner=helm, name=jhub-prod)
-2. Decide the path          no release with this name → INSTALL path   |   release exists → UPGRADE path
-                            (if the latest revision is pending-*, Helm refuses: "another operation is in progress")
-3. Load the chart           jupyterhub-4.4.3.tgz from the local cache or the repository URL in index.yaml
-4. Merge values             chart defaults ⊕ (previous values?) ⊕ -f files ⊕ --set
-5. Validate                 values.schema.json; Chart.yaml kubeVersion against the API server version
-6. Render                   templates → manifests (+ NOTES.txt); the release name/namespace go into .Release.*
-7. Record revision          (install path + --create-namespace: create the namespace first, because the record lives in it)
-                            new Secret sh.helm.release.v1.jhub-prod.vN with status pending-install / pending-upgrade
-8. Pre-hooks                pre-install / pre-upgrade hooks (z2jh: hook-image-puller + hook-image-awaiter), each ≤ --timeout
-9. Apply                    create/update/delete objects via the API server (server-side apply by default for new installs in Helm 4)
-10. Wait                    only with --wait / --rollback-on-failure: until resources are ready, ≤ --timeout
-11. Post-hooks              post-install / post-upgrade hooks
-12. Finalise                success → revision N = deployed, N-1 = superseded, prune beyond --history-max, print NOTES
-                            failure → revision N = failed; then --cleanup-on-fail (upgrade path) deletes newly created objects,
-                                      --rollback-on-failure uninstalls (install path) or rolls back (upgrade path)
+1. 确定目标
+   kubeconfig/上下文 + 命名空间；读取 release 历史（带标签 owner=helm、name=jhub-prod 的 Secret）
+2. 决定路径
+   没有这个名字的 release → 安装路径；release 已存在 → 升级路径
+   （最新修订处于 pending-* 时，Helm 拒绝执行："another operation is in progress"）
+3. 加载 chart
+   从本地缓存或 index.yaml 中的仓库 URL 取得 jupyterhub-4.4.3.tgz
+4. 合并 values
+   chart 默认值 ⊕（上一次的 values？）⊕ -f 文件 ⊕ --set
+5. 校验
+   values.schema.json；用 Chart.yaml 的 kubeVersion 对照 API 服务器版本
+6. 渲染
+   模板 → 清单（+ NOTES.txt）；release 名称和命名空间进入 .Release.*
+7. 记录修订
+   （安装路径 + --create-namespace：先创建命名空间，因为记录就存放在其中）
+   新建 Secret sh.helm.release.v1.jhub-prod.vN，状态为 pending-install / pending-upgrade
+8. 运行 pre-hook
+   pre-install / pre-upgrade hook（z2jh：hook-image-puller + hook-image-awaiter），每个 ≤ --timeout
+9. 应用
+   通过 API 服务器创建/更新/删除对象（Helm 4 中新安装默认使用 server-side apply）
+10. 等待
+   仅在 --wait / --rollback-on-failure 时：等到资源就绪，≤ --timeout
+11. 运行 post-hook
+   post-install / post-upgrade hook
+12. 收尾
+   成功 → 修订 N = deployed，N-1 = superseded，删除超出 --history-max 的旧修订，打印 NOTES
+   失败 → 修订 N = failed；随后 --cleanup-on-fail（升级路径）删除新创建的对象，
+   或 --rollback-on-failure 卸载（安装路径）/ 回滚（升级路径）
 ```
-
-上面 12 步的要点：1 确定目标集群和命名空间并读取 release 历史；2 决定走安装路径还是升级路径（最新修订处于 pending-* 时拒绝）；3–6 加载 chart、合并 values、校验、渲染；7 先建命名空间（如需要），再写入状态为 pending 的修订 Secret；8 运行 pre-hook；9 通过 API 服务器应用对象；10 仅在 `--wait` / `--rollback-on-failure` 时等待就绪；11 运行 post-hook；12 成功则标记 deployed/superseded 并打印 NOTES，失败则标记 failed 并按清理参数处理。
 
 失败时，已经应用的对象会保留下来，除非两个清理参数之一把它们删掉。所以首次安装失败会留下它的资源和一个 `failed` 修订。
 

@@ -6,7 +6,7 @@ aliases:
 
 # FreeIPA Replicas and Topology on Rocky Linux 10
 
-中文版：[[FreeIPA_Replicas_and_Topology_ZH]]
+中文版：[[FreeIPA_Replicas_and_Topology_ZH]] · Overview: [[Identity_and_PKI_Overview_EN|Identity and PKI Overview]]
 
 A replica is a full IdM server with its own copy of the LDAP database. Replicas give high availability, spread the load, and keep a copy of the CA keys if a server is lost. This note adds `ipa02` and `ipa03` to the first server, connects them, and removes or replaces servers. Every new server is prepared like the first one ([[FreeIPA_Server_Installation_EN#1. Prepare the Rocky Linux 10 VM|Server Installation §1–2]]); *client* nodes only need enrolment ([[FreeIPA_Client_Enrollment_EN|Client Enrollment]]).
 
@@ -25,7 +25,7 @@ flowchart LR
 | Replicated automatically (LDAP multi-supplier replication) | Per server: repeat on every new server |
 |---|---|
 | Users, groups, hosts, host groups, services and their Kerberos keys | OS updates, firewall, chrony, `/etc/hosts`, Proxmox settings |
-| HBAC and sudo rules, password and ticket policies, RBAC roles, ID views, automount | External DNS: A/PTR, then SRV/TXT/`ipa-ca` ([[FreeIPA_DNS_Records_EN|DNS Records]]) |
+| HBAC and sudo rules, password and ticket policies, RBAC roles, ID views, automount | External DNS: A/PTR, then SRV/TXT/`ipa-ca` ([[FreeIPA_DNS_Records_EN\|DNS Records]]) |
 | Global configuration (`ipa config-mod`), certificate profiles, CA ACLs | `ipa-healthcheck.timer`, monitoring, backup timers (backup host only) |
 | Certificates, requests and CRL data between CA servers (`ca` suffix) | Directory Server `cn=config` changes (anonymous-access limits, audit log) and any later Directory Manager password change |
 | The CA keys: copied to a new CA replica during its installation | The CA renewal server and CRL publisher roles: exactly one server each |

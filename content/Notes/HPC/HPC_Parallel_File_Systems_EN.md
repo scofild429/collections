@@ -83,6 +83,8 @@ Ceph is a general-purpose distributed storage system built on **RADOS** (a relia
 - **CRUSH** rules map each pool's data to OSDs and failure domains. Nothing puts metadata on SSD automatically, but you can give the metadata pool a rule that selects SSD/NVMe OSDs; Ceph recommends fast storage for it. See [creating a CephFS filesystem](https://docs.ceph.com/en/latest/cephfs/createfs/) and [CRUSH maps](https://docs.ceph.com/en/latest/rados/operations/crush-map/).
 - Strengths: self-healing, flexible replication/erasure coding, one cluster serving object, block, and file. It is chosen more for flexibility and resilience than for maximum streaming bandwidth. Some HPC sites use CephFS for home or project space; scratch is more often Lustre, Storage Scale, or BeeGFS.
 
+The Ceph notes cover all of this in depth, starting from [[Ceph_Overview_EN|Ceph Overview]]: the daemons, pools and placement groups, CephFS subvolumes and mounting, and Ceph CSI on Kubernetes.
+
 ## 7. Comparison
 
 | | Lustre | Storage Scale (GPFS) | BeeGFS | CephFS | NFS |

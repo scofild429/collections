@@ -4,7 +4,7 @@ title: "Inside an Ethernet Switch: Pipeline, QoS, Buffers and Scheduling"
 
 # Inside an Ethernet Switch: Pipeline, QoS, Buffers and Scheduling
 
-中文版：[[Ethernet_Switch_Internals_ZH]]
+中文版：[[Ethernet_Switch_Internals_ZH]] · Overview: [[RDMA_RoCE_Overview_EN|RDMA and RoCE Overview]]
 
 This note follows a packet through one data center switch: how it is parsed and classified, where it waits, how buffers are shared and how the scheduler decides what leaves next. The mechanisms are general Ethernet; RoCE traffic serves as the example class. The congestion control mechanisms that act on these queues — ECN, CNP, DCQCN and PFC — are in [[RoCE_Congestion_Control_EN|RoCE Congestion Control]]; how many switches form a network is in [[Data_Center_Fabric_EN|Data Center Fabric]].
 
@@ -51,7 +51,7 @@ A RoCEv2 packet is `Ethernet → IP → UDP → RoCEv2`, so all of these fields 
 | Forwarding lookup | Destination MAC / IP, routing table, ECMP hash | Next hop, egress port, forwarding action |
 | QoS classification | DSCP, PCP, port policy, classification rules | Internal priority, ingress priority group, egress traffic class / queue |
 
-For example: destination IP → routing table → egress Port 8; and at the same time DSCP 26 → QoS classification → RoCE priority → RoCE queue. These are logical relationships; ASICs do not all run them in the same strict order.
+For example: destination IP → routing table → egress Port 8; and at the same time DSCP 26 → QoS classification → RoCE priority → RoCE queue. These are logical relationships; ASICs do not all run them in the same strict order. How the MAC table behind the Layer 2 lookup is learned is in [[Ethernet_Switching_and_MAC_Tables_EN|Ethernet Switching]], and how a routing table picks the longest matching prefix in [[Routing_Tables_and_Route_Selection_EN#5. Longest prefix match|Routing Tables, section 5]].
 
 ## 4. The switching fabric
 

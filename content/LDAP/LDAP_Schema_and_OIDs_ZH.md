@@ -17,7 +17,7 @@ schema 定义了目录里的每个属性类型和 objectClass，并用 OID 给�
 
 下面是 RFC 4519 里 cn 属性和 person 类型的原始定义：
 
-```
+```text
 ( 2.5.4.3 NAME ( 'cn' 'commonName' ) SUP name )
 
 ( 2.5.6.6 NAME 'person' SUP top STRUCTURAL
@@ -66,7 +66,7 @@ ldapsearch -x -H ldaps://ldap.example.com -b "cn=Subschema" -s base \
 
 一个自定义扩展的样子（OpenLDAP 的写法）：
 
-```
+```text
 attributetype ( 1.3.6.1.4.1.32473.1.1 NAME 'exampleCostCenter'
     DESC '成本中心编号'
     EQUALITY caseIgnoreMatch

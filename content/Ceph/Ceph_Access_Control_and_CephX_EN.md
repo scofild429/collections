@@ -35,7 +35,7 @@ flowchart LR
 `allow rw tag cephfs data=labfs`
 
 - Grants read and write access to **every pool labelled as a data pool** of the file system `labfs`.
-- Ceph adds this label automatically when a pool joins the file system, so the rule also covers data pools **added later**. A `pool=<name>` rule only covers the one pool it names.
+- Ceph adds this label automatically when a pool joins the file system, so the rule also covers data pools **added later**. A `pool=POOL` rule only covers the one pool it names.
 - `allow rw tag cephfs metadata=labfs` works the same way for the metadata pool.
 
 Namespace rules (`namespace=team1`) restrict a client to one section of a pool ([[Ceph_Data_Placement_EN#7. Namespaces vs placement groups|namespaces]]).
@@ -137,7 +137,7 @@ Test an identity with `ceph --id USER -s`: the caps decide, not the Linux user. 
 | `ceph auth get-or-create client.USER mon 'profile rbd' osd 'profile rbd pool=POOL' mgr 'profile rbd pool=POOL'` | Create or fetch an RBD user limited to one pool. A CSI driver needs more than this. |
 | `ceph fs authorize FS client.USER /DIR rw` | Client limited to one tree; `rws` adds snapshots |
 | `ceph auth caps client.USER mon 'allow r' osd 'allow rw pool=POOL'` | **Replaces** all caps of an identity. Repeat every cap you want to keep. |
-| `ceph auth rm client.USER` | Delete an identity; clients lose access at once |
+| `ceph auth rm client.USER` | Delete an identity. New logins fail at once, but live sessions keep working: evict and blocklist the client too (section 5) |
 | `ceph config generate-minimal-conf > ceph.conf` | Client `ceph.conf` with fsid and MON addresses; it contains no key |
 | `ceph orch client-keyring set client.USER label:LABEL` | cephadm keeps that keyring and `ceph.conf` on the labelled hosts |
 | `ceph --id USER -s` | Test an identity |

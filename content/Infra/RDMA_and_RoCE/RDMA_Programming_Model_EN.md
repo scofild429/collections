@@ -4,7 +4,7 @@ title: "The RDMA Programming Model: Verbs, Memory Registration and Completions"
 
 # The RDMA Programming Model: Verbs, Memory Registration and Completions
 
-中文版：[[RDMA_Programming_Model_ZH]]
+中文版：[[RDMA_Programming_Model_ZH]] · Overview: [[RDMA_RoCE_Overview_EN|RDMA and RoCE Overview]]
 
 This note looks at RDMA from the endpoint: what an application asks for, which objects it creates, what the RNIC checks and does, and what a completion actually means. None of this depends on whether the network underneath is InfiniBand or RoCE. How RoCE carries the operations is in [[RoCE_Protocol_and_Packet_Format_EN|RoCE Protocol and Packet Format]]; the big picture is in [[RDMA_RoCE_Overview_EN|RDMA and RoCE Overview]].
 

@@ -82,7 +82,7 @@ objectClass 分三种：
 
 LDIF（RFC 2849）是导入导出和命令行工具使用的纯文本格式。一个条目是一段，以 `dn:` 开头，条目之间用空行分隔。
 
-```
+```text
 dn: uid=zhangsan,ou=People,dc=example,dc=com
 objectClass: top
 objectClass: person
@@ -109,7 +109,7 @@ title:: 5ZCO56uv5bel56iL5biI
 
 **LDIF 也能描述修改。** 下面这段把职位换成 Tech Lead，再加一个邮箱；只有一个 `-` 的行分隔两处修改：
 
-```
+```text
 dn: uid=zhangsan,ou=People,dc=example,dc=com
 changetype: modify
 replace: title

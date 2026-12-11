@@ -4,7 +4,7 @@ title: "RoCE Congestion Control: ECN, CNP, DCQCN and PFC"
 
 # RoCE Congestion Control: ECN, CNP, DCQCN and PFC
 
-中文版：[[RoCE_Congestion_Control_ZH]]
+中文版：[[RoCE_Congestion_Control_ZH]] · Overview: [[RDMA_RoCE_Overview_EN|RDMA and RoCE Overview]]
 
 This note explains what happens when traffic arrives at a queue faster than it can leave: how ECN marks the problem, how CNPs carry the news back, how DCQCN slows the senders down, and how PFC acts as an emergency brake — and what that brake costs. It assumes the switch basics (buffers, queues, priorities) from [[Ethernet_Switch_Internals_EN|Inside an Ethernet Switch]]; where congestion comes from is in [[Data_Center_Fabric_EN|Data Center Fabric]].
 

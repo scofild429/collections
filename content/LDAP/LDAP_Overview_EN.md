@@ -72,7 +72,7 @@ flowchart TD
   REF["Reference<br/>learning path, glossary"] -.-> F
 ```
 
-Each topic is explained in exactly one note. Other notes give at most a one-line summary and link to the section that holds the detail. All examples use the same [[LDAP_Sample_Directory_EN|example directory]], and every term is defined once in the [[LDAP_Glossary_EN|glossary]].
+Each topic is explained in exactly one note. Other notes give at most a one-line summary and link to the section that holds the detail. All examples use the same [[LDAP_Sample_Directory_EN|example directory]], and every term is defined once in the [[LDAP_Glossary_EN|glossary]]. FreeIPA, which combines an LDAP directory with Kerberos and a CA, is deployed and operated in [[FreeIPA_Overview_and_Planning_EN|FreeIPA Overview and Planning]]; how a directory identity reaches web applications and Linux (OAuth 2.0, OIDC, Keycloak, SSSD), and the TLS underneath, are mapped in the [[Identity_and_PKI_Overview_EN|Identity and PKI Overview]].
 
 ## 4. Reading order
 
@@ -120,6 +120,16 @@ Each topic is explained in exactly one note. Other notes give at most a one-line
 
 26. [[LDAP_Learning_Path_and_References_EN|Learning Path and References]]: five stages with a check for each, and primary sources.
 27. [[LDAP_Glossary_EN|Glossary]]: every term in one line, linked to its details.
+
+**Short paths.** If you need only one thing, these notes are enough:
+
+| If you want to | Read |
+|---|---|
+| Understand what LDAP is | [[LDAP_Directory_Concepts_EN\|Directory Concepts]], then [[LDAP_Data_Model_EN\|Data Model]] |
+| Log users in to your own application | [[LDAP_App_Integration_EN\|App Integration]], [[LDAP_Code_Examples_EN\|Code Examples]], [[LDAP_Go_Live_Checklist_EN\|Go-Live Checklist]] |
+| Connect off-the-shelf software or Linux servers | [[LDAP_Software_Integration_EN\|Common Software]], [[LDAP_Linux_Integration_EN\|Linux and LDAP]] |
+| Put single sign-on in front of the directory | [[LDAP_Identity_Ecosystem_EN\|Identity Ecosystem]], [[LDAP_Identity_Providers_EN\|Identity Providers]] |
+| Look up an unfamiliar term | [[LDAP_Glossary_EN\|Glossary]] |
 
 ## 5. Conventions in these notes
 

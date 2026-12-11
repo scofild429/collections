@@ -35,7 +35,7 @@ The filter syntax itself is in [[LDAP_Search_Filters_EN#1. Filter syntax|Search 
 
 An index configuration in OpenLDAP (`cn=config`):
 
-```
+```text
 olcDbIndex: objectClass eq
 olcDbIndex: uid,mail eq,sub
 olcDbIndex: member,memberOf eq

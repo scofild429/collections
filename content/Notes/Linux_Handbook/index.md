@@ -6,6 +6,8 @@ title: "Linux Handbook"
 
 My personal reference for Ubuntu with the GNOME desktop, from installing and repairing the system to everyday applications. Start with [[Linux_Handbook_Overview_EN|Linux Handbook Overview]], which describes the machine, the conventions all notes use, and lists common problems by symptom. Every note below links to its Chinese version at the top.
 
+中文：从 [[Linux_Handbook_Overview_ZH|Linux 手册总览]] 开始；每篇笔记顶部都有中文版链接。
+
 ## Install and boot
 
 Getting a system onto a disk, keeping a copy, and making it boot again.

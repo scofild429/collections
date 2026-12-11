@@ -6,7 +6,7 @@ aliases:
 
 # Cryptography Fundamentals: Encryption, Hashes, MACs and Signatures
 
-中文版：[[Cryptography_Fundamentals_ZH]]
+中文版：[[Cryptography_Fundamentals_ZH]] · Overview: [[Identity_and_PKI_Overview_EN|Identity and PKI Overview]]
 
 Every later note (certificates, TLS, SSH, FreeIPA, OIDC tokens) combines the same few building blocks. This note explains those blocks and what each one does, and does not, guarantee. How a public key gets bound to a name is the next step: [[PKI_and_X509_Certificates_EN|PKI and X.509 Certificates]]. The map of all notes is in [[Identity_and_PKI_Overview_EN|the overview]].
 
@@ -135,7 +135,7 @@ Recipient:
   2. Decrypt and authenticate the message with K.
 ```
 
-S/MIME and OpenPGP messages have exactly this structure. Encrypting to several recipients, yourself included, adds one more "protected K" entry each ([[SMIME_Email_Encryption_EN|S/MIME]]).
+S/MIME and OpenPGP messages have exactly this structure. Encrypting to several recipients, yourself included, adds one more "protected K" entry each ([[SMIME_Email_Encryption_EN|S/MIME]]). The everyday OpenPGP commands are in [[GPG_Encryption_and_Signing_EN|GPG Encryption and Signing]].
 
 ### 6.3 Interactive protocols use ephemeral key agreement instead
 

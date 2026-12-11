@@ -90,6 +90,7 @@ flowchart TD
 
 - 若能访问已知 IP，却无法正常使用域名，优先检查 DNS。
 - 若路由和 ARP 看起来正常但应用仍失败，则继续检查防火墙、NAT、返回路由和服务状态，见[[Firewalls_and_DMZ_ZH#2. 有路由不等于允许|防火墙第 2 节]]。
+- 若接口始终拿不到 DHCP 地址，按[[VLAN_Interface_DHCP_Troubleshooting_ZH|排查拿不到 DHCP 地址的 VLAN 接口]]中自下而上的方法排查：带标签的帧、DHCP 交互，然后做静态测试。
 
 ## 4. 读结果时的注意事项
 

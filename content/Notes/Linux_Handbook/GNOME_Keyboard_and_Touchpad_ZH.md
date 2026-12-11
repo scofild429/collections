@@ -111,13 +111,13 @@ Fcitx5 输入法：
 |---|---|---|
 | `C-M-t` | 终端 | Ubuntu 默认 |
 | `C-M-Del` | 注销 | GNOME 默认 |
-| `Alt+Tab` | 切换应用 | **(personal)**：默认是“切换窗口”；`Super+Tab` 切换应用 |
-| `Alt+SPC` | 切换窗口 | **(personal)**：默认打开窗口菜单 |
-| `C-M-p` | Thunderbird | **(personal)** |
-| `C-M-e` | Emacs | **(personal)** |
-| `C-M-f` | Firefox | **(personal)** |
-| `C-M-j` | Emacs 窗口 | **(personal)** |
-| `C-M-w` | Emacs 词典（Wörterbuch） | **(personal)** |
+| `Alt+Tab` | 切换应用 | **（个人）**：默认是“切换窗口”；`Super+Tab` 切换应用 |
+| `Alt+SPC` | 切换窗口 | **（个人）**：默认打开窗口菜单 |
+| `C-M-p` | Thunderbird | **（个人）** |
+| `C-M-e` | Emacs | **（个人）** |
+| `C-M-f` | Firefox | **（个人）** |
+| `C-M-j` | Emacs 窗口 | **（个人）** |
+| `C-M-w` | Emacs 词典（Wörterbuch） | **（个人）** |
 
 在 **设置 → 键盘 → 查看及自定义快捷键 → 自定义快捷键** 中添加自定义快捷键。
 
@@ -135,7 +135,7 @@ gsettings set org.gnome.desktop.peripherals.touchpad send-events enabled
 gsettings set org.gnome.desktop.peripherals.touchpad send-events disabled-on-external-mouse
 ```
 
-**(personal)** 用于快速切换的 shell 别名，放在 `~/.bashrc` 中：
+**（个人）** 用于快速切换的 shell 别名，放在 `~/.bashrc` 中：
 
 ```bash
 alias tpOff='gsettings set org.gnome.desktop.peripherals.touchpad send-events disabled'

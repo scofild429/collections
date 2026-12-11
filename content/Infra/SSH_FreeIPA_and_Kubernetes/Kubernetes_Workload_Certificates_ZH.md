@@ -5,11 +5,11 @@ unlisted: true
 
 # Kubernetes：来自 FreeIPA CA 的工作负载证书
 
-English version: [[Kubernetes_Workload_Certificates_EN]]
+English version: [[Kubernetes_Workload_Certificates_EN]] · 总览：[[Identity_and_PKI_Overview_ZH|身份与 PKI 总览]]
 
 [[Kubernetes_Trust_FreeIPA_CA_ZH|在 Pod 中信任 FreeIPA CA]] 讲的是 Pod 作为 FreeIPA 的 TLS **客户端**。本篇角色相反：运行在 Kubernetes *内部*的服务是 TLS **服务器**，需要 IdM CA 为它签发自己的证书。这是可选的；Pod 访问 FreeIPA 并不需要它。
 
-![FreeIPA CA 到 Kubernetes 的工作流程（A3）。阶段 8（工作负载获得自己的证书）以及 B 区右侧的生命周期循环是本篇的主题](FreeIPA_CA_Kubernetes_Workflow_A3.svg)
+![FreeIPA CA 到 Kubernetes 的工作流程（A3，英文）。阶段 8（工作负载获得自己的证书）以及 B 区右侧的生命周期循环是本篇的主题](FreeIPA_CA_Kubernetes_Workflow_A3.svg)
 
 示例：应用 `app.idm.example.com`，由位于 `192.168.1.80` 的 Ingress 控制器对外提供，后端是命名空间 `pki-demo` 中的 Service `my-app`（端口 80）；已验证的 CA 文件是 `./freeipa-ca.crt`。
 
@@ -76,9 +76,9 @@ ipa cert-request app.csr \
 
 | 参数 | 用途 |
 |---|---|
-| `host-add <fqdn>` | 创建主机身份。使用外部 DNS 时，IdM 会检查是否有 A/AAAA 记录；只有在确定稍后发布 DNS 时才用 `--force` |
-| `service-add HTTP/<fqdn>` | 证书签发给的服务主体 |
-| `cert-request <csr>` | 提交 CSR 文件 |
+| `host-add FQDN` | 创建主机身份。使用外部 DNS 时，IdM 会检查是否有 A/AAAA 记录；只有在确定稍后发布 DNS 时才用 `--force` |
+| `service-add HTTP/FQDN` | 证书签发给的服务主体 |
+| `cert-request CSR_FILE` | 提交 CSR 文件 |
 | `--principal` | CSR 中的每个 DNS SAN 都必须属于该主体的主机（或它管理的主机） |
 | `--profile-id=caIPAserviceCert` | 默认的 TLS 服务器配置文件，这里显式写出；CA ACL `hosts_services_caIPAserviceCert` 允许使用它 |
 | `--certificate-out` | 写出签发的 PEM 证书 |
@@ -280,7 +280,7 @@ spec:
 |---|---|---|
 | 工作负载叶证书即将到期 | 重新签发（或交给 certmonger/cert-manager），`kubectl apply` Secret，重新加载服务器 | 不需要 |
 | 工作负载密钥泄露 | 吊销证书，换新密钥和证书，调查原因 | 不需要 |
-| IdM CA 证书续期或更换 | 按 [[FreeIPA_Certificate_Authority_ZH#11. CA 证书自身的生命周期|CA 生命周期]]处理 | 需要，所有信任副本都要更新（见[[Kubernetes_Trust_FreeIPA_CA_ZH#8. 轮换 CA 证书包|轮换]]） |
+| IdM CA 证书续期或更换 | 按 [[FreeIPA_Certificate_Authority_ZH#11. CA 证书自身的生命周期\|CA 生命周期]]处理 | 需要，所有信任副本都要更新（见[[Kubernetes_Trust_FreeIPA_CA_ZH#8. 轮换 CA 证书包\|轮换]]） |
 
 ```bash
 # 自己跟踪的叶证书，提前 30 天告警
@@ -306,7 +306,7 @@ ipa cert-revoke 0x1F4A9C3D --revocation-reason=1     # 1 = 密钥泄露，4 = �
 | 浏览器显示 ingress 的默认证书 | Ingress 的 `tls.hosts`/`secretName` 或 Gateway 主机名不匹配 | 检查 Ingress/Gateway 的事件，以及 Secret 名称和命名空间 |
 | cert-manager `Order` 一直 pending | ACME 质询不可达 | 从 IdM 服务器访问质询 URL；检查 DNS、防火墙和 solver 的类 |
 | cert-manager 访问目录时报 `x509: certificate signed by unknown authority` | 缺少 `caBundle` | 把已验证 CA 的 base64 放进 `ClusterIssuer` |
-| 客户端报错误 20 / 19 | 客户端不信任 IdM CA | 把 CA 提供给客户端（见[[Kubernetes_Trust_FreeIPA_CA_ZH#9. 故障排查|信任的故障排查]]） |
+| 客户端报错误 20 / 19 | 客户端不信任 IdM CA | 把 CA 提供给客户端（见[[Kubernetes_Trust_FreeIPA_CA_ZH#9. 故障排查\|信任的故障排查]]） |
 
 ## 9. 参考资料
 

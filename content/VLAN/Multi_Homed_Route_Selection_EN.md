@@ -4,9 +4,9 @@ title: "Route Selection on a Multi-Homed Host"
 
 # Route Selection on a Multi-Homed Host
 
-中文版：[[Multi_Homed_Route_Selection_ZH]]
+中文版：[[Multi_Homed_Route_Selection_ZH]] · Index: [[VLAN/index|VLAN 3032 Notes]]
 
-When a host has more than one network, here the main interface `enp1s0f0np0` plus the VLAN interface `vlan3032`, the kernel decides for every packet which interface it leaves through. This note explains the automatic connected route, longest prefix match, how to ask the kernel for its decision, and why the extra network must not bring a second default route. How the VLAN interface is configured is in [[Netplan_VLAN_Interface_EN|Netplan VLAN Interface]]; how the frame then crosses the switches is in [[VLAN_Tagging_and_Switch_Ports_EN|VLAN Tagging and Switch Ports]].
+When a host has more than one network, here the main interface `enp1s0f0np0` plus the VLAN interface `vlan3032`, the kernel decides for every packet which interface it leaves through. This note explains the automatic connected route, longest prefix match, how to ask the kernel for its decision, and why the extra network must not bring a second default route. How the VLAN interface is configured is in [[Netplan_VLAN_Interface_EN|Netplan VLAN Interface]]; how the frame then crosses the switches is in [[VLAN_Tagging_and_Switch_Ports_EN|VLAN Tagging and Switch Ports]]. The general rules for any host, connected and default routes, longest prefix match and policy routing, are in [[Routing_Tables_and_Route_Selection_EN|Routing Tables and Route Selection]].
 
 ## 1. The connected route appears by itself
 
@@ -21,7 +21,7 @@ default via 10.107.30.1 dev enp1s0f0np0                  ← main interface's DH
 
 ## 2. Longest prefix match
 
-For every packet, Linux chooses the **most specific matching route** (*longest prefix match*). A destination inside a connected subnet is **on-link**: no gateway, its MAC is resolved by ARP.
+For every packet, Linux chooses the **most specific matching route** (*longest prefix match*, explained in [[Routing_Tables_and_Route_Selection_EN#5. Longest prefix match|Routing Tables, section 5]]). A destination inside a connected subnet is **on-link**: no gateway, its MAC is resolved by ARP.
 
 | Destination | Matching routes | Chosen | What happens |
 |---|---|---|---|
@@ -44,7 +44,7 @@ ip route get 10.107.32.10    # 10.107.32.10 dev vlan3032 src 10.107.32.57       
 ip route get 8.8.8.8         # 8.8.8.8 via 10.107.30.1 dev enp1s0f0np0 src …       ← via gateway
 ```
 
-`dev vlan3032` without `via` means: direct, on-link, no router, no firewall. To test the decision for a specific source address, add it: `ip route get <IP> from <src>`.
+`dev vlan3032` without `via` means: direct, on-link, no router, no firewall. To test the decision for a specific source address, add it: `ip route get IP from SRC_IP`.
 
 ## 4. From DHCP lease to switch, automatically
 

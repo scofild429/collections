@@ -7,7 +7,7 @@ aliases:
 
 # FreeIPA Certificate Authority (Dogtag) on Rocky Linux 10
 
-中文版：[[FreeIPA_Certificate_Authority_ZH]]
+中文版：[[FreeIPA_Certificate_Authority_ZH]] · Overview: [[Identity_and_PKI_Overview_EN|Identity and PKI Overview]]
 
 FreeIPA's integrated CA is a Dogtag PKI instance that runs on every IdM server installed with the CA role. This note covers what the installer builds, how other machines come to trust it, how to issue, restrict, renew and revoke certificates, and how to recover when certificates have expired. The general concepts (CSR, chain, trust store, revocation) are in [[PKI_and_X509_Certificates_EN|PKI and X.509 Certificates]]; installing the CA is in [[FreeIPA_Server_Installation_EN|Server Installation]]; distributing its certificate into Kubernetes is in [[Kubernetes_Trust_FreeIPA_CA_EN|Kubernetes: Trusting the FreeIPA CA]].
 
@@ -265,7 +265,7 @@ ipa cert-request user.csr --principal=alice --profile-id=smime
 
 - Update a profile in place with `ipa certprofile-mod svc90d --file=svc90d.cfg`.
 - `admin`, and users with the permission *Request Certificate ignoring CA ACLs*, bypass CA ACL checks.
-- To stop a class of certificates quickly: `ipa caacl-disable <acl>`, or disable the sub-CA.
+- To stop a class of certificates quickly: `ipa caacl-disable ACL`, or disable the sub-CA.
 
 ## 8. Lightweight sub-CAs
 
@@ -325,7 +325,7 @@ With **RSNv3**, the default for a new CA in FreeIPA 4.13 and therefore on Rocky 
 | A leaf issued from a CSR near expiry | Re-issue (or move it to certmonger/ACME), deploy, reload the service | No |
 | IdM CA certificate renewed, same key | `ipa-cacert-manage renew`, then `ipa-certupdate` everywhere; update every non-enrolled copy | **Yes, before the old certificate expires** |
 | CA key rotation or a new root | Distribute **old + new** roots together, migrate the leaves, then remove the old root | Yes |
-| A leaf private key compromised | `ipa cert-revoke <serial> --revocation-reason=1`, new key and certificate, investigate | No |
+| A leaf private key compromised | `ipa cert-revoke SERIAL --revocation-reason=1`, new key and certificate, investigate | No |
 | The CA private key compromised | Incident plan: new CA, re-issue everything, remove the old anchor everywhere | Yes, urgently |
 
 "Non-enrolled copies" are Kubernetes ConfigMaps ([[Kubernetes_Trust_FreeIPA_CA_EN|Kubernetes trust]]), Java truststores, container images that embed the CA, and browsers on non-enrolled machines. Distribute a new CA certificate **before** anything is issued by it, and keep the old one in bundles until every server presents a leaf from the new CA.

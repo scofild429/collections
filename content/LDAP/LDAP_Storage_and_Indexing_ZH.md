@@ -36,7 +36,7 @@ LMDB 是 OpenLDAP 在 2011 年推出的（见[[LDAP_Implementations_ZH#3. 开源
 
 这是 OpenLDAP 的索引配置示例（`cn=config`）：
 
-```
+```text
 olcDbIndex: objectClass eq
 olcDbIndex: uid,mail eq,sub
 olcDbIndex: member,memberOf eq

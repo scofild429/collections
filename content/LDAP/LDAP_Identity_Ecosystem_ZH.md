@@ -46,7 +46,7 @@ flowchart TB
 | OAuth 2.0 | 授权：让应用代表用户调用 API，本身不回答“你是谁” | 客户端 ↔ 授权服务器 ↔ API | Keycloak、Entra ID、Okta | 间接相关 |
 | SCIM 2.0 | 账号预配：在别的系统里自动建号、改号、停号 | IdP 或人事系统 ↔ SaaS 的 REST 接口 | Entra ID、Okta | 把目录里的人和组推给 SaaS |
 
-一句话区分：LDAP 是查名册，Kerberos 和 SAML、OIDC 是发通行证，RADIUS 是网络门禁，SCIM 是替你去别处开户。
+一句话区分：LDAP 是查名册，Kerberos 和 SAML、OIDC 是发通行证，RADIUS 是网络门禁，SCIM 是替你去别处开户。OAuth 2.0 和 OIDC 怎样一步步工作、发出哪些令牌、JWT 怎样验证，见[[OAuth2_OIDC_and_JWT_ZH|OAuth 2.0、OpenID Connect 与 JWT]]。
 
 ## 3. 怎样选接入方式
 

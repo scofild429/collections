@@ -17,7 +17,7 @@ CephFS 是一个 POSIX 文件系统：元数据由 MDS 守护进程提供，文�
 
 | 视图 1 · 管理（MGR volumes 模块；管理员、ceph-csi） | 视图 2 · 文件系统（POSIX 树；元数据由 MDS 提供） | 视图 3 · RADOS 存储（字节实际所在） |
 |---|---|---|
-| **卷（volume）**：`ceph fs volume create <vol>` = 1 个文件系统 + 它的池 + 它的 MDS 守护进程 | = **CephFS 文件系统**：从根 `/` 开始的一棵 POSIX 树；≥ 1 个活动 MDS + 备用 | 使用 1 → 多个 **RADOS 池**（1 个元数据池 + ≥ 1 个数据池；一个池只服务一个文件系统）。MGR 把它们命名为 `cephfs.<vol>.meta` / `cephfs.<vol>.data` |
+| **卷（volume）**：`ceph fs volume create FS` = 1 个文件系统 + 它的池 + 它的 MDS 守护进程 | = **CephFS 文件系统**：从根 `/` 开始的一棵 POSIX 树；≥ 1 个活动 MDS + 备用 | 使用 1 → 多个 **RADOS 池**（1 个元数据池 + ≥ 1 个数据池；一个池只服务一个文件系统）。MGR 把它们命名为 `cephfs.FS.meta` / `cephfs.FS.data` |
 | 1 → 多个**子卷组**：存放子卷的文件夹，默认 `_nogroup` | = **目录** `/volumes/<group>/`：子卷组就只是这个目录 | — |
 | 1 → 多个**子卷**：配额、快照、访问 = 1 个 PV（ceph-csi）或 1 个 Manila 共享 | = **目录** `/volumes/<group>/<subvol>/<uuid>/`：客户端挂载的就是它；配额和布局在这里设置 | 布局可以选择 0 或 1 个**池命名空间**（`--namespace-isolated` → `fsvolumens_<subvol>`），即数据池中的一个分区，用于 CephX caps |
 | 子卷以下，视图 1 就不再涉及：应用看到的只是普通目录和文件 | **子目录和文件**，元数据：名字、大小、属主、权限、布局（= inode），由 MDS 拥有并缓存 | MDS 把它们存在**元数据池**中：副本池，最好放在 SSD 上；每个目录分片一个对象 `<dir ino>.<frag>`，目录项以 omap 存储，另有每个 MDS 的日志。1 个目录 → 1+ 个对象 |

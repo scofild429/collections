@@ -46,7 +46,7 @@ The values file `config-prod.yaml` is shown in [[Helm_Values_and_Rendering_EN#1.
 | `ALIAS/CHART` (2nd positional) | `jupyterhub/jupyterhub` | Chart reference: local repository alias plus the chart name from the repository. Could also be a local directory (`./jupyterhub`), a `.tgz`, a URL or an `oci://` reference. |
 | `--namespace` / `-n` | `jupyter-prod` | Release namespace: where the release Secrets live and where namespaced resources go (unless a template sets its own namespace). Without it, Helm uses the kube context's namespace. |
 | `--create-namespace` | — | On the install path only: create the namespace if it is missing. Helm does not manage the namespace afterwards, and `helm uninstall` does not delete it. |
-| `--version` | `4.4.3` | **Chart** version, or a semver constraint (`^4.4.0`). Not the Helm version and not the application version. If omitted, the latest stable version is used, which is not reproducible, so always pin it. |
+| `--version` | `4.4.3` | **Chart** version, or a semver constraint (`^4.4.0`, `~4.4`). Not the Helm version and not the application version. If omitted, the latest stable version is used, which is not reproducible, so always pin it. |
 | `--values` / `-f` | `config-prod.yaml` | Your overrides; repeatable ([[Helm_Values_and_Rendering_EN#2. Values precedence\|values precedence]]) |
 
 ## 3. Other arguments you should know
@@ -60,7 +60,7 @@ The values file `config-prod.yaml` is shown in [[Helm_Values_and_Rendering_EN#1.
 | `--history-max` | `10` | Number of revisions kept. Older revision Secrets are deleted and can no longer be rolled back to. `0` means unlimited. |
 | `--server-side=true\|false\|auto` | install: `true`, upgrade: `auto` | Helm 4: apply objects with Kubernetes server-side apply. `auto` keeps the method used by the previous revision. |
 | `--force-conflicts` | off | With server-side apply: take over fields that another field manager (for example someone's `kubectl edit`) owns |
-| `--force-replace` | off | Helm 4 name of Helm 3's `--force`: delete and recreate resources that cannot be updated. Disruptive. |
+| `--force-replace` | off | Helm 4 name of Helm 3's `--force` (the old name still works, with a warning): delete and recreate resources that cannot be updated. Disruptive. |
 | `--take-ownership` | off | Adopt existing resources that Helm did not create. Normally Helm refuses with "invalid ownership metadata". |
 | `--description` | — | Free text stored on the revision (shown in `helm history`) |
 | `--kube-context`, `--kubeconfig` | current | **Global** flags: pin the target cluster explicitly. Strongly recommended in scripts. |
@@ -87,22 +87,34 @@ flowchart TD
 Steps ⓐ–ⓓ run locally on your workstation; ⓔ–ⓗ go through the kube-apiserver. An error in ⓐ–ⓓ stops the command before anything is written to the cluster.
 
 ```text
-1. Resolve the target       kubeconfig/context + namespace; read release history (Secrets labelled owner=helm, name=jhub-prod)
-2. Decide the path          no release with this name → INSTALL path   |   release exists → UPGRADE path
-                            (if the latest revision is pending-*, Helm refuses: "another operation is in progress")
-3. Load the chart           jupyterhub-4.4.3.tgz from the local cache or the repository URL in index.yaml
-4. Merge values             chart defaults ⊕ (previous values?) ⊕ -f files ⊕ --set
-5. Validate                 values.schema.json; Chart.yaml kubeVersion against the API server version
-6. Render                   templates → manifests (+ NOTES.txt); the release name/namespace go into .Release.*
-7. Record revision          (install path + --create-namespace: create the namespace first, because the record lives in it)
-                            new Secret sh.helm.release.v1.jhub-prod.vN with status pending-install / pending-upgrade
-8. Pre-hooks                pre-install / pre-upgrade hooks (z2jh: hook-image-puller + hook-image-awaiter), each ≤ --timeout
-9. Apply                    create/update/delete objects via the API server (server-side apply by default for new installs in Helm 4)
-10. Wait                    only with --wait / --rollback-on-failure: until resources are ready, ≤ --timeout
-11. Post-hooks              post-install / post-upgrade hooks
-12. Finalise                success → revision N = deployed, N-1 = superseded, prune beyond --history-max, print NOTES
-                            failure → revision N = failed; then --cleanup-on-fail (upgrade path) deletes newly created objects,
-                                      --rollback-on-failure uninstalls (install path) or rolls back (upgrade path)
+1. Resolve the target
+   kubeconfig/context + namespace; read release history (Secrets labelled owner=helm, name=jhub-prod)
+2. Decide the path
+   no release with this name → INSTALL path; release exists → UPGRADE path
+   (if the latest revision is pending-*, Helm refuses: "another operation is in progress")
+3. Load the chart
+   jupyterhub-4.4.3.tgz from the local cache or the repository URL in index.yaml
+4. Merge values
+   chart defaults ⊕ (previous values?) ⊕ -f files ⊕ --set
+5. Validate
+   values.schema.json; Chart.yaml kubeVersion against the API server version
+6. Render
+   templates → manifests (+ NOTES.txt); the release name/namespace go into .Release.*
+7. Record revision
+   (install path + --create-namespace: create the namespace first, because the record lives in it)
+   new Secret sh.helm.release.v1.jhub-prod.vN with status pending-install / pending-upgrade
+8. Pre-hooks
+   pre-install / pre-upgrade hooks (z2jh: hook-image-puller + hook-image-awaiter), each ≤ --timeout
+9. Apply
+   create/update/delete objects via the API server (server-side apply by default for new installs in Helm 4)
+10. Wait
+   only with --wait / --rollback-on-failure: until resources are ready, ≤ --timeout
+11. Post-hooks
+   post-install / post-upgrade hooks
+12. Finalise
+   success → revision N = deployed, N-1 = superseded, prune beyond --history-max, print NOTES
+   failure → revision N = failed; then --cleanup-on-fail (upgrade path) deletes newly created objects,
+   or --rollback-on-failure uninstalls (install path) / rolls back (upgrade path)
 ```
 
 On failure, the objects already applied stay unless one of the two cleanup flags removes them. A failed first install therefore leaves its resources and a `failed` revision behind.

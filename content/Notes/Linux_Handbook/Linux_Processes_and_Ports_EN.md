@@ -23,6 +23,8 @@ sudo ss -ltnp 'sport = :80'              # only port 80
 sudo lsof -i :80                         # who uses port 80
 ```
 
+What a port is, and how TCP and UDP ports differ, is explained in [[Network_Building_Blocks_EN#4. Ports, TCP and UDP|Network Building Blocks, section 4]].
+
 ## 3. Stop a process
 
 | Command | Signal | Effect |

@@ -4,9 +4,9 @@ title: "Data Center Fabric: Leaf-Spine, ECMP, Oversubscription and Incast"
 
 # Data Center Fabric: Leaf-Spine, ECMP, Oversubscription and Incast
 
-中文版：[[Data_Center_Fabric_ZH]]
+中文版：[[Data_Center_Fabric_ZH]] · Overview: [[RDMA_RoCE_Overview_EN|RDMA and RoCE Overview]]
 
-This note moves from one switch to the whole network: how AI/HPC clusters connect many servers with a leaf-spine fabric, how ECMP spreads traffic over its paths, and where congestion comes from — oversubscription, hotspots and incast. How a single switch queues packets is in [[Ethernet_Switch_Internals_EN|Inside an Ethernet Switch]]; how the network reacts to congestion is in [[RoCE_Congestion_Control_EN|RoCE Congestion Control]].
+This note moves from one switch to the whole network: how AI/HPC clusters connect many servers with a leaf-spine fabric, how ECMP spreads traffic over its paths, and where congestion comes from — oversubscription, hotspots and incast. How a single switch queues packets is in [[Ethernet_Switch_Internals_EN|Inside an Ethernet Switch]]; how the network reacts to congestion is in [[RoCE_Congestion_Control_EN|RoCE Congestion Control]]. How the rest of a site network is planned, with addresses, VLANs, gateways and firewalls, is in [[Site_Network_Design_EN|Site Network Design]].
 
 ## 1. North-south and east-west traffic
 

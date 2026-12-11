@@ -5,9 +5,9 @@ unlisted: true
 
 # 数据中心 Fabric：Leaf-Spine、ECMP、超额订阅与 Incast
 
-English version: [[Data_Center_Fabric_EN]]
+English version: [[Data_Center_Fabric_EN]] · 总览：[[RDMA_RoCE_Overview_ZH|RDMA 与 RoCE 总览]]
 
-本篇从单台交换机扩展到整个网络：AI/HPC 集群如何用 Leaf-Spine Fabric 连接大量服务器，ECMP 如何把流量分散到多条路径上，以及拥塞从哪里来——超额订阅、热点和 Incast。单台交换机如何排队，见 [[Ethernet_Switch_Internals_ZH|Ethernet 交换机内部]]；网络如何对拥塞作出反应，见 [[RoCE_Congestion_Control_ZH|RoCE 拥塞控制]]。
+本篇从单台交换机扩展到整个网络：AI/HPC 集群如何用 Leaf-Spine Fabric 连接大量服务器，ECMP 如何把流量分散到多条路径上，以及拥塞从哪里来——超额订阅、热点和 Incast。单台交换机如何排队，见 [[Ethernet_Switch_Internals_ZH|Ethernet 交换机内部]]；网络如何对拥塞作出反应，见 [[RoCE_Congestion_Control_ZH|RoCE 拥塞控制]]。站点网络的其余部分（地址、VLAN、网关和防火墙）怎样规划，见[[Site_Network_Design_ZH|站点网络设计]]。
 
 ## 1. 南北向与东西向流量
 

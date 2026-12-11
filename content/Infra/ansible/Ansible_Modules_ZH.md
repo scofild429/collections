@@ -100,8 +100,8 @@ ansible.builtin.apt
 |---|---|
 | `ansible-doc -t module -l` | 所有已安装的模块 |
 | `ansible-doc ansible.builtin.package` | 完整文档页；`/` 搜索，`q` 退出 |
-| `ansible-doc -s <fqcn>` | 以 YAML 片段形式显示参数 |
-| `ansible-doc -j <fqcn>` | 以 JSON 形式显示同样的文档 |
+| `ansible-doc -s FQCN` | 以 YAML 片段形式显示参数 |
+| `ansible-doc -j FQCN` | 以 JSON 形式显示同样的文档 |
 | `ansible-doc -t keyword register` | 一个 playbook 关键字，而不是模块 |
 | `ansible-doc -t lookup -l` | 其他插件类型：`lookup`、`filter`、`test` … |
 

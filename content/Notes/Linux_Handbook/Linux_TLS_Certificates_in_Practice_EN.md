@@ -63,7 +63,7 @@ sudo cp my-root-ca.crt /etc/pki/ca-trust/source/anchors/
 sudo update-ca-trust
 ```
 
-Firefox, Java, and Python's `certifi` keep **their own** trust stores.
+Firefox, Java, and Python's `certifi` keep **their own** trust stores. Where the files live on Rocky Linux 10, and the rules for adding a private root safely, are in [[PKI_and_X509_Certificates_EN#7. Trust store versus CA server|PKI and X.509 Certificates, section 7]].
 
 ## 4. Inspect certificates
 
@@ -71,3 +71,5 @@ Firefox, Java, and Python's `certifi` keep **their own** trust stores.
 openssl x509 -in cert.pem -noout -subject -issuer -dates -ext subjectAltName
 openssl s_client -connect example.com:443 -servername example.com </dev/null | openssl x509 -noout -dates
 ```
+
+More inspection commands, such as a full dump, fingerprints and every certificate in a bundle, are in [[PKI_and_X509_Certificates_EN#10. Inspecting certificates with OpenSSL|PKI and X.509 Certificates, section 10]]. Testing a server's chain and host name properly, with verification switched on, is in [[TLS_Handshake_and_Verification_EN#5. Testing a TLS endpoint|TLS Handshake and Verification, section 5]].

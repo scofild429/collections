@@ -61,7 +61,7 @@ Cardinalities that the posters do not draw as arrows:
 
 - CRUSH computes PG → OSDs from the pool's rule and the cluster topology (OSDMap); there is **no lookup table** and no central server. Clients compute the placement themselves.
 - Each copy lands in a different failure domain (e.g. host). Example: `PG 4.1f → [osd.1 (primary), osd.9, osd.14]`.
-- The result is the PG's **acting set**, such as `[3, 7, 12]`: the primary serves client I/O and replicates to the rest.
+- The result is the PG's **up set**, such as `[3, 7, 12]`. Normally it is also the **acting set**, the OSDs that actually serve the PG: the primary serves client I/O and replicates to the rest. While data moves, the two can differ, and the PG shows as `remapped` ([[Ceph_Failure_and_Recovery_EN#5. Cluster, OSD and PG states|PG states]]); `ceph pg map PGID` prints both.
 - CRUSH is a calculation, not an I/O proxy.
 - Each OSD is one daemon on one disk, using BlueStore: the OSD daemon (RADOS) does replication, EC, peering, recovery and scrub; BlueStore (this disk only) stores objects, checksums and compression; the disk is HDD, SSD or NVMe, allocated in 4 KiB units. 1 OSD = 1 disk + 1 daemon; a host runs many OSDs.
 - **Bit rot:** BlueStore detects it, RADOS repairs it from another copy.

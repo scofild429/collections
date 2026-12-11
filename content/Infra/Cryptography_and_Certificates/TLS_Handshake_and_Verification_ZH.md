@@ -5,7 +5,7 @@ unlisted: true
 
 # TLS 握手与证书验证
 
-English version: [[TLS_Handshake_and_Verification_EN]]
+English version: [[TLS_Handshake_and_Verification_EN]] · 总览：[[Identity_and_PKI_Overview_ZH|身份与 PKI 总览]]
 
 TLS 是证书与实际连接相遇的地方。本篇跟随一次 HTTPS 连接（客户端访问 `ipa01.idm.example.com` 上的 FreeIPA Web UI），走一遍 TLS 1.3 握手，列出客户端究竟检查哪些内容，比较单向 TLS 与双向 TLS，并演示如何用 `openssl s_client` 和 `curl` 测试与排错。阅读前提是了解[[Cryptography_Fundamentals_ZH|密钥协商与签名]]以及[[PKI_and_X509_Certificates_ZH|证书与路径验证]]。
 
@@ -91,7 +91,7 @@ openssl s_client \
 | `-showcerts` | 打印服务器发送的每张证书，用于检查出示的证书链 |
 | `</dev/null` | 关闭标准输入，使命令在握手后退出 |
 
-不加 `-verify_hostname` 和 `-verify_return_error` 时，`s_client` 运行“成功”几乎说明不了什么。对使用 StartTLS 的 LDAP，加上 `-starttls ldap` 并连接 389 端口。
+不加 `-verify_hostname` 和 `-verify_return_error` 时，`s_client` 运行“成功”几乎说明不了什么。对使用 StartTLS 的 LDAP，加上 `-starttls ldap` 并连接 389 端口。LDAPS、StartTLS 和 AD 的 SASL 签名三者的比较见[[LDAP_Security_ZH#4. 传输加密|LDAP 安全第 4 节]]。
 
 ### 5.2 `curl`
 

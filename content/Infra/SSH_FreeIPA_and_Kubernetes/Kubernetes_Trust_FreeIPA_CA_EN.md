@@ -6,7 +6,7 @@ aliases:
 
 # Kubernetes: Trusting the FreeIPA CA in Pods
 
-中文版：[[Kubernetes_Trust_FreeIPA_CA_ZH]]
+中文版：[[Kubernetes_Trust_FreeIPA_CA_ZH]] · Overview: [[Identity_and_PKI_Overview_EN|Identity and PKI Overview]]
 
 The most common requirement in our cluster: a Pod connects to FreeIPA outside Kubernetes (HTTPS API, LDAPS) and must verify its certificate. The Pod needs exactly one thing from FreeIPA: the **public CA certificate**, obtained over an authenticated channel ([[FreeIPA_Certificate_Authority_EN#5. Bootstrap trust in the IdM CA|bootstrap trust]]). This note distributes it through a ConfigMap, proves with a test Pod that it works, makes real applications use it, opens the network path, and rotates it later. A Kubernetes workload that needs its *own* IdM certificate is the reverse case: [[Kubernetes_Workload_Certificates_EN|Kubernetes Workload Certificates]].
 
@@ -334,7 +334,7 @@ flowchart TD
 | Kubernetes cluster CA trust | Verify the Kubernetes API (and some infrastructure endpoints) | kubeconfig CA data; `kube-root-ca.crt` in Pods, for the API only |
 | Service-account signing keys | Issue and verify service-account JWTs | Control plane; distinct from the TLS CA keys |
 | Service-account token | Authenticate a workload to the Kubernetes API | Projected volume (`/var/run/secrets/kubernetes.io/serviceaccount/`) when automount is on |
-| OIDC signing keys (JWKS) | Verify OIDC/JWT signatures | The identity provider's JWKS endpoint; separate from TLS trust ([[OAuth2_OIDC_and_JWT_EN|JWT]]) |
+| OIDC signing keys (JWKS) | Verify OIDC/JWT signatures | The identity provider's JWKS endpoint; separate from TLS trust ([[OAuth2_OIDC_and_JWT_EN\|JWT]]) |
 | Kerberos keytab | Authenticate a Kerberos principal | Protected host or service file |
 | CephX key | Authenticate and authorise Ceph clients | Protected keyring or CSI Secret |
 

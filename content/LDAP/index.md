@@ -8,17 +8,7 @@ LDAP is the protocol that applications, operating systems and identity providers
 
 中文：从 [[LDAP_Overview_ZH|LDAP 总览]] 开始；每篇笔记顶部都有中文版链接。
 
-Start with [[LDAP_Overview_EN|LDAP Overview]]: where the directory sits in company IT, five ideas to keep in mind, and a reading order through the notes below.
-
-## Where to start
-
-| If you want to | Read |
-|---|---|
-| Understand what LDAP is | [[LDAP_Directory_Concepts_EN\|Directory Concepts]], then [[LDAP_Data_Model_EN\|Data Model]] |
-| Log users in to your own application | [[LDAP_App_Integration_EN\|App Integration]], [[LDAP_Code_Examples_EN\|Code Examples]], [[LDAP_Go_Live_Checklist_EN\|Go-Live Checklist]] |
-| Connect off-the-shelf software or Linux servers | [[LDAP_Software_Integration_EN\|Common Software]], [[LDAP_Linux_Integration_EN\|Linux and LDAP]] |
-| Put single sign-on in front of the directory | [[LDAP_Identity_Ecosystem_EN\|Identity Ecosystem]], [[LDAP_Identity_Providers_EN\|Identity Providers]] |
-| Look up an unfamiliar term | [[LDAP_Glossary_EN\|Glossary]] |
+Start with [[LDAP_Overview_EN|LDAP Overview]]: where the directory sits in company IT, five ideas to keep in mind, and a reading order through the notes below, with short paths for common tasks.
 
 ## Foundations
 

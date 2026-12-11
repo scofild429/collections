@@ -60,7 +60,7 @@ flowchart LR
   IPA <-->|"信任关系"| ADC
 ```
 
-这条线说明了一件事：LDAP 擅长存“谁是谁”，但完整的身份系统还需要 Kerberos、证书、DNS 配合。AD 和 FreeIPA 都是这样的组合产品。Kerberos 和 LDAP 怎样配合见 [[LDAP_Kerberos_ZH|Kerberos 与 LDAP]]。
+这条线说明了一件事：LDAP 擅长存“谁是谁”，但完整的身份系统还需要 Kerberos、证书、DNS 配合。AD 和 FreeIPA 都是这样的组合产品。Kerberos 和 LDAP 怎样配合见 [[LDAP_Kerberos_ZH|Kerberos 与 LDAP]]。一套真实的 FreeIPA 部署，包括它在 Rocky Linux 10 上的组件和安装时就定下的决策，见[[FreeIPA_Overview_and_Planning_ZH|Rocky Linux 10 上的 FreeIPA：总览与规划]]。
 
 ## 5. 部署形态
 

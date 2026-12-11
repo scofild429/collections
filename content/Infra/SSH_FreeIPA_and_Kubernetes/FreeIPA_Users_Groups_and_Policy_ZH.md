@@ -5,7 +5,7 @@ unlisted: true
 
 # FreeIPA 用户、组与访问策略
 
-English version: [[FreeIPA_Users_Groups_and_Policy_EN]]
+English version: [[FreeIPA_Users_Groups_and_Policy_EN]] · 总览：[[Identity_and_PKI_Overview_ZH|身份与 PKI 总览]]
 
 本篇管理 IdM 中的身份（用户、组、主机）以及决定它们能做什么的策略：密码策略、基于主机的访问控制（HBAC）、sudo 规则、委派管理、双因素认证、ID 视图和 ID 范围。这里的一切都存放在 LDAP 中并复制到每台服务器；已注册的客户端通过 SSSD 获取它们（见[[FreeIPA_Client_Enrollment_ZH|客户端注册]]）。示例使用持有票据（`kinit alice-adm`）的 `ipa` 命令行；Web UI 提供同样的操作。
 
@@ -65,6 +65,8 @@ ipa group-add-member hpc-users --users=alice --users=bob --groups=hpc-staff
 ipa group-add-member-manager hpc-users --users=carol      # carol 可以管理成员关系
 ipa group-show hpc-users
 ```
+
+成员关系在 LDAP 中怎样存储（`member` 和 `memberOf`）、嵌套组以及组的一般类型，见[[LDAP_Users_and_Groups_ZH#2. 成员关系是引用|LDAP 的用户与组第 2 至 5 节]]。
 
 **自动成员**（automember）按属性把新条目放入组：
 

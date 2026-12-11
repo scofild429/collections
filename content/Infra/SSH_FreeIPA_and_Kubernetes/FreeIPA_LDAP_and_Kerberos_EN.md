@@ -7,9 +7,9 @@ aliases:
 
 # FreeIPA LDAP and Kerberos: Directory, Tickets and How They Work Together
 
-中文版：[[FreeIPA_LDAP_and_Kerberos_ZH]]
+中文版：[[FreeIPA_LDAP_and_Kerberos_ZH]] · Overview: [[Identity_and_PKI_Overview_EN|Identity and PKI Overview]]
 
-Inside every IdM server, two protocols do most of the work: **LDAP** (389 Directory Server) stores who exists and what the policies are, and **Kerberos** (MIT KDC) proves who someone is. This note explains how the directory is organised and administered, how applications bind to it, how Kerberos tickets and keytabs work, and then follows real requests (an SSH login, single sign-on, the `ipa` CLI, an application in Kubernetes, a password change) through both. The objects stored in the directory are managed as described in [[FreeIPA_Users_Groups_and_Policy_EN|Users, Groups and Access Policy]]; the client side (SSSD, NSS, PAM) is in [[Linux_Identity_SSSD_NSS_PAM_EN|Linux Identity: SSSD, NSS and PAM]].
+Inside every IdM server, two protocols do most of the work: **LDAP** (389 Directory Server) stores who exists and what the policies are, and **Kerberos** (MIT KDC) proves who someone is. This note explains how the directory is organised and administered, how applications bind to it, how Kerberos tickets and keytabs work, and then follows real requests (an SSH login, single sign-on, the `ipa` CLI, an application in Kubernetes, a password change) through both. The objects stored in the directory are managed as described in [[FreeIPA_Users_Groups_and_Policy_EN|Users, Groups and Access Policy]]; the client side (SSSD, NSS, PAM) is in [[Linux_Identity_SSSD_NSS_PAM_EN|Linux Identity: SSSD, NSS and PAM]]. The LDAP protocol itself, independent of FreeIPA, is covered in the [[LDAP_Overview_EN|LDAP notes]], and [[LDAP_Kerberos_EN|Kerberos and LDAP]] shows the same partnership in Active Directory.
 
 ## 1. Division of labour
 
@@ -129,7 +129,7 @@ The "privileged" setting lives in the non-replicated `ipa_pwd_extop` plug-in con
 | Setting | Value |
 |---|---|
 | URI | `ldaps://ipa01.idm.example.com` (plus `ipa02` as fallback), or `ldap://…` with mandatory StartTLS |
-| CA file | `/etc/ipa/ca.crt` (in Kubernetes: the ConfigMap, [[Kubernetes_Trust_FreeIPA_CA_EN|Kubernetes trust]]) |
+| CA file | `/etc/ipa/ca.crt` (in Kubernetes: the ConfigMap, [[Kubernetes_Trust_FreeIPA_CA_EN\|Kubernetes trust]]) |
 | Bind DN | `uid=jupyterhub,cn=sysaccounts,cn=etc,dc=idm,dc=example,dc=com` |
 | User base | `cn=users,cn=accounts,dc=idm,dc=example,dc=com` |
 | User filter | `(&(objectClass=posixAccount)(uid={username}))` |
@@ -246,7 +246,7 @@ sequenceDiagram
     C->>KT: TGS-REQ: TGT + authenticator, asking for host/k8s-w01
     KT-->>C: TGS-REP: service ticket encrypted with k8s-w01's key
     C->>S: AP-REQ: service ticket + authenticator
-    S->>S: decrypt with the keytab, verify; optional reply for mutual authentication
+    S->>S: decrypt with the keytab and verify (optional reply for mutual authentication)
 ```
 
 ```bash
@@ -307,7 +307,7 @@ sequenceDiagram
     D->>L: HBAC and sudo rules for k8s-w01
     L-->>D: rules
     D->>D: HBAC check: bob + k8s-w01 + sshd allowed?
-    D-->>S: PAM success; home directory created at first login
+    D-->>S: PAM success, home directory created at first login
 ```
 
 SSSD caches identities, rules and (after a successful login) credentials, so logins keep working for a while if no server answers. What happens inside the client (NSS, PAM modules, SSSD responders and cache) is in [[Linux_Identity_SSSD_NSS_PAM_EN|Linux Identity]].

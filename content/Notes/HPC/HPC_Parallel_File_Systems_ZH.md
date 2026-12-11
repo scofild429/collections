@@ -84,6 +84,8 @@ Ceph 是构建在 **RADOS**（可靠的对象存储）之上的通用分布式�
 - **CRUSH** 规则把每个池的数据映射到 OSD 和故障域。没有任何机制会自动把元数据放到 SSD 上，但可以给元数据池指定一条选择 SSD/NVMe OSD 的规则；Ceph 也建议元数据池使用快速存储。参见 [创建 CephFS 文件系统](https://docs.ceph.com/en/latest/cephfs/createfs/) 和 [CRUSH 映射](https://docs.ceph.com/en/latest/rados/operations/crush-map/)。
 - 优势：自愈、灵活的副本/纠删码、一个集群同时提供对象、块和文件服务。选择它更多是为了灵活性和韧性，而不是为了最高的流式带宽。一些 HPC 站点用 CephFS 做 home 或 project 空间；scratch 更常用 Lustre、Storage Scale 或 BeeGFS。
 
+Ceph 笔记深入讲解了这些内容，从 [[Ceph_Overview_ZH|Ceph 总览]] 开始：各个守护进程、存储池与 PG、CephFS 子卷与挂载，以及 Kubernetes 上的 Ceph CSI。
+
 ## 7. 对比
 
 | | Lustre | Storage Scale（GPFS） | BeeGFS | CephFS | NFS |

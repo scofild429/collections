@@ -83,7 +83,7 @@ server {{ server }} iburst
 | `ansible-vault edit secrets.yml` | 就地编辑；`view` 只查看 |
 | `ansible-vault encrypt secrets.yml` | 加密现有文件；还有 `decrypt`、`rekey` |
 | `ansible-vault encrypt_string` | 加密单个值，粘贴到 YAML 中 |
-| `ansible-playbook … --ask-vault-pass` | 或 `--vault-password-file <path>` |
+| `ansible-playbook … --ask-vault-pass` | 或 `--vault-password-file FILE` |
 
 **惯用模式：**`vars.yml` 中写 `db_pass: "{{ vault_db_pass }}"`；旁边加密的 `vault.yml` 定义 `vault_db_pass`。读者不用解密就能看出有哪些变量。
 

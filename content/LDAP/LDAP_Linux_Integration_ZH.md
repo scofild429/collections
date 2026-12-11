@@ -13,7 +13,7 @@ Linux 服务器可以从服务 Windows 的同一个目录里拿到账号、组�
 
 同一个条目可以同时服务 Windows 和 Linux。给用户条目加上 `posixAccount`（RFC 2307）和 `ldapPublicKey` 两个类，Linux 就能从目录拿到登录所需的一切：
 
-```
+```text
 dn: uid=zhangsan,ou=People,dc=example,dc=com
 objectClass: inetOrgPerson
 objectClass: posixAccount
@@ -40,7 +40,7 @@ sshPublicKey: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKq… zhangsan@laptop
 
 sudo 规则也可以放进目录，用 `sudoRole` 条目描述“谁能在哪些机器上运行什么命令”：
 
-```
+```text
 dn: cn=ops-restart,ou=SUDOers,dc=example,dc=com
 objectClass: top
 objectClass: sudoRole
@@ -68,6 +68,8 @@ flowchart LR
   PAM --> S
   S --> B["LDAP、Kerberos 或 AD"]
 ```
+
+NSS、PAM 和 SSSD 怎样回答登录的每一步、缓存和离线登录怎样工作、登录被拒时查什么，以 FreeIPA 域为例在 [[Linux_Identity_SSSD_NSS_PAM_ZH|Linux 身份：SSSD、NSS 与 PAM]] 中详细讲解。
 
 ## 4. 配置 SSSD
 

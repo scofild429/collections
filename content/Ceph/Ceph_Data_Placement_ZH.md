@@ -62,7 +62,7 @@ flowchart TD
 
 - CRUSH 根据池的规则和集群拓扑（OSDMap）计算 PG → OSD；**没有查找表**，也没有中心服务器。客户端自己计算放置位置。
 - 每份副本落在不同的故障域（例如主机）。例：`PG 4.1f → [osd.1 (primary), osd.9, osd.14]`。
-- 结果是 PG 的 **acting set**，例如 `[3, 7, 12]`：主 OSD 处理客户端 I/O，并复制给其余 OSD。
+- 结果是 PG 的 **up set**，例如 `[3, 7, 12]`。通常它也就是 **acting set**，即实际为这个 PG 服务的 OSD：主 OSD 处理客户端 I/O，并复制给其余 OSD。数据迁移期间两者可能不同，PG 显示为 `remapped`（[[Ceph_Failure_and_Recovery_ZH#5. 集群、OSD 与 PG 状态|PG 状态]]）；`ceph pg map PGID` 会同时列出两者。
 - CRUSH 是一种计算，而不是 I/O 代理。
 - 每个 OSD 是一块磁盘上的一个守护进程，使用 BlueStore：OSD 守护进程（RADOS）负责复制、EC、peering、recovery 和 scrub；BlueStore（仅限这块磁盘）存储对象、校验和与压缩数据；磁盘是 HDD、SSD 或 NVMe，以 4 KiB 为单位分配。1 个 OSD = 1 块磁盘 + 1 个守护进程；一台主机运行多个 OSD。
 - **静默损坏（bit rot）：**由 BlueStore 发现，由 RADOS 从另一份副本修复。

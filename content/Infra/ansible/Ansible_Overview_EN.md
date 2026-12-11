@@ -14,7 +14,7 @@ Ansible configures many machines from one control node. You describe the wanted 
 
 Panel A of the poster shows the whole system: **one control node pushes work to many managed nodes**.
 
-**The control node** is where you run Ansible (Linux, macOS or WSL). Only it needs `ansible-core` and Python installed. Its project inputs are plain text files, kept in Git:
+**The control node** is where you run Ansible (Linux, macOS or WSL). Only it needs `ansible-core` and Python installed; on Ubuntu, [[Ubuntu_pipx_Python_Applications_EN#3. Install Ansible with pipx|install Ansible with pipx]]. Its project inputs are plain text files, kept in Git:
 
 | Input | Holds | Detail |
 |---|---|---|
@@ -122,7 +122,7 @@ The poster is two A3 pages. Its colour code is the same on both: **1 Metadata** 
 | O | Roles, includes, collections | [[Ansible_Roles_EN\|Roles]]; [[Ansible_Collections_EN\|Collections]] |
 | P, Q | Command line, good habits | [[Ansible_Command_Line_EN\|Command Line]] |
 
-The PDF versions of the same pages are `ansible_summary.pdf` (both pages), `page1.pdf` and `page2.pdf`.
+Both pages are also in one PDF for printing: [[ansible_summary.pdf]].
 
 ## 5. Reading order
 
@@ -137,7 +137,7 @@ The PDF versions of the same pages are `ansible_summary.pdf` (both pages), `page
 9. [[Ansible_Collections_EN|Collections]]: packaging, installing and combining content.
 10. [[Ansible_Command_Line_EN|Command Line]]: the commands and a safe routine for every change.
 
-SSH keys for the control node are prepared in [[SSH_Key_Mesh_for_Ansible_and_HPC_EN|SSH Key Mesh for Ansible and HPC]]. Helm releases can be driven from Ansible too: [[Helm_Automation_with_Ansible_EN|Helm Automation with Ansible]].
+SSH keys for the control node are prepared in [[SSH_Key_Mesh_for_Ansible_and_HPC_EN|SSH Key Mesh for Ansible and HPC]]. Helm releases can be driven from Ansible too: [[Helm_Automation_with_Ansible_EN|Helm Automation with Ansible]], part of the [[Helm_Overview_EN|Helm notes]].
 
 ## 6. When to create each building block
 

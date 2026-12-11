@@ -59,9 +59,9 @@ Every client first logs in at a MON and fetches the maps, then talks **directly*
 
 | Poster | Files | Contents |
 |---|---|---|
-| **Ceph at a glance** | `Ceph_Structure.svg` (page 1), `Ceph_Structure.pdf` (pages 1 and 2) | Page 1: panels ① data path, ② three views of CephFS, ③ replicated vs erasure coding, ④ one host down, ⑦ access control. Page 2: ⑤ CephFS on the backend, ⑥ failure and recovery, ⑧ namespace vs PG, ⑨ mounting, ⑩ permissions, ⑪–⑭ Ceph CSI, ⑮ command reference |
-| **Ceph Overview** | `Ceph_Storage.svg`, `Ceph_Storage.pdf` | Page 1: sections 01–05, storage foundations and architecture. Page 2: sections 06–14, access, CephX and Kubernetes CSI |
-| **Ceph administration** | `Ceph_Commands.svg`, `Ceph_Commands.pdf` | Page 1: sections 01–08, cluster core and data placement, with state tables. Page 2: sections 09–16, storage services, security and operations, plus four runbooks |
+| **Ceph at a glance** | `Ceph_Structure.svg` (page 1), [[Ceph_Structure.pdf]] (pages 1 and 2) | Page 1: panels ① data path, ② three views of CephFS, ③ replicated vs erasure coding, ④ one host down, ⑦ access control. Page 2: ⑤ CephFS on the backend, ⑥ failure and recovery, ⑧ namespace vs PG, ⑨ mounting, ⑩ permissions, ⑪–⑭ Ceph CSI, ⑮ command reference |
+| **Ceph Overview** | `Ceph_Storage.svg`, [[Ceph_Storage.pdf]] | Page 1: sections 01–05, storage foundations and architecture. Page 2: sections 06–14, access, CephX and Kubernetes CSI |
+| **Ceph administration** | `Ceph_Commands.svg`, [[Ceph_Commands.pdf]] | Page 1: sections 01–08, cluster core and data placement, with state tables. Page 2: sections 09–16, storage services, security and operations, plus four runbooks |
 
 ![Ceph at a glance, page 1: panels ①–④ and ⑦](Ceph_Structure.svg)
 
@@ -103,4 +103,4 @@ The SVG of *Ceph at a glance* shows only page 1 (page 2 sits outside its visible
 7. [[Ceph_CSI_on_Kubernetes_EN|Ceph CSI on Kubernetes]]: CephFS and RBD volumes for Pods.
 8. [[Ceph_Cluster_Operations_EN|Cluster Operations]] and [[Ceph_OSD_Pool_and_PG_Administration_EN|OSD, Pool and PG Administration]]: running the cluster day to day.
 
-How one person's identity becomes a UID/GID on CephFS across Linux, Slurm and Kubernetes is covered in [[Identity_Across_Kubernetes_HPC_CephFS_EN#7. CephFS and shared home directories|Identity Across Kubernetes, HPC and CephFS]].
+PVs, PVCs and StorageClasses in general, the Kubernetes side that Ceph CSI plugs into, are explained in [[K8s_Volumes_and_Persistent_Storage_EN|Volumes and Persistent Storage]]. How one person's identity becomes a UID/GID on CephFS across Linux, Slurm and Kubernetes is covered in [[Identity_Across_Kubernetes_HPC_CephFS_EN#7. CephFS and shared home directories|Identity Across Kubernetes, HPC and CephFS]]. How CephFS compares with the parallel file systems usually used for HPC scratch (Lustre, IBM Storage Scale, BeeGFS) is in [[HPC_Parallel_File_Systems_EN#7. Comparison|Parallel and Distributed File Systems, section 7]].

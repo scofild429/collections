@@ -19,6 +19,8 @@ Firewall（防火墙）决定哪些流量允许通过、哪些禁止通过。策
 | Internet → Compute | 禁止直接访问 |
 | Internet → DMZ Web Server | 允许 HTTPS，TCP 443 |
 
+同样的决策也可以在每台 Linux 主机上做；在主机上用 UFW 或 firewalld 开关端口，见[[Linux_Firewall_UFW_and_firewalld_ZH|防火墙：UFW 或 firewalld]]。
+
 ## 2. 有路由不等于允许
 
 通信通常需要同时满足：

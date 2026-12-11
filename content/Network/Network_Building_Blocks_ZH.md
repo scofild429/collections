@@ -99,4 +99,4 @@ IP 帮助找到目标网络接口，TCP/UDP Port（端口）帮助操作系统�
 | TCP（Transmission Control Protocol） | 可靠、有序的字节流 |
 | UDP（User Datagram Protocol） | 以数据报方式发送；协议本身不保证可靠到达或顺序 |
 
-HTTPS 也可以通过使用 UDP 的 QUIC 传输；这些笔记中的 HTTPS 例子统一按 TCP 理解即可。查看哪个进程在监听哪个端口用 `ss`，见 [[Linux_Network_Troubleshooting_ZH#1. 按层次的常用命令|排障第 1 节]]。
+HTTPS 也可以通过使用 UDP 的 QUIC 传输；这些笔记中的 HTTPS 例子统一按 TCP 理解即可。查看哪个进程在监听哪个端口用 `ss`，见 [[Linux_Network_Troubleshooting_ZH#1. 按层次的常用命令|排障第 1 节]]。找到并结束占用端口的进程，见[[Linux_Processes_and_Ports_ZH#2. 哪个进程占用了端口|进程与端口第 2 节]]。

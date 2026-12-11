@@ -8,7 +8,7 @@ aliases:
 
 # OAuth 2.0, OpenID Connect and JWT
 
-中文版：[[OAuth2_OIDC_and_JWT_ZH]]
+中文版：[[OAuth2_OIDC_and_JWT_ZH]] · Overview: [[Identity_and_PKI_Overview_EN|Identity and PKI Overview]]
 
 How a web application lets a central identity provider log the user in, and how it, and the APIs behind it, can trust the result. This note covers the protocols: OAuth 2.0 (delegated authorisation), OpenID Connect (authentication on top of it) and JWT (the token format). The identity provider in the examples is Keycloak; Keycloak itself and single sign-on are in [[SSO_and_Keycloak_EN|SSO and Keycloak]], and the Linux side of identity is in [[Linux_Identity_SSSD_NSS_PAM_EN|Linux Identity]].
 
@@ -44,7 +44,7 @@ flowchart TD
     I -->|signed result, existing SSO session reused| B
 ```
 
-Where OAuth, OIDC, SAML, Keycloak, FreeIPA, SSSD and the rest each fit is mapped in [[Identity_and_PKI_Overview_EN|the overview]].
+Where OAuth, OIDC, SAML, Keycloak, FreeIPA, SSSD and the rest each fit is mapped in [[Identity_and_PKI_Overview_EN|the overview]]; how the same protocols divide the work around an LDAP directory, together with Kerberos, RADIUS and SCIM, is in [[LDAP_Identity_Ecosystem_EN#2. Which protocol does what|LDAP in the Identity Ecosystem, section 2]].
 
 ## 2. OAuth 2.0: delegated authorisation
 
@@ -170,7 +170,7 @@ sequenceDiagram
     participant K as Keycloak (realm hpc)
     participant F as FreeIPA LDAP (optional)
     B->>P: Visit, no local session
-    P->>P: Generate state, nonce, PKCE code_verifier; keep them in a pre-login session
+    P->>P: Generate state, nonce and PKCE code_verifier, kept in a pre-login session
     P-->>B: 302 to the authorisation endpoint (code_challenge, state, nonce)
     B->>K: Authorisation request
     alt No valid SSO session, or re-authentication demanded

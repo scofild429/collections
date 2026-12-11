@@ -5,11 +5,11 @@ unlisted: true
 
 # Linux 身份：SSSD、NSS 与 PAM
 
-English version: [[Linux_Identity_SSSD_NSS_PAM_EN]]
+English version: [[Linux_Identity_SSSD_NSS_PAM_EN]] · 总览：[[Identity_and_PKI_Overview_ZH|身份与 PKI 总览]]
 
-Keycloak 为 **Web 应用**提供集中身份；SSSD 为 **Linux** 提供集中身份。本篇讲 FreeIPA 域的客户端一侧：NSS 如何回答“这个用户是谁？”，PAM 如何回答“他能登录吗？”，以及 SSSD 如何把两者连接到 FreeIPA 并缓存答案。SSSD 与 IdM 服务器之间在线路上发生的事（LDAP 查询、Kerberos 交换）见 [[FreeIPA_LDAP_and_Kerberos_ZH#11.1 在 Kubernetes 节点上用密码 SSH 登录|LDAP 与 Kerberos 第 11.1 节]]；SSSD 执行的 HBAC 和 sudo 规则在[[FreeIPA_Users_Groups_and_Policy_ZH|用户、组与策略]]中定义。
+Keycloak 为 **Web 应用**提供集中身份；SSSD 为 **Linux** 提供集中身份。本篇讲 FreeIPA 域的客户端一侧：NSS 如何回答“这个用户是谁？”，PAM 如何回答“他能登录吗？”，以及 SSSD 如何把两者连接到 FreeIPA 并缓存答案。SSSD 与 IdM 服务器之间在线路上发生的事（LDAP 查询、Kerberos 交换）见 [[FreeIPA_LDAP_and_Kerberos_ZH#11.1 在 Kubernetes 节点上用密码 SSH 登录|LDAP 与 Kerberos 第 11.1 节]]；SSSD 执行的 HBAC 和 sudo 规则在[[FreeIPA_Users_Groups_and_Policy_ZH|用户、组与策略]]中定义。若要让 SSSD 改为连接普通 LDAP 目录（OpenLDAP、389 DS）或 Active Directory，见[[LDAP_Linux_Integration_ZH#4. 配置 SSSD|Linux 接入 LDAP 第 4 节]]。
 
-![统一身份工作流程（A3）。B 区（Linux 路径）是本篇的主题：步骤 B1–B15 跟随一次 SSH 密码登录，依次经过 sshd、NSS、PAM、SSSD 和 FreeIPA](Identity_Workflow_A3.svg)
+![统一身份工作流程（A3，英文）。B 区（Linux 路径）是本篇的主题：步骤 B1–B15 跟随一次 SSH 密码登录，依次经过 sshd、NSS、PAM、SSSD 和 FreeIPA](Identity_Workflow_A3.svg)
 
 示例（与图中 B 区一致）：主机 `node01.example.org`，IdM 服务器 `ipa.example.org`，领域 `EXAMPLE.ORG`，用户 `alice`，UID/GID 10001，属于组 `researchers`（GID 10020）。
 
@@ -24,7 +24,7 @@ Keycloak 为 **Web 应用**提供集中身份；SSSD 为 **Linux** 提供集中�
 | `/etc/group`、`/etc/gshadow` | 组及其成员 |
 | `/etc/sudoers` | sudo 规则 |
 
-在有大量主机和用户的集群上，让这些文件在每台机器上都一致是不现实的，而同一用户在两台主机上的 UID 不同，会破坏共享存储上的文件属主。有了 FreeIPA，身份只需集中管理**一次**；每台主机上的 SSSD 按需获取，不会往 `/etc/passwd` 里复制任何东西。主机用 `ipa-client-install` 加入域，它会写入 keytab、`sssd.conf`、`krb5.conf` 并选择 authselect 配置（见[[FreeIPA_Client_Enrollment_ZH#1. 注册做了什么|注册做了什么]]）。
+在有大量主机和用户的集群上，让这些文件在每台机器上都一致是不现实的，而同一用户在两台主机上的 UID 不同，会破坏共享存储上的文件属主。有了 FreeIPA，身份只需集中管理**一次**；每台主机上的 SSSD 按需获取，不会往 `/etc/passwd` 里复制任何东西。主机用 `ipa-client-install` 加入域，它会写入 keytab、`sssd.conf`、`krb5.conf` 并选择 authselect 配置（见[[FreeIPA_Client_Enrollment_ZH#1. 注册做了什么|注册做了什么]]）。在单台机器上管理本地用户和组，见[[Linux_Hostname_and_Users_ZH#2. 用户、组与 root|主机名、用户与 root 账户第 2 节]]。
 
 ## 2. 组成部分
 
@@ -221,7 +221,7 @@ AuthorizedKeysCommandUser nobody
 | SSH 公钥 | sshd 自己验证密钥；`sss_ssh_authorizedkeys` 从 IdM 提供 alice 的公钥。PAM 的 `auth` 栈被跳过，但 `account`（HBAC）和 `session` 仍会执行。**不会得到 TGT**：需要 Kerberos 服务时运行 `kinit` |
 | Kerberos / GSSAPI | 持有 TGT 的客户端获取 `host/node01` 票据，sshd 用自己的 keytab 检查。`GSSAPIDelegateCredentials yes` 会转发 TGT。PAM `account` 仍然生效 |
 | 密码 + OTP | 有令牌的用户把密码和 OTP 一起输入；`pam_sss` 把它们放进一次加固（FAST）的 Kerberos 交换 |
-| 主机认证 | 客户端应检查服务器的主机密钥：IdM 通过 SSSD（`sss_ssh_knownhostsproxy` / `sss_ssh_knownhosts`）以及可选的 SSHFP 记录发布主机密钥，免去首次使用时的盲目信任（见 [[SSH_Host_and_User_Keys_ZH#8. FreeIPA 域中的 SSH|FreeIPA 域中的 SSH]]） |
+| 主机认证 | 客户端应检查服务器的主机密钥：IdM 通过 SSSD（`sss_ssh_knownhostsproxy` / `sss_ssh_knownhosts`）以及可选的 SSHFP 记录发布主机密钥，免去首次使用时的盲目信任（见 [[SSH_Host_and_User_Keys_ZH#8. FreeIPA 域中的 SSH\|FreeIPA 域中的 SSH]]） |
 
 ### 7.2 登录被拒绝时
 

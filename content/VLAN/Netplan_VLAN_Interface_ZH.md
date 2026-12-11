@@ -5,19 +5,17 @@ unlisted: true
 
 # Netplan VLAN 接口：配置、应用与验证
 
-English version: [[Netplan_VLAN_Interface_EN]]
+English version: [[Netplan_VLAN_Interface_EN]] · 索引：[[VLAN/index|VLAN 3032 笔记]]
 
 在 Ubuntu 上，**netplan** 用 YAML 描述网络，底层由 **systemd-networkd** 实际完成配置。本篇说明怎样安全地添加一个带标签的 VLAN 接口（父接口 `enp1s0f0np0` 上的 `vlan3032`）：查找并备份文件、编写 `vlans:` 配置块、不重启即应用、验证结果，以及在 DHCP 与静态地址之间做选择。802.1Q 标签是什么见 [[VLAN_Tagging_and_Switch_Ports_ZH|VLAN 标签与交换机端口]]；接口拿不到地址时怎么办见[[VLAN_Interface_DHCP_Troubleshooting_ZH|排查 VLAN 接口]]。
 
 ## 1. 查找并备份配置
 
 ```bash
-ls -l /etc/netplan/                 # e.g. 00-installer-config.yaml, 01-netcfg.yaml, 50-cloud-init.yaml
-sudo cat /etc/netplan/*.yaml        # reading needs root
-sudo netplan get                    # the merged configuration netplan actually uses
+ls -l /etc/netplan/                 # 例如 00-installer-config.yaml、01-netcfg.yaml、50-cloud-init.yaml
+sudo cat /etc/netplan/*.yaml        # 读取需要 root 权限
+sudo netplan get                    # netplan 实际使用的合并后配置
 ```
-
-（`cat` 需要 root 权限；`netplan get` 显示 netplan 实际使用的合并后配置。）
 
 需要知道的几点：
 
@@ -29,7 +27,7 @@ sudo netplan get                    # the merged configuration netplan actually 
 | 备份 | **放在 `/etc/netplan/` 之外。** netplan 会应用该目录中的每个 `*.yaml` 文件，留在那里的副本也会被应用 |
 
 ```bash
-sudo cp /etc/netplan/<file>.yaml /root/<file>.yaml.bak
+sudo cp /etc/netplan/FILE.yaml /root/FILE.yaml.bak
 ```
 
 ## 2. 没有 netplan 的系统
@@ -86,8 +84,8 @@ network:
   version: 2
   ethernets:
     enp1s0f0np0:
-      # existing main-interface settings stay as they are
-      # (e.g. dhcp4: true, critical: true)
+      # 主接口原有的设置保持不变
+      # （例如 dhcp4: true, critical: true）
   vlans:
     vlan3032:
       id: 3032
@@ -144,12 +142,12 @@ flowchart LR
 工作流程：
 
 ```bash
-sudo netplan generate                 # syntax check: no output = OK
-sudo netplan try                      # apply; press Enter within 120 s to keep it,
-                                      # otherwise it rolls back (safe over SSH)
+sudo netplan generate                 # 语法检查：没有输出即正常
+sudo netplan try                      # 应用配置；120 秒内按回车保留，
+                                      # 否则自动回滚（通过 SSH 操作也安全）
 ```
 
-（`generate` 做语法检查，无输出即正常；`try` 应用配置，120 秒内按回车保留，否则自动回滚，通过 SSH 操作也安全。）`sudo netplan apply` 直接应用，没有回滚计时。
+`sudo netplan apply` 直接应用，没有回滚计时。
 
 - **不需要 `ip link set vlan3032 up`。** netplan 会创建接口、启用它并启动 DHCP。`ip link …` 命令只是临时的内核改动，重启后丢失。
 - **原则上不需要重启。** `netplan apply`（或 `try`）在运行时就能完成一切。接口重新配置时 SSH 可能短暂卡顿。主接口上的 `critical: true` 有助于保住它的地址。残留状态可能是例外：见[[VLAN3032_Case_Report_ZH#5.4 解决（第 11 至 13 步）|案例第 12 步]]和[[VLAN_Interface_DHCP_Troubleshooting_ZH#9.3 逐层温和重置|干净重启]]。
@@ -158,24 +156,16 @@ sudo netplan try                      # apply; press Enter within 120 s to keep 
 ## 9. 验证结果
 
 ```bash
-ip -d link show vlan3032                        # exists, UP, "vlan protocol 802.1Q id 3032"
-ip -br addr show vlan3032                       # got an IP? (here: a 10.107.32.x address)
-networkctl status vlan3032                      # detailed state incl. DHCP: "routable (configured)",
-                                                # address shown as DHCPv4
-sudo cat /run/systemd/netif/leases/*            # a lease for vlan3032 = it really came from DHCP
-ip route                                        # still exactly ONE "default via" line (main interface)
-ip route get <server 1's network-A IP>          # must say "dev vlan3032" and NO "via"
-ping -c 3 <server 1's network-A IP>
+ip -d link show vlan3032                        # 接口存在、UP，显示 "vlan protocol 802.1Q id 3032"
+ip -br addr show vlan3032                       # 拿到 IP 了吗？（这里是一个 10.107.32.x 地址）
+networkctl status vlan3032                      # 详细状态（含 DHCP）："routable (configured)"，
+                                                # 地址标为 DHCPv4
+sudo cat /run/systemd/netif/leases/*            # 有 vlan3032 的租约 = 地址确实来自 DHCP
+ip route                                        # 仍然恰好只有一行 "default via"（主接口）
+ip route get SERVER1_IP                         # SERVER1_IP = server 1 在网络 A 中的地址；
+                                                # 必须显示 "dev vlan3032"，且没有 "via"
+ping -c 3 SERVER1_IP
 ```
-
-| 命令 | 期望结果 |
-|---|---|
-| `ip -d link show vlan3032` | 接口存在、UP，显示 `vlan protocol 802.1Q id 3032` |
-| `ip -br addr show vlan3032` | 有 IP（这里是一个 `10.107.32.x` 地址） |
-| `networkctl status vlan3032` | 详细状态（含 DHCP）：`routable (configured)`，地址标为 DHCPv4 |
-| `sudo cat /run/systemd/netif/leases/*` | 有 `vlan3032` 的租约 = 地址确实来自 DHCP |
-| `ip route` | 仍然恰好只有一行 `default via`（主接口） |
-| `ip route get <server 1 的网络 A IP>` | 必须显示 `dev vlan3032`，且**没有** `via` |
 
 怎样解读 `ip route get` 见[[Multi_Homed_Route_Selection_ZH#3. 用 ip route get 询问内核|路由选择第 3 节]]。如果状态是 `degraded (configuring)`，请继续看[[VLAN_Interface_DHCP_Troubleshooting_ZH#2. 读取接口状态|排查第 2 节]]。
 

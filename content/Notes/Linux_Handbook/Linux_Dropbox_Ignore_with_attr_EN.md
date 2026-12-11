@@ -41,9 +41,9 @@ The package installs three commands. They all read and write the same attributes
 | `getfattr` | Read attributes | `user.com.dropbox.ignored` (full name) |
 | `setfattr` | Set or remove attributes | `user.com.dropbox.ignored` (full name) |
 
-### Reading the Dropbox command
+### 2.1 Reading the Dropbox command
 
-```
+```text
 attr  -s com.dropbox.ignored  -V 1  ~/Dropbox/quartz/node_modules
 │     │  │                    │  │  └─ target file or folder (the only part that changes)
 │     │  │                    │  └──── the value to store: the text "1"
@@ -73,7 +73,7 @@ setfattr -x user.com.dropbox.ignored PATH        # remove
 
 All of them make the same system calls, `setxattr()` and `getxattr()`. Python can make them too: `os.setxattr(PATH, "user.com.dropbox.ignored", b"1")`.
 
-### Try it on a scratch file
+### 2.2 Try it on a scratch file
 
 ```bash
 touch /tmp/demo.txt && attr -s mynote -V hello /tmp/demo.txt

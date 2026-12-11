@@ -5,7 +5,7 @@ unlisted: true
 
 # RoCE 协议：版本、封装与报文格式
 
-English version: [[RoCE_Protocol_and_Packet_Format_EN]]
+English version: [[RoCE_Protocol_and_Packet_Format_EN]] · 总览：[[RDMA_RoCE_Overview_ZH|RDMA 与 RoCE 总览]]
 
 本篇解释 RDMA 如何在 Ethernet 上运行：RoCE 为什么出现、复用了什么、新增了什么，RoCEv1 和 RoCEv2 与 InfiniBand、iWARP 有何区别，以及 RoCEv2 报文逐字段包含什么。RDMA 操作本身见 [[RDMA_Programming_Model_ZH|RDMA 编程模型]]；交换机如何处理这些报文见 [[Ethernet_Switch_Internals_ZH|Ethernet 交换机内部]]。
 

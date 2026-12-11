@@ -5,11 +5,11 @@ unlisted: true
 
 # 单点登录与 Keycloak
 
-English version: [[SSO_and_Keycloak_EN]]
+English version: [[SSO_and_Keycloak_EN]] · 总览：[[Identity_and_PKI_Overview_ZH|身份与 PKI 总览]]
 
 单点登录让一次登录服务于多个应用。本篇说明它如何工作、每种会话和令牌能活多久、Keycloak 由哪些部分组成，以及 Keycloak 如何把 FreeIPA 用作用户目录。底层协议（OIDC 授权码流程、令牌、JWT 验证）见 [[OAuth2_OIDC_and_JWT_ZH|OAuth 2.0、OIDC 与 JWT]]。
 
-![统一身份工作流程（A3）。A 区的步骤 A19–A24 是对第二个应用的单点登录；P4 面板是通过 LDAP 联合连接 FreeIPA 的 Keycloak 领域，P5 是 OIDC 客户端](Identity_Workflow_A3.svg)
+![统一身份工作流程（A3，英文）。A 区的步骤 A19–A24 是对第二个应用的单点登录；P4 面板是通过 LDAP 联合连接 FreeIPA 的 Keycloak 领域，P5 是 OIDC 客户端](Identity_Workflow_A3.svg)
 
 示例：Keycloak 位于 `https://auth.example.org`，领域 `hpc`；应用 Portal、JupyterHub 和 Grafana。
 
@@ -167,13 +167,15 @@ Keycloak 在 FreeIPA 的 LDAP 中查找用户和组，并通过 LDAPS **以该�
 |---|---|
 | Vendor | Red Hat Directory Server |
 | Connection URL | `ldaps://ipa01.idm.example.com ldaps://ipa02.idm.example.com`（以空格分隔的备用服务器） |
-| Bind DN | 只读的系统账户，例如 `uid=keycloak,cn=sysaccounts,cn=etc,dc=idm,dc=example,dc=com`，按[[FreeIPA_LDAP_and_Kerberos_ZH#5. 应用绑定账户|绑定账户]]创建 |
+| Bind DN | 只读的系统账户，例如 `uid=keycloak,cn=sysaccounts,cn=etc,dc=idm,dc=example,dc=com`，按[[FreeIPA_LDAP_and_Kerberos_ZH#5. 应用绑定账户\|绑定账户]]创建 |
 | Users DN | `cn=users,cn=accounts,dc=idm,dc=example,dc=com` |
 | 用户名 / RDN 属性 | `uid` |
 | UUID 属性 | `ipaUniqueID` |
 | 用户对象类 | `inetOrgPerson, organizationalPerson` |
 | Edit mode | `READ_ONLY` |
 | 映射器 | 针对 `cn=groups,cn=accounts,dc=idm,dc=example,dc=com` 的组 LDAP 映射器；只有应用需要时才加只读的属性映射器（例如 `uidNumber`） |
+
+每项设置的含义，以及 Active Directory 下的取值，见[[LDAP_Identity_Providers_ZH#3. Keycloak 接 LDAP 的关键设置|身份提供方第 3 节]]。
 
 - Keycloak 必须为 LDAPS 信任 IdM CA。在 Kubernetes 中：让 `KC_TRUSTSTORE_PATHS` 指向来自 ConfigMap 的 CA（见 [[Kubernetes_Trust_FreeIPA_CA_ZH#5. 与 FreeIPA 通信的应用|Kubernetes 信任]]）。Keycloak 总是验证 LDAP 服务器的主机名。
 - 在 FreeIPA 中有 OTP 令牌的用户：如果设置了 `EnforceLDAPOTP`，LDAP 绑定需要密码+OTP；否则在 Keycloak 自己的流程中做 MFA（见[[FreeIPA_Users_Groups_and_Policy_ZH#9. 双因素、通行密钥与外部身份提供者|双因素]]）。

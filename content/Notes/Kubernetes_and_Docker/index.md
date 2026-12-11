@@ -6,6 +6,8 @@ title: "Kubernetes and Docker"
 
 Practical notes for building container images with Docker and running them on Kubernetes. Start with [[Kubernetes_and_Docker_Overview_EN|Kubernetes and Docker Overview]], which shows how the objects fit together, states the conventions every example follows, and gives a reading order. Every note below links to its Chinese version at the top.
 
+中文：从 [[Kubernetes_and_Docker_Overview_ZH|Kubernetes 与 Docker 总览]] 开始；每篇笔记顶部都有中文版链接。
+
 ## Docker
 
 Building images and running containers on one machine.

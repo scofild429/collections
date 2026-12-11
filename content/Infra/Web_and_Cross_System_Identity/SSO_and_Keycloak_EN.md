@@ -8,7 +8,7 @@ aliases:
 
 # Single Sign-On and Keycloak
 
-中文版：[[SSO_and_Keycloak_ZH]]
+中文版：[[SSO_and_Keycloak_ZH]] · Overview: [[Identity_and_PKI_Overview_EN|Identity and PKI Overview]]
 
 Single sign-on lets one login serve many applications. This note explains how that works, how long each session and token lives, what Keycloak is made of, and how Keycloak uses FreeIPA as its user directory. The protocol underneath (the OIDC code flow, tokens, JWT validation) is in [[OAuth2_OIDC_and_JWT_EN|OAuth 2.0, OIDC and JWT]].
 
@@ -40,7 +40,7 @@ sequenceDiagram
     P-->>B: Portal session cookie
     B->>J: First visit to JupyterHub
     J-->>B: Redirect to Keycloak
-    B->>K: Authorisation request; the browser sends the Keycloak SSO cookie
+    B->>K: Authorisation request (the browser sends the Keycloak SSO cookie)
     K-->>B: Session valid, no prompt: redirect with a new code
     B->>J: Callback with the code
     J->>K: Exchange the code
@@ -170,13 +170,15 @@ The image draws this server as `ipa.example.org`; with the deployment of the Fre
 |---|---|
 | Vendor | Red Hat Directory Server |
 | Connection URL | `ldaps://ipa01.idm.example.com ldaps://ipa02.idm.example.com` (space-separated fallbacks) |
-| Bind DN | A read-only system account, e.g. `uid=keycloak,cn=sysaccounts,cn=etc,dc=idm,dc=example,dc=com`, created as in [[FreeIPA_LDAP_and_Kerberos_EN#5. Application bind accounts|bind accounts]] |
+| Bind DN | A read-only system account, e.g. `uid=keycloak,cn=sysaccounts,cn=etc,dc=idm,dc=example,dc=com`, created as in [[FreeIPA_LDAP_and_Kerberos_EN#5. Application bind accounts\|bind accounts]] |
 | Users DN | `cn=users,cn=accounts,dc=idm,dc=example,dc=com` |
 | Username / RDN attribute | `uid` |
 | UUID attribute | `ipaUniqueID` |
 | User object classes | `inetOrgPerson, organizationalPerson` |
 | Edit mode | `READ_ONLY` |
 | Mappers | Group LDAP mapper on `cn=groups,cn=accounts,dc=idm,dc=example,dc=com`; read-only attribute mappers (e.g. `uidNumber`) only if applications need them |
+
+What each setting means, with the values for Active Directory, is in [[LDAP_Identity_Providers_EN#3. Keycloak LDAP settings|Identity Providers, section 3]].
 
 - Keycloak must trust the IdM CA for LDAPS. In Kubernetes: `KC_TRUSTSTORE_PATHS` pointing at the CA from a ConfigMap ([[Kubernetes_Trust_FreeIPA_CA_EN#5. Applications that talk to FreeIPA|Kubernetes trust]]). Keycloak always verifies the LDAP server's host name.
 - Users with an OTP token in FreeIPA: if `EnforceLDAPOTP` is set, an LDAP bind needs password+OTP; otherwise do MFA in Keycloak's own flow ([[FreeIPA_Users_Groups_and_Policy_EN#9. Two-factor, passkeys and external identity providers|two-factor]]).

@@ -98,4 +98,4 @@ The IP address finds the destination interface; the TCP/UDP port tells the opera
 | TCP (Transmission Control Protocol) | A reliable, ordered byte stream |
 | UDP (User Datagram Protocol) | Individual datagrams; the protocol itself guarantees neither delivery nor order |
 
-HTTPS can also run over QUIC, which uses UDP; the HTTPS examples in these notes assume TCP. To see which process listens on which port, use `ss`; see [[Linux_Network_Troubleshooting_EN#1. Commands by layer|Troubleshooting, section 1]].
+HTTPS can also run over QUIC, which uses UDP; the HTTPS examples in these notes assume TCP. To see which process listens on which port, use `ss`; see [[Linux_Network_Troubleshooting_EN#1. Commands by layer|Troubleshooting, section 1]]. Finding and stopping the process behind a port is in [[Linux_Processes_and_Ports_EN#2. Which process uses a port|Processes and Ports, section 2]].

@@ -64,6 +64,7 @@ flowchart LR
 - 绑定时会考虑存储类、容量、访问模式、卷模式及其他约束。`volumeName` 指定一个特定的 PV，但不会跳过兼容性检查。
 - 关键字段：PV 上的 `spec.capacity.storage` 和 `spec.persistentVolumeReclaimPolicy`；PVC 上的 `spec.resources.requests.storage`。
 - `Retain` 保留存储，等待手动回收；`Delete` 在供应器支持时，请求删除卷及其后端存储。
+- 一个真实的动态供应器，即带 CephFS 和 RBD StorageClass 的 Ceph CSI，见 [[Ceph_CSI_on_Kubernetes_ZH|Kubernetes 上的 Ceph CSI]]。
 - 保护性 finalizer 会推迟删除正在使用的 PVC 或已绑定的 PV。删除存储之前，先停止使用它的工作负载。
 
 参见 [持久卷](https://kubernetes.io/docs/concepts/storage/persistent-volumes/)。

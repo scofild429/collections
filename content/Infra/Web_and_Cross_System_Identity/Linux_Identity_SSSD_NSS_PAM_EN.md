@@ -8,9 +8,9 @@ aliases:
 
 # Linux Identity: SSSD, NSS and PAM
 
-中文版：[[Linux_Identity_SSSD_NSS_PAM_ZH]]
+中文版：[[Linux_Identity_SSSD_NSS_PAM_ZH]] · Overview: [[Identity_and_PKI_Overview_EN|Identity and PKI Overview]]
 
-Keycloak gives **web applications** a central identity; SSSD gives **Linux** one. This note explains the client side of a FreeIPA domain: how NSS answers "who is this user?", how PAM answers "may they log in?", and how SSSD connects both to FreeIPA and caches the answers. What happens on the wire between SSSD and the IdM servers (LDAP lookups, Kerberos exchanges) is in [[FreeIPA_LDAP_and_Kerberos_EN#11.1 SSH login with a password on a Kubernetes node|LDAP and Kerberos §11.1]]; the HBAC and sudo rules SSSD enforces are defined in [[FreeIPA_Users_Groups_and_Policy_EN|Users, Groups and Policy]].
+Keycloak gives **web applications** a central identity; SSSD gives **Linux** one. This note explains the client side of a FreeIPA domain: how NSS answers "who is this user?", how PAM answers "may they log in?", and how SSSD connects both to FreeIPA and caches the answers. What happens on the wire between SSSD and the IdM servers (LDAP lookups, Kerberos exchanges) is in [[FreeIPA_LDAP_and_Kerberos_EN#11.1 SSH login with a password on a Kubernetes node|LDAP and Kerberos §11.1]]; the HBAC and sudo rules SSSD enforces are defined in [[FreeIPA_Users_Groups_and_Policy_EN|Users, Groups and Policy]]. Connecting SSSD to a plain LDAP directory (OpenLDAP, 389 DS) or to Active Directory instead is in [[LDAP_Linux_Integration_EN#4. Configuring SSSD|Linux and LDAP, section 4]].
 
 ![Unified identity workflow (A3). Band B, the Linux path, is the subject of this note: steps B1–B15 follow one SSH password login through sshd, NSS, PAM, SSSD and FreeIPA](Identity_Workflow_A3.svg)
 
@@ -27,7 +27,7 @@ A stand-alone Linux system keeps its users in files:
 | `/etc/group`, `/etc/gshadow` | Groups and their members |
 | `/etc/sudoers` | sudo rules |
 
-On a cluster with many hosts and users, keeping these files identical everywhere is impractical, and a UID that differs between two hosts breaks file ownership on shared storage. With FreeIPA, identities are managed **once**, centrally; SSSD on each host fetches them on demand and nothing is copied into `/etc/passwd`. A host joins the domain with `ipa-client-install`, which writes the keytab, `sssd.conf`, `krb5.conf` and selects the authselect profile ([[FreeIPA_Client_Enrollment_EN#1. What enrolment does|what enrolment does]]).
+On a cluster with many hosts and users, keeping these files identical everywhere is impractical, and a UID that differs between two hosts breaks file ownership on shared storage. With FreeIPA, identities are managed **once**, centrally; SSSD on each host fetches them on demand and nothing is copied into `/etc/passwd`. A host joins the domain with `ipa-client-install`, which writes the keytab, `sssd.conf`, `krb5.conf` and selects the authselect profile ([[FreeIPA_Client_Enrollment_EN#1. What enrolment does|what enrolment does]]). Managing local users and groups on a single machine is in [[Linux_Hostname_and_Users_EN#2. Users, groups and root|Hostname, Users and the Root Account, section 2]].
 
 ## 2. The pieces
 
@@ -194,7 +194,7 @@ sequenceDiagram
     U->>D: B5 password, inside the encrypted channel
     D->>P: B6 pam_authenticate
     P->>S: pam responder
-    S->>F: B7–B9 krb5_child: AS-REQ → TGT; TGS-REQ for host/node01
+    S->>F: B7–B9 krb5_child: AS-REQ → TGT, then TGS-REQ for host/node01
     S->>S: B10 check the ticket with /etc/krb5.keytab, TGT into KCM, cache a credential hash
     S-->>P: B11 PAM_SUCCESS
     D->>P: B12 pam_acct_mgmt
@@ -224,7 +224,7 @@ AuthorizedKeysCommandUser nobody
 | SSH public key | sshd verifies the key itself; `sss_ssh_authorizedkeys` supplies alice's keys from IdM. The PAM `auth` stack is skipped, but `account` (HBAC) and `session` still run. **No TGT** is obtained: run `kinit` for Kerberised services |
 | Kerberos / GSSAPI | A client with a TGT gets a `host/node01` ticket, which sshd checks with its keytab. `GSSAPIDelegateCredentials yes` forwards the TGT. PAM `account` still applies |
 | Password + OTP | For users with a token, password and OTP are typed together; `pam_sss` passes them into an armoured (FAST) Kerberos exchange |
-| Host authentication | The client should check the server's host key: IdM publishes host keys through SSSD (`sss_ssh_knownhostsproxy` / `sss_ssh_knownhosts`) and optionally SSHFP records, so no trust on first use ([[SSH_Host_and_User_Keys_EN#8. SSH in a FreeIPA domain|SSH in a FreeIPA domain]]) |
+| Host authentication | The client should check the server's host key: IdM publishes host keys through SSSD (`sss_ssh_knownhostsproxy` / `sss_ssh_knownhosts`) and optionally SSHFP records, so no trust on first use ([[SSH_Host_and_User_Keys_EN#8. SSH in a FreeIPA domain\|SSH in a FreeIPA domain]]) |
 
 ### 7.2 When a login is refused
 

@@ -50,7 +50,7 @@ GitLab, Jenkins, Grafana, Harbor and others name the fields of their LDAP settin
 
 A `pg_hba.conf` line that uses search then bind:
 
-```
+```text
 host  all  all  10.0.0.0/8  ldap ldapserver=ldap.example.com ldapscheme=ldaps ldapbasedn="ou=People,dc=example,dc=com" ldapsearchattribute=uid ldapbinddn="cn=svc-pg,ou=Services,dc=example,dc=com" ldapbindpasswd="********"
 ```
 

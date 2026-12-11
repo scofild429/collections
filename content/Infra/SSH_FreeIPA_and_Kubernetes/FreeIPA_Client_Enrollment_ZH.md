@@ -5,7 +5,7 @@ unlisted: true
 
 # FreeIPA 客户端注册：Rocky、Kubernetes 节点与 Ubuntu
 
-English version: [[FreeIPA_Client_Enrollment_EN]]
+English version: [[FreeIPA_Client_Enrollment_EN]] · 总览：[[Identity_and_PKI_Overview_ZH|身份与 PKI 总览]]
 
 注册把一台 Linux 主机变成 IdM 客户端：它获得一个 Kerberos 身份，信任 IdM CA，并通过 SSSD 解析和认证 IdM 用户。本篇注册 Rocky Linux 10 主机、Kubernetes 节点和一台个人 Ubuntu 工作站，并介绍 automount 和重新注册。谁可以登录到哪里，由[[FreeIPA_Users_Groups_and_Policy_ZH|用户、组与访问策略]]中的策略决定；登录时 SSSD 内部发生了什么，见 [[Linux_Identity_SSSD_NSS_PAM_ZH|Linux 身份：SSSD、NSS 与 PAM]]。
 
@@ -52,7 +52,7 @@ sudo ipa-client-install --unattended --mkhomedir --password='ONE-TIME-PASSWORD' 
 | `--principal=… --password=…` | 用有权限用户的凭据注册，而不是一次性密码 |
 | `--enable-dns-updates` | 客户端自己更新 A/PTR 记录（GSS-TSIG；仅限集成 DNS） |
 | `--mkhomedir` | 首次登录时创建主目录（`oddjob-mkhomedir`） |
-| `--server` | 把客户端固定到指定服务器并禁用 DNS 发现：避免使用（见[[FreeIPA_Replicas_and_Topology_ZH#5. 客户端如何得知新服务器|原因]]） |
+| `--server` | 把客户端固定到指定服务器并禁用 DNS 发现：避免使用（见[[FreeIPA_Replicas_and_Topology_ZH#5. 客户端如何得知新服务器\|原因]]） |
 | `--ntp-server`、`-N` | 时间配置 |
 | `--force-join` | 覆盖已有主机条目重新注册 |
 | `--keytab=/etc/krb5.keytab` | 用已有的主机 keytab 非交互地重新注册 |
@@ -84,7 +84,7 @@ authselect current             # 必须选中 'sssd' 配置文件
 | 能带来 | 不能做 |
 |---|---|
 | 用 IdM 账户 SSH 登录节点，由 HBAC 和 sudo 规则控制 | 让 Pod 成为 IdM 客户端：容器看不到宿主机的 SSSD |
-| 每个节点的信任库中都有 IdM 根 CA（例如用于使用 IdM 证书的镜像仓库） | 向 Kubernetes API 认证用户（那是经由 Keycloak 的 OIDC：见[[Identity_Across_Kubernetes_HPC_CephFS_ZH|跨系统身份]]） |
+| 每个节点的信任库中都有 IdM 根 CA（例如用于使用 IdM 证书的镜像仓库） | 向 Kubernetes API 认证用户（那是经由 Keycloak 的 OIDC：见[[Identity_Across_Kubernetes_HPC_CephFS_ZH\|跨系统身份]]） |
 | 节点上数字 ID 对应一致的用户名和组名（CephFS 挂载、`hostPath`） | 改变 kubelet 或容器运行时 |
 
 ### 3.2 Kubespray 与主机名
@@ -170,7 +170,7 @@ ipa host-add k8s-w01.idm.example.com --random          # 打印 "Random password
 # 在 k8s-w01 上
 sudo dnf -y install ipa-client
 sudo ipa-client-install --unattended --domain=idm.example.com --realm=IDM.EXAMPLE.COM \
-  --password='<一次性密码>' --mkhomedir \
+  --password='ONE-TIME-PASSWORD' --mkhomedir \
   --ntp-server=ntp1.example.com --ntp-server=ntp2.example.com
 ```
 
@@ -189,10 +189,10 @@ ssh bob@k8s-w01.idm.example.com                # 从 bob 的工作站登录；�
 
 | 需求 | 做法 |
 |---|---|
-| 信任 IdM 的 TLS（LDAPS、HTTPS） | 用 ConfigMap 提供已验证的 `ca.crt`：见 [[Kubernetes_Trust_FreeIPA_CA_ZH|Kubernetes：信任 FreeIPA CA]] |
-| 解析 `*.idm.example.com`，访问服务器 | CoreDNS 转发和 NetworkPolicy 出站规则：见[[Kubernetes_Trust_FreeIPA_CA_ZH#6. 从 Pod 到 FreeIPA 的网络路径|从 Pod 出发的网络路径]] |
-| 查询用户、校验密码（JupyterHub、Keycloak） | 使用系统账户的 LDAPS：见[[FreeIPA_LDAP_and_Kerberos_ZH#5. 应用绑定账户|绑定账户]] |
-| 以用户的 UID/GID 运行 | 由 spawner 根据 IdM 设置 `runAsUser`/`runAsGroup`：见[[Identity_Across_Kubernetes_HPC_CephFS_ZH|跨系统身份]] |
+| 信任 IdM 的 TLS（LDAPS、HTTPS） | 用 ConfigMap 提供已验证的 `ca.crt`：见 [[Kubernetes_Trust_FreeIPA_CA_ZH\|Kubernetes：信任 FreeIPA CA]] |
+| 解析 `*.idm.example.com`，访问服务器 | CoreDNS 转发和 NetworkPolicy 出站规则：见[[Kubernetes_Trust_FreeIPA_CA_ZH#6. 从 Pod 到 FreeIPA 的网络路径\|从 Pod 出发的网络路径]] |
+| 查询用户、校验密码（JupyterHub、Keycloak） | 使用系统账户的 LDAPS：见[[FreeIPA_LDAP_and_Kerberos_ZH#5. 应用绑定账户\|绑定账户]] |
+| 以用户的 UID/GID 运行 | 由 spawner 根据 IdM 设置 `runAsUser`/`runAsGroup`：见[[Identity_Across_Kubernetes_HPC_CephFS_ZH\|跨系统身份]] |
 
 ## 4. 个人 Ubuntu 工作站（Ubuntu 26.04 LTS）
 

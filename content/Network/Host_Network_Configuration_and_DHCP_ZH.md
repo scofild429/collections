@@ -51,6 +51,8 @@ sequenceDiagram
 - 得到的是有期限的 **Lease（租约）**，客户端之后需要续租。
 - 续租不一定重新走完整四步，也不是每条 DHCP 消息都必须广播。
 
+每条消息的地址和端口、续租计时器 T1 和 T2，以及为什么一台主机能续租并不证明新客户端能得到服务，见[[DHCP_Exchange_Relay_and_Scopes_ZH#2. DORA 交互|DHCP：交互过程、中继与作用域选择，第 2、3 节]]。
+
 ## 4. DHCP 中继
 
 如果 DHCP 服务器在其他子网，通常由 DHCP Relay（中继）把请求转交给服务器。路由器并不是直接把本地广播扩散到所有网络。
@@ -60,6 +62,8 @@ flowchart LR
     C["VLAN 20 中的客户端"] -->|"广播 Discover"| R["DHCP 中继"]
     R -->|"单播给服务器"| S["其他子网中的 DHCP 服务器"]
 ```
+
+中继把自己在客户端所在 VLAN 中的地址写进 `giaddr` 字段，服务器据此选择作用域，见[[DHCP_Exchange_Relay_and_Scopes_ZH#4. 客户端如何找到正确的服务器和地址池|DHCP 第 4 节]]。
 
 ## 5. 拿到租约不等于能通信
 

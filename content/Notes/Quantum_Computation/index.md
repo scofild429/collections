@@ -6,6 +6,8 @@ title: "Quantum Computation"
 
 An introduction to quantum computation, from a single qubit to the first quantum algorithm. Each note builds on the previous ones, so read them in order; [[Quantum_Computation_Overview_EN|Quantum Computation Overview]] shows how they depend on each other. Every note below links to its Chinese version at the top.
 
+中文：从 [[Quantum_Computation_Overview_ZH|量子计算总览]] 开始；每篇笔记顶部都有中文版链接。
+
 ## Foundations
 
 The states, gates and measurements that every later note uses.

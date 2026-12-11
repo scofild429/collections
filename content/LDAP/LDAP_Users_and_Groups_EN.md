@@ -143,3 +143,5 @@ A disabled or locked account fails to Bind, so the login itself needs no extra c
 | Disabled accounts | Depends on the server: ppolicy, `nsAccountLock` | Bit 2 of `userAccountControl` |
 | Most entries per search | 500 by default | 1000 per page |
 | Ports | 389, 636 | 389, 636, plus 3268 and 3269 for the Global Catalog |
+
+FreeIPA, built on 389 DS, manages these entries with its own `ipa` commands, including POSIX, non-POSIX and external groups and automatic membership; see [[FreeIPA_Users_Groups_and_Policy_EN#3. Groups|FreeIPA Users, Groups and Access Policy, section 3]].

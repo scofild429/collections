@@ -81,7 +81,7 @@ Some attributes are maintained by the server itself. They do not appear in searc
 
 LDIF (RFC 2849) is the plain-text format used for import, export and command-line tools. Each entry is one block that starts with `dn:`, and blocks are separated by blank lines.
 
-```
+```text
 dn: uid=zhangsan,ou=People,dc=example,dc=com
 objectClass: top
 objectClass: person
@@ -108,7 +108,7 @@ title:: 5ZCO56uv5bel56iL5biI
 
 **LDIF can also describe changes.** This record replaces the title and adds a second mail address; a line with a single `-` separates the two changes:
 
-```
+```text
 dn: uid=zhangsan,ou=People,dc=example,dc=com
 changetype: modify
 replace: title

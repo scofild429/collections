@@ -26,6 +26,8 @@ sequenceDiagram
   S-->>C: 允许访问，不传密码
 ```
 
+完整的交换过程，包括 AS 和 TGS 两步、keytab 和票据有效期，见[[FreeIPA_LDAP_and_Kerberos_ZH#10. Kerberos 要点|FreeIPA 的 LDAP 与 Kerberos 第 10 节]]，那里以 FreeIPA 为例。
+
 ## 2. 一台服务器两个角色
 
 AD 的域控既是 LDAP 服务器也是 KDC：账号、由密码派生的密钥、服务主体名称（SPN）都存在目录里，KDC 从这里读。
@@ -81,3 +83,5 @@ sequenceDiagram
 | 时钟 | 客户端和服务器时钟相差不能超过 5 分钟 |
 | DNS | 正向和反向解析都要对 |
 | SPN | 不能缺，也不能重复 |
+
+为什么时钟和 DNS 如此重要，见[[FreeIPA_LDAP_and_Kerberos_ZH#11.7 为什么 DNS 和时间很重要|FreeIPA 的 LDAP 与 Kerberos 第 11.7 节]]。

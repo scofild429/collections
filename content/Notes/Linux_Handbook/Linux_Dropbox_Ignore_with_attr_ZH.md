@@ -42,9 +42,9 @@ sudo apt install attr
 | `getfattr` | 读取属性 | `user.com.dropbox.ignored`（完整名称） |
 | `setfattr` | 设置或删除属性 | `user.com.dropbox.ignored`（完整名称） |
 
-### 拆解 Dropbox 的命令
+### 2.1 拆解 Dropbox 的命令
 
-```
+```text
 attr  -s com.dropbox.ignored  -V 1  ~/Dropbox/quartz/node_modules
 │     │  │                    │  │  └─ 目标文件或文件夹（唯一需要改动的部分）
 │     │  │                    │  └──── 要保存的值：文本 "1"
@@ -74,7 +74,7 @@ setfattr -x user.com.dropbox.ignored PATH        # 删除
 
 它们最终都调用同样的系统调用 `setxattr()` 和 `getxattr()`。Python 也可以：`os.setxattr(PATH, "user.com.dropbox.ignored", b"1")`。
 
-### 在临时文件上试一试
+### 2.2 在临时文件上试一试
 
 ```bash
 touch /tmp/demo.txt && attr -s mynote -V hello /tmp/demo.txt

@@ -5,11 +5,11 @@ unlisted: true
 
 # Kubernetes：在 Pod 中信任 FreeIPA CA
 
-English version: [[Kubernetes_Trust_FreeIPA_CA_EN]]
+English version: [[Kubernetes_Trust_FreeIPA_CA_EN]] · 总览：[[Identity_and_PKI_Overview_ZH|身份与 PKI 总览]]
 
 这是我们集群中最常见的需求：Pod 连接 Kubernetes 之外的 FreeIPA（HTTPS API、LDAPS），并且必须验证它的证书。Pod 只需要 FreeIPA 的一样东西：通过已认证渠道获得的**公开 CA 证书**（见[[FreeIPA_Certificate_Authority_ZH#5. 建立对 IdM CA 的初始信任|建立初始信任]]）。本篇通过 ConfigMap 分发它，用测试 Pod 证明它有效，让真实的应用使用它，打通网络路径，并在之后轮换它。需要*自己*的 IdM 证书的 Kubernetes 工作负载是相反的情况：见 [[Kubernetes_Workload_Certificates_ZH|Kubernetes 工作负载证书]]。
 
-![FreeIPA CA 到 Kubernetes 的工作流程（A3）。阶段 5–6（分发信任、Pod 作为 TLS 客户端）以及 C1–C4 区（应用设置、客户端检查、信任域、按层排障）是本篇的主题](FreeIPA_CA_Kubernetes_Workflow_A3.svg)
+![FreeIPA CA 到 Kubernetes 的工作流程（A3，英文）。阶段 5–6（分发信任、Pod 作为 TLS 客户端）以及 C1–C4 区（应用设置、客户端检查、信任域、按层排障）是本篇的主题](FreeIPA_CA_Kubernetes_Workflow_A3.svg)
 
 示例：FreeIPA 服务器 `ipa01/02/03.idm.example.com`（`192.168.1.50–52`），Kubernetes 节点位于 `192.168.1.0/24`，演示命名空间 `pki-demo`，已验证的 CA 文件 `./freeipa-ca.crt`。
 
@@ -333,7 +333,7 @@ flowchart TD
 | Kubernetes 集群 CA 信任 | 验证 Kubernetes API（以及部分基础设施端点） | kubeconfig 中的 CA 数据；Pod 中的 `kube-root-ca.crt`，仅用于 API |
 | 服务账户签名密钥 | 签发和验证服务账户 JWT | 控制平面；与 TLS CA 密钥不同 |
 | 服务账户令牌 | 让工作负载向 Kubernetes API 认证 | 开启自动挂载时的投射卷（`/var/run/secrets/kubernetes.io/serviceaccount/`） |
-| OIDC 签名密钥（JWKS） | 验证 OIDC/JWT 签名 | 身份提供者的 JWKS 端点；与 TLS 信任无关（见 [[OAuth2_OIDC_and_JWT_ZH|JWT]]） |
+| OIDC 签名密钥（JWKS） | 验证 OIDC/JWT 签名 | 身份提供者的 JWKS 端点；与 TLS 信任无关（见 [[OAuth2_OIDC_and_JWT_ZH\|JWT]]） |
 | Kerberos keytab | 认证一个 Kerberos 主体 | 受保护的主机或服务文件 |
 | CephX 密钥 | 认证并授权 Ceph 客户端 | 受保护的 keyring 或 CSI Secret |
 

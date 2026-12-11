@@ -81,6 +81,8 @@ default via 192.168.1.1 dev eth0
 
 在没有更具体路由或策略规则覆盖时，`10.0.0.5` 从 `ib0` 发出（`ib0` 是 IP over InfiniBand 接口）。**接口名本身不能证明可达**：链路层交付还需要相应的邻居 / 链路层机制正常工作。路由字段的完整说明见本机 `man ip-route` 或 [ip-route(8)](https://man7.org/linux/man-pages/man8/ip-route.8.html)。
 
+一台主机连着两个网络（主接口旁边再加一个 VLAN 接口）的完整案例见[[Multi_Homed_Route_Selection_ZH|多宿主主机的路由选择]]：为什么第二个网络不能带来第二条默认路由，以及反向路径过滤怎样丢弃非对称流量。
+
 ## 5. 最长前缀匹配
 
 在通常的基于目标地址的路由查找中，如果多条路由都匹配，系统优先选择前缀最长、范围最具体的一条，即 Longest Prefix Match（最长前缀匹配）。

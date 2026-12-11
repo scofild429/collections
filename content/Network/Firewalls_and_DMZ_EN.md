@@ -18,6 +18,8 @@ A firewall decides which traffic is allowed through and which is blocked. Polici
 | Internet → Compute | Deny direct access |
 | Internet → DMZ web server | Allow HTTPS (TCP 443) |
 
+The same decisions can also be made on each Linux host; opening and closing ports there with UFW or firewalld is in [[Linux_Firewall_UFW_and_firewalld_EN|Firewall: UFW or firewalld]].
+
 ## 2. A route is not permission
 
 Communication usually needs all of these at once:

@@ -6,7 +6,7 @@ aliases:
 
 # FreeIPA Server Installation on Rocky Linux 10
 
-中文版：[[FreeIPA_Server_Installation_ZH]]
+中文版：[[FreeIPA_Server_Installation_ZH]] · Overview: [[Identity_and_PKI_Overview_EN|Identity and PKI Overview]]
 
 This note installs the **first** IdM server of our domain: external DNS, integrated self-signed root CA. It prepares the Rocky Linux 10 VM, opens the firewall, runs the installer with the values from the [[FreeIPA_Overview_and_Planning_EN#5. Parameter sheet: settings and passwords|parameter sheet]], verifies the result and applies the day-1 settings. Section 8 covers the other installation scenarios (integrated DNS, externally signed CA, CA-less, HSM, encrypted DNS). Publishing the DNS records the installer generates is in [[FreeIPA_DNS_Records_EN|DNS Records]]; further servers are in [[FreeIPA_Replicas_and_Topology_EN|Replicas and Topology]].
 

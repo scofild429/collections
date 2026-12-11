@@ -37,7 +37,7 @@ And five problems that are solved separately:
 
 ## 2. Map of the notes
 
-The notes live in three folders: [[Infra/Cryptography_and_Certificates/index|Cryptography and Certificates]] (the foundations and this overview), [[Infra/SSH_FreeIPA_and_Kubernetes/index|SSH, FreeIPA and Kubernetes]], and [[Infra/Web_and_Cross_System_Identity/index|Web and Cross-System Identity]].
+The notes live in three folders: [[Infra/Cryptography_and_Certificates/index|Cryptography and Certificates]] (the foundations and this overview), [[Infra/SSH_FreeIPA_and_Kubernetes/index|SSH, FreeIPA and Kubernetes]], and [[Infra/Web_and_Cross_System_Identity/index|Web and Cross-System Identity]]. The LDAP protocol itself, independent of FreeIPA and with Active Directory as the main example, is covered in the [[LDAP_Overview_EN|LDAP notes]].
 
 ```mermaid
 flowchart LR

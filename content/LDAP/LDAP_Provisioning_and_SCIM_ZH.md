@@ -58,6 +58,8 @@ Content-Type: application/scim+json
 }
 ```
 
+这里的张三就是[[LDAP_Sample_Directory_ZH|示例目录]]里的那位员工。
+
 员工离职时，IdP 再发一个 PATCH 请求，把 `active` 改成 false。SCIM 2.0 里这个请求是这样的，路径里是该用户的 SCIM ID：
 
 ```http

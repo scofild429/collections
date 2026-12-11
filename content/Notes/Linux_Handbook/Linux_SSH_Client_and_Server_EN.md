@@ -19,6 +19,7 @@ ssh user@host                            # now logs in with the key
 - `ssh-copy-id localhost` installs your key for logging into **your own machine** as the current user, which tools that SSH to `localhost` need (e.g. Hadoop, some MPI setups).
 - Key login fails silently if permissions are too open: `chmod 700 ~/.ssh` and `chmod 600 ~/.ssh/authorized_keys ~/.ssh/id_ed25519`.
 - For scripts, use keys with `ssh-agent`, never a literal password.
+- For a whole cluster, where every node must log in to every other node, distribute the keys with Ansible as in [[SSH_Key_Mesh_for_Ansible_and_HPC_EN|SSH Key Mesh for Ansible and HPC]].
 
 ## 2. Client config: short host names
 

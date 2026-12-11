@@ -59,7 +59,7 @@ flowchart LR
   IPA <-->|"trust"| ADC
 ```
 
-The lesson from this line: LDAP is good at storing "who is who", but a complete identity system also needs Kerberos, certificates and DNS. AD and FreeIPA are both such combinations. How Kerberos and LDAP work together is in [[LDAP_Kerberos_EN|Kerberos and LDAP]].
+The lesson from this line: LDAP is good at storing "who is who", but a complete identity system also needs Kerberos, certificates and DNS. AD and FreeIPA are both such combinations. How Kerberos and LDAP work together is in [[LDAP_Kerberos_EN|Kerberos and LDAP]]. A real FreeIPA deployment, with its components on Rocky Linux 10 and the decisions fixed at installation, is described in [[FreeIPA_Overview_and_Planning_EN|FreeIPA Overview and Planning]].
 
 ## 5. Deployment options
 

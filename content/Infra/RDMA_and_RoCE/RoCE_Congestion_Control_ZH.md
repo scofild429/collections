@@ -5,7 +5,7 @@ unlisted: true
 
 # RoCE 拥塞控制：ECN、CNP、DCQCN 与 PFC
 
-English version: [[RoCE_Congestion_Control_EN]]
+English version: [[RoCE_Congestion_Control_EN]] · 总览：[[RDMA_RoCE_Overview_ZH|RDMA 与 RoCE 总览]]
 
 本篇解释流量到达队列的速度超过离开速度时会发生什么：ECN 如何标记问题，CNP 如何把消息带回发送端，DCQCN 如何让发送端降速，PFC 如何充当紧急刹车——以及这个刹车的代价。本篇假定读者已了解 [[Ethernet_Switch_Internals_ZH|Ethernet 交换机内部]] 中的基础知识（Buffer、Queue、优先级）；拥塞从哪里来，见 [[Data_Center_Fabric_ZH|数据中心 Fabric]]。
 

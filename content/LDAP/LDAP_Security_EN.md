@@ -85,6 +85,8 @@ Encryption only helps if the client checks the server's certificate:
 - Some libraries do not verify by default. Python's ldap3 is one, and verification has to be switched on explicitly ([[LDAP_Code_Examples_EN#1. Python with ldap3|Code Examples §1]]).
 - The `ldapsearch` that ships with macOS checks certificates against the system keychain ([[LDAP_Exploring_a_Directory_EN#7. TLS on macOS|Exploring §7]]).
 
+What a TLS client checks on every connection is in [[TLS_Handshake_and_Verification_EN#3. What the client checks on every connection|TLS Handshake and Verification, section 3]]; how to test an LDAPS or StartTLS endpoint with `openssl s_client` is in [[TLS_Handshake_and_Verification_EN#5. Testing a TLS endpoint|its section 5]].
+
 ## 5. Password storage and policy
 
 | Server | Where passwords are kept | Readable over LDAP? |
@@ -109,7 +111,7 @@ Take one rule: "the service account can read the People subtree, users can chang
 
 OpenLDAP keeps its rules in `olcAccess` attributes in `cn=config`:
 
-```
+```text
 # OpenLDAP (olcAccess in cn=config)
 olcAccess: {0}to attrs=userPassword
   by self write
@@ -133,7 +135,7 @@ olcAccess: {1}to dn.subtree="ou=People,dc=example,dc=com"
 
 389 DS writes the rule as an `aci` attribute on the entry:
 
-```
+```text
 # 389 DS (an aci attribute written on the entry)
 aci: (targetattr="cn || mail || uid")(version 3.0; acl "svc-myapp read";
   allow (read, search, compare)

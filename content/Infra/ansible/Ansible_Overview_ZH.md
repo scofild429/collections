@@ -15,7 +15,7 @@ Ansible 从一台控制节点配置许多机器。你用 YAML 描述期望的状
 
 海报面板 A 展示了整个系统：**一台控制节点把工作推送给许多受管节点**。
 
-**控制节点**是运行 Ansible 的机器（Linux、macOS 或 WSL）。只有它需要安装 `ansible-core` 和 Python。项目的输入都是纯文本文件，放在 Git 里管理：
+**控制节点**是运行 Ansible 的机器（Linux、macOS 或 WSL）。只有它需要安装 `ansible-core` 和 Python；在 Ubuntu 上可以[[Ubuntu_pipx_Python_Applications_ZH#3. 用 pipx 安装 Ansible|用 pipx 安装 Ansible]]。项目的输入都是纯文本文件，放在 Git 里管理：
 
 | 输入 | 内容 | 详见 |
 |---|---|---|
@@ -123,7 +123,7 @@ sequenceDiagram
 | O | 角色、include、集合 | [[Ansible_Roles_ZH\|角色]]；[[Ansible_Collections_ZH\|集合]] |
 | P、Q | 命令行、好习惯 | [[Ansible_Command_Line_ZH\|命令行]] |
 
-同样两页的 PDF 版本是 `ansible_summary.pdf`（两页合一）、`page1.pdf` 和 `page2.pdf`。
+两页也合在一个 PDF 里，便于打印：[[ansible_summary.pdf]]。
 
 ## 5. 阅读顺序
 
@@ -138,7 +138,7 @@ sequenceDiagram
 9. [[Ansible_Collections_ZH|集合]]：打包、安装和组合内容。
 10. [[Ansible_Command_Line_ZH|命令行]]：各个命令，以及每次变更的安全流程。
 
-控制节点的 SSH 密钥准备见 [[SSH_Key_Mesh_for_Ansible_and_HPC_ZH|用于 Ansible 与 HPC 的 SSH 密钥网]]。Helm release 也可以由 Ansible 驱动：[[Helm_Automation_with_Ansible_ZH|用 Ansible 自动化 Helm]]。
+控制节点的 SSH 密钥准备见 [[SSH_Key_Mesh_for_Ansible_and_HPC_ZH|用于 Ansible 与 HPC 的 SSH 密钥网]]。Helm release 也可以由 Ansible 驱动：[[Helm_Automation_with_Ansible_ZH|用 Ansible 自动化 Helm]]，属于 [[Helm_Overview_ZH|Helm 笔记]]。
 
 ## 6. 何时创建哪种构件
 
@@ -183,12 +183,12 @@ Collection:  mylab.infrastructure
 Playbook:    site.yml
 
 PLAYBOOK
-  ├── calls ROLE(s)
-  │     └── runs TASK(s)
-  │            └── invoke MODULE(s)
-  └── can run TASK(s) directly
+  ├── 调用 ROLE
+  │     └── 运行 TASK
+  │            └── 调用 MODULE
+  └── 也可以直接运行 TASK
 
-COLLECTION = a package/namespace that can provide ROLES + MODULES + PLUGINS
+COLLECTION = 可以提供 ROLES + MODULES + PLUGINS 的包/命名空间
 ```
 
 **一句话总结：模块执行操作；角色组织操作；集合打包可复用的 Ansible 内容；playbook 在多台主机上编排这一切。**

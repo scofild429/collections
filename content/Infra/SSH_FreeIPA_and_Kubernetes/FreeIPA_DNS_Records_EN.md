@@ -6,7 +6,7 @@ aliases:
 
 # FreeIPA DNS Records: External PowerDNS and Integrated DNS
 
-中文版：[[FreeIPA_DNS_Records_ZH]]
+中文版：[[FreeIPA_DNS_Records_ZH]] · Overview: [[Identity_and_PKI_Overview_EN|Identity and PKI Overview]]
 
 IdM depends on DNS more than on anything else: Kerberos and certificates bind identities to host names, and clients find the servers through SRV records. This note lists every record IdM needs, shows how to publish them on our external PowerDNS server (and the alternatives), and how to verify them. Section 9 covers the integrated DNS server for deployments that use it. Name resolution in general (resolvers, zones, `dig`) is in [[DNS_and_Name_Resolution_EN|DNS and Name Resolution]].
 

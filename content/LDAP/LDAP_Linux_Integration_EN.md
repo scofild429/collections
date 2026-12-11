@@ -12,7 +12,7 @@ A Linux server can take its accounts, groups, sudo rules and SSH keys from the s
 
 The same entry can serve Windows and Linux at once. Add the classes `posixAccount` (RFC 2307) and `ldapPublicKey` to the user entry, and Linux gets everything it needs for a login:
 
-```
+```text
 dn: uid=zhangsan,ou=People,dc=example,dc=com
 objectClass: inetOrgPerson
 objectClass: posixAccount
@@ -39,7 +39,7 @@ Groups for Linux are usually `posixGroup` entries with a `gidNumber` ([[LDAP_Use
 
 sudo rules can live in the directory too. A `sudoRole` entry describes who may run which commands on which machines:
 
-```
+```text
 dn: cn=ops-restart,ou=SUDOers,dc=example,dc=com
 objectClass: top
 objectClass: sudoRole
@@ -67,6 +67,8 @@ flowchart LR
   PAM --> S
   S --> B["LDAP, Kerberos or AD"]
 ```
+
+How NSS, PAM and SSSD answer each step of a login, how the cache and offline logins work, and what to check when a login is refused are explained for a FreeIPA domain in [[Linux_Identity_SSSD_NSS_PAM_EN|Linux Identity: SSSD, NSS and PAM]].
 
 ## 4. Configuring SSSD
 

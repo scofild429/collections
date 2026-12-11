@@ -5,9 +5,9 @@ unlisted: true
 
 # DHCP：交互过程、中继与作用域选择
 
-English version: [[DHCP_Exchange_Relay_and_Scopes_EN]]
+English version: [[DHCP_Exchange_Relay_and_Scopes_EN]] · 索引：[[VLAN/index|VLAN 3032 笔记]]
 
-客户端只需要 `dhcp4: true`，最终却能从正确服务器的正确地址池拿到地址。本篇说明谁决定 VLAN 的子网、DORA 交互过程、广播怎样经中继找到服务器、服务器怎样选择作用域，以及客户端收到了什么。客户端收不到应答时如何排查见[[VLAN_Interface_DHCP_Troubleshooting_ZH|排查 VLAN 接口]]；netplan 一侧见 [[Netplan_VLAN_Interface_ZH#3. vlans 配置块|Netplan VLAN 接口第 3 节]]。
+客户端只需要 `dhcp4: true`，最终却能从正确服务器的正确地址池拿到地址。本篇说明谁决定 VLAN 的子网、DORA 交互过程、广播怎样经中继找到服务器、服务器怎样选择作用域，以及客户端收到了什么。客户端收不到应答时如何排查见[[VLAN_Interface_DHCP_Troubleshooting_ZH|排查 VLAN 接口]]；netplan 一侧见 [[Netplan_VLAN_Interface_ZH#3. vlans 配置块|Netplan VLAN 接口第 3 节]]。基础知识，即每台主机需要的四项参数以及静态配置与 DHCP 的区别，见[[Host_Network_Configuration_and_DHCP_ZH|主机网络配置：静态地址与 DHCP]]。
 
 ## 1. 谁决定 VLAN 的子网
 
@@ -88,13 +88,13 @@ host node01-ceph {
 ```
 
 ```json
-// Kea (inside the 10.107.32.0 subnet of kea-dhcp4.conf)
+// Kea（放在 kea-dhcp4.conf 中 10.107.32.0 子网的定义里）
 "reservations": [
   { "hw-address": "7c:c2:55:42:72:98", "ip-address": "10.107.32.<free>", "hostname": "node01" }
 ]
 ```
 
-（Kea 的这段放在 `kea-dhcp4.conf` 中 `10.107.32.0` 子网的定义里。）netplan 中的 `dhcp-identifier: mac` 让客户端以 MAC 作为客户端 ID 发送，因此基于 MAC 的保留能够匹配（见 [[Netplan_VLAN_Interface_ZH#3. vlans 配置块|Netplan 第 3 节]]）。
+netplan 中的 `dhcp-identifier: mac` 让客户端以 MAC 作为客户端 ID 发送，因此基于 MAC 的保留能够匹配（见 [[Netplan_VLAN_Interface_ZH#3. vlans 配置块|Netplan 第 3 节]]）。
 
 ## 7. 客户端知道什么、收到什么
 
@@ -105,7 +105,5 @@ host node01-ceph {
 ```bash
 sudo cat /run/systemd/netif/leases/*          # ADDRESS=, NETMASK=, SERVER_ADDRESS=, ROUTER=, DNS=
 sudo tcpdump -i vlan3032 -n -v port 67 or port 68
-#   Server-ID → who answered;  giaddr / relay → came through a relay;  Your-IP → the offered address
+#   Server-ID → 谁应答的；有 giaddr / relay → 经过了中继；Your-IP → 提供的地址
 ```
-
-（抓包中：`Server-ID` 表示谁应答了；有 `giaddr` / relay 表示经过了中继；`Your-IP` 是提供的地址。）

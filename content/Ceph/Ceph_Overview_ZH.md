@@ -60,9 +60,9 @@ flowchart TD
 
 | 海报 | 文件 | 内容 |
 |---|---|---|
-| **Ceph at a glance** | `Ceph_Structure.svg`（第 1 页）、`Ceph_Structure.pdf`（第 1、2 页） | 第 1 页：面板 ① 数据路径、② CephFS 的三种视图、③ 副本与纠删码、④ 一台主机宕机、⑦ 访问控制。第 2 页：⑤ 后端上的 CephFS、⑥ 故障与恢复、⑧ 命名空间与 PG、⑨ 挂载、⑩ 权限、⑪–⑭ Ceph CSI、⑮ 命令参考 |
-| **Ceph Overview** | `Ceph_Storage.svg`、`Ceph_Storage.pdf` | 第 1 页：第 01–05 节，存储基础与架构。第 2 页：第 06–14 节，访问、CephX 与 Kubernetes CSI |
-| **Ceph administration** | `Ceph_Commands.svg`、`Ceph_Commands.pdf` | 第 1 页：第 01–08 节，集群核心与数据放置，附状态表。第 2 页：第 09–16 节，存储服务、安全与运维，另有四个操作手册 |
+| **Ceph at a glance** | `Ceph_Structure.svg`（第 1 页）、[[Ceph_Structure.pdf]]（第 1、2 页） | 第 1 页：面板 ① 数据路径、② CephFS 的三种视图、③ 副本与纠删码、④ 一台主机宕机、⑦ 访问控制。第 2 页：⑤ 后端上的 CephFS、⑥ 故障与恢复、⑧ 命名空间与 PG、⑨ 挂载、⑩ 权限、⑪–⑭ Ceph CSI、⑮ 命令参考 |
+| **Ceph Overview** | `Ceph_Storage.svg`、[[Ceph_Storage.pdf]] | 第 1 页：第 01–05 节，存储基础与架构。第 2 页：第 06–14 节，访问、CephX 与 Kubernetes CSI |
+| **Ceph administration** | `Ceph_Commands.svg`、[[Ceph_Commands.pdf]] | 第 1 页：第 01–08 节，集群核心与数据放置，附状态表。第 2 页：第 09–16 节，存储服务、安全与运维，另有四个操作手册 |
 
 ![Ceph at a glance 第 1 页（英文）：面板 ①–④ 和 ⑦](Ceph_Structure.svg)
 
@@ -104,4 +104,4 @@ flowchart TD
 7. [[Ceph_CSI_on_Kubernetes_ZH|Kubernetes 上的 Ceph CSI]]：为 Pod 提供 CephFS 和 RBD 卷。
 8. [[Ceph_Cluster_Operations_ZH|集群运维]]和 [[Ceph_OSD_Pool_and_PG_Administration_ZH|OSD、池与 PG 管理]]：日常运行集群。
 
-一个人的身份如何在 Linux、Slurm 和 Kubernetes 中成为 CephFS 上的 UID/GID，见 [[Identity_Across_Kubernetes_HPC_CephFS_ZH#7. CephFS 与共享家目录|跨 Kubernetes、HPC 与 CephFS 的身份]]。
+Kubernetes 一侧的 PV、PVC 和 StorageClass（Ceph CSI 接入的就是它们）的一般概念，见 [[K8s_Volumes_and_Persistent_Storage_ZH|Kubernetes 卷与持久存储]]。一个人的身份如何在 Linux、Slurm 和 Kubernetes 中成为 CephFS 上的 UID/GID，见 [[Identity_Across_Kubernetes_HPC_CephFS_ZH#7. CephFS 与共享家目录|跨 Kubernetes、HPC 与 CephFS 的身份]]。CephFS 与 HPC scratch 常用的并行文件系统（Lustre、IBM Storage Scale、BeeGFS）相比如何，见[[HPC_Parallel_File_Systems_ZH#7. 对比|并行与分布式文件系统第 7 节]]。

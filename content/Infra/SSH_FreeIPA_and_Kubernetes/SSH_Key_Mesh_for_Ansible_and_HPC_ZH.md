@@ -5,9 +5,9 @@ unlisted: true
 
 # 面向 Ansible 与 HPC 集群的 SSH 密钥网格
 
-English version: [[SSH_Key_Mesh_for_Ansible_and_HPC_EN]]
+English version: [[SSH_Key_Mesh_for_Ansible_and_HPC_EN]] · 总览：[[Identity_and_PKI_Overview_ZH|身份与 PKI 总览]]
 
-小型集群通常需要两类 SSH 信任：Ansible 控制机以管理员身份登录每个节点，集群账户则从每个节点登录其他每个节点（MPI、作业启动器）。本篇设计这种密钥架构，统计密钥对数量，说明如何在不关闭主机密钥检查的前提下建立初始信任，并给出一个经过测试、幂等的 Ansible playbook。SSH 的机制本身（主机密钥、用户密钥、`known_hosts`、`authorized_keys`）见 [[SSH_Host_and_User_Keys_ZH|SSH：主机密钥、用户密钥与 SSH 证书]]。
+小型集群通常需要两类 SSH 信任：Ansible 控制机以管理员身份登录每个节点，集群账户则从每个节点登录其他每个节点（MPI、作业启动器）。本篇设计这种密钥架构，统计密钥对数量，说明如何在不关闭主机密钥检查的前提下建立初始信任，并给出一个经过测试、幂等的 Ansible playbook。SSH 的机制本身（主机密钥、用户密钥、`known_hosts`、`authorized_keys`）见 [[SSH_Host_and_User_Keys_ZH|SSH：主机密钥、用户密钥与 SSH 证书]]；为单台机器手工设置密钥登录，见[[Linux_SSH_Client_and_Server_ZH#1. 密钥与免密登录|SSH 客户端与服务器第 1 节]]。
 
 在 FreeIPA 域中，这些大多是现成的：已注册主机从 IdM 获取彼此的主机密钥，IdM 用户可以用 Kerberos 票据登录（见 [[SSH_Host_and_User_Keys_ZH#8. FreeIPA 域中的 SSH|FreeIPA 域中的 SSH]]）。下面的网格适用于不受 IdM 管理的集群或本地服务账户。
 

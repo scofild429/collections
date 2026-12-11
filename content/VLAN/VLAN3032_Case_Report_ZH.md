@@ -5,7 +5,7 @@ unlisted: true
 
 # 案例报告：经由 VLAN 3032 访问网络 A
 
-English version: [[VLAN3032_Case_Report_EN]]
+English version: [[VLAN3032_Case_Report_EN]] · 索引：[[VLAN/index|VLAN 3032 笔记]]
 
 2026 年 12 月 7–8 日，`node01` 无法访问网络 A 中的 server 1，因为路由器上的防火墙/ACL 阻断了路由路径。我们的解决办法是：在网络 A 的 VLAN 3032 *内部*给 node01 一个自己的接口。本篇讲述整个过程：每一步看到了什么、得出了什么结论、还有什么没能解释、学到了什么。操作细节在所链接的主题笔记中：[[Connecting_Two_Subnets_ZH|连接两个子网]]、[[Netplan_VLAN_Interface_ZH|Netplan VLAN 接口]]和[[VLAN_Interface_DHCP_Troubleshooting_ZH|排查 VLAN 接口]]；概念见 [[VLAN_Tagging_and_Switch_Ports_ZH|VLAN 标签]]、[[Multi_Homed_Route_Selection_ZH|路由选择]]和 [[DHCP_Exchange_Relay_and_Scopes_ZH|DHCP]]。
 
@@ -137,7 +137,7 @@ flowchart LR
 - **第 11 步。** 你怀疑“需要保留”的理论，而且怀疑得对。我们准备了三个只在 node01 上就能做的测试（[[VLAN_Interface_DHCP_Troubleshooting_ZH#8. 从客户端探测 DHCP 服务器|排查第 8 节]]）。它们还揭示了一个微妙之处：另一台节点保住了租约，**并不**能证明新客户端会得到应答（[[DHCP_Exchange_Relay_and_Scopes_ZH#3. 续租不能证明新客户端能得到服务|DHCP 第 3 节]]）。在需要这些测试之前，重启就解决了问题。如果以后再次发生，它们仍是正确的下一步（[[VLAN_Interface_DHCP_Troubleshooting_ZH#9. 重启之前|排查第 9 节]]）。
 - **第 12 步。** 你问过 VLAN 的 DHCP 设置是否需要重启。原则上不需要：`netplan apply` 在运行时就会创建 VLAN 并启动其 DHCP 客户端。但各种测试留下的状态*可能*造成干扰，而重启会从 YAML 重新开始一切。不重启的干净重启方法见[[VLAN_Interface_DHCP_Troubleshooting_ZH#9.3 逐层温和重置|排查第 9.3 节]]。
   **结果：** ✅ **重启后，`vlan3032` 通过 DHCP 获得了一个 `10.107.32.x` 地址。** 不需要保留，所以你的判断是对的。重启为什么有效，见[[#6. 为什么重启前 DHCP 一直没有应答|第 6 节]]。
-- **第 13 步。** 最终检查全部通过（[[Netplan_VLAN_Interface_ZH#9. 验证结果|Netplan 第 9 节]]）：有一个来自 DHCP 租约的 `10.107.32.x` 地址，仍然恰好一行 `default via`，`ip route get <server 1 的网络 A IP>` 显示 `dev vlan3032` 且没有 `via`。剩下要做的事见[[#7. 遗留事项|第 7 节]]。
+- **第 13 步。** 最终检查全部通过（[[Netplan_VLAN_Interface_ZH#9. 验证结果|Netplan 第 9 节]]）：有一个来自 DHCP 租约的 `10.107.32.x` 地址，仍然恰好一行 `default via`，`ip route get SERVER1_IP`（`SERVER1_IP` 为 server 1 在网络 A 中的地址）显示 `dev vlan3032` 且没有 `via`。剩下要做的事见[[#7. 遗留事项|第 7 节]]。
 
 ## 6. 为什么重启前 DHCP 一直没有应答
 
@@ -182,7 +182,7 @@ flowchart LR
 | # | 位置 | 必须具备什么 | 状态 | 我们如何得知 |
 |---|---|---|---|---|
 | 1 | 交换机 | 定义了 VLAN 3032；node01 的端口承载它（带标签）；中间的 trunk 允许它 | ✅ | 收到带标签的 ARP + ping 成功。直接检查：`show vlan brief`、`show interfaces trunk`（Cisco），`display vlan`、`display port vlan`（华为/H3C） |
-| 2 | 路由器 / 网关 | 一个带网关 IP 的 VLAN 3032 接口；若服务器在别处，还要有 DHCP 中继 | ⚠️ 推断 | 另一台节点从中央服务器获得租约。直接检查：`arping -I vlan3032 <ROUTER from the lease>`（租约中的 ROUTER），或在路由器上看 `show ip interface brief` 和 `ip helper-address` |
+| 2 | 路由器 / 网关 | 一个带网关 IP 的 VLAN 3032 接口；若服务器在别处，还要有 DHCP 中继 | ⚠️ 推断 | 另一台节点从中央服务器获得租约。直接检查：`arping -I vlan3032 ROUTER_IP`（`ROUTER_IP` 为租约中的路由器地址），或在路由器上看 `show ip interface brief` 和 `ip helper-address` |
 | 3 | DHCP 服务器 | `10.107.32.x` 的作用域，带地址池和/或保留 | ✅ 存在，并为 node01 服务（重启后） | 另一台节点的租约；现在 node01 的租约 |
 | 4 | 路由器防火墙/ACL | VLAN 之间的规则 | 不需要 | node01 ↔ server 1 的流量一直在 VLAN 3032 内 |
 | 5 | 主机 | netplan 中的 `vlan3032` | ✅ | `networkctl status`、`ip route get` |
@@ -216,13 +216,13 @@ flowchart LR
 |---|---|
 | Kubernetes 节点*不必*与 Ceph public 网络共享 VLAN 或子网；*只要防火墙放行*，路由访问就可行 | 路由路径被防火墙/ACL 阻断，因此加入 VLAN 是切实可行的办法（[[Connecting_Two_Subnets_ZH#4. 经网关路由还是加入 VLAN\|比较]]） |
 | Ceph public 网络不必是默认路由 | `use-routes: false` 保留网络 C 的默认路由，只通过直连路由访问网络 A（[[Multi_Homed_Route_Selection_ZH#5. 只保留一条默认路由\|一条默认路由]]） |
-| 用 `ip route get` 查看本机的选路决定 | `ip route get <server 1 的网络 A IP>` → `dev vlan3032`，没有 `via` |
+| 用 `ip route get` 查看本机的选路决定 | `ip route get SERVER1_IP` → `dev vlan3032`，没有 `via` |
 
 **如果 `10.107.32.x` 就是 Ceph public 网络，下一步：**
 
 1. 确认 Ceph 公布的地址都在其中：`ceph mon dump`、`ceph fs dump`、`ceph osd dump`。
-2. 在 node01 上：`ip route get <mon-ip>` 必须显示 `dev vlan3032` 且没有 `via`。
-3. 经 VLAN 运行那篇笔记第 6 节中的定向 TCP 测试：`nc -vz -w 3 <mon-ip> 3300`，然后是公布的 MDS 和 OSD 端点。按那篇笔记的建议与安全团队协调，以免被当成端口扫描。
+2. 在 node01 上：`ip route get MON_IP`（`MON_IP` 为 `ceph mon dump` 中的一个 monitor 地址）必须显示 `dev vlan3032` 且没有 `via`。
+3. 经 VLAN 运行那篇笔记第 6 节中的定向 TCP 测试：`nc -vz -w 3 MON_IP 3300`，然后是公布的 MDS 和 OSD 端点。按那篇笔记的建议与安全团队协调，以免被当成端口扫描。
 4. **其他四台节点：** 每台都需要在其交换机端口上有 VLAN 3032（先用 `tcpdump -e … vlan 3032` 检查），再加上相同的 netplan 配置块。
 5. **Pod：** Ceph CSI 在节点上下文中挂载，所以源地址是节点的 `vlan3032` 地址。运行在 Pod *内部*的客户端取决于 CNI 的路由和 NAT（那篇笔记第 3.4 节）。
 
@@ -244,3 +244,28 @@ flowchart LR
 | 12 | **把证据和推断分开。** 标明测试证实了什么、你猜测了什么。一次修复（比如重启）并不能解释原因 | [[#6. 为什么重启前 DHCP 一直没有应答\|§6]] |
 | 13 | **重启之前，先记录状态，再逐层温和重置。** 否则证据会随问题一起消失 | [[VLAN_Interface_DHCP_Troubleshooting_ZH#9. 重启之前\|排查 §9]] |
 | 14 | **登记静态 IP 并让它们位于 DHCP 地址池之外**，同时留意 DHCP Snooping / IP Source Guard | [[Netplan_VLAN_Interface_ZH#10.2 静态配置块\|Netplan §10.2]] |
+
+## 12. 各主题在哪篇笔记中讲解
+
+案例依赖六篇主题笔记和一份速查表。下图显示从哪篇笔记读到哪篇；从与你的问题对应的那篇开始即可。适用于任何网络的一般背景（VLAN 与 VLAN 间路由、路由表、主机配置与 DHCP、排障）见[[Network_Overview_ZH|网络笔记]]。
+
+```mermaid
+flowchart LR
+    CASE["案例报告<br/>（本篇）"] --> CONN["连接<br/>两个子网"]
+    CASE --> NET["Netplan<br/>VLAN 接口"]
+    CASE --> TS["排查<br/>拿不到 DHCP 地址"]
+    CONN --> VLAN["VLAN 标签<br/>与交换机端口"]
+    NET --> ROUTE["多宿主主机的<br/>路由选择"]
+    TS --> DHCP["DHCP 交互、<br/>中继与作用域"]
+    TS --> CHEAT["速查表"]
+```
+
+| 笔记 | 内容 |
+|---|---|
+| [[Connecting_Two_Subnets_ZH\|连接两个子网]] | 测试两台主机是否共享二层、所有方案、走路由还是加入 VLAN |
+| [[Netplan_VLAN_Interface_ZH\|Netplan VLAN 接口]] | 逐键解释 `vlans:` 配置块、不重启即应用、验证、DHCP 与静态地址 |
+| [[VLAN_Interface_DHCP_Troubleshooting_ZH\|排查拿不到 DHCP 地址的 VLAN 接口]] | 自下而上的方法：带标签的帧、解读 Discover、检查服务器、静态测试、重启前先取证 |
+| [[VLAN_Tagging_and_Switch_Ports_ZH\|VLAN 标签与交换机端口]] | 802.1Q 标签、按 VLAN 转发、接入端口与干道端口、MAC 学习 |
+| [[Multi_Homed_Route_Selection_ZH\|多宿主主机的路由选择]] | 直连路由、最长前缀匹配、`ip route get`、一条默认路由、`rp_filter` |
+| [[DHCP_Exchange_Relay_and_Scopes_ZH\|DHCP：交互过程、中继与作用域选择]] | DORA、续租、中继与 `giaddr`、作用域与保留、租约文件 |
+| [[VLAN_Networking_Cheat_Sheet_ZH\|VLAN 与 DHCP 速查表]] | 所有命令和术语汇总一页，每项都链接到讲解 |

@@ -4,9 +4,9 @@ title: "VLAN Tagging and Switch Ports: How 802.1Q Works"
 
 # VLAN Tagging and Switch Ports: How 802.1Q Works
 
-中文版：[[VLAN_Tagging_and_Switch_Ports_ZH]]
+中文版：[[VLAN_Tagging_and_Switch_Ports_ZH]] · Index: [[VLAN/index|VLAN 3032 Notes]]
 
-A VLAN is a separate Layer-2 network that shares switch hardware with other VLANs. This note explains where the 802.1Q tag sits, how a switch forwards frames per VLAN, why direct traffic needs the same VLAN *and* the same subnet, how the tag can differ from port to port, and what a switch configures versus what it learns. How a Linux host joins a VLAN is in [[Netplan_VLAN_Interface_EN|Netplan VLAN Interface]]; how to test whether two hosts share a VLAN is in [[Connecting_Two_Subnets_EN#2. Test whether two subnets share Layer 2|Connecting Two Subnets, section 2]].
+A VLAN is a separate Layer-2 network that shares switch hardware with other VLANs. This note explains where the 802.1Q tag sits, how a switch forwards frames per VLAN, why direct traffic needs the same VLAN *and* the same subnet, how the tag can differ from port to port, and what a switch configures versus what it learns. How a Linux host joins a VLAN is in [[Netplan_VLAN_Interface_EN|Netplan VLAN Interface]]; how to test whether two hosts share a VLAN is in [[Connecting_Two_Subnets_EN#2. Test whether two subnets share Layer 2|Connecting Two Subnets, section 2]]. The general concepts, what a VLAN is, how it differs from a subnet and how traffic is routed between VLANs, are in [[VLANs_and_Inter_VLAN_Routing_EN|VLANs and Inter-VLAN Routing]].
 
 ## 1. The tag is in the Ethernet frame
 
@@ -47,7 +47,9 @@ For each incoming frame the switch:
 2. Looks up the destination MAC **only in that VLAN's table**, and forwards only to member ports of that VLAN.
 3. Floods broadcasts (ARP, DHCP Discover) **only within that VLAN**.
 
-A VLAN therefore behaves like a **separate switch sharing the same hardware**. It can stretch across many switches, as long as the trunks between them carry its ID. **Different VLANs never see each other at Layer 2, on any switch.** They meet only at a router.
+Steps 2 and 3 are the ordinary learning, forwarding and flooding rules of [[Ethernet_Switching_and_MAC_Tables_EN|Ethernet Switching]], applied to one VLAN at a time.
+
+A VLAN therefore behaves like a **separate switch sharing the same hardware**. It can stretch across many switches, as long as the trunks between them carry its ID. **Different VLANs never see each other at Layer 2, on any switch.** They meet only at a router, often an SVI on a Layer 3 switch (see [[VLANs_and_Inter_VLAN_Routing_EN#3. Routing between VLANs: L3 switches and SVIs|VLANs and Inter-VLAN Routing, section 3]]).
 
 | Communication | Path | Firewall involved? |
 |---|---|---|
@@ -91,7 +93,7 @@ A trunk with a native VLAN is how one cable can carry one network untagged and a
 
 ## 6. How switches learn MAC addresses
 
-What the switch **learns** automatically is MAC addresses. The first contact between node01 and server 1 goes like this:
+What the switch **learns** automatically is MAC addresses, by the rule in [[Ethernet_Switching_and_MAC_Tables_EN#1. Learning: source MAC to port|Ethernet Switching, section 1]]. Across two switches and a trunk, the first contact between node01 and server 1 goes like this:
 
 1. node01 doesn't know server 1's MAC, so it sends an ARP broadcast out of `vlan3032`, tagged 3032.
 2. Switch 2 floods it to its VLAN 3032 ports, including the uplink, and learns "node01's MAC: VLAN 3032, behind this port".

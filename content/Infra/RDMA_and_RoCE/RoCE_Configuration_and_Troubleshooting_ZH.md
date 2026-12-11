@@ -5,7 +5,7 @@ unlisted: true
 
 # RoCE 配置、部署验证与排障
 
-English version: [[RoCE_Configuration_and_Troubleshooting_EN]]
+English version: [[RoCE_Configuration_and_Troubleshooting_EN]] · 总览：[[RDMA_RoCE_Overview_ZH|RDMA 与 RoCE 总览]]
 
 本篇把概念落到实践：一个无损 RoCE 类别的参考配置、主机和交换机两侧必须一致的设置、自下而上的部署验证阶梯，以及出问题时应先看哪里。示例使用 NVIDIA ConnectX 网卡（`mlx5` 驱动）和 FS N9550-64D 交换机，与 A3 海报（[rdma_network_A3.pdf](rdma_network_A3.pdf)）一致，海报中的标签 S1–S8 和检查项 1–13 与下文表格一一对应。命令、计数器名称，以及 CNP DSCP 48 / Priority 6、MTU 9000 / 9216 和 GID Index 等取值，是常见的 NVIDIA RoCE 默认设置；请按自己的驱动版本、网卡和交换机确认。
 
@@ -62,57 +62,57 @@ PFC PAUSE 只针对 Priority 3 发回 A——其他类别继续发送——直�
 | S1 | 链路 | 速率 / FEC、线缆 | 端口速率 / FEC / Breakout | 链路 down、CRC 错误、速率低 | 2 |
 | S2 | VLAN + IP | netdev 上的 IP 地址和子网；端口带 Tag 时使用 VLAN 子接口 | 端口在同一个 VLAN 中（Access 或 Trunk） | Ping 不通 → 没有 RoCEv2 GID；RDMA_CM 无法到达 B | 3、6 |
 | S3 | MTU | netdev MTU 9000 → RDMA Active MTU 4096 | 端口 MTU ≥ 9216 | 小包能通过，大包被丢弃 → RDMA 卡住 | 4、5 |
-| S4 | DSCP 标记 + Trust | `mlnx_qos -i <if> --trust dscp`；RoCE ToS 104（= DSCP 26） | 入口 Trust DSCP | RoCE 落入默认的有损队列 | 9 |
+| S4 | DSCP 标记 + Trust | `mlnx_qos -i IFACE --trust dscp`；RoCE ToS 104（= DSCP 26） | 入口 Trust DSCP | RoCE 落入默认的有损队列 | 9 |
 | S5 | DSCP → Priority → Queue | DSCP 26 → Priority 3（默认映射：Priority = DSCP ÷ 8，所以 26 → 3、48 → 6） | DSCP 26 → Priority 3 → Queue 3 | ECN 和 PFC 守着 Queue 3，RoCE 却在别的队列里 | 10 |
 | S6 | ECN ⇄ DCQCN | 在 Priority 3 上启用 DCQCN：`roce_np`（接收侧）和 `roce_rp`（发送侧） | Queue 3 上启用 ECN 标记（Kmin / Kmax） | 没有 CE → 没有 CNP → 只能靠 PFC 让队列停下 | 11、12 |
-| S7 | PFC（无损） | `mlnx_qos -i <if> --pfc 0,0,0,1,0,0,0,0` = 只在 Priority 3 上启用 PFC | Priority 3 上启用 PFC，并预留 Buffer Headroom | 一侧忽略 PAUSE → 丢包、重传、吞吐崩溃 | 13 |
+| S7 | PFC（无损） | `mlnx_qos -i IFACE --pfc 0,0,0,1,0,0,0,0` = 只在 Priority 3 上启用 PFC | Priority 3 上启用 PFC，并预留 Buffer Headroom | 一侧忽略 PAUSE → 丢包、重传、吞吐崩溃 | 13 |
 | S8 | CNP 类别（典型） | CNP 以 DSCP 48 / Priority 6 发出（`cnp_dscp`） | DSCP 48 → 严格优先级队列 | CNP 排在数据后面 → DCQCN 反应变慢 | 12 |
 
-NVIDIA 驱动栈的主机侧示例（不同驱动版本的路径和工具可能不同）：
+NVIDIA 驱动栈的主机侧示例（不同驱动版本的路径和工具可能不同）。`IFACE` 是网卡的网络接口（netdev）：
 
 ```bash
-# S4: classify by DSCP instead of PCP
-mlnx_qos -i <if> --trust dscp
+# S4：按 DSCP 而不是 PCP 分类
+mlnx_qos -i IFACE --trust dscp
 
-# S7: PFC on priority 3 only
-mlnx_qos -i <if> --pfc 0,0,0,1,0,0,0,0
+# S7：只在 Priority 3 上启用 PFC
+mlnx_qos -i IFACE --pfc 0,0,0,1,0,0,0,0
 
-# S6: DCQCN on priority 3 — notification point (receiver) and reaction point (sender)
-echo 1 > /sys/class/net/<if>/ecn/roce_np/enable/3
-echo 1 > /sys/class/net/<if>/ecn/roce_rp/enable/3
+# S6：在 Priority 3 上启用 DCQCN——通知点（接收端）和反应点（发送端）
+echo 1 > /sys/class/net/IFACE/ecn/roce_np/enable/3
+echo 1 > /sys/class/net/IFACE/ecn/roce_rp/enable/3
 
-# S8: DSCP used for outgoing CNPs
-cat /sys/class/net/<if>/ecn/roce_np/cnp_dscp
+# S8：发出的 CNP 所用的 DSCP
+cat /sys/class/net/IFACE/ecn/roce_np/cnp_dscp
 ```
 
 关于 S4：通过 RDMA_CM 建立的连接从每个设备的默认值获取 ToS——可以用 NVIDIA 的 `cma_roce_tos` 工具，或内核 rdma_cm configfs 中的 `default_roce_tos` 来设置；直接创建 QP 的应用则在自己的代码中设置 Traffic Class。交换机侧使用其 QoS 或 RoCE 配置（很多网络操作系统提供 Lossless RoCE 配置模板）；无论用哪种方法，结果都必须与上表的交换机侧一致。
 
 ## 5. 部署验证阶梯：自下而上测试
 
-每一级台阶修好之后再往上走。检查项 11–13 需要真实的拥塞，例如用 `ib_write_bw` 让两个发送端同时写同一个接收端。
+每一级台阶修好之后再往上走。检查项 11–13 需要真实的拥塞，例如用 `ib_write_bw` 让两个发送端同时写同一个接收端。命令中的 `B_IP` 是服务器 B 的 IP 地址，`GID_INDEX` 是其 RoCE v2 GID 的索引（检查项 6），`RDMA_DEV` 是 RDMA 设备，例如 `mlx5_0`。
 
 | # | 分组 | 问题 | 命令 | 预期结果 |
 |---|---|---|---|---|
 | 1 | 链路 | 硬件在吗？ | `lspci \| grep -i mellanox` | 列出 ConnectX；PCIe 速率和宽度符合预期（`lspci -vv`） |
-| 2 | 链路 | Ethernet 链路 up 了吗？ | `ethtool <if>` | `Link detected: yes`，速率正确 |
-| 3 | IP | IP 是否配置好且可达？ | `ip addr`、`ping <B>` | 有回复；没有的话用 `tcpdump` 看 ARP / ICMP |
-| 4 | IP | 巨型帧是否可用？ | `ping -M do -s 8972 <B>`、`iperf3` | 9000 字节的包不分片即可通过；普通 TCP/IP 速度正常 |
+| 2 | 链路 | Ethernet 链路 up 了吗？ | `ethtool IFACE` | `Link detected: yes`，速率正确 |
+| 3 | IP | IP 是否配置好且可达？ | `ip addr`、`ping B_IP` | 有回复；没有的话用 `tcpdump` 看 ARP / ICMP |
+| 4 | IP | 巨型帧是否可用？ | `ping -M do -s 8972 B_IP`、`iperf3` | 9000 字节的包不分片即可通过；普通 TCP/IP 速度正常 |
 | 5 | RDMA | RDMA 能看到网卡吗？ | `rdma link`、`ibv_devinfo` | `PORT_ACTIVE`，`active_mtu 4096` |
 | 6 | RDMA | RoCEv2 地址正确吗？ | `show_gids` | 有一个 IP 正确的 RoCE v2 GID；它的 Index 就是 `-x` 需要的值 |
-| 7 | RDMA | 能建立 RDMA 连接吗？ | B 上运行 `rping -s`，A 上运行 `rping -c -a <B>` | Ping-Pong 正常完成 |
-| 8 | RDMA | RDMA 数据路径够快吗？ | B 上运行 `ib_write_bw -x <gid-index>`，A 上运行 `ib_write_bw -x <gid-index> <B>` | 接近线速 |
-| 9 | QoS | RoCE 分类正确吗？ | 交换机的 RoCE / QoS 统计、`ethtool -S <if>` | DSCP 26 被计入 Priority 3；主机的 `tx_prio3_*` 计数器在增长 |
+| 7 | RDMA | 能建立 RDMA 连接吗？ | B 上运行 `rping -s`，A 上运行 `rping -c -a B_IP` | Ping-Pong 正常完成 |
+| 8 | RDMA | RDMA 数据路径够快吗？ | B 上运行 `ib_write_bw -x GID_INDEX`，A 上运行 `ib_write_bw -x GID_INDEX B_IP` | 接近线速 |
+| 9 | QoS | RoCE 分类正确吗？ | 交换机的 RoCE / QoS 统计、`ethtool -S IFACE` | DSCP 26 被计入 Priority 3；主机的 `tx_prio3_*` 计数器在增长 |
 | 10 | QoS | 真的使用了 Queue 3 吗？ | 交换机队列计数器 | 包被计入 Queue 3 |
 | 11 | 拥塞 | 交换机会发出警告（ECN）吗？ | 交换机 ECN 计数器；B 上的 `np_ecn_marked_roce_packets` | 被标记的包有计数 |
 | 12 | 拥塞 | B 会反馈、A 会响应（DCQCN）吗？ | CNP 计数器：B 上的 `np_cnp_sent`，A 上的 `rp_cnp_handled` | 拥塞时两者都在增长 |
-| 13 | 拥塞 | 紧急刹车（PFC）会起作用吗？ | `ethtool -S <if> \| grep prio3_pause` | 暂停计数器有变化——理想情况下只在强突发时变化 |
+| 13 | 拥塞 | 紧急刹车（PFC）会起作用吗？ | `ethtool -S IFACE \| grep prio3_pause` | 暂停计数器有变化——理想情况下只在强突发时变化 |
 
 关于验证阶梯的说明：
 
 - `8972 = 9000 − 20（IPv4 Header）− 8（ICMP Header）`；`-M do` 禁止分片。
-- `show_gids` 随 NVIDIA 驱动包提供。没有它时，`ibv_devinfo -v` 会列出 GID，`/sys/class/infiniband/<dev>/ports/1/gids/<n>` 和 `.../gid_attrs/types/<n>` 分别显示每个条目及其类型。
-- 检查项 11–12 用到的 RNIC 计数器位于 `/sys/class/infiniband/<dev>/ports/1/hw_counters/`。
-- perftest 工具还支持 `-d <dev>` 选择 RDMA 设备，`-R` 通过 RDMA_CM 建立连接；两端必须使用匹配的参数。
+- `show_gids` 随 NVIDIA 驱动包提供。没有它时，`ibv_devinfo -v` 会列出 GID，`/sys/class/infiniband/RDMA_DEV/ports/1/gids/N` 和 `.../gid_attrs/types/N` 分别显示每个条目及其类型。
+- 检查项 11–12 用到的 RNIC 计数器位于 `/sys/class/infiniband/RDMA_DEV/ports/1/hw_counters/`。
+- perftest 工具还支持 `-d RDMA_DEV` 选择 RDMA 设备，`-R` 通过 RDMA_CM 建立连接；两端必须使用匹配的参数。
 
 ## 6. 分层验证
 

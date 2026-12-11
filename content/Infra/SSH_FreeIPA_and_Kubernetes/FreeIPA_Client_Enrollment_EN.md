@@ -6,7 +6,7 @@ aliases:
 
 # FreeIPA Client Enrollment: Rocky, Kubernetes Nodes and Ubuntu
 
-中文版：[[FreeIPA_Client_Enrollment_ZH]]
+中文版：[[FreeIPA_Client_Enrollment_ZH]] · Overview: [[Identity_and_PKI_Overview_EN|Identity and PKI Overview]]
 
 Enrolment turns a Linux host into an IdM client: it gets a Kerberos identity, trusts the IdM CA, and resolves and authenticates IdM users through SSSD. This note enrols Rocky Linux 10 hosts, the Kubernetes nodes and a personal Ubuntu workstation, and covers automount and re-enrolment. Who may log in where is decided by the policies in [[FreeIPA_Users_Groups_and_Policy_EN|Users, Groups and Access Policy]]; what happens inside SSSD at login is explained in [[Linux_Identity_SSSD_NSS_PAM_EN|Linux Identity: SSSD, NSS and PAM]].
 
@@ -53,7 +53,7 @@ sudo ipa-client-install --unattended --mkhomedir --password='ONE-TIME-PASSWORD' 
 | `--principal=… --password=…` | Enrol with an authorised user's credentials instead of a one-time password |
 | `--enable-dns-updates` | The client updates its own A/PTR records (GSS-TSIG; integrated DNS only) |
 | `--mkhomedir` | Create home directories at first login (`oddjob-mkhomedir`) |
-| `--server` | Pins the client to fixed servers and disables DNS discovery: avoid ([[FreeIPA_Replicas_and_Topology_EN#5. How clients learn about a new server|why]]) |
+| `--server` | Pins the client to fixed servers and disables DNS discovery: avoid ([[FreeIPA_Replicas_and_Topology_EN#5. How clients learn about a new server\|why]]) |
 | `--ntp-server`, `-N` | Time configuration |
 | `--force-join` | Re-enrol over an existing host entry |
 | `--keytab=/etc/krb5.keytab` | Re-enrol non-interactively with the existing host keytab |
@@ -85,7 +85,7 @@ authselect current             # the 'sssd' profile must be selected
 | Gives | Does not do |
 |---|---|
 | SSH logins to nodes with IdM accounts, controlled by HBAC and sudo rules | Make Pods IdM clients: containers do not see the host's SSSD |
-| The IdM root CA in each node's trust store (for registries with IdM certificates, for example) | Authenticate users to the Kubernetes API (that is OIDC through Keycloak: [[Identity_Across_Kubernetes_HPC_CephFS_EN|identity across systems]]) |
+| The IdM root CA in each node's trust store (for registries with IdM certificates, for example) | Authenticate users to the Kubernetes API (that is OIDC through Keycloak: [[Identity_Across_Kubernetes_HPC_CephFS_EN\|identity across systems]]) |
 | Consistent user and group names for numeric IDs on nodes (CephFS mounts, `hostPath`) | Change kubelet or the container runtime |
 
 ### 3.2 Kubespray and host names
@@ -171,7 +171,7 @@ ipa host-add k8s-w01.idm.example.com --random          # prints "Random password
 # On k8s-w01
 sudo dnf -y install ipa-client
 sudo ipa-client-install --unattended --domain=idm.example.com --realm=IDM.EXAMPLE.COM \
-  --password='<one-time password>' --mkhomedir \
+  --password='ONE-TIME-PASSWORD' --mkhomedir \
   --ntp-server=ntp1.example.com --ntp-server=ntp2.example.com
 ```
 
@@ -190,10 +190,10 @@ Never enrol Pods as hosts, and never mount a host keytab into a Pod. Each need h
 
 | Need | How |
 |---|---|
-| Trust IdM TLS (LDAPS, HTTPS) | ConfigMap with the verified `ca.crt`: [[Kubernetes_Trust_FreeIPA_CA_EN|Kubernetes: Trusting the FreeIPA CA]] |
-| Resolve `*.idm.example.com`, reach the servers | CoreDNS forwarding and NetworkPolicy egress: [[Kubernetes_Trust_FreeIPA_CA_EN#6. Network path from a Pod to FreeIPA|network path from a Pod]] |
-| Look up users and check passwords (JupyterHub, Keycloak) | LDAPS with a system account: [[FreeIPA_LDAP_and_Kerberos_EN#5. Application bind accounts|bind accounts]] |
-| Run as the user's UID/GID | The spawner sets `runAsUser`/`runAsGroup` from IdM: [[Identity_Across_Kubernetes_HPC_CephFS_EN|identity across systems]] |
+| Trust IdM TLS (LDAPS, HTTPS) | ConfigMap with the verified `ca.crt`: [[Kubernetes_Trust_FreeIPA_CA_EN\|Kubernetes: Trusting the FreeIPA CA]] |
+| Resolve `*.idm.example.com`, reach the servers | CoreDNS forwarding and NetworkPolicy egress: [[Kubernetes_Trust_FreeIPA_CA_EN#6. Network path from a Pod to FreeIPA\|network path from a Pod]] |
+| Look up users and check passwords (JupyterHub, Keycloak) | LDAPS with a system account: [[FreeIPA_LDAP_and_Kerberos_EN#5. Application bind accounts\|bind accounts]] |
+| Run as the user's UID/GID | The spawner sets `runAsUser`/`runAsGroup` from IdM: [[Identity_Across_Kubernetes_HPC_CephFS_EN\|identity across systems]] |
 
 ## 4. A personal Ubuntu workstation (Ubuntu 26.04 LTS)
 

@@ -73,6 +73,25 @@ flowchart LR
 
 第一次阅读可以按顺序学习：先理解每个概念解决什么问题，再看例子，不需要先背缩写。缩写见本页第 5 节。
 
+如果你带着一个具体问题而来，可以直接读这些笔记：
+
+| 如果你想… | 阅读 |
+|---|---|
+| 算出一个子网的地址范围和广播地址 | [[IPv4_Subnetting_and_CIDR_ZH#4. 完整计算一个非整字节前缀\|子网划分的完整计算]] |
+| 弄清为什么主机能访问邻居，却上不了互联网 | [[Packet_Delivery_ZH\|数据包交付]]，然后 [[Linux_Network_Troubleshooting_ZH#3. 按顺序缩小故障范围\|排障第 3 节]] |
+| 了解家用路由器实际做了什么 | [[Network_Building_Blocks_ZH#1. 网络由什么组成\|网络基本组成]]、[[Host_Network_Configuration_and_DHCP_ZH\|DHCP]]、[[NAT_and_PAT_ZH\|NAT 与 PAT]] |
+| 为集群规划地址和 VLAN | [[Site_Network_Design_ZH\|站点网络设计]]，然后读它链接的笔记 |
+| 查明某个名字为什么解析不了 | [[DNS_and_Name_Resolution_ZH#6. 检查名称解析\|DNS 第 6 节]] |
+
+其他文件夹中以这些笔记为基础的笔记：
+
+- [[VLAN3032_Case_Report_ZH|VLAN 3032 案例报告]]：把 VLAN、802.1Q 标签、多宿主路由、DHCP 中继和排障用在一个真实问题上。
+- [[Ethernet_Switch_Internals_ZH|Ethernet 交换机内部]]：越过 MAC 地址表，深入交换机的处理流水线、QoS、缓冲与调度。
+- [[Data_Center_Fabric_ZH|数据中心 Fabric]]：Leaf-Spine 拓扑、ECMP、超额订阅与 Incast。
+- [[RDMA_RoCE_Overview_ZH|RDMA 与 RoCE 总览]]：面向 RDMA 的数据中心 Fabric，建立在这里的 Ethernet 与 IP 基础之上。
+- [[FreeIPA_DNS_Records_ZH|FreeIPA DNS 记录]]：一个 IdM 域需要的 DNS 记录。
+- [[Ubuntu_DNS_Resolver_Configuration_ZH|Ubuntu 的 DNS 解析配置]]：逐个文件说明 Ubuntu 的解析器配置。
+
 ## 3. 一次访问的全过程
 
 电脑 `192.168.1.100/24`（网关 `192.168.1.1`）访问一个网站，网站解析结果用文档地址 `198.51.100.80` 表示。以下是概念演示，不是可实际访问的服务器；每一步都链接到解释它的笔记。
@@ -197,7 +216,3 @@ sequenceDiagram
 | GW | Gateway | 网关 |
 | HPC | High-Performance Computing | 高性能计算 |
 | RFC | Request for Comments | 互联网标准与技术文档系列 |
-
----
-
-本组笔记于 2026-12-04 重组为“一篇笔记一个主题”，并提供中英文两个版本。上一版（2026-12-03）由七篇范围较宽的笔记组成，它们又由四篇更早的笔记合并而来：`networking_from_zero_to_internet.md`、`ip_allocation_to_internet_complete_guide.md`、`ipv4-broadcast-ip-route-summary.md` 和 `Network.md`。

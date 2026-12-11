@@ -5,7 +5,7 @@ unlisted: true
 
 # PKI 与 X.509 证书：从公钥到可信身份
 
-English version: [[PKI_and_X509_Certificates_EN]]
+English version: [[PKI_and_X509_Certificates_EN]] · 总览：[[Identity_and_PKI_Overview_ZH|身份与 PKI 总览]]
 
 签名只能证明“*某个*密钥签过某样东西”（见[[Cryptography_Fundamentals_ZH|密码学基础]]）。本篇回答下一个问题：**凭什么相信某个公钥属于某台服务器、某个人或某个服务？** 内容包括证书颁发机构（CA）、X.509 证书里有什么、如何从 CSR 签发证书、证书链与路径验证、信任库、吊销、文件格式，以及检查这一切的 OpenSSL 命令。证书在实际连接中如何使用，见 [[TLS_Handshake_and_Verification_ZH|TLS 握手与验证]]；我们环境中负责签发证书的 FreeIPA CA，见 [[FreeIPA_Certificate_Authority_ZH|FreeIPA 证书颁发机构]]。
 
@@ -15,10 +15,10 @@ English version: [[PKI_and_X509_Certificates_EN]]
 
 | 信任模型 | 使用者 | 绑定来自 |
 |---|---|---|
-| 带证书颁发机构的 PKI | TLS、S/MIME、代码签名、FreeIPA | 你已信任的 CA 对（身份, 密钥）签名 |
+| 带证书颁发机构的 PKI | TLS、S/MIME、代码签名、FreeIPA | 你已信任的 CA 对（身份，密钥）签名 |
 | 首次使用即信任（TOFU）加固定 | SSH 主机密钥的默认方式 | 记住第一次看到的密钥，之后有任何变化就报警 |
 | 带外核验的密钥 | SSH `authorized_keys`、从控制台读出的指纹 | 管理员通过独立渠道核对过 |
-| SSH CA | 大规模 SSH 集群 | SSH CA 对（principal, 密钥, 有效期）签名 |
+| SSH CA | 大规模 SSH 集群 | SSH CA 对（principal，密钥，有效期）签名 |
 | 信任网 | OpenPGP | 其他用户的签名 |
 
 **证书颁发机构（CA）**是受信任来做这种绑定的实体。它按自己的签发策略签署证书，把一个身份（DNS 名、电子邮件地址）与一个公钥绑在一起。**PKI**（公钥基础设施）是围绕它的整套体系：颁发机构、证书、信任锚、策略、密钥管理、续期和吊销。
@@ -173,7 +173,7 @@ openssl x509 -in ca.crt     -noout -subject -ext subjectKeyIdentifier
 | 新容器镜像是否信任 | 通常信任，靠镜像自带的 CA 证书包 | 不信任：必须显式添加 |
 | 例子 | 链到公共可信根的 Let's Encrypt 证书链 | FreeIPA 集成根 CA |
 
-私有 CA 提供的 TLS 在密码学上同样强。区别在于**信任如何分发**，而不在加密强度。公共 CA 不能为任意内部私有名称签发证书；公开注册的域名只要端点能通过验证，就可以获得公共证书。
+私有 CA 提供的 TLS 在密码学上同样强。区别在于**信任如何分发**，而不在加密强度。公共 CA 不能为任意内部私有名称签发证书；公开注册的域名只要端点能通过验证，就可以获得公共证书。为公开网站申请 Let's Encrypt 证书、为本地开发生成自签名证书的命令，见 [[Linux_TLS_Certificates_in_Practice_ZH|TLS 证书实践]]。
 
 ## 7. 信任库与 CA 服务器
 

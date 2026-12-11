@@ -5,29 +5,29 @@ unlisted: true
 
 # VLAN 与 DHCP 速查表：命令与术语
 
-English version: [[VLAN_Networking_Cheat_Sheet_EN]]
+English version: [[VLAN_Networking_Cheat_Sheet_EN]] · 索引：[[VLAN/index|VLAN 3032 笔记]]
 
-这些笔记中用到的命令和术语汇总在这一页。每一行都链接到讲解它的章节；详细解释在那里，不在这里。接口名称取自 VLAN 3032 案例：父接口 `enp1s0f0np0`，VLAN 接口 `vlan3032`。
+这些笔记中用到的命令和术语汇总在这一页。每一行都链接到讲解它的章节；详细解释在那里，不在这里。接口名称取自 VLAN 3032 案例：父接口 `enp1s0f0np0`，VLAN 接口 `vlan3032`。命令中的 `IFACE` 代表 `vlan3032` 这样的接口，`PARENT` 代表它的父网卡，`IP` 和 `SRC_IP` 代表地址，`PREFIX_LEN` 代表 `24` 这样的前缀长度。
 
 ## 1. 命令
 
 | 用途 | 命令 | 讲解位置 |
 |---|---|---|
 | 接口和地址 | `ip -br link`、`ip -br addr`、`ip -d link show vlan3032` | [[Netplan_VLAN_Interface_ZH#9. 验证结果\|Netplan §9]] |
-| 路由，以及对某个目的地址的选路决定 | `ip route`、`ip route get <IP>`、`ip route get <IP> from <src>` | [[Multi_Homed_Route_Selection_ZH#3. 用 ip route get 询问内核\|路由选择 §3]] |
+| 路由，以及对某个目的地址的选路决定 | `ip route`、`ip route get IP`、`ip route get IP from SRC_IP` | [[Multi_Homed_Route_Selection_ZH#3. 用 ip route get 询问内核\|路由选择 §3]] |
 | 邻居 / ARP 缓存 | `ip neigh show` | [[VLAN_Tagging_and_Switch_Ports_ZH#6. 交换机如何学习 MAC 地址\|VLAN 标签 §6]] |
-| 二层可达性 | `sudo arping -I <if> -c 3 <IP>` | [[Connecting_Two_Subnets_ZH#2. 测试两个子网是否共享二层\|连接子网 §2]] |
-| IP 是否空闲？（重复地址检测） | `sudo arping -D -I <if> -c 3 <IP>`（无回复 = 空闲） | [[VLAN_Interface_DHCP_Troubleshooting_ZH#7. 静态 IP 隔离测试\|排查 §7]] |
+| 二层可达性 | `sudo arping -I IFACE -c 3 IP` | [[Connecting_Two_Subnets_ZH#2. 测试两个子网是否共享二层\|连接子网 §2]] |
+| IP 是否空闲？（重复地址检测） | `sudo arping -D -I IFACE -c 3 IP`（无回复 = 空闲） | [[VLAN_Interface_DHCP_Troubleshooting_ZH#7. 静态 IP 隔离测试\|排查 §7]] |
 | 父接口上的 VLAN 帧 | `sudo tcpdump -i enp1s0f0np0 -e -n vlan 3032` | [[VLAN_Interface_DHCP_Troubleshooting_ZH#3. 检查带标签的帧是否到达\|排查 §3]] |
 | DHCP 交互 | `sudo tcpdump -i vlan3032 -n -v port 67 or port 68` | [[VLAN_Interface_DHCP_Troubleshooting_ZH#4. 观察 DHCP 交互\|排查 §4]] |
-| 父接口上的 DHCP，带标签 + 不带标签 | `sudo tcpdump -i <parent> -e -n '(port 67 or port 68) or (vlan and (port 67 or port 68))'` | [[VLAN_Interface_DHCP_Troubleshooting_ZH#9.2 在父接口上寻找 Offer\|排查 §9.2]] |
+| 父接口上的 DHCP，带标签 + 不带标签 | `sudo tcpdump -i PARENT -e -n '(port 67 or port 68) or (vlan and (port 67 or port 68))'` | [[VLAN_Interface_DHCP_Troubleshooting_ZH#9.2 在父接口上寻找 Offer\|排查 §9.2]] |
 | 主动 DHCP 探测（伪造 MAC） | `sudo nmap --script broadcast-dhcp-discover -e vlan3032` | [[VLAN_Interface_DHCP_Troubleshooting_ZH#8. 从客户端探测 DHCP 服务器\|排查 §8]] |
 | 租约详情 | `sudo cat /run/systemd/netif/leases/*` | [[DHCP_Exchange_Relay_and_Scopes_ZH#7. 客户端知道什么、收到什么\|DHCP §7]] |
-| networkd 状态和日志 | `networkctl status <if>`、`journalctl -u systemd-networkd -b` | [[VLAN_Interface_DHCP_Troubleshooting_ZH#2. 读取接口状态\|排查 §2]] |
-| 新的 DHCP 尝试 | `sudo networkctl reconfigure <if>` | [[VLAN_Interface_DHCP_Troubleshooting_ZH#9.3 逐层温和重置\|排查 §9.3]] |
+| networkd 状态和日志 | `networkctl status IFACE`、`journalctl -u systemd-networkd -b` | [[VLAN_Interface_DHCP_Troubleshooting_ZH#2. 读取接口状态\|排查 §2]] |
+| 新的 DHCP 尝试 | `sudo networkctl reconfigure IFACE` | [[VLAN_Interface_DHCP_Troubleshooting_ZH#9.3 逐层温和重置\|排查 §9.3]] |
 | netplan 文件 | `ls -l /etc/netplan/`、`sudo netplan get` | [[Netplan_VLAN_Interface_ZH#1. 查找并备份配置\|Netplan §1]] |
 | netplan 检查 / 应用 | `sudo netplan generate`、`sudo netplan try`、`sudo netplan apply` | [[Netplan_VLAN_Interface_ZH#8. 无需重启即可应用\|Netplan §8]] |
-| 临时地址 | `sudo ip addr add <IP>/<len> dev <if>` / `sudo ip addr del …` | [[VLAN_Interface_DHCP_Troubleshooting_ZH#7. 静态 IP 隔离测试\|排查 §7]] |
+| 临时地址 | `sudo ip addr add IP/PREFIX_LEN dev IFACE` / `sudo ip addr del …` | [[VLAN_Interface_DHCP_Troubleshooting_ZH#7. 静态 IP 隔离测试\|排查 §7]] |
 | 重建 VLAN 接口 | `sudo ip link delete vlan3032 && sudo netplan apply` | [[VLAN_Interface_DHCP_Troubleshooting_ZH#9.3 逐层温和重置\|排查 §9.3]] |
 | 操作系统 / 网络管理工具 | `cat /etc/os-release`、`nmcli connection show`、`networkctl` | [[Netplan_VLAN_Interface_ZH#2. 没有 netplan 的系统\|Netplan §2]] |
 

@@ -18,6 +18,8 @@ VLAN 10，MAC 02:00:00:00:00:10 → Port 1
 VLAN 10，MAC 02:00:00:00:00:20 → Port 5
 ```
 
+帧的 VLAN 由它进入的端口决定，在 trunk 上则由它的 802.1Q 标签决定，见[[VLAN_Tagging_and_Switch_Ports_ZH#2. 交换机如何在 VLAN 内转发|VLAN 标签第 2 节]]。
+
 ## 2. 按目的 MAC 转发
 
 转发时则查看 **Destination MAC（目的 MAC）**：
@@ -27,6 +29,8 @@ flowchart LR
     F["目的 MAC"] --> L["查询对应 VLAN 的 MAC 表"]
     L --> P["选择出口端口"] --> O["转发帧"]
 ```
+
+这次查表是交换机对每个数据包所做的两类决策之一。另一类是 QoS 分类；两者背后的处理流水线、缓冲和队列见[[Ethernet_Switch_Internals_ZH#3. 解析与两类决策|Ethernet 交换机内部第 3 节]]。
 
 ## 3. 转发与泛洪
 

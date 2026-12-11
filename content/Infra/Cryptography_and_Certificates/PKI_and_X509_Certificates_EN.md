@@ -7,7 +7,7 @@ aliases:
 
 # PKI and X.509 Certificates: From a Public Key to a Trusted Identity
 
-中文版：[[PKI_and_X509_Certificates_ZH]]
+中文版：[[PKI_and_X509_Certificates_ZH]] · Overview: [[Identity_and_PKI_Overview_EN|Identity and PKI Overview]]
 
 A signature proves that *some* key signed something ([[Cryptography_Fundamentals_EN|Cryptography Fundamentals]]). This note answers the next question: **why should anyone believe that a public key belongs to a particular server, person or service?** It covers certificate authorities, what is inside an X.509 certificate, how a certificate is issued from a CSR, chains and path validation, trust stores, revocation, file formats and the OpenSSL commands to inspect all of it. How a certificate is then used in a live connection is in [[TLS_Handshake_and_Verification_EN|TLS Handshake and Verification]]; the FreeIPA CA that issues certificates in our environment is in [[FreeIPA_Certificate_Authority_EN|FreeIPA Certificate Authority]].
 
@@ -175,7 +175,7 @@ Consequences:
 | Trusted by a fresh container image | Usually, through the image's CA bundle | No: must be added explicitly |
 | Example | Let's Encrypt chain to a publicly trusted root | FreeIPA integrated root CA |
 
-A private CA gives cryptographically just as strong TLS. The difference is **how trust is distributed**, not the encryption. Public CAs cannot issue certificates for arbitrary private internal names; publicly registered names can get public certificates if the endpoint can be validated.
+A private CA gives cryptographically just as strong TLS. The difference is **how trust is distributed**, not the encryption. Public CAs cannot issue certificates for arbitrary private internal names; publicly registered names can get public certificates if the endpoint can be validated. The commands for getting a Let's Encrypt certificate for a public site, or a self-signed one for local development, are in [[Linux_TLS_Certificates_in_Practice_EN|TLS Certificates in Practice]].
 
 ## 7. Trust store versus CA server
 

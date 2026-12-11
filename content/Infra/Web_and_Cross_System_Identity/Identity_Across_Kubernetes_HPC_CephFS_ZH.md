@@ -5,11 +5,11 @@ unlisted: true
 
 # 跨 Kubernetes、HPC 与 CephFS 的身份
 
-English version: [[Identity_Across_Kubernetes_HPC_CephFS_EN]]
+English version: [[Identity_Across_Kubernetes_HPC_CephFS_EN]] · 总览：[[Identity_and_PKI_Overview_ZH|身份与 PKI 总览]]
 
 同一个人 alice，在 Web 中是一个 OIDC 主体，在 Linux 上是 Kerberos 主体和 UID，在 Kubernetes 中是一个用户名，在 Slurm 中是作业的属主，在 CephFS 上是文件的属主。本篇说明这些身份如何对应、谁有权把一种身份转换成另一种，以及每个系统的权限边界在哪里。它建立在 [[OAuth2_OIDC_and_JWT_ZH|OAuth 2.0 与 OIDC]]、[[SSO_and_Keycloak_ZH|SSO 与 Keycloak]] 和 [[Linux_Identity_SSSD_NSS_PAM_ZH|Linux 身份]]之上。
 
-![统一身份工作流程（A3）。F 区（工作负载与共享存储，F1–F7）和 P 区（开通，P1–P7）是本篇的主题；“令牌、票据与缓存”表是第 9 节的基础](Identity_Workflow_A3.svg)
+![统一身份工作流程（A3，英文）。F 区（工作负载与共享存储，F1–F7）和 P 区（开通，P1–P7）是本篇的主题；“令牌、票据与缓存”表是第 9 节的基础](Identity_Workflow_A3.svg)
 
 示例：alice，`alice@EXAMPLE.ORG`，UID/GID 10001（用户私有组），属于 `researchers`（GID 10020）；Keycloak 领域 `hpc` 位于 `auth.example.org`。
 
@@ -51,9 +51,9 @@ flowchart TD
 
 | 机制 | 工作方式 | 说明 |
 |---|---|---|
-| FreeIPA 外部 IdP | KDC 通过设备授权把登录委托给 Keycloak，并签发 TGT（见[[SSO_and_Keycloak_ZH#8.5 反方向：FreeIPA 委托给 Keycloak|反向委托]]） | 真正的 Kerberos 凭据；Rocky 10 上的 FreeIPA 4.13 支持 |
+| FreeIPA 外部 IdP | KDC 通过设备授权把登录委托给 Keycloak，并签发 TGT（见[[SSO_and_Keycloak_ZH#8.5 反方向：FreeIPA 委托给 Keycloak\|反向委托]]） | 真正的 Kerberos 凭据；Rocky 10 上的 FreeIPA 4.13 支持 |
 | SSSD `idp` 提供者（SSSD 2.11+） | Linux 从 Keycloak 的 REST API 读取用户和组，用设备授权认证 | 不需要 FreeIPA；较新，需确认在你的版本上是否成熟 |
-| 基于 OIDC 的 SSH CA | OIDC 登录后，CA 服务签发短期的 SSH 用户证书；sshd 通过 `TrustedUserCAKeys` 信任该 CA（见 [[SSH_Host_and_User_Keys_ZH#9. SSH 证书|SSH 证书]]） | 证书主体必须按受保护的规则映射到 Linux 用户名 |
+| 基于 OIDC 的 SSH CA | OIDC 登录后，CA 服务签发短期的 SSH 用户证书；sshd 通过 `TrustedUserCAKeys` 信任该 CA（见 [[SSH_Host_and_User_Keys_ZH#9. SSH 证书\|SSH 证书]]） | 证书主体必须按受保护的规则映射到 Linux 用户名 |
 | 受信任的启动器（Open OnDemand、JupyterHub spawner、Web 终端） | Web 应用通过 OIDC 认证，把 `(iss, sub)` 映射到 Linux 账户，并以该 UID 启动进程或 Pod | 启动器权限极高，必须相应地加以保护 |
 | Kerberos SPNEGO（反方向） | 持有 TGT 的用户无需密码登录 Keycloak | Linux → Web |
 
@@ -65,7 +65,7 @@ flowchart TD
 |---|---|
 | FreeIPA 服务器 | 服务器安装时已经配置好 |
 | Keycloak 服务器 | LDAP 联合不需要；只有使用 Keycloak 的 SSSD 联合提供者时才需要 |
-| Kubernetes 控制平面 | API 认证不需要（API 服务器自己验证 OIDC 令牌）；只在需要集中 SSH 登录主机时才需要（见[[FreeIPA_Client_Enrollment_ZH#3. Kubernetes 节点|注册节点]]） |
+| Kubernetes 控制平面 | API 认证不需要（API 服务器自己验证 OIDC 令牌）；只在需要集中 SSH 登录主机时才需要（见[[FreeIPA_Client_Enrollment_ZH#3. Kubernetes 节点\|注册节点]]） |
 | Kubernetes 工作节点 | 取决于主机登录需求，以及工作负载是否依赖主机的名称解析 |
 | Slurm 登录节点 | 如果由 FreeIPA 管理 Linux 登录，就需要 |
 | Slurm 计算节点 | 每个节点都必须有一致的 UID/GID 和组解析，因为 `slurmd` 以用户身份启动作业步骤。通常用 SSSD；替代方案有 Slurm 的 `nss_slurm` 模块或同步的文件。规模很大时要避免每个作业都触发查询风暴（Slurm 可以随作业发送用户的组列表） |
@@ -193,6 +193,8 @@ flowchart TD
 - **MDS 信任客户端主机报告的 UID/GID。** 谁在持有 CephX 密钥的主机上有 root 权限、或拿到了密钥本身，谁就能在该密钥的路径 caps 范围内冒充任何 UID。所以 CephX 密钥只能留在受信任的组件中（节点或 ceph-csi，绝不在用户容器里），caps 尽可能窄，并且禁止特权容器和 `hostPath`。
 - SSSD 不挂载 CephFS、不创建家目录、不签发 CephX 密钥，也不隔离容器。开通用户时要以正确的属主和权限创建家目录（第 10 节）。
 
+怎样用受限的 CephX 密钥挂载 CephFS，以及 POSIX 权限在挂载后的文件系统上怎样生效，见 [[CephFS_Mounting_and_Permissions_ZH|CephFS 挂载与权限]]。
+
 ## 8. 谁授权什么
 
 | 操作 | 由谁决定 |
@@ -237,13 +239,13 @@ flowchart TD
 
 | 步骤 | 内容 | 位置 |
 |---|---|---|
-| P1 | `ipa user-add alice`：从 ID 范围分配 UID/GID、用户私有组、加入 `researchers`、初始密码或 OTP 令牌、SSH 公钥 | [[FreeIPA_Users_Groups_and_Policy_ZH#2. 用户|用户]] |
-| P2 | HBAC 规则 researchers → login-nodes → sshd；sudo 规则；票据和密码策略 | [[FreeIPA_Users_Groups_and_Policy_ZH#6. 基于主机的访问控制（HBAC）|HBAC]]、[[FreeIPA_Users_Groups_and_Policy_ZH#7. sudo 规则|sudo]] |
-| P3 | 注册主机：keytab、`sssd.conf`、authselect、sshd | [[FreeIPA_Client_Enrollment_ZH|客户端注册]] |
-| P4 | Keycloak 领域 `hpc`：到 FreeIPA 的 LDAP 联合，带 OTP 或通行密钥的 browser 流程 | [[SSO_and_Keycloak_ZH#8.1 LDAP 用户联合（通常的方式）|LDAP 联合]] |
-| P5 | OIDC 客户端：`portal`、`jupyterhub`、`kubernetes`；为 `hpc-api` 配置受众映射器 | [[OAuth2_OIDC_and_JWT_ZH#4. 带 PKCE 的授权码流程，逐步说明|授权码流程]]、第 6 节 |
+| P1 | `ipa user-add alice`：从 ID 范围分配 UID/GID、用户私有组、加入 `researchers`、初始密码或 OTP 令牌、SSH 公钥 | [[FreeIPA_Users_Groups_and_Policy_ZH#2. 用户\|用户]] |
+| P2 | HBAC 规则 researchers → login-nodes → sshd；sudo 规则；票据和密码策略 | [[FreeIPA_Users_Groups_and_Policy_ZH#6. 基于主机的访问控制（HBAC）\|HBAC]]、[[FreeIPA_Users_Groups_and_Policy_ZH#7. sudo 规则\|sudo]] |
+| P3 | 注册主机：keytab、`sssd.conf`、authselect、sshd | [[FreeIPA_Client_Enrollment_ZH\|客户端注册]] |
+| P4 | Keycloak 领域 `hpc`：到 FreeIPA 的 LDAP 联合，带 OTP 或通行密钥的 browser 流程 | [[SSO_and_Keycloak_ZH#8.1 LDAP 用户联合（通常的方式）\|LDAP 联合]] |
+| P5 | OIDC 客户端：`portal`、`jupyterhub`、`kubernetes`；为 `hpc-api` 配置受众映射器 | [[OAuth2_OIDC_and_JWT_ZH#4. 带 PKCE 的授权码流程，逐步说明\|授权码流程]]、第 6 节 |
 | P6 | 在 CephFS 上创建 `/home/alice`，属主 10001:10001，权限 0700，带配额；CephX 密钥只给节点和 ceph-csi | 第 7 节 |
-| P7 | 把 Keycloak 事件、KDC 和 LDAP 日志、SSSD、sshd 和 sudo 日志、Kubernetes 审计和 Slurm 记账集中收集 | [[SSO_and_Keycloak_ZH#4. 一张图看懂 Keycloak|Keycloak 事件]]、[[FreeIPA_Operations_ZH|运维]] |
+| P7 | 把 Keycloak 事件、KDC 和 LDAP 日志、SSSD、sshd 和 sudo 日志、Kubernetes 审计和 Slurm 记账集中收集 | [[SSO_and_Keycloak_ZH#4. 一张图看懂 Keycloak\|Keycloak 事件]]、[[FreeIPA_Operations_ZH\|运维]] |
 
 注销用户则反过来：先在 FreeIPA 中停用，再逐项处理第 9 节的表。
 

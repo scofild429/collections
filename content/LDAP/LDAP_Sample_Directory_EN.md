@@ -54,30 +54,30 @@ flowchart LR
 | `ou=Services` | Organizational unit | Service accounts used by systems and applications |
 | `cn=svc-myapp` | Service account | The read-only account dedicated to the application |
 
-The data values are in Chinese, and they are the same in both language versions of these notes because several searches below match on them. What they mean:
+The data values are in Chinese, and they are the same in both language versions of these notes because several searches below match on them. Where each value is stored, and what it means:
 
-| Value | Meaning |
-|---|---|
-| 张三, 李四, 王五 | Zhang San, Li Si, Wang Wu: stock placeholder names, like John Doe |
-| 张, 李, 王 and 三, 四, 五 | Their surnames (`sn`) and given names (`givenName`) |
-| 后端工程师, 前端工程师 | Backend engineer, frontend engineer |
-| 研发 | Research and development (R&D) |
-| 运维 | Operations |
-| 正式, 外包 | Permanent employee, contractor |
-| Example 公司 | Example Company |
-| 全体员工账号 | Accounts of all employees |
-| 部门组和权限组 | Department groups and permission groups |
-| 研发组, 运维组 | R&D group, operations group |
-| 工程部，嵌套了 developers 和 ops | Engineering department, nests developers and ops |
-| 你的应用的管理员 | Administrators of your application |
-| 系统和应用用的服务账号 | Service accounts used by systems and applications |
-| 应用专用的只读账号 | Read-only account dedicated to the application |
+| Value | Attribute | Meaning |
+|---|---|---|
+| 张三, 李四, 王五 | `cn` | Zhang San, Li Si, Wang Wu: stock placeholder names, like John Doe |
+| 张, 李, 王 and 三, 四, 五 | `sn` and `givenName` | Their surnames and given names |
+| 后端工程师, 前端工程师 | `title` | Backend engineer, frontend engineer |
+| 研发 | `departmentNumber` | Research and development (R&D) |
+| 运维 | `departmentNumber` | Operations |
+| 正式, 外包 | `employeeType` | Permanent employee, contractor |
+| Example 公司 | `o` | Example Company |
+| 全体员工账号 | `description` | Accounts of all employees |
+| 部门组和权限组 | `description` | Department groups and permission groups |
+| 研发组, 运维组 | `description` | R&D group, operations group |
+| 工程部，嵌套了 developers 和 ops | `description` | Engineering department, nests developers and ops |
+| 你的应用的管理员 | `description` | Administrators of your application |
+| 系统和应用用的服务账号 | `description` | Service accounts used by systems and applications |
+| 应用专用的只读账号 | `description` | Read-only account dedicated to the application |
 
 ## 2. All entries in LDIF
 
 The Chinese values are shown as they are so that they stay readable. `ldapsearch` actually prints them in Base64, for example `cn:: 5byg5LiJ` ([[LDAP_Data_Model_EN#6. LDIF|Data Model §6]]). The lines after the comment in a user or group entry are operational attributes ([[LDAP_Data_Model_EN#4. Operational attributes|Data Model §4]]).
 
-```
+```text
 dn: dc=example,dc=com
 objectClass: top
 objectClass: dcObject

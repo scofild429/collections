@@ -5,11 +5,11 @@ unlisted: true
 
 # OAuth 2.0、OpenID Connect 与 JWT
 
-English version: [[OAuth2_OIDC_and_JWT_EN]]
+English version: [[OAuth2_OIDC_and_JWT_EN]] · 总览：[[Identity_and_PKI_Overview_ZH|身份与 PKI 总览]]
 
 Web 应用如何让中央身份提供者替它完成用户登录，以及应用和它背后的 API 如何信任这个结果。本篇讲协议：OAuth 2.0（委托授权）、建立在它之上的 OpenID Connect（认证）以及 JWT（令牌格式）。示例中的身份提供者是 Keycloak；Keycloak 本身和单点登录见 [[SSO_and_Keycloak_ZH|SSO 与 Keycloak]]，Linux 一侧的身份见 [[Linux_Identity_SSSD_NSS_PAM_ZH|Linux 身份]]。
 
-![统一身份工作流程（A3）。A 区（Web 路径）是本篇的主题：步骤 A1–A15 是第 4 节的登录，A16–A18 是 API 调用，A25–A27 是刷新与登出。右下角的表列出了每种令牌及其生命周期](Identity_Workflow_A3.svg)
+![统一身份工作流程（A3，英文）。A 区（Web 路径）是本篇的主题：步骤 A1–A15 是第 4 节的登录，A16–A18 是 API 调用，A25–A27 是刷新与登出。右下角的表列出了每种令牌及其生命周期](Identity_Workflow_A3.svg)
 
 示例（与图一致）：Keycloak 位于 `https://auth.example.org`，领域（realm）`hpc`；Web 应用 `portal` 位于 `https://portal.example.org`；API `hpc-api`；用户 `alice`。默认值指 Keycloak 26.x；Keycloak 17 及以后的路径不再带旧的 `/auth` 前缀。
 
@@ -41,7 +41,7 @@ flowchart TD
     I -->|签名的结果，复用已有的 SSO 会话| B
 ```
 
-OAuth、OIDC、SAML、Keycloak、FreeIPA、SSSD 等各自处于什么位置，见[[Identity_and_PKI_Overview_ZH|总览]]。
+OAuth、OIDC、SAML、Keycloak、FreeIPA、SSSD 等各自处于什么位置，见[[Identity_and_PKI_Overview_ZH|总览]]；这些协议怎样与 Kerberos、RADIUS、SCIM 一起围绕 LDAP 目录分工，见[[LDAP_Identity_Ecosystem_ZH#2. 各协议的分工|LDAP 在身份生态中的位置第 2 节]]。
 
 ## 2. OAuth 2.0：委托授权
 

@@ -24,6 +24,8 @@ sudo ss -ltnp 'sport = :80'              # 只看 80 端口
 sudo lsof -i :80                         # 谁在使用 80 端口
 ```
 
+端口是什么、TCP 端口和 UDP 端口有何不同，见[[Network_Building_Blocks_ZH#4. 端口、TCP 与 UDP|网络基本组成第 4 节]]。
+
 ## 3. 结束进程
 
 | 命令 | 信号 | 效果 |

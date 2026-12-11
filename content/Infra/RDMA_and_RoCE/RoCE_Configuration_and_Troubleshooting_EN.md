@@ -4,7 +4,7 @@ title: "RoCE Configuration, Bring-up and Troubleshooting"
 
 # RoCE Configuration, Bring-up and Troubleshooting
 
-中文版：[[RoCE_Configuration_and_Troubleshooting_ZH]]
+中文版：[[RoCE_Configuration_and_Troubleshooting_ZH]] · Overview: [[RDMA_RoCE_Overview_EN|RDMA and RoCE Overview]]
 
 This note turns the concepts into practice: a reference configuration for one lossless RoCE class, the settings that must agree on hosts and switches, a bottom-up bring-up ladder, and where to look when something goes wrong. The examples use NVIDIA ConnectX NICs with the `mlx5` driver and an FS N9550-64D switch, as on the A3 poster ([rdma_network_A3.pdf](rdma_network_A3.pdf)), whose tags S1–S8 and checks 1–13 match the tables below. Commands, counter names and values such as CNP DSCP 48 / priority 6, MTU 9000 / 9216 and the GID index are common NVIDIA RoCE defaults; confirm them for your driver version, NIC and switch.
 
@@ -61,57 +61,57 @@ Each setting lives on more than one box. One mismatch quietly breaks the chain D
 | S1 | Link | Speed / FEC, cable | Port speed / FEC / breakout | Link down, CRC errors, low rate | 2 |
 | S2 | VLAN + IP | IP address and subnet on the netdev; a VLAN sub-interface if the port is tagged | Port in the same VLAN (access or trunk) | No ping → no RoCEv2 GID; RDMA_CM cannot reach B | 3, 6 |
 | S3 | MTU | netdev MTU 9000 → RDMA active MTU 4096 | Port MTU ≥ 9216 | Small packets pass, big ones are dropped → RDMA stalls | 4, 5 |
-| S4 | DSCP marking + trust | `mlnx_qos -i <if> --trust dscp`; RoCE ToS 104 (= DSCP 26) | Trust DSCP on ingress | RoCE lands in the default, lossy queue | 9 |
+| S4 | DSCP marking + trust | `mlnx_qos -i IFACE --trust dscp`; RoCE ToS 104 (= DSCP 26) | Trust DSCP on ingress | RoCE lands in the default, lossy queue | 9 |
 | S5 | DSCP → priority → queue | DSCP 26 → priority 3 (default map: priority = DSCP ÷ 8, so 26 → 3 and 48 → 6) | DSCP 26 → priority 3 → queue 3 | ECN and PFC guard queue 3 while RoCE sits somewhere else | 10 |
 | S6 | ECN ⇄ DCQCN | DCQCN enabled for priority 3: `roce_np` (receiver side) and `roce_rp` (sender side) | ECN marking on queue 3 (Kmin / Kmax) | No CE → no CNP → only PFC can stop the queue | 11, 12 |
-| S7 | PFC (lossless) | `mlnx_qos -i <if> --pfc 0,0,0,1,0,0,0,0` = PFC on priority 3 only | PFC on priority 3, plus buffer headroom | PAUSE ignored on one side → drops, retransmissions, throughput collapse | 13 |
+| S7 | PFC (lossless) | `mlnx_qos -i IFACE --pfc 0,0,0,1,0,0,0,0` = PFC on priority 3 only | PFC on priority 3, plus buffer headroom | PAUSE ignored on one side → drops, retransmissions, throughput collapse | 13 |
 | S8 | CNP class (typical) | CNPs leave as DSCP 48 / priority 6 (`cnp_dscp`) | DSCP 48 → strict-priority queue | CNPs wait behind data → DCQCN reacts late | 12 |
 
-Host-side examples for the NVIDIA driver stack (paths and tools differ between driver versions):
+Host-side examples for the NVIDIA driver stack (paths and tools differ between driver versions). `IFACE` is the NIC's network interface (its netdev):
 
 ```bash
 # S4: classify by DSCP instead of PCP
-mlnx_qos -i <if> --trust dscp
+mlnx_qos -i IFACE --trust dscp
 
 # S7: PFC on priority 3 only
-mlnx_qos -i <if> --pfc 0,0,0,1,0,0,0,0
+mlnx_qos -i IFACE --pfc 0,0,0,1,0,0,0,0
 
 # S6: DCQCN on priority 3 — notification point (receiver) and reaction point (sender)
-echo 1 > /sys/class/net/<if>/ecn/roce_np/enable/3
-echo 1 > /sys/class/net/<if>/ecn/roce_rp/enable/3
+echo 1 > /sys/class/net/IFACE/ecn/roce_np/enable/3
+echo 1 > /sys/class/net/IFACE/ecn/roce_rp/enable/3
 
 # S8: DSCP used for outgoing CNPs
-cat /sys/class/net/<if>/ecn/roce_np/cnp_dscp
+cat /sys/class/net/IFACE/ecn/roce_np/cnp_dscp
 ```
 
 For S4, connections made through RDMA_CM take their ToS from a per-device default — set with NVIDIA's `cma_roce_tos` tool or the kernel's rdma_cm configfs entry `default_roce_tos` — while applications that create QPs directly set the traffic class in their own code. On the switch, use its QoS or RoCE configuration (many network operating systems offer a lossless-RoCE profile); whatever the method, the result must match the switch column above.
 
 ## 5. Bring-up ladder: test bottom-up
 
-Fix each rung before climbing to the next. Checks 11–13 need real congestion, for example two senders writing to one receiver with `ib_write_bw`.
+Fix each rung before climbing to the next. Checks 11–13 need real congestion, for example two senders writing to one receiver with `ib_write_bw`. In the commands, `B_IP` is server B's IP address, `GID_INDEX` the index of its RoCE v2 GID (check 6), and `RDMA_DEV` the RDMA device, such as `mlx5_0`.
 
 | # | Group | Question | Command | Expected |
 |---|---|---|---|---|
 | 1 | Link | Is the hardware there? | `lspci \| grep -i mellanox` | ConnectX listed; PCIe speed and width as expected (`lspci -vv`) |
-| 2 | Link | Is the Ethernet link up? | `ethtool <if>` | `Link detected: yes` at the right speed |
-| 3 | IP | Is IP configured and reachable? | `ip addr`, `ping <B>` | Replies; if not, `tcpdump` for ARP / ICMP |
-| 4 | IP | Do jumbo frames work? | `ping -M do -s 8972 <B>`, `iperf3` | 9000-byte packets pass unfragmented; plain TCP/IP is fast |
+| 2 | Link | Is the Ethernet link up? | `ethtool IFACE` | `Link detected: yes` at the right speed |
+| 3 | IP | Is IP configured and reachable? | `ip addr`, `ping B_IP` | Replies; if not, `tcpdump` for ARP / ICMP |
+| 4 | IP | Do jumbo frames work? | `ping -M do -s 8972 B_IP`, `iperf3` | 9000-byte packets pass unfragmented; plain TCP/IP is fast |
 | 5 | RDMA | Does RDMA see the NIC? | `rdma link`, `ibv_devinfo` | `PORT_ACTIVE`, `active_mtu 4096` |
 | 6 | RDMA | Is the RoCEv2 address right? | `show_gids` | A RoCE v2 GID with the right IP; its index is what `-x` needs |
-| 7 | RDMA | Can an RDMA connection be set up? | `rping -s` on B, `rping -c -a <B>` on A | The ping-pong completes |
-| 8 | RDMA | Is the RDMA data path fast? | `ib_write_bw -x <gid-index>` on B, `ib_write_bw -x <gid-index> <B>` on A | Close to line rate |
-| 9 | QoS | Is RoCE classified correctly? | Switch RoCE / QoS statistics, `ethtool -S <if>` | DSCP 26 counted as priority 3; host `tx_prio3_*` counters grow |
+| 7 | RDMA | Can an RDMA connection be set up? | `rping -s` on B, `rping -c -a B_IP` on A | The ping-pong completes |
+| 8 | RDMA | Is the RDMA data path fast? | `ib_write_bw -x GID_INDEX` on B, `ib_write_bw -x GID_INDEX B_IP` on A | Close to line rate |
+| 9 | QoS | Is RoCE classified correctly? | Switch RoCE / QoS statistics, `ethtool -S IFACE` | DSCP 26 counted as priority 3; host `tx_prio3_*` counters grow |
 | 10 | QoS | Does it really use queue 3? | Switch queue counters | Packets counted in queue 3 |
 | 11 | Congestion | Does the switch warn (ECN)? | Switch ECN counters; on B, `np_ecn_marked_roce_packets` | Marked packets are counted |
 | 12 | Congestion | Does B give feedback, and does A react (DCQCN)? | CNP counters: `np_cnp_sent` on B, `rp_cnp_handled` on A | Both grow under congestion |
-| 13 | Congestion | Does the emergency brake engage (PFC)? | `ethtool -S <if> \| grep prio3_pause` | Pause counters move — ideally only under strong bursts |
+| 13 | Congestion | Does the emergency brake engage (PFC)? | `ethtool -S IFACE \| grep prio3_pause` | Pause counters move — ideally only under strong bursts |
 
 Notes on the ladder:
 
 - `8972 = 9000 − 20 (IPv4 header) − 8 (ICMP header)`; `-M do` forbids fragmentation.
-- `show_gids` comes with NVIDIA's driver package. Without it, `ibv_devinfo -v` lists the GIDs, and `/sys/class/infiniband/<dev>/ports/1/gids/<n>` with `.../gid_attrs/types/<n>` shows each entry and its type.
-- The RNIC counters used in checks 11–12 are under `/sys/class/infiniband/<dev>/ports/1/hw_counters/`.
-- perftest tools also take `-d <dev>` to choose the RDMA device and `-R` to connect through RDMA_CM; both ends must use matching parameters.
+- `show_gids` comes with NVIDIA's driver package. Without it, `ibv_devinfo -v` lists the GIDs, and `/sys/class/infiniband/RDMA_DEV/ports/1/gids/N` with `.../gid_attrs/types/N` shows each entry and its type.
+- The RNIC counters used in checks 11–12 are under `/sys/class/infiniband/RDMA_DEV/ports/1/hw_counters/`.
+- perftest tools also take `-d RDMA_DEV` to choose the RDMA device and `-R` to connect through RDMA_CM; both ends must use matching parameters.
 
 ## 6. Layered verification
 

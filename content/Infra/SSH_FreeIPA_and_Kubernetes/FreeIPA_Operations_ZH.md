@@ -5,7 +5,7 @@ unlisted: true
 
 # FreeIPA 运维：服务、Web UI、备份、监控、更新与故障排查
 
-English version: [[FreeIPA_Operations_EN]]
+English version: [[FreeIPA_Operations_EN]] · 总览：[[Identity_and_PKI_Overview_ZH|身份与 PKI 总览]]
 
 `idm.example.com` 中 IdM 服务器的日常工作：控制服务、访问 Web UI、备份与恢复、监控、应用更新、用 Ansible 自动化，以及故障排查。与证书相关的运维（续期、`ipa-cert-fix`、到期监控）见[[FreeIPA_Certificate_Authority_ZH|证书颁发机构]]；添加和移除服务器见[[FreeIPA_Replicas_and_Topology_ZH|副本与拓扑]]。
 
@@ -147,7 +147,7 @@ exit
 ```bash
 sudo tee /usr/local/sbin/ipa-backup-offsite >/dev/null <<'EOF'
 #!/bin/bash
-# Copy IdM backups to the backup server and keep 14 days locally.
+# 把 IdM 备份复制到备份服务器，本地保留 14 天。
 set -euo pipefail
 rsync -a /var/lib/ipa/backup/ "ipabackup@backup01.example.com:/srv/backup/idm/$(hostname -s)/"
 find /var/lib/ipa/backup -mindepth 1 -maxdepth 1 -type d -name 'ipa-*' -mtime +14 -exec rm -rf {} +
@@ -220,21 +220,21 @@ systemctl list-timers 'ipa-*'
 
 做有风险的修改前手工备份：`sudo -i`，然后 `GNUPGHOME=/root/ipa-backup-gnupg ipa-backup --gpg`。
 
-**Proxmox：** 每周以 stop 模式备份 `ipa03` 虚拟机（`vzdump <vmid> --mode stop --storage <backup-storage>`）。这种镜像只用于全部丢失的情况，或者从健康的服务器重新初始化它：旧副本启动后接入正在运行的拓扑，可能重放陈旧的数据。
+**Proxmox：** 每周以 stop 模式备份 `ipa03` 虚拟机（`vzdump VMID --mode stop --storage STORAGE`）。这种镜像只用于全部丢失的情况，或者从健康的服务器重新初始化它：旧副本启动后接入正在运行的拓扑，可能重放陈旧的数据。
 
 ## 4. 恢复与灾难恢复
 
 | 情况 | 应对 |
 |---|---|
-| 一台服务器丢失或损坏 | **不要**恢复。在一台健康的服务器上 `ipa server-del <host>`；把它重新安装为新副本；重新发布 DNS（见[[FreeIPA_Replicas_and_Topology_ZH|副本]]） |
-| CA 续期服务器丢失 | 让另一台 CA 服务器成为续期服务器和 CRL 发布者（见[[FreeIPA_Certificate_Authority_ZH#4. CA 续期服务器与 CRL 发布者|CA 第 4 节]]），`ipa server-del`，安装一个替代的 CA 副本 |
+| 一台服务器丢失或损坏 | **不要**恢复。在一台健康的服务器上 `ipa server-del HOST`；把它重新安装为新副本；重新发布 DNS（见[[FreeIPA_Replicas_and_Topology_ZH\|副本]]） |
+| CA 续期服务器丢失 | 让另一台 CA 服务器成为续期服务器和 CRL 发布者（见[[FreeIPA_Certificate_Authority_ZH#4. CA 续期服务器与 CRL 发布者\|CA 第 4 节]]），`ipa server-del`，安装一个替代的 CA 副本 |
 | 多台服务器丢失 | 如果续期服务器还在，按任意顺序替换其他服务器；否则先把一台幸存的 CA 服务器提升为续期服务器 |
 | 错误的变更已复制到所有服务器 | 在 `ipa03` 上做数据恢复，然后从它重新初始化其他服务器 |
 | 所有服务器（或所有 CA 服务器）丢失 | 重建 `ipa03`（相同的名字、IP 和软件包版本），完整恢复，然后从它安装新副本 |
 
 ```bash
 # 在 ipa03 上（重建的主机：Rocky 10，名字和 IP 相同，ipa-server 软件包版本与
-# /var/lib/ipa/backup/<backup>/header 中记录的一致，备份密钥已用 gpg --import idm-backup-secret-key.asc 导入）
+# /var/lib/ipa/backup/BACKUP/header 中记录的一致，备份密钥已用 gpg --import idm-backup-secret-key.asc 导入）
 sudo -i
 export GNUPGHOME=/root/ipa-backup-gnupg GPG_TTY=$(tty)
 ipa-restore --data ipa-data-2026-12-06-02-30-00     # “错误变更”：仅数据
@@ -279,7 +279,7 @@ sudo ls /var/log/ipa/healthcheck/
 | 信号 | 命令 / 来源 | 何时告警 |
 |---|---|---|
 | 服务状态 | `ipactl status`、systemd | 任何组件未运行 |
-| 证书跟踪 | `getcert list` | 任何不是 `MONITORING` 的状态；30 天内到期（见[[FreeIPA_Certificate_Authority_ZH#14. 监控到期时间|CA 第 14 节]]） |
+| 证书跟踪 | `getcert list` | 任何不是 `MONITORING` 的状态；30 天内到期（见[[FreeIPA_Certificate_Authority_ZH#14. 监控到期时间\|CA 第 14 节]]） |
 | 复制 | Healthcheck（`ds.replication`）、`ipa-replica-manage list -v`、`dsconf … replication monitor` | 协议出错；延迟不断增大 |
 | 拓扑 | `ipa topologysuffix-verify domain` 和 `ca` | 有服务器断开 |
 | CA 角色 | `ipa config-show`、`ipa-crlgen-manage status` | 没有续期服务器；CRL 发布者不是恰好一台 |
@@ -293,7 +293,7 @@ sudo ls /var/log/ipa/healthcheck/
 |---|---|
 | 服务器 / 副本 / 客户端安装 | `/var/log/ipaserver-install.log`、`/var/log/ipareplica-install.log`、`/var/log/ipaclient-install.log` |
 | 升级 | `/var/log/ipaupgrade.log` |
-| Directory Server | `/var/log/dirsrv/slapd-IDM-EXAMPLE-COM/{access,errors,audit}`（见 [[FreeIPA_LDAP_and_Kerberos_ZH#9. 日志、审计与 389-ds 工具|LDAP 第 9 节]]） |
+| Directory Server | `/var/log/dirsrv/slapd-IDM-EXAMPLE-COM/{access,errors,audit}`（见 [[FreeIPA_LDAP_and_Kerberos_ZH#9. 日志、审计与 389-ds 工具\|LDAP 第 9 节]]） |
 | Kerberos | `/var/log/krb5kdc.log`、`/var/log/kadmind.log` |
 | Web UI / API | `/var/log/httpd/error_log`、`/var/log/httpd/access_log` |
 | CA（Dogtag） | `/var/log/pki/pki-tomcat/ca/`（`debug.*`、`transactions`、`system`）；ACME 在 `/var/log/pki/pki-tomcat/acme/` |
@@ -396,10 +396,10 @@ ansible-playbook -i inventory/idm.yml install-idm.yml --ask-vault-pass
 
 | 症状 | 可能原因 | 检查 / 修复 |
 |---|---|---|
-| 安装程序：主机名解析为 `127.x` 或其他 IP | `/etc/hosts` 或 DNS 错误 | [[FreeIPA_Server_Installation_ZH#1.2 操作系统检查清单|操作系统检查清单]] |
+| 安装程序：主机名解析为 `127.x` 或其他 IP | `/etc/hosts` 或 DNS 错误 | [[FreeIPA_Server_Installation_ZH#1.2 操作系统检查清单\|操作系统检查清单]] |
 | 安装程序：CLDAP 或 Directory Server 无法启动 | 内核中禁用了 IPv6 | 去掉 `ipv6.disable=1`；`sysctl net.ipv6.conf.all.disable_ipv6=0` |
 | 安装程序警告 umask；之后副本安装失败 | umask ≠ 0022 | `umask 0022`，重新安装 |
-| 安装程序在 CA 步骤失败 | FUTURE 加密策略、fapolicyd 拦截 Java、`*_proxy` 变量、内存不足 | `update-crypto-policies --set DEFAULT`；fapolicyd 规则；取消代理变量并清理（见 [[FreeIPA_Server_Installation_ZH#8.3 由外部 CA 签名的集成 CA|pkispawn 清理]]） |
+| 安装程序在 CA 步骤失败 | FUTURE 加密策略、fapolicyd 拦截 Java、`*_proxy` 变量、内存不足 | `update-crypto-policies --set DEFAULT`；fapolicyd 规则；取消代理变量并清理（见 [[FreeIPA_Server_Installation_ZH#8.3 由外部 CA 签名的集成 CA\|pkispawn 清理]]） |
 | `IPA server is already configured` | 上次失败尝试的残留 | `ipa-server-install --uninstall`；反复失败就重装操作系统 |
 | `Clock skew too great` | 时间漂移 | `chronyc tracking`；NTP 是否可达 |
 | 副本安装：端口检查失败 | 服务器之间的防火墙 | 看 `ipa-replica-conncheck` 的输出；双向开放端口 |
@@ -408,17 +408,17 @@ ansible-playbook -i inventory/idm.yml install-idm.yml --ask-vault-pass
 | 用户能解析但无法登录 | 没有允许的 HBAC 规则 | `ipa hbactest …`；`sudo sssctl user-checks alice`；`/var/log/sssd/sssd_idm.example.com.log` |
 | `sudo` 规则被忽略 | HBAC 中缺少 `sudo` 服务，或缓存陈旧 | 在 HBAC 规则中加入 `sudo`/`sudo-i`；`sudo sss_cache -E` |
 | 另一台服务器上看不到修改 | 复制问题 | `ipa-healthcheck --source ipahealthcheck.ds.replication`；`ipa-replica-manage list -v`；Directory Server 的 `errors` 日志 |
-| 长时间停机后 IdM 无法启动；证书错误 | 系统证书过期 | `ipa-cert-fix`（见[[FreeIPA_Certificate_Authority_ZH#13. 证书过期后的恢复|CA 第 13 节]]） |
+| 长时间停机后 IdM 无法启动；证书错误 | 系统证书过期 | `ipa-cert-fix`（见[[FreeIPA_Certificate_Authority_ZH#13. 证书过期后的恢复\|CA 第 13 节]]） |
 | `getcert list` 显示 `CA_UNREACHABLE` / `NEED_CA` | CA 停止，或添加跟踪时没有 `-c IPA` | 检查 `pki-tomcatd`；用 `-c IPA` 重新添加跟踪 |
 | 客户端不信任新的 CA 证书 | 没有运行 `ipa-certupdate` | 先在服务器、再在客户端上运行它；更新应用的信任库 |
 | Web UI：Referer 错误或被重定向 | 没有使用服务器 FQDN 和 443 端口 | 第 2.2 节 |
 | 浏览器证书警告 | 浏览器不信任根 CA | 导入它（第 2.2 节） |
-| `ipa: ERROR: … Insufficient access` | 缺少角色或特权，或票据不对 | `klist`；`ipa user-show alice --all \| grep -i role`；[[FreeIPA_Users_Groups_and_Policy_ZH#8. 委派管理（RBAC）|RBAC]] |
+| `ipa: ERROR: … Insufficient access` | 缺少角色或特权，或票据不对 | `klist`；`ipa user-show alice --all \| grep -i role`；[[FreeIPA_Users_Groups_and_Policy_ZH#8. 委派管理（RBAC）\|RBAC]] |
 | `--users=a,b` 报 "no such entry" | 用逗号分隔了多个值 | 重复该选项 |
-| 限制匿名访问后应用失败 | 它们依赖匿名绑定 | 系统账户；SSSD 的 `ldap_read_rootdse`（见 [[FreeIPA_LDAP_and_Kerberos_ZH#7. 限制匿名访问|LDAP 第 7 节]]） |
-| 丢失 Directory Manager 密码 | – | [[FreeIPA_LDAP_and_Kerberos_ZH#6. Directory Manager|LDAP 第 6 节]]（在每台服务器上用 `pwdhash` + `dse.ldif`） |
+| 限制匿名访问后应用失败 | 它们依赖匿名绑定 | 系统账户；SSSD 的 `ldap_read_rootdse`（见 [[FreeIPA_LDAP_and_Kerberos_ZH#7. 限制匿名访问\|LDAP 第 7 节]]） |
+| 丢失 Directory Manager 密码 | – | [[FreeIPA_LDAP_and_Kerberos_ZH#6. Directory Manager\|LDAP 第 6 节]]（在每台服务器上用 `pwdhash` + `dse.ldif`） |
 
-**调试开关：** `ipa -vv <命令>`、`ipa-client-install -d`、`KRB5_TRACE=/dev/stderr kinit alice`、`sudo sssctl debug-level 9`（复现问题后阅读 `/var/log/sssd/`）、`sudo sss_cache -E`。
+**调试开关：** `ipa -vv COMMAND`、`ipa-client-install -d`、`KRB5_TRACE=/dev/stderr kinit alice`、`sudo sssctl debug-level 9`（复现问题后阅读 `/var/log/sssd/`）、`sudo sss_cache -E`。
 
 ## 9. 命令速查表
 
@@ -438,15 +438,15 @@ ansible-playbook -i inventory/idm.yml install-idm.yml --ask-vault-pass
 | 外部 DNS 所需的记录 | `ipa dns-update-system-records --dry-run` |
 | 拓扑 | `ipa topologysegment-find domain\|ca` · `ipa topologysuffix-verify domain` |
 | 用户 / 组 / 主机 | `ipa user-*` · `ipa group-*` · `ipa host-*` · `ipa hostgroup-*` |
-| 这次登录会被允许吗？ | `ipa hbactest --user=<用户> --host=<fqdn> --service=sshd` |
-| 客户端缓存与检查 | `sudo sss_cache -E` · `sudo sssctl user-checks <用户>` |
+| 这次登录会被允许吗？ | `ipa hbactest --user=USER --host=FQDN --service=sshd` |
+| 客户端缓存与检查 | `sudo sss_cache -E` · `sudo sssctl user-checks USER` |
 | LDAP 搜索 | `ldapsearch -Y GSSAPI -H ldaps://ipa01.idm.example.com -b dc=idm,dc=example,dc=com '(uid=alice)'` |
 | 应用绑定账户 | `ipa sysaccount-add NAME --random` |
 | 副本 | `sudo ipa-replica-install --setup-ca` |
 | 移除服务器 | `ipa server-del HOST`，然后在该主机上 `sudo ipa-server-install --uninstall` |
 | 客户端 | `sudo ipa-client-install --mkhomedir` / `--uninstall` |
 | 立即备份 | `sudo -i`，然后 `GNUPGHOME=/root/ipa-backup-gnupg ipa-backup --gpg` |
-| 恢复 | `ipa-restore [--data] <备份>` |
+| 恢复 | `ipa-restore [--data] BACKUP` |
 | 小版本更新 | `sudo dnf upgrade --refresh`，一次一台，间隔 10 分钟以上；之后做一次新的完整备份 |
 
 ## 10. 参考资料

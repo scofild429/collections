@@ -16,7 +16,7 @@ The schema is the set of definitions of all attribute types and objectClasses: t
 
 These are the original definitions of the `cn` attribute and the `person` objectClass in RFC 4519:
 
-```
+```text
 ( 2.5.4.3 NAME ( 'cn' 'commonName' ) SUP name )
 
 ( 2.5.6.6 NAME 'person' SUP top STRUCTURAL
@@ -67,7 +67,7 @@ The right way to extend the schema:
 
 A custom extension in OpenLDAP syntax:
 
-```
+```text
 attributetype ( 1.3.6.1.4.1.32473.1.1 NAME 'exampleCostCenter'
     DESC 'Cost center number'
     EQUALITY caseIgnoreMatch

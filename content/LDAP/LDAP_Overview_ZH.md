@@ -73,7 +73,7 @@ flowchart TD
   REF["参考<br/>学习路线、术语表"] -.-> F
 ```
 
-每个主题只在一篇笔记里展开；其他笔记最多用一句话带过，并链接到写着细节的那一节。所有例子都基于同一个[[LDAP_Sample_Directory_ZH|示例目录]]，每个术语都在[[LDAP_Glossary_ZH|术语表]]里有一句话的解释。
+每个主题只在一篇笔记里展开；其他笔记最多用一句话带过，并链接到写着细节的那一节。所有例子都基于同一个[[LDAP_Sample_Directory_ZH|示例目录]]，每个术语都在[[LDAP_Glossary_ZH|术语表]]里有一句话的解释。FreeIPA 把 LDAP 目录与 Kerberos 和 CA 结合在一起，它的部署和运维见[[FreeIPA_Overview_and_Planning_ZH|Rocky Linux 10 上的 FreeIPA：总览与规划]]；目录中的身份怎样到达 Web 应用和 Linux（OAuth 2.0、OIDC、Keycloak、SSSD），以及底层的 TLS，见[[Identity_and_PKI_Overview_ZH|身份与 PKI 总览]]。
 
 ## 4. 阅读顺序
 
@@ -121,6 +121,16 @@ flowchart TD
 
 26. [[LDAP_Learning_Path_and_References_ZH|学习路线与参考资料]]：五个阶段，每站都有可检验的结果，以及原始资料。
 27. [[LDAP_Glossary_ZH|术语表]]：每个术语一句话，并链接到细节。
+
+**捷径。** 如果只需要做一件事，读这些笔记就够了：
+
+| 如果你想 | 阅读 |
+|---|---|
+| 理解 LDAP 是什么 | [[LDAP_Directory_Concepts_ZH\|LDAP 与目录是什么]]，然后 [[LDAP_Data_Model_ZH\|数据模型]] |
+| 让用户登录你自己的应用 | [[LDAP_App_Integration_ZH\|把应用接入 LDAP]]、[[LDAP_Code_Examples_ZH\|代码示例]]、[[LDAP_Go_Live_Checklist_ZH\|上线检查清单]] |
+| 接入现成软件或 Linux 服务器 | [[LDAP_Software_Integration_ZH\|常见软件怎样接 LDAP]]、[[LDAP_Linux_Integration_ZH\|Linux 接入 LDAP]] |
+| 在目录前面加上单点登录 | [[LDAP_Identity_Ecosystem_ZH\|LDAP 在身份生态中的位置]]、[[LDAP_Identity_Providers_ZH\|身份提供方]] |
+| 查一个陌生术语 | [[LDAP_Glossary_ZH\|术语表]] |
 
 ## 5. 本组笔记的约定
 

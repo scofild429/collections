@@ -6,7 +6,7 @@ title: "POSIX Threads (pthreads)"
 
 中文版：[[C_POSIX_Threads_ZH]] · Overview: [[Linux_Handbook_Overview_EN|Linux Handbook]]
 
-Threads of one process share its memory, so they need locks to coordinate. This note lists the pthread functions and the three lock types (mutex, condition variable, read-write lock), with thread attributes and lock-free atomics at the end. Communication **between** processes is in [[Linux_IPC_Mechanisms_EN|IPC Mechanisms]]; why cache coherence alone doesn't make shared data safe is in [[HPC_NUMA_and_Cache_Coherence_EN#3. Cache coherence and false sharing|NUMA and Cache Coherence §3]].
+Threads of one process share its memory, so they need locks to coordinate. This note lists the pthread functions and the three lock types (mutex, condition variable, read-write lock), with thread attributes and lock-free atomics at the end. Communication **between** processes is in [[Linux_IPC_Mechanisms_EN|IPC Mechanisms]]; why cache coherence alone doesn't make shared data safe is in [[HPC_NUMA_and_Cache_Coherence_EN#3. Cache coherence and false sharing|NUMA and Cache Coherence §3]]. Spreading a computation over many cores with OpenMP directives or MPI processes, instead of managing threads by hand, is in [[HPC_OpenMP_and_MPI_EN|OpenMP and MPI]].
 
 Compile and link with `-pthread`. Most pthread functions **return** an error number (0 = success) instead of setting `errno`; check it in real code. The snippets below assume `#include <pthread.h>`, a `pthread_t tid`, and a thread function `void *func(void *arg)`.
 
@@ -70,10 +70,10 @@ sequenceDiagram
   participant W as Waiting thread
   participant M as Mutex + cond
   participant S as Signaling thread
-  W->>M: lock; ready is false
+  W->>M: lock, ready is false
   W->>M: pthread_cond_wait (releases the mutex)
-  S->>M: lock; ready = true
-  S->>M: pthread_cond_signal; unlock
+  S->>M: lock, set ready = true
+  S->>M: pthread_cond_signal, then unlock
   M-->>W: wakes up holding the mutex again
   W->>W: re-checks ready (loop), continues
   W->>M: unlock

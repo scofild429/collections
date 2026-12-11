@@ -70,6 +70,8 @@ flowchart TD
 
 The compute `/16` pool reserved in section 2 can be split into more compute VLANs; the diagram shows only one `/24`, and the management and storage pools work the same way.
 
+The compute and storage networks of a large HPC or AI cluster are usually built as a leaf-spine fabric; how that fabric spreads traffic over its parallel paths, and where congestion comes from, is in [[Data_Center_Fabric_EN|Data Center Fabric]].
+
 A home network is a reduced version of this design: one box acts as edge router, NAT, firewall, switch and access point.
 
 ## 4. Deployment order

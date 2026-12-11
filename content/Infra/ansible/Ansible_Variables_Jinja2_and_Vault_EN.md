@@ -82,7 +82,7 @@ server {{ server }} iburst
 | `ansible-vault edit secrets.yml` | Edit in place; `view` only shows it |
 | `ansible-vault encrypt secrets.yml` | Encrypt an existing file; also `decrypt`, `rekey` |
 | `ansible-vault encrypt_string` | Encrypt one value to paste into YAML |
-| `ansible-playbook … --ask-vault-pass` | Or `--vault-password-file <path>` |
+| `ansible-playbook … --ask-vault-pass` | Or `--vault-password-file FILE` |
 
 **Pattern:** `vars.yml` holds `db_pass: "{{ vault_db_pass }}"`; the encrypted `vault.yml` beside it defines `vault_db_pass`. Readers see which variables exist without decrypting anything.
 

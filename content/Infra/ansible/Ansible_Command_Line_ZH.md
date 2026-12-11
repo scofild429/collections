@@ -31,11 +31,11 @@ English version: [[Ansible_Command_Line_EN]] · 总览：[[Ansible_Overview_ZH|A
 
 | 命令 | 用途 |
 |---|---|
-| `ansible <hosts> -m <module> -a "k=v"` | 临时命令：运行一个模块，无需 playbook |
+| `ansible HOSTS -m MODULE -a "k=v"` | 临时命令：运行一个模块，无需 playbook |
 | `ansible-inventory --graph` \| `--list` | 主机、组及其变量 |
 | `ansible-config dump --only-changed` | 与默认值不同的设置（[[Ansible_Configuration_ZH#4. 查看配置\|配置]]） |
 | `ansible-galaxy collection list` | 已安装的集合；还有 `install`、`role init`（[[Ansible_Collections_ZH#5. 安装集合与角色\|安装]]） |
-| `ansible-doc <fqcn>` | 模块和关键字文档（[[Ansible_Modules_ZH#6. 用 ansible-doc 阅读模块文档\|ansible-doc]]） |
+| `ansible-doc FQCN` | 模块和关键字文档（[[Ansible_Modules_ZH#6. 用 ansible-doc 阅读模块文档\|ansible-doc]]） |
 | `ansible-vault …` | 加密的变量文件（[[Ansible_Variables_Jinja2_and_Vault_ZH#5. 用 Ansible Vault 保护机密\|Vault]]） |
 | `ansible-console` · `ansible-pull` | 交互式临时命令 shell；由节点拉取并运行 Git 仓库 |
 

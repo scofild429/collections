@@ -5,7 +5,7 @@ unlisted: true
 
 # RDMA 编程模型：Verbs、内存注册与完成语义
 
-English version: [[RDMA_Programming_Model_EN]]
+English version: [[RDMA_Programming_Model_EN]] · 总览：[[RDMA_RoCE_Overview_ZH|RDMA 与 RoCE 总览]]
 
 本篇从端点的角度看 RDMA：应用请求什么、创建哪些对象、RNIC 检查并执行什么，以及“完成”究竟意味着什么。这些内容与底层网络是 InfiniBand 还是 RoCE 无关。RoCE 如何承载这些操作，见 [[RoCE_Protocol_and_Packet_Format_ZH|RoCE 协议与报文格式]]；整体架构见 [[RDMA_RoCE_Overview_ZH|RDMA 与 RoCE 总览]]。
 

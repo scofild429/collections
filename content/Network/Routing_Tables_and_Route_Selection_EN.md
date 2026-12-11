@@ -80,6 +80,8 @@ default via 192.168.1.1 dev eth0
 
 Here, `10.0.0.5` uses `ib0` (an IP over InfiniBand interface) unless a more specific route or a policy rule overrides it. **The interface name alone does not prove reachability**: link delivery also needs the appropriate neighbor / link-layer mechanism to work. Every field is documented in `man ip-route` or [ip-route(8)](https://man7.org/linux/man-pages/man8/ip-route.8.html).
 
+A worked case of a host on two networks, with a VLAN interface next to the main interface, is in [[Multi_Homed_Route_Selection_EN|Route Selection on a Multi-Homed Host]]: why the second network must not bring a second default route, and how reverse-path filtering drops asymmetric traffic.
+
 ## 5. Longest prefix match
 
 In ordinary destination-based lookup, when several routes match, the system prefers the one with the longest prefix, that is, the most specific range: the longest prefix match.

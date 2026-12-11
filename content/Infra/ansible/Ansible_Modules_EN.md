@@ -99,8 +99,8 @@ Panel H:
 |---|---|
 | `ansible-doc -t module -l` | every installed module |
 | `ansible-doc ansible.builtin.package` | the full page; `/` searches, `q` quits |
-| `ansible-doc -s <fqcn>` | parameters as a YAML snippet |
-| `ansible-doc -j <fqcn>` | the same documentation as JSON |
+| `ansible-doc -s FQCN` | parameters as a YAML snippet |
+| `ansible-doc -j FQCN` | the same documentation as JSON |
 | `ansible-doc -t keyword register` | a playbook keyword, not a module |
 | `ansible-doc -t lookup -l` | other plugin types: `lookup`, `filter`, `test` … |
 

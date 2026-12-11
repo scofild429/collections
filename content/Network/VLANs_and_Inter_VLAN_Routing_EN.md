@@ -19,6 +19,8 @@ Switch
 └── VLAN 30 → Storage    → 10.30.0.0/24
 ```
 
+How a frame carries its VLAN from switch to switch (the 802.1Q tag), and how access and trunk ports are configured, is in [[VLAN_Tagging_and_Switch_Ports_EN|VLAN Tagging and Switch Ports]].
+
 ## 2. VLAN and subnet are different concepts
 
 | Concept | Layer | Boundary it defines |
@@ -26,7 +28,7 @@ Switch
 | VLAN | L2, data link | The extent of Ethernet switching and broadcast |
 | Subnet | L3, network | The extent of an IP address prefix |
 
-Designs often use **one VLAN per IP subnet**, but they are different concepts, and no protocol forces a one-to-one mapping.
+Designs often use **one VLAN per IP subnet**, but they are different concepts, and no protocol forces a one-to-one mapping. Two hosts talk directly only when both match, the same VLAN *and* the same subnet; what fails when only one matches is in [[VLAN_Tagging_and_Switch_Ports_EN#3. Direct traffic needs the same VLAN and the same subnet|VLAN Tagging, section 3]].
 
 ## 3. Routing between VLANs: L3 switches and SVIs
 

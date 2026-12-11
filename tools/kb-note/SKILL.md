@@ -109,7 +109,8 @@ with `kb name`); prefer SVG. Embed each image in the note that explains it, and 
 panels or steps in the text ("diagram panel ②", "step 3 in the figure"). Edit the text inside
 an image only when it is outdated or names a file that was deleted or renamed (`kb check`
 reports such names as `image-stale-name`). SVG text can be edited in place; do not edit
-PNG/JPG — say what is outdated in the caption and tell the user.
+PNG/JPG — say what is outdated in the caption and tell the user. If a reported name is only an
+example in the picture, not a vault file, add `<!-- kb-ignore: NAME -->` to the SVG instead.
 
 ### 6. Update indexes and overviews
 

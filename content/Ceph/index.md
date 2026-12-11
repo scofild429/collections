@@ -41,9 +41,3 @@ Day-to-day administration, with runbooks.
 
 1. [[Ceph_Cluster_Operations_EN|Cluster Operations]]: health, cephadm, MON/MGR and central configuration, hosts, maintenance, upgrades and monitoring.
 2. [[Ceph_OSD_Pool_and_PG_Administration_EN|OSD, Pool and PG Administration]]: disks, pools, PG repair, CRUSH, balancer and capacity.
-
-## Related
-
-- [[HPC_Parallel_File_Systems_EN|Parallel and Distributed File Systems]]: CephFS next to Lustre, GPFS and BeeGFS at an HPC site.
-- [[Identity_Across_Kubernetes_HPC_CephFS_EN#7. CephFS and shared home directories|Identity Across Kubernetes, HPC and CephFS]]: keeping UID/GID consistent on CephFS home directories.
-- [[K8s_Volumes_and_Persistent_Storage_EN|Volumes and Persistent Storage]]: PVs, PVCs and StorageClasses in general.

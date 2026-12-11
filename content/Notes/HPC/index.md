@@ -6,6 +6,8 @@ title: "HPC"
 
 How fast an HPC system really runs depends on three limits: how many floating-point operations the cores can issue (compute), whether memory can feed them fast enough (memory), and whether data can be read and written at scale (storage). Start with [[HPC_Overview_EN|HPC Overview]], which maps each limit to its note and gives a reading order. The notes describe general architecture, not any particular HPC center. Every note below links to its Chinese version at the top.
 
+中文：从 [[HPC_Overview_ZH|HPC 总览]] 开始；每篇笔记顶部都有中文版链接。
+
 ## Compute
 
 How many operations a CPU can issue, and in which number format.

@@ -74,6 +74,25 @@ flowchart LR
 
 On a first read, go in order: understand what problem each concept solves, then study the examples. There is no need to memorize abbreviations first; they are listed in section 5.
 
+If you came with one specific question, these notes answer it directly:
+
+| If you want to… | Read |
+|---|---|
+| Work out the range and broadcast address of a subnet | [[IPv4_Subnetting_and_CIDR_EN#4. Worked example: a prefix that is not a whole octet\|Subnetting, worked example]] |
+| Understand why a host reaches its neighbors but not the Internet | [[Packet_Delivery_EN\|Packet Delivery]], then [[Linux_Network_Troubleshooting_EN#3. Narrowing down a fault\|Troubleshooting, section 3]] |
+| Know what a home router actually does | [[Network_Building_Blocks_EN#1. What a network is made of\|Building Blocks]], [[Host_Network_Configuration_and_DHCP_EN\|DHCP]], [[NAT_and_PAT_EN\|NAT and PAT]] |
+| Plan addresses and VLANs for a cluster | [[Site_Network_Design_EN\|Site Network Design]], then the notes it links to |
+| Find out why a name does not resolve | [[DNS_and_Name_Resolution_EN#6. Checking name resolution\|DNS, section 6]] |
+
+Notes in other folders build on these:
+
+- [[VLAN3032_Case_Report_EN|VLAN 3032 case report]]: applies VLANs, 802.1Q tagging, multi-homed routing, DHCP relays and troubleshooting to one real problem.
+- [[Ethernet_Switch_Internals_EN|Inside an Ethernet Switch]]: goes past the MAC table into the switch pipeline, QoS, buffers and scheduling.
+- [[Data_Center_Fabric_EN|Data Center Fabric]]: leaf-spine topologies, ECMP, oversubscription and incast.
+- [[RDMA_RoCE_Overview_EN|RDMA and RoCE Overview]]: the data-center fabric for RDMA, built on the Ethernet and IP basics here.
+- [[FreeIPA_DNS_Records_EN|FreeIPA DNS Records]]: the DNS records an IdM domain needs.
+- [[Ubuntu_DNS_Resolver_Configuration_EN|DNS Resolver Configuration on Ubuntu]]: file-by-file reference for Ubuntu's resolver setup.
+
 ## 3. One request, end to end
 
 The computer `192.168.1.100/24` (gateway `192.168.1.1`) opens a website that resolves to `198.51.100.80`. This is a conceptual walk-through, not a server you can actually reach; every step links to the note that explains it.
@@ -198,7 +217,3 @@ In one sentence:
 | GW | Gateway | Router used to leave the local network |
 | HPC | High-Performance Computing | Compute clusters for demanding workloads |
 | RFC | Request for Comments | The series of Internet standards and technical documents |
-
----
-
-Reorganized on 2026-12-04 into one note per topic, in English and Chinese. The previous version (2026-12-03) had seven broader notes, which were themselves built from four earlier notes: `networking_from_zero_to_internet.md`, `ip_allocation_to_internet_complete_guide.md`, `ipv4-broadcast-ip-route-summary.md` and `Network.md`.

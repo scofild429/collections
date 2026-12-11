@@ -20,6 +20,8 @@ English version: [[HPC_OpenMP_and_MPI_EN]] · 总览：[[HPC_Overview_ZH|HPC 总
 
 “OpenMP = 共享内存，MPI = 分布式内存”是很好的起点规则，但不是硬性限制。参见 [OpenMP 适用范围](https://www.openmp.org/spec-html/5.2/openmpse1.html) 和 [MPI 背景](https://www.mpi-forum.org/docs/mpi-4.1/mpi41-report/node13.htm)。
 
+如果改为手写线程，用 pthread 函数和锁，见 [[C_POSIX_Threads_ZH|POSIX 线程（pthreads）]]。
+
 ## 2. 混合 MPI + OpenMP 示例（Slurm）
 
 示例：每个节点 4 个 MPI rank，每个 rank 8 个 OpenMP 线程，每个线程绑定到自己的核心。

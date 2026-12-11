@@ -4,9 +4,9 @@ title: "DHCP: Exchange, Relay and Scope Selection"
 
 # DHCP: Exchange, Relay and Scope Selection
 
-中文版：[[DHCP_Exchange_Relay_and_Scopes_ZH]]
+中文版：[[DHCP_Exchange_Relay_and_Scopes_ZH]] · Index: [[VLAN/index|VLAN 3032 Notes]]
 
-`dhcp4: true` is all a client needs, yet it ends up with an address from the right pool of the right server. This note explains who decides a VLAN's subnet, the DORA exchange, how a broadcast finds its server through a relay, how servers pick a scope, and what the client receives. How to troubleshoot a client that gets no answer is in [[VLAN_Interface_DHCP_Troubleshooting_EN|Troubleshooting a VLAN Interface]]; the netplan side is in [[Netplan_VLAN_Interface_EN#3. The vlans block|Netplan VLAN Interface, section 3]].
+`dhcp4: true` is all a client needs, yet it ends up with an address from the right pool of the right server. This note explains who decides a VLAN's subnet, the DORA exchange, how a broadcast finds its server through a relay, how servers pick a scope, and what the client receives. How to troubleshoot a client that gets no answer is in [[VLAN_Interface_DHCP_Troubleshooting_EN|Troubleshooting a VLAN Interface]]; the netplan side is in [[Netplan_VLAN_Interface_EN#3. The vlans block|Netplan VLAN Interface, section 3]]. The basics, the four settings every host needs and static configuration versus DHCP, are in [[Host_Network_Configuration_and_DHCP_EN|Host Network Configuration and DHCP]].
 
 ## 1. Who decides the subnet of a VLAN
 

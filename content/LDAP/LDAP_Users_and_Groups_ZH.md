@@ -144,3 +144,5 @@ flowchart TD
 | 禁用账号 | 看实现：ppolicy、`nsAccountLock` | `userAccountControl` 的 2 这一位 |
 | 单次返回上限 | 默认 500 条 | 每页 1000 条 |
 | 端口 | 389、636 | 389、636，全局编录 3268、3269 |
+
+FreeIPA 基于 389 DS，用自己的 `ipa` 命令管理这些条目，包括 POSIX 组、非 POSIX 组、外部组和自动成员，见[[FreeIPA_Users_Groups_and_Policy_ZH#3. 组|FreeIPA 用户、组与访问策略第 3 节]]。

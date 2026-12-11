@@ -30,29 +30,29 @@ kubectl get pods --all-namespaces
 
 ## 2. Pod commands
 
-A Pod is the smallest deployable unit. Its containers share networking and can share mounted volumes.
+A Pod is the smallest deployable unit. Its containers share networking and can share mounted volumes. In the commands below, `POD` and `CONTAINER` stand for a Pod name and a container name.
 
 | Task | Command |
 |---|---|
 | Create from a manifest | `kubectl apply -f pod.yaml` |
 | List | `kubectl get pods`, `kubectl get pods -o wide` |
-| Details and events | `kubectl describe pod <pod-name>` |
-| Logs | `kubectl logs <pod-name>` (add `-c <container-name>` for one container, `-f` to follow, `--previous` for the last crashed instance) |
-| Shell inside | `kubectl exec -it <pod-name> -- /bin/sh` (add `-c <container-name>`) |
-| Delete | `kubectl delete pod <pod-name>` |
+| Details and events | `kubectl describe pod POD` |
+| Logs | `kubectl logs POD` (add `-c CONTAINER` for one container, `-f` to follow, `--previous` for the last crashed instance) |
+| Shell inside | `kubectl exec -it POD -- /bin/sh` (add `-c CONTAINER`) |
+| Delete | `kubectl delete pod POD` |
 
 ```bash
 kubectl apply -f pod.yaml
 kubectl get pods
 kubectl get pods -o wide
-kubectl describe pod <pod-name>
-kubectl logs <pod-name>
-kubectl logs <pod-name> -c <container-name>
-kubectl logs -f <pod-name>
-kubectl logs <pod-name> -c <container-name> --previous
-kubectl exec -it <pod-name> -- /bin/sh
-kubectl exec -it <pod-name> -c <container-name> -- /bin/sh
-kubectl delete pod <pod-name>
+kubectl describe pod POD
+kubectl logs POD
+kubectl logs POD -c CONTAINER
+kubectl logs -f POD
+kubectl logs POD -c CONTAINER --previous
+kubectl exec -it POD -- /bin/sh
+kubectl exec -it POD -c CONTAINER -- /bin/sh
+kubectl delete pod POD
 ```
 
 - The requested shell must exist in the image. Minimal images may have no shell.

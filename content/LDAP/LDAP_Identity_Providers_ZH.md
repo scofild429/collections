@@ -62,4 +62,6 @@ flowchart LR
 | Import users、Sync | 是否把用户导入 Keycloak 数据库，以及定期全量或增量同步 | 导入，每天全量 |
 | Mappers | 把 LDAP 属性和组映射进来 | group-ldap-mapper、role-ldap-mapper、msad-user-account-control-mapper |
 
+Keycloak 本身怎样工作（realm、客户端、会话和令牌）见[[SSO_and_Keycloak_ZH|单点登录与 Keycloak]]；同样这些设置在 FreeIPA 目录下的取值见[[SSO_and_Keycloak_ZH#8.1 LDAP 用户联合（通常的方式）|该篇第 8.1 节]]。
+
 Keycloak 还能配合 Kerberos 做 SPNEGO：已登录 Windows 域的电脑打开网页时自动完成登录（见[[LDAP_Kerberos_ZH#4. 浏览器免密登录 SPNEGO|Kerberos §4]]）。

@@ -6,7 +6,7 @@ aliases:
 
 # TLS Handshake and Certificate Verification
 
-中文版：[[TLS_Handshake_and_Verification_ZH]]
+中文版：[[TLS_Handshake_and_Verification_ZH]] · Overview: [[Identity_and_PKI_Overview_EN|Identity and PKI Overview]]
 
 TLS is where certificates meet a live connection. This note follows one HTTPS connection (a client reaching the FreeIPA Web UI at `ipa01.idm.example.com`) through the TLS 1.3 handshake, lists exactly what the client checks, compares one-way TLS with mutual TLS, and shows how to test and debug with `openssl s_client` and `curl`. It assumes [[Cryptography_Fundamentals_EN|key agreement and signatures]] and [[PKI_and_X509_Certificates_EN|certificates and path validation]].
 
@@ -92,7 +92,7 @@ openssl s_client \
 | `-showcerts` | Prints every certificate the server sends, to check the presented chain |
 | `</dev/null` | Closes stdin so the command exits after the handshake |
 
-Without `-verify_hostname` and `-verify_return_error` a "successful" `s_client` run proves very little. For LDAP with StartTLS add `-starttls ldap` and connect to port 389.
+Without `-verify_hostname` and `-verify_return_error` a "successful" `s_client` run proves very little. For LDAP with StartTLS add `-starttls ldap` and connect to port 389. LDAPS, StartTLS and AD's SASL signing are compared in [[LDAP_Security_EN#4. Encryption in transit|LDAP Security, section 4]].
 
 ### 5.2 `curl`
 

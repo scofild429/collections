@@ -23,7 +23,7 @@ English version: [[Linux_Legacy_X11_Tips_EN]] · 总览：[[Linux_Handbook_Overv
 ```bash
 # 用 xinput 开关触控板
 xinput list                                         # 找到触控板的 NAME
-xinput set-prop 'SYNA1D31:00 06CB:CD48 Touchpad' 'Device Enabled' 0   # (personal) 我的触控板
+xinput set-prop 'SYNA1D31:00 06CB:CD48 Touchpad' 'Device Enabled' 0   # （个人）我的触控板
 
 # 在当前 X 会话中把 Caps Lock 当作 Ctrl（GNOME 会覆盖它；在 GNOME 中请用 gsettings）
 setxkbmap -option ctrl:nocaps

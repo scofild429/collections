@@ -4,7 +4,7 @@ title: "Connecting Two Subnets: Layer-2 Test and Options"
 
 # Connecting Two Subnets: Layer-2 Test and Options
 
-中文版：[[Connecting_Two_Subnets_ZH]]
+中文版：[[Connecting_Two_Subnets_ZH]] · Index: [[VLAN/index|VLAN 3032 Notes]]
 
 Before choosing how to connect two hosts in different IP subnets, find out whether they share one Layer-2 segment: that single fact decides which fixes can work. This note shows how to test it, lists every option for connecting two subnets, and compares the two that remain when a firewall blocks the routed path. Where this was applied is in [[VLAN3032_Case_Report_EN#5.1 Diagnosis, steps 1 and 2|the VLAN 3032 case report]]; how VLANs split one switch into several is in [[VLAN_Tagging_and_Switch_Ports_EN|VLAN Tagging and Switch Ports]].
 

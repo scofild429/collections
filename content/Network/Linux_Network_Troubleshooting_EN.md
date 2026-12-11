@@ -89,6 +89,7 @@ flowchart TD
 
 - If a known IP works but names do not, check DNS first.
 - If routes and ARP look fine but the application still fails, move on to firewalls, NAT, return routes and the service's state; see [[Firewalls_and_DMZ_EN#2. A route is not permission|Firewalls, section 2]].
+- If an interface never gets an address from DHCP, follow the bottom-up method in [[VLAN_Interface_DHCP_Troubleshooting_EN|Troubleshooting a VLAN Interface That Gets No DHCP Address]]: tagged frames, the DHCP exchange, then a static test.
 
 ## 4. Reading the results correctly
 

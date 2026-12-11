@@ -42,7 +42,7 @@ flowchart LR
 
 要点：
 
-- **`clusterID` = ClientProfile 的名字。**它不是生成的 ID，也不是 Ceph 用户。用 `kubectl get clientprofiles -n <namespace>` 查看。
+- **`clusterID` = ClientProfile 的名字。**它不是生成的 ID，也不是 Ceph 用户。用 `kubectl get clientprofiles -n NAMESPACE` 查看。
 - **Ceph 用户在 Secret 中**（`userID` 和 `userKey`）。
 - **`…-secret-namespace` 是 Kubernetes 命名空间，**不是 Ceph/RADOS 命名空间（[[Ceph_Data_Placement_ZH#7. 命名空间与归置组|面板 ⑧]]）。
 - **ClientProfile 与 caps 必须匹配：**该身份需要能访问 ClientProfile 中指定的子卷组。
@@ -186,12 +186,12 @@ ceph auth get client.csi-cephfs
 # Ceph：子卷组和子卷
 ceph fs subvolumegroup create labfs csi
 ceph fs subvolume ls labfs --group_name csi
-ceph fs subvolume info labfs <subvolume> --group_name csi
+ceph fs subvolume info labfs SUBVOLUME --group_name csi
 
 # Kubernetes
 kubectl get clientprofiles -A
 # PVC -> 它的 PV 名
-kubectl get pvc <name> -o jsonpath='{.spec.volumeName}'
+kubectl get pvc PVC -o jsonpath='{.spec.volumeName}'
 # PV -> CSI 属性（子卷名等）
-kubectl get pv <pv-name> -o jsonpath='{.spec.csi.volumeAttributes}'
+kubectl get pv PV -o jsonpath='{.spec.csi.volumeAttributes}'
 ```

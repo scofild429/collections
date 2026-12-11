@@ -41,7 +41,7 @@ flowchart LR
 
 Key points:
 
-- **`clusterID` = the ClientProfile's name.** It is not a generated ID and not the Ceph user. Find it with `kubectl get clientprofiles -n <namespace>`.
+- **`clusterID` = the ClientProfile's name.** It is not a generated ID and not the Ceph user. Find it with `kubectl get clientprofiles -n NAMESPACE`.
 - **The Ceph user is in the Secret** (`userID` and `userKey`).
 - **`…-secret-namespace` is a Kubernetes namespace,** not a Ceph/RADOS namespace ([[Ceph_Data_Placement_EN#7. Namespaces vs placement groups|panel ⑧]]).
 - **The ClientProfile and the caps must match:** the identity needs access to the subvolume group named in the ClientProfile.
@@ -185,12 +185,12 @@ ceph auth get client.csi-cephfs
 # Ceph: subvolume groups and subvolumes
 ceph fs subvolumegroup create labfs csi
 ceph fs subvolume ls labfs --group_name csi
-ceph fs subvolume info labfs <subvolume> --group_name csi
+ceph fs subvolume info labfs SUBVOLUME --group_name csi
 
 # Kubernetes
 kubectl get clientprofiles -A
 # PVC -> its PV name
-kubectl get pvc <name> -o jsonpath='{.spec.volumeName}'
+kubectl get pvc PVC -o jsonpath='{.spec.volumeName}'
 # PV -> CSI attributes (subvolume name, ...)
-kubectl get pv <pv-name> -o jsonpath='{.spec.csi.volumeAttributes}'
+kubectl get pv PV -o jsonpath='{.spec.csi.volumeAttributes}'
 ```

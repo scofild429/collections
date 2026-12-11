@@ -13,7 +13,7 @@ English version: [[Ansible_Task_Keywords_and_Error_Handling_EN]] · 总览：[[A
 
 ## 1. 按用途划分的任务关键字
 
-用 `ansible-doc -t keyword <name>` 可以查看任何关键字。
+用 `ansible-doc -t keyword KEYWORD` 可以查看任何关键字。
 
 ### 1.1 描述任务并给模块传参
 

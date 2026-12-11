@@ -6,9 +6,9 @@ aliases:
 
 # SSH Key Mesh for Ansible and an HPC Cluster
 
-中文版：[[SSH_Key_Mesh_for_Ansible_and_HPC_ZH]]
+中文版：[[SSH_Key_Mesh_for_Ansible_and_HPC_ZH]] · Overview: [[Identity_and_PKI_Overview_EN|Identity and PKI Overview]]
 
-A small cluster often needs two kinds of SSH trust: the Ansible controller logs in to every node as an administrator, and a cluster account logs in from every node to every other node (MPI, job launchers). This note designs that key architecture, counts the key pairs, shows how to bootstrap trust without ever disabling host-key checking, and gives a tested, idempotent Ansible playbook. The SSH mechanics (host keys, user keys, `known_hosts`, `authorized_keys`) are in [[SSH_Host_and_User_Keys_EN|SSH: Host Keys, User Keys and SSH Certificates]].
+A small cluster often needs two kinds of SSH trust: the Ansible controller logs in to every node as an administrator, and a cluster account logs in from every node to every other node (MPI, job launchers). This note designs that key architecture, counts the key pairs, shows how to bootstrap trust without ever disabling host-key checking, and gives a tested, idempotent Ansible playbook. The SSH mechanics (host keys, user keys, `known_hosts`, `authorized_keys`) are in [[SSH_Host_and_User_Keys_EN|SSH: Host Keys, User Keys and SSH Certificates]]; setting up key login by hand for a single machine is in [[Linux_SSH_Client_and_Server_EN#1. Keys and passwordless login|SSH Client and Server, section 1]].
 
 In a FreeIPA domain much of this comes for free: enrolled hosts get each other's host keys from IdM, and IdM users can log in with Kerberos tickets ([[SSH_Host_and_User_Keys_EN#8. SSH in a FreeIPA domain|SSH in a FreeIPA domain]]). The mesh below is for clusters, or local service accounts, that are not managed by IdM.
 

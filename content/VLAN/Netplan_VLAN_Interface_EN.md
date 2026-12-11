@@ -4,7 +4,7 @@ title: "Netplan VLAN Interface: Configure, Apply and Verify"
 
 # Netplan VLAN Interface: Configure, Apply and Verify
 
-中文版：[[Netplan_VLAN_Interface_ZH]]
+中文版：[[Netplan_VLAN_Interface_ZH]] · Index: [[VLAN/index|VLAN 3032 Notes]]
 
 On Ubuntu, **netplan** describes the network in YAML and **systemd-networkd** does the actual work underneath. This note shows how to add a tagged VLAN interface (`vlan3032` on parent `enp1s0f0np0`) safely: find and back up the files, write the `vlans:` block, apply it without a reboot, verify it, and choose between DHCP and a static address. What the 802.1Q tag is, is in [[VLAN_Tagging_and_Switch_Ports_EN|VLAN Tagging and Switch Ports]]; what to do when the interface gets no address is in [[VLAN_Interface_DHCP_Troubleshooting_EN|Troubleshooting a VLAN Interface]].
 
@@ -26,7 +26,7 @@ Things to know:
 | Backups | **Outside `/etc/netplan/`.** Netplan applies every `*.yaml` file in that folder, so a copy left there would be applied too |
 
 ```bash
-sudo cp /etc/netplan/<file>.yaml /root/<file>.yaml.bak
+sudo cp /etc/netplan/FILE.yaml /root/FILE.yaml.bak
 ```
 
 ## 2. Systems without netplan
@@ -159,8 +159,9 @@ networkctl status vlan3032                      # detailed state incl. DHCP: "ro
                                                 # address shown as DHCPv4
 sudo cat /run/systemd/netif/leases/*            # a lease for vlan3032 = it really came from DHCP
 ip route                                        # still exactly ONE "default via" line (main interface)
-ip route get <server 1's network-A IP>          # must say "dev vlan3032" and NO "via"
-ping -c 3 <server 1's network-A IP>
+ip route get SERVER1_IP                         # SERVER1_IP = server 1's address in network A;
+                                                # must say "dev vlan3032" and NO "via"
+ping -c 3 SERVER1_IP
 ```
 
 How to read `ip route get` is in [[Multi_Homed_Route_Selection_EN#3. Ask the kernel with ip route get|Route Selection, section 3]]. If the state is `degraded (configuring)` instead, continue with [[VLAN_Interface_DHCP_Troubleshooting_EN#2. Read the interface state|Troubleshooting, section 2]].

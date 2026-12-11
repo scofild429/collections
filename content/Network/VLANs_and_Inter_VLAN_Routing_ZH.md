@@ -20,6 +20,8 @@ VLAN（Virtual Local Area Network，虚拟局域网）在一台或多台物理�
 └── VLAN 30 → Storage    → 10.30.0.0/24
 ```
 
+帧怎样在交换机之间携带自己的 VLAN（802.1Q 标签），以及接入端口和干道端口怎样配置，见 [[VLAN_Tagging_and_Switch_Ports_ZH|VLAN 标签与交换机端口]]。
+
 ## 2. VLAN 与子网是不同概念
 
 | 概念 | 所在层次 | 定义的边界 |
@@ -27,7 +29,7 @@ VLAN（Virtual Local Area Network，虚拟局域网）在一台或多台物理�
 | VLAN | L2，数据链路层 | Ethernet 交换与广播的范围 |
 | Subnet，子网 | L3，网络层 | IP 地址前缀的范围 |
 
-实际设计经常采用 **一个 VLAN 对应一个 IP 子网**，但它们不是同一个概念，也不是协议强制的一一对应关系。
+实际设计经常采用 **一个 VLAN 对应一个 IP 子网**，但它们不是同一个概念，也不是协议强制的一一对应关系。两台主机只有在两者都相同时才能直接通信：同一 VLAN *且* 同一子网；只满足其一时会出什么问题，见[[VLAN_Tagging_and_Switch_Ports_ZH#3. 直接通信需要同一 VLAN 且同一子网|VLAN 标签第 3 节]]。
 
 ## 3. VLAN 之间的路由：三层交换机与 SVI
 

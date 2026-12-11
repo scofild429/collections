@@ -8,7 +8,7 @@ Helm is the package manager for Kubernetes. It fetches an application package (a
 
 中文：从 [[Helm_Overview_ZH|Helm 总览]] 开始；每篇笔记顶部都有中文版链接。
 
-Start with [[Helm_Overview_EN|Helm Overview]]: what Helm does, the vocabulary (chart, values, release, revision), a map of the poster's steps, a command reference, and the review log of the earlier guide.
+Start with [[Helm_Overview_EN|Helm Overview]]: what Helm does, the vocabulary (chart, values, release, revision), a map of the poster's steps, a command reference, and how the material was checked against Helm and the real chart.
 
 ## Prepare
 
@@ -28,10 +28,6 @@ Poster steps 7–10, against the cluster.
 
 ## Automate
 
+The same steps, run from a playbook instead of by hand.
+
 1. [[Helm_Automation_with_Ansible_EN|Automation with Ansible]]: pinning every version and identifier in a playbook, and the order for rolling out a change.
-
-## Related
-
-- [[K8s_Milvus_on_kind_with_Helm_EN|Milvus on kind with Helm]]: a smaller worked example on a local cluster.
-- [[K8s_Contexts_Namespaces_and_Pods_EN|Contexts, Namespaces and Pods]]: the kubeconfig contexts that decide which cluster Helm talks to.
-- [[Infra/ansible/index|Ansible]]: the automation tool behind the last note.

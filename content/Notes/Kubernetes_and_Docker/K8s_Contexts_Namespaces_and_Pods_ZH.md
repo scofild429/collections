@@ -31,29 +31,29 @@ kubectl get pods --all-namespaces
 
 ## 2. Pod 命令
 
-Pod 是最小的可部署单元。它的各个容器共享网络，并可以共享挂载的卷。
+Pod 是最小的可部署单元。它的各个容器共享网络，并可以共享挂载的卷。下面命令中的 `POD` 和 `CONTAINER` 分别代表 Pod 名称和容器名称。
 
 | 任务 | 命令 |
 |---|---|
 | 从清单创建 | `kubectl apply -f pod.yaml` |
 | 列出 | `kubectl get pods`、`kubectl get pods -o wide` |
-| 详情与事件 | `kubectl describe pod <pod-name>` |
-| 日志 | `kubectl logs <pod-name>`（加 `-c <container-name>` 指定容器，`-f` 持续跟踪，`--previous` 查看上一次崩溃的实例） |
-| 进入 shell | `kubectl exec -it <pod-name> -- /bin/sh`（可加 `-c <container-name>`） |
-| 删除 | `kubectl delete pod <pod-name>` |
+| 详情与事件 | `kubectl describe pod POD` |
+| 日志 | `kubectl logs POD`（加 `-c CONTAINER` 指定容器，`-f` 持续跟踪，`--previous` 查看上一次崩溃的实例） |
+| 进入 shell | `kubectl exec -it POD -- /bin/sh`（可加 `-c CONTAINER`） |
+| 删除 | `kubectl delete pod POD` |
 
 ```bash
 kubectl apply -f pod.yaml
 kubectl get pods
 kubectl get pods -o wide
-kubectl describe pod <pod-name>
-kubectl logs <pod-name>
-kubectl logs <pod-name> -c <container-name>
-kubectl logs -f <pod-name>
-kubectl logs <pod-name> -c <container-name> --previous
-kubectl exec -it <pod-name> -- /bin/sh
-kubectl exec -it <pod-name> -c <container-name> -- /bin/sh
-kubectl delete pod <pod-name>
+kubectl describe pod POD
+kubectl logs POD
+kubectl logs POD -c CONTAINER
+kubectl logs -f POD
+kubectl logs POD -c CONTAINER --previous
+kubectl exec -it POD -- /bin/sh
+kubectl exec -it POD -c CONTAINER -- /bin/sh
+kubectl delete pod POD
 ```
 
 - 所请求的 shell 必须存在于镜像中。精简镜像可能根本没有 shell。

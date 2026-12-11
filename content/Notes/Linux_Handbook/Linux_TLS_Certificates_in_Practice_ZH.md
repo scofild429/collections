@@ -64,7 +64,7 @@ sudo cp my-root-ca.crt /etc/pki/ca-trust/source/anchors/
 sudo update-ca-trust
 ```
 
-Firefox、Java 和 Python 的 `certifi` 使用**各自的**信任库。
+Firefox、Java 和 Python 的 `certifi` 使用**各自的**信任库。Rocky Linux 10 上相关文件的位置，以及安全添加私有根证书的规则，见[[PKI_and_X509_Certificates_ZH#7. 信任库与 CA 服务器|PKI 与 X.509 证书第 7 节]]。
 
 ## 4. 检查证书
 
@@ -72,3 +72,5 @@ Firefox、Java 和 Python 的 `certifi` 使用**各自的**信任库。
 openssl x509 -in cert.pem -noout -subject -issuer -dates -ext subjectAltName
 openssl s_client -connect example.com:443 -servername example.com </dev/null | openssl x509 -noout -dates
 ```
+
+更多检查命令，例如完整输出、指纹以及证书包中的每一张证书，见[[PKI_and_X509_Certificates_ZH#10. 用 OpenSSL 检查证书|PKI 与 X.509 证书第 10 节]]。开启验证、正确测试服务器的证书链和主机名，见[[TLS_Handshake_and_Verification_ZH#5. 测试 TLS 端点|TLS 握手与证书验证第 5 节]]。

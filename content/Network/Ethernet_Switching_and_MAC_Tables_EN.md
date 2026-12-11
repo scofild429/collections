@@ -17,6 +17,8 @@ VLAN 10, MAC 02:00:00:00:00:10 → Port 1
 VLAN 10, MAC 02:00:00:00:00:20 → Port 5
 ```
 
+The VLAN of a frame comes from the port it arrived on, or from its 802.1Q tag on a trunk; see [[VLAN_Tagging_and_Switch_Ports_EN#2. How a switch forwards inside a VLAN|VLAN Tagging, section 2]].
+
 ## 2. Forwarding by destination MAC
 
 To forward, the switch looks at the **destination MAC**:
@@ -26,6 +28,8 @@ flowchart LR
     F["Destination MAC"] --> L["Look up that VLAN's MAC table"]
     L --> P["Choose the egress port"] --> O["Forward the frame"]
 ```
+
+This lookup is one of two decisions a switch makes for every packet. The other, QoS classification, and the pipeline, buffers and queues behind both are in [[Ethernet_Switch_Internals_EN#3. Parsing and the two decisions|Inside an Ethernet Switch, section 3]].
 
 ## 3. Forwarding and flooding
 

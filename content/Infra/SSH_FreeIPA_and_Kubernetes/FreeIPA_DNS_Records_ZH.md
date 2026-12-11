@@ -5,7 +5,7 @@ unlisted: true
 
 # FreeIPA DNS 记录：外部 PowerDNS 与集成 DNS
 
-English version: [[FreeIPA_DNS_Records_EN]]
+English version: [[FreeIPA_DNS_Records_EN]] · 总览：[[Identity_and_PKI_Overview_ZH|身份与 PKI 总览]]
 
 IdM 对 DNS 的依赖超过对其他任何东西：Kerberos 和证书把身份绑定到主机名上，客户端通过 SRV 记录找到服务器。本篇列出 IdM 需要的每一条记录，说明如何在我们的外部 PowerDNS 服务器上发布它们（以及其他方式），并如何验证。第 9 节介绍使用集成 DNS 服务器的部署。一般的名称解析（解析器、区域、`dig`）见 [[DNS_and_Name_Resolution_ZH|DNS 与名称解析]]。
 

@@ -36,7 +36,7 @@ flowchart LR
 `allow rw tag cephfs data=labfs`
 
 - 对文件系统 `labfs` 中**所有被标记为数据池的池**授予读写权限。
-- 池加入文件系统时，Ceph 会自动加上这个标签，所以这条规则也覆盖**之后新增**的数据池。`pool=<name>` 规则只覆盖它点名的那一个池。
+- 池加入文件系统时，Ceph 会自动加上这个标签，所以这条规则也覆盖**之后新增**的数据池。`pool=POOL` 规则只覆盖它点名的那一个池。
 - `allow rw tag cephfs metadata=labfs` 对元数据池起同样的作用。
 
 命名空间规则（`namespace=team1`）把客户端限制在池的一个分区内（[[Ceph_Data_Placement_ZH#7. 命名空间与归置组|命名空间]]）。
@@ -138,7 +138,7 @@ sequenceDiagram
 | `ceph auth get-or-create client.USER mon 'profile rbd' osd 'profile rbd pool=POOL' mgr 'profile rbd pool=POOL'` | 创建或获取限定于一个池的 RBD 用户。CSI 驱动需要比这更多的权限。 |
 | `ceph fs authorize FS client.USER /DIR rw` | 限定于一棵目录树的客户端；`rws` 还允许快照 |
 | `ceph auth caps client.USER mon 'allow r' osd 'allow rw pool=POOL'` | **替换**某身份的全部 caps。想保留的每个 cap 都要重写一遍。 |
-| `ceph auth rm client.USER` | 删除身份；客户端立即失去访问权 |
+| `ceph auth rm client.USER` | 删除身份。新的登录立即失败，但已建立的会话仍能继续：还要驱逐（evict）并封禁（blocklist）该客户端（第 5 节） |
 | `ceph config generate-minimal-conf > ceph.conf` | 生成含 fsid 和 MON 地址的客户端 `ceph.conf`；其中不含密钥 |
 | `ceph orch client-keyring set client.USER label:LABEL` | cephadm 在带该标签的主机上维护这个密钥环和 `ceph.conf` |
 | `ceph --id USER -s` | 测试某个身份 |

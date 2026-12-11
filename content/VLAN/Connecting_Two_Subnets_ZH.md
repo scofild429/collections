@@ -5,7 +5,7 @@ unlisted: true
 
 # 连接两个子网：二层测试与可选方案
 
-English version: [[Connecting_Two_Subnets_EN]]
+English version: [[Connecting_Two_Subnets_EN]] · 索引：[[VLAN/index|VLAN 3032 笔记]]
 
 在决定如何连接位于不同 IP 子网的两台主机之前，先弄清它们是否共享同一个二层网段：这一个事实就决定了哪些方案可行。本篇说明怎样测试这一点，列出连接两个子网的所有方案，并比较在防火墙阻断路由路径时剩下的两种方案。实际应用见 [[VLAN3032_Case_Report_ZH#5.1 诊断（第 1 至 2 步）|VLAN 3032 案例报告]]；VLAN 怎样把一台交换机分成多台见 [[VLAN_Tagging_and_Switch_Ports_ZH|VLAN 标签与交换机端口]]。
 

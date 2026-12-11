@@ -76,6 +76,8 @@ flowchart LR
 
 15. [[K8s_Milvus_on_kind_with_Helm_ZH|用 kind 和 Helm 部署 Milvus]]：多节点本地集群和固定版本的 Helm chart。
 
+Helm 本身，包括 chart、values、release 和升级，在 [[Helm_Overview_ZH|Helm 笔记]]中讲解，以 JupyterHub 为贯穿全篇的例子。
+
 ## 4. 关于本组笔记
 
 这些笔记由一个 Org 文件转换而来。转换时合并了重复的选择器、亲和性和滚动发布章节；删除了过时的 Pod 名称和命令输出截取；修正了格式错误的 YAML 和命令参数；并把已过时的 Ingress 控制器安装步骤替换为一个写明前提条件的应用示例。Org 导出设置因不适用于 Markdown 而被省略。

@@ -55,11 +55,30 @@ flowchart LR
 | `ou=Services` | 组织单元 OU | 系统和应用用的服务账号 |
 | `cn=svc-myapp` | 服务账号 | 应用专用的只读账号 |
 
+示例数据里的值是中文，两种语言版本完全相同，因为下面有几个搜索按这些值匹配。每个值存放在哪个属性里，以及它的英文含义：
+
+| 值 | 属性 | 英文含义 |
+|---|---|---|
+| 张三、李四、王五 | `cn` | Zhang San, Li Si, Wang Wu：常用的占位人名，相当于英文的 John Doe |
+| 张、李、王 和 三、四、五 | `sn` 和 `givenName` | 姓（surname）和名（given name） |
+| 后端工程师、前端工程师 | `title` | Backend engineer, frontend engineer |
+| 研发 | `departmentNumber` | Research and development (R&D) |
+| 运维 | `departmentNumber` | Operations |
+| 正式、外包 | `employeeType` | Permanent employee, contractor |
+| Example 公司 | `o` | Example Company |
+| 全体员工账号 | `description` | Accounts of all employees |
+| 部门组和权限组 | `description` | Department groups and permission groups |
+| 研发组、运维组 | `description` | R&D group, operations group |
+| 工程部，嵌套了 developers 和 ops | `description` | Engineering department, nests developers and ops |
+| 你的应用的管理员 | `description` | Administrators of your application |
+| 系统和应用用的服务账号 | `description` | Service accounts used by systems and applications |
+| 应用专用的只读账号 | `description` | Read-only account dedicated to the application |
+
 ## 2. 全部条目的 LDIF
 
 为便于阅读，中文值直接显示；`ldapsearch` 实际会输出 Base64，例如 `cn:: 5byg5LiJ`（见[[LDAP_Data_Model_ZH#6. LDIF|数据模型 §6]]）。用户和组条目里注释行之后的是操作属性（见[[LDAP_Data_Model_ZH#4. 操作属性|数据模型 §4]]）。
 
-```
+```text
 dn: dc=example,dc=com
 objectClass: top
 objectClass: dcObject

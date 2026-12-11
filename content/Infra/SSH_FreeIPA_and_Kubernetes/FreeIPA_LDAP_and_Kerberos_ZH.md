@@ -5,9 +5,9 @@ unlisted: true
 
 # FreeIPA 的 LDAP 与 Kerberos：目录、票据以及两者如何协作
 
-English version: [[FreeIPA_LDAP_and_Kerberos_EN]]
+English version: [[FreeIPA_LDAP_and_Kerberos_EN]] · 总览：[[Identity_and_PKI_Overview_ZH|身份与 PKI 总览]]
 
-在每台 IdM 服务器内部，大部分工作由两个协议完成：**LDAP**（389 Directory Server）保存谁存在以及有哪些策略，**Kerberos**（MIT KDC）证明某人是谁。本篇说明目录如何组织和管理、应用如何绑定到它、Kerberos 票据和 keytab 如何工作，然后跟踪几个真实请求（SSH 登录、单点登录、`ipa` 命令行、Kubernetes 中的应用、修改密码）在两者之间的流转。目录中存放的对象按[[FreeIPA_Users_Groups_and_Policy_ZH|用户、组与访问策略]]中的方法管理；客户端一侧（SSSD、NSS、PAM）见 [[Linux_Identity_SSSD_NSS_PAM_ZH|Linux 身份：SSSD、NSS 与 PAM]]。
+在每台 IdM 服务器内部，大部分工作由两个协议完成：**LDAP**（389 Directory Server）保存谁存在以及有哪些策略，**Kerberos**（MIT KDC）证明某人是谁。本篇说明目录如何组织和管理、应用如何绑定到它、Kerberos 票据和 keytab 如何工作，然后跟踪几个真实请求（SSH 登录、单点登录、`ipa` 命令行、Kubernetes 中的应用、修改密码）在两者之间的流转。目录中存放的对象按[[FreeIPA_Users_Groups_and_Policy_ZH|用户、组与访问策略]]中的方法管理；客户端一侧（SSSD、NSS、PAM）见 [[Linux_Identity_SSSD_NSS_PAM_ZH|Linux 身份：SSSD、NSS 与 PAM]]。不依赖 FreeIPA 的 LDAP 协议本身见 [[LDAP_Overview_ZH|LDAP 笔记]]；[[LDAP_Kerberos_ZH|Kerberos 与 LDAP]] 讲的是 Active Directory 中同样的分工。
 
 ## 1. 分工
 
@@ -127,7 +127,7 @@ ipa sysaccount-policy pwsync --privileged=true    # 对应用会访问的每一�
 | 设置 | 值 |
 |---|---|
 | URI | `ldaps://ipa01.idm.example.com`（加上 `ipa02` 作为后备），或使用强制 StartTLS 的 `ldap://…` |
-| CA 文件 | `/etc/ipa/ca.crt`（在 Kubernetes 中：ConfigMap，见 [[Kubernetes_Trust_FreeIPA_CA_ZH|Kubernetes 信任]]） |
+| CA 文件 | `/etc/ipa/ca.crt`（在 Kubernetes 中：ConfigMap，见 [[Kubernetes_Trust_FreeIPA_CA_ZH\|Kubernetes 信任]]） |
 | 绑定 DN | `uid=jupyterhub,cn=sysaccounts,cn=etc,dc=idm,dc=example,dc=com` |
 | 用户基准 | `cn=users,cn=accounts,dc=idm,dc=example,dc=com` |
 | 用户过滤器 | `(&(objectClass=posixAccount)(uid={username}))` |

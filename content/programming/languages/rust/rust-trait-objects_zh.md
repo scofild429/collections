@@ -1,12 +1,12 @@
 ---
-title: "Rust trait 对象与 dyn 兼容性"
+title: "V.C.03 Rust trait 对象与 dyn 兼容性"
 unlisted: true
 permalink: program/rust_trait_objects_zh
 ---
 
-[[rust-trait-objects_en|English]] · [[programming/languages/rust/index|Rust]] · [[programming/languages/index|编程]]
+[[rust-trait-objects_en|V.C.03 English]] · [[programming/languages/rust/index|V.C.00 Rust]] · [[programming/languages/index|V.A–C.– 编程]]
 
-当一个集合需要保存实现了同一 trait 的不同类型的值时，Rust 使用 trait 对象和动态分发。本篇介绍 trait 对象与泛型的区别，以及哪些 trait 可以写成 `dyn Trait`（dyn 兼容性，旧称 object safety）。trait 的派生见 [[rust-ownership-and-types_zh#4. trait 不会从字段“继承”|所有权与类型第 4 节]]。
+当一个集合需要保存实现了同一 trait 的不同类型的值时，Rust 使用 trait 对象和动态分发。本篇介绍 trait 对象与泛型的区别，以及哪些 trait 可以写成 `dyn Trait`（dyn 兼容性，旧称 object safety）。trait 的派生见 [[rust-ownership-and-types_zh#4. trait 不会从字段“继承”|V.C.02 所有权与类型第 4 节]]。
 
 ## 1. 泛型与动态分发
 

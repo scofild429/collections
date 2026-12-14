@@ -1,12 +1,12 @@
 ---
-title: "Wayland 应用中的模糊文字与错键"
+title: "VII.F.04 Wayland 应用中的模糊文字与错键"
 unlisted: true
 permalink: notes/linux_handbook/gnome_wayland_app_fixes_zh
 ---
 
-[[gnome-wayland-app-fixes_en|English]] · [[systems/linux/gnome/index|GNOME 桌面]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[gnome-wayland-app-fixes_en|VII.F.04 English]] · [[systems/linux/gnome/index|VII.F.00 GNOME 桌面]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
-为什么在 GNOME Wayland 上，原生 GNOME 应用一切正常，有些应用却显示模糊、德语按键错位；以及如何让它们原生运行在 Wayland 上来解决：Emacs 改用 PGTK 版本，Electron/Chromium 应用加一个命令行参数，并写进启动器使其永久生效。Fcitx5 本身的设置见 [[ubuntu-chinese-language-support_zh#2. 用 Fcitx5 输入中文|中文支持 §2]]。
+为什么在 GNOME Wayland 上，原生 GNOME 应用一切正常，有些应用却显示模糊、德语按键错位；以及如何让它们原生运行在 Wayland 上来解决：Emacs 改用 PGTK 版本，Electron/Chromium 应用加一个命令行参数，并写进启动器使其永久生效。Fcitx5 本身的设置见 [[ubuntu-chinese-language-support_zh#2. 用 Fcitx5 输入中文|VII.F.02 中文支持 §2]]。
 
 ## 1. 现象与原因
 
@@ -62,7 +62,7 @@ chatgpt --ozone-platform=wayland --enable-wayland-ime --wayland-text-input-versi
 
 ## 4. 让参数永久生效
 
-按 [[gnome-desktop-entries_zh#4. 覆盖系统自带的启动器|桌面条目 §4]] 的方法覆盖系统启动器：
+按 [[gnome-desktop-entries_zh#4. 覆盖系统自带的启动器|VII.F.03 桌面条目 §4]] 的方法覆盖系统启动器：
 
 ```bash
 mkdir -p ~/.local/share/applications

@@ -1,12 +1,12 @@
 ---
-title: "Rust 模块、可见性与导入"
+title: "V.C.01 Rust 模块、可见性与导入"
 unlisted: true
 permalink: program/rust_modules_and_visibility_zh
 ---
 
-[[rust-modules-and-visibility_en|English]] · [[programming/languages/rust/index|Rust]] · [[programming/languages/index|编程]]
+[[rust-modules-and-visibility_en|V.C.01 English]] · [[programming/languages/rust/index|V.C.00 Rust]] · [[programming/languages/index|V.A–C.– 编程]]
 
-Rust 代码如何拆分成模块和文件，哪些代码能看到哪些条目，以及 `use` 和 `pub use` 如何缩短路径。六个小项目逐步递进，从内联模块一直到同时包含库和二进制程序的包。类型与所有权见 [[rust-ownership-and-types_zh|Rust 所有权与类型]]。
+Rust 代码如何拆分成模块和文件，哪些代码能看到哪些条目，以及 `use` 和 `pub use` 如何缩短路径。六个小项目逐步递进，从内联模块一直到同时包含库和二进制程序的包。类型与所有权见 [[rust-ownership-and-types_zh|V.C.02 Rust 所有权与类型]]。
 
 ## 1. 语法与可见性规则
 

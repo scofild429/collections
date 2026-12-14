@@ -1,12 +1,12 @@
 ---
-title: "GCC、静态库与共享库"
+title: "V.A.01 GCC、静态库与共享库"
 unlisted: true
 permalink: notes/linux_handbook/c_gcc_and_libraries_zh
 ---
 
-[[c-gcc-and-libraries_en|English]] · [[programming/languages/c/index|C 系统编程]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[c-gcc-and-libraries_en|V.A.01 English]] · [[programming/languages/c/index|V.A.00 C 系统编程]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
-本篇介绍用 GCC 编译和链接 C 程序，构建静态库（`.a`）和共享库（`.so`），动态加载器在运行时到哪里寻找共享库，以及用 `dlopen` 按需加载库。把这些命令自动化见 [[c-makefiles_zh|Makefile]]。
+本篇介绍用 GCC 编译和链接 C 程序，构建静态库（`.a`）和共享库（`.so`），动态加载器在运行时到哪里寻找共享库，以及用 `dlopen` 按需加载库。把这些命令自动化见 [[c-makefiles_zh|V.A.02 Makefile]]。
 
 ## 1. GCC 基础
 

@@ -1,12 +1,12 @@
 ---
-title: "进程与端口"
+title: "VII.E.04 进程与端口"
 unlisted: true
 permalink: notes/linux_handbook/linux_processes_and_ports_zh
 ---
 
-[[linux-processes-and-ports_en|English]] · [[systems/linux/shell/index|Linux 命令行]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[linux-processes-and-ports_en|VII.E.04 English]] · [[systems/linux/shell/index|VII.E.00 Linux 命令行]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
-本篇介绍查找正在运行的进程、查找占用某个网络端口的进程，以及礼貌地或强制地结束进程。`kill` 背后的信号见 [[linux-ipc-mechanisms_zh#7. 信号|进程间通信 §7]]；整体的 CPU 和内存用量见 [[linux-memory-and-system-monitoring_zh|内存与监视]]。
+本篇介绍查找正在运行的进程、查找占用某个网络端口的进程，以及礼貌地或强制地结束进程。`kill` 背后的信号见 [[linux-ipc-mechanisms_zh#7. 信号|V.A.03 进程间通信 §7]]；整体的 CPU 和内存用量见 [[linux-memory-and-system-monitoring_zh|VII.A.03 内存与监视]]。
 
 ## 1. 查找进程
 
@@ -23,7 +23,7 @@ sudo ss -ltnp 'sport = :80'              # 只看 80 端口
 sudo lsof -i :80                         # 谁在使用 80 端口
 ```
 
-端口是什么、TCP 端口和 UDP 端口有何不同，见[[network-building-blocks_zh#4. 端口、TCP 与 UDP|网络基本组成第 4 节]]。
+端口是什么、TCP 端口和 UDP 端口有何不同，见[[network-building-blocks_zh#4. 端口、TCP 与 UDP|IV.B.02 网络基本组成第 4 节]]。
 
 ## 3. 结束进程
 

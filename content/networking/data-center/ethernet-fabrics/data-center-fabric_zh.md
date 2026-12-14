@@ -1,12 +1,12 @@
 ---
-title: "数据中心 Fabric：Leaf-Spine、ECMP、超额订阅与 Incast"
+title: "IV.J.02 数据中心 Fabric：Leaf-Spine、ECMP、超额订阅与 Incast"
 unlisted: true
 permalink: infra/rdma_and_roce/data_center_fabric_zh
 ---
 
-[[data-center-fabric_en|English]] · [[networking/data-center/ethernet-fabrics/index|以太网交换网络]] · [[rdma-roce-overview_zh|RDMA 与 RoCE 总览]]
+[[data-center-fabric_en|IV.J.02 English]] · [[networking/data-center/ethernet-fabrics/index|IV.J.00 以太网交换网络]] · [[rdma-roce-overview_zh|IV.K.01 RDMA 与 RoCE 总览]]
 
-本篇从单台交换机扩展到整个网络：AI/HPC 集群如何用 Leaf-Spine Fabric 连接大量服务器，ECMP 如何把流量分散到多条路径上，以及拥塞从哪里来——超额订阅、热点和 Incast。单台交换机如何排队，见 [[ethernet-switch-internals_zh|Ethernet 交换机内部]]；网络如何对拥塞作出反应，见 [[roce-congestion-control_zh|RoCE 拥塞控制]]。站点网络的其余部分（地址、VLAN、网关和防火墙）怎样规划，见[[site-network-design_zh|站点网络设计]]。
+本篇从单台交换机扩展到整个网络：AI/HPC 集群如何用 Leaf-Spine Fabric 连接大量服务器，ECMP 如何把流量分散到多条路径上，以及拥塞从哪里来——超额订阅、热点和 Incast。单台交换机如何排队，见 [[ethernet-switch-internals_zh|IV.J.01 Ethernet 交换机内部]]；网络如何对拥塞作出反应，见 [[roce-congestion-control_zh|IV.K.05 RoCE 拥塞控制]]。站点网络的其余部分（地址、VLAN、网关和防火墙）怎样规划，见[[site-network-design_zh|IV.D.01 站点网络设计]]。
 
 ## 1. 南北向与东西向流量
 
@@ -56,7 +56,7 @@ Flow C → Spine 3
 Flow D → Spine 4
 ```
 
-常见做法是对 Header 字段——源 IP、目的 IP、源端口、目的端口、协议号——做 Hash，再用结果选择路径。同一条流的所有包 Hash 结果相同，所以一条流通常固定走一条路径，包不会乱序；大量流合在一起才会用到多条路径。RoCEv2 通过把流的熵放进 UDP 源端口来配合这一机制，见 [[roce-protocol-and-packet-format_zh#6. UDP 源端口：为 ECMP 提供熵|RoCE 协议 §6]]。
+常见做法是对 Header 字段——源 IP、目的 IP、源端口、目的端口、协议号——做 Hash，再用结果选择路径。同一条流的所有包 Hash 结果相同，所以一条流通常固定走一条路径，包不会乱序；大量流合在一起才会用到多条路径。RoCEv2 通过把流的熵放进 UDP 源端口来配合这一机制，见 [[roce-protocol-and-packet-format_zh#6. UDP 源端口：为 ECMP 提供熵|IV.K.04 RoCE 协议 §6]]。
 
 **ECMP 是路径选择机制，不是拥塞反馈控制器。** 它不保证每一时刻都分布均匀，也不会通知发送端降速。
 
@@ -119,7 +119,7 @@ Node 2 ─┤
 Node 8 ─┘
 ```
 
-如果八个节点各以 400G 发往一个只有单个 400G 端口的接收端，3.2 Tbit/s 的瞬时需求就会遇到 400G 的出口。即使 Fabric 完全没有超额订阅，最后一跳也会积压：队列以 2.8 Tbit/s 的速率增长，大约每 10 μs 增加 3.5 MB（队列模型见 [[ethernet-switch-internals_zh#7. Buffer 与 Queue|Ethernet 交换机内部 §7]]）。
+如果八个节点各以 400G 发往一个只有单个 400G 端口的接收端，3.2 Tbit/s 的瞬时需求就会遇到 400G 的出口。即使 Fabric 完全没有超额订阅，最后一跳也会积压：队列以 2.8 Tbit/s 的速率增长，大约每 10 μs 增加 3.5 MB（队列模型见 [[ethernet-switch-internals_zh#7. Buffer 与 Queue|IV.J.01 Ethernet 交换机内部 §7]]）。
 
 ```text
 多条流 → 同一个出口端口 → 出口队列积压
@@ -158,7 +158,7 @@ GPU 利用率 ↓   训练时间 ↑
    → 如果增长太快：PFC 在上游链路上暂停该优先级
 ```
 
-这些机制如何工作、如何调优，见 [[roce-congestion-control_zh|RoCE 拥塞控制]]。
+这些机制如何工作、如何调优，见 [[roce-congestion-control_zh|IV.K.05 RoCE 拥塞控制]]。
 
 ## 10. 常见误解
 

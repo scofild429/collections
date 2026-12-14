@@ -1,12 +1,12 @@
 ---
-title: "文件、链接与归档"
+title: "VII.E.01 文件、链接与归档"
 unlisted: true
 permalink: notes/linux_handbook/linux_file_management_zh
 ---
 
-[[linux-file-management_en|English]] · [[systems/linux/shell/index|Linux 命令行]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[linux-file-management_en|VII.E.01 English]] · [[systems/linux/shell/index|VII.E.00 Linux 命令行]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
-本篇介绍查找文件和统计磁盘用量、符号链接与硬链接的区别，以及用 `tar` 打包目录。在文件*内容*中搜索见 [[linux-text-processing_zh|文本处理]]。
+本篇介绍查找文件和统计磁盘用量、符号链接与硬链接的区别，以及用 `tar` 打包目录。在文件*内容*中搜索见 [[linux-text-processing_zh|VII.E.02 文本处理]]。
 
 ## 1. 查找文件与查看磁盘用量
 
@@ -42,7 +42,7 @@ readlink -f linkname                     # 最终解析出的路径
 - **相对**符号链接以链接所在目录为起点解析，所以整个目录树一起移动后仍然有效。
 - 目录的链接计数通常是 2 + 子目录数（它在父目录中的名字、它自己的 `.`，以及每个子目录的 `..`）。Btrfs 和非常大的 ext4 目录的计数方式不同。
 
-共享库用符号链接链来表示版本名：[[c-gcc-and-libraries_zh#3. 共享库（.so）|GCC 与库 §3]]。
+共享库用符号链接链来表示版本名：[[c-gcc-and-libraries_zh#3. 共享库（.so）|V.A.01 GCC 与库 §3]]。
 
 ## 3. 用 tar 归档
 

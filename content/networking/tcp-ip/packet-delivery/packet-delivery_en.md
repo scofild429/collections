@@ -1,11 +1,11 @@
 ---
-title: "Packet Delivery on the Local Network: Direct Delivery and the First Hop"
+title: "IV.B.07 Packet Delivery on the Local Network: Direct Delivery and the First Hop"
 permalink: network/packet_delivery_en
 ---
 
-[[packet-delivery_zh|中文版]] · [[networking/tcp-ip/packet-delivery/index|Packet delivery]] · [[network-overview_en|Networking Overview]]
+[[packet-delivery_zh|IV.B.07 中文版]] · [[networking/tcp-ip/packet-delivery/index|IV.B.00 Packet delivery]] · [[network-overview_en|IV.B.01 Networking Overview]]
 
-This note puts the routing table, the neighbor table and the switch's MAC table together and follows one packet from the application to the wire: once to a host on the same subnet, once to the first hop toward a remote destination. Each table has its own note; what happens after the first router is in [[ip-forwarding-hop-by-hop_en|IP Forwarding Hop by Hop]]. Examples use the computer `192.168.1.100/24`, the local peer `192.168.1.20/24` and the gateway `192.168.1.1`.
+This note puts the routing table, the neighbor table and the switch's MAC table together and follows one packet from the application to the wire: once to a host on the same subnet, once to the first hop toward a remote destination. Each table has its own note; what happens after the first router is in [[ip-forwarding-hop-by-hop_en|IV.B.08 IP Forwarding Hop by Hop]]. Examples use the computer `192.168.1.100/24`, the local peer `192.168.1.20/24` and the gateway `192.168.1.1`.
 
 ## 1. Three questions, three tables
 
@@ -13,9 +13,9 @@ To send an ordinary IPv4 unicast packet, a host or router answers three question
 
 | Question | Table | What it maps | Where it lives | Detail |
 |---|---|---|---|---|
-| Which Layer 3 path? Which interface and next hop? | Routing table | Destination IP prefix → interface / next hop | Hosts, routers | [[routing-tables-and-route-selection_en\|Routing Tables]] |
-| Which Layer 2 address should the frame go to? | ARP / neighbor table | Next-hop IP → MAC | Hosts, routers | [[arp-and-neighbor-table_en\|ARP]] |
-| Which switch port should the frame leave on? | MAC address table | VLAN + MAC → port | Switches | [[ethernet-switching-and-mac-tables_en\|Ethernet Switching]] |
+| Which Layer 3 path? Which interface and next hop? | Routing table | Destination IP prefix → interface / next hop | Hosts, routers | [[routing-tables-and-route-selection_en\|IV.B.03 Routing Tables]] |
+| Which Layer 2 address should the frame go to? | ARP / neighbor table | Next-hop IP → MAC | Hosts, routers | [[arp-and-neighbor-table_en\|IV.B.05 ARP]] |
+| Which switch port should the frame leave on? | MAC address table | VLAN + MAC → port | Switches | [[ethernet-switching-and-mac-tables_en\|IV.B.06 Ethernet Switching]] |
 
 ## 2. Delivering to a host on the same subnet
 
@@ -71,7 +71,7 @@ flowchart TD
     H --> J[NIC transmits and the local network delivers]
 ```
 
-The chart leaves out error branches such as no matching route, failed ARP or a policy drop. It shows the normal order: **choose the route, then find the local next hop's MAC, then send the frame.** If the destination is a name rather than an IP, DNS comes first; see [[dns-and-name-resolution_en#1. Name resolution and routing are separate|DNS, section 1]].
+The chart leaves out error branches such as no matching route, failed ARP or a policy drop. It shows the normal order: **choose the route, then find the local next hop's MAC, then send the frame.** If the destination is a name rather than an IP, DNS comes first; see [[dns-and-name-resolution_en#1. Name resolution and routing are separate|IV.H.01 DNS, section 1]].
 
 ## 5. Check yourself
 

@@ -1,14 +1,14 @@
 ---
-title: "Ansible 角色"
+title: "III.A.11 Ansible 角色"
 unlisted: true
 permalink: infra/ansible/ansible_roles_zh
 ---
 
-[[ansible-roles_en|English]] · [[infrastructure/automation/ansible/index|Ansible]] · [[ansible-overview_zh|Ansible 总览]]
+[[ansible-roles_en|III.A.11 English]] · [[infrastructure/automation/ansible/index|III.A.00 Ansible]] · [[ansible-overview_zh|III.A.01 Ansible 总览]]
 
-角色把一套多步骤配置（任务，加上它们需要的变量、handler、模板和文件）打包起来，让许多 play 和项目都能复用。本篇介绍角色目录结构、在 play 中调用角色的三种方式、静态导入与动态包含的区别、一个完整的示例角色，以及复用其他角色的角色。对应海报面板 O 中关于角色的一半；把角色打包进集合见 [[ansible-collections_zh|集合]]。
+角色把一套多步骤配置（任务，加上它们需要的变量、handler、模板和文件）打包起来，让许多 play 和项目都能复用。本篇介绍角色目录结构、在 play 中调用角色的三种方式、静态导入与动态包含的区别、一个完整的示例角色，以及复用其他角色的角色。对应海报面板 O 中关于角色的一半；把角色打包进集合见 [[ansible-collections_zh|III.A.12 集合]]。
 
-![海报面板 O：角色、include 与集合（英文）](ansible_summary_a3_page2.svg)
+![III.A.07 海报面板 O：角色、include 与集合（英文）](ansible_summary_a3_page2.svg)
 
 ## 1. 什么是角色
 
@@ -55,13 +55,13 @@ project/
 | `files/` | 供 `copy`、`script` 等任务使用的静态文件 |
 | `meta/` | 角色元数据、依赖，以及可选的集合搜索配置 |
 
-只建需要的目录。`defaults/main.yml` 提供容易覆盖的默认值；`vars/main.yml` 优先级更高。两者不能互换着用来放用户配置（[[ansible-variables-jinja2-and-vault_zh#2. 变量优先级|第 1 级与第 5 级]]）。用 `ansible-galaxy role init hpc_node` 生成新角色的骨架。参见 [Ansible roles](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_reuse_roles.html)。
+只建需要的目录。`defaults/main.yml` 提供容易覆盖的默认值；`vars/main.yml` 优先级更高。两者不能互换着用来放用户配置（[[ansible-variables-jinja2-and-vault_zh#2. 变量优先级|III.A.09 第 1 级与第 5 级]]）。用 `ansible-galaxy role init hpc_node` 生成新角色的骨架。参见 [Ansible roles](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_reuse_roles.html)。
 
 ## 3. 使用角色的三种方式
 
 下面是三种可替换的 play 写法。每种都假设本地已有 `webserver` 角色，清单中有名为 `webservers` 的组。使用集合中的内容时，把 `webserver` 换成已安装角色的 FQCN。
 
-**Play 级别的 `roles`。**Play 级别的角色在 play 的普通 `tasks:` 之前运行（[[ansible-play-execution-and-results_zh#1. 一个 play 内的执行顺序|一个 play 内的执行顺序]]）。
+**Play 级别的 `roles`。**Play 级别的角色在 play 的普通 `tasks:` 之前运行（[[ansible-play-execution-and-results_zh#1. 一个 play 内的执行顺序|III.A.06 一个 play 内的执行顺序]]）。
 
 ```yaml
 - name: Configure web servers
@@ -194,6 +194,6 @@ webserver_port: 80
 - **`ansible.builtin.import_role`**：静态导入，在 Ansible 解析 playbook 时处理。
 - **`ansible.builtin.include_role`**：动态包含，在执行过程中处理。
 
-角色也可以在 `meta/main.yml` 中声明依赖；依赖在需要它的角色之前运行。这几种机制在执行方式和变量处理上各有细节差异，要有意识地选择。调用另一个集合中的角色，见 [[ansible-collections_zh#6. 跨集合组合内容|跨集合组合]]。
+角色也可以在 `meta/main.yml` 中声明依赖；依赖在需要它的角色之前运行。这几种机制在执行方式和变量处理上各有细节差异，要有意识地选择。调用另一个集合中的角色，见 [[ansible-collections_zh#6. 跨集合组合内容|III.A.12 跨集合组合]]。
 
 参见 [Ansible — Reusing roles](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_reuse_roles.html)。

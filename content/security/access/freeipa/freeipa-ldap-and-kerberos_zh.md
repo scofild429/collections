@@ -1,12 +1,12 @@
 ---
-title: "FreeIPA 的 LDAP 与 Kerberos：目录、票据以及两者如何协作"
+title: "VI.E.07 FreeIPA 的 LDAP 与 Kerberos：目录、票据以及两者如何协作"
 unlisted: true
 permalink: infra/ssh_freeipa_and_kubernetes/freeipa_ldap_and_kerberos_zh
 ---
 
-[[freeipa-ldap-and-kerberos_en|English]] · [[security/access/freeipa/index|FreeIPA]] · [[identity-and-pki-overview_zh|身份与 PKI 总览]]
+[[freeipa-ldap-and-kerberos_en|VI.E.07 English]] · [[security/access/freeipa/index|VI.E.00 FreeIPA]] · [[identity-and-pki-overview_zh|VI.A.01 身份与 PKI 总览]]
 
-在每台 IdM 服务器内部，大部分工作由两个协议完成：**LDAP**（389 Directory Server）保存谁存在以及有哪些策略，**Kerberos**（MIT KDC）证明某人是谁。本篇说明目录如何组织和管理、应用如何绑定到它、Kerberos 票据和 keytab 如何工作，然后跟踪几个真实请求（SSH 登录、单点登录、`ipa` 命令行、Kubernetes 中的应用、修改密码）在两者之间的流转。目录中存放的对象按[[freeipa-users-groups-and-policy_zh|用户、组与访问策略]]中的方法管理；客户端一侧（SSSD、NSS、PAM）见 [[linux-identity-sssd-nss-pam_zh|Linux 身份：SSSD、NSS 与 PAM]]。不依赖 FreeIPA 的 LDAP 协议本身见 [[ldap-overview_zh|LDAP 笔记]]；[[ldap-kerberos_zh|Kerberos 与 LDAP]] 讲的是 Active Directory 中同样的分工。
+在每台 IdM 服务器内部，大部分工作由两个协议完成：**LDAP**（389 Directory Server）保存谁存在以及有哪些策略，**Kerberos**（MIT KDC）证明某人是谁。本篇说明目录如何组织和管理、应用如何绑定到它、Kerberos 票据和 keytab 如何工作，然后跟踪几个真实请求（SSH 登录、单点登录、`ipa` 命令行、Kubernetes 中的应用、修改密码）在两者之间的流转。目录中存放的对象按[[freeipa-users-groups-and-policy_zh|VI.E.06 用户、组与访问策略]]中的方法管理；客户端一侧（SSSD、NSS、PAM）见 [[linux-identity-sssd-nss-pam_zh|VI.I.01 Linux 身份：SSSD、NSS 与 PAM]]。不依赖 FreeIPA 的 LDAP 协议本身见 [[ldap-overview_zh|VI.G.01 LDAP 笔记]]；[[ldap-kerberos_zh|VI.G.24 Kerberos 与 LDAP]] 讲的是 Active Directory 中同样的分工。
 
 ## 1. 分工
 
@@ -91,7 +91,7 @@ sudo ldapsearch -Y EXTERNAL -H ldapi://%2Frun%2Fslapd-IDM-EXAMPLE-COM.socket -b 
 
 - 默认允许匿名绑定，但只能看到有限的属性。
 - 每个已认证的身份（用户、主机、系统账户）都能读取标准的用户、组和主机属性。对于只需要认证用户和读取组成员关系的大多数应用，这就够了。
-- 写操作和敏感属性由 RBAC 权限控制，其底层就是 LDAP ACI（见 [[freeipa-users-groups-and-policy_zh#8. 委派管理（RBAC）|RBAC]]）。
+- 写操作和敏感属性由 RBAC 权限控制，其底层就是 LDAP ACI（见 [[freeipa-users-groups-and-policy_zh#8. 委派管理（RBAC）|VI.E.06 RBAC]]）。
 
 ## 5. 应用绑定账户
 
@@ -126,7 +126,7 @@ ipa sysaccount-policy pwsync --privileged=true    # 对应用会访问的每一�
 | 设置 | 值 |
 |---|---|
 | URI | `ldaps://ipa01.idm.example.com`（加上 `ipa02` 作为后备），或使用强制 StartTLS 的 `ldap://…` |
-| CA 文件 | `/etc/ipa/ca.crt`（在 Kubernetes 中：ConfigMap，见 [[kubernetes-trust-freeipa-ca_zh\|Kubernetes 信任]]） |
+| CA 文件 | `/etc/ipa/ca.crt`（在 Kubernetes 中：ConfigMap，见 [[kubernetes-trust-freeipa-ca_zh\|VI.F.01 Kubernetes 信任]]） |
 | 绑定 DN | `uid=jupyterhub,cn=sysaccounts,cn=etc,dc=idm,dc=example,dc=com` |
 | 用户基准 | `cn=users,cn=accounts,dc=idm,dc=example,dc=com` |
 | 用户过滤器 | `(&(objectClass=posixAccount)(uid={username}))` |
@@ -156,7 +156,7 @@ LDAPTLS_CACERT=./freeipa-ca.crt LDAPTLS_REQCERT=demand \
 | `-b '' -s base` | 搜索根 DSE（空基准，范围 base） |
 | `-ZZ`（StartTLS 方式：`-H ldap://…:389 -ZZ`） | 发起 StartTLS，失败则**终止**（只用 `-Z` 会以明文继续） |
 
-`s_client` 各选项的含义见 [[tls-handshake-and-verification_zh#5.1 openssl s_client|TLS 第 5.1 节]]。
+`s_client` 各选项的含义见 [[tls-handshake-and-verification_zh#5.1 openssl s_client|VI.B.01 TLS 第 5.1 节]]。
 
 ## 6. Directory Manager
 
@@ -171,7 +171,7 @@ sudo vi /etc/dirsrv/slapd-IDM-EXAMPLE-COM/dse.ldif      # 设置  nsslapd-rootpw
 sudo ipactl start
 ```
 
-该密码还用于加密 `/root/cacert.p12` 和 `/root/ca-agent.p12`；修改后要更新参数表中的对应条目（见[[freeipa-overview-and-planning_zh#5.2 管理账户与密码|参数表]]）。
+该密码还用于加密 `/root/cacert.p12` 和 `/root/ca-agent.p12`；修改后要更新参数表中的对应条目（见[[freeipa-overview-and-planning_zh#5.2 管理账户与密码|VI.E.01 参数表]]）。
 
 ## 7. 限制匿名访问
 
@@ -307,7 +307,7 @@ sequenceDiagram
     D-->>S: PAM 成功；首次登录时创建主目录
 ```
 
-SSSD 会缓存身份、规则以及（成功登录后的）凭据，所以没有服务器响应时登录还能继续工作一段时间。客户端内部发生的事情（NSS、PAM 模块、SSSD 响应器和缓存）见 [[linux-identity-sssd-nss-pam_zh|Linux 身份]]。
+SSSD 会缓存身份、规则以及（成功登录后的）凭据，所以没有服务器响应时登录还能继续工作一段时间。客户端内部发生的事情（NSS、PAM 模块、SSSD 响应器和缓存）见 [[linux-identity-sssd-nss-pam_zh|VI.I.01 Linux 身份]]。
 
 ### 11.2 从工作站单点登录
 
@@ -325,7 +325,7 @@ SSSD 会缓存身份、规则以及（成功登录后的）凭据，所以没有
 
 ### 11.4 Kubernetes 中的应用（JupyterHub、Keycloak）
 
-通过 LDAPS 连接 636 端口，用 ConfigMap 中的 CA 验证 TLS。应用以其系统账户绑定（见第 5 节）并搜索用户，然后用用户输入的密码以该用户的 DN 绑定来校验密码，并从 `memberOf` 读取组。整个过程不涉及 Kerberos，应用也从不保存用户密码。Keycloak 的 LDAP 联合也是这样工作的（见 [[sso-and-keycloak_zh|SSO 与 Keycloak]]）。
+通过 LDAPS 连接 636 端口，用 ConfigMap 中的 CA 验证 TLS。应用以其系统账户绑定（见第 5 节）并搜索用户，然后用用户输入的密码以该用户的 DN 绑定来校验密码，并从 `memberOf` 读取组。整个过程不涉及 Kerberos，应用也从不保存用户密码。Keycloak 的 LDAP 联合也是这样工作的（见 [[sso-and-keycloak_zh|VI.H.02 SSO 与 Keycloak]]）。
 
 ### 11.5 修改密码
 
@@ -333,11 +333,11 @@ SSSD 会缓存身份、规则以及（成功登录后的）凭据，所以没有
 
 ### 11.6 服务器之间
 
-两个 LDAP 后缀通过 389 端口复制，用 `ldap/` 主体做 GSSAPI 认证：`domain`（`dc=idm,dc=example,dc=com`）在所有服务器之间复制，`ca`（`o=ipaca`）在 CA 服务器之间复制。安装副本时，Custodia 通过 HTTPS 传送 CA 密钥（见[[freeipa-replicas-and-topology_zh|副本]]）。
+两个 LDAP 后缀通过 389 端口复制，用 `ldap/` 主体做 GSSAPI 认证：`domain`（`dc=idm,dc=example,dc=com`）在所有服务器之间复制，`ca`（`o=ipaca`）在 CA 服务器之间复制。安装副本时，Custodia 通过 HTTPS 传送 CA 密钥（见[[freeipa-replicas-and-topology_zh|VI.E.04 副本]]）。
 
 ### 11.7 为什么 DNS 和时间很重要
 
-- 客户端通过 SRV 记录定位 LDAP 和 KDC，并从 `_kerberos` TXT 记录得知领域：缺少记录就意味着注册失败或无法故障切换（见 [[freeipa-dns-records_zh|DNS 记录]]）。
+- 客户端通过 SRV 记录定位 LDAP 和 KDC，并从 `_kerberos` TXT 记录得知领域：缺少记录就意味着注册失败或无法故障切换（见 [[freeipa-dns-records_zh|VI.E.02 DNS 记录]]）。
 - Kerberos 主体和 TLS 证书都与 FQDN 绑定，所以正向和反向 DNS 必须一致。
 - Kerberos 拒绝相差超过 5 分钟的时钟。
 - `ipa-ca` 必须解析到 CA 服务器，因为签发的证书指向它来做 OCSP 和 CRL。

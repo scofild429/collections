@@ -1,11 +1,11 @@
 ---
-title: "PCIe Devices, Drivers and the NPU"
+title: "VII.C.01 PCIe Devices, Drivers and the NPU"
 permalink: notes/linux_handbook/linux_hardware_devices_and_drivers_en
 ---
 
-[[linux-hardware-devices-and-drivers_zh|中文版]] · [[systems/linux/hardware/index|Hardware drivers]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[linux-hardware-devices-and-drivers_zh|VII.C.01 中文版]] · [[systems/linux/hardware/index|VII.C.00 Hardware drivers]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
-How to see which devices sit on the PCIe bus and which kernel driver each one uses, and what that shows for the NPU in this laptop. Installing the NVIDIA GPU driver is in [[ubuntu-nvidia-drivers_en|NVIDIA Drivers]]; checking a network interface's link is in [[linux-network-troubleshooting_en#1. Commands by layer|Network Troubleshooting §1]].
+How to see which devices sit on the PCIe bus and which kernel driver each one uses, and what that shows for the NPU in this laptop. Installing the NVIDIA GPU driver is in [[ubuntu-nvidia-drivers_en|VII.C.02 NVIDIA Drivers]]; checking a network interface's link is in [[linux-network-troubleshooting_en#1. Commands by layer|IV.I.01 Network Troubleshooting §1]].
 
 ## 1. List PCIe devices and their drivers
 

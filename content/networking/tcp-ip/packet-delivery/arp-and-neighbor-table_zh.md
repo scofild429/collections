@@ -1,12 +1,12 @@
 ---
-title: "ARP 与邻居表"
+title: "IV.B.05 ARP 与邻居表"
 unlisted: true
 permalink: network/arp_and_neighbor_table_zh
 ---
 
-[[arp-and-neighbor-table_en|English]] · [[networking/tcp-ip/packet-delivery/index|数据包转发]] · [[network-overview_zh|网络总览]]
+[[arp-and-neighbor-table_en|IV.B.05 English]] · [[networking/tcp-ip/packet-delivery/index|IV.B.00 数据包转发]] · [[network-overview_zh|IV.B.01 网络总览]]
 
-路由表选出下一跳之后，主机还要知道这个下一跳的 MAC 地址，才能发送 Ethernet 帧。本篇说明 ARP 怎样找到它、ARP 能作用多远，以及怎样在 Linux 上读邻居表。选择下一跳见 [[routing-tables-and-route-selection_zh|路由表与路由选择]]；完整的发送顺序见 [[packet-delivery_zh|数据包交付]]。IPv6 用邻居发现协议（NDP）代替 ARP，本篇以 IPv4 为准。
+路由表选出下一跳之后，主机还要知道这个下一跳的 MAC 地址，才能发送 Ethernet 帧。本篇说明 ARP 怎样找到它、ARP 能作用多远，以及怎样在 Linux 上读邻居表。选择下一跳见 [[routing-tables-and-route-selection_zh|IV.B.03 路由表与路由选择]]；完整的发送顺序见 [[packet-delivery_zh|IV.B.07 数据包交付]]。IPv6 用邻居发现协议（NDP）代替 ARP，本篇以 IPv4 为准。
 
 ## 1. 确定下一跳后，还需要 MAC
 
@@ -36,7 +36,7 @@ sequenceDiagram
 - ARP Request 通常用二层广播（目的 MAC `ff:ff:ff:ff:ff:ff`），交换机把它扩散到同一 VLAN 的其他转发端口。
 - 正常情况下只有拥有该 IP 的设备回答，代理 ARP 等特殊配置下也可能由其他设备代答。
 - ARP Reply 通常单播回复请求者。
-- **ARP Request 直接封装在 Ethernet 帧中，不是发往子网广播地址（例如 `192.168.1.255`）的 IPv4 包。** 两种广播的区别见[[ipv4-broadcast_zh#2. 二层广播与 IPv4 广播|IPv4 广播第 2 节]]。
+- **ARP Request 直接封装在 Ethernet 帧中，不是发往子网广播地址（例如 `192.168.1.255`）的 IPv4 包。** 两种广播的区别见[[ipv4-broadcast_zh#2. 二层广播与 IPv4 广播|IV.A.03 IPv4 广播第 2 节]]。
 - ARP 的作用范围是本地二层网络，**不是跨互联网查询远程服务器的 MAC**。
 
 ## 4. 读懂邻居表

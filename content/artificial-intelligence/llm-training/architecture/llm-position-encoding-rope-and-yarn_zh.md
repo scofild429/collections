@@ -1,12 +1,12 @@
 ---
-title: "位置编码：RoPE 与 YaRN"
+title: "I.C.03 位置编码：RoPE 与 YaRN"
 unlisted: true
 permalink: ai/llm_training/llm_position_encoding_rope_and_yarn_zh
 ---
 
-[[llm-position-encoding-rope-and-yarn_en|English]] · [[artificial-intelligence/llm-training/architecture/index|模型架构]] · [[llm-training-overview_zh|LLM 训练总览]]
+[[llm-position-encoding-rope-and-yarn_en|I.C.03 English]] · [[artificial-intelligence/llm-training/architecture/index|I.C.00 模型架构]] · [[llm-training-overview_zh|I.C.01 LLM 训练总览]]
 
-注意力本身不知道 token 的顺序，所以模型要加入位置信息。本篇介绍为什么需要位置信号、常见方法及其限制、旋转位置编码（RoPE）的数学结构和参考实现，以及用来扩展 RoPE 模型上下文窗口的 YaRN。token 与嵌入见 [[llm-tokenizers-and-embeddings_zh|LLM 的分词器与词元嵌入]]。
+注意力本身不知道 token 的顺序，所以模型要加入位置信息。本篇介绍为什么需要位置信号、常见方法及其限制、旋转位置编码（RoPE）的数学结构和参考实现，以及用来扩展 RoPE 模型上下文窗口的 YaRN。token 与嵌入见 [[llm-tokenizers-and-embeddings_zh|I.C.02 LLM 的分词器与词元嵌入]]。
 
 ## 1. 为什么需要位置信息
 

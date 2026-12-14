@@ -1,10 +1,10 @@
 ---
-title: "Kerberos 与 LDAP"
+title: "VI.G.24 Kerberos 与 LDAP"
 unlisted: true
 permalink: ldap/ldap_kerberos_zh
 ---
 
-[[ldap-kerberos_en|English]] · [[security/identity/ldap/index|LDAP]] · [[ldap-overview_zh|LDAP 总览]]
+[[ldap-kerberos_en|VI.G.24 English]] · [[security/identity/ldap/index|VI.G.00 LDAP]] · [[ldap-overview_zh|VI.G.01 LDAP 总览]]
 
 Kerberos 和 LDAP 是一对搭档：一个发票据，一个存数据。本篇讲票据怎样代替密码、一台服务器怎样身兼两职、怎样用 Kerberos 票据绑定 LDAP、浏览器怎样经 SPNEGO 免密登录，以及 Kerberos 出问题时先查什么。
 
@@ -25,7 +25,7 @@ sequenceDiagram
   S-->>C: 允许访问，不传密码
 ```
 
-完整的交换过程，包括 AS 和 TGS 两步、keytab 和票据有效期，见[[freeipa-ldap-and-kerberos_zh#10. Kerberos 要点|FreeIPA 的 LDAP 与 Kerberos 第 10 节]]，那里以 FreeIPA 为例。
+完整的交换过程，包括 AS 和 TGS 两步、keytab 和票据有效期，见[[freeipa-ldap-and-kerberos_zh#10. Kerberos 要点|VI.E.07 FreeIPA 的 LDAP 与 Kerberos 第 10 节]]，那里以 FreeIPA 为例。
 
 ## 2. 一台服务器两个角色
 
@@ -44,12 +44,12 @@ flowchart LR
 | 产品 | LDAP 和 KDC |
 |---|---|
 | AD | 一台域控同时提供两者 |
-| FreeIPA | 同样的组合（见[[ldap-implementations_zh#4. FreeIPA 与完整的身份系统\|实现 §4]]） |
+| FreeIPA | 同样的组合（见[[ldap-implementations_zh#4. FreeIPA 与完整的身份系统\|VI.G.04 实现 §4]]） |
 | 单独部署的 MIT Kerberos | 可以用 LDAP 做存储后端 |
 
 ## 3. 用 Kerberos 绑定 LDAP
 
-拿到票据的客户端可以用 SASL GSSAPI 绑定 LDAP，不传密码（见[[ldap-security_zh#2. 认证与绑定方式|安全 §2]]）。例如先拿票据，再用 `-Y GSSAPI` 加上平常的起点、过滤器和属性去搜索：
+拿到票据的客户端可以用 SASL GSSAPI 绑定 LDAP，不传密码（见[[ldap-security_zh#2. 认证与绑定方式|VI.G.10 安全 §2]]）。例如先拿票据，再用 `-Y GSSAPI` 加上平常的起点、过滤器和属性去搜索：
 
 ```bash
 kinit zhangsan
@@ -58,7 +58,7 @@ ldapsearch -Y GSSAPI -H ldap://dc01.corp.example.com …
 
 ## 4. 浏览器免密登录 SPNEGO
 
-内网网站开启 SPNEGO（HTTP Negotiate）后，已登录域的电脑打开网页会自动用票据完成认证。Keycloak、Apache、IIS 都支持；Keycloak 的设置见[[ldap-identity-providers_zh#3. Keycloak 接 LDAP 的关键设置|身份提供方 §3]]。
+内网网站开启 SPNEGO（HTTP Negotiate）后，已登录域的电脑打开网页会自动用票据完成认证。Keycloak、Apache、IIS 都支持；Keycloak 的设置见[[ldap-identity-providers_zh#3. Keycloak 接 LDAP 的关键设置|VI.G.23 身份提供方 §3]]。
 
 ```mermaid
 sequenceDiagram
@@ -83,4 +83,4 @@ sequenceDiagram
 | DNS | 正向和反向解析都要对 |
 | SPN | 不能缺，也不能重复 |
 
-为什么时钟和 DNS 如此重要，见[[freeipa-ldap-and-kerberos_zh#11.7 为什么 DNS 和时间很重要|FreeIPA 的 LDAP 与 Kerberos 第 11.7 节]]。
+为什么时钟和 DNS 如此重要，见[[freeipa-ldap-and-kerberos_zh#11.7 为什么 DNS 和时间很重要|VI.E.07 FreeIPA 的 LDAP 与 Kerberos 第 11.7 节]]。

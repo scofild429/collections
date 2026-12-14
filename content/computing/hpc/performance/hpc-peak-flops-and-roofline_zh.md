@@ -1,12 +1,12 @@
 ---
-title: "峰值 FLOP/s 与 Roofline 模型"
+title: "II.A.03 峰值 FLOP/s 与 Roofline 模型"
 unlisted: true
 permalink: notes/hpc/hpc_peak_flops_and_roofline_zh
 ---
 
-[[hpc-peak-flops-and-roofline_en|English]] · [[computing/hpc/performance/index|计算性能]] · [[hpc-overview_zh|HPC 总览]]
+[[hpc-peak-flops-and-roofline_en|II.A.03 English]] · [[computing/hpc/performance/index|II.A.00 计算性能]] · [[hpc-overview_zh|II.A.01 HPC 总览]]
 
-本篇从向量宽度、FMA 单元和时钟频率推算 CPU 每秒能发出多少次浮点运算，并说明为什么大多数程序远远达不到这个数字。数字格式本身见 [[hpc-floating-point-precision_zh|浮点精度]]；Roofline 中内存一侧的细节见 [[hpc-numa-and-cache-coherence_zh|NUMA 与缓存一致性]]。
+本篇从向量宽度、FMA 单元和时钟频率推算 CPU 每秒能发出多少次浮点运算，并说明为什么大多数程序远远达不到这个数字。数字格式本身见 [[hpc-floating-point-precision_zh|II.A.02 浮点精度]]；Roofline 中内存一侧的细节见 [[hpc-numa-and-cache-coherence_zh|II.B.02 NUMA 与缓存一致性]]。
 
 ## 1. SIMD 与向量宽度
 
@@ -39,7 +39,7 @@ permalink: notes/hpc/hpc_peak_flops_and_roofline_zh
 
 两者差别很大。在许多较新的 x86 核心上，一条 FMA 的延迟约为 4 个周期，而两个 FMA 单元每个周期都能各自开始一条新的 FMA。只有一个累加器的循环（`sum += a[i] * b[i]`）每次都要等上一次的结果，只能达到峰值的一小部分。
 
-要让两个单元都忙起来，大约需要 延迟 × 吞吐量 = 4 × 2 = **8 个相互独立的累加器**。在允许重结合时编译器会自动这样做，例如 `-ffast-math` 或 OpenMP `reduction`（这会改变舍入，见 [[hpc-floating-point-precision_zh#2. 低精度的失效方式|顺序依赖]]）。具体处理器的数据请查 [Intel 优化参考手册](https://cdrdv2-public.intel.com/814199/356477-Optimization-Reference-Manual-V2-002.pdf) 或类似的厂商资料。
+要让两个单元都忙起来，大约需要 延迟 × 吞吐量 = 4 × 2 = **8 个相互独立的累加器**。在允许重结合时编译器会自动这样做，例如 `-ffast-math` 或 OpenMP `reduction`（这会改变舍入，见 [[hpc-floating-point-precision_zh#2. 低精度的失效方式|II.A.02 顺序依赖]]）。具体处理器的数据请查 [Intel 优化参考手册](https://cdrdv2-public.intel.com/814199/356477-Optimization-Reference-Manual-V2-002.pdf) 或类似的厂商资料。
 
 ## 3. 理论峰值 FLOP/s
 
@@ -67,7 +67,7 @@ $$
 
 - 这是算术上限，绝不是实测的应用速度。
 - 重度向量负载下的时钟频率往往低于标称的基础/加速频率。
-- 只数**物理核心**。SMT/超线程的兄弟线程共享同一组 FMA 单元，不增加峰值 FLOP/s（见 [[hpc-node-hardware-hierarchy_zh#3. SMT 与内存控制器|层次 §3]]）。
+- 只数**物理核心**。SMT/超线程的兄弟线程共享同一组 FMA 单元，不增加峰值 FLOP/s（见 [[hpc-node-hardware-hierarchy_zh#3. SMT 与内存控制器|II.B.01 层次 §3]]）。
 
 ## 4. Roofline：程序能达到峰值吗？
 

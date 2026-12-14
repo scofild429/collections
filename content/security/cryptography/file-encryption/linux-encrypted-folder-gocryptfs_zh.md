@@ -1,12 +1,12 @@
 ---
-title: "用 gocryptfs 建立加密文件夹"
+title: "VI.C.02 用 gocryptfs 建立加密文件夹"
 unlisted: true
 permalink: notes/linux_handbook/linux_encrypted_folder_gocryptfs_zh
 ---
 
-[[linux-encrypted-folder-gocryptfs_en|English]] · [[security/cryptography/file-encryption/index|文件加密]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[linux-encrypted-folder-gocryptfs_en|VI.C.02 English]] · [[security/cryptography/file-encryption/index|VI.C.00 文件加密]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
-gocryptfs 把重要文件保存在一个加密目录中，只有在挂载期间，才会在第二个目录中显示解密后的内容。它逐个文件加密，所以加密目录可以像普通文件夹一样备份。为别人加密单个文件或消息要用 [[gpg-encryption-and-signing_zh|GPG]]。
+gocryptfs 把重要文件保存在一个加密目录中，只有在挂载期间，才会在第二个目录中显示解密后的内容。它逐个文件加密，所以加密目录可以像普通文件夹一样备份。为别人加密单个文件或消息要用 [[gpg-encryption-and-signing_zh|VI.C.01 GPG]]。
 
 ## 1. 工作原理
 

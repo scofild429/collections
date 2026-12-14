@@ -1,11 +1,11 @@
 ---
-title: "OpenMP and MPI"
+title: "II.C.01 OpenMP and MPI"
 permalink: notes/hpc/hpc_openmp_and_mpi_en
 ---
 
-[[hpc-openmp-and-mpi_zh|中文版]] · [[computing/hpc/parallel-programming/index|Parallel programming]] · [[hpc-overview_en|HPC Overview]]
+[[hpc-openmp-and-mpi_zh|II.C.01 中文版]] · [[computing/hpc/parallel-programming/index|II.C.00 Parallel programming]] · [[hpc-overview_en|II.A.01 HPC Overview]]
 
-The common ways to spread one computation over many cores, inside a node and across nodes, and a hybrid MPI + OpenMP job on Slurm. Placing threads next to their memory is explained in [[hpc-numa-and-cache-coherence_en#4. Working with NUMA in practice|NUMA §4]].
+The common ways to spread one computation over many cores, inside a node and across nodes, and a hybrid MPI + OpenMP job on Slurm. Placing threads next to their memory is explained in [[hpc-numa-and-cache-coherence_en#4. Working with NUMA in practice|II.B.02 NUMA §4]].
 
 ## 1. Choosing a model
 
@@ -18,7 +18,7 @@ The common ways to spread one computation over many cores, inside a node and acr
 
 "OpenMP = shared memory, MPI = distributed memory" is a good starting rule, not a hard restriction. See [OpenMP scope](https://www.openmp.org/spec-html/5.2/openmpse1.html) and [MPI background](https://www.mpi-forum.org/docs/mpi-4.1/mpi41-report/node13.htm).
 
-Writing threads by hand instead, with the pthread functions and their locks, is in [[c-posix-threads_en|POSIX Threads (pthreads)]].
+Writing threads by hand instead, with the pthread functions and their locks, is in [[c-posix-threads_en|V.A.04 POSIX Threads (pthreads)]].
 
 ## 2. Hybrid MPI + OpenMP on Slurm
 

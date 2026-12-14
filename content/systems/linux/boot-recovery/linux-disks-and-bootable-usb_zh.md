@@ -1,12 +1,12 @@
 ---
-title: "磁盘、分区与启动 U 盘"
+title: "VII.B.01 磁盘、分区与启动 U 盘"
 unlisted: true
 permalink: notes/linux_handbook/linux_disks_and_bootable_usb_zh
 ---
 
-[[linux-disks-and-bootable-usb_en|English]] · [[systems/linux/boot-recovery/index|启动与恢复]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[linux-disks-and-bootable-usb_en|VII.B.01 English]] · [[systems/linux/boot-recovery/index|VII.B.00 启动与恢复]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
-本篇介绍在 Linux 上识别磁盘、把安装镜像写入 U 盘、给数据盘分区并格式化，以及在 Windows 上做同样的重新初始化。把整个系统复制到另一块磁盘见 [[linux-system-backup-and-restore_zh|系统备份与恢复]]。
+本篇介绍在 Linux 上识别磁盘、把安装镜像写入 U 盘、给数据盘分区并格式化，以及在 Windows 上做同样的重新初始化。把整个系统复制到另一块磁盘见 [[linux-system-backup-and-restore_zh|VII.B.02 系统备份与恢复]]。
 
 ## 1. 磁盘工具与设备名
 

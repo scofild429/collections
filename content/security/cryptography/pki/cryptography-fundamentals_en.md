@@ -1,17 +1,17 @@
 ---
-title: "Cryptography Fundamentals: Encryption, Hashes, MACs and Signatures"
+title: "VI.A.02 Cryptography Fundamentals: Encryption, Hashes, MACs and Signatures"
 aliases:
   - Cryptography
 permalink: infra/cryptography_and_certificates/cryptography_fundamentals_en
 ---
 
-[[cryptography-fundamentals_zh|中文版]] · [[security/cryptography/pki/index|Public key infrastructure]] · [[identity-and-pki-overview_en|Identity and PKI Overview]]
+[[cryptography-fundamentals_zh|VI.A.02 中文版]] · [[security/cryptography/pki/index|VI.A.00 Public key infrastructure]] · [[identity-and-pki-overview_en|VI.A.01 Identity and PKI Overview]]
 
-Every later note (certificates, TLS, SSH, FreeIPA, OIDC tokens) combines the same few building blocks. This note explains those blocks and what each one does, and does not, guarantee. How a public key gets bound to a name is the next step: [[pki-and-x509-certificates_en|PKI and X.509 Certificates]]. The map of all notes is in [[identity-and-pki-overview_en|the overview]].
+Every later note (certificates, TLS, SSH, FreeIPA, OIDC tokens) combines the same few building blocks. This note explains those blocks and what each one does, and does not, guarantee. How a public key gets bound to a name is the next step: [[pki-and-x509-certificates_en|VI.A.04 PKI and X.509 Certificates]]. The map of all notes is in [[identity-and-pki-overview_en|VI.A.01 the overview]].
 
 Panels ① and ② of the poster below draw this note. The other panels belong to the TLS, S/MIME and SSH notes.
 
-![Asymmetric cryptography, certificates, S/MIME and SSH: A3 poster. Panel ① fundamentals, panel ② encryption and signatures](cryptography_ssh_workflow_a3.svg)
+![VI.A.03 Asymmetric cryptography, certificates, S/MIME and SSH: A3 poster. Panel ① fundamentals, panel ② encryption and signatures](cryptography_ssh_workflow_a3.svg)
 
 ## 1. Different problems, different mechanisms
 
@@ -96,7 +96,7 @@ Alice: s = Decaps(dk, c)          both now hold s ─► KDF ─► session keys
 ```
 
 - **Forward secrecy:** when the ephemeral values are thrown away after the session, a later theft of long-term keys does not reveal past session keys.
-- **Key agreement alone authenticates nobody.** An active attacker can run one exchange with Alice and another with Bob (man in the middle). Protocols stop this by having the server **sign the exchange transcript** with a long-term key the client already trusts: the TLS certificate key ([[tls-handshake-and-verification_en|TLS]]) or the SSH host key ([[ssh-host-and-user-keys_en|SSH]]).
+- **Key agreement alone authenticates nobody.** An active attacker can run one exchange with Alice and another with Bob (man in the middle). Protocols stop this by having the server **sign the exchange transcript** with a long-term key the client already trusts: the TLS certificate key ([[tls-handshake-and-verification_en|VI.B.01 TLS]]) or the SSH host key ([[ssh-host-and-user-keys_en|VI.D.01 SSH]]).
 - **Hybrid post-quantum** exchanges run X25519 and ML-KEM together and combine both secrets. The session stays secure if *either* algorithm holds.
 
 ## 6. Encrypting with a public key
@@ -134,7 +134,7 @@ Recipient:
   2. Decrypt and authenticate the message with K.
 ```
 
-S/MIME and OpenPGP messages have exactly this structure. Encrypting to several recipients, yourself included, adds one more "protected K" entry each ([[smime-email-encryption_en|S/MIME]]). The everyday OpenPGP commands are in [[gpg-encryption-and-signing_en|GPG Encryption and Signing]].
+S/MIME and OpenPGP messages have exactly this structure. Encrypting to several recipients, yourself included, adds one more "protected K" entry each ([[smime-email-encryption_en|VI.A.06 S/MIME]]). The everyday OpenPGP commands are in [[gpg-encryption-and-signing_en|VI.C.01 GPG Encryption and Signing]].
 
 ### 6.3 Interactive protocols use ephemeral key agreement instead
 
@@ -243,4 +243,4 @@ Hybrid encryption       = random symmetric key for the data, public key only pro
 Digital signature       = proof that a specific key signed specific data (not freshness, not recipient)
 ```
 
-Next: how a public key is bound to a name, in [[pki-and-x509-certificates_en|PKI and X.509 Certificates]].
+Next: how a public key is bound to a name, in [[pki-and-x509-certificates_en|VI.A.04 PKI and X.509 Certificates]].

@@ -1,12 +1,12 @@
 ---
-title: "FreeIPA DNS 记录：外部 PowerDNS 与集成 DNS"
+title: "VI.E.02 FreeIPA DNS 记录：外部 PowerDNS 与集成 DNS"
 unlisted: true
 permalink: infra/ssh_freeipa_and_kubernetes/freeipa_dns_records_zh
 ---
 
-[[freeipa-dns-records_en|English]] · [[security/access/freeipa/index|FreeIPA]] · [[identity-and-pki-overview_zh|身份与 PKI 总览]]
+[[freeipa-dns-records_en|VI.E.02 English]] · [[security/access/freeipa/index|VI.E.00 FreeIPA]] · [[identity-and-pki-overview_zh|VI.A.01 身份与 PKI 总览]]
 
-IdM 对 DNS 的依赖超过对其他任何东西：Kerberos 和证书把身份绑定到主机名上，客户端通过 SRV 记录找到服务器。本篇列出 IdM 需要的每一条记录，说明如何在我们的外部 PowerDNS 服务器上发布它们（以及其他方式），并如何验证。第 9 节介绍使用集成 DNS 服务器的部署。一般的名称解析（解析器、区域、`dig`）见 [[dns-and-name-resolution_zh|DNS 与名称解析]]。
+IdM 对 DNS 的依赖超过对其他任何东西：Kerberos 和证书把身份绑定到主机名上，客户端通过 SRV 记录找到服务器。本篇列出 IdM 需要的每一条记录，说明如何在我们的外部 PowerDNS 服务器上发布它们（以及其他方式），并如何验证。第 9 节介绍使用集成 DNS 服务器的部署。一般的名称解析（解析器、区域、`dig`）见 [[dns-and-name-resolution_zh|IV.H.01 DNS 与名称解析]]。
 
 我们的域：区域 `idm.example.com` 位于机构的 PowerDNS 服务器 `dns01.example.com` 上，解析器为 `192.168.1.10` 和 `192.168.1.11`，IdM 服务器 `ipa01/02/03` = `192.168.1.50/51/52`。
 
@@ -109,7 +109,7 @@ ipa dns-update-system-records --dry-run                                 # 打印
 ipa dns-update-system-records --dry-run --out ipa-records.nsupdate      # 同样的内容，nsupdate 格式
 ```
 
-始终使用 `--dry-run`：没有集成 DNS 时，IdM 没有自己的区域可更新。隐藏副本被有意排除在外（见[[freeipa-replicas-and-topology_zh|副本]]）。
+始终使用 `--dry-run`：没有集成 DNS 时，IdM 没有自己的区域可更新。隐藏副本被有意排除在外（见[[freeipa-replicas-and-topology_zh|VI.E.04 副本]]）。
 
 ### 5.2 三台服务器时的目标状态
 
@@ -217,11 +217,11 @@ dig +short -x 192.168.1.51                         # ipa02.idm.example.com.
 sudo ipa-healthcheck --source ipahealthcheck.ipa.idns --output-type human   # 所有预期记录都能解析
 ```
 
-在以下情况之后**重新发布**：安装或移除服务器、在某台服务器上添加或移除 CA 角色、修改服务器的 IP 地址。客户端在下一次 SRV 查询时就会得到变化，无需重新配置（见[[freeipa-replicas-and-topology_zh|副本与拓扑]]）。
+在以下情况之后**重新发布**：安装或移除服务器、在某台服务器上添加或移除 CA 角色、修改服务器的 IP 地址。客户端在下一次 SRV 查询时就会得到变化，无需重新配置（见[[freeipa-replicas-and-topology_zh|VI.E.04 副本与拓扑]]）。
 
 ## 9. 集成 DNS
 
-适用于让 IdM 运行 DNS 的部署（安装见[[freeipa-server-installation_zh#8.1 集成 DNS|服务器安装第 8.1 节]]）。区域存放在 LDAP 中（`bind-dyndb-ldap`），因此每台 IdM DNS 服务器都通过复制看到每一个变化，IdM 也自己维护 SRV 记录。
+适用于让 IdM 运行 DNS 的部署（安装见[[freeipa-server-installation_zh#8.1 集成 DNS|VI.E.03 服务器安装第 8.1 节]]）。区域存放在 LDAP 中（`bind-dyndb-ldap`），因此每台 IdM DNS 服务器都通过复制看到每一个变化，IdM 也自己维护 SRV 记录。
 
 **安装之前**，检查每个转发器是否支持 EDNS0，如果保持验证开启，还要支持 DNSSEC：
 
@@ -266,7 +266,7 @@ ipa dns-update-system-records
 
 - **为已有服务器添加 DNS 角色**：`sudo dnf install ipa-server-dns && sudo ipa-dns-install`（会询问转发器和反向区域）。没有卸载功能：要从服务器上移除 DNS，只能下线并重装该服务器。
 - **DNS 位置**（`ipa location-add`、`ipa server-mod --location=`）让每个站点的客户端优先使用附近的服务器。
-- **加密 DNS**（DNS over TLS）是安装选项：见[[freeipa-server-installation_zh#8.6 加密 DNS（DNS over TLS）|服务器安装第 8.6 节]]。
+- **加密 DNS**（DNS over TLS）是安装选项：见[[freeipa-server-installation_zh#8.6 加密 DNS（DNS over TLS）|VI.E.03 服务器安装第 8.6 节]]。
 - **日志：** `journalctl -u named`；开启调试日志时还有 `/var/named/data/named.run`。
 
 ## 10. 参考资料

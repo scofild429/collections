@@ -1,9 +1,9 @@
 ---
-title: "Exploring a Company LDAP Directory"
+title: "VI.G.19 Exploring a Company LDAP Directory"
 permalink: ldap/ldap_exploring_a_directory_en
 ---
 
-[[ldap-exploring-a-directory_zh|中文版]] · [[security/identity/ldap/index|LDAP]] · [[ldap-overview_en|LDAP Overview]]
+[[ldap-exploring-a-directory_zh|VI.G.19 中文版]] · [[security/identity/ldap/index|VI.G.00 LDAP]] · [[ldap-overview_en|VI.G.01 LDAP Overview]]
 
 Before writing any code, collect the details from IT, then take a read-only look at the directory with `ldapsearch`. This note gives the checklist for IT, the ground rules for exploring, and the commands to read the server's self-description, look up a user and their groups, check a password, and do the same on Active Directory (AD). It ends with the TLS quirk of the `ldapsearch` that ships with macOS.
 
@@ -27,7 +27,7 @@ flowchart LR
 - [ ] Whether the company has SSO (OIDC or SAML), and whether the application can use it directly
 - [ ] An ordinary account for testing
 
-Why each item matters: the server types in [[ldap-implementations_en|Implementations]], TLS in [[ldap-security_en#4. Encryption in transit|Security §4]], groups and account status in [[ldap-users-and-groups_en|Users and Groups]], and SSO in [[ldap-app-integration_en#1. Choose the approach first|App Integration §1]].
+Why each item matters: the server types in [[ldap-implementations_en|VI.G.04 Implementations]], TLS in [[ldap-security_en#4. Encryption in transit|VI.G.10 Security §4]], groups and account status in [[ldap-users-and-groups_en|VI.G.16 Users and Groups]], and SSO in [[ldap-app-integration_en#1. Choose the approach first|VI.G.17 App Integration §1]].
 
 ## 2. Ground rules
 
@@ -46,10 +46,10 @@ ldapsearch -x -H ldaps://ldap.example.com -b "" -s base "(objectClass=*)" "*" "+
 
 | Attribute in the output | What it tells you |
 |---|---|
-| `namingContexts` | Which Base DNs exist ([[ldap-distribution-and-replication_en#1. Naming contexts and suffixes\|Distribution §1]]) |
-| `supportedControl` | The controls the server supports ([[ldap-protocol_en#4. Controls and extended operations\|Protocol §4]]) |
-| `supportedSASLMechanisms` | The SASL mechanisms you can bind with ([[ldap-security_en#2. Authentication and bind methods\|Security §2]]) |
-| `subschemaSubentry` | Where the schema can be read ([[ldap-schema-and-oids_en#3. Where the server publishes its schema\|Schema §3]]) |
+| `namingContexts` | Which Base DNs exist ([[ldap-distribution-and-replication_en#1. Naming contexts and suffixes\|VI.G.09 Distribution §1]]) |
+| `supportedControl` | The controls the server supports ([[ldap-protocol_en#4. Controls and extended operations\|VI.G.06 Protocol §4]]) |
+| `supportedSASLMechanisms` | The SASL mechanisms you can bind with ([[ldap-security_en#2. Authentication and bind methods\|VI.G.10 Security §2]]) |
+| `subschemaSubentry` | Where the schema can be read ([[ldap-schema-and-oids_en#3. Where the server publishes its schema\|VI.G.07 Schema §3]]) |
 | `defaultNamingContext`, `forestFunctionality`, `dnsHostName` | Present only on AD |
 | `vendorName` | Where present, names the vendor outright |
 
@@ -80,14 +80,14 @@ What the options mean:
 | `-x` | Simple bind instead of SASL |
 | `-H` | The server URL |
 | `-D`, `-W` | The bind DN, and a prompt for its password |
-| `-b`, `-s` | The search base and scope ([[ldap-operations-and-search_en#3. Search parameters\|Operations and Search §3]]) |
+| `-b`, `-s` | The search base and scope ([[ldap-operations-and-search_en#3. Search parameters\|VI.G.14 Operations and Search §3]]) |
 | `-LLL` | Plain LDIF output, without comments or a version line |
-| `-o ldif-wrap=no` | Do not fold long lines ([[ldap-data-model_en#6. LDIF\|Data Model §6]]) |
+| `-o ldif-wrap=no` | Do not fold long lines ([[ldap-data-model_en#6. LDIF\|VI.G.13 Data Model §6]]) |
 | The words after the filter | The attributes to return |
 
 ## 5. Check a password with ldapwhoami
 
-This does what step ④ of the application's login flow does ([[ldap-app-integration_en#2. The search-then-bind login flow|App Integration §2]]):
+This does what step ④ of the application's login flow does ([[ldap-app-integration_en#2. The search-then-bind login flow|VI.G.17 App Integration §2]]):
 
 ```bash
 ldapwhoami -x -H ldaps://ldap.example.com -D "uid=zhangsan,ou=People,dc=example,dc=com" -W
@@ -111,10 +111,10 @@ ldapsearch -x -H ldaps://dc01.corp.example.com \
   cn mail memberOf objectGUID userAccountControl
 ```
 
-- `-D` takes the UPN, which AD accepts as a bind name ([[ldap-security_en#2. Authentication and bind methods|Security §2]]).
-- `-E pr=500/noprompt` asks for pages of 500 entries without pausing between pages ([[ldap-operations-and-search_en#4. Size limits and paging|Operations and Search §4]]).
-- `(sAMAccountType=805306368)` selects people only ([[ldap-search-filters_en#2. Active Directory idioms|Search Filters §2]]).
-- `objectGUID` and `userAccountControl` are explained in [[ldap-users-and-groups_en#7. A permanent ID for each user|Users and Groups §7]] and [[ldap-users-and-groups_en#8. Account status|§8]].
+- `-D` takes the UPN, which AD accepts as a bind name ([[ldap-security_en#2. Authentication and bind methods|VI.G.10 Security §2]]).
+- `-E pr=500/noprompt` asks for pages of 500 entries without pausing between pages ([[ldap-operations-and-search_en#4. Size limits and paging|VI.G.14 Operations and Search §4]]).
+- `(sAMAccountType=805306368)` selects people only ([[ldap-search-filters_en#2. Active Directory idioms|VI.G.15 Search Filters §2]]).
+- `objectGUID` and `userAccountControl` are explained in [[ldap-users-and-groups_en#7. A permanent ID for each user|VI.G.16 Users and Groups §7]] and [[ldap-users-and-groups_en#8. Account status|VI.G.16 §8]].
 
 ## 7. TLS on macOS
 

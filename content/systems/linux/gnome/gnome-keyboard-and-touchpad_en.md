@@ -1,11 +1,11 @@
 ---
-title: "GNOME Keyboard and Touchpad"
+title: "VII.F.01 GNOME Keyboard and Touchpad"
 permalink: notes/linux_handbook/gnome_keyboard_and_touchpad_en
 ---
 
-[[gnome-keyboard-and-touchpad_zh|中文版]] · [[systems/linux/gnome/index|GNOME desktop]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[gnome-keyboard-and-touchpad_zh|VII.F.01 中文版]] · [[systems/linux/gnome/index|VII.F.00 GNOME desktop]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
-Input-device settings on GNOME (Wayland): remapping Caps Lock, Ctrl, Alt and Super; locking the keyboard layout so it survives login; my shortcuts; and the touchpad. Chinese input (Fcitx5) is in [[ubuntu-chinese-language-support_en#2. Chinese input with Fcitx5|Chinese Language Support §2]]; the X11-only equivalents (`setxkbmap`, `xinput`) are in [[linux-legacy-x11-tips_en|Legacy X11 Tips]].
+Input-device settings on GNOME (Wayland): remapping Caps Lock, Ctrl, Alt and Super; locking the keyboard layout so it survives login; my shortcuts; and the touchpad. Chinese input (Fcitx5) is in [[ubuntu-chinese-language-support_en#2. Chinese input with Fcitx5|VII.F.02 Chinese Language Support §2]]; the X11-only equivalents (`setxkbmap`, `xinput`) are in [[linux-legacy-x11-tips_en|VII.F.05 Legacy X11 Tips]].
 
 ## 1. Remap modifier keys
 

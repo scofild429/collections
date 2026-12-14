@@ -1,12 +1,12 @@
 ---
-title: "DPO：直接偏好优化"
+title: "I.E.03 DPO：直接偏好优化"
 unlisted: true
 permalink: ai/llm_training/llm_dpo_zh
 ---
 
-[[llm-dpo_en|English]] · [[artificial-intelligence/llm-training/post-training/index|后训练]] · [[llm-training-overview_zh|LLM 训练总览]]
+[[llm-dpo_en|I.E.03 English]] · [[artificial-intelligence/llm-training/post-training/index|I.E.00 后训练]] · [[llm-training-overview_zh|I.C.01 LLM 训练总览]]
 
-DPO（Direct Preference Optimization）直接用离线的“优选回答 / 落选回答”对来训练语言模型，不必单独训练一个显式的奖励模型。本篇从 KL 正则化的奖励目标推导出 DPO 损失，再列出它背后的假设和实践中要注意的细节。基于强化学习的微调见 [[llm-rl-fine-tuning-with-ppo_zh|用 PPO 对 LLM 做强化学习微调]]。
+DPO（Direct Preference Optimization）直接用离线的“优选回答 / 落选回答”对来训练语言模型，不必单独训练一个显式的奖励模型。本篇从 KL 正则化的奖励目标推导出 DPO 损失，再列出它背后的假设和实践中要注意的细节。基于强化学习的微调见 [[llm-rl-fine-tuning-with-ppo_zh|I.E.01 用 PPO 对 LLM 做强化学习微调]]。
 
 ## 1. KL 正则化的奖励目标
 

@@ -1,12 +1,12 @@
 ---
-title: "Kubernetes 卷与持久存储"
+title: "III.C.13 Kubernetes 卷与持久存储"
 unlisted: true
 permalink: notes/kubernetes_and_docker/k8s_volumes_and_persistent_storage_zh
 ---
 
-[[k8s-volumes-and-persistent-storage_en|English]] · [[infrastructure/containers/kubernetes/index|Kubernetes]] · [[kubernetes-and-docker-overview_zh|Kubernetes 与 Docker 总览]]
+[[k8s-volumes-and-persistent-storage_en|III.C.13 English]] · [[infrastructure/containers/kubernetes/index|III.C.00 Kubernetes]] · [[kubernetes-and-docker-overview_zh|III.C.01 Kubernetes 与 Docker 总览]]
 
-本篇介绍 Pod 的存储：从随 Pod 一起消失的临时空间（`emptyDir`），到通过声明绑定的持久卷，并附一个 `hostPath` 实验示例。承载配置的卷（ConfigMap、Secret、Downward API）见 [[k8s-configmaps-secrets-and-downward-api_zh|ConfigMap、Secret 与 Downward API]]。
+本篇介绍 Pod 的存储：从随 Pod 一起消失的临时空间（`emptyDir`），到通过声明绑定的持久卷，并附一个 `hostPath` 实验示例。承载配置的卷（ConfigMap、Secret、Downward API）见 [[k8s-configmaps-secrets-and-downward-api_zh|III.C.12 ConfigMap、Secret 与 Downward API]]。
 
 ## 1. emptyDir
 
@@ -63,7 +63,7 @@ flowchart LR
 - 绑定时会考虑存储类、容量、访问模式、卷模式及其他约束。`volumeName` 指定一个特定的 PV，但不会跳过兼容性检查。
 - 关键字段：PV 上的 `spec.capacity.storage` 和 `spec.persistentVolumeReclaimPolicy`；PVC 上的 `spec.resources.requests.storage`。
 - `Retain` 保留存储，等待手动回收；`Delete` 在供应器支持时，请求删除卷及其后端存储。
-- 一个真实的动态供应器，即带 CephFS 和 RBD StorageClass 的 Ceph CSI，见 [[ceph-csi-on-kubernetes_zh|Kubernetes 上的 Ceph CSI]]。
+- 一个真实的动态供应器，即带 CephFS 和 RBD StorageClass 的 Ceph CSI，见 [[ceph-csi-on-kubernetes_zh|III.E.14 Kubernetes 上的 Ceph CSI]]。
 - 保护性 finalizer 会推迟删除正在使用的 PVC 或已绑定的 PV。删除存储之前，先停止使用它的工作负载。
 
 参见 [持久卷](https://kubernetes.io/docs/concepts/storage/persistent-volumes/)。
@@ -72,7 +72,7 @@ flowchart LR
 
 `hostPath` 挂载某个特定节点上的路径。不同节点上的 Pod 不共享它的数据。它会暴露主机文件，这里只适合作为本地实验示例；在生产环境中，请使用满足可用性和安全要求的存储。
 
-这个例子明确地把使用者放到存有数据的节点上（节点标签机制见 [[k8s-scheduling-and-node-placement_zh#4. nodeSelector|调度 §4]]）；请把两处主机名都换成实际的节点标签值。`manual` 是这个静态供应示例中随意取的、用于匹配的类名。
+这个例子明确地把使用者放到存有数据的节点上（节点标签机制见 [[k8s-scheduling-and-node-placement_zh#4. nodeSelector|III.C.08 调度 §4]]）；请把两处主机名都换成实际的节点标签值。`manual` 是这个静态供应示例中随意取的、用于匹配的类名。
 
 ```yaml
 apiVersion: v1

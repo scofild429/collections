@@ -1,11 +1,11 @@
 ---
-title: "Markov Decision Processes and Bellman Equations"
+title: "I.A.01 Markov Decision Processes and Bellman Equations"
 permalink: ai/reinforcement_learning/rl_mdp_and_bellman_equations_en
 ---
 
-[[rl-mdp-and-bellman-equations_zh|中文版]] · [[artificial-intelligence/reinforcement-learning/planning/index|Planning with a known model]] · [[artificial-intelligence/reinforcement-learning/index|Reinforcement Learning]]
+[[rl-mdp-and-bellman-equations_zh|I.A.01 中文版]] · [[artificial-intelligence/reinforcement-learning/planning/index|I.A.00 Planning with a known model]] · [[artificial-intelligence/reinforcement-learning/index|I.A–B.– Reinforcement Learning]]
 
-Reinforcement learning studies an agent that observes states, chooses actions and receives rewards. This note defines the Markov decision process (MDP), the return, the value functions and the Bellman equations that the later methods solve or approximate. Equations use discrete states and actions for readability; in continuous settings, integrals replace the sums. Solving the equations with a known model is covered in [[rl-dynamic-programming_en|Dynamic Programming]], learning them from experience in [[rl-monte-carlo-and-temporal-difference_en|Monte Carlo and Temporal-Difference Learning]].
+Reinforcement learning studies an agent that observes states, chooses actions and receives rewards. This note defines the Markov decision process (MDP), the return, the value functions and the Bellman equations that the later methods solve or approximate. Equations use discrete states and actions for readability; in continuous settings, integrals replace the sums. Solving the equations with a known model is covered in [[rl-dynamic-programming_en|I.A.02 Dynamic Programming]], learning them from experience in [[rl-monte-carlo-and-temporal-difference_en|I.B.01 Monte Carlo and Temporal-Difference Learning]].
 
 ## 1. The Markov decision process
 

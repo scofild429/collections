@@ -1,5 +1,5 @@
 ---
-title: "OAuth 2.0, OpenID Connect and JWT"
+title: "VI.H.01 OAuth 2.0, OpenID Connect and JWT"
 aliases:
   - OAuth 2.0 and OIDC
   - OIDC
@@ -7,11 +7,11 @@ aliases:
 permalink: infra/web_and_cross_system_identity/oauth2_oidc_and_jwt_en
 ---
 
-[[oauth2-oidc-and-jwt_zh|中文版]] · [[security/identity/web-sso/index|Web single sign-on]] · [[identity-and-pki-overview_en|Identity and PKI Overview]]
+[[oauth2-oidc-and-jwt_zh|VI.H.01 中文版]] · [[security/identity/web-sso/index|VI.H.00 Web single sign-on]] · [[identity-and-pki-overview_en|VI.A.01 Identity and PKI Overview]]
 
-How a web application lets a central identity provider log the user in, and how it, and the APIs behind it, can trust the result. This note covers the protocols: OAuth 2.0 (delegated authorisation), OpenID Connect (authentication on top of it) and JWT (the token format). The identity provider in the examples is Keycloak; Keycloak itself and single sign-on are in [[sso-and-keycloak_en|SSO and Keycloak]], and the Linux side of identity is in [[linux-identity-sssd-nss-pam_en|Linux Identity]].
+How a web application lets a central identity provider log the user in, and how it, and the APIs behind it, can trust the result. This note covers the protocols: OAuth 2.0 (delegated authorisation), OpenID Connect (authentication on top of it) and JWT (the token format). The identity provider in the examples is Keycloak; Keycloak itself and single sign-on are in [[sso-and-keycloak_en|VI.H.02 SSO and Keycloak]], and the Linux side of identity is in [[linux-identity-sssd-nss-pam_en|VI.I.01 Linux Identity]].
 
-![Unified identity workflow (A3). Band A, the web path, is the subject of this note: steps A1–A15 are the login of section 4, A16–A18 the API call, A25–A27 refresh and logout. The table at the bottom right lists every token and its lifetime](identity_workflow_a3.svg)
+![VI.I.02 Unified identity workflow (A3). Band A, the web path, is the subject of this note: steps A1–A15 are the login of section 4, A16–A18 the API call, A25–A27 refresh and logout. The table at the bottom right lists every token and its lifetime](identity_workflow_a3.svg)
 
 Example (it matches the image): Keycloak at `https://auth.example.org`, realm `hpc`; web application `portal` at `https://portal.example.org`; API `hpc-api`; user `alice`. Defaults refer to Keycloak 26.x; Keycloak 17 and later serve paths without the old `/auth` prefix.
 
@@ -43,7 +43,7 @@ flowchart TD
     I -->|signed result, existing SSO session reused| B
 ```
 
-Where OAuth, OIDC, SAML, Keycloak, FreeIPA, SSSD and the rest each fit is mapped in [[identity-and-pki-overview_en|the overview]]; how the same protocols divide the work around an LDAP directory, together with Kerberos, RADIUS and SCIM, is in [[ldap-identity-ecosystem_en#2. Which protocol does what|LDAP in the Identity Ecosystem, section 2]].
+Where OAuth, OIDC, SAML, Keycloak, FreeIPA, SSSD and the rest each fit is mapped in [[identity-and-pki-overview_en|VI.A.01 the overview]]; how the same protocols divide the work around an LDAP directory, together with Kerberos, RADIUS and SCIM, is in [[ldap-identity-ecosystem_en#2. Which protocol does what|VI.G.22 LDAP in the Identity Ecosystem, section 2]].
 
 ## 2. OAuth 2.0: delegated authorisation
 
@@ -156,7 +156,7 @@ What is actually returned depends on the server. In Keycloak, scopes are **clien
 | Access token | The resource server / API | Opaque or JWT (Keycloak: JWT) | Carries the granted access |
 | Refresh token | Only the issuer's token endpoint | Opaque to the client (Keycloak: a JWT signed with a realm HMAC key) | Gets new tokens |
 
-Do not use an ID token for API calls (Kubernetes OIDC authentication is a deliberate, documented exception with its own audience: [[identity-across-kubernetes-hpc-cephfs_en#6. Kubernetes API access with Keycloak|Kubernetes API]]). Send a refresh token only to the server that issued it, and store it like a password.
+Do not use an ID token for API calls (Kubernetes OIDC authentication is a deliberate, documented exception with its own audience: [[identity-across-kubernetes-hpc-cephfs_en#6. Kubernetes API access with Keycloak|VI.I.03 Kubernetes API]]). Send a refresh token only to the server that issued it, and store it like a password.
 
 ## 4. The authorisation code flow with PKCE, step by step
 
@@ -235,7 +235,7 @@ https://auth.example.org/realms/hpc/protocol/openid-connect/auth
 | Optional `prompt`, `max_age`, `login_hint`, `acr_values` | Force or suppress interaction, demand a recent login, pre-fill the username, ask for a stronger method (step-up) |
 | Optional `kc_idp_hint` | Keycloak: go straight to a brokered external IdP |
 
-Read endpoint URLs from the discovery document rather than hard-coding them ([[sso-and-keycloak_en#6. Endpoints|Keycloak endpoints]]).
+Read endpoint URLs from the discovery document rather than hard-coding them ([[sso-and-keycloak_en#6. Endpoints|VI.H.02 Keycloak endpoints]]).
 
 ### 4.2 Keycloak authenticates the user (A5–A8)
 
@@ -285,7 +285,7 @@ Keycloak checks that the client is genuine; that the code is unused, unexpired a
 }
 ```
 
-`expires_in` 300 s is Keycloak's default access token lifespan; `refresh_expires_in` follows the SSO session idle timeout (30 minutes). All lifetimes: [[sso-and-keycloak_en#3. Session and token lifetimes|lifetimes]].
+`expires_in` 300 s is Keycloak's default access token lifespan; `refresh_expires_in` follows the SSO session idle timeout (30 minutes). All lifetimes: [[sso-and-keycloak_en#3. Session and token lifetimes|VI.H.02 lifetimes]].
 
 ### 4.5 Validate the ID token and open a local session (A14–A15)
 
@@ -299,7 +299,7 @@ Before trusting the ID token (OIDC Core §3.1.3.7):
 6. `nonce` equals the stored value.
 7. If `max_age` or `acr_values` were requested, check `auth_time` and `acr`.
 
-The application then identifies the user by **`(iss, sub)`** ([[sso-and-keycloak_en#7. Application user records|why]]), creates a **new** session ID (against session fixation), keeps the tokens server-side and gives the browser only a random ID:
+The application then identifies the user by **`(iss, sub)`** ([[sso-and-keycloak_en#7. Application user records|VI.H.02 why]]), creates a **new** session ID (against session fixation), keeps the tokens server-side and gives the browser only a random ID:
 
 ```http
 Set-Cookie: __Host-portal_session=<random_id>; Path=/; Secure; HttpOnly; SameSite=Lax
@@ -354,7 +354,7 @@ Signature = Sign( private_key, ASCII( BASE64URL(Header) + "." + BASE64URL(Payloa
 { "alg": "RS256", "typ": "JWT", "kid": "<key id>" }
 ```
 
-Header and payload are only **encoded, not encrypted**: anyone holding the token can read them. Never put passwords, secrets or needless personal data in claims, and do not log tokens. The signature lets anyone with the public key check that header and payload came from the key owner unchanged ([[cryptography-fundamentals_en|digital signatures]]).
+Header and payload are only **encoded, not encrypted**: anyone holding the token can read them. Never put passwords, secrets or needless personal data in claims, and do not log tokens. The signature lets anyone with the public key check that header and payload came from the key owner unchanged ([[cryptography-fundamentals_en|VI.A.02 digital signatures]]).
 
 ID token issued to `portal` (`iat` = 2026-11-25 14:00:00 UTC):
 
@@ -423,7 +423,7 @@ flowchart LR
     D -->|no| R[Reject]
 ```
 
-Keycloak signs with the realm's active asymmetric key (RS256 by default; ES256, PS256 and others can be configured). Validators find the JWKS through `jwks_uri` in discovery and pick the key by `kid`. During key rotation old and new keys are published together, so a validator refetches the JWKS (rate-limited) on an unknown `kid`. This JWKS is **not** TLS trust: the CA bundle that lets the client reach `auth.example.org` over HTTPS ([[tls-handshake-and-verification_en|TLS]]) and the signing keys in the JWKS are separate trust anchors.
+Keycloak signs with the realm's active asymmetric key (RS256 by default; ES256, PS256 and others can be configured). Validators find the JWKS through `jwks_uri` in discovery and pick the key by `kid`. During key rotation old and new keys are published together, so a validator refetches the JWKS (rate-limited) on an unknown `kid`. This JWKS is **not** TLS trust: the CA bundle that lets the client reach `auth.example.org` over HTTPS ([[tls-handshake-and-verification_en|VI.B.01 TLS]]) and the signing keys in the JWKS are separate trust anchors.
 
 A resource server validates every token in this order (RFC 8725, JWT best practices):
 
@@ -434,7 +434,7 @@ A resource server validates every token in this order (RFC 8725, JWT best practi
 
 **Decoding a JWT is not authentication.** Change `student` to `admin` in the payload and the signature no longer matches, but only a receiver that verifies will notice.
 
-Local validation with cached keys avoids a call to Keycloak per request, at a price: **revocation is not immediate**. A logged-out or disabled user's access token stays valid until `exp`. Short lifetimes, introspection (`active: false` for revoked tokens) or opaque tokens close the gap; the whole picture of revocation latency is in [[identity-across-kubernetes-hpc-cephfs_en#9. Deprovisioning and revocation latency|deprovisioning]].
+Local validation with cached keys avoids a call to Keycloak per request, at a price: **revocation is not immediate**. A logged-out or disabled user's access token stays valid until `exp`. Short lifetimes, introspection (`active: false` for revoked tokens) or opaque tokens close the gap; the whole picture of revocation latency is in [[identity-across-kubernetes-hpc-cephfs_en#9. Deprovisioning and revocation latency|VI.I.03 deprovisioning]].
 
 ## 7. References
 

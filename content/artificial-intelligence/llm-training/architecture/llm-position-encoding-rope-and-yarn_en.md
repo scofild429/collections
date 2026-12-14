@@ -1,11 +1,11 @@
 ---
-title: "Position Encoding: RoPE and YaRN"
+title: "I.C.03 Position Encoding: RoPE and YaRN"
 permalink: ai/llm_training/llm_position_encoding_rope_and_yarn_en
 ---
 
-[[llm-position-encoding-rope-and-yarn_zh|中文版]] · [[artificial-intelligence/llm-training/architecture/index|Model architecture]] · [[llm-training-overview_en|LLM Training Overview]]
+[[llm-position-encoding-rope-and-yarn_zh|I.C.03 中文版]] · [[artificial-intelligence/llm-training/architecture/index|I.C.00 Model architecture]] · [[llm-training-overview_en|I.C.01 LLM Training Overview]]
 
-Attention by itself does not know the order of tokens, so models add position information. This note covers why position signals are needed, the common methods and their limits, the mathematics of rotary position embedding (RoPE) with a reference implementation, and YaRN, which extends the context window of a RoPE model. Tokens and embeddings are covered in [[llm-tokenizers-and-embeddings_en|Tokenizers and Token Embeddings]].
+Attention by itself does not know the order of tokens, so models add position information. This note covers why position signals are needed, the common methods and their limits, the mathematics of rotary position embedding (RoPE) with a reference implementation, and YaRN, which extends the context window of a RoPE model. Tokens and embeddings are covered in [[llm-tokenizers-and-embeddings_en|I.C.02 Tokenizers and Token Embeddings]].
 
 ## 1. Why position information is needed
 

@@ -1,10 +1,10 @@
 ---
-title: "Linux 上的 PDF 工具"
+title: "VII.G.01 Linux 上的 PDF 工具"
 unlisted: true
 permalink: notes/linux_handbook/linux_pdf_tools_zh
 ---
 
-[[linux-pdf-tools_en|English]] · [[systems/linux/applications/index|Linux 桌面应用]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[linux-pdf-tools_en|VII.G.01 English]] · [[systems/linux/applications/index|VII.G.00 Linux 桌面应用]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
 在 Ubuntu 上阅读、批注和重写 PDF 的程序：三款阅读/批注工具，我自己的 Okular 快捷键，以及用 Ghostscript 修复或压缩文件。
 

@@ -1,11 +1,11 @@
 ---
-title: "Parallel and Distributed File Systems"
+title: "II.D.02 Parallel and Distributed File Systems"
 permalink: notes/hpc/hpc_parallel_file_systems_en
 ---
 
-[[hpc-parallel-file-systems_zh|中文版]] · [[computing/hpc/storage-io/index|Storage I/O]] · [[hpc-overview_en|HPC Overview]]
+[[hpc-parallel-file-systems_zh|II.D.02 中文版]] · [[computing/hpc/storage-io/index|II.D.00 Storage I/O]] · [[hpc-overview_en|II.A.01 HPC Overview]]
 
-How HPC sites let thousands of processes read and write the same files at once, the storage tiers a site typically offers, and the four common systems: Lustre, IBM Storage Scale (GPFS), BeeGFS and CephFS. The drives underneath are described in [[hpc-storage-devices-hdd-ssd-nvme_en|Storage Devices]].
+How HPC sites let thousands of processes read and write the same files at once, the storage tiers a site typically offers, and the four common systems: Lustre, IBM Storage Scale (GPFS), BeeGFS and CephFS. The drives underneath are described in [[hpc-storage-devices-hdd-ssd-nvme_en|II.D.01 Storage Devices]].
 
 ## 1. Why parallel filesystems exist
 
@@ -82,7 +82,7 @@ Ceph is a general-purpose distributed storage system built on **RADOS** (a relia
 - **CRUSH** rules map each pool's data to OSDs and failure domains. Nothing puts metadata on SSD automatically, but you can give the metadata pool a rule that selects SSD/NVMe OSDs; Ceph recommends fast storage for it. See [creating a CephFS filesystem](https://docs.ceph.com/en/latest/cephfs/createfs/) and [CRUSH maps](https://docs.ceph.com/en/latest/rados/operations/crush-map/).
 - Strengths: self-healing, flexible replication/erasure coding, one cluster serving object, block, and file. It is chosen more for flexibility and resilience than for maximum streaming bandwidth. Some HPC sites use CephFS for home or project space; scratch is more often Lustre, Storage Scale, or BeeGFS.
 
-The Ceph notes cover all of this in depth, starting from [[ceph-overview_en|Ceph Overview]]: the daemons, pools and placement groups, CephFS subvolumes and mounting, and Ceph CSI on Kubernetes.
+The Ceph notes cover all of this in depth, starting from [[ceph-overview_en|III.E.01 Ceph Overview]]: the daemons, pools and placement groups, CephFS subvolumes and mounting, and Ceph CSI on Kubernetes.
 
 ## 7. Comparison
 

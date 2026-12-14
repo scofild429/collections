@@ -1,13 +1,13 @@
 ---
-title: "Dropbox Ignore Flag with attr"
+title: "VII.E.05 Dropbox Ignore Flag with attr"
 permalink: notes/linux_handbook/linux_dropbox_ignore_with_attr_en
 ---
 
-[[linux-dropbox-ignore-with-attr_zh|中文版]] · [[systems/linux/shell/index|Linux shell]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[linux-dropbox-ignore-with-attr_zh|VII.E.05 中文版]] · [[systems/linux/shell/index|VII.E.00 Linux shell]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
-How to keep a folder such as `node_modules` on this computer while Dropbox stops syncing it. The method is a label on the folder: a Linux **extended attribute** named `com.dropbox.ignored`. This note explains extended attributes, the `attr` tools, what Dropbox does with the label, and how it differs from selective sync. inotify, which Dropbox uses to notice the label, is covered in [[linux-inotify-watch-limit_en|inotify: File Watcher Limit]].
+How to keep a folder such as `node_modules` on this computer while Dropbox stops syncing it. The method is a label on the folder: a Linux **extended attribute** named `com.dropbox.ignored`. This note explains extended attributes, the `attr` tools, what Dropbox does with the label, and how it differs from selective sync. inotify, which Dropbox uses to notice the label, is covered in [[linux-inotify-watch-limit_en|VII.A.04 inotify: File Watcher Limit]].
 
-![Dropbox ignore flag: ① what a file carries, ② how Dropbox learns about the flag, ③ ignore compared with selective sync](dropbox_ignore_flag.svg)
+![VII.E.06 Dropbox ignore flag: ① what a file carries, ② how Dropbox learns about the flag, ③ ignore compared with selective sync](dropbox_ignore_flag.svg)
 
 ## 1. Extended attributes
 

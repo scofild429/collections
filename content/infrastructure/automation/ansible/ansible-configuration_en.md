@@ -1,13 +1,13 @@
 ---
-title: "Ansible Configuration"
+title: "III.A.10 Ansible Configuration"
 permalink: infra/ansible/ansible_configuration_en
 ---
 
-[[ansible-configuration_zh|中文版]] · [[infrastructure/automation/ansible/index|Ansible]] · [[ansible-overview_en|Ansible Overview]]
+[[ansible-configuration_zh|III.A.10 中文版]] · [[infrastructure/automation/ansible/index|III.A.00 Ansible]] · [[ansible-overview_en|III.A.01 Ansible Overview]]
 
 `ansible.cfg` holds the settings of the engine itself: default inventory, remote user, forks, privilege escalation, SSH options. This note explains which configuration file Ansible loads, how its settings rank against command-line options, playbook keywords and variables, and how to see the configuration Ansible is really using. It follows panel N of the poster.
 
-![Panel N of the poster: ansible.cfg project settings](ansible_summary_a3_page2.svg)
+![III.A.07 Panel N of the poster: ansible.cfg project settings](ansible_summary_a3_page2.svg)
 
 ## 1. Which configuration file is loaded
 
@@ -40,7 +40,7 @@ The broad categories, from lower to higher precedence, are:
 | Variables | Inventory `ansible_user`, play/task variables, extra variables |
 | Direct assignment | Options passed directly to a module or plugin where applicable |
 
-This is not a rule that every parameter supports every source. Consult the setting/plugin documentation. Within variables there is a separate precedence hierarchy ([[ansible-variables-jinja2-and-vault_en#2. Variable precedence|variable precedence]]); `-e` extra variables have the highest variable precedence. An environment variable is not universally the highest-priority setting.
+This is not a rule that every parameter supports every source. Consult the setting/plugin documentation. Within variables there is a separate precedence hierarchy ([[ansible-variables-jinja2-and-vault_en#2. Variable precedence|III.A.09 variable precedence]]); `-e` extra variables have the highest variable precedence. An environment variable is not universally the highest-priority setting.
 
 For example, `ansible_user` from inventory can override `-u`, and `-e ansible_user=deploy` overrides other definitions of that variable. A module argument such as `path` is a directly assigned option; its Jinja expression may still resolve a variable. See [Ansible precedence rules](https://docs.ansible.com/ansible/latest/reference_appendices/general_precedence.html).
 
@@ -59,8 +59,8 @@ become      = true
 ```
 
 - `inventory` saves typing `-i` on every command.
-- `forks` sets how many hosts are contacted in parallel (default 5; see [[ansible-play-execution-and-results_en#3. Strategy, serial and throttling|strategy and forks]]).
-- SSH transport options live in the `[ssh_connection]` section ([[ansible-inventory-and-connections_en#6. SSH file transfer|SSH file transfer]]).
+- `forks` sets how many hosts are contacted in parallel (default 5; see [[ansible-play-execution-and-results_en#3. Strategy, serial and throttling|III.A.06 strategy and forks]]).
+- SSH transport options live in the `[ssh_connection]` section ([[ansible-inventory-and-connections_en#6. SSH file transfer|III.A.03 SSH file transfer]]).
 
 ## 4. Inspecting the configuration
 

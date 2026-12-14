@@ -1,11 +1,11 @@
 ---
-title: "GRPO: Group Relative Policy Optimization"
+title: "I.E.02 GRPO: Group Relative Policy Optimization"
 permalink: ai/llm_training/llm_grpo_en
 ---
 
-[[llm-grpo_zh|中文版]] · [[artificial-intelligence/llm-training/post-training/index|Post-training]] · [[llm-training-overview_en|LLM Training Overview]]
+[[llm-grpo_zh|I.E.02 中文版]] · [[artificial-intelligence/llm-training/post-training/index|I.E.00 Post-training]] · [[llm-training-overview_en|I.C.01 LLM Training Overview]]
 
-GRPO fine-tunes a language model without a learned critic: it samples a group of responses to the same prompt and scores each response relative to the rest of its group. This note covers the group-relative advantage, the objective, and what removing the critic does and does not change. GRPO modifies PPO, which is covered in [[llm-rl-fine-tuning-with-ppo_en|RL Fine-Tuning of LLMs with PPO]].
+GRPO fine-tunes a language model without a learned critic: it samples a group of responses to the same prompt and scores each response relative to the rest of its group. This note covers the group-relative advantage, the objective, and what removing the critic does and does not change. GRPO modifies PPO, which is covered in [[llm-rl-fine-tuning-with-ppo_en|I.E.01 RL Fine-Tuning of LLMs with PPO]].
 
 ```mermaid
 flowchart LR
@@ -42,7 +42,7 @@ $$
 -\beta\hat D_{KL,i,t}\right)\right].
 $$
 
-Here $o_i$ is the $i$-th response, and $\rho_{i,t}$ is the ratio of the current to the old policy's probability for its token $t$, as in [[llm-rl-fine-tuning-with-ppo_en#4.2 TRPO|PPO]]. The KL term regularizes against a **reference policy**, which is conceptually distinct from the old rollout policy. In the original formulation, the reference KL is a separate regularizer, not folded into the group normalization.
+Here $o_i$ is the $i$-th response, and $\rho_{i,t}$ is the ratio of the current to the old policy's probability for its token $t$, as in [[llm-rl-fine-tuning-with-ppo_en#4.2 TRPO|I.E.01 PPO]]. The KL term regularizes against a **reference policy**, which is conceptually distinct from the old rollout policy. In the original formulation, the reference KL is a separate regularizer, not folded into the group normalization.
 
 ## 3. What removing the critic changes
 

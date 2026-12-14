@@ -1,11 +1,11 @@
 ---
-title: "Quantum Teleportation"
+title: "II.F.01 Quantum Teleportation"
 permalink: notes/quantum_computation/quantum_teleportation_en
 ---
 
-[[quantum-teleportation_zh|中文版]] · [[computing/quantum/teleportation/index|Quantum teleportation]] · [[quantum-computation-overview_en|Quantum Computation]]
+[[quantum-teleportation_zh|II.F.01 中文版]] · [[computing/quantum/teleportation/index|II.F.00 Quantum teleportation]] · [[quantum-computation-overview_en|II.E.01 Quantum Computation]]
 
-Alice moves an unknown qubit state to Bob using one shared Bell pair and two classical bits. The protocol uses the Bell states and CNOT from [[quantum-two-qubit-gates-and-entanglement_en|Two-Qubit Gates and Entanglement]] and the Pauli corrections from [[quantum-single-qubit-gates-and-measurement_en#1. Pauli gates|Single-Qubit Gates §1]].
+Alice moves an unknown qubit state to Bob using one shared Bell pair and two classical bits. The protocol uses the Bell states and CNOT from [[quantum-two-qubit-gates-and-entanglement_en|II.E.04 Two-Qubit Gates and Entanglement]] and the Pauli corrections from [[quantum-single-qubit-gates-and-measurement_en#1. Pauli gates|II.E.03 Single-Qubit Gates §1]].
 
 ```mermaid
 sequenceDiagram

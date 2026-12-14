@@ -1,21 +1,21 @@
 ---
-title: "Ceph RGW 与原始 RADOS"
+title: "III.E.13 Ceph RGW 与原始 RADOS"
 unlisted: true
 permalink: ceph/ceph_rgw_and_rados_zh
 ---
 
-[[ceph-rgw-and-rados_en|English]] · [[infrastructure/storage/ceph/index|Ceph]] · [[ceph-overview_zh|Ceph 总览]]
+[[ceph-rgw-and-rados_en|III.E.13 English]] · [[infrastructure/storage/ceph/index|III.E.00 Ceph]] · [[ceph-overview_zh|III.E.01 Ceph 总览]]
 
 RGW（RADOS Gateway）通过 HTTP 提供 S3 和 Swift 对象存储。它的守护进程是位于 RADOS 池前面的无状态网关，它的用户是带访问密钥的 S3 用户，**不是** CephX 身份。本篇介绍部署网关，管理 S3 用户、密钥、配额和存储桶，多站点复制，以及操作原始对象的 `rados` 工具。对应 *Ceph administration* 速查表的第 13 节。
 
-![Ceph administration 速查表第 13 节（英文）：RGW / S3 网关与原始 RADOS](ceph_commands.svg)
+![III.E.15 Ceph administration 速查表第 13 节（英文）：RGW / S3 网关与原始 RADOS](ceph_commands.svg)
 
 ## 1. 什么是 RGW
 
 - 位于 RADOS 池前面的**无状态 HTTP 网关**。RGW 守护进程使用 librados；外部 S3 客户端通过 HTTPS 与 RGW 通信，从不连接 MON。
 - **存储桶和用户保存在某个 zone 的池中**（例如 `rgw.buckets.data` 这样的存储桶数据池）。
 - **多站点：**realm，然后 zonegroup，然后 zone；zone 之间相互复制。
-- **用户：**RGW 用户 + S3 密钥，只用于对象存储。它们是 Ceph 三套身份系统之一，与 CephX 和 dashboard 用户相互独立（[[ceph-overview_zh#1. 一个集群，三种前端|三种前端]]）。
+- **用户：**RGW 用户 + S3 密钥，只用于对象存储。它们是 Ceph 三套身份系统之一，与 CephX 和 dashboard 用户相互独立（[[ceph-overview_zh#1. 一个集群，三种前端|III.E.01 三种前端]]）。
 
 ```mermaid
 flowchart LR
@@ -61,4 +61,4 @@ flowchart LR
 | `rados -p POOL ls` | 原始对象名，而不是文件。总量：`rados df` |
 | `rados -p POOL put OBJ FILE` | 写入一个原始对象；`get` 读回。**只用于测试池，绝不要用于 RBD、CephFS 或 RGW 的池** |
 
-RADOS 对象是所有前端的基础单位（[[ceph-data-placement_zh#2. 对象|对象]]）。用 `rados bench` 做原始写入基准测试见[[ceph-cluster-operations_zh#6. 监控、排障与基准测试|监控与基准测试]]。
+RADOS 对象是所有前端的基础单位（[[ceph-data-placement_zh#2. 对象|III.E.05 对象]]）。用 `rados bench` 做原始写入基准测试见[[ceph-cluster-operations_zh#6. 监控、排障与基准测试|III.E.17 监控与基准测试]]。

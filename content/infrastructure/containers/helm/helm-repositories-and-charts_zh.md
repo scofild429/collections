@@ -1,14 +1,14 @@
 ---
-title: "Helm 仓库与 Chart"
+title: "III.D.04 Helm 仓库与 Chart"
 unlisted: true
 permalink: infra/helm/helm_repositories_and_charts_zh
 ---
 
-[[helm-repositories-and-charts_en|English]] · [[infrastructure/containers/helm/index|Helm]] · [[helm-overview_zh|Helm 总览]]
+[[helm-repositories-and-charts_en|III.D.04 English]] · [[infrastructure/containers/helm/index|III.D.00 Helm]] · [[helm-overview_zh|III.D.01 Helm 总览]]
 
 Chart 是 Helm 安装的软件包；仓库是发布 chart 及其各个版本的地方。本篇介绍仓库提供什么、chart 里有什么（以真实的 `jupyterhub` 4.4.3 chart 为例）、如何注册仓库，以及使用某个 chart 版本之前如何查找和查看它。对应工作流程海报的步骤 ③ 和 ④。这些命令都不会接触 Kubernetes 集群。
 
-![Helm 工作流程海报（英文）：步骤 ③ 和 ④，注册仓库并查看版本](helm-workflow-a3.svg)
+![III.D.02 Helm 工作流程海报（英文）：步骤 ③ 和 ④，注册仓库并查看版本](helm-workflow-a3.svg)
 
 ## 1. 仓库
 
@@ -69,7 +69,7 @@ jupyterhub/
 | `crds/` | CustomResourceDefinition。首次安装时装一次；**Helm 从不升级或删除它们** |
 | *你的* `config.yaml` | **不属于 chart。**是你的覆盖值，用 `-f` 传入 |
 
-Helm 用**合并后的 values**（chart 默认值加你的覆盖值）渲染模板，用 schema 校验它们，通过 Kubernetes API 应用结果，并记录 release 及其修订历史（[[helm-values-and-rendering_zh|Values 与渲染]]）。
+Helm 用**合并后的 values**（chart 默认值加你的覆盖值）渲染模板，用 schema 校验它们，通过 Kubernetes API 应用结果，并记录 release 及其修订历史（[[helm-values-and-rendering_zh|III.D.05 Values 与渲染]]）。
 
 ## 3. 注册和刷新仓库
 
@@ -126,7 +126,7 @@ helm show values jupyterhub/jupyterhub --version 4.4.3 > default-values.yaml # �
 helm show readme jupyterhub/jupyterhub --version 4.4.3                       # README
 ```
 
-部署前先检查元数据和兼容性要求（[[helm-version-compatibility_zh#5. 真实的 chart 元数据|真实的 chart 元数据]]）。`default-values.yaml` **仅供参考**；你自己的文件只写你的修改（[[helm-values-and-rendering_zh#1. 只写你的覆盖值|只写你的覆盖值]]）。
+部署前先检查元数据和兼容性要求（[[helm-version-compatibility_zh#5. 真实的 chart 元数据|III.D.03 真实的 chart 元数据]]）。`default-values.yaml` **仅供参考**；你自己的文件只写你的修改（[[helm-values-and-rendering_zh#1. 只写你的覆盖值|III.D.05 只写你的覆盖值]]）。
 
 下载并查看实际的包：
 

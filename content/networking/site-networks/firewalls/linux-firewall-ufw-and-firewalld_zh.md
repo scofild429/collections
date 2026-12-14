@@ -1,12 +1,12 @@
 ---
-title: "防火墙：UFW 或 firewalld"
+title: "IV.G.02 防火墙：UFW 或 firewalld"
 unlisted: true
 permalink: notes/linux_handbook/linux_firewall_ufw_and_firewalld_zh
 ---
 
-[[linux-firewall-ufw-and-firewalld_en|English]] · [[networking/site-networks/firewalls/index|防火墙]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[linux-firewall-ufw-and-firewalld_en|IV.G.02 English]] · [[networking/site-networks/firewalls/index|IV.G.00 防火墙]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
-本篇介绍在 Linux 主机上用 UFW（Ubuntu 默认）或 firewalld（基于区域）开放和关闭端口、为什么 Docker 发布的端口会绕过 UFW，以及停止服务与禁用服务的区别。防火墙和 DMZ 在网络中的作用见 [[firewalls-and-dmz_zh|防火墙与 DMZ]]。
+本篇介绍在 Linux 主机上用 UFW（Ubuntu 默认）或 firewalld（基于区域）开放和关闭端口、为什么 Docker 发布的端口会绕过 UFW，以及停止服务与禁用服务的区别。防火墙和 DMZ 在网络中的作用见 [[firewalls-and-dmz_zh|IV.G.01 防火墙与 DMZ]]。
 
 ## 1. 只用一个防火墙管理器
 
@@ -52,7 +52,7 @@ flowchart LR
   DK -.->|"对该端口永远不会到达"| UFW["UFW 规则"]
 ```
 
-端口发布的说明见 [[docker-images-and-dockerfiles_zh#3. Dockerfile 指令|Docker 镜像 §3]]。
+端口发布的说明见 [[docker-images-and-dockerfiles_zh#3. Dockerfile 指令|III.B.01 Docker 镜像 §3]]。
 
 ## 5. 停止服务与禁用服务
 

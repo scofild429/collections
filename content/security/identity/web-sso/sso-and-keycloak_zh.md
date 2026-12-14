@@ -1,20 +1,20 @@
 ---
-title: "单点登录与 Keycloak"
+title: "VI.H.02 单点登录与 Keycloak"
 unlisted: true
 permalink: infra/web_and_cross_system_identity/sso_and_keycloak_zh
 ---
 
-[[sso-and-keycloak_en|English]] · [[security/identity/web-sso/index|Web 单点登录]] · [[identity-and-pki-overview_zh|身份与 PKI 总览]]
+[[sso-and-keycloak_en|VI.H.02 English]] · [[security/identity/web-sso/index|VI.H.00 Web 单点登录]] · [[identity-and-pki-overview_zh|VI.A.01 身份与 PKI 总览]]
 
-单点登录让一次登录服务于多个应用。本篇说明它如何工作、每种会话和令牌能活多久、Keycloak 由哪些部分组成，以及 Keycloak 如何把 FreeIPA 用作用户目录。底层协议（OIDC 授权码流程、令牌、JWT 验证）见 [[oauth2-oidc-and-jwt_zh|OAuth 2.0、OIDC 与 JWT]]。
+单点登录让一次登录服务于多个应用。本篇说明它如何工作、每种会话和令牌能活多久、Keycloak 由哪些部分组成，以及 Keycloak 如何把 FreeIPA 用作用户目录。底层协议（OIDC 授权码流程、令牌、JWT 验证）见 [[oauth2-oidc-and-jwt_zh|VI.H.01 OAuth 2.0、OIDC 与 JWT]]。
 
-![统一身份工作流程（A3，英文）。A 区的步骤 A19–A24 是对第二个应用的单点登录；P4 面板是通过 LDAP 联合连接 FreeIPA 的 Keycloak 领域，P5 是 OIDC 客户端](identity_workflow_a3.svg)
+![VI.I.02 统一身份工作流程（A3，英文）。A 区的步骤 A19–A24 是对第二个应用的单点登录；P4 面板是通过 LDAP 联合连接 FreeIPA 的 Keycloak 领域，P5 是 OIDC 客户端](identity_workflow_a3.svg)
 
 示例：Keycloak 位于 `https://auth.example.org`，领域 `hpc`；应用 Portal、JupyterHub 和 Grafana。
 
 ## 1. 什么是单点登录
 
-**SSO** 指用户认证一次，然后在多个应用中复用这次认证。它是一种能力，而不是协议：OIDC、SAML 2.0、CAS 和 Kerberos（浏览器中的 SPNEGO、SSH 的 GSSAPI）都在各自的场景中提供它。集群内部的 Kerberos SSO 见 [[freeipa-ldap-and-kerberos_zh#10. Kerberos 要点|Kerberos]]；本篇讲通过 Keycloak 实现的 Web SSO。
+**SSO** 指用户认证一次，然后在多个应用中复用这次认证。它是一种能力，而不是协议：OIDC、SAML 2.0、CAS 和 Kerberos（浏览器中的 SPNEGO、SSH 的 GSSAPI）都在各自的场景中提供它。集群内部的 Kerberos SSO 见 [[freeipa-ldap-and-kerberos_zh#10. Kerberos 要点|VI.E.07 Kerberos]]；本篇讲通过 Keycloak 实现的 Web SSO。
 
 ## 2. 第二个应用如何复用登录
 
@@ -65,7 +65,7 @@ sequenceDiagram
 
 - 访问令牌过期不会让用户登出：应用会刷新它。
 - 比 SSO 会话更长的应用会话，会在中央会话结束后继续让用户保持登录该应用，除非应用去刷新令牌或收到后端通道登出。
-- 登出一个应用不会登出其他应用；全局登出需要 OIDC 的登出机制（见[[oauth2-oidc-and-jwt_zh#4.8 登出（A26–A27）|登出]]）。已签发的令牌可能一直有效到过期（见[[identity-across-kubernetes-hpc-cephfs_zh#9. 撤销访问与吊销延迟|吊销延迟]]）。
+- 登出一个应用不会登出其他应用；全局登出需要 OIDC 的登出机制（见[[oauth2-oidc-and-jwt_zh#4.8 登出（A26–A27）|VI.H.01 登出]]）。已签发的令牌可能一直有效到过期（见[[identity-across-kubernetes-hpc-cephfs_zh#9. 撤销访问与吊销延迟|VI.I.03 吊销延迟]]）。
 
 ## 4. 一张图看懂 Keycloak
 
@@ -150,7 +150,7 @@ OIDC 让应用不再管理密码，但不等于不再保存用户数据：项目
 
 - 用 **`(iss, sub)`** 作为外部身份的键，这是 OIDC 唯一保证稳定且唯一的组合；不要用可能改变的用户名或邮箱。成对（pairwise）主体标识在不同客户端之间不同，所以跨应用关联用户需要显式的映射。
 - 在 Keycloak 中，`sub` 是 Keycloak 内部的用户 ID，不是 FreeIPA 的用户名或 UID。对于 LDAP 联合的用户，它在 Keycloak 首次导入或关联该用户时分配，因此删除并重建联合提供者、或重新导入用户，都可能改变它。还应把一个稳定、只读的目录属性（`uid` 或 `ipaUniqueID`）映射到某个声明中。
-- 把 `(iss, sub)` 变成 Linux UID/GID 是另一个受保护的步骤：见[[identity-across-kubernetes-hpc-cephfs_zh#5. 从 (iss, sub) 到 UID 和 GID|从 (iss, sub) 到 UID/GID]]。
+- 把 `(iss, sub)` 变成 Linux UID/GID 是另一个受保护的步骤：见[[identity-across-kubernetes-hpc-cephfs_zh#5. 从 (iss, sub) 到 UID 和 GID|VI.I.03 从 (iss, sub) 到 UID/GID]]。
 
 ## 8. Keycloak 与 FreeIPA
 
@@ -158,7 +158,7 @@ FreeIPA 是用户和组的权威目录；Keycloak 是 Web 的大门。两者有�
 
 ### 8.1 LDAP 用户联合（通常的方式）
 
-Keycloak 在 FreeIPA 的 LDAP 中查找用户和组，并通过 LDAPS **以该用户身份绑定**来检查密码。FreeIPA 的密码从不复制到 Keycloak，FreeIPA 保持权威。LDAP 一侧的过程（查找，然后以用户身份绑定，从 `memberOf` 读取组）见 [[freeipa-ldap-and-kerberos_zh#11.4 Kubernetes 中的应用（JupyterHub、Keycloak）|LDAP 与 Kerberos]]。
+Keycloak 在 FreeIPA 的 LDAP 中查找用户和组，并通过 LDAPS **以该用户身份绑定**来检查密码。FreeIPA 的密码从不复制到 Keycloak，FreeIPA 保持权威。LDAP 一侧的过程（查找，然后以用户身份绑定，从 `memberOf` 读取组）见 [[freeipa-ldap-and-kerberos_zh#11.4 Kubernetes 中的应用（JupyterHub、Keycloak）|VI.E.07 LDAP 与 Kerberos]]。
 
 图中把这台服务器画为 `ipa.example.org`；按 FreeIPA 系列笔记的部署，设置如下：
 
@@ -166,7 +166,7 @@ Keycloak 在 FreeIPA 的 LDAP 中查找用户和组，并通过 LDAPS **以该�
 |---|---|
 | Vendor | Red Hat Directory Server |
 | Connection URL | `ldaps://ipa01.idm.example.com ldaps://ipa02.idm.example.com`（以空格分隔的备用服务器） |
-| Bind DN | 只读的系统账户，例如 `uid=keycloak,cn=sysaccounts,cn=etc,dc=idm,dc=example,dc=com`，按[[freeipa-ldap-and-kerberos_zh#5. 应用绑定账户\|绑定账户]]创建 |
+| Bind DN | 只读的系统账户，例如 `uid=keycloak,cn=sysaccounts,cn=etc,dc=idm,dc=example,dc=com`，按[[freeipa-ldap-and-kerberos_zh#5. 应用绑定账户\|VI.E.07 绑定账户]]创建 |
 | Users DN | `cn=users,cn=accounts,dc=idm,dc=example,dc=com` |
 | 用户名 / RDN 属性 | `uid` |
 | UUID 属性 | `ipaUniqueID` |
@@ -174,10 +174,10 @@ Keycloak 在 FreeIPA 的 LDAP 中查找用户和组，并通过 LDAPS **以该�
 | Edit mode | `READ_ONLY` |
 | 映射器 | 针对 `cn=groups,cn=accounts,dc=idm,dc=example,dc=com` 的组 LDAP 映射器；只有应用需要时才加只读的属性映射器（例如 `uidNumber`） |
 
-每项设置的含义，以及 Active Directory 下的取值，见[[ldap-identity-providers_zh#3. Keycloak 接 LDAP 的关键设置|身份提供方第 3 节]]。
+每项设置的含义，以及 Active Directory 下的取值，见[[ldap-identity-providers_zh#3. Keycloak 接 LDAP 的关键设置|VI.G.23 身份提供方第 3 节]]。
 
-- Keycloak 必须为 LDAPS 信任 IdM CA。在 Kubernetes 中：让 `KC_TRUSTSTORE_PATHS` 指向来自 ConfigMap 的 CA（见 [[kubernetes-trust-freeipa-ca_zh#5. 与 FreeIPA 通信的应用|Kubernetes 信任]]）。Keycloak 总是验证 LDAP 服务器的主机名。
-- 在 FreeIPA 中有 OTP 令牌的用户：如果设置了 `EnforceLDAPOTP`，LDAP 绑定需要密码+OTP；否则在 Keycloak 自己的流程中做 MFA（见[[freeipa-users-groups-and-policy_zh#9. 双因素、通行密钥与外部身份提供者|双因素]]）。
+- Keycloak 必须为 LDAPS 信任 IdM CA。在 Kubernetes 中：让 `KC_TRUSTSTORE_PATHS` 指向来自 ConfigMap 的 CA（见 [[kubernetes-trust-freeipa-ca_zh#5. 与 FreeIPA 通信的应用|VI.F.01 Kubernetes 信任]]）。Keycloak 总是验证 LDAP 服务器的主机名。
+- 在 FreeIPA 中有 OTP 令牌的用户：如果设置了 `EnforceLDAPOTP`，LDAP 绑定需要密码+OTP；否则在 Keycloak 自己的流程中做 MFA（见[[freeipa-users-groups-and-policy_zh#9. 双因素、通行密钥与外部身份提供者|VI.E.06 双因素]]）。
 
 ### 8.2 Kerberos（SPNEGO）
 
@@ -193,7 +193,7 @@ Keycloak 把登录委托给外部 OIDC 或 SAML IdP（例如大学的统一登�
 
 ### 8.5 反方向：FreeIPA 委托给 Keycloak
 
-FreeIPA 可以通过设备授权把用户的认证**交给** Keycloak 这样的 OAuth 2.0 IdP：在 `kinit` 或登录时，用户看到一个 URL 和代码，在浏览器中批准后，KDC 签发普通的 Kerberos TGT。这是把 Web（OIDC）登录变成 Linux 凭据的少数方法之一。在 Keycloak 一侧，为 FreeIPA 创建一个启用了设备授权的客户端；IdM 命令（`ipa idp-add`、`ipa user-mod --user-auth-type=idp`）见[[freeipa-users-groups-and-policy_zh#9. 双因素、通行密钥与外部身份提供者|用户、组与策略]]。Web 与 Linux 身份之间的其他桥梁见[[identity-across-kubernetes-hpc-cephfs_zh#2. 连接 Web 与 Linux 两条路径|桥接]]。
+FreeIPA 可以通过设备授权把用户的认证**交给** Keycloak 这样的 OAuth 2.0 IdP：在 `kinit` 或登录时，用户看到一个 URL 和代码，在浏览器中批准后，KDC 签发普通的 Kerberos TGT。这是把 Web（OIDC）登录变成 Linux 凭据的少数方法之一。在 Keycloak 一侧，为 FreeIPA 创建一个启用了设备授权的客户端；IdM 命令（`ipa idp-add`、`ipa user-mod --user-auth-type=idp`）见[[freeipa-users-groups-and-policy_zh#9. 双因素、通行密钥与外部身份提供者|VI.E.06 用户、组与策略]]。Web 与 Linux 身份之间的其他桥梁见[[identity-across-kubernetes-hpc-cephfs_zh#2. 连接 Web 与 Linux 两条路径|VI.I.03 桥接]]。
 
 ## 9. 参考资料
 

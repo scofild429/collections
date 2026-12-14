@@ -1,11 +1,11 @@
 ---
-title: "DPO: Direct Preference Optimization"
+title: "I.E.03 DPO: Direct Preference Optimization"
 permalink: ai/llm_training/llm_dpo_en
 ---
 
-[[llm-dpo_zh|中文版]] · [[artificial-intelligence/llm-training/post-training/index|Post-training]] · [[llm-training-overview_en|LLM Training Overview]]
+[[llm-dpo_zh|I.E.03 中文版]] · [[artificial-intelligence/llm-training/post-training/index|I.E.00 Post-training]] · [[llm-training-overview_en|I.C.01 LLM Training Overview]]
 
-DPO trains a language model directly on offline pairs of a preferred and a rejected response, without training a separate, explicit reward model. This note derives the DPO loss from the KL-regularized reward objective, then lists the assumptions behind it and the details that matter in practice. RL-based fine-tuning is covered in [[llm-rl-fine-tuning-with-ppo_en|RL Fine-Tuning of LLMs with PPO]].
+DPO trains a language model directly on offline pairs of a preferred and a rejected response, without training a separate, explicit reward model. This note derives the DPO loss from the KL-regularized reward objective, then lists the assumptions behind it and the details that matter in practice. RL-based fine-tuning is covered in [[llm-rl-fine-tuning-with-ppo_en|I.E.01 RL Fine-Tuning of LLMs with PPO]].
 
 ## 1. The KL-regularized reward objective
 

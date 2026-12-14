@@ -1,16 +1,16 @@
 ---
-title: "密码学基础：加密、哈希、MAC 与数字签名"
+title: "VI.A.02 密码学基础：加密、哈希、MAC 与数字签名"
 unlisted: true
 permalink: infra/cryptography_and_certificates/cryptography_fundamentals_zh
 ---
 
-[[cryptography-fundamentals_en|English]] · [[security/cryptography/pki/index|公钥基础设施]] · [[identity-and-pki-overview_zh|身份与 PKI 总览]]
+[[cryptography-fundamentals_en|VI.A.02 English]] · [[security/cryptography/pki/index|VI.A.00 公钥基础设施]] · [[identity-and-pki-overview_zh|VI.A.01 身份与 PKI 总览]]
 
-后面的每一篇笔记（证书、TLS、SSH、FreeIPA、OIDC 令牌）都由同样几种基本构件组合而成。本篇解释这些构件，以及每一种能保证什么、不能保证什么。公钥如何与名字绑定，是下一步的内容：[[pki-and-x509-certificates_zh|PKI 与 X.509 证书]]。全部笔记的地图见[[identity-and-pki-overview_zh|总览]]。
+后面的每一篇笔记（证书、TLS、SSH、FreeIPA、OIDC 令牌）都由同样几种基本构件组合而成。本篇解释这些构件，以及每一种能保证什么、不能保证什么。公钥如何与名字绑定，是下一步的内容：[[pki-and-x509-certificates_zh|VI.A.04 PKI 与 X.509 证书]]。全部笔记的地图见[[identity-and-pki-overview_zh|VI.A.01 总览]]。
 
 下面海报的面板 ① 和 ② 画的就是本篇内容，其余面板分属 TLS、S/MIME 和 SSH 笔记。
 
-![非对称密码学、证书、S/MIME 与 SSH：A3 海报（英文）。面板 ① 基础概念，面板 ② 加密与签名](cryptography_ssh_workflow_a3.svg)
+![VI.A.03 非对称密码学、证书、S/MIME 与 SSH：A3 海报（英文）。面板 ① 基础概念，面板 ② 加密与签名](cryptography_ssh_workflow_a3.svg)
 
 ## 1. 不同的问题，不同的机制
 
@@ -95,7 +95,7 @@ Alice：s = Decaps(dk, c)       双方都得到 s ─► KDF ─► 会话密钥
 ```
 
 - **前向保密**：会话结束后丢弃临时值，日后即使长期密钥被盗，也无法还原过去的会话密钥。
-- **单靠密钥协商不能认证任何人。** 主动攻击者可以分别与 Alice 和 Bob 各做一次交换（中间人攻击）。协议的对策是让服务器用客户端已经信任的长期密钥**对交换记录签名**：TLS 证书密钥（[[tls-handshake-and-verification_zh|TLS]]）或 SSH 主机密钥（[[ssh-host-and-user-keys_zh|SSH]]）。
+- **单靠密钥协商不能认证任何人。** 主动攻击者可以分别与 Alice 和 Bob 各做一次交换（中间人攻击）。协议的对策是让服务器用客户端已经信任的长期密钥**对交换记录签名**：TLS 证书密钥（[[tls-handshake-and-verification_zh|VI.B.01 TLS]]）或 SSH 主机密钥（[[ssh-host-and-user-keys_zh|VI.D.01 SSH]]）。
 - **混合后量子**交换同时运行 X25519 和 ML-KEM，并合并两个秘密。只要*任一*算法安全，会话就安全。
 
 ## 6. 用公钥加密
@@ -133,7 +133,7 @@ RSA 只能加密小于“模长减去填充”的数据。RSA-3072 配合 OAEP-S
   2. 用 K 解密并校验消息。
 ```
 
-S/MIME 和 OpenPGP 消息正是这种结构。加密给多个接收方（包括自己），只是多加几份“受保护的 K”（见 [[smime-email-encryption_zh|S/MIME]]）。日常使用的 OpenPGP 命令见 [[gpg-encryption-and-signing_zh|GPG 加密与签名]]。
+S/MIME 和 OpenPGP 消息正是这种结构。加密给多个接收方（包括自己），只是多加几份“受保护的 K”（见 [[smime-email-encryption_zh|VI.A.06 S/MIME]]）。日常使用的 OpenPGP 命令见 [[gpg-encryption-and-signing_zh|VI.C.01 GPG 加密与签名]]。
 
 ### 6.3 交互式协议改用临时密钥协商
 
@@ -242,4 +242,4 @@ MAC              = 持有同一共享密钥的双方之间的完整性/认证；
 数字签名         = 证明某个密钥签过某份数据（不证明新鲜性，不证明接收方）
 ```
 
-下一步：公钥如何与名字绑定，见 [[pki-and-x509-certificates_zh|PKI 与 X.509 证书]]。
+下一步：公钥如何与名字绑定，见 [[pki-and-x509-certificates_zh|VI.A.04 PKI 与 X.509 证书]]。

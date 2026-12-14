@@ -1,18 +1,18 @@
 ---
-title: "DNS and Name Resolution"
+title: "IV.H.01 DNS and Name Resolution"
 permalink: network/dns_and_name_resolution_en
 ---
 
-[[dns-and-name-resolution_zh|中文版]] · [[networking/site-networks/dns/index|DNS]] · [[network-overview_en|Networking Overview]]
+[[dns-and-name-resolution_zh|IV.H.01 中文版]] · [[networking/site-networks/dns/index|IV.H.00 DNS]] · [[network-overview_en|IV.B.01 Networking Overview]]
 
-This note explains where name resolution fits into communication, what DNS does, and how applications on Linux turn a hostname into an address: NSS, `/etc/hosts`, `/etc/resolv.conf` and systemd-resolved. A file-by-file reference, Ubuntu's defaults and how to change DNS servers permanently are in the Linux handbook note [[ubuntu-dns-resolver-configuration_en|DNS Resolver Configuration on Ubuntu]]. The DNS records an IdM/FreeIPA domain needs are in [[freeipa-dns-records_en|FreeIPA DNS Records]].
+This note explains where name resolution fits into communication, what DNS does, and how applications on Linux turn a hostname into an address: NSS, `/etc/hosts`, `/etc/resolv.conf` and systemd-resolved. A file-by-file reference, Ubuntu's defaults and how to change DNS servers permanently are in the Linux handbook note [[ubuntu-dns-resolver-configuration_en|IV.H.02 DNS Resolver Configuration on Ubuntu]]. The DNS records an IdM/FreeIPA domain needs are in [[freeipa-dns-records_en|VI.E.02 FreeIPA DNS Records]].
 
 ## 1. Name resolution and routing are separate
 
 | Mechanism | Question it answers | Detail |
 |---|---|---|
 | Name resolution | **Which address?** | This note |
-| Routing | **Which interface, and which next hop?** | [[routing-tables-and-route-selection_en\|Routing Tables]] |
+| Routing | **Which interface, and which next hop?** | [[routing-tables-and-route-selection_en\|IV.B.03 Routing Tables]] |
 
 They are separate mechanisms, not a universal two-stage pipeline: queries to a remote DNS server themselves need routing, applications can use cached addresses, and proxies can resolve names on a client's behalf. IP forwarding uses addresses, not unresolved hostnames.
 
@@ -88,7 +88,7 @@ resolvectl status                # Only if systemd-resolved is used
 resolvectl query example.com     # Lookup through systemd-resolved
 ```
 
-`getent` and `dig` can legitimately disagree: `getent ahosts` goes through NSS and may hit `/etc/hosts` or mDNS first; `dig` asks DNS only. Where name resolution sits in the overall fault-finding order is in [[linux-network-troubleshooting_en#3. Narrowing down a fault|Troubleshooting, section 3]].
+`getent` and `dig` can legitimately disagree: `getent ahosts` goes through NSS and may hit `/etc/hosts` or mDNS first; `dig` asks DNS only. Where name resolution sits in the overall fault-finding order is in [[linux-network-troubleshooting_en#3. Narrowing down a fault|IV.I.01 Troubleshooting, section 3]].
 
 ## 7. Common misconceptions
 

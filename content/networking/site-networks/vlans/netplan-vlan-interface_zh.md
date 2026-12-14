@@ -1,12 +1,12 @@
 ---
-title: "Netplan VLAN 接口：配置、应用与验证"
+title: "IV.F.05 Netplan VLAN 接口：配置、应用与验证"
 unlisted: true
 permalink: vlan/netplan_vlan_interface_zh
 ---
 
-[[netplan-vlan-interface_en|English]] · [[networking/site-networks/vlans/index|VLAN]]
+[[netplan-vlan-interface_en|IV.F.05 English]] · [[networking/site-networks/vlans/index|IV.F.00 VLAN]]
 
-在 Ubuntu 上，**netplan** 用 YAML 描述网络，底层由 **systemd-networkd** 实际完成配置。本篇说明怎样安全地添加一个带标签的 VLAN 接口（父接口 `enp1s0f0np0` 上的 `vlan3032`）：查找并备份文件、编写 `vlans:` 配置块、不重启即应用、验证结果，以及在 DHCP 与静态地址之间做选择。802.1Q 标签是什么见 [[vlan-tagging-and-switch-ports_zh|VLAN 标签与交换机端口]]；接口拿不到地址时怎么办见[[vlan-interface-dhcp-troubleshooting_zh|排查 VLAN 接口]]。
+在 Ubuntu 上，**netplan** 用 YAML 描述网络，底层由 **systemd-networkd** 实际完成配置。本篇说明怎样安全地添加一个带标签的 VLAN 接口（父接口 `enp1s0f0np0` 上的 `vlan3032`）：查找并备份文件、编写 `vlans:` 配置块、不重启即应用、验证结果，以及在 DHCP 与静态地址之间做选择。802.1Q 标签是什么见 [[vlan-tagging-and-switch-ports_zh|IV.F.03 VLAN 标签与交换机端口]]；接口拿不到地址时怎么办见[[vlan-interface-dhcp-troubleshooting_zh|IV.F.06 排查 VLAN 接口]]。
 
 ## 1. 查找并备份配置
 
@@ -68,9 +68,9 @@ VLAN 3032 案例中加到某个 netplan 文件里的配置块：
 | `vlan3032:` | 新接口的名称 | 名称任意；`vlan<ID>` 便于阅读 |
 | `id: 3032` | 写入标签的 802.1Q VLAN ID | 必须与交换机上网络 A 的 VLAN 一致 |
 | `link: enp1s0f0np0` | 承载带标签帧的父接口 | VLAN 接口是虚拟的，需要一个真实的父接口 |
-| `dhcp4: true` | 通过 DHCP 获取 IPv4 地址 | 客户端不需要其他任何信息（见 [[dhcp-exchange-relay-and-scopes_zh#4. 客户端如何找到正确的服务器和地址池\|DHCP 第 4 节]]） |
+| `dhcp4: true` | 通过 DHCP 获取 IPv4 地址 | 客户端不需要其他任何信息（见 [[dhcp-exchange-relay-and-scopes_zh#4. 客户端如何找到正确的服务器和地址池\|IV.E.02 DHCP 第 4 节]]） |
 | `dhcp-identifier: mac` | 以 MAC 作为 DHCP 客户端 ID 发送（systemd-networkd 默认用 DUID） | 按 MAC 保留或记录的服务器（例如 Windows DHCP）能认出该客户端 |
-| `use-routes: false` | 忽略 DHCP 在此网络上提供的网关和路由 | **防止出现第二条默认路由。** 子网路由仍会创建（见[[multi-homed-route-selection_zh#1. 直连路由自动出现\|路由选择第 1 节]]） |
+| `use-routes: false` | 忽略 DHCP 在此网络上提供的网关和路由 | **防止出现第二条默认路由。** 子网路由仍会创建（见[[multi-homed-route-selection_zh#1. 直连路由自动出现\|IV.B.04 路由选择第 1 节]]） |
 | `use-dns: false` | 忽略 DHCP 在此网络上提供的 DNS 服务器 | 保持系统 DNS 不变 |
 | `optional: true` | 启动时不等待此接口（`systemd-networkd-wait-online`） | 缺少该 VLAN 不会拖慢或阻塞启动 |
 
@@ -125,7 +125,7 @@ network:
 |---|---|
 | **依附于父接口** | 父接口断开（网线、端口被禁用）时，VLAN 接口也随之断开 |
 | **一个父接口，多个 VLAN** | `vlan3032`、`vlan3040`……都可以用 `link: enp1s0f0np0`。父接口也可以是 bond |
-| 默认**与父接口 MAC 相同** | 这对 DHCP 很重要：服务器看到的是父接口的 MAC（见[[vlan-interface-dhcp-troubleshooting_zh#4.2 解读 Discover 报文\|排查第 4.2 节]]） |
+| 默认**与父接口 MAC 相同** | 这对 DHCP 很重要：服务器看到的是父接口的 MAC（见[[vlan-interface-dhcp-troubleshooting_zh#4.2 解读 Discover 报文\|IV.F.06 排查第 4.2 节]]） |
 | **MTU ≤ 父接口的 MTU** | VLAN 上设 `mtu: 9000`，父接口至少要 9000 |
 
 ## 8. 无需重启即可应用
@@ -149,7 +149,7 @@ sudo netplan try                      # 应用配置；120 秒内按回车保留
 `sudo netplan apply` 直接应用，没有回滚计时。
 
 - **不需要 `ip link set vlan3032 up`。** netplan 会创建接口、启用它并启动 DHCP。`ip link …` 命令只是临时的内核改动，重启后丢失。
-- **原则上不需要重启。** `netplan apply`（或 `try`）在运行时就能完成一切。接口重新配置时 SSH 可能短暂卡顿。主接口上的 `critical: true` 有助于保住它的地址。残留状态可能是例外：见[[vlan3032-case-report_zh#5.4 解决（第 11 至 13 步）|案例第 12 步]]和[[vlan-interface-dhcp-troubleshooting_zh#9.3 逐层温和重置|干净重启]]。
+- **原则上不需要重启。** `netplan apply`（或 `try`）在运行时就能完成一切。接口重新配置时 SSH 可能短暂卡顿。主接口上的 `critical: true` 有助于保住它的地址。残留状态可能是例外：见[[vlan3032-case-report_zh#5.4 解决（第 11 至 13 步）|IV.F.02 案例第 12 步]]和[[vlan-interface-dhcp-troubleshooting_zh#9.3 逐层温和重置|IV.F.06 干净重启]]。
 - **编辑后立刻运行 `generate` 和 `try`。** 错误会一直潜伏到下一次应用。如果那次应用是几周后的一次重启，服务器可能启动后没有网络。
 
 ## 9. 验证结果
@@ -166,7 +166,7 @@ ip route get SERVER1_IP                         # SERVER1_IP = server 1 在网�
 ping -c 3 SERVER1_IP
 ```
 
-怎样解读 `ip route get` 见[[multi-homed-route-selection_zh#3. 用 ip route get 询问内核|路由选择第 3 节]]。如果状态是 `degraded (configuring)`，请继续看[[vlan-interface-dhcp-troubleshooting_zh#2. 读取接口状态|排查第 2 节]]。
+怎样解读 `ip route get` 见[[multi-homed-route-selection_zh#3. 用 ip route get 询问内核|IV.B.04 路由选择第 3 节]]。如果状态是 `degraded (configuring)`，请继续看[[vlan-interface-dhcp-troubleshooting_zh#2. 读取接口状态|IV.F.06 排查第 2 节]]。
 
 ## 10. 地址分配，DHCP 还是静态
 
@@ -176,7 +176,7 @@ ping -c 3 SERVER1_IP
 
 | | A. DHCP（动态，或带保留） | B. netplan 中的静态 IP |
 |---|---|---|
-| 工作方式 | 由 DHCP 分配地址；保留（reservation）把 MAC 绑定到始终相同的 IP（见 [[dhcp-exchange-relay-and-scopes_zh#6. 保留地址\|DHCP 第 6 节]]） | 地址写在 netplan 里，完全不用 DHCP |
+| 工作方式 | 由 DHCP 分配地址；保留（reservation）把 MAC 绑定到始终相同的 IP（见 [[dhcp-exchange-relay-and-scopes_zh#6. 保留地址\|IV.E.02 DHCP 第 6 节]]） | 地址写在 netplan 里，完全不用 DHCP |
 | 谁来配置 | DHCP 管理员，在中央服务器上 | 你自己，在 node01 上 |
 | 不碰 DHCP 服务器也能用 | 仅当服务器为未知客户端服务时（事实证明它会） | ✅ 总是可以 |
 | 所有 IP 集中管理 | ✅ | ❌ 必须自己登记（IPAM、IP 清单、DNS） |

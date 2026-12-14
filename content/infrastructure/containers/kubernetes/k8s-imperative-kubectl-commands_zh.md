@@ -1,12 +1,12 @@
 ---
-title: "命令式 kubectl 与试运行"
+title: "III.C.04 命令式 kubectl 与试运行"
 unlisted: true
 permalink: notes/kubernetes_and_docker/k8s_imperative_kubectl_commands_zh
 ---
 
-[[k8s-imperative-kubectl-commands_en|English]] · [[infrastructure/containers/kubernetes/index|Kubernetes]] · [[kubernetes-and-docker-overview_zh|Kubernetes 与 Docker 总览]]
+[[k8s-imperative-kubectl-commands_en|III.C.04 English]] · [[infrastructure/containers/kubernetes/index|III.C.00 Kubernetes]] · [[kubernetes-and-docker-overview_zh|III.C.01 Kubernetes 与 Docker 总览]]
 
-本篇介绍如何用 `kubectl create`、`expose` 和试运行（dry run）生成清单，而不必手写，以及几个容易混淆的端口参数。Service 各端口字段的含义见 [[k8s-services-and-networkpolicy_zh#2. port、targetPort 与 containerPort|Service §2]]。
+本篇介绍如何用 `kubectl create`、`expose` 和试运行（dry run）生成清单，而不必手写，以及几个容易混淆的端口参数。Service 各端口字段的含义见 [[k8s-services-and-networkpolicy_zh#2. port、targetPort 与 containerPort|III.C.10 Service §2]]。
 
 ## 1. 客户端与服务端试运行
 

@@ -1,14 +1,14 @@
 ---
-title: "Ansible 配置"
+title: "III.A.10 Ansible 配置"
 unlisted: true
 permalink: infra/ansible/ansible_configuration_zh
 ---
 
-[[ansible-configuration_en|English]] · [[infrastructure/automation/ansible/index|Ansible]] · [[ansible-overview_zh|Ansible 总览]]
+[[ansible-configuration_en|III.A.10 English]] · [[infrastructure/automation/ansible/index|III.A.00 Ansible]] · [[ansible-overview_zh|III.A.01 Ansible 总览]]
 
 `ansible.cfg` 保存执行引擎本身的设置：默认清单、远程用户、forks、提权、SSH 选项。本篇说明 Ansible 加载哪个配置文件、其中的设置与命令行选项、playbook 关键字和变量相比谁优先，以及怎样查看 Ansible 实际使用的配置。对应海报面板 N。
 
-![海报面板 N：项目级 ansible.cfg 设置（英文）](ansible_summary_a3_page2.svg)
+![III.A.07 海报面板 N：项目级 ansible.cfg 设置（英文）](ansible_summary_a3_page2.svg)
 
 ## 1. 加载哪个配置文件
 
@@ -41,7 +41,7 @@ ANSIBLE_CONFIG=/work/ansible.cfg ansible-playbook -i inventory.ini site.yml
 | 变量 | 清单中的 `ansible_user`、play/任务变量、extra 变量 |
 | 直接赋值 | 在适用时直接传给模块或插件的选项 |
 
-这并不意味着每个参数都支持所有来源，具体要查该设置或插件的文档。变量内部还有一套单独的优先级（[[ansible-variables-jinja2-and-vault_zh#2. 变量优先级|变量优先级]]）；`-e` extra 变量在变量中优先级最高。环境变量并不总是优先级最高的设置。
+这并不意味着每个参数都支持所有来源，具体要查该设置或插件的文档。变量内部还有一套单独的优先级（[[ansible-variables-jinja2-and-vault_zh#2. 变量优先级|III.A.09 变量优先级]]）；`-e` extra 变量在变量中优先级最高。环境变量并不总是优先级最高的设置。
 
 例如，清单中的 `ansible_user` 可以覆盖 `-u`，而 `-e ansible_user=deploy` 又覆盖该变量的其他定义。像 `path` 这样的模块参数属于直接赋值的选项；不过它的 Jinja 表达式仍可能引用变量。参见 [Ansible precedence rules](https://docs.ansible.com/ansible/latest/reference_appendices/general_precedence.html)。
 
@@ -60,8 +60,8 @@ become      = true
 ```
 
 - 设置 `inventory` 后，每条命令都不必再写 `-i`。
-- `forks` 决定同时连接多少台主机（默认 5；见 [[ansible-play-execution-and-results_zh#3. 策略、serial 与限流|策略与 forks]]）。
-- SSH 传输选项放在 `[ssh_connection]` 部分（[[ansible-inventory-and-connections_zh#6. SSH 文件传输|SSH 文件传输]]）。
+- `forks` 决定同时连接多少台主机（默认 5；见 [[ansible-play-execution-and-results_zh#3. 策略、serial 与限流|III.A.06 策略与 forks]]）。
+- SSH 传输选项放在 `[ssh_connection]` 部分（[[ansible-inventory-and-connections_zh#6. SSH 文件传输|III.A.03 SSH 文件传输]]）。
 
 ## 4. 查看配置
 

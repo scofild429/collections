@@ -1,12 +1,12 @@
 ---
-title: "用 PPO 对 LLM 做强化学习微调"
+title: "I.E.01 用 PPO 对 LLM 做强化学习微调"
 unlisted: true
 permalink: ai/llm_training/llm_rl_fine_tuning_with_ppo_zh
 ---
 
-[[llm-rl-fine-tuning-with-ppo_en|English]] · [[artificial-intelligence/llm-training/post-training/index|后训练]] · [[llm-training-overview_zh|LLM 训练总览]]
+[[llm-rl-fine-tuning-with-ppo_en|I.E.01 English]] · [[artificial-intelligence/llm-training/post-training/index|I.E.00 后训练]] · [[llm-training-overview_zh|I.C.01 LLM 训练总览]]
 
-把生成的每个 token 当作一个动作、用奖励给回答打分，就可以用强化学习微调语言模型。本篇建立这种视角，介绍优势估计（GAE）和 critic 的目标、从普通策略梯度经 TRPO 到 PPO 的演进、一轮完整的 PPO 采样与更新，以及计算损失的 PyTorch 函数。一般的强化学习背景见 [[rl-policy-gradient-and-actor-critic_zh|策略梯度与 Actor-Critic]]；[[llm-grpo_zh|GRPO]] 去掉了 critic，[[llm-dpo_zh|DPO]] 则不经强化学习、直接从偏好对中学习。
+把生成的每个 token 当作一个动作、用奖励给回答打分，就可以用强化学习微调语言模型。本篇建立这种视角，介绍优势估计（GAE）和 critic 的目标、从普通策略梯度经 TRPO 到 PPO 的演进、一轮完整的 PPO 采样与更新，以及计算损失的 PyTorch 函数。一般的强化学习背景见 [[rl-policy-gradient-and-actor-critic_zh|I.B.02 策略梯度与 Actor-Critic]]；[[llm-grpo_zh|I.E.02 GRPO]] 去掉了 critic，[[llm-dpo_zh|I.E.03 DPO]] 则不经强化学习、直接从偏好对中学习。
 
 ## 1. 把 token 当作动作
 
@@ -29,7 +29,7 @@ $$
 
 ## 2. 优势估计与 GAE
 
-价值 $V$、动作价值 $Q$ 和优势 $A=Q-V$ 的定义见 [[rl-mdp-and-bellman-equations_zh#3. 价值函数与优势|价值函数与优势]]。下文中 $r_{t+1}$ 是紧随动作 $a_t$ 的奖励；有些文献把同一个奖励写作 $r_t$。
+价值 $V$、动作价值 $Q$ 和优势 $A=Q-V$ 的定义见 [[rl-mdp-and-bellman-equations_zh#3. 价值函数与优势|I.A.01 价值函数与优势]]。下文中 $r_{t+1}$ 是紧随动作 $a_t$ 的奖励；有些文献把同一个奖励写作 $r_t$。
 
 对于终止前的 $n$ 步，终止状态的价值 $V=0$：
 
@@ -67,7 +67,7 @@ $$
 \hat g=\sum_{t=0}^{T-1}\nabla_\theta\log\pi_\theta(a_t\mid s_t)\hat A_t.
 $$
 
-VPG 最大化的是这个以固定优势加权的采样对数概率目标。对于折扣的起始状态目标，相应的轨迹表达式还要乘上外层的 $\gamma^t$ 因子（[[rl-policy-gradient-and-actor-critic_zh#3. REINFORCE 与对数导数技巧|REINFORCE]]）。依赖状态的基线可以降低方差而不使精确的策略梯度产生偏差；近似的优势估计则可能引入偏差。在 actor 更新中，优势被当作固定目标。步长和估计噪声会影响稳定性。
+VPG 最大化的是这个以固定优势加权的采样对数概率目标。对于折扣的起始状态目标，相应的轨迹表达式还要乘上外层的 $\gamma^t$ 因子（[[rl-policy-gradient-and-actor-critic_zh#3. REINFORCE 与对数导数技巧|I.B.02 REINFORCE]]）。依赖状态的基线可以降低方差而不使精确的策略梯度产生偏差；近似的优势估计则可能引入偏差。在 actor 更新中，优势被当作固定目标。步长和估计噪声会影响稳定性。
 
 ### 4.2 TRPO
 

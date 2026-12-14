@@ -1,13 +1,13 @@
 ---
-title: "FreeIPA Replicas and Topology on Rocky Linux 10"
+title: "VI.E.04 FreeIPA Replicas and Topology on Rocky Linux 10"
 aliases:
   - IdM replicas
 permalink: infra/ssh_freeipa_and_kubernetes/freeipa_replicas_and_topology_en
 ---
 
-[[freeipa-replicas-and-topology_zh|中文版]] · [[security/access/freeipa/index|FreeIPA]] · [[identity-and-pki-overview_en|Identity and PKI Overview]]
+[[freeipa-replicas-and-topology_zh|VI.E.04 中文版]] · [[security/access/freeipa/index|VI.E.00 FreeIPA]] · [[identity-and-pki-overview_en|VI.A.01 Identity and PKI Overview]]
 
-A replica is a full IdM server with its own copy of the LDAP database. Replicas give high availability, spread the load, and keep a copy of the CA keys if a server is lost. This note adds `ipa02` and `ipa03` to the first server, connects them, and removes or replaces servers. Every new server is prepared like the first one ([[freeipa-server-installation_en#1. Prepare the Rocky Linux 10 VM|Server Installation §1–2]]); *client* nodes only need enrolment ([[freeipa-client-enrollment_en|Client Enrollment]]).
+A replica is a full IdM server with its own copy of the LDAP database. Replicas give high availability, spread the load, and keep a copy of the CA keys if a server is lost. This note adds `ipa02` and `ipa03` to the first server, connects them, and removes or replaces servers. Every new server is prepared like the first one ([[freeipa-server-installation_en#1. Prepare the Rocky Linux 10 VM|VI.E.03 Server Installation §1–2]]); *client* nodes only need enrolment ([[freeipa-client-enrollment_en|VI.E.05 Client Enrollment]]).
 
 ```mermaid
 flowchart LR
@@ -24,7 +24,7 @@ flowchart LR
 | Replicated automatically (LDAP multi-supplier replication) | Per server: repeat on every new server |
 |---|---|
 | Users, groups, hosts, host groups, services and their Kerberos keys | OS updates, firewall, chrony, `/etc/hosts`, Proxmox settings |
-| HBAC and sudo rules, password and ticket policies, RBAC roles, ID views, automount | External DNS: A/PTR, then SRV/TXT/`ipa-ca` ([[freeipa-dns-records_en\|DNS Records]]) |
+| HBAC and sudo rules, password and ticket policies, RBAC roles, ID views, automount | External DNS: A/PTR, then SRV/TXT/`ipa-ca` ([[freeipa-dns-records_en\|VI.E.02 DNS Records]]) |
 | Global configuration (`ipa config-mod`), certificate profiles, CA ACLs | `ipa-healthcheck.timer`, monitoring, backup timers (backup host only) |
 | Certificates, requests and CRL data between CA servers (`ca` suffix) | Directory Server `cn=config` changes (anonymous-access limits, audit log) and any later Directory Manager password change |
 | The CA keys: copied to a new CA replica during its installation | The CA renewal server and CRL publisher roles: exactly one server each |
@@ -50,7 +50,7 @@ Membership of `ipaservers` grants near-administrator rights: keep only servers i
 
 ## 4. Install a replica (ipa02)
 
-1. Prepare the VM as `ipa02.idm.example.com` / `192.168.1.51`, publish its A and PTR records, and open its firewall ([[freeipa-server-installation_en|Server Installation §1–2]], [[freeipa-dns-records_en#3. Host records: A and PTR|DNS §3]]).
+1. Prepare the VM as `ipa02.idm.example.com` / `192.168.1.51`, publish its A and PTR records, and open its firewall ([[freeipa-server-installation_en|VI.E.03 Server Installation §1–2]], [[freeipa-dns-records_en#3. Host records: A and PTR|VI.E.02 DNS §3]]).
 2. Enrol it as a client, then promote it:
 
 ```bash
@@ -89,7 +89,7 @@ ipa user-del repltest
 sudo ipa-healthcheck --source ipahealthcheck.ds.replication --output-type human
 ```
 
-Publishing the records is in [[freeipa-dns-records_en#6. Publishing with PowerDNS (pdnsutil)|DNS Records §6]].
+Publishing the records is in [[freeipa-dns-records_en#6. Publishing with PowerDNS (pdnsutil)|VI.E.02 DNS Records §6]].
 
 **One-step alternative:** on a host that is not enrolled, use the one-time password from `ipa host-add ipa02.idm.example.com --random` (after adding the host to `ipaservers`): `sudo ipa-replica-install --password='ONE-TIME-PASSWORD' --setup-ca`.
 
@@ -145,11 +145,11 @@ ipa server-state ipa03.idm.example.com --state=enabled
 ## 7. Remove or replace a server
 
 1. Make sure it is not the **last** CA, DNS or KRA server: `ipa server-role-find --role='CA server'` (likewise `'DNS server'`, `'KRA server'`).
-2. If it is the **CA renewal server** or **CRL publisher**, move those roles first ([[freeipa-certificate-authority_en#4. The CA renewal server and the CRL publisher|Certificate Authority §4]]).
+2. If it is the **CA renewal server** or **CRL publisher**, move those roles first ([[freeipa-certificate-authority_en#4. The CA renewal server and the CRL publisher|VI.E.08 Certificate Authority §4]]).
 3. Make sure another server has a **DNA range** for new UIDs (`ipa-replica-manage dnarange-show`; creating a test user on another server allocates one).
 4. From another server: `ipa server-del ipa01.idm.example.com`. This removes the `domain` and `ca` agreements and the server's entries.
 5. On the removed host: `sudo ipa-server-install --uninstall`.
-6. DNS: republish the system records and delete the host's A and PTR records ([[freeipa-dns-records_en|DNS Records]]); with integrated DNS, also remove its NS records and the parent delegation.
+6. DNS: republish the system records and delete the host's A and PTR records ([[freeipa-dns-records_en|VI.E.02 DNS Records]]); with integrated DNS, also remove its NS records and the parent delegation.
 7. If needed, clean leftover replication metadata: `ipa-replica-manage list-ruv`, then `ipa-replica-manage clean-dangling-ruv`.
 
 To **rename** a server, install a new replica under the new name and remove the old one. `--ignore-topology-disconnect` and `--ignore-last-of-role` override the safety checks of `server-del`/uninstall: emergencies only.

@@ -1,11 +1,11 @@
 ---
-title: "Kubernetes Scheduling and Node Placement"
+title: "III.C.08 Kubernetes Scheduling and Node Placement"
 permalink: notes/kubernetes_and_docker/k8s_scheduling_and_node_placement_en
 ---
 
-[[k8s-scheduling-and-node-placement_zh|中文版]] · [[infrastructure/containers/kubernetes/index|Kubernetes]] · [[kubernetes-and-docker-overview_en|Kubernetes and Docker Overview]]
+[[k8s-scheduling-and-node-placement_zh|III.C.08 中文版]] · [[infrastructure/containers/kubernetes/index|III.C.00 Kubernetes]] · [[kubernetes-and-docker-overview_en|III.C.01 Kubernetes and Docker Overview]]
 
-How to control which node a Pod runs on: direct assignment, static Pods, `nodeSelector`, node affinity, and taints with tolerations. All of them work with node **labels**, explained in [[k8s-labels-selectors-and-annotations_en|Labels, Selectors and Annotations]]. Resource requests also limit where a Pod fits ([[k8s-resources-and-autoscaling_en#1. Requests and limits|Resources §1]]).
+How to control which node a Pod runs on: direct assignment, static Pods, `nodeSelector`, node affinity, and taints with tolerations. All of them work with node **labels**, explained in [[k8s-labels-selectors-and-annotations_en|III.C.03 Labels, Selectors and Annotations]]. Resource requests also limit where a Pod fits ([[k8s-resources-and-autoscaling_en#1. Requests and limits|III.C.09 Resources §1]]).
 
 ## 1. Choosing a mechanism
 
@@ -122,7 +122,7 @@ affinity:
 | `IgnoredDuringExecution` | Later label changes do not evict an already running Pod |
 | Preferred rules | Contribute to scheduler scoring rather than guaranteeing a node choice |
 
-Operators: `In`, `NotIn`, `Exists` and `DoesNotExist` work as for label selectors ([[k8s-labels-selectors-and-annotations_en#3. Selector operators|Labels §3]]; `NotIn` also matches nodes without the key). Node affinity adds:
+Operators: `In`, `NotIn`, `Exists` and `DoesNotExist` work as for label selectors ([[k8s-labels-selectors-and-annotations_en#3. Selector operators|III.C.03 Labels §3]]; `NotIn` also matches nodes without the key). Node affinity adds:
 
 | Operator | Match |
 |---|---|

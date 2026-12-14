@@ -1,11 +1,11 @@
 ---
-title: "The Example Directory dc=example,dc=com"
+title: "VI.G.11 The Example Directory dc=example,dc=com"
 permalink: ldap/ldap_sample_directory_en
 ---
 
-[[ldap-sample-directory_zh|中文版]] · [[security/identity/ldap/index|LDAP]] · [[ldap-overview_en|LDAP Overview]]
+[[ldap-sample-directory_zh|VI.G.11 中文版]] · [[security/identity/ldap/index|VI.G.00 LDAP]] · [[ldap-overview_en|VI.G.01 LDAP Overview]]
 
-The examples in these notes use one small directory for a fictitious company. This note shows its tree, the LDIF of all 12 entries, what each kind of entry teaches, eight searches with their results, and how the search scope changes those results. <a href="ldap-guide.htm" data-router-ignore>The original page</a> let you click the entries and run searches on this tree; here the results are written out.
+The examples in these notes use one small directory for a fictitious company. This note shows its tree, the LDIF of all 12 entries, what each kind of entry teaches, eight searches with their results, and how the search scope changes those results. <a href="ldap-guide.htm" data-router-ignore>VI.G.12 The original page</a> let you click the entries and run searches on this tree; here the results are written out.
 
 ## 1. The tree
 
@@ -74,7 +74,7 @@ The data values are in Chinese, and they are the same in both language versions 
 
 ## 2. All entries in LDIF
 
-The Chinese values are shown as they are so that they stay readable. `ldapsearch` actually prints them in Base64, for example `cn:: 5byg5LiJ` ([[ldap-data-model_en#6. LDIF|Data Model §6]]). The lines after the comment in a user or group entry are operational attributes ([[ldap-data-model_en#4. Operational attributes|Data Model §4]]).
+The Chinese values are shown as they are so that they stay readable. `ldapsearch` actually prints them in Base64, for example `cn:: 5byg5LiJ` ([[ldap-data-model_en#6. LDIF|VI.G.13 Data Model §6]]). The lines after the comment in a user or group entry are operational attributes ([[ldap-data-model_en#4. Operational attributes|VI.G.13 Data Model §4]]).
 
 ```text
 dn: dc=example,dc=com
@@ -236,7 +236,7 @@ Members of each group, directly and after expanding nested groups:
 | engineering | `cn=developers`, `cn=ops` | zhangsan and lisi (through developers), wangwu (through ops) |
 | app-admins | `uid=zhangsan` | zhangsan |
 
-Why membership is a reference, and how to query it, is explained in [[ldap-users-and-groups_en|Users and Groups]].
+Why membership is a reference, and how to query it, is explained in [[ldap-users-and-groups_en|VI.G.16 Users and Groups]].
 
 ## 4. Searches to try
 
@@ -260,7 +260,7 @@ ldapsearch -x -H ldaps://ldap.example.com \
 | memberOf holds direct groups only | `(memberOf=cn=engineering,ou=Groups,dc=example,dc=com)` | developers, ops | The matches are two groups, not people: `memberOf` records only direct membership. |
 | Recursive membership (AD) | `(&(objectClass=inetOrgPerson)(memberOf:1.2.840.113556.1.4.1941:=cn=engineering,ou=Groups,dc=example,dc=com))` | zhangsan, lisi, wangwu | `1.2.840.113556.1.4.1941` is a recursive matching rule of AD's own, which the original page simulated on this data. All three people belong to engineering through its subgroups. |
 
-The filter syntax is explained in [[ldap-search-filters_en#1. Filter syntax|Search Filters §1]].
+The filter syntax is explained in [[ldap-search-filters_en#1. Filter syntax|VI.G.15 Search Filters §1]].
 
 ## 5. How scope changes the result
 
@@ -286,4 +286,4 @@ flowchart TB
   classDef deep fill:#f3f5f9,color:#0b1f4b,stroke:#8a94a6
 ```
 
-When a search returns nothing, the scope is often the reason: `base` checks only the starting entry itself, and `one` looks only at its direct children, so deeper levels do not count. All the search parameters are explained in [[ldap-operations-and-search_en#3. Search parameters|Operations and Search §3]].
+When a search returns nothing, the scope is often the reason: `base` checks only the starting entry itself, and `one` looks only at its direct children, so deeper levels do not count. All the search parameters are explained in [[ldap-operations-and-search_en#3. Search parameters|VI.G.14 Operations and Search §3]].

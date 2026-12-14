@@ -1,11 +1,11 @@
 ---
-title: "Kubernetes Init Containers and Sidecars"
+title: "III.C.07 Kubernetes Init Containers and Sidecars"
 permalink: notes/kubernetes_and_docker/k8s_init_and_sidecar_containers_en
 ---
 
-[[k8s-init-and-sidecar-containers_zh|中文版]] · [[infrastructure/containers/kubernetes/index|Kubernetes]] · [[kubernetes-and-docker-overview_en|Kubernetes and Docker Overview]]
+[[k8s-init-and-sidecar-containers_zh|III.C.07 中文版]] · [[infrastructure/containers/kubernetes/index|III.C.00 Kubernetes]] · [[kubernetes-and-docker-overview_en|III.C.01 Kubernetes and Docker Overview]]
 
-Patterns for putting more than one container in a Pod: init containers that run first, and helpers (sidecars, ambassadors, adapters) that run alongside the application. How the Pod as a whole starts, stops and restarts is in [[k8s-pod-lifecycle-and-probes_en|Pod Lifecycle, Restarts and Probes]].
+Patterns for putting more than one container in a Pod: init containers that run first, and helpers (sidecars, ambassadors, adapters) that run alongside the application. How the Pod as a whole starts, stops and restarts is in [[k8s-pod-lifecycle-and-probes_en|III.C.06 Pod Lifecycle, Restarts and Probes]].
 
 ## 1. Startup order
 
@@ -80,5 +80,5 @@ spec:
 ```
 
 - Containers share the Pod network, so `localhost` reaches the main container.
-- This loop logs reachability; it does not replace readiness or liveness probes ([[k8s-pod-lifecycle-and-probes_en#5. Health probes|Lifecycle §5]]).
+- This loop logs reachability; it does not replace readiness or liveness probes ([[k8s-pod-lifecycle-and-probes_en#5. Health probes|III.C.06 Lifecycle §5]]).
 - Traditional sidecars use `containers`; **native sidecars** use `initContainers` with container-level `restartPolicy: Always` and have specialized startup/shutdown ordering. See [sidecar containers](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/).

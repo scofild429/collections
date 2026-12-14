@@ -1,11 +1,11 @@
 ---
-title: "Oracles and the Hadamard Transform"
+title: "II.G.01 Oracles and the Hadamard Transform"
 permalink: notes/quantum_computation/quantum_oracles_and_hadamard_transform_en
 ---
 
-[[quantum-oracles-and-hadamard-transform_zh|中文版]] · [[computing/quantum/algorithms/index|Quantum query algorithms]] · [[quantum-computation-overview_en|Quantum Computation]]
+[[quantum-oracles-and-hadamard-transform_zh|II.G.01 中文版]] · [[computing/quantum/algorithms/index|II.G.00 Quantum query algorithms]] · [[quantum-computation-overview_en|II.E.01 Quantum Computation]]
 
-The two building blocks of query algorithms: an **oracle** that evaluates a Boolean function $f$ inside a circuit, and the **Hadamard transform** that spreads a register over all inputs and later reads out the result. Both are combined in the [[quantum-deutsch-jozsa-algorithm_en|Deutsch–Jozsa Algorithm]].
+The two building blocks of query algorithms: an **oracle** that evaluates a Boolean function $f$ inside a circuit, and the **Hadamard transform** that spreads a register over all inputs and later reads out the result. Both are combined in the [[quantum-deutsch-jozsa-algorithm_en|II.G.02 Deutsch–Jozsa Algorithm]].
 
 ## 1. Bit oracle and phase oracle
 
@@ -23,7 +23,7 @@ $$
 
 | Oracle | Acts on | Writes $f(x)$ into |
 |---|---|---|
-| Bit oracle $O_f$ | Input register + one target qubit | The target bit, by XOR ($\oplus$, see [[quantum-two-qubit-gates-and-entanglement_en#1. Tensor products\|Two-Qubit Gates §1]]) |
+| Bit oracle $O_f$ | Input register + one target qubit | The target bit, by XOR ($\oplus$, see [[quantum-two-qubit-gates-and-entanglement_en#1. Tensor products\|II.E.04 Two-Qubit Gates §1]]) |
 | Phase oracle $U_f$ | Input register only | The sign of the amplitude |
 
 ## 2. Phase kickback
@@ -55,7 +55,7 @@ H|x\rangle=\frac{1}{\sqrt{2}}
 \sum_{k\in\{0,1\}}(-1)^{kx}|k\rangle.
 $$
 
-This is the matrix $H$ from [[quantum-single-qubit-gates-and-measurement_en#2. Hadamard and phase gates|Single-Qubit Gates §2]] written as a sum.
+This is the matrix $H$ from [[quantum-single-qubit-gates-and-measurement_en#2. Hadamard and phase gates|II.E.03 Single-Qubit Gates §2]] written as a sum.
 
 ## 4. Hadamard on an n-qubit register
 

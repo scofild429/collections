@@ -1,12 +1,12 @@
 ---
-title: "AI 工程总览"
+title: "I.F.01 AI 工程总览"
 unlisted: true
 permalink: ai/ai_engineering/ai_engineering_overview_zh
 ---
 
-[[ai-engineering-overview_en|English]] · [[artificial-intelligence/engineering/generation/index|文本生成]] · [[artificial-intelligence/engineering/index|AI 工程]]
+[[ai-engineering-overview_en|I.F.01 English]] · [[artificial-intelligence/engineering/generation/index|I.F.00 文本生成]] · [[artificial-intelligence/engineering/index|I.F–I.– AI 工程]]
 
-在语言模型之上构建应用：提示词、嵌入与向量搜索、支撑它们的向量数据库，以及能调用工具、保存状态、经由中间件运行的智能体。本总览说明这些主题之间的联系、它们用到的三种“记忆”、阅读顺序，以及示例使用的软件版本。模型本身如何训练见 [[artificial-intelligence/llm-training/index|LLM 训练]]。
+在语言模型之上构建应用：提示词、嵌入与向量搜索、支撑它们的向量数据库，以及能调用工具、保存状态、经由中间件运行的智能体。本总览说明这些主题之间的联系、它们用到的三种“记忆”、阅读顺序，以及示例使用的软件版本。模型本身如何训练见 [[artificial-intelligence/llm-training/index|I.C–E.– LLM 训练]]。
 
 ## 1. 主题之间的联系
 
@@ -34,20 +34,20 @@ flowchart TD
 
 | 机制 | 保存的内容 | 用途 | 笔记 |
 |---|---|---|---|
-| 向量存储 | 文档嵌入，以及（视示例而定）文本和元数据 | 检索语义相关的信息 | [[vector-search-and-vector-databases_zh\|向量搜索与向量数据库]] |
-| 智能体状态 | 消息，以及 `first`、`second` 等自定义字段 | 表示当前对话和工作数据 | [[langchain-agents-tools-and-state_zh#2. 数学智能体中的自定义状态\|自定义状态]] |
-| 检查点 | 与某个线程关联的智能体状态 | 在多次调用之间延续状态；内存中的示例只在进程存活期间有效 | [[langchain-agents-tools-and-state_zh#4. 检查点与交互循环\|检查点]] |
+| 向量存储 | 文档嵌入，以及（视示例而定）文本和元数据 | 检索语义相关的信息 | [[vector-search-and-vector-databases_zh\|I.G.02 向量搜索与向量数据库]] |
+| 智能体状态 | 消息，以及 `first`、`second` 等自定义字段 | 表示当前对话和工作数据 | [[langchain-agents-tools-and-state_zh#2. 数学智能体中的自定义状态\|I.I.01 自定义状态]] |
+| 检查点 | 与某个线程关联的智能体状态 | 在多次调用之间延续状态；内存中的示例只在进程存活期间有效 | [[langchain-agents-tools-and-state_zh#4. 检查点与交互循环\|I.I.01 检查点]] |
 
-中间件控制智能体的运行方式：调用何时执行、允许哪些工具、如何处理失败，以及记录什么（[[langchain-agent-middleware_zh|LangChain 智能体中间件]]）。
+中间件控制智能体的运行方式：调用何时执行、允许哪些工具、如何处理失败，以及记录什么（[[langchain-agent-middleware_zh|I.I.02 LangChain 智能体中间件]]）。
 
 ## 3. 阅读顺序
 
-1. [[prompting-and-generation-controls_zh|语言模型、提示词与生成控制]]：使用模型的基础。
-2. [[embeddings-and-semantic-similarity_zh|嵌入与语义相似度]]，然后是 [[vector-search-and-vector-databases_zh|向量搜索与向量数据库]] 和 [[embeddings-in-sqlite_zh|在 SQLite 中存储嵌入]]。
-3. 想自己运行向量数据库时，读 [[milvus-labs_zh|Milvus 实验]] 和 [[qdrant-distributed-labs_zh|Qdrant 分布式实验]]。在 Kubernetes 上运行 Milvus 见 [[k8s-milvus-on-kind-with-helm_zh|用 kind 和 Helm 在本地部署 Milvus]]。
-4. [[langchain-agents-tools-and-state_zh|LangChain 智能体、工具与状态]]：工具、自定义状态和检查点。
-5. [[langchain-agent-middleware_zh|LangChain 智能体中间件]]，最后是综合性的客服示例。
-6. [[langgraph-interrupts_zh|LangGraph 中断]]：让图暂停以等待人工输入。
+1. [[prompting-and-generation-controls_zh|I.F.02 语言模型、提示词与生成控制]]：使用模型的基础。
+2. [[embeddings-and-semantic-similarity_zh|I.G.01 嵌入与语义相似度]]，然后是 [[vector-search-and-vector-databases_zh|I.G.02 向量搜索与向量数据库]] 和 [[embeddings-in-sqlite_zh|I.G.03 在 SQLite 中存储嵌入]]。
+3. 想自己运行向量数据库时，读 [[milvus-labs_zh|I.H.01 Milvus 实验]] 和 [[qdrant-distributed-labs_zh|I.H.02 Qdrant 分布式实验]]。在 Kubernetes 上运行 Milvus 见 [[k8s-milvus-on-kind-with-helm_zh|I.H.03 用 kind 和 Helm 在本地部署 Milvus]]。
+4. [[langchain-agents-tools-and-state_zh|I.I.01 LangChain 智能体、工具与状态]]：工具、自定义状态和检查点。
+5. [[langchain-agent-middleware_zh|I.I.02 LangChain 智能体中间件]]，最后是综合性的客服示例。
+6. [[langgraph-interrupts_zh|I.I.03 LangGraph 中断]]：让图暂停以等待人工输入。
 
 ## 4. 示例的运行环境
 
@@ -72,6 +72,6 @@ flowchart TD
 
 - 嵌入示例导入了项目没有声明的包：`sentence_transformers`、`langchain_community`、`pymilvus` 和 NumPy；FAISS 示例还需要 FAISS。
 - 依赖模型的示例需要在 `OPENAI_API_KEY` 中提供 API key（或使用源代码中的客户端配置）。
-- Milvus 示例需要一个正在运行的服务器（[[milvus-labs_zh|Milvus 实验]]）。
+- Milvus 示例需要一个正在运行的服务器（[[milvus-labs_zh|I.H.01 Milvus 实验]]）。
 
 这些笔记中标明“验证过”的代码，于 2026-12-11 在 Python 3.13、NumPy 2.5.4 和 LangGraph 1.3.2 下运行过。

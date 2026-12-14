@@ -1,11 +1,11 @@
 ---
-title: "Kubernetes Volumes and Persistent Storage"
+title: "III.C.13 Kubernetes Volumes and Persistent Storage"
 permalink: notes/kubernetes_and_docker/k8s_volumes_and_persistent_storage_en
 ---
 
-[[k8s-volumes-and-persistent-storage_zh|中文版]] · [[infrastructure/containers/kubernetes/index|Kubernetes]] · [[kubernetes-and-docker-overview_en|Kubernetes and Docker Overview]]
+[[k8s-volumes-and-persistent-storage_zh|III.C.13 中文版]] · [[infrastructure/containers/kubernetes/index|III.C.00 Kubernetes]] · [[kubernetes-and-docker-overview_en|III.C.01 Kubernetes and Docker Overview]]
 
-Storage for Pods, from scratch space that dies with the Pod (`emptyDir`) to persistent volumes bound through claims, with a `hostPath` lab example. Volumes that carry configuration (ConfigMaps, Secrets, the Downward API) are in [[k8s-configmaps-secrets-and-downward-api_en|ConfigMaps, Secrets and the Downward API]].
+Storage for Pods, from scratch space that dies with the Pod (`emptyDir`) to persistent volumes bound through claims, with a `hostPath` lab example. Volumes that carry configuration (ConfigMaps, Secrets, the Downward API) are in [[k8s-configmaps-secrets-and-downward-api_en|III.C.12 ConfigMaps, Secrets and the Downward API]].
 
 ## 1. emptyDir
 
@@ -62,7 +62,7 @@ flowchart LR
 - Binding considers storage class, capacity, access modes, volume mode, and other constraints. `volumeName` requests a particular PV but does not bypass compatibility checks.
 - Key fields: `spec.capacity.storage` and `spec.persistentVolumeReclaimPolicy` on a PV; `spec.resources.requests.storage` on a PVC.
 - `Retain` preserves storage for manual reclamation; `Delete` requests deletion of the volume and backing storage when supported by the provisioner.
-- A real dynamic provisioner, Ceph CSI with CephFS and RBD StorageClasses, is in [[ceph-csi-on-kubernetes_en|Ceph CSI on Kubernetes]].
+- A real dynamic provisioner, Ceph CSI with CephFS and RBD StorageClasses, is in [[ceph-csi-on-kubernetes_en|III.E.14 Ceph CSI on Kubernetes]].
 - Protection finalizers defer deletion of in-use PVCs or bound PVs. Stop consumers before deleting their storage.
 
 See [persistent volumes](https://kubernetes.io/docs/concepts/storage/persistent-volumes/).
@@ -71,7 +71,7 @@ See [persistent volumes](https://kubernetes.io/docs/concepts/storage/persistent-
 
 `hostPath` mounts a path from a particular node. Pods on different nodes do not share its data. It exposes host files and is appropriate here only as a local lab example; in production, use storage appropriate to your availability and security requirements.
 
-This example explicitly places the consumer on the node holding the data (the node label mechanism is in [[k8s-scheduling-and-node-placement_en#4. nodeSelector|Scheduling §4]]); replace the hostname in both places with an actual node label value. `manual` is an arbitrary matching class name for this statically provisioned example.
+This example explicitly places the consumer on the node holding the data (the node label mechanism is in [[k8s-scheduling-and-node-placement_en#4. nodeSelector|III.C.08 Scheduling §4]]); replace the hostname in both places with an actual node label value. `manual` is an arbitrary matching class name for this statically provisioned example.
 
 ```yaml
 apiVersion: v1

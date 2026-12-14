@@ -1,12 +1,12 @@
 ---
-title: "用 kind 和 Helm 在本地部署 Milvus"
+title: "I.H.03 用 kind 和 Helm 在本地部署 Milvus"
 unlisted: true
 permalink: notes/kubernetes_and_docker/k8s_milvus_on_kind_with_helm_zh
 ---
 
-[[k8s-milvus-on-kind-with-helm_en|English]] · [[artificial-intelligence/engineering/vector-databases/index|向量数据库实验]] · [[kubernetes-and-docker-overview_zh|Kubernetes 与 Docker 总览]]
+[[k8s-milvus-on-kind-with-helm_en|I.H.03 English]] · [[artificial-intelligence/engineering/vector-databases/index|I.H.00 向量数据库实验]] · [[kubernetes-and-docker-overview_zh|III.C.01 Kubernetes 与 Docker 总览]]
 
-一个完整示例：在一台机器上创建多节点的 kind 集群，审阅 values 之后，从固定版本的 Helm chart 安装 Milvus 向量数据库。Helm 本身（chart、release、values）的讲解见 [[helm-overview_zh|Helm 笔记]]；chart 创建的 PVC 见 [[k8s-volumes-and-persistent-storage_zh|卷与持久存储]]。使用这个服务器的 Python 示例见 [[milvus-labs_zh|Milvus 实验]]。
+一个完整示例：在一台机器上创建多节点的 kind 集群，审阅 values 之后，从固定版本的 Helm chart 安装 Milvus 向量数据库。Helm 本身（chart、release、values）的讲解见 [[helm-overview_zh|III.D.01 Helm 笔记]]；chart 创建的 PVC 见 [[k8s-volumes-and-persistent-storage_zh|III.C.13 卷与持久存储]]。使用这个服务器的 Python 示例见 [[milvus-labs_zh|I.H.01 Milvus 实验]]。
 
 ```mermaid
 flowchart LR
@@ -110,7 +110,7 @@ kubectl -n milvus get pods,pvc
 helm status my-milvus -n milvus
 ```
 
-以后要应用修改过的 values 时，用相同的 chart、版本、命名空间和 values 文件运行 `helm upgrade --install`。它会升级这个 release；如果 release 还不存在，就安装它（[[helm-install-and-upgrade_zh|Helm 安装与升级]]）：
+以后要应用修改过的 values 时，用相同的 chart、版本、命名空间和 values 文件运行 `helm upgrade --install`。它会升级这个 release；如果 release 还不存在，就安装它（[[helm-install-and-upgrade_zh|III.D.07 Helm 安装与升级]]）：
 
 ```bash
 helm upgrade --install my-milvus milvus/milvus \
@@ -121,7 +121,7 @@ helm upgrade --install my-milvus milvus/milvus \
 
 ## 4. 连接、暂停与删除
 
-**连接。**Service 的名称取决于 chart 和 release。先列出 Service 找到 Milvus 代理（proxy），再转发它的客户端端口 `19530`；[[milvus-labs_zh|Milvus 实验]] 中的 Python 示例连接的就是 `http://localhost:19530`。把 PROXY_SERVICE 换成代理的 Service 名称：
+**连接。**Service 的名称取决于 chart 和 release。先列出 Service 找到 Milvus 代理（proxy），再转发它的客户端端口 `19530`；[[milvus-labs_zh|I.H.01 Milvus 实验]] 中的 Python 示例连接的就是 `http://localhost:19530`。把 PROXY_SERVICE 换成代理的 Service 名称：
 
 ```bash
 kubectl get svc -n milvus
@@ -148,7 +148,7 @@ helm uninstall my-milvus -n milvus
 kubectl get pvc -l app.kubernetes.io/instance=my-milvus -n milvus
 ```
 
-**丢弃数据。**只有在确定要丢弃这个实验及其存储的数据时才执行：卸载之后，先按两种标签约定 `release=` 和 `app.kubernetes.io/instance=` 检查 PVC，再删除它们。删除 PVC 可能会连带删除后端的卷，取决于[[k8s-volumes-and-persistent-storage_zh#2. PersistentVolume、PersistentVolumeClaim 与 StorageClass|回收策略]]。
+**丢弃数据。**只有在确定要丢弃这个实验及其存储的数据时才执行：卸载之后，先按两种标签约定 `release=` 和 `app.kubernetes.io/instance=` 检查 PVC，再删除它们。删除 PVC 可能会连带删除后端的卷，取决于[[k8s-volumes-and-persistent-storage_zh#2. PersistentVolume、PersistentVolumeClaim 与 StorageClass|III.C.13 回收策略]]。
 
 ```bash
 kubectl get pvc -l release=my-milvus -n milvus

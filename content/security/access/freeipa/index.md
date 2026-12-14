@@ -1,24 +1,17 @@
 ---
-title: "FreeIPA"
+title: "VI.E.00 FreeIPA"
+cssclasses: [reading-index]
 ---
 
 Set up FreeIPA on Rocky Linux 10. Plan the domain, install the first server, add replicas, enroll clients and set policies. The final notes cover the directory, Kerberos, the CA and ongoing operations.
 
-## Build the domain
-
-1. [[freeipa-overview-and-planning_en|Overview and Planning]] — the components, the decisions you cannot undo later, and our deployment.
-2. [[freeipa-server-installation_en|Server Installation]] — builds the first server from that plan.
-3. [[freeipa-dns-records_en|DNS Records]] — the records clients need to find the server; installation depends on them.
-4. [[freeipa-replicas-and-topology_en|Replicas and Topology]] — more servers, for redundancy.
-5. [[freeipa-client-enrollment_en|Client Enrollment]] — hosts join the domain.
-
-## Run the domain
-
-1. [[freeipa-users-groups-and-policy_en|Users, Groups and Policy]] — who exists and who may log in where.
-2. [[freeipa-ldap-and-kerberos_en|LDAP and Kerberos]] — the machinery behind steps 5–6 and every login.
-3. [[freeipa-certificate-authority_en|Certificate Authority]] — FreeIPA's built-in CA, which issues and renews certificates.
-4. [[freeipa-operations_en|Operations]] — keeping it all running: backups, monitoring, updates, troubleshooting.
-
-## Related
-
-Use [[security/identity/ldap/index|LDAP]] for directory concepts and [[security/cryptography/pki/index|PKI]] for the CA. Continue with [[security/access/kubernetes-certificates/index|Kubernetes certificates]] after issuing a test certificate.
+- **[[freeipa-overview-and-planning_en|VI.E.01 Overview and Planning]]** — Map the components of our deployment and identify which decisions become fixed at installation.
+- **[[freeipa-dns-records_en|VI.E.02 DNS Records]]** — Prepare the records clients use to find the server. Installation depends on them.
+- **[[freeipa-server-installation_en|VI.E.03 Server Installation]]** — Use the plan and DNS records to build the first server.
+- **[[freeipa-replicas-and-topology_en|VI.E.04 Replicas and Topology]]** — Add replicas for redundancy and check how the servers connect.
+- **[[freeipa-client-enrollment_en|VI.E.05 Client Enrollment]]** — Enroll a client host in the domain.
+- **[[freeipa-users-groups-and-policy_en|VI.E.06 Users, Groups and Policy]]** — Manage users and groups, then determine who may log in to each host.
+- **[[freeipa-ldap-and-kerberos_en|VI.E.07 LDAP and Kerberos]]** — Review [[security/identity/ldap/index|VI.G.00 LDAP]] for directory concepts. Follow a client through enrollment, policy checks and login.
+- **[[freeipa-certificate-authority_en|VI.E.08 Certificate Authority]]** — Follow issuance and renewal through FreeIPA’s built-in CA. Review [[security/cryptography/pki/index|VI.A.00 PKI]] for the CA trust model.
+- **[VI.E.09 FreeIPA CA and Kubernetes workflow (SVG)](freeipa_ca_kubernetes_workflow_a3.svg)** — Trace a test certificate from the issuer to a Pod. Continue with [[security/access/kubernetes-certificates/index|VI.F.00 Kubernetes certificates]] after issuing one.
+- **[[freeipa-operations_en|VI.E.10 Operations]]** — Keep the domain running with backups, monitoring, updates and troubleshooting.

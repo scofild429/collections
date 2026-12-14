@@ -1,12 +1,12 @@
 ---
-title: "文本处理：grep、sort、awk 与 sed"
+title: "VII.E.02 文本处理：grep、sort、awk 与 sed"
 unlisted: true
 permalink: notes/linux_handbook/linux_text_processing_zh
 ---
 
-[[linux-text-processing_en|English]] · [[systems/linux/shell/index|Linux 命令行]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[linux-text-processing_en|VII.E.02 English]] · [[systems/linux/shell/index|VII.E.00 Linux 命令行]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
-本篇介绍在命令行中搜索、排序和去重文本，安全地在多个文件中批量替换，以及 `sed` 速查。按文件名查找文件见 [[linux-file-management_zh#1. 查找文件与查看磁盘用量|文件 §1]]；把输出写入文件见 [[linux-shell-redirection-and-terminal_zh#1. 重定向|重定向]]。
+本篇介绍在命令行中搜索、排序和去重文本，安全地在多个文件中批量替换，以及 `sed` 速查。按文件名查找文件见 [[linux-file-management_zh#1. 查找文件与查看磁盘用量|VII.E.01 文件 §1]]；把输出写入文件见 [[linux-shell-redirection-and-terminal_zh#1. 重定向|VII.E.03 重定向]]。
 
 ## 1. 搜索、排序与去重
 

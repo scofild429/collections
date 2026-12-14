@@ -1,11 +1,11 @@
 ---
-title: "LangChain Agents, Tools and State"
+title: "I.I.01 LangChain Agents, Tools and State"
 permalink: ai/ai_engineering/langchain_agents_tools_and_state_en
 ---
 
-[[langchain-agents-tools-and-state_zh|中文版]] · [[artificial-intelligence/engineering/agents/index|Tool-using agents]] · [[ai-engineering-overview_en|AI Engineering Overview]]
+[[langchain-agents-tools-and-state_zh|I.I.01 中文版]] · [[artificial-intelligence/engineering/agents/index|I.I.00 Tool-using agents]] · [[ai-engineering-overview_en|I.F.01 AI Engineering Overview]]
 
-How a LangChain agent calls tools, keeps its own working values in the agent state, and carries that state across turns with a checkpointer. The running example is a calculator agent whose tools update two operands. Controlling the execution around the tools (logging, authorization, retries) is covered in [[langchain-agent-middleware_en|LangChain Agent Middleware]].
+How a LangChain agent calls tools, keeps its own working values in the agent state, and carries that state across turns with a checkpointer. The running example is a calculator agent whose tools update two operands. Controlling the execution around the tools (logging, authorization, retries) is covered in [[langchain-agent-middleware_en|I.I.02 LangChain Agent Middleware]].
 
 The example scripts are not part of these notes. The details below describe them as they were recorded; they were not re-run.
 

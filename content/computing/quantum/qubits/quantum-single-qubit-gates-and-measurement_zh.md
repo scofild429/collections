@@ -1,12 +1,12 @@
 ---
-title: "单量子比特门与测量"
+title: "II.E.03 单量子比特门与测量"
 unlisted: true
 permalink: notes/quantum_computation/quantum_single_qubit_gates_and_measurement_zh
 ---
 
-[[quantum-single-qubit-gates-and-measurement_en|English]] · [[computing/quantum/qubits/index|量子比特与量子门]] · [[quantum-computation-overview_zh|量子计算]]
+[[quantum-single-qubit-gates-and-measurement_en|II.E.03 English]] · [[computing/quantum/qubits/index|II.E.00 量子比特与量子门]] · [[quantum-computation-overview_zh|II.E.01 量子计算]]
 
-作用于单个量子比特的门（Pauli $X$、$Y$、$Z$，Hadamard $H$，相位门 $S$），以及测量如何把振幅变成概率。这里用到的态和基定义在 [[quantum-qubit-states-and-dirac-notation_zh|量子比特状态与狄拉克记号]] 中。
+作用于单个量子比特的门（Pauli $X$、$Y$、$Z$，Hadamard $H$，相位门 $S$），以及测量如何把振幅变成概率。这里用到的态和基定义在 [[quantum-qubit-states-and-dirac-notation_zh|II.E.02 量子比特状态与狄拉克记号]] 中。
 
 ## 1. Pauli 门
 
@@ -52,7 +52,7 @@ S|+\rangle=|+i\rangle,
 S|-\rangle=|-i\rangle.
 $$
 
-这里 $S$ 表示一个门；在后面的隐形传态协议中，下标 $S$ 表示另一个量子比特（[[quantum-teleportation_zh#1. 设定|隐形传态 §1]]）。
+这里 $S$ 表示一个门；在后面的隐形传态协议中，下标 $S$ 表示另一个量子比特（[[quantum-teleportation_zh#1. 设定|II.F.01 隐形传态 §1]]）。
 
 ```mermaid
 flowchart LR
@@ -60,7 +60,7 @@ flowchart LR
   X -->|"S"| Y["Y 基<br/>|+i⟩、|−i⟩"]
 ```
 
-多量子比特上的 Hadamard 变换见 [[quantum-oracles-and-hadamard-transform_zh#3. 单量子比特上的 Hadamard 变换|预言机与 Hadamard 变换 §3]]。
+多量子比特上的 Hadamard 变换见 [[quantum-oracles-and-hadamard-transform_zh#3. 单量子比特上的 Hadamard 变换|II.G.01 预言机与 Hadamard 变换 §3]]。
 
 ## 3. 投影测量
 

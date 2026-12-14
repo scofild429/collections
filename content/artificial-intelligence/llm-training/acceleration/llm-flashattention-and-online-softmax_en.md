@@ -1,11 +1,11 @@
 ---
-title: "FlashAttention and Online Softmax"
+title: "I.D.01 FlashAttention and Online Softmax"
 permalink: ai/llm_training/llm_flashattention_and_online_softmax_en
 ---
 
-[[llm-flashattention-and-online-softmax_zh|中文版]] · [[artificial-intelligence/llm-training/acceleration/index|GPU acceleration]] · [[llm-training-overview_en|LLM Training Overview]]
+[[llm-flashattention-and-online-softmax_zh|I.D.01 中文版]] · [[artificial-intelligence/llm-training/acceleration/index|I.D.00 GPU acceleration]] · [[llm-training-overview_en|I.C.01 LLM Training Overview]]
 
-Attention applies a softmax to each row of scores, and a naive implementation needs the whole row, and the whole attention matrix, in memory. This note shows how softmax can be computed block by block from small running summaries (online softmax), and how the same identity lets FlashAttention compute exact attention in tiles. The arithmetic precision of the matrix products is covered in [[llm-tensor-cores-and-mixed-precision_en|Tensor Cores and Mixed Precision]].
+Attention applies a softmax to each row of scores, and a naive implementation needs the whole row, and the whole attention matrix, in memory. This note shows how softmax can be computed block by block from small running summaries (online softmax), and how the same identity lets FlashAttention compute exact attention in tiles. The arithmetic precision of the matrix products is covered in [[llm-tensor-cores-and-mixed-precision_en|I.D.02 Tensor Cores and Mixed Precision]].
 
 ## 1. Stable softmax
 

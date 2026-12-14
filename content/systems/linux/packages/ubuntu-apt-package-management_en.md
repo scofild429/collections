@@ -1,11 +1,11 @@
 ---
-title: "APT Package Management"
+title: "VII.D.01 APT Package Management"
 permalink: notes/linux_handbook/ubuntu_apt_package_management_en
 ---
 
-[[ubuntu-apt-package-management_zh|中文版]] · [[systems/linux/packages/index|Package management]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[ubuntu-apt-package-management_zh|VII.D.01 中文版]] · [[systems/linux/packages/index|VII.D.00 Package management]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
-Installing, inspecting and removing software with APT on Ubuntu, and what to do when APT reports a lock error or a half-finished installation. Drivers have their own tool: [[ubuntu-nvidia-drivers_en|NVIDIA Drivers]]. Python command-line applications are installed with [[ubuntu-pipx-python-applications_en|pipx]].
+Installing, inspecting and removing software with APT on Ubuntu, and what to do when APT reports a lock error or a half-finished installation. Drivers have their own tool: [[ubuntu-nvidia-drivers_en|VII.C.02 NVIDIA Drivers]]. Python command-line applications are installed with [[ubuntu-pipx-python-applications_en|VII.D.02 pipx]].
 
 ## 1. Everyday commands
 

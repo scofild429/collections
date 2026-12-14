@@ -1,29 +1,29 @@
 ---
-title: "Ansible 总览"
+title: "III.A.01 Ansible 总览"
 unlisted: true
 permalink: infra/ansible/ansible_overview_zh
 ---
 
-[[ansible-overview_en|English]] · [[infrastructure/automation/ansible/index|Ansible]]
+[[ansible-overview_en|III.A.01 English]] · [[infrastructure/automation/ansible/index|III.A.00 Ansible]]
 
 Ansible 从一台控制节点配置许多机器。你用 YAML 描述期望的状态，Ansible 通过 SSH 把小程序（模块）推送到目标机器上运行，再收回结果。本篇说明这些部分如何组合在一起，以及每一部分在哪篇笔记里详细讲解；同时把两页 **Ansible Usage Summary** 海报的每个面板对应到讲解它的笔记。
 
-![Ansible 使用速览海报第 1 页：面板 A–E（英文）](ansible_summary_a3_page1.svg)
+![III.A.02 Ansible 使用速览海报第 1 页：面板 A–E（英文）](ansible_summary_a3_page1.svg)
 
 ## 1. Ansible 如何工作
 
 海报面板 A 展示了整个系统：**一台控制节点把工作推送给许多受管节点**。
 
-**控制节点**是运行 Ansible 的机器（Linux、macOS 或 WSL）。只有它需要安装 `ansible-core` 和 Python；在 Ubuntu 上可以[[ubuntu-pipx-python-applications_zh#3. 用 pipx 安装 Ansible|用 pipx 安装 Ansible]]。项目的输入都是纯文本文件，放在 Git 里管理：
+**控制节点**是运行 Ansible 的机器（Linux、macOS 或 WSL）。只有它需要安装 `ansible-core` 和 Python；在 Ubuntu 上可以[[ubuntu-pipx-python-applications_zh#3. 用 pipx 安装 Ansible|VII.D.02 用 pipx 安装 Ansible]]。项目的输入都是纯文本文件，放在 Git 里管理：
 
 | 输入 | 内容 | 详见 |
 |---|---|---|
-| `ansible.cfg` | 设置：默认清单、远程用户、forks、become、角色路径、SSH 选项 | [[ansible-configuration_zh\|配置]] |
-| `inventory/` | 管理**谁**：主机和组，以及 `group_vars/`、`host_vars/` 中的变量 | [[ansible-inventory-and-connections_zh\|清单]] |
-| `playbook.yml` | 做**什么**：把主机映射到任务的 play；每个任务调用一个模块 | [[ansible-playbook-anatomy_zh\|Playbook 结构]] |
-| `roles/` | 可复用的任务、handler、模板、文件和默认变量的组合 | [[ansible-roles_zh\|角色]] |
-| 集合（collections） | 打包好的模块和插件：`ansible.builtin`、`ansible.posix`、`kubernetes.core` … | [[ansible-collections_zh\|集合]] |
-| vault 文件 | 加密的变量（机密），只在运行期间于内存中解密 | [[ansible-variables-jinja2-and-vault_zh#5. 用 Ansible Vault 保护机密\|Vault]] |
+| `ansible.cfg` | 设置：默认清单、远程用户、forks、become、角色路径、SSH 选项 | [[ansible-configuration_zh\|III.A.10 配置]] |
+| `inventory/` | 管理**谁**：主机和组，以及 `group_vars/`、`host_vars/` 中的变量 | [[ansible-inventory-and-connections_zh\|III.A.03 清单]] |
+| `playbook.yml` | 做**什么**：把主机映射到任务的 play；每个任务调用一个模块 | [[ansible-playbook-anatomy_zh\|III.A.04 Playbook 结构]] |
+| `roles/` | 可复用的任务、handler、模板、文件和默认变量的组合 | [[ansible-roles_zh\|III.A.11 角色]] |
+| 集合（collections） | 打包好的模块和插件：`ansible.builtin`、`ansible.posix`、`kubernetes.core` … | [[ansible-collections_zh\|III.A.12 集合]] |
+| vault 文件 | 加密的变量（机密），只在运行期间于内存中解密 | [[ansible-variables-jinja2-and-vault_zh#5. 用 Ansible Vault 保护机密\|III.A.09 Vault]] |
 
 不写 playbook 也可以临时（ad hoc）运行一个模块：`ansible kube_node -m ansible.builtin.ping`。
 
@@ -89,7 +89,7 @@ sequenceDiagram
     C-->>U: 显示汇总
 ```
 
-**例外：**并非所有模块都在受管主机上执行。许多网络自动化模块在**控制节点**上运行，通过 CLI、NETCONF 或厂商 API 与交换机、路由器通信。本地动作、委派的任务和插件也有各自的执行方式（[[ansible-inventory-and-connections_zh#5. 连接与传输|连接]]）。
+**例外：**并非所有模块都在受管主机上执行。许多网络自动化模块在**控制节点**上运行，通过 CLI、NETCONF 或厂商 API 与交换机、路由器通信。本地动作、委派的任务和插件也有各自的执行方式（[[ansible-inventory-and-connections_zh#5. 连接与传输|III.A.03 连接]]）。
 
 各层的职责：
 
@@ -106,38 +106,38 @@ sequenceDiagram
 
 海报共两页 A3，两页的颜色含义相同：**1 元数据**（灰）、**2 操作：模块 + 参数**（蓝）、**3 执行：关键字**（橙）、**4 能力：ATTRIBUTES**（紫），另外还有**清单**、**变量**和**机密**。海报依据 2026-11-13 核对的 ansible-core 2.21 文档；用 `ansible --version` 查看你自己的版本。
 
-![Ansible 使用速览海报第 2 页：面板 F–Q（英文）](ansible_summary_a3_page2.svg)
+![III.A.07 Ansible 使用速览海报第 2 页：面板 F–Q（英文）](ansible_summary_a3_page2.svg)
 
 | 面板 | 主题 | 详见 |
 |---|---|---|
 | A | Ansible 如何工作 | 本篇第 1 节 |
-| B | 清单 | [[ansible-inventory-and-connections_zh\|清单与连接]] |
-| C | Playbook 结构、关键字层级 | [[ansible-playbook-anatomy_zh\|Playbook 结构]] |
-| D | 四部分模型；模块属性 | [[ansible-playbook-anatomy_zh#3. 四部分模型\|Playbook 结构]]；[[ansible-modules_zh#7. 属性：模块支持什么\|模块]] |
-| E | 一次运行的步骤 | [[ansible-play-execution-and-results_zh\|Play 执行与结果]] |
-| F、G、H | 内置模块、高价值模块、`ansible-doc` | [[ansible-modules_zh\|模块]] |
-| I、J | 任务关键字；block、rescue、always | [[ansible-task-keywords-and-error-handling_zh\|任务关键字与错误处理]] |
-| K、L、M | 变量、Jinja2、Vault | [[ansible-variables-jinja2-and-vault_zh\|变量、Jinja2 与 Vault]] |
-| N | `ansible.cfg` | [[ansible-configuration_zh\|配置]] |
-| O | 角色、include、集合 | [[ansible-roles_zh\|角色]]；[[ansible-collections_zh\|集合]] |
-| P、Q | 命令行、好习惯 | [[ansible-command-line_zh\|命令行]] |
+| B | 清单 | [[ansible-inventory-and-connections_zh\|III.A.03 清单与连接]] |
+| C | Playbook 结构、关键字层级 | [[ansible-playbook-anatomy_zh\|III.A.04 Playbook 结构]] |
+| D | 四部分模型；模块属性 | [[ansible-playbook-anatomy_zh#3. 四部分模型\|III.A.04 Playbook 结构]]；[[ansible-modules_zh#7. 属性：模块支持什么\|III.A.05 模块]] |
+| E | 一次运行的步骤 | [[ansible-play-execution-and-results_zh\|III.A.06 Play 执行与结果]] |
+| F、G、H | 内置模块、高价值模块、`ansible-doc` | [[ansible-modules_zh\|III.A.05 模块]] |
+| I、J | 任务关键字；block、rescue、always | [[ansible-task-keywords-and-error-handling_zh\|III.A.08 任务关键字与错误处理]] |
+| K、L、M | 变量、Jinja2、Vault | [[ansible-variables-jinja2-and-vault_zh\|III.A.09 变量、Jinja2 与 Vault]] |
+| N | `ansible.cfg` | [[ansible-configuration_zh\|III.A.10 配置]] |
+| O | 角色、include、集合 | [[ansible-roles_zh\|III.A.11 角色]]；[[ansible-collections_zh\|III.A.12 集合]] |
+| P、Q | 命令行、好习惯 | [[ansible-command-line_zh\|III.A.13 命令行]] |
 
-两页也合在一个 PDF 里，便于打印：[[ansible_summary.pdf]]。
+两页也合在一个 PDF 里，便于打印：[[ansible_summary.pdf|III.A.14 ansible_summary.pdf]]。
 
 ## 5. 阅读顺序
 
-1. [[ansible-inventory-and-connections_zh|清单与连接]]：管理哪些主机，Ansible 怎样连到它们。
-2. [[ansible-playbook-anatomy_zh|Playbook 结构]]：playbook 里有什么，任务中的四类行。
-3. [[ansible-modules_zh|模块]]：任务调用的操作。
-4. [[ansible-play-execution-and-results_zh|Play 执行与结果]]：playbook 运行时发生了什么。
-5. [[ansible-task-keywords-and-error-handling_zh|任务关键字与错误处理]]：控制任务何时、如何、以谁的身份运行。
-6. [[ansible-variables-jinja2-and-vault_zh|变量、Jinja2 与 Vault]]：因主机而异的数据，以及机密。
-7. [[ansible-configuration_zh|配置]]：`ansible.cfg`，以及哪个设置生效。
-8. [[ansible-roles_zh|角色]]：可复用的流程。
-9. [[ansible-collections_zh|集合]]：打包、安装和组合内容。
-10. [[ansible-command-line_zh|命令行]]：各个命令，以及每次变更的安全流程。
+1. [[ansible-inventory-and-connections_zh|III.A.03 清单与连接]]：管理哪些主机，Ansible 怎样连到它们。
+2. [[ansible-playbook-anatomy_zh|III.A.04 Playbook 结构]]：playbook 里有什么，任务中的四类行。
+3. [[ansible-modules_zh|III.A.05 模块]]：任务调用的操作。
+4. [[ansible-play-execution-and-results_zh|III.A.06 Play 执行与结果]]：playbook 运行时发生了什么。
+5. [[ansible-task-keywords-and-error-handling_zh|III.A.08 任务关键字与错误处理]]：控制任务何时、如何、以谁的身份运行。
+6. [[ansible-variables-jinja2-and-vault_zh|III.A.09 变量、Jinja2 与 Vault]]：因主机而异的数据，以及机密。
+7. [[ansible-configuration_zh|III.A.10 配置]]：`ansible.cfg`，以及哪个设置生效。
+8. [[ansible-roles_zh|III.A.11 角色]]：可复用的流程。
+9. [[ansible-collections_zh|III.A.12 集合]]：打包、安装和组合内容。
+10. [[ansible-command-line_zh|III.A.13 命令行]]：各个命令，以及每次变更的安全流程。
 
-控制节点的 SSH 密钥准备见 [[ssh-key-mesh-for-ansible-and-hpc_zh|用于 Ansible 与 HPC 的 SSH 密钥网]]。Helm release 也可以由 Ansible 驱动：[[helm-automation-with-ansible_zh|用 Ansible 自动化 Helm]]，属于 [[helm-overview_zh|Helm 笔记]]。
+控制节点的 SSH 密钥准备见 [[ssh-key-mesh-for-ansible-and-hpc_zh|VI.D.03 用于 Ansible 与 HPC 的 SSH 密钥网]]。Helm release 也可以由 Ansible 驱动：[[helm-automation-with-ansible_zh|III.D.09 用 Ansible 自动化 Helm]]，属于 [[helm-overview_zh|III.D.01 Helm 笔记]]。
 
 ## 6. 何时创建哪种构件
 
@@ -163,12 +163,12 @@ sequenceDiagram
 
 | 误解 | 纠正 |
 |---|---|
-| “角色就是一个大模块。” | 不完全对。**模块执行一个操作**；**角色编排任务**并提供配置资源（[[ansible-roles_zh#1. 什么是角色\|角色]]）。 |
+| “角色就是一个大模块。” | 不完全对。**模块执行一个操作**；**角色编排任务**并提供配置资源（[[ansible-roles_zh#1. 什么是角色\|III.A.11 角色]]）。 |
 | “是集合在执行角色。” | 不是。**集合负责打包和命名内容**；Ansible 执行的是 playbook 或角色引用的任务（第 2 节）。 |
-| “每个角色都必须放在集合里。” | 不是。独立角色完全有效，而且用得很广（[[ansible-collections_zh#3. 集合是必需的吗？\|集合]]）。 |
-| “模块只能在它所在集合的角色里使用。” | 不是。角色可以调用任何已安装、可解析、兼容的集合中的模块，最好用 FQCN（[[ansible-collections_zh#6. 跨集合组合内容\|组合]]）。 |
-| “`collections:` 关键字会安装集合。” | 不会。它只定义短名称的搜索范围；安装内容靠 `ansible-galaxy`（[[ansible-collections_zh#4. 名称解析：FQCN 还是 collections 关键字\|名称解析]]）。 |
-| “安装集合就装好了全部运行时依赖。” | 不一定。目标端的软件包、Python 库、SDK 和凭据可能需要另外准备（[[ansible-collections_zh#5. 安装集合与角色\|安装]]）。 |
+| “每个角色都必须放在集合里。” | 不是。独立角色完全有效，而且用得很广（[[ansible-collections_zh#3. 集合是必需的吗？\|III.A.12 集合]]）。 |
+| “模块只能在它所在集合的角色里使用。” | 不是。角色可以调用任何已安装、可解析、兼容的集合中的模块，最好用 FQCN（[[ansible-collections_zh#6. 跨集合组合内容\|III.A.12 组合]]）。 |
+| “`collections:` 关键字会安装集合。” | 不会。它只定义短名称的搜索范围；安装内容靠 `ansible-galaxy`（[[ansible-collections_zh#4. 名称解析：FQCN 还是 collections 关键字\|III.A.12 名称解析]]）。 |
+| “安装集合就装好了全部运行时依赖。” | 不一定。目标端的软件包、Python 库、SDK 和凭据可能需要另外准备（[[ansible-collections_zh#5. 安装集合与角色\|III.A.12 安装]]）。 |
 | “模块总是通过 SSH 在受管 Linux 机器上执行。” | 不是。连接插件、委派、本地任务和网络模块支持多种执行方式（第 3 节）。 |
 
 ## 8. 速查

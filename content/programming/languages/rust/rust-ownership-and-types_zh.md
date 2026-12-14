@@ -1,12 +1,12 @@
 ---
-title: "Rust 所有权与类型：Copy、切片、self 与派生 trait"
+title: "V.C.02 Rust 所有权与类型：Copy、切片、self 与派生 trait"
 unlisted: true
 permalink: program/rust_ownership_and_types_zh
 ---
 
-[[rust-ownership-and-types_en|English]] · [[programming/languages/rust/index|Rust]] · [[programming/languages/index|编程]]
+[[rust-ownership-and-types_en|V.C.02 English]] · [[programming/languages/rust/index|V.C.00 Rust]] · [[programming/languages/index|V.A–C.– 编程]]
 
-刚接触 Rust 类型时常见的四个问题：赋值什么时候复制、什么时候移动，切片是什么，方法里的 `Self`、`self`、`&self` 和 `&mut self` 分别表示什么，以及为什么结构体不会自动获得其字段的 trait。模块见 [[rust-modules-and-visibility_zh|Rust 模块、可见性与导入]]，trait 对象见 [[rust-trait-objects_zh|Rust trait 对象]]。
+刚接触 Rust 类型时常见的四个问题：赋值什么时候复制、什么时候移动，切片是什么，方法里的 `Self`、`self`、`&self` 和 `&mut self` 分别表示什么，以及为什么结构体不会自动获得其字段的 trait。模块见 [[rust-modules-and-visibility_zh|V.C.01 Rust 模块、可见性与导入]]，trait 对象见 [[rust-trait-objects_zh|V.C.03 Rust trait 对象]]。
 
 ## 1. Copy：复制与移动
 

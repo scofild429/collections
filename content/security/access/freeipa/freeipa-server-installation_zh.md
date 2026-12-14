@@ -1,14 +1,14 @@
 ---
-title: "在 Rocky Linux 10 上安装 FreeIPA 服务器"
+title: "VI.E.03 在 Rocky Linux 10 上安装 FreeIPA 服务器"
 unlisted: true
 permalink: infra/ssh_freeipa_and_kubernetes/freeipa_server_installation_zh
 ---
 
-[[freeipa-server-installation_en|English]] · [[security/access/freeipa/index|FreeIPA]] · [[identity-and-pki-overview_zh|身份与 PKI 总览]]
+[[freeipa-server-installation_en|VI.E.03 English]] · [[security/access/freeipa/index|VI.E.00 FreeIPA]] · [[identity-and-pki-overview_zh|VI.A.01 身份与 PKI 总览]]
 
-本篇安装我们域中的**第一台** IdM 服务器：外部 DNS，集成的自签名根 CA。内容包括准备 Rocky Linux 10 虚拟机、开放防火墙、用[[freeipa-overview-and-planning_zh#5. 参数表：设置与密码|参数表]]中的值运行安装程序、验证结果，以及第一天的设置。第 8 节介绍其他安装场景（集成 DNS、外部签名的 CA、无 CA、HSM、加密 DNS）。发布安装程序生成的 DNS 记录见 [[freeipa-dns-records_zh|DNS 记录]]；更多服务器见[[freeipa-replicas-and-topology_zh|副本与拓扑]]。
+本篇安装我们域中的**第一台** IdM 服务器：外部 DNS，集成的自签名根 CA。内容包括准备 Rocky Linux 10 虚拟机、开放防火墙、用[[freeipa-overview-and-planning_zh#5. 参数表：设置与密码|VI.E.01 参数表]]中的值运行安装程序、验证结果，以及第一天的设置。第 8 节介绍其他安装场景（集成 DNS、外部签名的 CA、无 CA、HSM、加密 DNS）。发布安装程序生成的 DNS 记录见 [[freeipa-dns-records_zh|VI.E.02 DNS 记录]]；更多服务器见[[freeipa-replicas-and-topology_zh|VI.E.04 副本与拓扑]]。
 
-![FreeIPA CA 到 Kubernetes 的工作流程（A3，英文）。左侧 A 区的阶段 0–3 对应本篇：选择 CA 模型、准备虚拟机、安装、验证](freeipa_ca_kubernetes_workflow_a3.svg)
+![VI.E.09 FreeIPA CA 到 Kubernetes 的工作流程（A3，英文）。左侧 A 区的阶段 0–3 对应本篇：选择 CA 模型、准备虚拟机、安装、验证](freeipa_ca_kubernetes_workflow_a3.svg)
 
 ## 1. 准备 Rocky Linux 10 虚拟机
 
@@ -41,7 +41,7 @@ sudo dnf -y update && sudo reboot                        # 安装 IdM 之前先�
 
 ### 1.2 操作系统检查清单
 
-A 和 PTR 记录生效后执行（见 [[freeipa-dns-records_zh#3. 主机记录：A 与 PTR|DNS 记录]]）：
+A 和 PTR 记录生效后执行（见 [[freeipa-dns-records_zh#3. 主机记录：A 与 PTR|VI.E.02 DNS 记录]]）：
 
 ```bash
 hostname                                  # ipa01.idm.example.com（绝不能是 localhost）
@@ -84,7 +84,7 @@ rpm -q ipa-server 389-ds-base
 ipa-server-install --help | less        # 查看所装版本的全部选项
 ```
 
-`ca-certificates` 是信任库，不是 CA：安装它不会产生任何证书颁发机构（见[[pki-and-x509-certificates_zh#7. 信任库与 CA 服务器|信任库与 CA 服务器]]）。
+`ca-certificates` 是信任库，不是 CA：安装它不会产生任何证书颁发机构（见[[pki-and-x509-certificates_zh#7. 信任库与 CA 服务器|VI.A.04 信任库与 CA 服务器]]）。
 
 ## 2. 防火墙
 
@@ -123,7 +123,7 @@ sudo firewall-cmd --zone=idm --list-all
 
 更简单的做法是向所有能到达该接口的人开放 IdM：`sudo firewall-cmd --permanent --zone=public --add-service=freeipa-4 && sudo firewall-cmd --reload`。
 
-- **Pod：** Pod 流量离开集群时通常被源地址转换为节点 IP（取决于 CNI），因此应放行**节点**网络，而不是 Pod CIDR（见[[kubernetes-trust-freeipa-ca_zh#6. 从 Pod 到 FreeIPA 的网络路径|从 Pod 出发的网络路径]]）。
+- **Pod：** Pod 流量离开集群时通常被源地址转换为节点 IP（取决于 CNI），因此应放行**节点**网络，而不是 Pod CIDR（见[[kubernetes-trust-freeipa-ca_zh#6. 从 Pod 到 FreeIPA 的网络路径|VI.F.01 从 Pod 出发的网络路径]]）。
 - **运行中的服务器：** 重新加载 firewalld 可能短暂中断连接。生产服务器上先做运行时修改，再执行 `sudo firewall-cmd --runtime-to-permanent`。
 
 ### 2.3 从客户端检查
@@ -139,7 +139,7 @@ sudo nmap -sU -p 88,464 ipa01.idm.example.com      # UDP（或直接用 kinit �
 
 ## 3. 安装第一台服务器
 
-前提：第 1 节已完成，`ipa01` 的 A 和 PTR 已发布，防火墙已开放，密钥已生成（见[[freeipa-overview-and-planning_zh#5.2 管理账户与密码|参数表 5.2]]）。
+前提：第 1 节已完成，`ipa01` 的 A 和 PTR 已发布，防火墙已开放，密钥已生成（见[[freeipa-overview-and-planning_zh#5.2 管理账户与密码|VI.E.01 参数表 5.2]]）。
 
 ```bash
 # 在 ipa01 上
@@ -189,7 +189,7 @@ Continue to configure the system with these values? [no]: yes
 Please add records in this file to your DNS system: /tmp/ipa.system.records.XXXXXXXX.db
 ```
 
-**这些记录发布之前，安装并没有完成**（见 [[freeipa-dns-records_zh#5. 系统记录：SRV、TXT 与 ipa-ca|DNS 记录]]）。
+**这些记录发布之前，安装并没有完成**（见 [[freeipa-dns-records_zh#5. 系统记录：SRV、TXT 与 ipa-ca|VI.E.02 DNS 记录]]）。
 
 内部发生了什么：
 
@@ -216,7 +216,7 @@ Please add records in this file to your DNS system: /tmp/ipa.system.records.XXXX
 | 策略 | HBAC 规则 `allow_systemd-user`（以及 `allow_all`，除非使用 `--no-hbac-allow`）；全局密码策略；CA ACL `hosts_services_caIPAserviceCert` |
 | 特殊角色 | `ipa01` 是 **CA 续期服务器**和 **CRL 发布者** |
 
-根证书是自签名的 `CN=IDM.EXAMPLE.COM Root CA,O=IDM.EXAMPLE.COM`，RSA 3072，SHA256withRSA，有效期 20 年。它签发的服务器证书有效期约两年，由 certmonger 在到期前 28 天续期。关于 CA 的全部内容见[[freeipa-certificate-authority_zh|证书颁发机构]]。
+根证书是自签名的 `CN=IDM.EXAMPLE.COM Root CA,O=IDM.EXAMPLE.COM`，RSA 3072，SHA256withRSA，有效期 20 年。它签发的服务器证书有效期约两年，由 certmonger 在到期前 28 天续期。关于 CA 的全部内容见[[freeipa-certificate-authority_zh|VI.E.08 证书颁发机构]]。
 
 ## 5. 验证
 
@@ -239,7 +239,7 @@ CA 证书的 subject 和 issuer 必须相同（自签名根），并带有 `CA:T
 根 CA SHA-256 指纹：<AA:BB:CC:...>   （来自 openssl x509 ... -fingerprint -sha256）
 ```
 
-对 Web UI 端点更严格的 TLS 测试（名称和证书链）见 [[tls-handshake-and-verification_zh#5.1 openssl s_client|TLS：openssl s_client]]。
+对 Web UI 端点更严格的 TLS 测试（名称和证书链）见 [[tls-handshake-and-verification_zh#5.1 openssl s_client|VI.B.01 TLS：openssl s_client]]。
 
 ## 6. 第一天的设置
 
@@ -271,7 +271,7 @@ ipa sudorule-add-user admins_all --groups=admins
 > [!tip] 一个选项的多个值
 > `ipa` 命令不会按逗号拆分：`--users=alice,bob` 会查找名为 "alice,bob" 的用户。请重复该选项（`--users=alice --users=bob`），或让 bash 展开花括号（`--users={alice,bob}`）。
 
-进一步的加固各有专门的笔记：在没有旧客户端需要时限制匿名 LDAP（见 [[freeipa-ldap-and-kerberos_zh|LDAP]]），要求管理员使用双因素认证（见[[freeipa-users-groups-and-policy_zh|访问策略]]），并在系统投入用户使用**之前**添加带 CA 角色的副本和备份（见[[freeipa-replicas-and-topology_zh|副本]]、[[freeipa-operations_zh|备份]]）。
+进一步的加固各有专门的笔记：在没有旧客户端需要时限制匿名 LDAP（见 [[freeipa-ldap-and-kerberos_zh|VI.E.07 LDAP]]），要求管理员使用双因素认证（见[[freeipa-users-groups-and-policy_zh|VI.E.06 访问策略]]），并在系统投入用户使用**之前**添加带 CA 角色的副本和备份（见[[freeipa-replicas-and-topology_zh|VI.E.04 副本]]、[[freeipa-operations_zh|VI.E.10 备份]]）。
 
 ## 7. 安装失败时
 
@@ -287,7 +287,7 @@ sudo less /var/log/pki/pki-tomcat/ca/debug.*.log
 sudo ipa-server-install --uninstall
 ```
 
-如果多次尝试都失败，就重装操作系统：失败的安装可能以卸载无法还原的方式修改了系统文件。常见根因（主机名解析为 `127.x`、IPv6 被禁用、umask 错误、代理变量）见[[freeipa-operations_zh#8. 故障排查|运维：故障排查]]。
+如果多次尝试都失败，就重装操作系统：失败的安装可能以卸载无法还原的方式修改了系统文件。常见根因（主机名解析为 `127.x`、IPv6 被禁用、umask 错误、代理变量）见[[freeipa-operations_zh#8. 故障排查|VI.E.10 运维：故障排查]]。
 
 ## 8. 其他安装场景
 
@@ -328,13 +328,13 @@ Do you want to configure chrony with NTP server or pool address? [no]:
 Continue to configure the system with these values? [no]: yes
 ```
 
-之后在父区域中委派该区域并发布 NTP 时间源；这两项以及转发器检查和 DNSSEC 选项见 [[freeipa-dns-records_zh#9. 集成 DNS|DNS 记录：集成 DNS]]。
+之后在父区域中委派该区域并发布 NTP 时间源；这两项以及转发器检查和 DNSSEC 选项见 [[freeipa-dns-records_zh#9. 集成 DNS|VI.E.02 DNS 记录：集成 DNS]]。
 
 与 DNS 相关的安装选项：`--forwarder` / `--auto-forwarders` / `--no-forwarders`，`--forward-policy=only`（绝不回退到根服务器），`--reverse-zone` / `--auto-reverse` / `--no-reverse`，`--zonemgr`，`--allow-zone-overlap`（该区域已在别处解析，例如迁移期间），`--no-dnssec-validation`（转发器不支持 DNSSEC），`--no-dns-sshfp`。
 
 ### 8.2 无人值守安装
 
-最少的非交互选项是 `--realm`、`--ds-password`、`--admin-password` 和 `--unattended`。安装程序运行期间，命令行中的密码在进程列表里可见，因此只应在全新的、只有一位管理员的虚拟机上这样做，或者使用密码经 vault 加密的 Ansible 角色（见[[freeipa-operations_zh#7. 用 Ansible 自动化|自动化]]）。
+最少的非交互选项是 `--realm`、`--ds-password`、`--admin-password` 和 `--unattended`。安装程序运行期间，命令行中的密码在进程列表里可见，因此只应在全新的、只有一位管理员的虚拟机上这样做，或者使用密码经 vault 加密的 Ansible 角色（见[[freeipa-operations_zh#7. 用 Ansible 自动化|VI.E.10 自动化]]）。
 
 ```bash
 umask 0022
@@ -349,7 +349,7 @@ unset DM_PW ADMIN_PW
 
 ### 8.3 由外部 CA 签名的集成 CA
 
-IdM CA 成为**下级 CA**，仍然持有自己的密钥并签发所有 IdM 证书。它的证书必须在到期前由你手工找上级 CA 续期（见[[freeipa-certificate-authority_zh#11. CA 证书自身的生命周期|CA 生命周期]]）。
+IdM CA 成为**下级 CA**，仍然持有自己的密钥并签发所有 IdM 证书。它的证书必须在到期前由你手工找上级 CA 续期（见[[freeipa-certificate-authority_zh#11. CA 证书自身的生命周期|VI.E.08 CA 生命周期]]）。
 
 ```bash
 # 第 1 步：生成 CSR

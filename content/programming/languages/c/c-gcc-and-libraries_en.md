@@ -1,11 +1,11 @@
 ---
-title: "GCC, Static and Shared Libraries"
+title: "V.A.01 GCC, Static and Shared Libraries"
 permalink: notes/linux_handbook/c_gcc_and_libraries_en
 ---
 
-[[c-gcc-and-libraries_zh|中文版]] · [[programming/languages/c/index|C systems programming]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[c-gcc-and-libraries_zh|V.A.01 中文版]] · [[programming/languages/c/index|V.A.00 C systems programming]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
-Compiling and linking C with GCC, building static (`.a`) and shared (`.so`) libraries, where the dynamic loader finds shared libraries at run time, and loading a library on demand with `dlopen`. Automating these commands is in [[c-makefiles_en|Makefiles]].
+Compiling and linking C with GCC, building static (`.a`) and shared (`.so`) libraries, where the dynamic loader finds shared libraries at run time, and loading a library on demand with `dlopen`. Automating these commands is in [[c-makefiles_en|V.A.02 Makefiles]].
 
 ## 1. GCC basics
 

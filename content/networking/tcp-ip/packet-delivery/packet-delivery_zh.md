@@ -1,12 +1,12 @@
 ---
-title: "本地网络中的数据包交付：直接交付与第一跳"
+title: "IV.B.07 本地网络中的数据包交付：直接交付与第一跳"
 unlisted: true
 permalink: network/packet_delivery_zh
 ---
 
-[[packet-delivery_en|English]] · [[networking/tcp-ip/packet-delivery/index|数据包转发]] · [[network-overview_zh|网络总览]]
+[[packet-delivery_en|IV.B.07 English]] · [[networking/tcp-ip/packet-delivery/index|IV.B.00 数据包转发]] · [[network-overview_zh|IV.B.01 网络总览]]
 
-本篇把路由表、邻居表和交换机的 MAC 表放在一起，跟随一个包从应用一直走到线路上：一次发给同一子网的主机，一次发给通往远程目标的第一跳。每张表都有自己的笔记；第一台路由器之后发生什么，见 [[ip-forwarding-hop-by-hop_zh|IP 逐跳转发]]。示例沿用：电脑 `192.168.1.100/24`、本地对端 `192.168.1.20/24`、网关 `192.168.1.1`。
+本篇把路由表、邻居表和交换机的 MAC 表放在一起，跟随一个包从应用一直走到线路上：一次发给同一子网的主机，一次发给通往远程目标的第一跳。每张表都有自己的笔记；第一台路由器之后发生什么，见 [[ip-forwarding-hop-by-hop_zh|IV.B.08 IP 逐跳转发]]。示例沿用：电脑 `192.168.1.100/24`、本地对端 `192.168.1.20/24`、网关 `192.168.1.1`。
 
 ## 1. 三个问题，三张表
 
@@ -14,9 +14,9 @@ permalink: network/packet_delivery_zh
 
 | 问题 | 查哪张表 | 表中保存什么 | 在哪里 | 详见 |
 |---|---|---|---|---|
-| 沿哪条三层路径发送？出口和下一跳是谁？ | 路由表 | 目标 IP 前缀 → 出口 / 下一跳 | 主机、路由器 | [[routing-tables-and-route-selection_zh\|路由表]] |
-| 应把帧交给哪个二层地址？ | ARP / 邻居表 | 下一跳 IP → MAC | 主机、路由器 | [[arp-and-neighbor-table_zh\|ARP]] |
-| 应把帧发到哪个交换机端口？ | MAC 地址表 | VLAN + MAC → 端口 | 交换机 | [[ethernet-switching-and-mac-tables_zh\|以太网交换]] |
+| 沿哪条三层路径发送？出口和下一跳是谁？ | 路由表 | 目标 IP 前缀 → 出口 / 下一跳 | 主机、路由器 | [[routing-tables-and-route-selection_zh\|IV.B.03 路由表]] |
+| 应把帧交给哪个二层地址？ | ARP / 邻居表 | 下一跳 IP → MAC | 主机、路由器 | [[arp-and-neighbor-table_zh\|IV.B.05 ARP]] |
+| 应把帧发到哪个交换机端口？ | MAC 地址表 | VLAN + MAC → 端口 | 交换机 | [[ethernet-switching-and-mac-tables_zh\|IV.B.06 以太网交换]] |
 
 ## 2. 交付给同一子网的主机
 
@@ -72,7 +72,7 @@ flowchart TD
     H --> J[网卡发送并由本地网络交付]
 ```
 
-图中省略了无匹配路由、ARP 失败和策略丢弃等错误分支。它强调的是正常发送顺序：**先选路，再确定本地下一跳的 MAC，再发送帧。** 如果目标给的是名字而不是 IP，先要经过 DNS，见[[dns-and-name-resolution_zh#1. 名称解析与路由是两件事|DNS 第 1 节]]。
+图中省略了无匹配路由、ARP 失败和策略丢弃等错误分支。它强调的是正常发送顺序：**先选路，再确定本地下一跳的 MAC，再发送帧。** 如果目标给的是名字而不是 IP，先要经过 DNS，见[[dns-and-name-resolution_zh#1. 名称解析与路由是两件事|IV.H.01 DNS 第 1 节]]。
 
 ## 5. 自测与易错点
 

@@ -1,13 +1,13 @@
 ---
-title: "Helm Release Identity and Storage"
+title: "III.D.06 Helm Release Identity and Storage"
 permalink: infra/helm/helm_release_identity_and_storage_en
 ---
 
-[[helm-release-identity-and-storage_zh|中文版]] · [[infrastructure/containers/helm/index|Helm]] · [[helm-overview_en|Helm Overview]]
+[[helm-release-identity-and-storage_zh|III.D.06 中文版]] · [[infrastructure/containers/helm/index|III.D.00 Helm]] · [[helm-overview_en|III.D.01 Helm Overview]]
 
 A release is one installation of a chart, and Helm finds it again by its name and namespace. This note covers what identifies a release, the naming rules, the Secret in which Helm stores the whole release, and how to run several releases of the same chart side by side. It follows the "Kubernetes cluster: what exists afterwards" panel of the workflow poster.
 
-![Helm workflow poster: the Kubernetes cluster panel, with Helm-managed objects, release Secrets and cluster-scoped objects](helm-workflow-a3.svg)
+![III.D.02 Helm workflow poster: the Kubernetes cluster panel, with Helm-managed objects, release Secrets and cluster-scoped objects](helm-workflow-a3.svg)
 
 ## 1. What identifies a release
 
@@ -51,8 +51,8 @@ That Secret contains the **complete release**, compressed and base64-encoded:
 
 This has four consequences:
 
-- **`helm rollback` and `helm get` work without the repository.** The old chart is inside the record ([[helm-history-rollback-and-uninstall_en#4. Roll back|roll back]]).
-- **Your values are only as secret as the Secret.** Anyone who can read Secrets in `jupyter-prod` can read every value you passed, including passwords and OAuth client secrets (how Kubernetes Secrets work: [[k8s-configmaps-secrets-and-downward-api_en#3. Secrets|Secrets]]).
+- **`helm rollback` and `helm get` work without the repository.** The old chart is inside the record ([[helm-history-rollback-and-uninstall_en#4. Roll back|III.D.08 roll back]]).
+- **Your values are only as secret as the Secret.** Anyone who can read Secrets in `jupyter-prod` can read every value you passed, including passwords and OAuth client secrets (how Kubernetes Secrets work: [[k8s-configmaps-secrets-and-downward-api_en#3. Secrets|III.C.12 Secrets]]).
 - **The record cannot exceed the Kubernetes object limit of about 1 MiB.** This matters only for very large charts.
 - **The storage backend can be changed** with `HELM_DRIVER` (`secret` is the default; `configmap`, `sql` and `memory` are alternatives). All Helm users of a release must use the same driver.
 
@@ -119,4 +119,4 @@ Other shared things to check:
 - **External access.** `proxy-public` is a `LoadBalancer` Service by default, so every release requests its own cloud load balancer or IP (on bare metal you need MetalLB, a NodePort or an Ingress). Hostnames and TLS certificates must differ.
 - **Capacity.** Node capacity, GPU quotas, storage classes and the PriorityClasses used by user scheduling.
 
-**Not part of the release:** the hub (KubeSpawner) creates a Pod `jupyter-<user>` for each running user server and a PVC `claim-<user>` for each home directory at runtime. They are not in the manifest, so Helm never rolls them back and `helm uninstall` does not delete them ([[helm-history-rollback-and-uninstall_en#6. Uninstall|uninstall]]).
+**Not part of the release:** the hub (KubeSpawner) creates a Pod `jupyter-<user>` for each running user server and a PVC `claim-<user>` for each home directory at runtime. They are not in the manifest, so Helm never rolls them back and `helm uninstall` does not delete them ([[helm-history-rollback-and-uninstall_en#6. Uninstall|III.D.08 uninstall]]).

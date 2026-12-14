@@ -1,12 +1,12 @@
 ---
-title: "IPv4 子网划分与 CIDR：前缀、掩码、网络地址与广播地址"
+title: "IV.A.02 IPv4 子网划分与 CIDR：前缀、掩码、网络地址与广播地址"
 unlisted: true
 permalink: network/ipv4_subnetting_and_cidr_zh
 ---
 
-[[ipv4-subnetting-and-cidr_en|English]] · [[networking/tcp-ip/ipv4/index|IPv4 编址]] · [[network-overview_zh|网络总览]]
+[[ipv4-subnetting-and-cidr_en|IV.A.02 English]] · [[networking/tcp-ip/ipv4/index|IV.A.00 IPv4 编址]] · [[network-overview_zh|IV.B.01 网络总览]]
 
-本篇说明前缀怎样把 IPv4 地址分成网络部分和主机部分，以及怎样计算任意子网的网络地址、广播地址和可用主机范围。地址类别（公网、私有、特殊用途）见 [[ipv4-addresses_zh|IPv4 地址]]；广播用来做什么、能传多远见 [[ipv4-broadcast_zh|IPv4 广播]]；路由表怎样使用前缀见 [[routing-tables-and-route-selection_zh|路由表与路由选择]]。
+本篇说明前缀怎样把 IPv4 地址分成网络部分和主机部分，以及怎样计算任意子网的网络地址、广播地址和可用主机范围。地址类别（公网、私有、特殊用途）见 [[ipv4-addresses_zh|IV.A.01 IPv4 地址]]；广播用来做什么、能传多远见 [[ipv4-broadcast_zh|IV.A.03 IPv4 广播]]；路由表怎样使用前缀见 [[routing-tables-and-route-selection_zh|IV.B.03 路由表与路由选择]]。
 
 ## 1. 为什么需要子网
 
@@ -22,7 +22,7 @@ Subnet（Subnetwork，子网）把一个地址空间划分成较小的网络，�
 └── 10.30.0.0/16   存储网络地址池
 ```
 
-上层地址池可以继续细分，不一定直接放到一个局域网中。管理员怎样选择这些地址池，见[[site-network-design_zh#2. HPC 与 AI 集群的地址规划|站点网络设计第 2 节]]。子网划分本身不自动形成访问控制，见[[firewalls-and-dmz_zh#5. 子网和 VLAN 本身不提供隔离|防火墙第 5 节]]。
+上层地址池可以继续细分，不一定直接放到一个局域网中。管理员怎样选择这些地址池，见[[site-network-design_zh#2. HPC 与 AI 集群的地址规划|IV.D.01 站点网络设计第 2 节]]。子网划分本身不自动形成访问控制，见[[firewalls-and-dmz_zh#5. 子网和 VLAN 本身不提供隔离|IV.G.01 防火墙第 5 节]]。
 
 ## 2. CIDR 写法与前缀长度
 
@@ -76,7 +76,7 @@ Subnet Mask（子网掩码）是同一个边界的另一种写法：网络位为
 
 因此普通 `/24` 有 256 个地址，通常可分配给接口的是 `256 − 2 = 254` 个；网关接口也要占用其中一个地址。网关经常选 `.1`，但这只是约定，不是协议规定。
 
-“主机地址/前缀”与“网络地址/前缀”要分清：`192.168.1.100/24` 描述一个接口的配置；`192.168.1.0/24` 描述它所在的网络。路由器和 Linux 路由表都用后者表示一整块目标地址，例如 `192.168.8.0/21 dev eth0` 表示“属于 `192.168.8.0/21` 的目标都从 `eth0` 直接到达”（见[[routing-tables-and-route-selection_zh#2. 直连路由|直连路由]]）。互联网中的路由同样按前缀组织，而不是逐个地址记录，见[[internet-routing-isps-as-and-bgp_zh#4. 为什么互联网按前缀路由|互联网路由第 4 节]]。
+“主机地址/前缀”与“网络地址/前缀”要分清：`192.168.1.100/24` 描述一个接口的配置；`192.168.1.0/24` 描述它所在的网络。路由器和 Linux 路由表都用后者表示一整块目标地址，例如 `192.168.8.0/21 dev eth0` 表示“属于 `192.168.8.0/21` 的目标都从 `eth0` 直接到达”（见[[routing-tables-and-route-selection_zh#2. 直连路由|IV.B.03 直连路由]]）。互联网中的路由同样按前缀组织，而不是逐个地址记录，见[[internet-routing-isps-as-and-bgp_zh#4. 为什么互联网按前缀路由|IV.C.03 互联网路由第 4 节]]。
 
 ## 4. 完整计算一个非整字节前缀
 

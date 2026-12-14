@@ -1,13 +1,13 @@
 ---
-title: "Ansible Variables, Jinja2 and Vault"
+title: "III.A.09 Ansible Variables, Jinja2 and Vault"
 permalink: infra/ansible/ansible_variables_jinja2_and_vault_en
 ---
 
-[[ansible-variables-jinja2-and-vault_zh|中文版]] · [[infrastructure/automation/ansible/index|Ansible]] · [[ansible-overview_en|Ansible Overview]]
+[[ansible-variables-jinja2-and-vault_zh|III.A.09 中文版]] · [[infrastructure/automation/ansible/index|III.A.00 Ansible]] · [[ansible-overview_en|III.A.01 Ansible Overview]]
 
 Variables carry the data that differs per host; Jinja2 turns them into module parameters, conditions and configuration files; Ansible Vault keeps the secret ones encrypted. This note covers where variables come from and which source wins, the kinds you will meet, the Jinja2 syntax you need, and the Vault workflow. It follows panels K, L and M of the poster (the DATA column) and the variable strip at the bottom of panel C.
 
-![Panels K–M of the poster: variables, Jinja2 templating and Ansible Vault](ansible_summary_a3_page2.svg)
+![III.A.07 Panels K–M of the poster: variables, Jinja2 templating and Ansible Vault](ansible_summary_a3_page2.svg)
 
 ## 1. How variables connect the pieces
 
@@ -38,14 +38,14 @@ From weakest (1) to strongest (10):
 
 Consequences:
 
-- Put defaults in role `defaults/` or `group_vars/`, not in play `vars:` (level 4), which would silently override per-host values from the inventory (level 2). This exact mistake is pitfall 1 in [[ssh-key-mesh-for-ansible-and-hpc_en#7. Three Ansible pitfalls|Three Ansible pitfalls]].
-- Variable precedence is a separate hierarchy from configuration settings; how the two interact is in [[ansible-configuration_en#2. Which setting wins|which setting wins]].
+- Put defaults in role `defaults/` or `group_vars/`, not in play `vars:` (level 4), which would silently override per-host values from the inventory (level 2). This exact mistake is pitfall 1 in [[ssh-key-mesh-for-ansible-and-hpc_en#7. Three Ansible pitfalls|VI.D.03 Three Ansible pitfalls]].
+- Variable precedence is a separate hierarchy from configuration settings; how the two interact is in [[ansible-configuration_en#2. Which setting wins|III.A.10 which setting wins]].
 
 ## 3. Kinds of variables
 
 | Kind | Where it comes from |
 |---|---|
-| **Inventory** | `group_vars/`, `host_vars/`, or inline in the inventory file: settings per group or host ([[ansible-inventory-and-connections_en#3. Variables beside the inventory\|inventory]]) |
+| **Inventory** | `group_vars/`, `host_vars/`, or inline in the inventory file: settings per group or host ([[ansible-inventory-and-connections_en#3. Variables beside the inventory\|III.A.03 inventory]]) |
 | **Play, role** | `vars:`, `vars_files:`, role `defaults/` and `vars/` |
 | **Facts** | Found by `setup`: `ansible_facts['os_family']`, `['distribution']`, `['default_ipv4']['address']`, `['processor_vcpus']`, `['memtotal_mb']` |
 | **Registered** | `register: r` gives `r.rc`, `r.stdout`, `r.stdout_lines`, `r.changed`, `r.failed` |

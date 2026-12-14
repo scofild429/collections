@@ -1,12 +1,12 @@
 ---
-title: "用 uWSGI 和 Nginx 部署 Django"
+title: "V.E.01 用 uWSGI 和 Nginx 部署 Django"
 unlisted: true
 permalink: notes/linux_handbook/django_deployment_uwsgi_nginx_zh
 ---
 
-[[django-deployment-uwsgi-nginx_en|English]] · [[programming/delivery/django/index|Django 部署]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[django-deployment-uwsgi-nginx_en|V.E.01 English]] · [[programming/delivery/django/index|V.E.00 Django 部署]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
-在 Ubuntu 上为 Django 项目搭建生产环境：Nginx 提供静态文件，其余请求经 Unix 套接字转发给由 systemd 管理的 uWSGI 工作进程。之后添加 HTTPS 见 [[linux-tls-certificates-in-practice_zh#1. 公开站点：用 Certbot 申请 Let's Encrypt 证书|TLS 证书 §1]]。参考：[uWSGI Django + Nginx 教程](https://uwsgi-docs.readthedocs.io/en/latest/tutorials/Django_and_nginx.html)。
+在 Ubuntu 上为 Django 项目搭建生产环境：Nginx 提供静态文件，其余请求经 Unix 套接字转发给由 systemd 管理的 uWSGI 工作进程。之后添加 HTTPS 见 [[linux-tls-certificates-in-practice_zh#1. 公开站点：用 Certbot 申请 Let's Encrypt 证书|VI.B.02 TLS 证书 §1]]。参考：[uWSGI Django + Nginx 教程](https://uwsgi-docs.readthedocs.io/en/latest/tutorials/Django_and_nginx.html)。
 
 ## 1. 架构
 
@@ -123,4 +123,4 @@ sudo nginx -t && sudo systemctl reload nginx
 journalctl -u uwsgi -f                    # 跟踪日志
 ```
 
-上线生产环境之前先加上 HTTPS（[[linux-tls-certificates-in-practice_zh#1. 公开站点：用 Certbot 申请 Let's Encrypt 证书|TLS 证书 §1]]）。
+上线生产环境之前先加上 HTTPS（[[linux-tls-certificates-in-practice_zh#1. 公开站点：用 Certbot 申请 Let's Encrypt 证书|VI.B.02 TLS 证书 §1]]）。

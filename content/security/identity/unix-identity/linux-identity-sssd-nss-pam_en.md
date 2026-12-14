@@ -1,5 +1,5 @@
 ---
-title: "Linux Identity: SSSD, NSS and PAM"
+title: "VI.I.01 Linux Identity: SSSD, NSS and PAM"
 aliases:
   - SSSD
   - NSS and PAM
@@ -7,11 +7,11 @@ aliases:
 permalink: infra/web_and_cross_system_identity/linux_identity_sssd_nss_pam_en
 ---
 
-[[linux-identity-sssd-nss-pam_zh|中文版]] · [[security/identity/unix-identity/index|Unix identity across systems]] · [[identity-and-pki-overview_en|Identity and PKI Overview]]
+[[linux-identity-sssd-nss-pam_zh|VI.I.01 中文版]] · [[security/identity/unix-identity/index|VI.I.00 Unix identity across systems]] · [[identity-and-pki-overview_en|VI.A.01 Identity and PKI Overview]]
 
-Keycloak gives **web applications** a central identity; SSSD gives **Linux** one. This note explains the client side of a FreeIPA domain: how NSS answers "who is this user?", how PAM answers "may they log in?", and how SSSD connects both to FreeIPA and caches the answers. What happens on the wire between SSSD and the IdM servers (LDAP lookups, Kerberos exchanges) is in [[freeipa-ldap-and-kerberos_en#11.1 SSH login with a password on a Kubernetes node|LDAP and Kerberos §11.1]]; the HBAC and sudo rules SSSD enforces are defined in [[freeipa-users-groups-and-policy_en|Users, Groups and Policy]]. Connecting SSSD to a plain LDAP directory (OpenLDAP, 389 DS) or to Active Directory instead is in [[ldap-linux-integration_en#4. Configuring SSSD|Linux and LDAP, section 4]].
+Keycloak gives **web applications** a central identity; SSSD gives **Linux** one. This note explains the client side of a FreeIPA domain: how NSS answers "who is this user?", how PAM answers "may they log in?", and how SSSD connects both to FreeIPA and caches the answers. What happens on the wire between SSSD and the IdM servers (LDAP lookups, Kerberos exchanges) is in [[freeipa-ldap-and-kerberos_en#11.1 SSH login with a password on a Kubernetes node|VI.E.07 LDAP and Kerberos §11.1]]; the HBAC and sudo rules SSSD enforces are defined in [[freeipa-users-groups-and-policy_en|VI.E.06 Users, Groups and Policy]]. Connecting SSSD to a plain LDAP directory (OpenLDAP, 389 DS) or to Active Directory instead is in [[ldap-linux-integration_en#4. Configuring SSSD|VI.G.25 Linux and LDAP, section 4]].
 
-![Unified identity workflow (A3). Band B, the Linux path, is the subject of this note: steps B1–B15 follow one SSH password login through sshd, NSS, PAM, SSSD and FreeIPA](identity_workflow_a3.svg)
+![VI.I.02 Unified identity workflow (A3). Band B, the Linux path, is the subject of this note: steps B1–B15 follow one SSH password login through sshd, NSS, PAM, SSSD and FreeIPA](identity_workflow_a3.svg)
 
 Example (it matches band B of the image): host `node01.example.org`, IdM server `ipa.example.org`, realm `EXAMPLE.ORG`, user `alice` with UID/GID 10001 and group `researchers` (GID 10020).
 
@@ -26,7 +26,7 @@ A stand-alone Linux system keeps its users in files:
 | `/etc/group`, `/etc/gshadow` | Groups and their members |
 | `/etc/sudoers` | sudo rules |
 
-On a cluster with many hosts and users, keeping these files identical everywhere is impractical, and a UID that differs between two hosts breaks file ownership on shared storage. With FreeIPA, identities are managed **once**, centrally; SSSD on each host fetches them on demand and nothing is copied into `/etc/passwd`. A host joins the domain with `ipa-client-install`, which writes the keytab, `sssd.conf`, `krb5.conf` and selects the authselect profile ([[freeipa-client-enrollment_en#1. What enrolment does|what enrolment does]]). Managing local users and groups on a single machine is in [[linux-hostname-and-users_en#2. Users, groups and root|Hostname, Users and the Root Account, section 2]].
+On a cluster with many hosts and users, keeping these files identical everywhere is impractical, and a UID that differs between two hosts breaks file ownership on shared storage. With FreeIPA, identities are managed **once**, centrally; SSSD on each host fetches them on demand and nothing is copied into `/etc/passwd`. A host joins the domain with `ipa-client-install`, which writes the keytab, `sssd.conf`, `krb5.conf` and selects the authselect profile ([[freeipa-client-enrollment_en#1. What enrolment does|VI.E.05 what enrolment does]]). Managing local users and groups on a single machine is in [[linux-hostname-and-users_en#2. Users, groups and root|VII.A.02 Hostname, Users and the Root Account, section 2]].
 
 ## 2. The pieces
 
@@ -75,7 +75,7 @@ domains = example.org
 services = nss, pam, ssh, sudo
 ```
 
-`_srv_` means "find the servers through the DNS SRV records" ([[freeipa-dns-records_en|DNS records]]). SSSD does not re-read the file on its own: restart `sssd` after a change.
+`_srv_` means "find the servers through the DNS SRV records" ([[freeipa-dns-records_en|VI.E.02 DNS records]]). SSSD does not re-read the file on its own: restart `sssd` after a change.
 
 ## 3. What SSSD does, and what it does not
 
@@ -158,7 +158,7 @@ session  optional     pam_sss.so
 ```
 
 - `pam_sss.so` hands authentication, the account check and password changes to SSSD, which talks to FreeIPA.
-- `pam_oddjob_mkhomedir.so` (preferred over `pam_mkhomedir.so` with SELinux) creates a home directory at first login. Creating home directories is not SSSD's job; on clusters, home directories usually live on shared storage and are created when the user is provisioned ([[identity-across-kubernetes-hpc-cephfs_en#7. CephFS and shared home directories|CephFS homes]]).
+- `pam_oddjob_mkhomedir.so` (preferred over `pam_mkhomedir.so` with SELinux) creates a home directory at first login. Creating home directories is not SSSD's job; on clusters, home directories usually live on shared storage and are created when the user is provisioned ([[identity-across-kubernetes-hpc-cephfs_en#7. CephFS and shared home directories|VI.I.03 CephFS homes]]).
 - sudo uses PAM to authenticate the caller and the SSSD sudo responder to read the rules.
 - Ubuntu uses `/etc/pam.d/common-*`, managed by `pam-auth-update`, instead of authselect.
 
@@ -174,7 +174,7 @@ session  optional     pam_sss.so
 
 ## 7. An SSH password login through the local stack
 
-`ssh alice@node01.example.org`, with a password. The steps B1–B15 are those of band B in the image; the exchanges with the IdM servers are drawn in detail in [[freeipa-ldap-and-kerberos_en#11.1 SSH login with a password on a Kubernetes node|LDAP and Kerberos §11.1]].
+`ssh alice@node01.example.org`, with a password. The steps B1–B15 are those of band B in the image; the exchanges with the IdM servers are drawn in detail in [[freeipa-ldap-and-kerberos_en#11.1 SSH login with a password on a Kubernetes node|VI.E.07 LDAP and Kerberos §11.1]].
 
 ```mermaid
 sequenceDiagram
@@ -223,7 +223,7 @@ AuthorizedKeysCommandUser nobody
 | SSH public key | sshd verifies the key itself; `sss_ssh_authorizedkeys` supplies alice's keys from IdM. The PAM `auth` stack is skipped, but `account` (HBAC) and `session` still run. **No TGT** is obtained: run `kinit` for Kerberised services |
 | Kerberos / GSSAPI | A client with a TGT gets a `host/node01` ticket, which sshd checks with its keytab. `GSSAPIDelegateCredentials yes` forwards the TGT. PAM `account` still applies |
 | Password + OTP | For users with a token, password and OTP are typed together; `pam_sss` passes them into an armoured (FAST) Kerberos exchange |
-| Host authentication | The client should check the server's host key: IdM publishes host keys through SSSD (`sss_ssh_knownhostsproxy` / `sss_ssh_knownhosts`) and optionally SSHFP records, so no trust on first use ([[ssh-host-and-user-keys_en#8. SSH in a FreeIPA domain\|SSH in a FreeIPA domain]]) |
+| Host authentication | The client should check the server's host key: IdM publishes host keys through SSSD (`sss_ssh_knownhostsproxy` / `sss_ssh_knownhosts`) and optionally SSHFP records, so no trust on first use ([[ssh-host-and-user-keys_en#8. SSH in a FreeIPA domain\|VI.D.01 SSH in a FreeIPA domain]]) |
 
 ### 7.2 When a login is refused
 
@@ -232,13 +232,13 @@ ipa hbactest --user alice --host node01.example.org --service sshd   # the HBAC 
 sudo sssctl user-checks alice -s sshd                                # the local NSS/PAM path
 ```
 
-Logs and more symptoms: [[freeipa-operations_en#8. Troubleshooting|Operations: troubleshooting]].
+Logs and more symptoms: [[freeipa-operations_en#8. Troubleshooting|VI.E.10 Operations: troubleshooting]].
 
 ## 8. Caching, and what it means
 
 - Entries expire after `entry_cache_timeout` (5400 s by default) and are refreshed on the next request or in the background. To make a change take effect at once: `sudo sss_cache -E` (everything) or `sudo sss_cache -u alice`.
 - With `cache_credentials = True`, users who logged in before can still log in while FreeIPA is unreachable. That helps availability, but disabling an account, removing a group membership or revoking access may not reach offline clients immediately.
-- Independently of SSSD, a TGT already issued stays valid until it expires (1 day by default), and disabling an account ends neither running SSH sessions nor processes. The complete revocation picture: [[identity-across-kubernetes-hpc-cephfs_en#9. Deprovisioning and revocation latency|deprovisioning]].
+- Independently of SSSD, a TGT already issued stays valid until it expires (1 day by default), and disabling an account ends neither running SSH sessions nor processes. The complete revocation picture: [[identity-across-kubernetes-hpc-cephfs_en#9. Deprovisioning and revocation latency|VI.I.03 deprovisioning]].
 
 ## 9. References
 

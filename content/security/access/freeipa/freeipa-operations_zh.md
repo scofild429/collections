@@ -1,12 +1,12 @@
 ---
-title: "FreeIPA 运维：服务、Web UI、备份、监控、更新与故障排查"
+title: "VI.E.10 FreeIPA 运维：服务、Web UI、备份、监控、更新与故障排查"
 unlisted: true
 permalink: infra/ssh_freeipa_and_kubernetes/freeipa_operations_zh
 ---
 
-[[freeipa-operations_en|English]] · [[security/access/freeipa/index|FreeIPA]] · [[identity-and-pki-overview_zh|身份与 PKI 总览]]
+[[freeipa-operations_en|VI.E.10 English]] · [[security/access/freeipa/index|VI.E.00 FreeIPA]] · [[identity-and-pki-overview_zh|VI.A.01 身份与 PKI 总览]]
 
-`idm.example.com` 中 IdM 服务器的日常工作：控制服务、访问 Web UI、备份与恢复、监控、应用更新、用 Ansible 自动化，以及故障排查。与证书相关的运维（续期、`ipa-cert-fix`、到期监控）见[[freeipa-certificate-authority_zh|证书颁发机构]]；添加和移除服务器见[[freeipa-replicas-and-topology_zh|副本与拓扑]]。
+`idm.example.com` 中 IdM 服务器的日常工作：控制服务、访问 Web UI、备份与恢复、监控、应用更新、用 Ansible 自动化，以及故障排查。与证书相关的运维（续期、`ipa-cert-fix`、到期监控）见[[freeipa-certificate-authority_zh|VI.E.08 证书颁发机构]]；添加和移除服务器见[[freeipa-replicas-and-topology_zh|VI.E.04 副本与拓扑]]。
 
 ## 1. 服务：启动、停止、状态
 
@@ -81,7 +81,7 @@ ipa user-find --sizelimit=2000 --timelimit=30                   # 单次查询
 
 - **密码表单：** `alice-adm`（或 `admin`）加密码，启用了双因素时再加 OTP 码。普通用户会看到他们的自助服务页面（密码、SSH 密钥、OTP 令牌）。
 - **Kerberos 单点登录：** 先 `kinit alice-adm`，然后在 Firefox 的 `about:config` 中设置 `network.negotiate-auth.trusted-uris` = `.idm.example.com`；Chrome/Chromium：以 `--auth-server-allowlist="*.idm.example.com"` 启动。如果 snap 沙箱阻止了它，就用密码表单。
-- **把根 CA 导入 Firefox：** 先核对指纹（见[[freeipa-certificate-authority_zh#5. 建立对 IdM CA 的初始信任|建立初始信任]]），然后 设置 → 隐私与安全 → 证书 → 查看证书 → 证书颁发机构 → 导入，并勾选“信任由此证书颁发机构来标识网站”。
+- **把根 CA 导入 Firefox：** 先核对指纹（见[[freeipa-certificate-authority_zh#5. 建立对 IdM CA 的初始信任|VI.E.08 建立初始信任]]），然后 设置 → 隐私与安全 → 证书 → 查看证书 → 证书颁发机构 → 导入，并勾选“信任由此证书颁发机构来标识网站”。
 
 **从基础设施网络之外访问**时，通过跳板机使用 SOCKS 代理，这样浏览器仍然通过 443 端口与真正的 FQDN 通信：
 
@@ -122,7 +122,7 @@ ssh -D 1080 -N you@bastion.example.com
 - 备份只能在**主机名、IP 地址和 FreeIPA 版本都相同**的主机上恢复：每次更新 IdM 软件包后都要做一次新的完整备份。
 - 如果服务器缺少域中使用的某个角色（CA、DNS、KRA），`ipa-backup` 会拒绝运行，因为这样的备份无法恢复整个域。我们的三台服务器都拥有全部角色；如果之后安装 KRA，也要把它加到备份主机上。
 - **完整**备份与 CA 本身一样敏感：始终加密并限制访问。
-- 拥有全部角色的专用**隐藏副本**是很好的备份主机，因为停止它的服务不影响任何客户端（见[[freeipa-replicas-and-topology_zh#4.1 副本的各种形式|隐藏副本]]）。
+- 拥有全部角色的专用**隐藏副本**是很好的备份主机，因为停止它的服务不影响任何客户端（见[[freeipa-replicas-and-topology_zh#4.1 副本的各种形式|VI.E.04 隐藏副本]]）。
 - 如果 `/tmp` 太小：以 root 运行 `TMPDIR=/srv/ipa-backup-tmp ipa-backup`。卸载 IdM 不会删除备份。
 
 ### 3.3 在 ipa03 上的一次性设置
@@ -139,7 +139,7 @@ gpg --armor --export-secret-keys > /root/idm-backup-secret-key.asc
 exit
 ```
 
-把 `/root/idm-backup-secret-key.asc` 和口令一起保存（密码管理器或离线介质：见[[freeipa-overview-and-planning_zh#5.2 管理账户与密码|参数表]]第 6 行），然后从服务器上删除：`sudo shred -u /root/idm-backup-secret-key.asc`。
+把 `/root/idm-backup-secret-key.asc` 和口令一起保存（密码管理器或离线介质：见[[freeipa-overview-and-planning_zh#5.2 管理账户与密码|VI.E.01 参数表]]第 6 行），然后从服务器上删除：`sudo shred -u /root/idm-backup-secret-key.asc`。
 
 **异地副本。** 在 `ipa03` 上为 root 创建 SSH 密钥（`sudo ssh-keygen -t ed25519`），在 `backup01` 上为一个受限用户授权它，然后安装复制脚本：
 
@@ -225,8 +225,8 @@ systemctl list-timers 'ipa-*'
 
 | 情况 | 应对 |
 |---|---|
-| 一台服务器丢失或损坏 | **不要**恢复。在一台健康的服务器上 `ipa server-del HOST`；把它重新安装为新副本；重新发布 DNS（见[[freeipa-replicas-and-topology_zh\|副本]]） |
-| CA 续期服务器丢失 | 让另一台 CA 服务器成为续期服务器和 CRL 发布者（见[[freeipa-certificate-authority_zh#4. CA 续期服务器与 CRL 发布者\|CA 第 4 节]]），`ipa server-del`，安装一个替代的 CA 副本 |
+| 一台服务器丢失或损坏 | **不要**恢复。在一台健康的服务器上 `ipa server-del HOST`；把它重新安装为新副本；重新发布 DNS（见[[freeipa-replicas-and-topology_zh\|VI.E.04 副本]]） |
+| CA 续期服务器丢失 | 让另一台 CA 服务器成为续期服务器和 CRL 发布者（见[[freeipa-certificate-authority_zh#4. CA 续期服务器与 CRL 发布者\|VI.E.08 CA 第 4 节]]），`ipa server-del`，安装一个替代的 CA 副本 |
 | 多台服务器丢失 | 如果续期服务器还在，按任意顺序替换其他服务器；否则先把一台幸存的 CA 服务器提升为续期服务器 |
 | 错误的变更已复制到所有服务器 | 在 `ipa03` 上做数据恢复，然后从它重新初始化其他服务器 |
 | 所有服务器（或所有 CA 服务器）丢失 | 重建 `ipa03`（相同的名字、IP 和软件包版本），完整恢复，然后从它安装新副本 |
@@ -278,7 +278,7 @@ sudo ls /var/log/ipa/healthcheck/
 | 信号 | 命令 / 来源 | 何时告警 |
 |---|---|---|
 | 服务状态 | `ipactl status`、systemd | 任何组件未运行 |
-| 证书跟踪 | `getcert list` | 任何不是 `MONITORING` 的状态；30 天内到期（见[[freeipa-certificate-authority_zh#14. 监控到期时间\|CA 第 14 节]]） |
+| 证书跟踪 | `getcert list` | 任何不是 `MONITORING` 的状态；30 天内到期（见[[freeipa-certificate-authority_zh#14. 监控到期时间\|VI.E.08 CA 第 14 节]]） |
 | 复制 | Healthcheck（`ds.replication`）、`ipa-replica-manage list -v`、`dsconf … replication monitor` | 协议出错；延迟不断增大 |
 | 拓扑 | `ipa topologysuffix-verify domain` 和 `ca` | 有服务器断开 |
 | CA 角色 | `ipa config-show`、`ipa-crlgen-manage status` | 没有续期服务器；CRL 发布者不是恰好一台 |
@@ -292,7 +292,7 @@ sudo ls /var/log/ipa/healthcheck/
 |---|---|
 | 服务器 / 副本 / 客户端安装 | `/var/log/ipaserver-install.log`、`/var/log/ipareplica-install.log`、`/var/log/ipaclient-install.log` |
 | 升级 | `/var/log/ipaupgrade.log` |
-| Directory Server | `/var/log/dirsrv/slapd-IDM-EXAMPLE-COM/{access,errors,audit}`（见 [[freeipa-ldap-and-kerberos_zh#9. 日志、审计与 389-ds 工具\|LDAP 第 9 节]]） |
+| Directory Server | `/var/log/dirsrv/slapd-IDM-EXAMPLE-COM/{access,errors,audit}`（见 [[freeipa-ldap-and-kerberos_zh#9. 日志、审计与 389-ds 工具\|VI.E.07 LDAP 第 9 节]]） |
 | Kerberos | `/var/log/krb5kdc.log`、`/var/log/kadmind.log` |
 | Web UI / API | `/var/log/httpd/error_log`、`/var/log/httpd/access_log` |
 | CA（Dogtag） | `/var/log/pki/pki-tomcat/ca/`（`debug.*`、`transactions`、`system`）；ACME 在 `/var/log/pki/pki-tomcat/acme/` |
@@ -317,9 +317,9 @@ sudo ipactl status && sudo ipa-healthcheck --failures-only --output-type human
 - **一次更新一台**服务器，服务器之间**至少等待 10 分钟**，让升级后的变更在下一台服务器修改数据之前复制完毕。之后做一次新的完整备份（见第 3.2 节）。
 - Red Hat 只支持从上一个小版本更新 IdM（例如 10.2 → 10.3）。保持服务器为最新；如果某台落后更多，就逐个经过中间版本（Rocky 把旧的小版本保存在 `dl.rockylinux.org/vault/rocky/`），或用新的副本替换它。
 - **不支持降级 IdM。** 先做快照或备份。
-- IdM 服务器没有原地的大版本升级。将来的大版本**通过复制**来采用：在新版本上添加副本，把 CA 续期和 CRL 角色迁移到其中一台，修改所有写死的配置，再移除旧服务器（见[[freeipa-replicas-and-topology_zh#7. 移除或替换服务器|替换服务器]]）。
+- IdM 服务器没有原地的大版本升级。将来的大版本**通过复制**来采用：在新版本上添加副本，把 CA 续期和 CRL 角色迁移到其中一台，修改所有写死的配置，再移除旧服务器（见[[freeipa-replicas-and-topology_zh#7. 移除或替换服务器|VI.E.04 替换服务器]]）。
 - 在彼此独立的部署之间复制 IdM 数据（例如从预发布环境到生产环境），使用 `ipa-migrate`（`man ipa-migrate`）。
-- 与旧资料不同的 Rocky 10 行为（LMDB、没有 NIS、没有枚举、只支持 DH 的 PKINIT、RSNv3）列在[[freeipa-overview-and-planning_zh#2. Rocky Linux 10 提供的版本|总览第 2 节]]。
+- 与旧资料不同的 Rocky 10 行为（LMDB、没有 NIS、没有枚举、只支持 DH 的 PKINIT、RSNv3）列在[[freeipa-overview-and-planning_zh#2. Rocky Linux 10 提供的版本|VI.E.01 总览第 2 节]]。
 
 ## 7. 用 Ansible 自动化
 
@@ -334,7 +334,7 @@ ls /usr/share/doc/ansible-freeipa/playbooks/        # install-server.yml、insta
 
 使用完全限定名称（`freeipa.ansible_freeipa.ipaserver`、`freeipa.ansible_freeipa.ipauser` 等）：在 Rocky 10 上该软件包只安装集合。
 
-`inventory/idm.yml`（服务器变量就是[[freeipa-overview-and-planning_zh#5.3 对应的 Ansible 变量|总览第 5.3 节]]中的那些，放在 `group_vars/ipaserver.yml`）：
+`inventory/idm.yml`（服务器变量就是[[freeipa-overview-and-planning_zh#5.3 对应的 Ansible 变量|VI.E.01 总览第 5.3 节]]中的那些，放在 `group_vars/ipaserver.yml`）：
 
 ```yaml
 all:
@@ -387,18 +387,18 @@ ansible-playbook -i inventory/idm.yml install-idm.yml --ask-vault-pass
 ```
 
 - 与 `ipa-server-install` 不同，`ipaserver` 角色会自己开放防火墙服务（在 `ipaserver_firewalld_zone` 中）。
-- 使用外部 DNS 时，playbook 不会发布 SRV/TXT/`ipa-ca` 记录：之后运行 `ipa dns-update-system-records --dry-run` 并发布它们（见 [[freeipa-dns-records_zh|DNS 记录]]）。
-- 客户端用 `ipaclient` 角色注册：见[[freeipa-client-enrollment_zh#3.4 方式 A：用 Ansible 一次注册所有节点|客户端注册第 3.4 节]]。
+- 使用外部 DNS 时，playbook 不会发布 SRV/TXT/`ipa-ca` 记录：之后运行 `ipa dns-update-system-records --dry-run` 并发布它们（见 [[freeipa-dns-records_zh|VI.E.02 DNS 记录]]）。
+- 客户端用 `ipaclient` 角色注册：见[[freeipa-client-enrollment_zh#3.4 方式 A：用 Ansible 一次注册所有节点|VI.E.05 客户端注册第 3.4 节]]。
 - `ipauser`、`ipagroup`、`ipahbacrule`、`ipasudorule`、`ipadnsrecord`、`ipacert` 等模块管理日常配置；Rocky 10.3 为 `ipauser` 和 `ipagroup` 增加了只读的 `query` 状态。`ipabackup` 角色用于创建、复制和恢复备份。
 
 ## 8. 故障排查
 
 | 症状 | 可能原因 | 检查 / 修复 |
 |---|---|---|
-| 安装程序：主机名解析为 `127.x` 或其他 IP | `/etc/hosts` 或 DNS 错误 | [[freeipa-server-installation_zh#1.2 操作系统检查清单\|操作系统检查清单]] |
+| 安装程序：主机名解析为 `127.x` 或其他 IP | `/etc/hosts` 或 DNS 错误 | [[freeipa-server-installation_zh#1.2 操作系统检查清单\|VI.E.03 操作系统检查清单]] |
 | 安装程序：CLDAP 或 Directory Server 无法启动 | 内核中禁用了 IPv6 | 去掉 `ipv6.disable=1`；`sysctl net.ipv6.conf.all.disable_ipv6=0` |
 | 安装程序警告 umask；之后副本安装失败 | umask ≠ 0022 | `umask 0022`，重新安装 |
-| 安装程序在 CA 步骤失败 | FUTURE 加密策略、fapolicyd 拦截 Java、`*_proxy` 变量、内存不足 | `update-crypto-policies --set DEFAULT`；fapolicyd 规则；取消代理变量并清理（见 [[freeipa-server-installation_zh#8.3 由外部 CA 签名的集成 CA\|pkispawn 清理]]） |
+| 安装程序在 CA 步骤失败 | FUTURE 加密策略、fapolicyd 拦截 Java、`*_proxy` 变量、内存不足 | `update-crypto-policies --set DEFAULT`；fapolicyd 规则；取消代理变量并清理（见 [[freeipa-server-installation_zh#8.3 由外部 CA 签名的集成 CA\|VI.E.03 pkispawn 清理]]） |
 | `IPA server is already configured` | 上次失败尝试的残留 | `ipa-server-install --uninstall`；反复失败就重装操作系统 |
 | `Clock skew too great` | 时间漂移 | `chronyc tracking`；NTP 是否可达 |
 | 副本安装：端口检查失败 | 服务器之间的防火墙 | 看 `ipa-replica-conncheck` 的输出；双向开放端口 |
@@ -407,15 +407,15 @@ ansible-playbook -i inventory/idm.yml install-idm.yml --ask-vault-pass
 | 用户能解析但无法登录 | 没有允许的 HBAC 规则 | `ipa hbactest …`；`sudo sssctl user-checks alice`；`/var/log/sssd/sssd_idm.example.com.log` |
 | `sudo` 规则被忽略 | HBAC 中缺少 `sudo` 服务，或缓存陈旧 | 在 HBAC 规则中加入 `sudo`/`sudo-i`；`sudo sss_cache -E` |
 | 另一台服务器上看不到修改 | 复制问题 | `ipa-healthcheck --source ipahealthcheck.ds.replication`；`ipa-replica-manage list -v`；Directory Server 的 `errors` 日志 |
-| 长时间停机后 IdM 无法启动；证书错误 | 系统证书过期 | `ipa-cert-fix`（见[[freeipa-certificate-authority_zh#13. 证书过期后的恢复\|CA 第 13 节]]） |
+| 长时间停机后 IdM 无法启动；证书错误 | 系统证书过期 | `ipa-cert-fix`（见[[freeipa-certificate-authority_zh#13. 证书过期后的恢复\|VI.E.08 CA 第 13 节]]） |
 | `getcert list` 显示 `CA_UNREACHABLE` / `NEED_CA` | CA 停止，或添加跟踪时没有 `-c IPA` | 检查 `pki-tomcatd`；用 `-c IPA` 重新添加跟踪 |
 | 客户端不信任新的 CA 证书 | 没有运行 `ipa-certupdate` | 先在服务器、再在客户端上运行它；更新应用的信任库 |
 | Web UI：Referer 错误或被重定向 | 没有使用服务器 FQDN 和 443 端口 | 第 2.2 节 |
 | 浏览器证书警告 | 浏览器不信任根 CA | 导入它（第 2.2 节） |
-| `ipa: ERROR: … Insufficient access` | 缺少角色或特权，或票据不对 | `klist`；`ipa user-show alice --all \| grep -i role`；[[freeipa-users-groups-and-policy_zh#8. 委派管理（RBAC）\|RBAC]] |
+| `ipa: ERROR: … Insufficient access` | 缺少角色或特权，或票据不对 | `klist`；`ipa user-show alice --all \| grep -i role`；[[freeipa-users-groups-and-policy_zh#8. 委派管理（RBAC）\|VI.E.06 RBAC]] |
 | `--users=a,b` 报 "no such entry" | 用逗号分隔了多个值 | 重复该选项 |
-| 限制匿名访问后应用失败 | 它们依赖匿名绑定 | 系统账户；SSSD 的 `ldap_read_rootdse`（见 [[freeipa-ldap-and-kerberos_zh#7. 限制匿名访问\|LDAP 第 7 节]]） |
-| 丢失 Directory Manager 密码 | – | [[freeipa-ldap-and-kerberos_zh#6. Directory Manager\|LDAP 第 6 节]]（在每台服务器上用 `pwdhash` + `dse.ldif`） |
+| 限制匿名访问后应用失败 | 它们依赖匿名绑定 | 系统账户；SSSD 的 `ldap_read_rootdse`（见 [[freeipa-ldap-and-kerberos_zh#7. 限制匿名访问\|VI.E.07 LDAP 第 7 节]]） |
+| 丢失 Directory Manager 密码 | – | [[freeipa-ldap-and-kerberos_zh#6. Directory Manager\|VI.E.07 LDAP 第 6 节]]（在每台服务器上用 `pwdhash` + `dse.ldif`） |
 
 **调试开关：** `ipa -vv COMMAND`、`ipa-client-install -d`、`KRB5_TRACE=/dev/stderr kinit alice`、`sudo sssctl debug-level 9`（复现问题后阅读 `/var/log/sssd/`）、`sudo sss_cache -E`。
 

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Merge Quartz notes"
+  short_description: "Check the Quartz inbox and merge only new material"

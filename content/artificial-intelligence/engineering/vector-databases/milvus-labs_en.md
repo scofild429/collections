@@ -1,11 +1,11 @@
 ---
-title: "Milvus Labs: Standalone, Diagnostics and a Smoke Test"
+title: "I.H.01 Milvus Labs: Standalone, Diagnostics and a Smoke Test"
 permalink: ai/ai_engineering/milvus_labs_en
 ---
 
-[[milvus-labs_zh|中文版]] · [[artificial-intelligence/engineering/vector-databases/index|Vector database labs]] · [[ai-engineering-overview_en|AI Engineering Overview]]
+[[milvus-labs_zh|I.H.01 中文版]] · [[artificial-intelligence/engineering/vector-databases/index|I.H.00 Vector database labs]] · [[ai-engineering-overview_en|I.F.01 AI Engineering Overview]]
 
-Hands-on labs for the Milvus vector database: run Milvus Standalone with Docker Compose, probe a running server, and insert and search test data. Running Milvus on a local Kubernetes cluster is covered in [[k8s-milvus-on-kind-with-helm_en|Milvus on a Local kind Cluster with Helm]]; how Milvus compares with other systems is in [[vector-search-and-vector-databases_en#4. Choosing a vector search system|Choosing a vector search system]].
+Hands-on labs for the Milvus vector database: run Milvus Standalone with Docker Compose, probe a running server, and insert and search test data. Running Milvus on a local Kubernetes cluster is covered in [[k8s-milvus-on-kind-with-helm_en|I.H.03 Milvus on a Local kind Cluster with Helm]]; how Milvus compares with other systems is in [[vector-search-and-vector-databases_en#4. Choosing a vector search system|I.G.02 Choosing a vector search system]].
 
 These configurations are learning examples. The pinned Milvus `2.5.0` image is kept for context; interoperability, readiness and resource needs have not been runtime-tested. Save each configuration in its own lab directory.
 
@@ -175,4 +175,4 @@ for hits in search_res:
         print(f"ID: {hit['id']}, Score: {hit['distance']:.4f}, Color: {hit['entity'].get('color')}")
 ```
 
-The connection comment refers to the kind lab, where port `19530` is forwarded to the Milvus proxy ([[k8s-milvus-on-kind-with-helm_en#4. Connect, pause and remove|connect, pause and remove]]); with the Docker Compose lab, the same URI reaches the published port directly.
+The connection comment refers to the kind lab, where port `19530` is forwarded to the Milvus proxy ([[k8s-milvus-on-kind-with-helm_en#4. Connect, pause and remove|I.H.03 connect, pause and remove]]); with the Docker Compose lab, the same URI reaches the published port directly.

@@ -1,12 +1,12 @@
 ---
-title: "RDMA 与 RoCE 总览：从远程内存访问到 Ethernet Fabric"
+title: "IV.K.01 RDMA 与 RoCE 总览：从远程内存访问到 Ethernet Fabric"
 unlisted: true
 permalink: infra/rdma_and_roce/rdma_roce_overview_zh
 ---
 
-[[rdma-roce-overview_en|English]] · [[networking/data-center/rdma/index|以太网上的 RDMA]]
+[[rdma-roce-overview_en|IV.K.01 English]] · [[networking/data-center/rdma/index|IV.K.00 以太网上的 RDMA]]
 
-本页是[[networking/data-center/index|数据中心网络]]中 RDMA 笔记的入口：先说明各篇笔记分别回答什么问题，再给出整体架构（哪一部分在哪一层、负责什么），最后跟随一次 RDMA WRITE，从发送端内存一直走到接收端内存，把所有内容串起来。每篇主题笔记都可以单独阅读，需要其他主题时会给出链接。
+本页是[[networking/data-center/index|IV.J–K.– 数据中心网络]]中 RDMA 笔记的入口：先说明各篇笔记分别回答什么问题，再给出整体架构（哪一部分在哪一层、负责什么），最后跟随一次 RDMA WRITE，从发送端内存一直走到接收端内存，把所有内容串起来。每篇主题笔记都可以单独阅读，需要其他主题时会给出链接。
 
 ## 1. 范围与示例约定
 
@@ -34,12 +34,12 @@ CNP 使用 DSCP 48 / Priority 6、上述 MTU 以及 GID index 的用法是常见
 | 顺序 | 笔记 | 回答的问题 |
 |---|---|---|
 | 1 | 本页 | RDMA 网络由哪些部分组成？每一层负责什么？一次 RDMA WRITE 从头到尾发生了什么？ |
-| 2 | [[rdma-programming-model_zh\|RDMA 编程模型]] | 应用怎样读写远端内存？QP、MR、key、CQ 是什么？操作什么时候才算真正“完成”？ |
-| 3 | [[roce-protocol-and-packet-format_zh\|RoCE 协议与报文格式]] | InfiniBand、RoCEv1、RoCEv2 和 iWARP 有什么区别？RoCEv2 报文里有什么？为什么用 UDP？可靠性在哪里？ |
-| 4 | [[ethernet-switch-internals_zh\|Ethernet 交换机内部]] | 数据包进入交换机后发生什么？QoS、Buffer、Queue 和 Scheduler 如何工作？什么是 HOL 阻塞和 VOQ？ |
-| 5 | [[data-center-fabric_zh\|数据中心 Fabric]] | 为什么用 Leaf-Spine？ECMP 如何分担流量？超额订阅、热点和 Incast 对 AI/HPC 意味着什么？ |
-| 6 | [[roce-congestion-control_zh\|RoCE 拥塞控制]] | ECN、CNP 和 DCQCN 如何让发送端减速？PFC 做什么，又有什么代价？Lossless 还是 Lossy？ |
-| 7 | [[roce-configuration-and-troubleshooting_zh\|RoCE 配置、部署验证与排障]] | 哪些配置必须在主机和交换机上保持一致？新环境按什么顺序测试？哪个计数器说明什么？ |
+| 2 | [[rdma-programming-model_zh\|IV.K.03 RDMA 编程模型]] | 应用怎样读写远端内存？QP、MR、key、CQ 是什么？操作什么时候才算真正“完成”？ |
+| 3 | [[roce-protocol-and-packet-format_zh\|IV.K.04 RoCE 协议与报文格式]] | InfiniBand、RoCEv1、RoCEv2 和 iWARP 有什么区别？RoCEv2 报文里有什么？为什么用 UDP？可靠性在哪里？ |
+| 4 | [[ethernet-switch-internals_zh\|IV.J.01 Ethernet 交换机内部]] | 数据包进入交换机后发生什么？QoS、Buffer、Queue 和 Scheduler 如何工作？什么是 HOL 阻塞和 VOQ？ |
+| 5 | [[data-center-fabric_zh\|IV.J.02 数据中心 Fabric]] | 为什么用 Leaf-Spine？ECMP 如何分担流量？超额订阅、热点和 Incast 对 AI/HPC 意味着什么？ |
+| 6 | [[roce-congestion-control_zh\|IV.K.05 RoCE 拥塞控制]] | ECN、CNP 和 DCQCN 如何让发送端减速？PFC 做什么，又有什么代价？Lossless 还是 Lossy？ |
+| 7 | [[roce-configuration-and-troubleshooting_zh\|IV.K.06 RoCE 配置、部署验证与排障]] | 哪些配置必须在主机和交换机上保持一致？新环境按什么顺序测试？哪个计数器说明什么？ |
 
 第 2–3 篇讲端点，第 4–5 篇讲网络，第 6 篇讲拥塞时端点与网络如何配合，第 7 篇讲如何落地。第一次阅读建议按顺序进行。
 
@@ -61,7 +61,7 @@ InfiniBand（IB）早已提供低延迟、硬件卸载的 RDMA，但它是一套
 
 > **RoCE = RDMA 通信语义 + Ethernet/IP 网络基础设施 + 两者之间很薄的适配层。** InfiniBand 是“为 RDMA 设计网络”；RoCE 是“让 RDMA 适应已有的 Ethernet 网络”。
 
-具体复用了什么、新增了什么，见 [[roce-protocol-and-packet-format_zh|RoCE 协议与报文格式]]。
+具体复用了什么、新增了什么，见 [[roce-protocol-and-packet-format_zh|IV.K.04 RoCE 协议与报文格式]]。
 
 ### 3.3 完整分层
 
@@ -104,9 +104,9 @@ flowchart TB
 
 A3 海报用具体配置画出了同一套系统：Computer A 通过一台交换机把数据直接写入 Computer B 的内存；RoCE 数据走 DSCP 26 → Priority 3 → Queue 3，CNP 走 DSCP 48 → Priority 6。海报为英文。
 
-![RoCEv2 RDMA 网络全景（A3 海报，英文）](rdma_network_a3.svg)
+![IV.K.02 RoCEv2 RDMA 网络全景（A3 海报，英文）](rdma_network_a3.svg)
 
-打印版：[rdma_network_a3.pdf](rdma_network_a3.pdf)。海报中的 **S1–S8** 标记必须在每台相关设备上保持一致的配置，数字 **1–13** 是部署验证步骤；两者都在 [[roce-configuration-and-troubleshooting_zh|RoCE 配置、部署验证与排障]] 中解释。
+打印版：[IV.K.07 rdma_network_a3.pdf](rdma_network_a3.pdf)。海报中的 **S1–S8** 标记必须在每台相关设备上保持一致的配置，数字 **1–13** 是部署验证步骤；两者都在 [[roce-configuration-and-troubleshooting_zh|IV.K.06 RoCE 配置、部署验证与排障]] 中解释。
 
 ## 4. 一次 RDMA WRITE 的完整过程
 
@@ -114,21 +114,21 @@ Server A 使用 RC QP，把本地 4096 B 数据写入 Server B 已注册并共�
 
 | 步骤 | 执行者 | 发生了什么 | 详见 |
 |---|---|---|---|
-| 1. 准备内存 | A、B 的应用与驱动 | B 注册允许远程写的 MR；A 注册本地源缓冲 | [[rdma-programming-model_zh#3. 内存注册与访问权限\|编程模型 §3]] |
-| 2. 建立连接 | 两端应用；RDMA_CM 或自定义控制通道 | 创建 PD、CQ、QP，把 RC QP 推进到可发送状态；交换 B 的缓冲地址、长度和 `rkey` | [[rdma-programming-model_zh#6. QP 与连接建立\|编程模型 §6]] |
-| 3. 提交 WRITE | A 的应用 | 调用 `ibv_post_send()`，带上本地 SGE、操作码 `IBV_WR_RDMA_WRITE`、远端地址、长度和 `rkey` | [[rdma-programming-model_zh#4. 操作类型\|编程模型 §4]] |
-| 4. 进入 Send Queue | Verbs provider、A 的 RNIC | 请求变成 Send Queue 中的 WQE；门铃（doorbell）通知 RNIC 有新工作 | [[rdma-programming-model_zh#2. 核心对象\|编程模型 §2]] |
-| 5. 读取本地数据 | A 的 RNIC | 通过 DMA 从 A 的内存读取 Payload，CPU 不搬运数据 | [[rdma-programming-model_zh#1. RDMA 为什么能降低 CPU 开销\|编程模型 §1]] |
-| 6. 构造传输报文 | A 的 RNIC | 生成 IB 传输头（BTH 含 QP 与包序号，RETH 含地址、`rkey` 与长度），按路径 MTU 分段 | [[roce-protocol-and-packet-format_zh#5. RoCEv2：逐字段看数据包\|协议 §5]] |
-| 7. RoCEv2 封装 | A 的 RNIC | 加上 UDP（目的端口 4791）、IP（DSCP 26 + ECT）和 Ethernet 头 | [[roce-protocol-and-packet-format_zh#5. RoCEv2：逐字段看数据包\|协议 §5]] |
-| 8. 进入交换机 | 交换机 Ingress | 解析 Ethernet / IP / UDP 头，查找下一跳 | [[ethernet-switch-internals_zh#3. 解析与两类决策\|交换机 §3]] |
-| 9. 分类与排队 | 交换机 | 信任 DSCP 26 → Priority 3 → Queue 3；缓冲准入；Scheduler 为该队列服务 | [[ethernet-switch-internals_zh#6. QoS：分类、优先级与队列\|交换机 §6–§9]] |
-| 10. 选择路径 | 交换机转发逻辑 | ECMP 对包含 UDP 源端口的五元组做哈希，选择上行链路 / Spine | [[data-center-fabric_zh#3. ECMP：利用并行路径\|Fabric §3]] |
-| 11. 拥塞分支 | 拥塞点（CP） | Queue 3 足够深时，交换机把 ECN 位设为 CE，并照常转发 | [[roce-congestion-control_zh#4. ECN：在丢包之前标记\|拥塞控制 §4]] |
-| 12. 缓冲保护分支 | 发生拥塞的交换机 | 启用 PFC 且达到 XOFF 时，暂停上游链路的 Priority 3；Headroom 接住已经在途的数据 | [[roce-congestion-control_zh#9. PFC：逐跳、按优先级的流控\|拥塞控制 §9]] |
-| 13. 接收 | B 的 RNIC | 剥离 Ethernet / IP / UDP，找到目标 QP，检查包序号 | [[roce-protocol-and-packet-format_zh#5. RoCEv2：逐字段看数据包\|协议 §5]] |
-| 14. 检查并写入 | B 的 RNIC | 检查 MR、`rkey`、权限和地址范围，然后把 Payload DMA 写入 B 的内存；RC 发送确认 | [[rdma-programming-model_zh#3. 内存注册与访问权限\|编程模型 §3]] |
-| 15. 完成 | A 的 RNIC 与应用；B 的应用协议 | A 如果请求了完成通知，就会得到完成记录；普通 WRITE 不会给 B 的应用产生完成记录，需要应用协议通知 B | [[rdma-programming-model_zh#7. 完成语义：操作何时算完成\|编程模型 §7]] |
+| 1. 准备内存 | A、B 的应用与驱动 | B 注册允许远程写的 MR；A 注册本地源缓冲 | [[rdma-programming-model_zh#3. 内存注册与访问权限\|IV.K.03 编程模型 §3]] |
+| 2. 建立连接 | 两端应用；RDMA_CM 或自定义控制通道 | 创建 PD、CQ、QP，把 RC QP 推进到可发送状态；交换 B 的缓冲地址、长度和 `rkey` | [[rdma-programming-model_zh#6. QP 与连接建立\|IV.K.03 编程模型 §6]] |
+| 3. 提交 WRITE | A 的应用 | 调用 `ibv_post_send()`，带上本地 SGE、操作码 `IBV_WR_RDMA_WRITE`、远端地址、长度和 `rkey` | [[rdma-programming-model_zh#4. 操作类型\|IV.K.03 编程模型 §4]] |
+| 4. 进入 Send Queue | Verbs provider、A 的 RNIC | 请求变成 Send Queue 中的 WQE；门铃（doorbell）通知 RNIC 有新工作 | [[rdma-programming-model_zh#2. 核心对象\|IV.K.03 编程模型 §2]] |
+| 5. 读取本地数据 | A 的 RNIC | 通过 DMA 从 A 的内存读取 Payload，CPU 不搬运数据 | [[rdma-programming-model_zh#1. RDMA 为什么能降低 CPU 开销\|IV.K.03 编程模型 §1]] |
+| 6. 构造传输报文 | A 的 RNIC | 生成 IB 传输头（BTH 含 QP 与包序号，RETH 含地址、`rkey` 与长度），按路径 MTU 分段 | [[roce-protocol-and-packet-format_zh#5. RoCEv2：逐字段看数据包\|IV.K.04 协议 §5]] |
+| 7. RoCEv2 封装 | A 的 RNIC | 加上 UDP（目的端口 4791）、IP（DSCP 26 + ECT）和 Ethernet 头 | [[roce-protocol-and-packet-format_zh#5. RoCEv2：逐字段看数据包\|IV.K.04 协议 §5]] |
+| 8. 进入交换机 | 交换机 Ingress | 解析 Ethernet / IP / UDP 头，查找下一跳 | [[ethernet-switch-internals_zh#3. 解析与两类决策\|IV.J.01 交换机 §3]] |
+| 9. 分类与排队 | 交换机 | 信任 DSCP 26 → Priority 3 → Queue 3；缓冲准入；Scheduler 为该队列服务 | [[ethernet-switch-internals_zh#6. QoS：分类、优先级与队列\|IV.J.01 交换机 §6–§9]] |
+| 10. 选择路径 | 交换机转发逻辑 | ECMP 对包含 UDP 源端口的五元组做哈希，选择上行链路 / Spine | [[data-center-fabric_zh#3. ECMP：利用并行路径\|IV.J.02 Fabric §3]] |
+| 11. 拥塞分支 | 拥塞点（CP） | Queue 3 足够深时，交换机把 ECN 位设为 CE，并照常转发 | [[roce-congestion-control_zh#4. ECN：在丢包之前标记\|IV.K.05 拥塞控制 §4]] |
+| 12. 缓冲保护分支 | 发生拥塞的交换机 | 启用 PFC 且达到 XOFF 时，暂停上游链路的 Priority 3；Headroom 接住已经在途的数据 | [[roce-congestion-control_zh#9. PFC：逐跳、按优先级的流控\|IV.K.05 拥塞控制 §9]] |
+| 13. 接收 | B 的 RNIC | 剥离 Ethernet / IP / UDP，找到目标 QP，检查包序号 | [[roce-protocol-and-packet-format_zh#5. RoCEv2：逐字段看数据包\|IV.K.04 协议 §5]] |
+| 14. 检查并写入 | B 的 RNIC | 检查 MR、`rkey`、权限和地址范围，然后把 Payload DMA 写入 B 的内存；RC 发送确认 | [[rdma-programming-model_zh#3. 内存注册与访问权限\|IV.K.03 编程模型 §3]] |
+| 15. 完成 | A 的 RNIC 与应用；B 的应用协议 | A 如果请求了完成通知，就会得到完成记录；普通 WRITE 不会给 B 的应用产生完成记录，需要应用协议通知 B | [[rdma-programming-model_zh#7. 完成语义：操作何时算完成\|IV.K.03 编程模型 §7]] |
 
 第 3 步的工作请求可以这样理解：
 
@@ -229,49 +229,49 @@ sequenceDiagram
 
 | 缩写 | 全称 | 含义 | 详见 |
 |---|---|---|---|
-| RDMA | Remote Direct Memory Access | 远程直接内存访问：网卡在已注册内存之间搬运数据，CPU 不逐字节复制 | [[rdma-programming-model_zh\|编程模型]] |
-| RoCE | RDMA over Converged Ethernet | 在 Ethernet 上承载 RDMA；RoCEv2 经过 UDP/IP | [[roce-protocol-and-packet-format_zh\|协议]] |
-| IB / IBTA | InfiniBand / InfiniBand Trade Association | 为 RDMA 设计的网络 / 制定其规范的组织 | [[roce-protocol-and-packet-format_zh\|协议]] |
-| iWARP | Internet Wide Area RDMA Protocol | 基于 TCP/IP 的 RDMA | [[roce-protocol-and-packet-format_zh\|协议]] |
-| HCA / RNIC | Host Channel Adapter / RDMA-capable NIC | 执行 RDMA 的网卡（IB / Ethernet 中的叫法） | [[rdma-programming-model_zh\|编程模型]] |
-| Verbs | — | RDMA 资源与操作 API（libibverbs） | [[rdma-programming-model_zh\|编程模型]] |
-| DMA | Direct Memory Access | 设备自行读写主机内存 | [[rdma-programming-model_zh\|编程模型]] |
-| PD / MR | Protection Domain / Memory Region | 资源保护域 / 带访问权限的注册内存 | [[rdma-programming-model_zh\|编程模型]] |
-| lkey / rkey | Local key / Remote key | 本地 / 远程使用 MR 时的访问标识 | [[rdma-programming-model_zh\|编程模型]] |
-| QP / SQ / RQ | Queue Pair / Send Queue / Receive Queue | 通信端点及其两个工作队列 | [[rdma-programming-model_zh\|编程模型]] |
-| WR / WQE / SGE | Work Request / Work Queue Element / Scatter-Gather Element | 操作请求、其设备形式、一段本地缓冲 | [[rdma-programming-model_zh\|编程模型]] |
-| CQ / CQE / WC | Completion Queue / Completion Queue Entry / Work Completion | 完成队列 / 一条完成记录 / Verbs 中看到的完成信息 | [[rdma-programming-model_zh\|编程模型]] |
-| RC / UC / UD | Reliable Connected / Unreliable Connected / Unreliable Datagram | QP 的传输服务类型 | [[rdma-programming-model_zh\|编程模型]] |
-| RDMA_CM | RDMA Communication Manager | 按 IP 地址建立 RDMA 连接的库（librdmacm） | [[rdma-programming-model_zh\|编程模型]] |
-| ODP | On-Demand Paging | 按需分页的内存注册，不必预先固定所有页 | [[rdma-programming-model_zh\|编程模型]] |
-| RNR | Receiver Not Ready | SEND 到达时对端没有预先提交接收请求 | [[rdma-programming-model_zh\|编程模型]] |
-| GPUDirect RDMA | — | RNIC 直接读写 GPU 内存 | [[rdma-programming-model_zh\|编程模型]] |
-| GID | Global Identifier | RDMA 端口地址；RoCEv2 中由接口 IP 派生 | [[roce-protocol-and-packet-format_zh\|协议]] |
-| BTH / RETH | Base Transport Header / RDMA Extended Transport Header | RoCE 报文中的 IB 传输头 | [[roce-protocol-and-packet-format_zh\|协议]] |
-| PSN | Packet Sequence Number | 为 QP 的报文排序并发现缺失 | [[roce-protocol-and-packet-format_zh\|协议]] |
-| ICRC / FCS | Invariant CRC / Frame Check Sequence | 端到端 / 逐链路校验 | [[roce-protocol-and-packet-format_zh\|协议]] |
-| ToS | Type of Service | IPv4 中同时承载 DSCP 与 ECN 的字节 | [[roce-protocol-and-packet-format_zh\|协议]] |
-| MTU | Maximum Transmission Unit | 链路（或 RDMA 路径）能承载的最大报文 | [[roce-protocol-and-packet-format_zh\|协议]] |
-| ASIC | Application-Specific Integrated Circuit | 交换机中转发数据包的专用芯片 | [[ethernet-switch-internals_zh\|交换机]] |
-| QoS | Quality of Service | 对流量分类，并为每类分配资源 | [[ethernet-switch-internals_zh\|交换机]] |
-| PCP / DSCP | Priority Code Point / Differentiated Services Code Point | 3 bit 的 VLAN 优先级 / 6 bit 的 IP 业务分类 | [[ethernet-switch-internals_zh\|交换机]] |
-| PG / TC | Priority Group / Traffic Class | 入口缓冲资源组 / 出口队列类别 | [[ethernet-switch-internals_zh\|交换机]] |
-| HOL | Head-of-Line Blocking | 队头阻塞：队首的包被卡住，后面的包也走不了 | [[ethernet-switch-internals_zh\|交换机]] |
-| VOQ | Virtual Output Queue | 虚拟输出队列：入口按出口分队列，减轻 HOL | [[ethernet-switch-internals_zh\|交换机]] |
-| WRR / DRR / WFQ | Weighted Round Robin / Deficit Round Robin / Weighted Fair Queuing | 加权调度算法 | [[ethernet-switch-internals_zh\|交换机]] |
-| ETS | Enhanced Transmission Selection | IEEE 802.1Qaz，流量类别之间的带宽分配 | [[ethernet-switch-internals_zh\|交换机]] |
-| ECMP | Equal-Cost Multi-Path | 等成本多路径，把流分散到等价路径上 | [[data-center-fabric_zh\|Fabric]] |
-| Leaf / Spine | — | 连接服务器的交换机 / 连接各 Leaf 的交换机 | [[data-center-fabric_zh\|Fabric]] |
-| Incast | — | 多个发送端同时汇聚到一个接收端 | [[data-center-fabric_zh\|Fabric]] |
-| BDP | Bandwidth-Delay Product | 带宽时延积：填满一条路径所需的在途数据量 | [[roce-congestion-control_zh\|拥塞控制]] |
-| ECN / ECT / CE | Explicit Congestion Notification / ECN-Capable Transport / Congestion Experienced | IP 拥塞通知及其编码 | [[roce-congestion-control_zh\|拥塞控制]] |
-| CNP | Congestion Notification Packet | RoCE 中接收端发给发送端的拥塞反馈 | [[roce-congestion-control_zh\|拥塞控制]] |
-| DCQCN | Data Center Quantized Congestion Notification | 一种面向 RoCE、基于速率的拥塞控制 | [[roce-congestion-control_zh\|拥塞控制]] |
-| CP / NP / RP | Congestion Point / Notification Point / Reaction Point | DCQCN 中交换机、接收端、发送端的角色 | [[roce-congestion-control_zh\|拥塞控制]] |
-| Kmin / Kmax | — | ECN 标记阈值：开始标记 / 全部标记 | [[roce-congestion-control_zh\|拥塞控制]] |
-| PFC | Priority-based Flow Control | 按优先级、逐跳的暂停机制（IEEE 802.1Qbb） | [[roce-congestion-control_zh\|拥塞控制]] |
-| XOFF / XON | — | PFC 的暂停 / 恢复阈值 | [[roce-congestion-control_zh\|拥塞控制]] |
-| DCB | Data Center Bridging | 包含 PFC 与 ETS 的 IEEE Ethernet 扩展 | [[roce-congestion-control_zh\|拥塞控制]] |
+| RDMA | Remote Direct Memory Access | 远程直接内存访问：网卡在已注册内存之间搬运数据，CPU 不逐字节复制 | [[rdma-programming-model_zh\|IV.K.03 编程模型]] |
+| RoCE | RDMA over Converged Ethernet | 在 Ethernet 上承载 RDMA；RoCEv2 经过 UDP/IP | [[roce-protocol-and-packet-format_zh\|IV.K.04 协议]] |
+| IB / IBTA | InfiniBand / InfiniBand Trade Association | 为 RDMA 设计的网络 / 制定其规范的组织 | [[roce-protocol-and-packet-format_zh\|IV.K.04 协议]] |
+| iWARP | Internet Wide Area RDMA Protocol | 基于 TCP/IP 的 RDMA | [[roce-protocol-and-packet-format_zh\|IV.K.04 协议]] |
+| HCA / RNIC | Host Channel Adapter / RDMA-capable NIC | 执行 RDMA 的网卡（IB / Ethernet 中的叫法） | [[rdma-programming-model_zh\|IV.K.03 编程模型]] |
+| Verbs | — | RDMA 资源与操作 API（libibverbs） | [[rdma-programming-model_zh\|IV.K.03 编程模型]] |
+| DMA | Direct Memory Access | 设备自行读写主机内存 | [[rdma-programming-model_zh\|IV.K.03 编程模型]] |
+| PD / MR | Protection Domain / Memory Region | 资源保护域 / 带访问权限的注册内存 | [[rdma-programming-model_zh\|IV.K.03 编程模型]] |
+| lkey / rkey | Local key / Remote key | 本地 / 远程使用 MR 时的访问标识 | [[rdma-programming-model_zh\|IV.K.03 编程模型]] |
+| QP / SQ / RQ | Queue Pair / Send Queue / Receive Queue | 通信端点及其两个工作队列 | [[rdma-programming-model_zh\|IV.K.03 编程模型]] |
+| WR / WQE / SGE | Work Request / Work Queue Element / Scatter-Gather Element | 操作请求、其设备形式、一段本地缓冲 | [[rdma-programming-model_zh\|IV.K.03 编程模型]] |
+| CQ / CQE / WC | Completion Queue / Completion Queue Entry / Work Completion | 完成队列 / 一条完成记录 / Verbs 中看到的完成信息 | [[rdma-programming-model_zh\|IV.K.03 编程模型]] |
+| RC / UC / UD | Reliable Connected / Unreliable Connected / Unreliable Datagram | QP 的传输服务类型 | [[rdma-programming-model_zh\|IV.K.03 编程模型]] |
+| RDMA_CM | RDMA Communication Manager | 按 IP 地址建立 RDMA 连接的库（librdmacm） | [[rdma-programming-model_zh\|IV.K.03 编程模型]] |
+| ODP | On-Demand Paging | 按需分页的内存注册，不必预先固定所有页 | [[rdma-programming-model_zh\|IV.K.03 编程模型]] |
+| RNR | Receiver Not Ready | SEND 到达时对端没有预先提交接收请求 | [[rdma-programming-model_zh\|IV.K.03 编程模型]] |
+| GPUDirect RDMA | — | RNIC 直接读写 GPU 内存 | [[rdma-programming-model_zh\|IV.K.03 编程模型]] |
+| GID | Global Identifier | RDMA 端口地址；RoCEv2 中由接口 IP 派生 | [[roce-protocol-and-packet-format_zh\|IV.K.04 协议]] |
+| BTH / RETH | Base Transport Header / RDMA Extended Transport Header | RoCE 报文中的 IB 传输头 | [[roce-protocol-and-packet-format_zh\|IV.K.04 协议]] |
+| PSN | Packet Sequence Number | 为 QP 的报文排序并发现缺失 | [[roce-protocol-and-packet-format_zh\|IV.K.04 协议]] |
+| ICRC / FCS | Invariant CRC / Frame Check Sequence | 端到端 / 逐链路校验 | [[roce-protocol-and-packet-format_zh\|IV.K.04 协议]] |
+| ToS | Type of Service | IPv4 中同时承载 DSCP 与 ECN 的字节 | [[roce-protocol-and-packet-format_zh\|IV.K.04 协议]] |
+| MTU | Maximum Transmission Unit | 链路（或 RDMA 路径）能承载的最大报文 | [[roce-protocol-and-packet-format_zh\|IV.K.04 协议]] |
+| ASIC | Application-Specific Integrated Circuit | 交换机中转发数据包的专用芯片 | [[ethernet-switch-internals_zh\|IV.J.01 交换机]] |
+| QoS | Quality of Service | 对流量分类，并为每类分配资源 | [[ethernet-switch-internals_zh\|IV.J.01 交换机]] |
+| PCP / DSCP | Priority Code Point / Differentiated Services Code Point | 3 bit 的 VLAN 优先级 / 6 bit 的 IP 业务分类 | [[ethernet-switch-internals_zh\|IV.J.01 交换机]] |
+| PG / TC | Priority Group / Traffic Class | 入口缓冲资源组 / 出口队列类别 | [[ethernet-switch-internals_zh\|IV.J.01 交换机]] |
+| HOL | Head-of-Line Blocking | 队头阻塞：队首的包被卡住，后面的包也走不了 | [[ethernet-switch-internals_zh\|IV.J.01 交换机]] |
+| VOQ | Virtual Output Queue | 虚拟输出队列：入口按出口分队列，减轻 HOL | [[ethernet-switch-internals_zh\|IV.J.01 交换机]] |
+| WRR / DRR / WFQ | Weighted Round Robin / Deficit Round Robin / Weighted Fair Queuing | 加权调度算法 | [[ethernet-switch-internals_zh\|IV.J.01 交换机]] |
+| ETS | Enhanced Transmission Selection | IEEE 802.1Qaz，流量类别之间的带宽分配 | [[ethernet-switch-internals_zh\|IV.J.01 交换机]] |
+| ECMP | Equal-Cost Multi-Path | 等成本多路径，把流分散到等价路径上 | [[data-center-fabric_zh\|IV.J.02 Fabric]] |
+| Leaf / Spine | — | 连接服务器的交换机 / 连接各 Leaf 的交换机 | [[data-center-fabric_zh\|IV.J.02 Fabric]] |
+| Incast | — | 多个发送端同时汇聚到一个接收端 | [[data-center-fabric_zh\|IV.J.02 Fabric]] |
+| BDP | Bandwidth-Delay Product | 带宽时延积：填满一条路径所需的在途数据量 | [[roce-congestion-control_zh\|IV.K.05 拥塞控制]] |
+| ECN / ECT / CE | Explicit Congestion Notification / ECN-Capable Transport / Congestion Experienced | IP 拥塞通知及其编码 | [[roce-congestion-control_zh\|IV.K.05 拥塞控制]] |
+| CNP | Congestion Notification Packet | RoCE 中接收端发给发送端的拥塞反馈 | [[roce-congestion-control_zh\|IV.K.05 拥塞控制]] |
+| DCQCN | Data Center Quantized Congestion Notification | 一种面向 RoCE、基于速率的拥塞控制 | [[roce-congestion-control_zh\|IV.K.05 拥塞控制]] |
+| CP / NP / RP | Congestion Point / Notification Point / Reaction Point | DCQCN 中交换机、接收端、发送端的角色 | [[roce-congestion-control_zh\|IV.K.05 拥塞控制]] |
+| Kmin / Kmax | — | ECN 标记阈值：开始标记 / 全部标记 | [[roce-congestion-control_zh\|IV.K.05 拥塞控制]] |
+| PFC | Priority-based Flow Control | 按优先级、逐跳的暂停机制（IEEE 802.1Qbb） | [[roce-congestion-control_zh\|IV.K.05 拥塞控制]] |
+| XOFF / XON | — | PFC 的暂停 / 恢复阈值 | [[roce-congestion-control_zh\|IV.K.05 拥塞控制]] |
+| DCB | Data Center Bridging | 包含 PFC 与 ETS 的 IEEE Ethernet 扩展 | [[roce-congestion-control_zh\|IV.K.05 拥塞控制]] |
 
 ---
 

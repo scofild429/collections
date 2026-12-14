@@ -1,12 +1,12 @@
 ---
-title: "Kubernetes 调度与节点放置"
+title: "III.C.08 Kubernetes 调度与节点放置"
 unlisted: true
 permalink: notes/kubernetes_and_docker/k8s_scheduling_and_node_placement_zh
 ---
 
-[[k8s-scheduling-and-node-placement_en|English]] · [[infrastructure/containers/kubernetes/index|Kubernetes]] · [[kubernetes-and-docker-overview_zh|Kubernetes 与 Docker 总览]]
+[[k8s-scheduling-and-node-placement_en|III.C.08 English]] · [[infrastructure/containers/kubernetes/index|III.C.00 Kubernetes]] · [[kubernetes-and-docker-overview_zh|III.C.01 Kubernetes 与 Docker 总览]]
 
-本篇说明如何控制 Pod 运行在哪个节点上：直接指定、静态 Pod、`nodeSelector`、节点亲和性，以及污点与容忍。它们都依赖节点**标签**，标签见 [[k8s-labels-selectors-and-annotations_zh|标签、选择器与注解]]。资源请求同样会限制 Pod 能放到哪里（[[k8s-resources-and-autoscaling_zh#1. requests 与 limits|资源 §1]]）。
+本篇说明如何控制 Pod 运行在哪个节点上：直接指定、静态 Pod、`nodeSelector`、节点亲和性，以及污点与容忍。它们都依赖节点**标签**，标签见 [[k8s-labels-selectors-and-annotations_zh|III.C.03 标签、选择器与注解]]。资源请求同样会限制 Pod 能放到哪里（[[k8s-resources-and-autoscaling_zh#1. requests 与 limits|III.C.09 资源 §1]]）。
 
 ## 1. 选择机制
 
@@ -123,7 +123,7 @@ affinity:
 | `IgnoredDuringExecution` | 之后标签变化不会驱逐已在运行的 Pod |
 | 首选规则 | 只参与调度器打分，不保证选中某个节点 |
 
-运算符：`In`、`NotIn`、`Exists` 和 `DoesNotExist` 与标签选择器相同（[[k8s-labels-selectors-and-annotations_zh#3. 选择器运算符|标签 §3]]；`NotIn` 也匹配没有该键的节点）。节点亲和性另外支持：
+运算符：`In`、`NotIn`、`Exists` 和 `DoesNotExist` 与标签选择器相同（[[k8s-labels-selectors-and-annotations_zh#3. 选择器运算符|III.C.03 标签 §3]]；`NotIn` 也匹配没有该键的节点）。节点亲和性另外支持：
 
 | 运算符 | 匹配条件 |
 |---|---|

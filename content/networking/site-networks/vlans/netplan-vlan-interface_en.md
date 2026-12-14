@@ -1,11 +1,11 @@
 ---
-title: "Netplan VLAN Interface: Configure, Apply and Verify"
+title: "IV.F.05 Netplan VLAN Interface: Configure, Apply and Verify"
 permalink: vlan/netplan_vlan_interface_en
 ---
 
-[[netplan-vlan-interface_zh|中文版]] · [[networking/site-networks/vlans/index|VLANs]]
+[[netplan-vlan-interface_zh|IV.F.05 中文版]] · [[networking/site-networks/vlans/index|IV.F.00 VLANs]]
 
-On Ubuntu, **netplan** describes the network in YAML and **systemd-networkd** does the actual work underneath. This note shows how to add a tagged VLAN interface (`vlan3032` on parent `enp1s0f0np0`) safely: find and back up the files, write the `vlans:` block, apply it without a reboot, verify it, and choose between DHCP and a static address. What the 802.1Q tag is, is in [[vlan-tagging-and-switch-ports_en|VLAN Tagging and Switch Ports]]; what to do when the interface gets no address is in [[vlan-interface-dhcp-troubleshooting_en|Troubleshooting a VLAN Interface]].
+On Ubuntu, **netplan** describes the network in YAML and **systemd-networkd** does the actual work underneath. This note shows how to add a tagged VLAN interface (`vlan3032` on parent `enp1s0f0np0`) safely: find and back up the files, write the `vlans:` block, apply it without a reboot, verify it, and choose between DHCP and a static address. What the 802.1Q tag is, is in [[vlan-tagging-and-switch-ports_en|IV.F.03 VLAN Tagging and Switch Ports]]; what to do when the interface gets no address is in [[vlan-interface-dhcp-troubleshooting_en|IV.F.06 Troubleshooting a VLAN Interface]].
 
 ## 1. Find and back up the configuration
 
@@ -67,9 +67,9 @@ The block added to one of the netplan files in the VLAN 3032 case:
 | `vlan3032:` | Name of the new interface | Any name; `vlan<ID>` keeps it readable |
 | `id: 3032` | The 802.1Q VLAN ID put into the tag | Must match network A's VLAN on the switch |
 | `link: enp1s0f0np0` | The parent interface that carries the tagged frames | A VLAN interface is virtual and needs a real parent |
-| `dhcp4: true` | Get an IPv4 address by DHCP | The client needs nothing else (see [[dhcp-exchange-relay-and-scopes_en#4. How a client reaches the right server and pool\|DHCP, section 4]]) |
+| `dhcp4: true` | Get an IPv4 address by DHCP | The client needs nothing else (see [[dhcp-exchange-relay-and-scopes_en#4. How a client reaches the right server and pool\|IV.E.02 DHCP, section 4]]) |
 | `dhcp-identifier: mac` | Send the MAC as the DHCP client ID (systemd-networkd's default is a DUID) | Servers that reserve or log by MAC (e.g. Windows DHCP) recognise the client |
-| `use-routes: false` | Ignore the gateway and routes DHCP offers on this network | **Prevents a second default route.** The subnet route is still created (see [[multi-homed-route-selection_en#1. The connected route appears by itself\|Route Selection, section 1]]) |
+| `use-routes: false` | Ignore the gateway and routes DHCP offers on this network | **Prevents a second default route.** The subnet route is still created (see [[multi-homed-route-selection_en#1. The connected route appears by itself\|IV.B.04 Route Selection, section 1]]) |
 | `use-dns: false` | Ignore the DNS servers DHCP offers here | Keeps system DNS as it was |
 | `optional: true` | Boot doesn't wait for this interface (`systemd-networkd-wait-online`) | A missing VLAN won't delay or block boot |
 
@@ -122,7 +122,7 @@ That node uses `use-dns: false` to ignore DNS from DHCP and then sets these serv
 |---|---|
 | **Bound to its parent** | If the parent goes down (cable, port disabled), the VLAN interface goes down too |
 | **One parent, many VLANs** | `vlan3032`, `vlan3040`, … can all use `link: enp1s0f0np0`. The parent can also be a bond |
-| **Same MAC as the parent**, by default | This matters for DHCP: the server sees the parent's MAC (see [[vlan-interface-dhcp-troubleshooting_en#4.2 Decode a Discover\|Troubleshooting, section 4.2]]) |
+| **Same MAC as the parent**, by default | This matters for DHCP: the server sees the parent's MAC (see [[vlan-interface-dhcp-troubleshooting_en#4.2 Decode a Discover\|IV.F.06 Troubleshooting, section 4.2]]) |
 | **MTU ≤ parent's MTU** | `mtu: 9000` on the VLAN needs at least 9000 on the parent |
 
 ## 8. Apply without a reboot
@@ -146,7 +146,7 @@ sudo netplan try                      # apply; press Enter within 120 s to keep 
 `sudo netplan apply` applies without the rollback timer.
 
 - **No `ip link set vlan3032 up` needed.** Netplan creates the interface, brings it up and starts DHCP. `ip link …` commands are temporary kernel changes and are lost at reboot.
-- **No reboot needed, in principle.** `netplan apply` (or `try`) does it all at runtime. A short SSH freeze is possible while interfaces are reconfigured. `critical: true` on the main interface helps keep its address. Leftover state can be the exception: see [[vlan3032-case-report_en#5.4 Resolution, steps 11 to 13|the case, step 12]] and [[vlan-interface-dhcp-troubleshooting_en#9.3 Reset gently, one layer at a time|the clean restart]].
+- **No reboot needed, in principle.** `netplan apply` (or `try`) does it all at runtime. A short SSH freeze is possible while interfaces are reconfigured. `critical: true` on the main interface helps keep its address. Leftover state can be the exception: see [[vlan3032-case-report_en#5.4 Resolution, steps 11 to 13|IV.F.02 the case, step 12]] and [[vlan-interface-dhcp-troubleshooting_en#9.3 Reset gently, one layer at a time|IV.F.06 the clean restart]].
 - **Always run `generate` and `try` right after editing.** A mistake hides until the next apply. If that apply is a reboot weeks later, the server may come up without network.
 
 ## 9. Verify the result
@@ -163,7 +163,7 @@ ip route get SERVER1_IP                         # SERVER1_IP = server 1's addres
 ping -c 3 SERVER1_IP
 ```
 
-How to read `ip route get` is in [[multi-homed-route-selection_en#3. Ask the kernel with ip route get|Route Selection, section 3]]. If the state is `degraded (configuring)` instead, continue with [[vlan-interface-dhcp-troubleshooting_en#2. Read the interface state|Troubleshooting, section 2]].
+How to read `ip route get` is in [[multi-homed-route-selection_en#3. Ask the kernel with ip route get|IV.B.04 Route Selection, section 3]]. If the state is `degraded (configuring)` instead, continue with [[vlan-interface-dhcp-troubleshooting_en#2. Read the interface state|IV.F.06 Troubleshooting, section 2]].
 
 ## 10. Addressing, DHCP or static
 
@@ -173,7 +173,7 @@ How to read `ip route get` is in [[multi-homed-route-selection_en#3. Ask the ker
 
 | | A. DHCP (dynamic, or with a reservation) | B. Static IP in netplan |
 |---|---|---|
-| How it works | DHCP hands out the address; a reservation binds MAC → always the same IP (see [[dhcp-exchange-relay-and-scopes_en#6. Reservations\|DHCP, section 6]]) | The address is written into netplan; no DHCP at all |
+| How it works | DHCP hands out the address; a reservation binds MAC → always the same IP (see [[dhcp-exchange-relay-and-scopes_en#6. Reservations\|IV.E.02 DHCP, section 6]]) | The address is written into netplan; no DHCP at all |
 | Who configures it | The DHCP admin, on the central server | You, on node01 |
 | Works without touching the DHCP server | Only if the server serves unknown clients (it does, as it turned out) | ✅ Always |
 | All IPs managed in one place | ✅ | ❌ You must record it (IPAM, IP list, DNS) |

@@ -1,14 +1,14 @@
 ---
-title: "Kubernetes：来自 FreeIPA CA 的工作负载证书"
+title: "VI.F.02 Kubernetes：来自 FreeIPA CA 的工作负载证书"
 unlisted: true
 permalink: infra/ssh_freeipa_and_kubernetes/kubernetes_workload_certificates_zh
 ---
 
-[[kubernetes-workload-certificates_en|English]] · [[security/access/kubernetes-certificates/index|Kubernetes 证书]] · [[identity-and-pki-overview_zh|身份与 PKI 总览]]
+[[kubernetes-workload-certificates_en|VI.F.02 English]] · [[security/access/kubernetes-certificates/index|VI.F.00 Kubernetes 证书]] · [[identity-and-pki-overview_zh|VI.A.01 身份与 PKI 总览]]
 
-[[kubernetes-trust-freeipa-ca_zh|在 Pod 中信任 FreeIPA CA]] 讲的是 Pod 作为 FreeIPA 的 TLS **客户端**。本篇角色相反：运行在 Kubernetes *内部*的服务是 TLS **服务器**，需要 IdM CA 为它签发自己的证书。这是可选的；Pod 访问 FreeIPA 并不需要它。
+[[kubernetes-trust-freeipa-ca_zh|VI.F.01 在 Pod 中信任 FreeIPA CA]] 讲的是 Pod 作为 FreeIPA 的 TLS **客户端**。本篇角色相反：运行在 Kubernetes *内部*的服务是 TLS **服务器**，需要 IdM CA 为它签发自己的证书。这是可选的；Pod 访问 FreeIPA 并不需要它。
 
-![FreeIPA CA 到 Kubernetes 的工作流程（A3，英文）。阶段 8（工作负载获得自己的证书）以及 B 区右侧的生命周期循环是本篇的主题](freeipa_ca_kubernetes_workflow_a3.svg)
+![VI.E.09 FreeIPA CA 到 Kubernetes 的工作流程（A3，英文）。阶段 8（工作负载获得自己的证书）以及 B 区右侧的生命周期循环是本篇的主题](freeipa_ca_kubernetes_workflow_a3.svg)
 
 示例：应用 `app.idm.example.com`，由位于 `192.168.1.80` 的 Ingress 控制器对外提供，后端是命名空间 `pki-demo` 中的 Service `my-app`（端口 80）；已验证的 CA 文件是 `./freeipa-ca.crt`。
 
@@ -57,11 +57,11 @@ openssl req -in app.csr -noout -verify -text
 | `-addext 'subjectAltName=DNS:…'` | 请求的 SAN；客户端用 SAN 匹配主机名 |
 | `req -verify -text` | 检查 CSR 的自签名（持有私钥的证明）并打印内容 |
 
-密钥未加密，所以文件权限和存放位置就是它唯一的保护。绝不要把它提交到 Git，也绝不要发给 CA。CSR 是什么，见 [[pki-and-x509-certificates_zh|PKI 与 X.509]]。
+密钥未加密，所以文件权限和存放位置就是它唯一的保护。绝不要把它提交到 Git，也绝不要发给 CA。CSR 是什么，见 [[pki-and-x509-certificates_zh|VI.A.04 PKI 与 X.509]]。
 
 ## 3. 授权名称并签发
 
-ingress 名称必须先能解析（一条指向 `192.168.1.80` 的 A 记录，按[[freeipa-dns-records_zh#3. 主机记录：A 与 PTR|DNS 记录]]发布）。然后持有 IdM 票据，一次性注册逻辑主机和服务并申请证书。这就是 [[freeipa-certificate-authority_zh#6.2 通过 CSR 签发|CA 第 6.2 节]]的 CSR 方式，用在 ingress 名称上：
+ingress 名称必须先能解析（一条指向 `192.168.1.80` 的 A 记录，按[[freeipa-dns-records_zh#3. 主机记录：A 与 PTR|VI.E.02 DNS 记录]]发布）。然后持有 IdM 票据，一次性注册逻辑主机和服务并申请证书。这就是 [[freeipa-certificate-authority_zh#6.2 通过 CSR 签发|VI.E.08 CA 第 6.2 节]]的 CSR 方式，用在 ingress 名称上：
 
 ```bash
 kinit alice-adm
@@ -84,7 +84,7 @@ ipa cert-request app.csr \
 
 - 主机和服务条目用来**授权这个名称**；它们不会让 ingress 控制器或 Pod 成为已注册的 IdM 主机。
 - 条目已存在时，用 `ipa host-show` / `ipa service-show`，不要再次添加。
-- 签发被拒绝时，检查主体、主机条目、配置文件和 CA ACL（见[[freeipa-certificate-authority_zh#7. 证书配置文件与 CA ACL|配置文件与 CA ACL]]）；绝不要为了强行签发而放宽策略。
+- 签发被拒绝时，检查主体、主机条目、配置文件和 CA ACL（见[[freeipa-certificate-authority_zh#7. 证书配置文件与 CA ACL|VI.E.08 配置文件与 CA ACL]]）；绝不要为了强行签发而放宽策略。
 - 需要反复签发时，使用委派的角色，而不是管理员账户（见第 6.1 节）。
 
 在密钥所在的工作区**验证**信任和名称两者：
@@ -224,11 +224,11 @@ ipa-getcert request -K HTTP/app.idm.example.com -D app.idm.example.com \
   -C "/usr/local/sbin/push-app-tls"      # 你的脚本：kubectl apply 这个 Secret
 ```
 
-`ipa-getcert` 的选项说明见 [[freeipa-certificate-authority_zh#6.1 已注册主机上的服务（certmonger）|CA 第 6.1 节]]。保存后脚本需要一个权限范围很窄的 kubeconfig，只能更新这一个 Secret。
+`ipa-getcert` 的选项说明见 [[freeipa-certificate-authority_zh#6.1 已注册主机上的服务（certmonger）|VI.E.08 CA 第 6.1 节]]。保存后脚本需要一个权限范围很窄的 kubeconfig，只能更新这一个 Secret。
 
 ### 6.2 FreeIPA ACME 与 cert-manager
 
-在 IdM 上启用 ACME（见 [[freeipa-certificate-authority_zh#9. ACME|CA 第 9 节]]），然后从管理主机检查目录：
+在 IdM 上启用 ACME（见 [[freeipa-certificate-authority_zh#9. ACME|VI.E.08 CA 第 9 节]]），然后从管理主机检查目录：
 
 ```bash
 curl --cacert ./freeipa-ca.crt https://ipa-ca.idm.example.com/acme/directory
@@ -279,7 +279,7 @@ spec:
 |---|---|---|
 | 工作负载叶证书即将到期 | 重新签发（或交给 certmonger/cert-manager），`kubectl apply` Secret，重新加载服务器 | 不需要 |
 | 工作负载密钥泄露 | 吊销证书，换新密钥和证书，调查原因 | 不需要 |
-| IdM CA 证书续期或更换 | 按 [[freeipa-certificate-authority_zh#11. CA 证书自身的生命周期\|CA 生命周期]]处理 | 需要，所有信任副本都要更新（见[[kubernetes-trust-freeipa-ca_zh#8. 轮换 CA 证书包\|轮换]]） |
+| IdM CA 证书续期或更换 | 按 [[freeipa-certificate-authority_zh#11. CA 证书自身的生命周期\|VI.E.08 CA 生命周期]]处理 | 需要，所有信任副本都要更新（见[[kubernetes-trust-freeipa-ca_zh#8. 轮换 CA 证书包\|VI.F.01 轮换]]） |
 
 ```bash
 # 自己跟踪的叶证书，提前 30 天告警
@@ -292,7 +292,7 @@ ipa cert-find --subject=app.idm.example.com
 ipa cert-revoke 0x1F4A9C3D --revocation-reason=1     # 1 = 密钥泄露，4 = 已被取代
 ```
 
-吊销原因代码以及吊销如何发布，见 [[freeipa-certificate-authority_zh#6.3 查找、导出、吊销|CA 第 6.3 节]]。大多数 ingress 控制器会自动重新加载变更的 Secret；在启动时读取 `tls.crt` 的 Pod 需要 `kubectl rollout restart`。
+吊销原因代码以及吊销如何发布，见 [[freeipa-certificate-authority_zh#6.3 查找、导出、吊销|VI.E.08 CA 第 6.3 节]]。大多数 ingress 控制器会自动重新加载变更的 Secret；在启动时读取 `tls.crt` 的 Pod 需要 `kubectl rollout restart`。
 
 ## 8. 故障排查
 
@@ -305,7 +305,7 @@ ipa cert-revoke 0x1F4A9C3D --revocation-reason=1     # 1 = 密钥泄露，4 = �
 | 浏览器显示 ingress 的默认证书 | Ingress 的 `tls.hosts`/`secretName` 或 Gateway 主机名不匹配 | 检查 Ingress/Gateway 的事件，以及 Secret 名称和命名空间 |
 | cert-manager `Order` 一直 pending | ACME 质询不可达 | 从 IdM 服务器访问质询 URL；检查 DNS、防火墙和 solver 的类 |
 | cert-manager 访问目录时报 `x509: certificate signed by unknown authority` | 缺少 `caBundle` | 把已验证 CA 的 base64 放进 `ClusterIssuer` |
-| 客户端报错误 20 / 19 | 客户端不信任 IdM CA | 把 CA 提供给客户端（见[[kubernetes-trust-freeipa-ca_zh#9. 故障排查\|信任的故障排查]]） |
+| 客户端报错误 20 / 19 | 客户端不信任 IdM CA | 把 CA 提供给客户端（见[[kubernetes-trust-freeipa-ca_zh#9. 故障排查\|VI.F.01 信任的故障排查]]） |
 
 ## 9. 参考资料
 

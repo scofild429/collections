@@ -1,12 +1,12 @@
 ---
-title: "FlashAttention 与在线 softmax"
+title: "I.D.01 FlashAttention 与在线 softmax"
 unlisted: true
 permalink: ai/llm_training/llm_flashattention_and_online_softmax_zh
 ---
 
-[[llm-flashattention-and-online-softmax_en|English]] · [[artificial-intelligence/llm-training/acceleration/index|GPU 加速]] · [[llm-training-overview_zh|LLM 训练总览]]
+[[llm-flashattention-and-online-softmax_en|I.D.01 English]] · [[artificial-intelligence/llm-training/acceleration/index|I.D.00 GPU 加速]] · [[llm-training-overview_zh|I.C.01 LLM 训练总览]]
 
-注意力要对分数矩阵的每一行做 softmax，朴素实现需要把整行乃至整个注意力矩阵放在内存里。本篇说明如何借助很小的累计摘要逐块计算 softmax（在线 softmax，online softmax），以及 FlashAttention 如何利用同一个恒等式分块（tile）精确地计算注意力。矩阵乘法的运算精度见 [[llm-tensor-cores-and-mixed-precision_zh|Tensor Core 与混合精度]]。
+注意力要对分数矩阵的每一行做 softmax，朴素实现需要把整行乃至整个注意力矩阵放在内存里。本篇说明如何借助很小的累计摘要逐块计算 softmax（在线 softmax，online softmax），以及 FlashAttention 如何利用同一个恒等式分块（tile）精确地计算注意力。矩阵乘法的运算精度见 [[llm-tensor-cores-and-mixed-precision_zh|I.D.02 Tensor Core 与混合精度]]。
 
 ## 1. 数值稳定的 softmax
 

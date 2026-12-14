@@ -1,10 +1,10 @@
 ---
-title: "Python：带哨兵值的 iter()"
+title: "V.B.01 Python：带哨兵值的 iter()"
 unlisted: true
 permalink: program/python_iter_with_sentinel_zh
 ---
 
-[[python-iter-with-sentinel_en|English]] · [[programming/languages/python/index|Python]] · [[programming/languages/index|编程]]
+[[python-iter-with-sentinel_en|V.B.01 English]] · [[programming/languages/python/index|V.B.00 Python]] · [[programming/languages/index|V.A–C.– 编程]]
 
 内置函数 `iter()` 还有第二种形式，可以把一个函数变成迭代器：反复调用这个函数，直到它返回停止值为止。本篇介绍这种形式的工作方式，给出一个按固定大小分块读取数据流的例子及其等价循环，并列出容易出错的细节。
 

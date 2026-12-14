@@ -1,11 +1,11 @@
 ---
-title: "Files, Links and Archives"
+title: "VII.E.01 Files, Links and Archives"
 permalink: notes/linux_handbook/linux_file_management_en
 ---
 
-[[linux-file-management_zh|中文版]] · [[systems/linux/shell/index|Linux shell]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[linux-file-management_zh|VII.E.01 中文版]] · [[systems/linux/shell/index|VII.E.00 Linux shell]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
-Finding files and measuring disk usage, symbolic versus hard links, and packing directories into `tar` archives. Searching *inside* files is in [[linux-text-processing_en|Text Processing]].
+Finding files and measuring disk usage, symbolic versus hard links, and packing directories into `tar` archives. Searching *inside* files is in [[linux-text-processing_en|VII.E.02 Text Processing]].
 
 ## 1. Find files and check disk usage
 
@@ -41,7 +41,7 @@ readlink -f linkname                     # final resolved path
 - A **relative** symlink is resolved from the link's own directory, so it survives moving a whole directory tree together.
 - A directory's link count is usually 2 + its number of subdirectories (its name in the parent, its own `.`, and each child's `..`). Btrfs and very large ext4 directories report differently.
 
-Shared libraries use symlink chains for their version names: [[c-gcc-and-libraries_en#3. Shared libraries (.so)|GCC and Libraries §3]].
+Shared libraries use symlink chains for their version names: [[c-gcc-and-libraries_en#3. Shared libraries (.so)|V.A.01 GCC and Libraries §3]].
 
 ## 3. Archives with tar
 

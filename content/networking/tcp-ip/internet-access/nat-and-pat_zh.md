@@ -1,12 +1,12 @@
 ---
-title: "NAT 与 PAT：私有地址怎样访问公网"
+title: "IV.C.02 NAT 与 PAT：私有地址怎样访问公网"
 unlisted: true
 permalink: network/nat_and_pat_zh
 ---
 
-[[nat-and-pat_en|English]] · [[networking/tcp-ip/internet-access/index|互联网接入]] · [[network-overview_zh|网络总览]]
+[[nat-and-pat_en|IV.C.02 English]] · [[networking/tcp-ip/internet-access/index|IV.C.00 互联网接入]] · [[network-overview_zh|IV.B.01 网络总览]]
 
-本篇说明私有 IPv4 主机怎样通过 NAT / PAT 访问公网、返回流量怎样找回原来的主机、入站连接为什么需要额外配置，以及 CGNAT 是什么。私有地址的定义见[[ipv4-addresses_zh#3. 私有地址|IPv4 地址第 3 节]]；为什么 NAT 不是防火墙，见[[firewalls-and-dmz_zh#3. NAT 不是访问控制|防火墙第 3 节]]；包离开出口之后的旅程见 [[internet-routing-isps-as-and-bgp_zh|互联网路由]]。
+本篇说明私有 IPv4 主机怎样通过 NAT / PAT 访问公网、返回流量怎样找回原来的主机、入站连接为什么需要额外配置，以及 CGNAT 是什么。私有地址的定义见[[ipv4-addresses_zh#3. 私有地址|IV.A.01 IPv4 地址第 3 节]]；为什么 NAT 不是防火墙，见[[firewalls-and-dmz_zh#3. NAT 不是访问控制|IV.G.01 防火墙第 3 节]]；包离开出口之后的旅程见 [[internet-routing-isps-as-and-bgp_zh|IV.C.03 互联网路由]]。
 
 示例沿用：电脑 `192.168.1.100`，家庭路由器的公网地址 `203.0.113.27`，服务器 `198.51.100.80`（后两者为文档示例地址）。
 
@@ -67,15 +67,15 @@ sequenceDiagram
 
 实际实现会考虑传输协议、地址、端口等连接信息，不能理解成只凭一个目的端口号就能识别所有连接。
 
-回复必须经过持有这份状态的设备；互联网中的去程和回程路径可以不同，但不能绕过这个出口。一次访问的完整往返见[[network-overview_zh#3. 一次访问的全过程|总览第 3 节]]。
+回复必须经过持有这份状态的设备；互联网中的去程和回程路径可以不同，但不能绕过这个出口。一次访问的完整往返见[[network-overview_zh#3. 一次访问的全过程|IV.B.01 总览第 3 节]]。
 
 ## 5. 入站连接与端口转发
 
-如果外部主动发起新连接，没有现有映射，通常还需要端口转发或其他入站映射，以及允许通信的防火墙规则，见[[firewalls-and-dmz_zh#3. NAT 不是访问控制|防火墙第 3 节]]。
+如果外部主动发起新连接，没有现有映射，通常还需要端口转发或其他入站映射，以及允许通信的防火墙规则，见[[firewalls-and-dmz_zh#3. NAT 不是访问控制|IV.G.01 防火墙第 3 节]]。
 
 ## 6. CGNAT：运营商侧的 NAT
 
-运营商有时还会在家庭路由器上游再做一层共享地址转换，即 CGNAT（运营商级 NAT），通常使用共享地址空间 `100.64.0.0/10`（[[ipv4-addresses_zh#4. 特殊用途地址|IPv4 地址第 4 节]]）。
+运营商有时还会在家庭路由器上游再做一层共享地址转换，即 CGNAT（运营商级 NAT），通常使用共享地址空间 `100.64.0.0/10`（[[ipv4-addresses_zh#4. 特殊用途地址|IV.A.01 IPv4 地址第 4 节]]）。
 
 ```text
 电脑 192.168.1.100 → 家庭路由器 NAT → 运营商 CGNAT → Internet

@@ -1,48 +1,26 @@
 ---
-title: "Ceph"
+title: "III.E.00 Ceph"
 permalink: ceph/index
+cssclasses: [reading-index]
 ---
 
-Ceph is a distributed storage system: one object store, RADOS, behind three front ends. RBD provides block devices for VMs and Kubernetes volumes, CephFS a shared POSIX file system, and RGW S3 object storage.
+Ceph uses one object store, RADOS, behind three front ends. RBD provides block devices for VMs and Kubernetes volumes, CephFS provides a shared POSIX file system, and RGW exposes S3 object storage. The commands cover cephadm-managed clusters running Reef (18) or newer.
 
-The notes follow three posters in this folder.
-
-- *Ceph at a glance* ([SVG](ceph_structure.svg) · [[ceph_structure.pdf|PDF]]): the data path, CephFS, failures, access control and CSI.
-- *Ceph Overview* ([SVG](ceph_storage.svg) · [[ceph_storage.pdf|PDF]]): storage foundations, architecture, CephX and Kubernetes.
-- *Ceph administration* ([SVG](ceph_commands.svg) · [[ceph_commands.pdf|PDF]]): the commands and runbooks.
-
-The commands are written for cephadm-managed clusters, Reef (18) and newer.
-
-中文：从 [[ceph-overview_zh|Ceph 总览]] 开始；每篇笔记顶部都有中文版链接。
-
-Start with [[ceph-overview_en|Ceph Overview]]: the three front ends, the daemons and who talks to whom, how to read the three posters, and which note explains each panel.
-
-## How Ceph works
-
-The concepts every front end builds on.
-
-1. [[ceph-storage-foundations_en|Storage Foundations]] — Ceph among other storage stacks, local backends, and what a shared file view takes.
-2. [[ceph-data-placement_en|Data Placement]] — object → pool → placement group → CRUSH → OSD, replication vs erasure coding, namespaces vs PGs.
-3. [[ceph-failure-and-recovery_en|Failure and Recovery]] — what a failed disk or host does to each PG, and what every cluster, OSD and PG state means.
-4. [[ceph-access-control-and-cephx_en|Access Control and CephX]] — identities, caps, the six-step CephX login, and the permission layers a request must pass.
-
-## Front ends
-
-How clients use the cluster.
-
-1. [[cephfs-structure-and-subvolumes_en|CephFS Structure and Subvolumes]] — three views of CephFS, one write step by step, and MDS, subvolume and snapshot commands.
-2. [[cephfs-mounting-and-permissions_en|CephFS Mounting and Permissions]] — kernel and FUSE mounts, a restricted mount, NFS, and Linux ownership after mounting.
-3. [[ceph-rbd-block-devices_en|RBD Block Devices]] — images, snapshots, clones, mapping, backups and mirroring.
-4. [[ceph-rgw-and-rados_en|RGW and RADOS]] — S3 gateways, users and keys, buckets, multisite, and raw objects.
-5. [[ceph-csi-on-kubernetes_en|Ceph CSI on Kubernetes]] — PVC → StorageClass → subvolume or image, who holds which credential, and the ten-step lifecycle.
-
-## Running the cluster
-
-Day-to-day administration, with runbooks.
-
-1. [[ceph-cluster-operations_en|Cluster Operations]] — health, cephadm, MON/MGR and central configuration, hosts, maintenance, upgrades and monitoring.
-2. [[ceph-osd-pool-and-pg-administration_en|OSD, Pool and PG Administration]] — disks, pools, PG repair, CRUSH, balancer and capacity.
-
-## Related
-
-Compare [[hpc-parallel-file-systems_en|parallel file systems]] or follow [[identity-across-kubernetes-hpc-cephfs_en|a user ID from a Pod to CephFS]].
+- **[[ceph-overview_en|III.E.01 Ceph Overview]]** — Identify the three front ends, the daemons and who talks to whom. Use the panel map to follow the three posters below. [[ceph-overview_zh|III.E.01 Ceph 总览]]
+- **[III.E.02 Ceph at a glance (SVG)](ceph_structure.svg)** — Trace the data path through CephFS, failures, access control and CSI.
+- **[[ceph_structure.pdf|III.E.03 Ceph at a glance (PDF)]]** — Keep the printable data-path diagram beside the storage and failure examples.
+- **[[ceph-storage-foundations_en|III.E.04 Storage Foundations]]** — Compare Ceph with other storage stacks and local backends. Identify what clients need to see the same files. Compare [[hpc-parallel-file-systems_en|II.D.02 parallel file systems]] for HPC workloads.
+- **[[ceph-data-placement_en|III.E.05 Data Placement]]** — Trace an object through a pool and placement group (PG) to the OSDs selected by CRUSH. Compare replication with erasure coding and namespaces with PGs.
+- **[[ceph-failure-and-recovery_en|III.E.06 Failure and Recovery]]** — Follow a disk or host failure through the affected PGs and interpret the cluster, OSD and PG states.
+- **[[ceph-access-control-and-cephx_en|III.E.07 Access Control and CephX]]** — Identify users and capabilities, follow the six-step CephX login and check each permission layer.
+- **[III.E.08 Ceph Overview poster (SVG)](ceph_storage.svg)** — Connect storage foundations and architecture with CephX and Kubernetes.
+- **[[ceph_storage.pdf|III.E.09 Ceph Overview poster (PDF)]]** — Print the architecture and authentication map for the client examples.
+- **[[cephfs-structure-and-subvolumes_en|III.E.10 CephFS Structure and Subvolumes]]** — Compare three views of CephFS, trace a write and try the MDS, subvolume and snapshot commands.
+- **[[cephfs-mounting-and-permissions_en|III.E.11 CephFS Mounting and Permissions]]** — Compare kernel, FUSE, restricted and NFS mounts. Check Linux file ownership after mounting. Trace [[identity-across-kubernetes-hpc-cephfs_en|VI.I.03 a user ID from a Pod to CephFS]].
+- **[[ceph-rbd-block-devices_en|III.E.12 RBD Block Devices]]** — Map an image, create snapshots and clones, then compare backups and mirroring.
+- **[[ceph-rgw-and-rados_en|III.E.13 RGW and RADOS]]** — Follow a request through an S3 gateway to a bucket and raw objects. Check users, keys and multisite configuration.
+- **[[ceph-csi-on-kubernetes_en|III.E.14 Ceph CSI on Kubernetes]]** — Follow the ten steps from a PVC and StorageClass to a subvolume or image. Identify who holds each credential.
+- **[III.E.15 Ceph administration (SVG)](ceph_commands.svg)** — Locate the commands and runbooks for day-to-day cluster administration.
+- **[[ceph_commands.pdf|III.E.16 Ceph administration (PDF)]]** — Keep the printable command reference alongside the operations and repair procedures.
+- **[[ceph-cluster-operations_en|III.E.17 Cluster Operations]]** — Check cluster health, manage hosts with cephadm and review MON, MGR and central configuration before maintenance, upgrades and monitoring.
+- **[[ceph-osd-pool-and-pg-administration_en|III.E.18 OSD, Pool and PG Administration]]** — Manage disks and pools, repair PGs and check CRUSH placement, balancing and capacity.

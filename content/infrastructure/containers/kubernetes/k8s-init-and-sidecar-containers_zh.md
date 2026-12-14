@@ -1,12 +1,12 @@
 ---
-title: "Kubernetes Init 容器与边车容器"
+title: "III.C.07 Kubernetes Init 容器与边车容器"
 unlisted: true
 permalink: notes/kubernetes_and_docker/k8s_init_and_sidecar_containers_zh
 ---
 
-[[k8s-init-and-sidecar-containers_en|English]] · [[infrastructure/containers/kubernetes/index|Kubernetes]] · [[kubernetes-and-docker-overview_zh|Kubernetes 与 Docker 总览]]
+[[k8s-init-and-sidecar-containers_en|III.C.07 English]] · [[infrastructure/containers/kubernetes/index|III.C.00 Kubernetes]] · [[kubernetes-and-docker-overview_zh|III.C.01 Kubernetes 与 Docker 总览]]
 
-本篇介绍在一个 Pod 中放多个容器的模式：先运行的 init 容器，以及与应用一起运行的辅助容器（边车、大使、适配器）。Pod 整体如何启动、停止和重启，见 [[k8s-pod-lifecycle-and-probes_zh|Pod 生命周期、重启与探针]]。
+本篇介绍在一个 Pod 中放多个容器的模式：先运行的 init 容器，以及与应用一起运行的辅助容器（边车、大使、适配器）。Pod 整体如何启动、停止和重启，见 [[k8s-pod-lifecycle-and-probes_zh|III.C.06 Pod 生命周期、重启与探针]]。
 
 ## 1. 启动顺序
 
@@ -81,5 +81,5 @@ spec:
 ```
 
 - 各容器共享 Pod 网络，所以 `localhost` 能访问到主容器。
-- 这个循环只记录可达性；它不能代替就绪探针或存活探针（[[k8s-pod-lifecycle-and-probes_zh#5. 健康探针|生命周期 §5]]）。
+- 这个循环只记录可达性；它不能代替就绪探针或存活探针（[[k8s-pod-lifecycle-and-probes_zh#5. 健康探针|III.C.06 生命周期 §5]]）。
 - 传统边车写在 `containers` 中；**原生边车**写在 `initContainers` 中，并设置容器级 `restartPolicy: Always`，有专门的启动/关闭顺序。参见 [边车容器](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/)。

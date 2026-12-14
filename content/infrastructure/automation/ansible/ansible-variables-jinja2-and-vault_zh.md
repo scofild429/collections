@@ -1,14 +1,14 @@
 ---
-title: "Ansible 变量、Jinja2 与 Vault"
+title: "III.A.09 Ansible 变量、Jinja2 与 Vault"
 unlisted: true
 permalink: infra/ansible/ansible_variables_jinja2_and_vault_zh
 ---
 
-[[ansible-variables-jinja2-and-vault_en|English]] · [[infrastructure/automation/ansible/index|Ansible]] · [[ansible-overview_zh|Ansible 总览]]
+[[ansible-variables-jinja2-and-vault_en|III.A.09 English]] · [[infrastructure/automation/ansible/index|III.A.00 Ansible]] · [[ansible-overview_zh|III.A.01 Ansible 总览]]
 
 变量承载因主机而异的数据；Jinja2 把变量变成模块参数、条件和配置文件；Ansible Vault 把其中的机密加密保存。本篇介绍变量从哪里来、哪个来源优先、常见的变量种类、需要掌握的 Jinja2 语法，以及 Vault 的使用流程。对应海报面板 K、L、M（DATA 一栏）以及面板 C 底部的变量条。
 
-![海报面板 K–M：变量、Jinja2 模板与 Ansible Vault（英文）](ansible_summary_a3_page2.svg)
+![III.A.07 海报面板 K–M：变量、Jinja2 模板与 Ansible Vault（英文）](ansible_summary_a3_page2.svg)
 
 ## 1. 变量如何把各部分连起来
 
@@ -39,14 +39,14 @@ flowchart LR
 
 由此可得：
 
-- 默认值放在角色的 `defaults/` 或 `group_vars/` 中，不要放在 play 的 `vars:`（第 4 级），否则会悄悄覆盖清单中按主机设置的值（第 2 级）。这正是 [[ssh-key-mesh-for-ansible-and-hpc_zh#7. 三个 Ansible 陷阱|三个 Ansible 陷阱]]中的陷阱 1。
-- 变量优先级与配置设置是两套独立的层级；两者如何相互作用见 [[ansible-configuration_zh#2. 哪个设置生效|哪个设置生效]]。
+- 默认值放在角色的 `defaults/` 或 `group_vars/` 中，不要放在 play 的 `vars:`（第 4 级），否则会悄悄覆盖清单中按主机设置的值（第 2 级）。这正是 [[ssh-key-mesh-for-ansible-and-hpc_zh#7. 三个 Ansible 陷阱|VI.D.03 三个 Ansible 陷阱]]中的陷阱 1。
+- 变量优先级与配置设置是两套独立的层级；两者如何相互作用见 [[ansible-configuration_zh#2. 哪个设置生效|III.A.10 哪个设置生效]]。
 
 ## 3. 变量的种类
 
 | 种类 | 来源 |
 |---|---|
-| **清单** | `group_vars/`、`host_vars/`，或直接写在清单文件中：按组或按主机的设置（[[ansible-inventory-and-connections_zh#3. 清单旁的变量\|清单]]） |
+| **清单** | `group_vars/`、`host_vars/`，或直接写在清单文件中：按组或按主机的设置（[[ansible-inventory-and-connections_zh#3. 清单旁的变量\|III.A.03 清单]]） |
 | **Play、角色** | `vars:`、`vars_files:`、角色的 `defaults/` 和 `vars/` |
 | **Facts** | 由 `setup` 发现：`ansible_facts['os_family']`、`['distribution']`、`['default_ipv4']['address']`、`['processor_vcpus']`、`['memtotal_mb']` |
 | **Register 结果** | `register: r` 得到 `r.rc`、`r.stdout`、`r.stdout_lines`、`r.changed`、`r.failed` |

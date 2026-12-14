@@ -1,14 +1,14 @@
 ---
-title: "Helm Values 与渲染"
+title: "III.D.05 Helm Values 与渲染"
 unlisted: true
 permalink: infra/helm/helm_values_and_rendering_zh
 ---
 
-[[helm-values-and-rendering_en|English]] · [[infrastructure/containers/helm/index|Helm]] · [[helm-overview_zh|Helm 总览]]
+[[helm-values-and-rendering_en|III.D.05 English]] · [[infrastructure/containers/helm/index|III.D.00 Helm]] · [[helm-overview_zh|III.D.01 Helm 总览]]
 
 Values 是 Helm 输入 chart 模板的配置：chart 的默认值加上你的覆盖值。本篇介绍怎样编写 values 文件、同一个键被设置两次时哪个来源优先、升级时控制 values 的参数、schema 校验，以及在安装任何东西之前如何渲染或验证结果。对应工作流程海报的步骤 ⑤ 和 ⑥。
 
-![Helm 工作流程海报（英文）：步骤 ⑤ 只写你的覆盖值，步骤 ⑥ 渲染与试运行](helm-workflow-a3.svg)
+![III.D.02 Helm 工作流程海报（英文）：步骤 ⑤ 只写你的覆盖值，步骤 ⑥ 渲染与试运行](helm-workflow-a3.svg)
 
 ## 1. 只写你的覆盖值
 

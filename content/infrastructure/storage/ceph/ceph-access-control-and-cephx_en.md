@@ -1,13 +1,13 @@
 ---
-title: "Ceph Access Control and CephX"
+title: "III.E.07 Ceph Access Control and CephX"
 permalink: ceph/ceph_access_control_and_cephx_en
 ---
 
-[[ceph-access-control-and-cephx_zh|中文版]] · [[infrastructure/storage/ceph/index|Ceph]] · [[ceph-overview_en|Ceph Overview]]
+[[ceph-access-control-and-cephx_zh|III.E.07 中文版]] · [[infrastructure/storage/ceph/index|III.E.00 Ceph]] · [[ceph-overview_en|III.E.01 Ceph Overview]]
 
 Every Ceph client logs in with **CephX**: an identity proves it holds a key, and the **caps** attached to that identity decide what it may do on each daemon. This note covers identities, caps, rules and auth profiles; who talks to which daemon; the six-step CephX login; typical identities; the commands that manage them; and the full stack of permission layers a request must pass. It follows panel ⑦ of *Ceph at a glance*, sections 06, 07, 08, 09 A and 14 of the *Ceph Overview* poster, and section 14 of the *Ceph administration* sheet.
 
-![Ceph at a glance, panel ⑦: access control](ceph_structure.svg)
+![III.E.02 Ceph at a glance, panel ⑦: access control](ceph_structure.svg)
 
 ## 1. Identity, caps, rules and auth profiles
 
@@ -37,15 +37,15 @@ flowchart LR
 - Ceph adds this label automatically when a pool joins the file system, so the rule also covers data pools **added later**. A `pool=POOL` rule only covers the one pool it names.
 - `allow rw tag cephfs metadata=labfs` works the same way for the metadata pool.
 
-Namespace rules (`namespace=team1`) restrict a client to one section of a pool ([[ceph-data-placement_en#7. Namespaces vs placement groups|namespaces]]).
+Namespace rules (`namespace=team1`) restrict a client to one section of a pool ([[ceph-data-placement_en#7. Namespaces vs placement groups|III.E.05 namespaces]]).
 
 ## 3. The word "profile" has three meanings
 
 | Name | Where | Meaning |
 |---|---|---|
 | Auth profile | Ceph, in an identity's caps | What the identity is allowed to do |
-| Erasure-code profile | Ceph, on a pool | How an erasure-coded pool stores data (e.g. `k=4 m=2`; [[ceph-data-placement_en#6. Replicated vs erasure coding\|erasure coding]]) |
-| CSI ClientProfile | Kubernetes (ceph-csi-operator) | Where and how to connect to Ceph ([[ceph-csi-on-kubernetes_en#2. How the objects link\|CSI objects]]) |
+| Erasure-code profile | Ceph, on a pool | How an erasure-coded pool stores data (e.g. `k=4 m=2`; [[ceph-data-placement_en#6. Replicated vs erasure coding\|III.E.05 erasure coding]]) |
+| CSI ClientProfile | Kubernetes (ceph-csi-operator) | Where and how to connect to Ceph ([[ceph-csi-on-kubernetes_en#2. How the objects link\|III.E.14 CSI objects]]) |
 
 ## 4. Who talks to which daemon
 
@@ -122,7 +122,7 @@ New sessions see cap changes at once; open sessions may keep old rights. **Delet
 5. Send the command to the MON, the MGR or a daemon.
 6. That daemon checks the caps, or answers `EACCES`.
 
-Test an identity with `ceph --id USER -s`: the caps decide, not the Linux user. Mounting CephFS as a restricted identity (section 09 B) is in [[cephfs-mounting-and-permissions_en#3. A restricted mount, step by step|CephFS mounting]].
+Test an identity with `ceph --id USER -s`: the caps decide, not the Linux user. Mounting CephFS as a restricted identity (section 09 B) is in [[cephfs-mounting-and-permissions_en#3. A restricted mount, step by step|III.E.11 CephFS mounting]].
 
 ## 8. Managing identities
 
@@ -153,12 +153,12 @@ Test an identity with `ceph --id USER -s`: the caps decide, not the Linux user. 
 | 1 | Network | MON 3300 / 6789 and daemons 6800–7568 reachable? |
 | 2 | CephX authentication | Identity + key valid? |
 | 3 | CephX authorization | Caps allow this request? |
-| 4 | POSIX | Owner, mode bits, ACL, quota, fsGroup ([[cephfs-mounting-and-permissions_en#5. Permissions on a mounted CephFS\|permissions]]) |
+| 4 | POSIX | Owner, mode bits, ACL, quota, fsGroup ([[cephfs-mounting-and-permissions_en#5. Permissions on a mounted CephFS\|III.E.11 permissions]]) |
 | 5 | Kubernetes RBAC | Who reads Secrets and creates PVCs? |
 | 6 | PVC / Pod policy | Namespace, binding, securityContext |
 
 Three clarifications from the poster's footer:
 
-- **CephX authenticates clients and daemons, not people:** everyone on one host or one StorageClass shares an identity. How people map to UIDs on CephFS, and why CephX keys must stay in trusted components, is in [[identity-across-kubernetes-hpc-cephfs_en#7. CephFS and shared home directories|Identity Across Kubernetes, HPC and CephFS]].
+- **CephX authenticates clients and daemons, not people:** everyone on one host or one StorageClass shares an identity. How people map to UIDs on CephFS, and why CephX keys must stay in trusted components, is in [[identity-across-kubernetes-hpc-cephfs_en#7. CephFS and shared home directories|VI.I.03 Identity Across Kubernetes, HPC and CephFS]].
 - **CephX is not encryption;** msgr2 secure mode encrypts.
 - **RWX is a Kubernetes access mode, not a CephX cap.**

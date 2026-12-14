@@ -1,12 +1,12 @@
 ---
-title: "量子比特状态与狄拉克记号"
+title: "II.E.02 量子比特状态与狄拉克记号"
 unlisted: true
 permalink: notes/quantum_computation/quantum_qubit_states_and_dirac_notation_zh
 ---
 
-[[quantum-qubit-states-and-dirac-notation_en|English]] · [[computing/quantum/qubits/index|量子比特与量子门]] · [[quantum-computation-overview_zh|量子计算]]
+[[quantum-qubit-states-and-dirac-notation_en|II.E.02 English]] · [[computing/quantum/qubits/index|II.E.00 量子比特与量子门]] · [[quantum-computation-overview_zh|II.E.01 量子计算]]
 
-后面所有笔记都要用到的记号：右矢与左矢、内积与外积、一个单量子比特状态需要满足什么条件，以及三组基（$Z$、$X$、$Y$）。这三组基在 [[quantum-single-qubit-gates-and-measurement_zh|单量子比特门与测量]] 中会作为 Pauli 门的本征态再次出现。
+后面所有笔记都要用到的记号：右矢与左矢、内积与外积、一个单量子比特状态需要满足什么条件，以及三组基（$Z$、$X$、$Y$）。这三组基在 [[quantum-single-qubit-gates-and-measurement_zh|II.E.03 单量子比特门与测量]] 中会作为 Pauli 门的本征态再次出现。
 
 ## 1. 右矢、左矢与内积
 
@@ -82,4 +82,4 @@ $$
 | $X$ | $\lvert+\rangle$、$\lvert-\rangle$ | $+1$、$-1$ |
 | $Y$ | $\lvert+i\rangle$、$\lvert-i\rangle$ | $+i$、$-i$ |
 
-在这些基之间切换的门（$H$、$S$）见 [[quantum-single-qubit-gates-and-measurement_zh#2. Hadamard 门与相位门|单量子比特门 §2]]。
+在这些基之间切换的门（$H$、$S$）见 [[quantum-single-qubit-gates-and-measurement_zh#2. Hadamard 门与相位门|II.E.03 单量子比特门 §2]]。

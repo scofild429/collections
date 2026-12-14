@@ -1,15 +1,15 @@
 ---
-title: "S/MIME: Signing and Encrypting E-mail with Certificates"
+title: "VI.A.06 S/MIME: Signing and Encrypting E-mail with Certificates"
 aliases:
   - S/MIME
 permalink: infra/cryptography_and_certificates/smime_email_encryption_en
 ---
 
-[[smime-email-encryption_zh|中文版]] · [[security/cryptography/pki/index|Public key infrastructure]] · [[identity-and-pki-overview_en|Identity and PKI Overview]]
+[[smime-email-encryption_zh|VI.A.06 中文版]] · [[security/cryptography/pki/index|VI.A.00 Public key infrastructure]] · [[identity-and-pki-overview_en|VI.A.01 Identity and PKI Overview]]
 
-S/MIME applies the building blocks from [[cryptography-fundamentals_en|Cryptography Fundamentals]] (signatures and hybrid encryption) and [[pki-and-x509-certificates_en|X.509 certificates]] to stored e-mail. This note explains signing and encryption, what stays visible, a hands-on test with `openssl cms`, and the setup of a university e-mail certificate in Thunderbird. Unlike TLS and SSH, S/MIME protects messages *at rest*, which is why it has no forward secrecy.
+S/MIME applies the building blocks from [[cryptography-fundamentals_en|VI.A.02 Cryptography Fundamentals]] (signatures and hybrid encryption) and [[pki-and-x509-certificates_en|VI.A.04 X.509 certificates]] to stored e-mail. This note explains signing and encryption, what stays visible, a hands-on test with `openssl cms`, and the setup of a university e-mail certificate in Thunderbird. Unlike TLS and SSH, S/MIME protects messages *at rest*, which is why it has no forward secrecy.
 
-![Panel ⑤ of the poster: S/MIME signing, encryption and Thunderbird setup](cryptography_ssh_workflow_a3.svg)
+![VI.A.03 Panel ⑤ of the poster: S/MIME signing, encryption and Thunderbird setup](cryptography_ssh_workflow_a3.svg)
 
 ## 1. What S/MIME is
 
@@ -39,7 +39,7 @@ Alice: random K → encrypt the message with K (AES-GCM or AES-CBC)
 Bob:   recover K with Bob's PRIVATE key → decrypt
 ```
 
-This is exactly the hybrid encryption of [[cryptography-fundamentals_en#6.2 Hybrid encryption|Cryptography Fundamentals]].
+This is exactly the hybrid encryption of [[cryptography-fundamentals_en#6.2 Hybrid encryption|VI.A.02 Cryptography Fundamentals]].
 
 - Alice needs Bob's **valid, trusted certificate with an encryption-capable key**: `keyEncipherment` for RSA, `keyAgreement` for EC. Some CAs issue separate signing and encryption certificates.
 - Thunderbird adds a "protected K" for **Alice's own certificate** so she can read her Sent folder.
@@ -48,7 +48,7 @@ This is exactly the hybrid encryption of [[cryptography-fundamentals_en#6.2 Hybr
 
 ## 4. Sign and encrypt together, and what stays visible
 
-- Clients normally **sign first, then encrypt** the signed message, so the signature (and the signer's identity) is hidden inside the encryption. Mind surreptitious forwarding ([[cryptography-fundamentals_en#8.1 What a valid signature does not prove|what a signature does not prove]]).
+- Clients normally **sign first, then encrypt** the signed message, so the signature (and the signer's identity) is hidden inside the encryption. Mind surreptitious forwarding ([[cryptography-fundamentals_en#8.1 What a valid signature does not prove|VI.A.02 what a signature does not prove]]).
 - **Visible even in an encrypted S/MIME mail:** `From`, `To`, `Cc`, `Date`, **`Subject`** (in classic S/MIME), the size and the server routing headers. Some clients implement *header protection* (a real Subject inside, a placeholder outside), but do not rely on it.
 - **EFAIL (2018)** exploited the malleability of CBC-mode `EnvelopedData` to exfiltrate plaintext through HTML content. Mitigations: AEAD (`AuthEnvelopedData` with AES-GCM, RFC 5083/5084, recommended by S/MIME 4.0) and not loading remote content in mail. Client support for `AuthEnvelopedData` varies.
 
@@ -78,7 +78,7 @@ openssl cms -verify -CAfile root.pem -in dec.eml
 
 ## 6. A university e-mail certificate in Thunderbird
 
-The university supplied a certificate, a private key, the chain, a combined certificate-plus-chain file and a `.p12`. Because the provider handed you the private key, the provider generated it ([[pki-and-x509-certificates_en#4. The CSR and who generates the key|consequences]]).
+The university supplied a certificate, a private key, the chain, a combined certificate-plus-chain file and a `.p12`. Because the provider handed you the private key, the provider generated it ([[pki-and-x509-certificates_en#4. The CSR and who generates the key|VI.A.04 consequences]]).
 
 **1. Check the material before importing.**
 

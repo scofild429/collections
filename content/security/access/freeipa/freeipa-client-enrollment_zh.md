@@ -1,12 +1,12 @@
 ---
-title: "FreeIPA 客户端注册：Rocky、Kubernetes 节点与 Ubuntu"
+title: "VI.E.05 FreeIPA 客户端注册：Rocky、Kubernetes 节点与 Ubuntu"
 unlisted: true
 permalink: infra/ssh_freeipa_and_kubernetes/freeipa_client_enrollment_zh
 ---
 
-[[freeipa-client-enrollment_en|English]] · [[security/access/freeipa/index|FreeIPA]] · [[identity-and-pki-overview_zh|身份与 PKI 总览]]
+[[freeipa-client-enrollment_en|VI.E.05 English]] · [[security/access/freeipa/index|VI.E.00 FreeIPA]] · [[identity-and-pki-overview_zh|VI.A.01 身份与 PKI 总览]]
 
-注册把一台 Linux 主机变成 IdM 客户端：它获得一个 Kerberos 身份，信任 IdM CA，并通过 SSSD 解析和认证 IdM 用户。本篇注册 Rocky Linux 10 主机、Kubernetes 节点和一台个人 Ubuntu 工作站，并介绍 automount 和重新注册。谁可以登录到哪里，由[[freeipa-users-groups-and-policy_zh|用户、组与访问策略]]中的策略决定；登录时 SSSD 内部发生了什么，见 [[linux-identity-sssd-nss-pam_zh|Linux 身份：SSSD、NSS 与 PAM]]。
+注册把一台 Linux 主机变成 IdM 客户端：它获得一个 Kerberos 身份，信任 IdM CA，并通过 SSSD 解析和认证 IdM 用户。本篇注册 Rocky Linux 10 主机、Kubernetes 节点和一台个人 Ubuntu 工作站，并介绍 automount 和重新注册。谁可以登录到哪里，由[[freeipa-users-groups-and-policy_zh|VI.E.06 用户、组与访问策略]]中的策略决定；登录时 SSSD 内部发生了什么，见 [[linux-identity-sssd-nss-pam_zh|VI.I.01 Linux 身份：SSSD、NSS 与 PAM]]。
 
 ## 1. 注册做了什么
 
@@ -16,10 +16,10 @@ permalink: infra/ssh_freeipa_and_kubernetes/freeipa_client_enrollment_zh
 - 写入 `/etc/sssd/sssd.conf`、`/etc/krb5.conf`、`/etc/ipa/ca.crt`、`/etc/ipa/default.conf` 和 `/etc/openldap/ldap.conf`；
 - 把 IdM 根 CA 加入系统信任库；
 - 配置 NSS 和 PAM（Rocky 上是 authselect 的 `sssd` 配置文件，Ubuntu 上是 `pam-auth-update`）；
-- 配置 OpenSSH（GSSAPI、来自 IdM 的用户 SSH 密钥、在 IdM 中发布主机密钥；见 [[ssh-host-and-user-keys_zh#8. FreeIPA 域中的 SSH|FreeIPA 域中的 SSH]]）；
+- 配置 OpenSSH（GSSAPI、来自 IdM 的用户 SSH 密钥、在 IdM 中发布主机密钥；见 [[ssh-host-and-user-keys_zh#8. FreeIPA 域中的 SSH|VI.D.01 FreeIPA 域中的 SSH]]）；
 - 配置 chrony，除非使用 `-N`。
 
-**前提：** **静态 FQDN** 主机名；A 和 PTR 记录；SRV 记录可以解析（见 [[freeipa-dns-records_zh|DNS 记录]]）；时间已同步；能出站访问 IdM 端口（见[[freeipa-server-installation_zh#2.1 端口|端口]]）。
+**前提：** **静态 FQDN** 主机名；A 和 PTR 记录；SRV 记录可以解析（见 [[freeipa-dns-records_zh|VI.E.02 DNS 记录]]）；时间已同步；能出站访问 IdM 端口（见[[freeipa-server-installation_zh#2.1 端口|VI.E.03 端口]]）。
 
 Red Hat 在 RHEL 10 的 *Installing Identity Management* 手册中公布受支持的客户端矩阵。Ubuntu 等其他发行版工作良好，但不受 Red Hat 支持。
 
@@ -51,7 +51,7 @@ sudo ipa-client-install --unattended --mkhomedir --password='ONE-TIME-PASSWORD' 
 | `--principal=… --password=…` | 用有权限用户的凭据注册，而不是一次性密码 |
 | `--enable-dns-updates` | 客户端自己更新 A/PTR 记录（GSS-TSIG；仅限集成 DNS） |
 | `--mkhomedir` | 首次登录时创建主目录（`oddjob-mkhomedir`） |
-| `--server` | 把客户端固定到指定服务器并禁用 DNS 发现：避免使用（见[[freeipa-replicas-and-topology_zh#5. 客户端如何得知新服务器\|原因]]） |
+| `--server` | 把客户端固定到指定服务器并禁用 DNS 发现：避免使用（见[[freeipa-replicas-and-topology_zh#5. 客户端如何得知新服务器\|VI.E.04 原因]]） |
 | `--ntp-server`、`-N` | 时间配置 |
 | `--force-join` | 覆盖已有主机条目重新注册 |
 | `--keytab=/etc/krb5.keytab` | 用已有的主机 keytab 非交互地重新注册 |
@@ -83,7 +83,7 @@ authselect current             # 必须选中 'sssd' 配置文件
 | 能带来 | 不能做 |
 |---|---|
 | 用 IdM 账户 SSH 登录节点，由 HBAC 和 sudo 规则控制 | 让 Pod 成为 IdM 客户端：容器看不到宿主机的 SSSD |
-| 每个节点的信任库中都有 IdM 根 CA（例如用于使用 IdM 证书的镜像仓库） | 向 Kubernetes API 认证用户（那是经由 Keycloak 的 OIDC：见[[identity-across-kubernetes-hpc-cephfs_zh\|跨系统身份]]） |
+| 每个节点的信任库中都有 IdM 根 CA（例如用于使用 IdM 证书的镜像仓库） | 向 Kubernetes API 认证用户（那是经由 Keycloak 的 OIDC：见[[identity-across-kubernetes-hpc-cephfs_zh\|VI.I.03 跨系统身份]]） |
 | 节点上数字 ID 对应一致的用户名和组名（CephFS 挂载、`hostPath`） | 改变 kubelet 或容器运行时 |
 
 ### 3.2 Kubespray 与主机名
@@ -188,10 +188,10 @@ ssh bob@k8s-w01.idm.example.com                # 从 bob 的工作站登录；�
 
 | 需求 | 做法 |
 |---|---|
-| 信任 IdM 的 TLS（LDAPS、HTTPS） | 用 ConfigMap 提供已验证的 `ca.crt`：见 [[kubernetes-trust-freeipa-ca_zh\|Kubernetes：信任 FreeIPA CA]] |
-| 解析 `*.idm.example.com`，访问服务器 | CoreDNS 转发和 NetworkPolicy 出站规则：见[[kubernetes-trust-freeipa-ca_zh#6. 从 Pod 到 FreeIPA 的网络路径\|从 Pod 出发的网络路径]] |
-| 查询用户、校验密码（JupyterHub、Keycloak） | 使用系统账户的 LDAPS：见[[freeipa-ldap-and-kerberos_zh#5. 应用绑定账户\|绑定账户]] |
-| 以用户的 UID/GID 运行 | 由 spawner 根据 IdM 设置 `runAsUser`/`runAsGroup`：见[[identity-across-kubernetes-hpc-cephfs_zh\|跨系统身份]] |
+| 信任 IdM 的 TLS（LDAPS、HTTPS） | 用 ConfigMap 提供已验证的 `ca.crt`：见 [[kubernetes-trust-freeipa-ca_zh\|VI.F.01 Kubernetes：信任 FreeIPA CA]] |
+| 解析 `*.idm.example.com`，访问服务器 | CoreDNS 转发和 NetworkPolicy 出站规则：见[[kubernetes-trust-freeipa-ca_zh#6. 从 Pod 到 FreeIPA 的网络路径\|VI.F.01 从 Pod 出发的网络路径]] |
+| 查询用户、校验密码（JupyterHub、Keycloak） | 使用系统账户的 LDAPS：见[[freeipa-ldap-and-kerberos_zh#5. 应用绑定账户\|VI.E.07 绑定账户]] |
+| 以用户的 UID/GID 运行 | 由 spawner 根据 IdM 设置 `runAsUser`/`runAsGroup`：见[[identity-across-kubernetes-hpc-cephfs_zh\|VI.I.03 跨系统身份]] |
 
 ## 4. 个人 Ubuntu 工作站（Ubuntu 26.04 LTS）
 
@@ -248,7 +248,7 @@ kinit alice@IDM.EXAMPLE.COM
 ssh -o GSSAPIAuthentication=yes alice@node01.idm.example.com
 ```
 
-`tee` 命令会替换 `/etc/krb5.conf`；如果该文件已经配置了其他领域，就不要用这个方式。要使用 Web UI，按[[freeipa-certificate-authority_zh#5. 建立对 IdM CA 的初始信任|证书颁发机构第 5 节]]信任 IdM CA（复制、比对指纹、安装）。
+`tee` 命令会替换 `/etc/krb5.conf`；如果该文件已经配置了其他领域，就不要用这个方式。要使用 Web UI，按[[freeipa-certificate-authority_zh#5. 建立对 IdM CA 的初始信任|VI.E.08 证书颁发机构第 5 节]]信任 IdM CA（复制、比对指纹、安装）。
 
 ## 5. Automount（NFS 主目录）
 

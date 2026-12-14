@@ -1,9 +1,9 @@
 ---
-title: "inotify: File Watcher Limit"
+title: "VII.A.04 inotify: File Watcher Limit"
 permalink: notes/linux_handbook/linux_inotify_watch_limit_en
 ---
 
-[[linux-inotify-watch-limit_zh|中文版]] · [[systems/linux/administration/index|Linux administration]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[linux-inotify-watch-limit_zh|VII.A.04 中文版]] · [[systems/linux/administration/index|VII.A.00 Linux administration]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
 What the error *"System limit for number of file watchers reached"* means, how to check the limits, and how to raise one permanently with a `sysctl.d` file.
 

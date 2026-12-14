@@ -1,12 +1,12 @@
 ---
-title: "双量子比特门与纠缠"
+title: "II.E.04 双量子比特门与纠缠"
 unlisted: true
 permalink: notes/quantum_computation/quantum_two_qubit_gates_and_entanglement_zh
 ---
 
-[[quantum-two-qubit-gates-and-entanglement_en|English]] · [[computing/quantum/qubits/index|量子比特与量子门]] · [[quantum-computation-overview_zh|量子计算]]
+[[quantum-two-qubit-gates-and-entanglement_en|II.E.04 English]] · [[computing/quantum/qubits/index|II.E.00 量子比特与量子门]] · [[quantum-computation-overview_zh|II.E.01 量子计算]]
 
-如何用张量积组合多个量子比特，什么样的态是纠缠态，CNOT 门，以及四个 Bell 态。Bell 态正是 [[quantum-teleportation_zh|量子隐形传态]] 所消耗的资源。
+如何用张量积组合多个量子比特，什么样的态是纠缠态，CNOT 门，以及四个 Bell 态。Bell 态正是 [[quantum-teleportation_zh|II.F.01 量子隐形传态]] 所消耗的资源。
 
 ## 1. 张量积
 
@@ -37,7 +37,7 @@ $$
 | 态 | 能否写成 $\lvert a\rangle\otimes\lvert b\rangle$？ | 类型 |
 |---|---|---|
 | $\lvert0\rangle\otimes\lvert+\rangle$ | 能 | 积态 |
-| $\lvert\varphi^{00}\rangle$（[[#4. Bell 态\|§4]]） | 不能 | 纠缠态 |
+| $\lvert\varphi^{00}\rangle$（[[#4. Bell 态\|II.E.04 §4]]） | 不能 | 纠缠态 |
 
 ## 3. 受控非门（CNOT）
 
@@ -93,4 +93,4 @@ A: |i⟩ ──H──●──
 B: |j⟩ ─────⊕──
 ```
 
-把这个线路倒过来运行（先 CNOT，再 $H$，然后测量）就是 [[quantum-teleportation_zh#3. 测量与纠正|隐形传态 §3]] 中使用的 Bell 测量。
+把这个线路倒过来运行（先 CNOT，再 $H$，然后测量）就是 [[quantum-teleportation_zh#3. 测量与纠正|II.F.01 隐形传态 §3]] 中使用的 Bell 测量。

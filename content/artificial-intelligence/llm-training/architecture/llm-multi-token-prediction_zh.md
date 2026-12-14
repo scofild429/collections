@@ -1,12 +1,12 @@
 ---
-title: "多 token 预测"
+title: "I.C.05 多 token 预测"
 unlisted: true
 permalink: ai/llm_training/llm_multi_token_prediction_zh
 ---
 
-[[llm-multi-token-prediction_en|English]] · [[artificial-intelligence/llm-training/architecture/index|模型架构]] · [[llm-training-overview_zh|LLM 训练总览]]
+[[llm-multi-token-prediction_en|I.C.05 English]] · [[artificial-intelligence/llm-training/architecture/index|I.C.00 模型架构]] · [[llm-training-overview_zh|I.C.01 LLM 训练总览]]
 
-多 token 预测（multi-token prediction，MTP）训练模型预测之后的多个 token，而不只是下一个。本篇先区分 MTP 与推测解码，再介绍一个尚未验证的研究设想：在共享主干上同时放置 MTP 头和价值头，以及这种设想需要如何评估。actor-critic 共享主干的一般讨论见 [[rl-policy-gradient-and-actor-critic_zh#6. 共享网络还是分离网络|策略梯度与 Actor-Critic]]。
+多 token 预测（multi-token prediction，MTP）训练模型预测之后的多个 token，而不只是下一个。本篇先区分 MTP 与推测解码，再介绍一个尚未验证的研究设想：在共享主干上同时放置 MTP 头和价值头，以及这种设想需要如何评估。actor-critic 共享主干的一般讨论见 [[rl-policy-gradient-and-actor-critic_zh#6. 共享网络还是分离网络|I.B.02 策略梯度与 Actor-Critic]]。
 
 ## 1. MTP 与推测解码
 
@@ -51,4 +51,4 @@ next prefix s_(t+1) -> value estimate -> detached TD target for V(s_t)
 
 与两个完整主干相比，这个设想也许能节省内存，但节省多少、学习质量如何，都需要实测。自举并不能准确揭示是哪个 token 导致了奖励，MTP 也不保证更好的规划或更低的方差。不存在公认的“黄金”损失比例，也没有普遍的理由把价值系数固定为 `0.1`。
 
-应当与标准的共享主干 actor-critic 以及合适的 PPO 或 GRPO 基线比较（[[llm-rl-fine-tuning-with-ppo_zh|PPO]]、[[llm-grpo_zh|GRPO]]）。测量奖励、留出集上的语言质量、价值校准、内存和吞吐量。在声称有收益之前，先对 MTP 损失、目标更新策略和损失权重做消融实验。
+应当与标准的共享主干 actor-critic 以及合适的 PPO 或 GRPO 基线比较（[[llm-rl-fine-tuning-with-ppo_zh|I.E.01 PPO]]、[[llm-grpo_zh|I.E.02 GRPO]]）。测量奖励、留出集上的语言质量、价值校准、内存和吞吐量。在声称有收益之前，先对 MTP 损失、目标更新策略和损失权重做消融实验。

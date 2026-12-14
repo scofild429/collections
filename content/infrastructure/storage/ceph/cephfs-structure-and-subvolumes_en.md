@@ -1,13 +1,13 @@
 ---
-title: "CephFS Structure and Subvolumes"
+title: "III.E.10 CephFS Structure and Subvolumes"
 permalink: ceph/cephfs_structure_and_subvolumes_en
 ---
 
-[[cephfs-structure-and-subvolumes_zh|中文版]] · [[infrastructure/storage/ceph/index|Ceph]] · [[ceph-overview_en|Ceph Overview]]
+[[cephfs-structure-and-subvolumes_zh|III.E.10 中文版]] · [[infrastructure/storage/ceph/index|III.E.00 Ceph]] · [[ceph-overview_en|III.E.01 Ceph Overview]]
 
-CephFS is a POSIX file system whose metadata is served by MDS daemons and whose bytes are RADOS objects. The same thing can be described in three ways: as volumes and subvolumes (management), as a directory tree (file system), and as pools and objects (RADOS storage). This note lines up those three views, shows how a volume owns its pools and how a path becomes objects, follows one write step by step, and lists the commands for file systems, MDS daemons, subvolumes and snapshots. It follows panels ② and ⑤ of *Ceph at a glance* and sections 09 and 10 of the *Ceph administration* sheet. Mounting is in [[cephfs-mounting-and-permissions_en|CephFS Mounting and Permissions]].
+CephFS is a POSIX file system whose metadata is served by MDS daemons and whose bytes are RADOS objects. The same thing can be described in three ways: as volumes and subvolumes (management), as a directory tree (file system), and as pools and objects (RADOS storage). This note lines up those three views, shows how a volume owns its pools and how a path becomes objects, follows one write step by step, and lists the commands for file systems, MDS daemons, subvolumes and snapshots. It follows panels ② and ⑤ of *Ceph at a glance* and sections 09 and 10 of the *Ceph administration* sheet. Mounting is in [[cephfs-mounting-and-permissions_en|III.E.11 CephFS Mounting and Permissions]].
 
-![Ceph at a glance, panel ②: three views of CephFS, and one write step by step](ceph_structure.svg)
+![III.E.02 Ceph at a glance, panel ②: three views of CephFS, and one write step by step](ceph_structure.svg)
 
 ## 1. Three views of CephFS
 
@@ -21,7 +21,7 @@ Panel ② lines up items that are the same or map onto each other; every arrow s
 | Below a subvolume, view 1 stops: apps just see ordinary directories and files | **Sub-directories and files**, METADATA: names, sizes, owners, permissions, layout (= inodes), owned and cached by the MDS | the MDS stores them in the **metadata pool**: replicated, ideally on SSD; 1 object per directory fragment `<dir ino>.<frag>`, entries stored as omap, plus each MDS's journal. 1 directory → 1+ objects |
 | — | **File contents**, DATA: the bytes, cut into objects by the file layout (4 MB each by default); each file has one byte stream | the client stripes them into the **data pool(s)**: replicated by default, EC pools can be added; objects `<file ino>.<chunk>`, e.g. `10000000abc.00000000` = first 4 MB. 1 file → 0..n objects |
 
-Below the pools, view 3 continues as in [[ceph-data-placement_en#1. The data path|the data path]]: a RADOS object (name + bytes + xattrs + omap; RADOS knows objects only, no files and no directories) → PG → OSDs → BlueStore → disk.
+Below the pools, view 3 continues as in [[ceph-data-placement_en#1. The data path|III.E.05 the data path]]: a RADOS object (name + bytes + xattrs + omap; RADOS knows objects only, no files and no directories) → PG → OSDs → BlueStore → disk.
 
 **Who runs each view:**
 
@@ -57,7 +57,7 @@ Example: `/volumes/grp1/sub1/<uuid>/report.pdf` (10 MB):
 
 - **Group / subvolume** = directory + quota, snapshots, permissions.
 - `--pool_layout`: data goes to another data pool: the only setting that changes where the data physically goes.
-- `--namespace-isolated`: own RADOS namespace in the same pool, for access control (CephX); same PGs ([[ceph-data-placement_en#7. Namespaces vs placement groups|namespaces vs PGs]]).
+- `--namespace-isolated`: own RADOS namespace in the same pool, for access control (CephX); same PGs ([[ceph-data-placement_en#7. Namespaces vs placement groups|III.E.05 namespaces vs PGs]]).
 - `ceph fs volume create` creates pools + MDS automatically; `ceph fs new` needs the pools to exist first.
 
 ## 3. One write, step by step

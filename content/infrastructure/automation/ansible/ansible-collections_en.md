@@ -1,13 +1,13 @@
 ---
-title: "Ansible Collections"
+title: "III.A.12 Ansible Collections"
 permalink: infra/ansible/ansible_collections_en
 ---
 
-[[ansible-collections_zh|中文版]] · [[infrastructure/automation/ansible/index|Ansible]] · [[ansible-overview_en|Ansible Overview]]
+[[ansible-collections_zh|III.A.12 中文版]] · [[infrastructure/automation/ansible/index|III.A.00 Ansible]] · [[ansible-overview_en|III.A.01 Ansible Overview]]
 
 A collection is a named, versioned package of Ansible content: roles, modules and plugins under one `namespace.collection` name. This note covers what a collection contains, how its content is named, how Ansible resolves short names, how to install collections and roles with `ansible-galaxy`, how content from different collections combines, and a worked design for an HPC collection. It follows the collection half of panel O of the poster.
 
-![Panel O of the poster: roles, includes and collections](ansible_summary_a3_page2.svg)
+![III.A.07 Panel O of the poster: roles, includes and collections](ansible_summary_a3_page2.svg)
 
 ## 1. What a collection is
 
@@ -63,11 +63,11 @@ The names `inspect_network` and `configure_rdma` are **hypothetical custom modul
 | Custom network-inspection module | `mylab.infrastructure.inspect_network` |
 | Custom RDMA module | `mylab.infrastructure.configure_rdma` |
 
-For roles and modules, these names follow the pattern `namespace.collection.item` (the module form is explained in [[ansible-modules_en#2. Fully qualified collection names|FQCN]]).
+For roles and modules, these names follow the pattern `namespace.collection.item` (the module form is explained in [[ansible-modules_en#2. Fully qualified collection names|III.A.05 FQCN]]).
 
 ## 3. Are collections mandatory?
 
-**No.** You can write a standalone role in a project's `roles/` directory ([[ansible-roles_en#2. Role directory layout|role layout]]). You can also load custom modules from configured local module paths such as a project's `library/` directory.
+**No.** You can write a standalone role in a project's `roles/` directory ([[ansible-roles_en#2. Role directory layout|III.A.11 role layout]]). You can also load custom modules from configured local module paths such as a project's `library/` directory.
 
 Collections become particularly useful when you want to **version, share, and distribute** related content consistently across projects or teams.
 
@@ -165,7 +165,7 @@ Panel O's version installs three collections with `ansible-galaxy collection ins
 |---|---|
 | `ansible.posix` | `sysctl`, `mount`, `authorized_key`, `firewalld` |
 | `community.general` | `modprobe`, `timezone`, `nmcli`, `lvol` |
-| `kubernetes.core` | `k8s`, `k8s_info`, `helm` ([[helm-automation-with-ansible_en\|Helm automation]]) |
+| `kubernetes.core` | `k8s`, `k8s_info`, `helm` ([[helm-automation-with-ansible_en\|III.D.09 Helm automation]]) |
 
 For reproducibility, **pin and test versions** compatible with your Ansible Core release and target platforms. Collections can also declare other **collection dependencies** in their `galaxy.yml` metadata.
 
@@ -239,7 +239,7 @@ This cross-collection invocation requires `anotherteam.monitoring` to be install
         proto: tcp
 ```
 
-Here the two roles run before the two tasks, because play-level `roles:` run before `tasks:` ([[ansible-play-execution-and-results_en#1. Order inside one play|order inside one play]]).
+Here the two roles run before the two tasks, because play-level `roles:` run before `tasks:` ([[ansible-play-execution-and-results_en#1. Order inside one play|III.A.06 order inside one play]]).
 
 ```mermaid
 flowchart LR
@@ -318,7 +318,7 @@ flowchart TD
     SC --> V["Vendor CLI, NETCONF, or API modules"]
 ```
 
-**Networking caution:** RoCE requires hardware and network-specific support. Configuring PFC, ECN, QoS, and switch buffers is vendor- and operating-system-dependent. A regular Linux package module does not configure switch ASICs. Use compatible vendor modules or supported interfaces; do not assume every Ethernet switch exposes the same automation API. The settings that must agree between hosts and switches are listed in [[roce-configuration-and-troubleshooting_en#4. Settings that must agree|RoCE settings that must agree]].
+**Networking caution:** RoCE requires hardware and network-specific support. Configuring PFC, ECN, QoS, and switch buffers is vendor- and operating-system-dependent. A regular Linux package module does not configure switch ASICs. Use compatible vendor modules or supported interfaces; do not assume every Ethernet switch exposes the same automation API. The settings that must agree between hosts and switches are listed in [[roce-configuration-and-troubleshooting_en#4. Settings that must agree|IV.K.06 RoCE settings that must agree]].
 
 ## 8. References
 

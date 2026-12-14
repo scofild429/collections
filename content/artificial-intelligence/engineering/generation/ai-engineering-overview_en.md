@@ -1,11 +1,11 @@
 ---
-title: "AI Engineering Overview"
+title: "I.F.01 AI Engineering Overview"
 permalink: ai/ai_engineering/ai_engineering_overview_en
 ---
 
-[[ai-engineering-overview_zh|中文版]] · [[artificial-intelligence/engineering/generation/index|Text generation]] · [[artificial-intelligence/engineering/index|AI Engineering]]
+[[ai-engineering-overview_zh|I.F.01 中文版]] · [[artificial-intelligence/engineering/generation/index|I.F.00 Text generation]] · [[artificial-intelligence/engineering/index|I.F–I.– AI Engineering]]
 
-Building applications on top of language models: prompting, embeddings and vector search, the vector databases behind them, and agents that call tools, keep state and run through middleware. This overview shows how the topics connect, the three kinds of memory they use, a reading order, and the software versions of the examples. How the models themselves are trained is in [[artificial-intelligence/llm-training/index|LLM Training]].
+Building applications on top of language models: prompting, embeddings and vector search, the vector databases behind them, and agents that call tools, keep state and run through middleware. This overview shows how the topics connect, the three kinds of memory they use, a reading order, and the software versions of the examples. How the models themselves are trained is in [[artificial-intelligence/llm-training/index|I.C–E.– LLM Training]].
 
 ## 1. How the topics connect
 
@@ -33,20 +33,20 @@ The **embedding notes** explain how to retrieve relevant information. The **agen
 
 | Mechanism | What it holds | Purpose | Note |
 |---|---|---|---|
-| Vector storage | Document embeddings and, depending on the example, text and metadata | Retrieve semantically related information | [[vector-search-and-vector-databases_en\|Vector Search and Vector Databases]] |
-| Agent state | Messages and custom fields such as `first` and `second` | Represent the current conversation and working values | [[langchain-agents-tools-and-state_en#2. Custom state in the math agent\|Custom state]] |
-| Checkpointer | Agent state associated with a thread | Carry state across invocations; the in-memory examples last only as long as the process | [[langchain-agents-tools-and-state_en#4. Checkpointing and the interactive loop\|Checkpointing]] |
+| Vector storage | Document embeddings and, depending on the example, text and metadata | Retrieve semantically related information | [[vector-search-and-vector-databases_en\|I.G.02 Vector Search and Vector Databases]] |
+| Agent state | Messages and custom fields such as `first` and `second` | Represent the current conversation and working values | [[langchain-agents-tools-and-state_en#2. Custom state in the math agent\|I.I.01 Custom state]] |
+| Checkpointer | Agent state associated with a thread | Carry state across invocations; the in-memory examples last only as long as the process | [[langchain-agents-tools-and-state_en#4. Checkpointing and the interactive loop\|I.I.01 Checkpointing]] |
 
-Middleware controls how the agent operates: when calls run, which tools are allowed, how failures are handled and what gets logged ([[langchain-agent-middleware_en|LangChain Agent Middleware]]).
+Middleware controls how the agent operates: when calls run, which tools are allowed, how failures are handled and what gets logged ([[langchain-agent-middleware_en|I.I.02 LangChain Agent Middleware]]).
 
 ## 3. Reading order
 
-1. [[prompting-and-generation-controls_en|Language Models, Prompting and Generation Controls]]: the basics for using a model.
-2. [[embeddings-and-semantic-similarity_en|Embeddings and Semantic Similarity]], then [[vector-search-and-vector-databases_en|Vector Search and Vector Databases]] and [[embeddings-in-sqlite_en|Storing Embeddings in SQLite]].
-3. [[milvus-labs_en|Milvus Labs]] and [[qdrant-distributed-labs_en|Qdrant Distributed Labs]], when you want to run a vector database yourself. Milvus on Kubernetes is in [[k8s-milvus-on-kind-with-helm_en|Milvus on a Local kind Cluster with Helm]].
-4. [[langchain-agents-tools-and-state_en|LangChain Agents, Tools and State]]: tools, custom state and checkpointing.
-5. [[langchain-agent-middleware_en|LangChain Agent Middleware]], ending with the combined customer-support example.
-6. [[langgraph-interrupts_en|LangGraph Interrupts]]: pausing a graph for human input.
+1. [[prompting-and-generation-controls_en|I.F.02 Language Models, Prompting and Generation Controls]]: the basics for using a model.
+2. [[embeddings-and-semantic-similarity_en|I.G.01 Embeddings and Semantic Similarity]], then [[vector-search-and-vector-databases_en|I.G.02 Vector Search and Vector Databases]] and [[embeddings-in-sqlite_en|I.G.03 Storing Embeddings in SQLite]].
+3. [[milvus-labs_en|I.H.01 Milvus Labs]] and [[qdrant-distributed-labs_en|I.H.02 Qdrant Distributed Labs]], when you want to run a vector database yourself. Milvus on Kubernetes is in [[k8s-milvus-on-kind-with-helm_en|I.H.03 Milvus on a Local kind Cluster with Helm]].
+4. [[langchain-agents-tools-and-state_en|I.I.01 LangChain Agents, Tools and State]]: tools, custom state and checkpointing.
+5. [[langchain-agent-middleware_en|I.I.02 LangChain Agent Middleware]], ending with the combined customer-support example.
+6. [[langgraph-interrupts_en|I.I.03 LangGraph Interrupts]]: pausing a graph for human input.
 
 ## 4. Environment of the examples
 
@@ -71,6 +71,6 @@ Supporting packages in the lock file:
 
 - The embedding examples import packages that the project did not declare: `sentence_transformers`, `langchain_community`, `pymilvus` and NumPy, plus FAISS for the FAISS example.
 - The model-backed examples need an API key in `OPENAI_API_KEY` (or the client configuration used in the source).
-- The Milvus example needs a running server ([[milvus-labs_en|Milvus Labs]]).
+- The Milvus example needs a running server ([[milvus-labs_en|I.H.01 Milvus Labs]]).
 
 The code that these notes mark as checked was run on 2026-12-11 with Python 3.13, NumPy 2.5.4 and LangGraph 1.3.2.

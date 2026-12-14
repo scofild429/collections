@@ -1,11 +1,11 @@
 ---
-title: "Two-Qubit Gates and Entanglement"
+title: "II.E.04 Two-Qubit Gates and Entanglement"
 permalink: notes/quantum_computation/quantum_two_qubit_gates_and_entanglement_en
 ---
 
-[[quantum-two-qubit-gates-and-entanglement_zh|中文版]] · [[computing/quantum/qubits/index|Qubits and gates]] · [[quantum-computation-overview_en|Quantum Computation]]
+[[quantum-two-qubit-gates-and-entanglement_zh|II.E.04 中文版]] · [[computing/quantum/qubits/index|II.E.00 Qubits and gates]] · [[quantum-computation-overview_en|II.E.01 Quantum Computation]]
 
-How several qubits are combined with the tensor product, what makes a state entangled, the CNOT gate, and the four Bell states. Bell states are the resource that [[quantum-teleportation_en|Quantum Teleportation]] consumes.
+How several qubits are combined with the tensor product, what makes a state entangled, the CNOT gate, and the four Bell states. Bell states are the resource that [[quantum-teleportation_en|II.F.01 Quantum Teleportation]] consumes.
 
 ## 1. Tensor products
 
@@ -36,7 +36,7 @@ A bipartite **pure state** is a product state if it can be written as $|a\rangle
 | State | Can be written as $\lvert a\rangle\otimes\lvert b\rangle$? | Kind |
 |---|---|---|
 | $\lvert0\rangle\otimes\lvert+\rangle$ | Yes | Product |
-| $\lvert\varphi^{00}\rangle$ ([[#4. Bell states\|§4]]) | No | Entangled |
+| $\lvert\varphi^{00}\rangle$ ([[#4. Bell states\|II.E.04 §4]]) | No | Entangled |
 
 ## 3. Controlled-NOT (CNOT)
 
@@ -92,4 +92,4 @@ A: |i⟩ ──H──●──
 B: |j⟩ ─────⊕──
 ```
 
-Running this circuit backwards (CNOT, then $H$, then measure) is the Bell measurement used in [[quantum-teleportation_en#3. Measurement and correction|Teleportation §3]].
+Running this circuit backwards (CNOT, then $H$, then measure) is the Bell measurement used in [[quantum-teleportation_en#3. Measurement and correction|II.F.01 Teleportation §3]].

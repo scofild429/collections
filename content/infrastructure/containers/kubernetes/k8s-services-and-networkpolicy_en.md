@@ -1,15 +1,15 @@
 ---
-title: "Kubernetes Services and NetworkPolicy"
+title: "III.C.10 Kubernetes Services and NetworkPolicy"
 permalink: notes/kubernetes_and_docker/k8s_services_and_networkpolicy_en
 ---
 
-[[k8s-services-and-networkpolicy_zh|中文版]] · [[infrastructure/containers/kubernetes/index|Kubernetes]] · [[kubernetes-and-docker-overview_en|Kubernetes and Docker Overview]]
+[[k8s-services-and-networkpolicy_zh|III.C.10 中文版]] · [[infrastructure/containers/kubernetes/index|III.C.00 Kubernetes]] · [[kubernetes-and-docker-overview_en|III.C.01 Kubernetes and Docker Overview]]
 
-How a Service gives a changing set of Pods one stable address, what the three port fields mean, and how NetworkPolicy restricts traffic between Pods. HTTP routing from outside the cluster is in [[k8s-ingress_en|Ingress]]; generating Services from the command line is in [[k8s-imperative-kubectl-commands_en|Imperative kubectl]].
+How a Service gives a changing set of Pods one stable address, what the three port fields mean, and how NetworkPolicy restricts traffic between Pods. HTTP routing from outside the cluster is in [[k8s-ingress_en|III.C.11 Ingress]]; generating Services from the command line is in [[k8s-imperative-kubectl-commands_en|III.C.04 Imperative kubectl]].
 
 ## 1. Services
 
-A Service provides a stable abstraction over endpoints, often Pods selected by [[k8s-labels-selectors-and-annotations_en#2. Selectors|label selector]]. Most Services have a stable virtual IP and DNS name; headless Services (`clusterIP: None`) and `ExternalName` are exceptions. Traffic distribution depends on the implementation and policies; it is not necessarily perfectly even. See [Services](https://kubernetes.io/docs/concepts/services-networking/service/).
+A Service provides a stable abstraction over endpoints, often Pods selected by [[k8s-labels-selectors-and-annotations_en#2. Selectors|III.C.03 label selector]]. Most Services have a stable virtual IP and DNS name; headless Services (`clusterIP: None`) and `ExternalName` are exceptions. Traffic distribution depends on the implementation and policies; it is not necessarily perfectly even. See [Services](https://kubernetes.io/docs/concepts/services-networking/service/).
 
 | Type | Purpose |
 |---|---|
@@ -33,7 +33,7 @@ flowchart LR
 | `targetPort` | The backend port traffic is sent to (a number or a named container port) |
 | `containerPort` | Documents a port in the Pod spec and can name it; it does not start a listener or publish a host port |
 
-These numbers do not all need to match. A worked example with different numbers is in [[k8s-imperative-kubectl-commands_en#2. Generate and apply a Deployment and Service|Imperative kubectl §2]].
+These numbers do not all need to match. A worked example with different numbers is in [[k8s-imperative-kubectl-commands_en#2. Generate and apply a Deployment and Service|III.C.04 Imperative kubectl §2]].
 
 ## 3. NetworkPolicy
 

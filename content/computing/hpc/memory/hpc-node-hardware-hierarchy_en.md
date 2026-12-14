@@ -1,11 +1,11 @@
 ---
-title: "HPC Node Hardware Hierarchy"
+title: "II.B.01 HPC Node Hardware Hierarchy"
 permalink: notes/hpc/hpc_node_hardware_hierarchy_en
 ---
 
-[[hpc-node-hardware-hierarchy_zh|中文版]] · [[computing/hpc/memory/index|Node memory]] · [[hpc-overview_en|HPC Overview]]
+[[hpc-node-hardware-hierarchy_zh|II.B.01 中文版]] · [[computing/hpc/memory/index|II.B.00 Node memory]] · [[hpc-overview_en|II.A.01 HPC Overview]]
 
-The layers between a whole cluster and the hardware thread the OS schedules, and what each name means. How memory is attached to these layers is in [[hpc-numa-and-cache-coherence_en|NUMA and Cache Coherence]]; how programs spread over them is in [[hpc-openmp-and-mpi_en|OpenMP and MPI]].
+The layers between a whole cluster and the hardware thread the OS schedules, and what each name means. How memory is attached to these layers is in [[hpc-numa-and-cache-coherence_en|II.B.02 NUMA and Cache Coherence]]; how programs spread over them is in [[hpc-openmp-and-mpi_en|II.C.01 OpenMP and MPI]].
 
 ## 1. From cluster to hardware thread
 
@@ -21,7 +21,7 @@ flowchart TD
   CO --> HT["Hardware threads (SMT), e.g. 2 per core"]
 ```
 
-The network interface connects nodes; RoCE is explained in [[rdma-roce-overview_en|RDMA and RoCE]].
+The network interface connects nodes; RoCE is explained in [[rdma-roce-overview_en|IV.K.01 RDMA and RoCE]].
 
 ## 2. Terms
 
@@ -37,5 +37,5 @@ The network interface connects nodes; RoCE is explained in [[rdma-roce-overview_
 
 ## 3. SMT and memory controllers
 
-- Intel **Hyper-Threading** is one SMT implementation, usually 2 threads per core. SMT helps hide stalls but does not double compute; for FLOP-bound HPC codes it is often disabled or left unused (see [[hpc-peak-flops-and-roofline_en#3. Theoretical peak FLOP/s|why it adds no peak FLOP/s]]).
+- Intel **Hyper-Threading** is one SMT implementation, usually 2 threads per core. SMT helps hide stalls but does not double compute; for FLOP-bound HPC codes it is often disabled or left unused (see [[hpc-peak-flops-and-roofline_en#3. Theoretical peak FLOP/s|II.A.03 why it adds no peak FLOP/s]]).
 - Modern CPUs have **integrated memory controllers**. The old design with a separate "northbridge" memory controller is historical.

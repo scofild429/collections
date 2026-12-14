@@ -1,11 +1,11 @@
 ---
-title: "Imperative kubectl and Dry Runs"
+title: "III.C.04 Imperative kubectl and Dry Runs"
 permalink: notes/kubernetes_and_docker/k8s_imperative_kubectl_commands_en
 ---
 
-[[k8s-imperative-kubectl-commands_zh|中文版]] · [[infrastructure/containers/kubernetes/index|Kubernetes]] · [[kubernetes-and-docker-overview_en|Kubernetes and Docker Overview]]
+[[k8s-imperative-kubectl-commands_zh|III.C.04 中文版]] · [[infrastructure/containers/kubernetes/index|III.C.00 Kubernetes]] · [[kubernetes-and-docker-overview_en|III.C.01 Kubernetes and Docker Overview]]
 
-Using `kubectl create`, `expose` and dry runs to generate manifests instead of writing them by hand, and the port flags that are easy to mix up. What the Service port fields mean is in [[k8s-services-and-networkpolicy_en#2. port, targetPort and containerPort|Services §2]].
+Using `kubectl create`, `expose` and dry runs to generate manifests instead of writing them by hand, and the port flags that are easy to mix up. What the Service port fields mean is in [[k8s-services-and-networkpolicy_en#2. port, targetPort and containerPort|III.C.10 Services §2]].
 
 ## 1. Client versus server dry run
 

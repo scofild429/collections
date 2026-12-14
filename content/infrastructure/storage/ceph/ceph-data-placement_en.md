@@ -1,13 +1,13 @@
 ---
-title: "Ceph Data Placement"
+title: "III.E.05 Ceph Data Placement"
 permalink: ceph/ceph_data_placement_en
 ---
 
-[[ceph-data-placement_zh|中文版]] · [[infrastructure/storage/ceph/index|Ceph]] · [[ceph-overview_en|Ceph Overview]]
+[[ceph-data-placement_zh|III.E.05 中文版]] · [[infrastructure/storage/ceph/index|III.E.00 Ceph]] · [[ceph-overview_en|III.E.01 Ceph Overview]]
 
 Every Ceph interface ends up as RADOS objects, and every object lands on disks through the same chain: **object → pool → placement group → CRUSH → OSDs → BlueStore → disk**. Pools set the policy, PGs are the unit of management, RADOS objects are the unit of data, and OSDs store it on disk. This note follows panels ①, ③ and ⑧ of the *Ceph at a glance* poster and the "Data path" strip of the *Ceph administration* sheet.
 
-![Ceph at a glance, panel ① the data path and panel ③ replicated vs erasure coding](ceph_structure.svg)
+![III.E.02 Ceph at a glance, panel ① the data path and panel ③ replicated vs erasure coding](ceph_structure.svg)
 
 ## 1. The data path
 
@@ -39,7 +39,7 @@ A pool is a logical container plus a protection policy, one per use case:
 - **`pg_num`**: the number of PGs, tuned by the PG autoscaler;
 - one **application** tag: `rbd`, `cephfs` or `rgw`.
 
-Pools share all OSDs; they do not partition the hardware. The *Ceph Overview* poster (section 04) shows four example pools side by side on the same six OSDs: `rgw.buckets.data` (RGW data pool), `rbd` (RBD pool), `cephfs_metadata` (replicated only) and `cephfs_data`, each with its own PGs (PG 1.0, 1.1 … in pool 1, PG 2.0 … in pool 2, and so on), its own PG count, policy and CRUSH rule. Creating and tuning pools: [[ceph-osd-pool-and-pg-administration_en#2. Pools, erasure coding and quotas|pool commands]].
+Pools share all OSDs; they do not partition the hardware. The *Ceph Overview* poster (section 04) shows four example pools side by side on the same six OSDs: `rgw.buckets.data` (RGW data pool), `rbd` (RBD pool), `cephfs_metadata` (replicated only) and `cephfs_data`, each with its own PGs (PG 1.0, 1.1 … in pool 1, PG 2.0 … in pool 2, and so on), its own PG count, policy and CRUSH rule. Creating and tuning pools: [[ceph-osd-pool-and-pg-administration_en#2. Pools, erasure coding and quotas|III.E.18 pool commands]].
 
 ## 4. Placement groups
 
@@ -60,12 +60,12 @@ Cardinalities that the posters do not draw as arrows:
 
 - CRUSH computes PG → OSDs from the pool's rule and the cluster topology (OSDMap); there is **no lookup table** and no central server. Clients compute the placement themselves.
 - Each copy lands in a different failure domain (e.g. host). Example: `PG 4.1f → [osd.1 (primary), osd.9, osd.14]`.
-- The result is the PG's **up set**, such as `[3, 7, 12]`. Normally it is also the **acting set**, the OSDs that actually serve the PG: the primary serves client I/O and replicates to the rest. While data moves, the two can differ, and the PG shows as `remapped` ([[ceph-failure-and-recovery_en#5. Cluster, OSD and PG states|PG states]]); `ceph pg map PGID` prints both.
+- The result is the PG's **up set**, such as `[3, 7, 12]`. Normally it is also the **acting set**, the OSDs that actually serve the PG: the primary serves client I/O and replicates to the rest. While data moves, the two can differ, and the PG shows as `remapped` ([[ceph-failure-and-recovery_en#5. Cluster, OSD and PG states|III.E.06 PG states]]); `ceph pg map PGID` prints both.
 - CRUSH is a calculation, not an I/O proxy.
 - Each OSD is one daemon on one disk, using BlueStore: the OSD daemon (RADOS) does replication, EC, peering, recovery and scrub; BlueStore (this disk only) stores objects, checksums and compression; the disk is HDD, SSD or NVMe, allocated in 4 KiB units. 1 OSD = 1 disk + 1 daemon; a host runs many OSDs.
 - **Bit rot:** BlueStore detects it, RADOS repairs it from another copy.
 
-Editing rules, buckets and device classes: [[ceph-osd-pool-and-pg-administration_en#4. CRUSH, balancer and capacity|CRUSH commands]].
+Editing rules, buckets and device classes: [[ceph-osd-pool-and-pg-administration_en#4. CRUSH, balancer and capacity|III.E.18 CRUSH commands]].
 
 ## 6. Replicated vs erasure coding
 
@@ -91,4 +91,4 @@ Panel ⑧ on page 2 of *Ceph at a glance* (`ceph_structure.pdf`). Both divide a 
 | Chosen by | You | Ceph, automatically |
 | Used in permissions | Yes, e.g. `allow rw pool=x namespace=team1` | No |
 
-**A namespace says *who* may use the data. A PG says *where* the data is stored.** The two are independent: the objects of one namespace are spread over many PGs, and one PG holds objects from many namespaces. In the panel's pool `labpool`, namespaces `team1`, `team2` and the default namespace each have objects in PGs 4.0–4.4. Kubernetes namespaces are not Ceph/RADOS namespaces. CephFS uses RADOS namespaces for isolated subvolumes ([[cephfs-structure-and-subvolumes_en#2. CephFS on the backend|CephFS on the backend]]).
+**A namespace says *who* may use the data. A PG says *where* the data is stored.** The two are independent: the objects of one namespace are spread over many PGs, and one PG holds objects from many namespaces. In the panel's pool `labpool`, namespaces `team1`, `team2` and the default namespace each have objects in PGs 4.0–4.4. Kubernetes namespaces are not Ceph/RADOS namespaces. CephFS uses RADOS namespaces for isolated subvolumes ([[cephfs-structure-and-subvolumes_en#2. CephFS on the backend|III.E.10 CephFS on the backend]]).

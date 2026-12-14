@@ -1,12 +1,12 @@
 ---
-title: "RoCE 配置、部署验证与排障"
+title: "IV.K.06 RoCE 配置、部署验证与排障"
 unlisted: true
 permalink: infra/rdma_and_roce/roce_configuration_and_troubleshooting_zh
 ---
 
-[[roce-configuration-and-troubleshooting_en|English]] · [[networking/data-center/rdma/index|以太网上的 RDMA]] · [[rdma-roce-overview_zh|RDMA 与 RoCE 总览]]
+[[roce-configuration-and-troubleshooting_en|IV.K.06 English]] · [[networking/data-center/rdma/index|IV.K.00 以太网上的 RDMA]] · [[rdma-roce-overview_zh|IV.K.01 RDMA 与 RoCE 总览]]
 
-本篇把概念落到实践：一个无损 RoCE 类别的参考配置、主机和交换机两侧必须一致的设置、自下而上的部署验证阶梯，以及出问题时应先看哪里。示例使用 NVIDIA ConnectX 网卡（`mlx5` 驱动）和 FS N9550-64D 交换机，与 A3 海报（[rdma_network_a3.pdf](rdma_network_a3.pdf)）一致，海报中的标签 S1–S8 和检查项 1–13 与下文表格一一对应。命令、计数器名称，以及 CNP DSCP 48 / Priority 6、MTU 9000 / 9216 和 GID Index 等取值，是常见的 NVIDIA RoCE 默认设置；请按自己的驱动版本、网卡和交换机确认。
+本篇把概念落到实践：一个无损 RoCE 类别的参考配置、主机和交换机两侧必须一致的设置、自下而上的部署验证阶梯，以及出问题时应先看哪里。示例使用 NVIDIA ConnectX 网卡（`mlx5` 驱动）和 FS N9550-64D 交换机，与 A3 海报（[IV.K.07 rdma_network_a3.pdf](rdma_network_a3.pdf)）一致，海报中的标签 S1–S8 和检查项 1–13 与下文表格一一对应。命令、计数器名称，以及 CNP DSCP 48 / Priority 6、MTU 9000 / 9216 和 GID Index 等取值，是常见的 NVIDIA RoCE 默认设置；请按自己的驱动版本、网卡和交换机确认。
 
 ## 1. 参考设计
 
@@ -19,7 +19,7 @@ permalink: infra/rdma_and_roce/roce_configuration_and_troubleshooting_zh
 | 拥塞控制 | ECN + DCQCN 先起作用（软刹车）；PFC 是最后手段（紧急刹车） |
 | 设计规则 | 对 Queue 3 / Priority 3：`Kmin < Kmax < XOFF` |
 
-这些选择背后的原因：QoS 映射见 [[ethernet-switch-internals_zh|Ethernet 交换机内部]]，阈值见 [[roce-congestion-control_zh|RoCE 拥塞控制]]，MTU 与 GID 见 [[roce-protocol-and-packet-format_zh#8. 寻址与 MTU|RoCE 协议 §8]]。
+这些选择背后的原因：QoS 映射见 [[ethernet-switch-internals_zh|IV.J.01 Ethernet 交换机内部]]，阈值见 [[roce-congestion-control_zh|IV.K.05 RoCE 拥塞控制]]，MTU 与 GID 见 [[roce-protocol-and-packet-format_zh#8. 寻址与 MTU|IV.K.04 RoCE 协议 §8]]。
 
 ## 2. 主机协议栈逐层看
 

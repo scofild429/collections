@@ -1,12 +1,12 @@
 ---
-title: "Docker Engine 安装与使用"
+title: "III.B.02 Docker Engine 安装与使用"
 unlisted: true
 permalink: notes/kubernetes_and_docker/docker_engine_setup_and_usage_zh
 ---
 
-[[docker-engine-setup-and-usage_en|English]] · [[infrastructure/containers/docker/index|Docker]] · [[kubernetes-and-docker-overview_zh|Kubernetes 与 Docker 总览]]
+[[docker-engine-setup-and-usage_en|III.B.02 English]] · [[infrastructure/containers/docker/index|III.B.00 Docker]] · [[kubernetes-and-docker-overview_zh|III.C.01 Kubernetes 与 Docker 总览]]
 
-本篇介绍在 Ubuntu 上安装 Docker Engine、不用 `sudo` 运行它、日常容器命令、清理磁盘空间，以及在容器中使用 GPU。构建自己的镜像见 [[docker-images-and-dockerfiles_zh|Docker 镜像与 Dockerfile]]。
+本篇介绍在 Ubuntu 上安装 Docker Engine、不用 `sudo` 运行它、日常容器命令、清理磁盘空间，以及在容器中使用 GPU。构建自己的镜像见 [[docker-images-and-dockerfiles_zh|III.B.01 Docker 镜像与 Dockerfile]]。
 
 ## 1. 安装并免 sudo 运行
 
@@ -41,7 +41,7 @@ docker system df                          # 镜像、容器、卷占用的磁盘
 
 ## 4. 容器中的 GPU
 
-在容器中使用 GPU 需要主机上的 NVIDIA 驱动（[[ubuntu-nvidia-drivers_zh|NVIDIA 驱动]]）以及 [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)：
+在容器中使用 GPU 需要主机上的 NVIDIA 驱动（[[ubuntu-nvidia-drivers_zh|VII.C.02 NVIDIA 驱动]]）以及 [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)：
 
 ```bash
 sudo nvidia-ctk runtime configure --runtime=docker
@@ -51,4 +51,4 @@ docker run --rm --gpus all ubuntu nvidia-smi   # 测试
 
 ## 5. 发布的端口与防火墙
 
-用 `-p` 发布的端口即使被 UFW 拒绝，也能从网络访问。避免的方法见 [[linux-firewall-ufw-and-firewalld_zh#4. Docker 会绕过 UFW|防火墙 §4]]。
+用 `-p` 发布的端口即使被 UFW 拒绝，也能从网络访问。避免的方法见 [[linux-firewall-ufw-and-firewalld_zh#4. Docker 会绕过 UFW|IV.G.02 防火墙 §4]]。

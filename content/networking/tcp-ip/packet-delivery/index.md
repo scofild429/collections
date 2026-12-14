@@ -1,23 +1,15 @@
 ---
-title: "Packet delivery"
+title: "IV.B.00 Packet delivery"
+cssclasses: [reading-index]
 ---
 
 Follow one packet from a sending application to its next hop. The route, neighbor and switch tables each answer a different question along the way.
 
-## Basics
-
-1. [[network-overview_en|Networking Overview]] — shared example addresses, a map by question, one website request from start to finish and an index of concepts and abbreviations.
-2. [[network-building-blocks_en|Network Building Blocks]] — hosts, switches and routers, the layers, how each layer wraps the one above it, and what ports are for.
-
-## Moving packets
-
-1. [[routing-tables-and-route-selection_en|Routing Tables and Route Selection]] — reading `ip route`; connected and default routes, longest prefix match, policy routing.
-2. [[multi-homed-route-selection_en|Route Selection on a Multi-Homed Host]] — connected routes, longest prefix match, `ip route get`, one default route, `rp_filter`.
-3. [[arp-and-neighbor-table_en|ARP and the Neighbor Table]] — finding the next hop's MAC address, and reading `ip neigh`.
-4. [[ethernet-switching-and-mac-tables_en|Ethernet Switching and the MAC Address Table]] — how a switch learns, forwards and floods frames.
-5. [[packet-delivery_en|Packet Delivery on the Local Network]] — the three tables together, for a local peer and for the first hop toward a remote server.
-6. [[ip-forwarding-hop-by-hop_en|IP Forwarding Hop by Hop]] — what a router does with each packet, what changes at every hop, TTL, and learning routes versus forwarding.
-
-## Related
-
-Try the route lookup in [[vlan3032-case-report_en|the VLAN 3032 case]] or use [[linux-network-troubleshooting_en|the Linux inspection checklist]] to trace a fault.
+- **[[network-overview_en|IV.B.01 Networking Overview]]** — Trace one website request using the shared example addresses. Look up a question, concept or abbreviation in the overview.
+- **[[network-building-blocks_en|IV.B.02 Network Building Blocks]]** — Locate hosts, switches and routers, follow encapsulation through the layers and identify the role of ports.
+- **[[routing-tables-and-route-selection_en|IV.B.03 Routing Tables and Route Selection]]** — Read `ip route`, distinguish connected and default routes and apply longest prefix matching and policy routing.
+- **[[multi-homed-route-selection_en|IV.B.04 Route Selection on a Multi-Homed Host]]** — Check route selection with `ip route get` on a host with several connected routes and one default route. Examine longest prefix matching and `rp_filter`. Try the route lookup in [[vlan3032-case-report_en|IV.F.02 the VLAN 3032 case]].
+- **[[arp-and-neighbor-table_en|IV.B.05 ARP and the Neighbor Table]]** — Find the next hop’s MAC address and check the neighbor table with `ip neigh`.
+- **[[ethernet-switching-and-mac-tables_en|IV.B.06 Ethernet Switching and the MAC Address Table]]** — Follow a switch as it learns MAC addresses, forwards frames or floods them.
+- **[[packet-delivery_en|IV.B.07 Packet Delivery on the Local Network]]** — Combine the route, neighbor and MAC tables for a local peer and the first hop toward a remote server.
+- **[[ip-forwarding-hop-by-hop_en|IV.B.08 IP Forwarding Hop by Hop]]** — Inspect the packet and its TTL at each hop. Distinguish the router’s forwarding decision from how it learned the route. Use [[linux-network-troubleshooting_en|IV.I.01 the Linux inspection checklist]] to trace a fault.

@@ -1,11 +1,11 @@
 ---
-title: "LangGraph Interrupts: Pausing for Human Input"
+title: "I.I.03 LangGraph Interrupts: Pausing for Human Input"
 permalink: ai/ai_engineering/langgraph_interrupts_en
 ---
 
-[[langgraph-interrupts_zh|中文版]] · [[artificial-intelligence/engineering/agents/index|Tool-using agents]] · [[ai-engineering-overview_en|AI Engineering Overview]]
+[[langgraph-interrupts_zh|I.I.03 中文版]] · [[artificial-intelligence/engineering/agents/index|I.I.00 Tool-using agents]] · [[ai-engineering-overview_en|I.F.01 AI Engineering Overview]]
 
-A LangGraph graph can pause in the middle of a run, wait for a person or another system, and continue from the saved checkpoint. This note compares the three ways to pause, explains what resuming re-runs, and gives a tested approval example. Checkpointers and thread IDs are introduced in [[langchain-agents-tools-and-state_en#4. Checkpointing and the interactive loop|LangChain Agents, Tools and State]].
+A LangGraph graph can pause in the middle of a run, wait for a person or another system, and continue from the saved checkpoint. This note compares the three ways to pause, explains what resuming re-runs, and gives a tested approval example. Checkpointers and thread IDs are introduced in [[langchain-agents-tools-and-state_en#4. Checkpointing and the interactive loop|I.I.01 LangChain Agents, Tools and State]].
 
 ## 1. Three ways to pause
 

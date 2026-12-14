@@ -1,16 +1,16 @@
 ---
-title: "LDAP 的 Schema 与 OID"
+title: "VI.G.07 LDAP 的 Schema 与 OID"
 unlisted: true
 permalink: ldap/ldap_schema_and_oids_zh
 ---
 
-[[ldap-schema-and-oids_en|English]] · [[security/identity/ldap/index|LDAP]] · [[ldap-overview_zh|LDAP 总览]]
+[[ldap-schema-and-oids_en|VI.G.07 English]] · [[security/identity/ldap/index|VI.G.00 LDAP]] · [[ldap-overview_zh|VI.G.01 LDAP 总览]]
 
-schema 定义了目录里的每个属性类型和 objectClass，并用 OID 给每一个一个全球唯一的编号。本篇讲怎样读懂定义、服务器在哪里公开 schema、OID 前缀透露了什么，以及怎样扩展 schema 才不惹麻烦。objectClass 怎样决定条目的样子（MUST 和 MAY、继承、三种类型）见 [[ldap-data-model_zh#3. objectClass|数据模型 §3]]。
+schema 定义了目录里的每个属性类型和 objectClass，并用 OID 给每一个一个全球唯一的编号。本篇讲怎样读懂定义、服务器在哪里公开 schema、OID 前缀透露了什么，以及怎样扩展 schema 才不惹麻烦。objectClass 怎样决定条目的样子（MUST 和 MAY、继承、三种类型）见 [[ldap-data-model_zh#3. objectClass|VI.G.13 数据模型 §3]]。
 
 ## 1. 每个元素都有 OID
 
-所有属性类型和 objectClass 的定义合起来叫 schema，包括名字、OID、语法、匹配规则、是否单值。OID 是点分数字形式的全球唯一标识；schema 元素、控制、扩展操作都用它命名（见[[ldap-protocol_zh#4. 控制与扩展操作|协议 §4]]）。
+所有属性类型和 objectClass 的定义合起来叫 schema，包括名字、OID、语法、匹配规则、是否单值。OID 是点分数字形式的全球唯一标识；schema 元素、控制、扩展操作都用它命名（见[[ldap-protocol_zh#4. 控制与扩展操作|VI.G.06 协议 §4]]）。
 
 ## 2. 读懂 schema 定义
 
@@ -29,14 +29,14 @@ schema 定义了目录里的每个属性类型和 objectClass，并用 OID 给�
 | `2.5.4.3`、`2.5.6.6` | `cn` 和 `person` 的 OID |
 | `NAME` | 名字；`cn` 有两个，`cn` 和 `commonName` |
 | `SUP` | 继承自谁：`cn` 继承 `name`，`person` 继承 `top` |
-| `STRUCTURAL` | objectClass 的类型（见[[ldap-data-model_zh#3. objectClass\|数据模型 §3]]） |
+| `STRUCTURAL` | objectClass 的类型（见[[ldap-data-model_zh#3. objectClass\|VI.G.13 数据模型 §3]]） |
 | `MUST`、`MAY` | 必须有和可以有的属性，用 `$` 分隔 |
 
 属性定义里还有语法（SYNTAX，比如字符串、整数、DN）、匹配规则（EQUALITY、ORDERING、SUBSTR，决定比较时是否区分大小写），以及 SINGLE-VALUE 等标记。cn 通过 `SUP name` 继承了这些设置。
 
 ## 3. 服务器在哪里公开 schema
 
-从 LDAPv3 起，服务器要公开自己的 schema（见[[ldap-history_zh#4. LDAPv3 的扩展设计|历史 §4]]）：RootDSE 里的 `subschemaSubentry` 指向 schema 条目，可以直接读出来。读 RootDSE 的方法见 [[ldap-exploring-a-directory_zh#3. 读 RootDSE|动手探索 §3]]。在 OpenLDAP 上 schema 条目通常是 `cn=Subschema`，里面的定义是操作属性，要点名请求：
+从 LDAPv3 起，服务器要公开自己的 schema（见[[ldap-history_zh#4. LDAPv3 的扩展设计|VI.G.03 历史 §4]]）：RootDSE 里的 `subschemaSubentry` 指向 schema 条目，可以直接读出来。读 RootDSE 的方法见 [[ldap-exploring-a-directory_zh#3. 读 RootDSE|VI.G.19 动手探索 §3]]。在 OpenLDAP 上 schema 条目通常是 `cn=Subschema`，里面的定义是操作属性，要点名请求：
 
 ```bash
 ldapsearch -x -H ldaps://ldap.example.com -b "cn=Subschema" -s base \

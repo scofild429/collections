@@ -1,12 +1,12 @@
 ---
-title: "策略梯度与 Actor-Critic"
+title: "I.B.02 策略梯度与 Actor-Critic"
 unlisted: true
 permalink: ai/reinforcement_learning/rl_policy_gradient_and_actor_critic_zh
 ---
 
-[[rl-policy-gradient-and-actor-critic_en|English]] · [[artificial-intelligence/reinforcement-learning/model-free-learning/index|无模型学习]] · [[artificial-intelligence/reinforcement-learning/index|强化学习]]
+[[rl-policy-gradient-and-actor-critic_en|I.B.02 English]] · [[artificial-intelligence/reinforcement-learning/model-free-learning/index|I.B.00 无模型学习]] · [[artificial-intelligence/reinforcement-learning/index|I.A–B.– 强化学习]]
 
-策略梯度（policy gradient）方法不是先学价值再贪心地行动，而是直接沿着让期望回报增大的方向调整参数化策略 $\pi_\theta$。本篇介绍优化目标、精确梯度、带基线的 REINFORCE，以及通过学习价值估计来降低方差的 actor-critic 方法。价值函数与优势的定义见 [[rl-mdp-and-bellman-equations_zh#3. 价值函数与优势|价值函数与优势]]；用这些方法微调语言模型见 [[llm-rl-fine-tuning-with-ppo_zh|用 PPO 对 LLM 做强化学习微调]]。
+策略梯度（policy gradient）方法不是先学价值再贪心地行动，而是直接沿着让期望回报增大的方向调整参数化策略 $\pi_\theta$。本篇介绍优化目标、精确梯度、带基线的 REINFORCE，以及通过学习价值估计来降低方差的 actor-critic 方法。价值函数与优势的定义见 [[rl-mdp-and-bellman-equations_zh#3. 价值函数与优势|I.A.01 价值函数与优势]]；用这些方法微调语言模型见 [[llm-rl-fine-tuning-with-ppo_zh|I.E.01 用 PPO 对 LLM 做强化学习微调]]。
 
 ## 1. 折扣目标与平均奖励目标
 

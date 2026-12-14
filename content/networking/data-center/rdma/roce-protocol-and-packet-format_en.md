@@ -1,11 +1,11 @@
 ---
-title: "RoCE Protocol: Versions, Encapsulation and Packet Format"
+title: "IV.K.04 RoCE Protocol: Versions, Encapsulation and Packet Format"
 permalink: infra/rdma_and_roce/roce_protocol_and_packet_format_en
 ---
 
-[[roce-protocol-and-packet-format_zh|中文版]] · [[networking/data-center/rdma/index|RDMA over Ethernet]] · [[rdma-roce-overview_en|RDMA and RoCE Overview]]
+[[roce-protocol-and-packet-format_zh|IV.K.04 中文版]] · [[networking/data-center/rdma/index|IV.K.00 RDMA over Ethernet]] · [[rdma-roce-overview_en|IV.K.01 RDMA and RoCE Overview]]
 
-This note explains how RDMA runs on Ethernet: why RoCE exists, what it reuses and what it adds, how RoCEv1 and RoCEv2 compare with InfiniBand and iWARP, and what a RoCEv2 packet contains, field by field. The RDMA operations themselves are explained in [[rdma-programming-model_en|The RDMA Programming Model]]; what switches do with the packets is in [[ethernet-switch-internals_en|Inside an Ethernet Switch]].
+This note explains how RDMA runs on Ethernet: why RoCE exists, what it reuses and what it adds, how RoCEv1 and RoCEv2 compare with InfiniBand and iWARP, and what a RoCEv2 packet contains, field by field. The RDMA operations themselves are explained in [[rdma-programming-model_en|IV.K.03 The RDMA Programming Model]]; what switches do with the packets is in [[ethernet-switch-internals_en|IV.J.01 Inside an Ethernet Switch]].
 
 ## 1. Why RoCE exists
 
@@ -181,7 +181,7 @@ DSCP 26, ECN 10 (ECT(0), set by NIC) → ToS 106 (0x6A)
 DSCP 26, ECN 11 (CE, set by switch)  → ToS 107 (0x6B)
 ```
 
-Configuration tools often ask for the "RoCE ToS"; 104 means DSCP 26. The NIC sets the ECT bits when ECN is enabled, and a congested switch rewrites them to CE. How DSCP maps to a switch queue is in [[ethernet-switch-internals_en#6. QoS: classification, priorities and queues|Inside an Ethernet Switch, §6]]; what a CE mark triggers is in [[roce-congestion-control_en|RoCE Congestion Control]].
+Configuration tools often ask for the "RoCE ToS"; 104 means DSCP 26. The NIC sets the ECT bits when ECN is enabled, and a congested switch rewrites them to CE. How DSCP maps to a switch queue is in [[ethernet-switch-internals_en#6. QoS: classification, priorities and queues|IV.J.01 Inside an Ethernet Switch, §6]]; what a CE mark triggers is in [[roce-congestion-control_en|IV.K.05 RoCE Congestion Control]].
 
 ### 5.4 Why UDP and not TCP
 
@@ -195,7 +195,7 @@ Application → RDMA transport (reliability, ordering) → UDP → IP
 
 **UDP being unreliable does not make everything carried over UDP unreliable.** For RC, the sequence numbers, acknowledgements, retransmission and error handling are implemented by the RDMA transport at the endpoints; NVIDIA describes RoCEv2 as running the IB transport protocol, with its own end-to-end reliable delivery, over UDP. UC and UD give weaker guarantees, so RC's reliability cannot be generalized to all RDMA traffic.
 
-Reliable does not mean "loss costs nothing" either. Retries, timeouts and recovery add latency, and once retries run out, the operation or the connection fails. How well a particular RNIC copes with loss and reordering depends on its implementation. This is why RoCE deployments try to control congestion before packets are lost; see [[roce-congestion-control_en|RoCE Congestion Control]].
+Reliable does not mean "loss costs nothing" either. Retries, timeouts and recovery add latency, and once retries run out, the operation or the connection fails. How well a particular RNIC copes with loss and reordering depends on its implementation. This is why RoCE deployments try to control congestion before packets are lost; see [[roce-congestion-control_en|IV.K.05 RoCE Congestion Control]].
 
 ## 6. UDP source port: entropy for ECMP
 
@@ -211,7 +211,7 @@ All RoCEv2 packets have destination port 4791, so the **source port** carries an
 IP + UDP headers → ECMP hash → choose a spine
 ```
 
-Packets of one ordered flow should keep the same hash input, to avoid reordering. How the source port is derived and how QPs map to flows is up to the device: do not assume the source port is the QP number, or that one QP automatically spreads over all ECMP paths. Reference: [NVIDIA: RoCEv2 flow identifier](https://networking-docs.nvidia.com/winofdocumentation/55052000/rocev2). How ECMP behaves in a fabric — collisions, hotspots, elephant flows — is in [[data-center-fabric_en|Data Center Fabric]].
+Packets of one ordered flow should keep the same hash input, to avoid reordering. How the source port is derived and how QPs map to flows is up to the device: do not assume the source port is the QP number, or that one QP automatically spreads over all ECMP paths. Reference: [NVIDIA: RoCEv2 flow identifier](https://networking-docs.nvidia.com/winofdocumentation/55052000/rocev2). How ECMP behaves in a fabric — collisions, hotspots, elephant flows — is in [[data-center-fabric_en|IV.J.02 Data Center Fabric]].
 
 This reflects a central design idea of RoCE: **existing Ethernet/IP switches should not need to understand RDMA.**
 

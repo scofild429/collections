@@ -1,14 +1,14 @@
 ---
-title: "Rocky Linux 10 上的 FreeIPA 证书颁发机构（Dogtag）"
+title: "VI.E.08 Rocky Linux 10 上的 FreeIPA 证书颁发机构（Dogtag）"
 unlisted: true
 permalink: infra/ssh_freeipa_and_kubernetes/freeipa_certificate_authority_zh
 ---
 
-[[freeipa-certificate-authority_en|English]] · [[security/access/freeipa/index|FreeIPA]] · [[identity-and-pki-overview_zh|身份与 PKI 总览]]
+[[freeipa-certificate-authority_en|VI.E.08 English]] · [[security/access/freeipa/index|VI.E.00 FreeIPA]] · [[identity-and-pki-overview_zh|VI.A.01 身份与 PKI 总览]]
 
-FreeIPA 的集成 CA 是一个 Dogtag PKI 实例，运行在每台安装了 CA 角色的 IdM 服务器上。本篇介绍安装程序构建了什么、其他机器如何信任它、如何签发、限制、续期和吊销证书，以及证书过期后如何恢复。通用概念（CSR、证书链、信任库、吊销）见 [[pki-and-x509-certificates_zh|PKI 与 X.509 证书]]；CA 的安装见[[freeipa-server-installation_zh|服务器安装]]；把它的证书分发到 Kubernetes 见 [[kubernetes-trust-freeipa-ca_zh|Kubernetes：信任 FreeIPA CA]]。
+FreeIPA 的集成 CA 是一个 Dogtag PKI 实例，运行在每台安装了 CA 角色的 IdM 服务器上。本篇介绍安装程序构建了什么、其他机器如何信任它、如何签发、限制、续期和吊销证书，以及证书过期后如何恢复。通用概念（CSR、证书链、信任库、吊销）见 [[pki-and-x509-certificates_zh|VI.A.04 PKI 与 X.509 证书]]；CA 的安装见[[freeipa-server-installation_zh|VI.E.03 服务器安装]]；把它的证书分发到 Kubernetes 见 [[kubernetes-trust-freeipa-ca_zh|VI.F.01 Kubernetes：信任 FreeIPA CA]]。
 
-![FreeIPA CA 到 Kubernetes 的工作流程（A3，英文）。阶段 2–4（创建 CA、验证 CA、建立初始信任）以及 B 区的生命周期循环是本篇的主题](freeipa_ca_kubernetes_workflow_a3.svg)
+![VI.E.09 FreeIPA CA 到 Kubernetes 的工作流程（A3，英文）。阶段 2–4（创建 CA、验证 CA、建立初始信任）以及 B 区的生命周期循环是本篇的主题](freeipa_ca_kubernetes_workflow_a3.svg)
 
 我们的域：集成的**自签名根** `CN=IDM.EXAMPLE.COM Root CA,O=IDM.EXAMPLE.COM`，CA 服务器为 `ipa01`（续期服务器、CRL 发布者）和 `ipa02`，都在 `idm.example.com` 中。
 
@@ -22,7 +22,7 @@ FreeIPA 的集成 CA 是一个 Dogtag PKI 实例，运行在每台安装了 CA �
 | **集成，由外部签名**（`--external-ca`） | 拥有自己密钥的 Dogtag，其证书由组织 CA 签名 | 组织的根证书（通常已经存在） | 中央 PKI 策略允许下级 CA |
 | **无 CA**（提供证书文件，没有 `--no-ca` 选项） | 没有 CA；由你提供 HTTP 和 LDAP 证书 | 签发这些证书的 CA | 证书签发由别处管理；IdM 无法签发主机或工作负载证书 |
 
-每种模式的安装命令见[[freeipa-server-installation_zh#8. 其他安装场景|服务器安装第 8 节]]。集成 CA 之后无法移除。自签名的 IdM CA 之后可以改由组织 CA 重新签名，外部签名的 CA 也可以改为自签名（见第 11 节）。无 CA 的部署之后可以用 `ipa-ca-install` 添加 CA。
+每种模式的安装命令见[[freeipa-server-installation_zh#8. 其他安装场景|VI.E.03 服务器安装第 8 节]]。集成 CA 之后无法移除。自签名的 IdM CA 之后可以改由组织 CA 重新签名，外部签名的 CA 也可以改为自签名（见第 11 节）。无 CA 的部署之后可以用 `ipa-ca-install` 添加 CA。
 
 ## 2. IdM CA 的构成
 
@@ -57,7 +57,7 @@ FreeIPA 的集成 CA 是一个 Dogtag PKI 实例，运行在每台安装了 CA �
 - CRL：`http://ipa-ca.idm.example.com/ipa/crl/MasterCRL.bin`
 - OCSP：`http://ipa-ca.idm.example.com/ca/ocsp`
 
-`ipa-ca.idm.example.com` 必须解析到每一台 CA 服务器（见 [[freeipa-dns-records_zh#5. 系统记录：SRV、TXT 与 ipa-ca|DNS 记录]]）。
+`ipa-ca.idm.example.com` 必须解析到每一台 CA 服务器（见 [[freeipa-dns-records_zh#5. 系统记录：SRV、TXT 与 ipa-ca|VI.E.02 DNS 记录]]）。
 
 **默认有效期：**
 
@@ -120,7 +120,7 @@ ipa server-del ipa01.idm.example.com                            # 在 ipa02 上
 sudo ipa-server-install --uninstall                             # 在 ipa01 上
 ```
 
-移除服务器的通用步骤见[[freeipa-replicas-and-topology_zh|副本与拓扑]]。
+移除服务器的通用步骤见[[freeipa-replicas-and-topology_zh|VI.E.04 副本与拓扑]]。
 
 ## 5. 建立对 IdM CA 的初始信任
 
@@ -142,11 +142,11 @@ curl -sS --cacert ./freeipa-ca.crt -o /dev/null -w '%{http_code}\n' https://ipa0
 echo "curl exit code: $?"
 ```
 
-- 退出码 0 表示 TLS 成功，与 HTTP 状态无关（重定向或 401 仍然是 TLS 成功，也仍然没有登录）。证书验证失败时打印 `000`，退出码为 60（见 [[tls-handshake-and-verification_zh#5.3 错误信息及其含义|TLS 错误]]）。
+- 退出码 0 表示 TLS 成功，与 HTTP 状态无关（重定向或 401 仍然是 TLS 成功，也仍然没有登录）。证书验证失败时打印 `000`，退出码为 60（见 [[tls-handshake-and-verification_zh#5.3 错误信息及其含义|VI.B.01 TLS 错误]]）。
 - 绝不要信任刚从未经验证的 HTTPS 下载的文件。如果是证书包，要认证整个文件并检查其中的每一张证书，而不只是第一个指纹。
-- 要在未注册的机器上全系统信任该 CA，用 `update-ca-trust`（Rocky）或 `update-ca-certificates`（Ubuntu）把它安装为信任锚，步骤见 [[pki-and-x509-certificates_zh#7. 信任库与 CA 服务器|PKI 第 7 节]]。全局信任锚会扩大整台机器所信任的范围，所以在够用时优先使用针对应用的信任（`--cacert`、`REQUESTS_CA_BUNDLE`、Java 信任库）。
-- 安装 CA 证书并不会注册主机：没有 SSSD、没有 keytab、没有 IdM 用户。那是[[freeipa-client-enrollment_zh|客户端注册]]的工作。
-- **Kubernetes** 通过 ConfigMap 使用同一份已验证的文件：见 [[kubernetes-trust-freeipa-ca_zh|Kubernetes：信任 FreeIPA CA]]。
+- 要在未注册的机器上全系统信任该 CA，用 `update-ca-trust`（Rocky）或 `update-ca-certificates`（Ubuntu）把它安装为信任锚，步骤见 [[pki-and-x509-certificates_zh#7. 信任库与 CA 服务器|VI.A.04 PKI 第 7 节]]。全局信任锚会扩大整台机器所信任的范围，所以在够用时优先使用针对应用的信任（`--cacert`、`REQUESTS_CA_BUNDLE`、Java 信任库）。
+- 安装 CA 证书并不会注册主机：没有 SSSD、没有 keytab、没有 IdM 用户。那是[[freeipa-client-enrollment_zh|VI.E.05 客户端注册]]的工作。
+- **Kubernetes** 通过 ConfigMap 使用同一份已验证的文件：见 [[kubernetes-trust-freeipa-ca_zh|VI.F.01 Kubernetes：信任 FreeIPA CA]]。
 
 ## 6. 签发证书
 
@@ -205,7 +205,7 @@ ipa cert-request app.csr --principal=HTTP/app.idm.example.com --certificate-out=
 openssl x509 -in app.crt -noout -subject -issuer -ext subjectAltName -dates
 ```
 
-在将要使用密钥的地方生成 CSR；绝不要把服务私钥复制到 IdM 服务器上。使用其他配置文件时加 `--profile-id=…`，使用子 CA 时加 `--ca=…`。需要自己 IdM 证书的 Kubernetes 工作负载走的就是这条路径：见 [[kubernetes-workload-certificates_zh|Kubernetes 工作负载证书]]。
+在将要使用密钥的地方生成 CSR；绝不要把服务私钥复制到 IdM 服务器上。使用其他配置文件时加 `--profile-id=…`，使用子 CA 时加 `--ca=…`。需要自己 IdM 证书的 Kubernetes 工作负载走的就是这条路径：见 [[kubernetes-workload-certificates_zh|VI.F.02 Kubernetes 工作负载证书]]。
 
 ### 6.3 查找、导出、吊销
 
@@ -251,7 +251,7 @@ ipa caacl-show svc90d_acl
 ipa cert-request app.csr --principal=HTTP/app.idm.example.com --profile-id=svc90d
 ```
 
-示例：S/MIME 用户证书（见 [[smime-email-encryption_zh|S/MIME]]）。复制一个配置文件，把扩展密钥用途改为电子邮件保护（`policyset.serverCertSet.7.default.params.exKeyUsageOIDs=1.3.6.1.5.5.7.3.4`），以 `smime` 为名导入，再授权给一个组：
+示例：S/MIME 用户证书（见 [[smime-email-encryption_zh|VI.A.06 S/MIME]]）。复制一个配置文件，把扩展密钥用途改为电子邮件保护（`policyset.serverCertSet.7.default.params.exKeyUsageOIDs=1.3.6.1.5.5.7.3.4`），以 `smime` 为名导入，再授权给一个组：
 
 ```bash
 ipa caacl-add smime_acl
@@ -306,7 +306,7 @@ sudo certbot certonly --standalone \
 
 - 已注册的客户端已经信任 IdM CA。在未注册的机器上，先让 ACME 客户端指向 CA 文件（对 certbot：在 root 的环境中设置 `REQUESTS_CA_BUNDLE=/etc/ipa/ca.crt`）。
 - ACME 依据对 **DNS 名称**的控制来授权，而不是依据 Kerberos 身份。如果这一点在你的网络中很重要，就限制谁能访问 ACME 端点。
-- 在 Kubernetes 中，cert-manager 的 ACME 签发者指向同一个目录 URL（见[[kubernetes-workload-certificates_zh|工作负载证书]]）。
+- 在 Kubernetes 中，cert-manager 的 ACME 签发者指向同一个目录 URL（见[[kubernetes-workload-certificates_zh|VI.F.02 工作负载证书]]）。
 
 ## 10. 随机序列号与清理
 
@@ -325,7 +325,7 @@ sudo certbot certonly --standalone \
 | 叶证书私钥泄露 | `ipa cert-revoke SERIAL --revocation-reason=1`，新密钥和新证书，调查原因 | 否 |
 | CA 私钥泄露 | 按事件预案：新建 CA，重新签发一切，在所有地方移除旧信任锚 | 是，紧急 |
 
-“未注册的副本”指 Kubernetes ConfigMap（见 [[kubernetes-trust-freeipa-ca_zh|Kubernetes 信任]]）、Java 信任库、内嵌 CA 的容器镜像，以及未注册机器上的浏览器。新 CA 证书要在用它签发任何东西**之前**分发出去，并且在每台服务器都出示新 CA 签发的叶证书之前，证书包中要保留旧证书。
+“未注册的副本”指 Kubernetes ConfigMap（见 [[kubernetes-trust-freeipa-ca_zh|VI.F.01 Kubernetes 信任]]）、Java 信任库、内嵌 CA 的容器镜像，以及未注册机器上的浏览器。新 CA 证书要在用它签发任何东西**之前**分发出去，并且在每台服务器都出示新 CA 签发的叶证书之前，证书包中要保留旧证书。
 
 ### 11.2 续期
 
@@ -438,7 +438,7 @@ openssl x509 -in /etc/ipa/ca.crt -noout -checkend 31536000 \
 openssl x509 -in app.crt -noout -checkend 2592000 || echo "app.crt 30 天内到期"
 ```
 
-如果证书在 N 秒后仍然有效，`-checkend N` 返回 0。同时保持续期服务器健康并正常复制（见第 4 节）。健康检查定时器和告警的设置见[[freeipa-operations_zh|运维]]。
+如果证书在 N 秒后仍然有效，`-checkend N` 返回 0。同时保持续期服务器健康并正常复制（见第 4 节）。健康检查定时器和告警的设置见[[freeipa-operations_zh|VI.E.10 运维]]。
 
 ## 15. KRA 与保险库
 

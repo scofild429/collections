@@ -1,12 +1,12 @@
 ---
-title: "Kubernetes 资源与自动扩缩容"
+title: "III.C.09 Kubernetes 资源与自动扩缩容"
 unlisted: true
 permalink: notes/kubernetes_and_docker/k8s_resources_and_autoscaling_zh
 ---
 
-[[k8s-resources-and-autoscaling_en|English]] · [[infrastructure/containers/kubernetes/index|Kubernetes]] · [[kubernetes-and-docker-overview_zh|Kubernetes 与 Docker 总览]]
+[[k8s-resources-and-autoscaling_en|III.C.09 English]] · [[infrastructure/containers/kubernetes/index|III.C.00 Kubernetes]] · [[kubernetes-and-docker-overview_zh|III.C.01 Kubernetes 与 Docker 总览]]
 
-本篇说明 CPU 与内存的 requests 和 limits 如何起作用，如何用 Metrics Server 查看当前用量，以及三种扩缩容方式（更多 Pod、更大的 Pod、更多节点）。根据 requests，Pod 会被放到哪里，见 [[k8s-scheduling-and-node-placement_zh|调度与节点放置]]。
+本篇说明 CPU 与内存的 requests 和 limits 如何起作用，如何用 Metrics Server 查看当前用量，以及三种扩缩容方式（更多 Pod、更大的 Pod、更多节点）。根据 requests，Pod 会被放到哪里，见 [[k8s-scheduling-and-node-placement_zh|III.C.08 调度与节点放置]]。
 
 ## 1. requests 与 limits
 

@@ -1,11 +1,11 @@
 ---
-title: "Deutsch–Jozsa Algorithm"
+title: "II.G.02 Deutsch–Jozsa Algorithm"
 permalink: notes/quantum_computation/quantum_deutsch_jozsa_algorithm_en
 ---
 
-[[quantum-deutsch-jozsa-algorithm_zh|中文版]] · [[computing/quantum/algorithms/index|Quantum query algorithms]] · [[quantum-computation-overview_en|Quantum Computation]]
+[[quantum-deutsch-jozsa-algorithm_zh|II.G.02 中文版]] · [[computing/quantum/algorithms/index|II.G.00 Quantum query algorithms]] · [[quantum-computation-overview_en|II.E.01 Quantum Computation]]
 
-The first algorithm in these notes: decide whether a promised function is constant or balanced with a single oracle query. It combines the phase oracle and the Hadamard transform from [[quantum-oracles-and-hadamard-transform_en|Oracles and the Hadamard Transform]].
+The first algorithm in these notes: decide whether a promised function is constant or balanced with a single oracle query. It combines the phase oracle and the Hadamard transform from [[quantum-oracles-and-hadamard-transform_en|II.G.01 Oracles and the Hadamard Transform]].
 
 ## 1. Problem and promise
 
@@ -18,7 +18,7 @@ The algorithm assumes that one of these two cases holds.
 
 ## 2. Circuit and procedure
 
-Using the phase oracle from [[quantum-oracles-and-hadamard-transform_en#1. Bit oracle and phase oracle|Oracles §1]]:
+Using the phase oracle from [[quantum-oracles-and-hadamard-transform_en#1. Bit oracle and phase oracle|II.G.01 Oracles §1]]:
 
 ```text
 n-qubit register: |0⟩^⊗n ──H^⊗n──U_f──H^⊗n──measure
@@ -40,7 +40,7 @@ flowchart LR
 4. Apply $H$ to every qubit again.
 5. Measure in the computational basis. The all-zero result means constant; any other result means balanced.
 
-With a bit oracle, use one extra target qubit initialized to $|1\rangle$ and apply $H$ to prepare $|-\rangle$. One call to $O_f$ then implements the needed phase kickback ([[quantum-oracles-and-hadamard-transform_en#2. Phase kickback|Oracles §2]]). See [IBM Quantum Learning: The Deutsch–Jozsa Algorithm](https://quantum.cloud.ibm.com/learning/en/modules/computer-science/deutsch-jozsa).
+With a bit oracle, use one extra target qubit initialized to $|1\rangle$ and apply $H$ to prepare $|-\rangle$. One call to $O_f$ then implements the needed phase kickback ([[quantum-oracles-and-hadamard-transform_en#2. Phase kickback|II.G.01 Oracles §2]]). See [IBM Quantum Learning: The Deutsch–Jozsa Algorithm](https://quantum.cloud.ibm.com/learning/en/modules/computer-science/deutsch-jozsa).
 
 ## 3. Derivation
 
@@ -60,7 +60,7 @@ $$
 =\frac{1}{\sqrt{2^n}}\sum_{x\in\{0,1\}^n}(-1)^{f(x)}|x\rangle.
 $$
 
-After the second Hadamard transform ([[quantum-oracles-and-hadamard-transform_en#4. Hadamard on an n-qubit register|Oracles §4]]),
+After the second Hadamard transform ([[quantum-oracles-and-hadamard-transform_en#4. Hadamard on an n-qubit register|II.G.01 Oracles §4]]),
 
 $$
 \begin{aligned}
@@ -93,4 +93,4 @@ $$
 
 Thus, under the promise and with ideal operations, one oracle query distinguishes the two cases with certainty. Without the promise, this measurement rule does not classify arbitrary functions as constant or balanced.
 
-The next algorithm, Grover's search, is not yet written ([[quantum-computation-overview_en#3. Not yet written: Grover's algorithm|Overview §3]]).
+The next algorithm, Grover's search, is not yet written ([[quantum-computation-overview_en#3. Not yet written: Grover's algorithm|II.E.01 Overview §3]]).

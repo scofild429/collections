@@ -1,12 +1,12 @@
 ---
-title: "Kubernetes 工作负载与滚动发布"
+title: "III.C.05 Kubernetes 工作负载与滚动发布"
 unlisted: true
 permalink: notes/kubernetes_and_docker/k8s_workloads_and_rollouts_zh
 ---
 
-[[k8s-workloads-and-rollouts_en|English]] · [[infrastructure/containers/kubernetes/index|Kubernetes]] · [[kubernetes-and-docker-overview_zh|Kubernetes 与 Docker 总览]]
+[[k8s-workloads-and-rollouts_en|III.C.05 English]] · [[infrastructure/containers/kubernetes/index|III.C.00 Kubernetes]] · [[kubernetes-and-docker-overview_zh|III.C.01 Kubernetes 与 Docker 总览]]
 
-本篇介绍替你创建和替换 Pod 的各种控制器，以及一次动手的 Deployment 更新与回滚。控制器通过[[k8s-labels-selectors-and-annotations_zh#2. 选择器|选择器]]找到自己的 Pod；扩缩容见 [[k8s-resources-and-autoscaling_zh#3. 扩缩容方式|资源 §3]]。
+本篇介绍替你创建和替换 Pod 的各种控制器，以及一次动手的 Deployment 更新与回滚。控制器通过[[k8s-labels-selectors-and-annotations_zh#2. 选择器|III.C.03 选择器]]找到自己的 Pod；扩缩容见 [[k8s-resources-and-autoscaling_zh#3. 扩缩容方式|III.C.09 资源 §3]]。
 
 ## 1. 工作负载控制器
 
@@ -17,7 +17,7 @@ permalink: notes/kubernetes_and_docker/k8s_workloads_and_rollouts_zh
 | Deployment | 管理 ReplicaSet、滚动更新和 Pod 模板的回滚 |
 | StatefulSet | 管理具有稳定身份和存储关联的 Pod |
 | DaemonSet | 在每个符合条件的节点上运行一个 Pod，常用于网络、日志或监控 |
-| Job | 运行任务直到完成，带重试行为（[[k8s-pod-lifecycle-and-probes_zh#3. 重启策略\|示例]]） |
+| Job | 运行任务直到完成，带重试行为（[[k8s-pod-lifecycle-and-probes_zh#3. 重启策略\|III.C.06 示例]]） |
 | CronJob | 按计划创建 Job |
 
 DaemonSet 不一定在每个节点上运行：调度约束仍然适用。`kube-proxy` 通常以 DaemonSet 部署，具体取决于集群的网络实现。

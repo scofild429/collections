@@ -1,12 +1,12 @@
 ---
-title: "浮点精度"
+title: "II.A.02 浮点精度"
 unlisted: true
 permalink: notes/hpc/hpc_floating_point_precision_zh
 ---
 
-[[hpc-floating-point-precision_en|English]] · [[computing/hpc/performance/index|计算性能]] · [[hpc-overview_zh|HPC 总览]]
+[[hpc-floating-point-precision_en|II.A.02 English]] · [[computing/hpc/performance/index|II.A.00 计算性能]] · [[hpc-overview_zh|II.A.01 HPC 总览]]
 
-本篇介绍 HPC 与机器学习代码使用的浮点格式、各自能表示的范围，以及低精度具体会怎样出错。精度还决定一个向量寄存器能放下多少个元素，这对速度的影响见 [[hpc-peak-flops-and-roofline_zh#1. SIMD 与向量宽度|峰值 FLOP/s §1]]。
+本篇介绍 HPC 与机器学习代码使用的浮点格式、各自能表示的范围，以及低精度具体会怎样出错。精度还决定一个向量寄存器能放下多少个元素，这对速度的影响见 [[hpc-peak-flops-and-roofline_zh#1. SIMD 与向量宽度|II.A.03 峰值 FLOP/s §1]]。
 
 ## 1. 浮点格式
 
@@ -27,7 +27,7 @@ permalink: notes/hpc/hpc_floating_point_precision_zh
 
 | 失效方式 | 现象 |
 |---|---|
-| **吸收（absorption）** | 把一个很小的数加到一个大得多的数上，小数可能完全丢失（[[#3. 示例：FP32 中的吸收\|示例]]）。 |
+| **吸收（absorption）** | 把一个很小的数加到一个大得多的数上，小数可能完全丢失（[[#3. 示例：FP32 中的吸收\|II.A.02 示例]]）。 |
 | **相消（cancellation）** | 两个几乎相等的数相减，只剩下很少的正确数字。 |
 | **上溢 / 下溢** | 超出可表示范围的结果变成无穷大，或作为次正规数损失精度，或被直接置零。 |
 | **顺序依赖** | 浮点加法不满足结合律，并行归约改变求和顺序后，舍入结果可能不同。 |
@@ -54,4 +54,4 @@ assert fp32(large + 2.0) == large + 2.0    # +2 保留下来
 
 - 按算法能容忍的误差和它的数值稳定性来选精度，而不是只看速度。
 - **混合精度**是常见的折中，例如用 FP32 计算、用 FP64 累加。
-- 为了速度而重排求和顺序（编译器重结合、OpenMP `reduction`，见 [[hpc-peak-flops-and-roofline_zh#2. FLOP、FMA、延迟与吞吐量|峰值 FLOP/s §2]]）正是第 2 节的顺序依赖：结果的舍入会略有不同。
+- 为了速度而重排求和顺序（编译器重结合、OpenMP `reduction`，见 [[hpc-peak-flops-and-roofline_zh#2. FLOP、FMA、延迟与吞吐量|II.A.03 峰值 FLOP/s §2]]）正是第 2 节的顺序依赖：结果的舍入会略有不同。

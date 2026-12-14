@@ -1,15 +1,15 @@
 ---
-title: "Kubernetes: Trusting the FreeIPA CA in Pods"
+title: "VI.F.01 Kubernetes: Trusting the FreeIPA CA in Pods"
 aliases:
   - Pods trusting FreeIPA
 permalink: infra/ssh_freeipa_and_kubernetes/kubernetes_trust_freeipa_ca_en
 ---
 
-[[kubernetes-trust-freeipa-ca_zh|中文版]] · [[security/access/kubernetes-certificates/index|Kubernetes certificates]] · [[identity-and-pki-overview_en|Identity and PKI Overview]]
+[[kubernetes-trust-freeipa-ca_zh|VI.F.01 中文版]] · [[security/access/kubernetes-certificates/index|VI.F.00 Kubernetes certificates]] · [[identity-and-pki-overview_en|VI.A.01 Identity and PKI Overview]]
 
-The most common requirement in our cluster: a Pod connects to FreeIPA outside Kubernetes (HTTPS API, LDAPS) and must verify its certificate. The Pod needs exactly one thing from FreeIPA: the **public CA certificate**, obtained over an authenticated channel ([[freeipa-certificate-authority_en#5. Bootstrap trust in the IdM CA|bootstrap trust]]). This note distributes it through a ConfigMap, proves with a test Pod that it works, makes real applications use it, opens the network path, and rotates it later. A Kubernetes workload that needs its *own* IdM certificate is the reverse case: [[kubernetes-workload-certificates_en|Kubernetes Workload Certificates]].
+The most common requirement in our cluster: a Pod connects to FreeIPA outside Kubernetes (HTTPS API, LDAPS) and must verify its certificate. The Pod needs exactly one thing from FreeIPA: the **public CA certificate**, obtained over an authenticated channel ([[freeipa-certificate-authority_en#5. Bootstrap trust in the IdM CA|VI.E.08 bootstrap trust]]). This note distributes it through a ConfigMap, proves with a test Pod that it works, makes real applications use it, opens the network path, and rotates it later. A Kubernetes workload that needs its *own* IdM certificate is the reverse case: [[kubernetes-workload-certificates_en|VI.F.02 Kubernetes Workload Certificates]].
 
-![FreeIPA CA to Kubernetes workflow (A3). Phases 5–6 (distribute trust, Pod as TLS client) and bands C1–C4 (application settings, client checks, trust domains, failures by layer) are the subject of this note](freeipa_ca_kubernetes_workflow_a3.svg)
+![VI.E.09 FreeIPA CA to Kubernetes workflow (A3). Phases 5–6 (distribute trust, Pod as TLS client) and bands C1–C4 (application settings, client checks, trust domains, failures by layer) are the subject of this note](freeipa_ca_kubernetes_workflow_a3.svg)
 
 Examples: FreeIPA servers `ipa01/02/03.idm.example.com` (`192.168.1.50–52`), Kubernetes nodes on `192.168.1.0/24`, demo namespace `pki-demo`, verified CA file `./freeipa-ca.crt`.
 
@@ -37,7 +37,7 @@ flowchart LR
     IPA -->|leaf certificate + proof of key possession| POD
 ```
 
-Mounting a file is not trusting it: the application must be told to use `/etc/freeipa-ca/ca.crt` (section 4). What the client then checks on every connection is in [[tls-handshake-and-verification_en#3. What the client checks on every connection|TLS §3]].
+Mounting a file is not trusting it: the application must be told to use `/etc/freeipa-ca/ca.crt` (section 4). What the client then checks on every connection is in [[tls-handshake-and-verification_en#3. What the client checks on every connection|VI.B.01 TLS §3]].
 
 ## 2. Put the CA certificate into a ConfigMap
 
@@ -209,8 +209,8 @@ The bundle is built once at Pod start: after a CA change, restart the workload. 
 
 TLS only authenticates the **server** and protects the channel; who the user is and what they may do is decided separately.
 
-- **LDAP clients:** `ldaps://ipa01.idm.example.com:636`, or `ldap://…:389` with **mandatory** StartTLS; never a fallback to plaintext binds. Bind with a dedicated system account whose password lives in a Secret, never in the CA ConfigMap. Settings and an `s_client`/`ldapsearch` test: [[freeipa-ldap-and-kerberos_en#5. Application bind accounts|LDAP §5]].
-- **Keycloak** with LDAP federation to FreeIPA: mount the ConfigMap and set the truststore (merge into the real Deployment or Helm values). The federation settings themselves are in [[sso-and-keycloak_en|SSO and Keycloak]].
+- **LDAP clients:** `ldaps://ipa01.idm.example.com:636`, or `ldap://…:389` with **mandatory** StartTLS; never a fallback to plaintext binds. Bind with a dedicated system account whose password lives in a Secret, never in the CA ConfigMap. Settings and an `s_client`/`ldapsearch` test: [[freeipa-ldap-and-kerberos_en#5. Application bind accounts|VI.E.07 LDAP §5]].
+- **Keycloak** with LDAP federation to FreeIPA: mount the ConfigMap and set the truststore (merge into the real Deployment or Helm values). The federation settings themselves are in [[sso-and-keycloak_en|VI.H.02 SSO and Keycloak]].
 
 ```yaml
 containers:
@@ -247,7 +247,7 @@ c.LDAPAuthenticator.bind_dn_template = [
 
   Never use `tls_strategy = "insecure"`. The deprecated 1.x option `use_ssl` maps to `"on_connect"`.
 
-- **SSSD, Slurm, Linux identities:** identity comes from enrolled **hosts**; never enrol short-lived Pods or copy host keytabs into user Pods, and remember that a host's NSS/SSSD configuration does not become the configuration of its containers ([[freeipa-client-enrollment_en#3.7 Pods that need IdM|Pods that need IdM]]). UID/GID alignment for Jupyter, Slurm and CephFS is in [[identity-across-kubernetes-hpc-cephfs_en|Identity across Kubernetes, HPC and CephFS]].
+- **SSSD, Slurm, Linux identities:** identity comes from enrolled **hosts**; never enrol short-lived Pods or copy host keytabs into user Pods, and remember that a host's NSS/SSSD configuration does not become the configuration of its containers ([[freeipa-client-enrollment_en#3.7 Pods that need IdM|VI.E.05 Pods that need IdM]]). UID/GID alignment for Jupyter, Slurm and CephFS is in [[identity-across-kubernetes-hpc-cephfs_en|VI.I.03 Identity across Kubernetes, HPC and CephFS]].
 
 ## 6. Network path from a Pod to FreeIPA
 
@@ -302,7 +302,7 @@ spec:
 
 Once any egress policy selects a Pod, all egress the policies do not list is denied: add the workload's other destinations too.
 
-**FreeIPA firewall.** Pod traffic usually leaves the cluster source-NATed to the node IP (CNI-dependent), so the FreeIPA servers must admit the **node** network, which our `idm` firewall zone does ([[freeipa-server-installation_en#2.2 Open the ports to known networks only (on every IdM server)|firewall]]).
+**FreeIPA firewall.** Pod traffic usually leaves the cluster source-NATed to the node IP (CNI-dependent), so the FreeIPA servers must admit the **node** network, which our `idm` firewall zone does ([[freeipa-server-installation_en#2.2 Open the ports to known networks only (on every IdM server)|VI.E.03 firewall]]).
 
 ## 7. Keep the trust domains separate
 
@@ -333,7 +333,7 @@ flowchart TD
 | Kubernetes cluster CA trust | Verify the Kubernetes API (and some infrastructure endpoints) | kubeconfig CA data; `kube-root-ca.crt` in Pods, for the API only |
 | Service-account signing keys | Issue and verify service-account JWTs | Control plane; distinct from the TLS CA keys |
 | Service-account token | Authenticate a workload to the Kubernetes API | Projected volume (`/var/run/secrets/kubernetes.io/serviceaccount/`) when automount is on |
-| OIDC signing keys (JWKS) | Verify OIDC/JWT signatures | The identity provider's JWKS endpoint; separate from TLS trust ([[oauth2-oidc-and-jwt_en\|JWT]]) |
+| OIDC signing keys (JWKS) | Verify OIDC/JWT signatures | The identity provider's JWKS endpoint; separate from TLS trust ([[oauth2-oidc-and-jwt_en\|VI.H.01 JWT]]) |
 | Kerberos keytab | Authenticate a Kerberos principal | Protected host or service file |
 | CephX key | Authenticate and authorise Ceph clients | Protected keyring or CSI Secret |
 
@@ -342,7 +342,7 @@ flowchart TD
 
 ## 8. Rotating the CA bundle
 
-When the IdM CA certificate changes ([[freeipa-certificate-authority_en#11. The CA certificate's own life cycle|CA life cycle]]), distribute the verified new bundle to every namespace **before** any server presents a leaf from the new CA. For a planned rotation, put **both** old and new CA certificates in `ca.crt` during the overlap, and remove the old one only after every server presents a leaf from the new CA.
+When the IdM CA certificate changes ([[freeipa-certificate-authority_en#11. The CA certificate's own life cycle|VI.E.08 CA life cycle]]), distribute the verified new bundle to every namespace **before** any server presents a leaf from the new CA. For a planned rotation, put **both** old and new CA certificates in `ca.crt` during the overlap, and remove the old one only after every server presents a leaf from the new CA.
 
 ```bash
 kubectl -n pki-demo create configmap freeipa-ca \
@@ -363,7 +363,7 @@ kubectl -n pki-demo rollout status deployment/my-app
 
 ## 9. Troubleshooting
 
-Read failures from the bottom layer up (DNS → network → trust → name → time → authentication), as described in [[tls-handshake-and-verification_en#6. Reading failures by layer|TLS §6]]. Kubernetes adds these:
+Read failures from the bottom layer up (DNS → network → trust → name → time → authentication), as described in [[tls-handshake-and-verification_en#6. Reading failures by layer|VI.B.01 TLS §6]]. Kubernetes adds these:
 
 | Symptom | Likely layer | First action |
 |---|---|---|
@@ -380,7 +380,7 @@ Read failures from the bottom layer up (DNS → network → trust → name → t
 
 **Order of work for a new namespace or application:**
 
-- [ ] Bootstrap and verify `freeipa-ca.crt` ([[freeipa-certificate-authority_en#5. Bootstrap trust in the IdM CA|CA §5]]).
+- [ ] Bootstrap and verify `freeipa-ca.crt` ([[freeipa-certificate-authority_en#5. Bootstrap trust in the IdM CA|VI.E.08 CA §5]]).
 - [ ] Create the ConfigMap; compare its fingerprint; restrict write access.
 - [ ] Check DNS and NetworkPolicy from a test Pod.
 - [ ] Test with and without the CA; keep verification enabled.

@@ -1,11 +1,11 @@
 ---
-title: "Embeddings and Semantic Similarity"
+title: "I.G.01 Embeddings and Semantic Similarity"
 permalink: ai/ai_engineering/embeddings_and_semantic_similarity_en
 ---
 
-[[embeddings-and-semantic-similarity_zh|中文版]] · [[artificial-intelligence/engineering/semantic-search/index|Semantic search]] · [[ai-engineering-overview_en|AI Engineering Overview]]
+[[embeddings-and-semantic-similarity_zh|I.G.01 中文版]] · [[artificial-intelligence/engineering/semantic-search/index|I.G.00 Semantic search]] · [[ai-engineering-overview_en|I.F.01 AI Engineering Overview]]
 
-An embedding model maps text to a vector, and comparing vectors estimates how similar two texts are in meaning without requiring identical wording. This note covers a local example with Sentence Transformers, cosine similarity, and the embedding models used in these notes. Searching many vectors is covered in [[vector-search-and-vector-databases_en|Vector Search and Vector Databases]], storing them in a database in [[embeddings-in-sqlite_en|Storing Embeddings in SQLite]].
+An embedding model maps text to a vector, and comparing vectors estimates how similar two texts are in meaning without requiring identical wording. This note covers a local example with Sentence Transformers, cosine similarity, and the embedding models used in these notes. Searching many vectors is covered in [[vector-search-and-vector-databases_en|I.G.02 Vector Search and Vector Databases]], storing them in a database in [[embeddings-in-sqlite_en|I.G.03 Storing Embeddings in SQLite]].
 
 ## 1. Text becomes a numeric representation
 
@@ -45,8 +45,8 @@ The numerator is the dot product; the denominator normalizes by the vector lengt
 | Example | Model named in the example | Vector size shown |
 |---|---|---|
 | Direct local sentence comparison (section 1) | `all-MiniLM-L6-v2` | 384 |
-| [[vector-search-and-vector-databases_en#1. FAISS movie recommendation\|FAISS movie recommendation]] | `sentence-transformers/all-MiniLM-L6-v2` | Same named model family as the local example |
-| [[vector-search-and-vector-databases_en#2. Milvus search with metadata filtering\|Milvus default embedding function]] | A comment identifies `paraphrase-albert-small-v2` | 768 |
-| [[embeddings-in-sqlite_en\|SQLite persistence]] | OpenAI `text-embedding-3-small` | Not explicitly reported |
+| [[vector-search-and-vector-databases_en#1. FAISS movie recommendation\|I.G.02 FAISS movie recommendation]] | `sentence-transformers/all-MiniLM-L6-v2` | Same named model family as the local example |
+| [[vector-search-and-vector-databases_en#2. Milvus search with metadata filtering\|I.G.02 Milvus default embedding function]] | A comment identifies `paraphrase-albert-small-v2` | 768 |
+| [[embeddings-in-sqlite_en\|I.G.03 SQLite persistence]] | OpenAI `text-embedding-3-small` | Not explicitly reported |
 
 These are the models recorded in the examples, not a claim about current library defaults.

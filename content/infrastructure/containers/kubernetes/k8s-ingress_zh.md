@@ -1,12 +1,12 @@
 ---
-title: "Kubernetes Ingress"
+title: "III.C.11 Kubernetes Ingress"
 unlisted: true
 permalink: notes/kubernetes_and_docker/k8s_ingress_zh
 ---
 
-[[k8s-ingress_en|English]] · [[infrastructure/containers/kubernetes/index|Kubernetes]] · [[kubernetes-and-docker-overview_zh|Kubernetes 与 Docker 总览]]
+[[k8s-ingress_en|III.C.11 English]] · [[infrastructure/containers/kubernetes/index|III.C.00 Kubernetes]] · [[kubernetes-and-docker-overview_zh|III.C.01 Kubernetes 与 Docker 总览]]
 
-本篇说明如何按主机名和路径，把来自集群外部的 HTTP 和 HTTPS 路由到 Service，并给出一个完整的 TLS 示例。Ingress 背后的 Service 见 [[k8s-services-and-networkpolicy_zh|Service 与 NetworkPolicy]]；为示例主机制作证书见 [[linux-tls-certificates-in-practice_zh#2. 本地开发：自签名证书|TLS 证书 §2]]，使用 FreeIPA CA 签发的证书见 [[kubernetes-workload-certificates_zh|工作负载证书]]。
+本篇说明如何按主机名和路径，把来自集群外部的 HTTP 和 HTTPS 路由到 Service，并给出一个完整的 TLS 示例。Ingress 背后的 Service 见 [[k8s-services-and-networkpolicy_zh|III.C.10 Service 与 NetworkPolicy]]；为示例主机制作证书见 [[linux-tls-certificates-in-practice_zh#2. 本地开发：自签名证书|VI.B.02 TLS 证书 §2]]，使用 FreeIPA CA 签发的证书见 [[kubernetes-workload-certificates_zh|VI.F.02 工作负载证书]]。
 
 ## 1. Ingress 与它的控制器
 
@@ -26,7 +26,7 @@ flowchart LR
 1. 安装一个仍在维护的 Ingress 控制器，并把它暴露出来，让客户端能访问到。
 2. 用 `kubectl get ingressclass` 找到它的 IngressClass，替换下文的 `example-class`。
 3. 创建 `ingress-demo` 命名空间，以及一个包含 `webapp.example.test` 证书的 TLS Secret。
-4. 通过 DNS 或本地 hosts 条目（[[ubuntu-dns-resolver-configuration_zh#2. 配置文件|/etc/hosts]]），把该主机名解析到控制器可访问的地址。
+4. 通过 DNS 或本地 hosts 条目（[[ubuntu-dns-resolver-configuration_zh#2. 配置文件|IV.H.02 /etc/hosts]]），把该主机名解析到控制器可访问的地址。
 
 ```bash
 kubectl create namespace ingress-demo

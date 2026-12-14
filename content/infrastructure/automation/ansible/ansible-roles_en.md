@@ -1,13 +1,13 @@
 ---
-title: "Ansible Roles"
+title: "III.A.11 Ansible Roles"
 permalink: infra/ansible/ansible_roles_en
 ---
 
-[[ansible-roles_zh|中文版]] · [[infrastructure/automation/ansible/index|Ansible]] · [[ansible-overview_en|Ansible Overview]]
+[[ansible-roles_zh|III.A.11 中文版]] · [[infrastructure/automation/ansible/index|III.A.00 Ansible]] · [[ansible-overview_en|III.A.01 Ansible Overview]]
 
-A role packages a multi-step configuration (tasks plus the variables, handlers, templates and files they need) so many plays and projects can reuse it. This note covers the role directory layout, the three ways to call a role from a play, the difference between static imports and dynamic includes, a complete example role, and roles that use other roles. It follows the role half of panel O of the poster; packaging roles into collections is in [[ansible-collections_en|Collections]].
+A role packages a multi-step configuration (tasks plus the variables, handlers, templates and files they need) so many plays and projects can reuse it. This note covers the role directory layout, the three ways to call a role from a play, the difference between static imports and dynamic includes, a complete example role, and roles that use other roles. It follows the role half of panel O of the poster; packaging roles into collections is in [[ansible-collections_en|III.A.12 Collections]].
 
-![Panel O of the poster: roles, includes and collections](ansible_summary_a3_page2.svg)
+![III.A.07 Panel O of the poster: roles, includes and collections](ansible_summary_a3_page2.svg)
 
 ## 1. What a role is
 
@@ -54,13 +54,13 @@ project/
 | `files/` | Static files used by tasks such as `copy` and `script` |
 | `meta/` | Role metadata, dependencies, and optional collection search configuration |
 
-Include only the directories needed. `defaults/main.yml` supplies easily overridden defaults; `vars/main.yml` has higher precedence. These are not interchangeable places for user configuration ([[ansible-variables-jinja2-and-vault_en#2. Variable precedence|levels 1 and 5]]). Scaffold a new role with `ansible-galaxy role init hpc_node`. See [Ansible roles](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_reuse_roles.html).
+Include only the directories needed. `defaults/main.yml` supplies easily overridden defaults; `vars/main.yml` has higher precedence. These are not interchangeable places for user configuration ([[ansible-variables-jinja2-and-vault_en#2. Variable precedence|III.A.09 levels 1 and 5]]). Scaffold a new role with `ansible-galaxy role init hpc_node`. See [Ansible roles](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_reuse_roles.html).
 
 ## 3. Three ways to use a role
 
 These are alternative plays. Each assumes an existing local `webserver` role and an inventory group named `webservers`. Replace `webserver` with an installed role FQCN when using collection content.
 
-**Play-level `roles`.** Play-level roles run before the play's ordinary `tasks:` ([[ansible-play-execution-and-results_en#1. Order inside one play|order inside one play]]).
+**Play-level `roles`.** Play-level roles run before the play's ordinary `tasks:` ([[ansible-play-execution-and-results_en#1. Order inside one play|III.A.06 order inside one play]]).
 
 ```yaml
 - name: Configure web servers
@@ -193,6 +193,6 @@ Two common approaches:
 - **`ansible.builtin.import_role`**: static import, processed when Ansible parses the playbook.
 - **`ansible.builtin.include_role`**: dynamic inclusion, processed during execution.
 
-Roles can also declare dependencies in `meta/main.yml`; dependencies run before the role that needs them. These mechanisms have different execution and variable-handling details; choose them deliberately. Calling a role from another collection is covered in [[ansible-collections_en#6. Combining content across collections|combining collections]].
+Roles can also declare dependencies in `meta/main.yml`; dependencies run before the role that needs them. These mechanisms have different execution and variable-handling details; choose them deliberately. Calling a role from another collection is covered in [[ansible-collections_en#6. Combining content across collections|III.A.12 combining collections]].
 
 See [Ansible — Reusing roles](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_reuse_roles.html).

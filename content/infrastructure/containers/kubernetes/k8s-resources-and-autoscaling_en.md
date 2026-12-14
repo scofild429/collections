@@ -1,11 +1,11 @@
 ---
-title: "Kubernetes Resources and Autoscaling"
+title: "III.C.09 Kubernetes Resources and Autoscaling"
 permalink: notes/kubernetes_and_docker/k8s_resources_and_autoscaling_en
 ---
 
-[[k8s-resources-and-autoscaling_zh|中文版]] · [[infrastructure/containers/kubernetes/index|Kubernetes]] · [[kubernetes-and-docker-overview_en|Kubernetes and Docker Overview]]
+[[k8s-resources-and-autoscaling_zh|III.C.09 中文版]] · [[infrastructure/containers/kubernetes/index|III.C.00 Kubernetes]] · [[kubernetes-and-docker-overview_en|III.C.01 Kubernetes and Docker Overview]]
 
-How CPU and memory requests and limits work, how to see current usage with Metrics Server, and the three ways to scale (more Pods, bigger Pods, more nodes). Where a Pod lands given its requests is in [[k8s-scheduling-and-node-placement_en|Scheduling and Node Placement]].
+How CPU and memory requests and limits work, how to see current usage with Metrics Server, and the three ways to scale (more Pods, bigger Pods, more nodes). Where a Pod lands given its requests is in [[k8s-scheduling-and-node-placement_en|III.C.08 Scheduling and Node Placement]].
 
 ## 1. Requests and limits
 

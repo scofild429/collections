@@ -1,14 +1,14 @@
 ---
-title: "Kubernetes：在 Pod 中信任 FreeIPA CA"
+title: "VI.F.01 Kubernetes：在 Pod 中信任 FreeIPA CA"
 unlisted: true
 permalink: infra/ssh_freeipa_and_kubernetes/kubernetes_trust_freeipa_ca_zh
 ---
 
-[[kubernetes-trust-freeipa-ca_en|English]] · [[security/access/kubernetes-certificates/index|Kubernetes 证书]] · [[identity-and-pki-overview_zh|身份与 PKI 总览]]
+[[kubernetes-trust-freeipa-ca_en|VI.F.01 English]] · [[security/access/kubernetes-certificates/index|VI.F.00 Kubernetes 证书]] · [[identity-and-pki-overview_zh|VI.A.01 身份与 PKI 总览]]
 
-这是我们集群中最常见的需求：Pod 连接 Kubernetes 之外的 FreeIPA（HTTPS API、LDAPS），并且必须验证它的证书。Pod 只需要 FreeIPA 的一样东西：通过已认证渠道获得的**公开 CA 证书**（见[[freeipa-certificate-authority_zh#5. 建立对 IdM CA 的初始信任|建立初始信任]]）。本篇通过 ConfigMap 分发它，用测试 Pod 证明它有效，让真实的应用使用它，打通网络路径，并在之后轮换它。需要*自己*的 IdM 证书的 Kubernetes 工作负载是相反的情况：见 [[kubernetes-workload-certificates_zh|Kubernetes 工作负载证书]]。
+这是我们集群中最常见的需求：Pod 连接 Kubernetes 之外的 FreeIPA（HTTPS API、LDAPS），并且必须验证它的证书。Pod 只需要 FreeIPA 的一样东西：通过已认证渠道获得的**公开 CA 证书**（见[[freeipa-certificate-authority_zh#5. 建立对 IdM CA 的初始信任|VI.E.08 建立初始信任]]）。本篇通过 ConfigMap 分发它，用测试 Pod 证明它有效，让真实的应用使用它，打通网络路径，并在之后轮换它。需要*自己*的 IdM 证书的 Kubernetes 工作负载是相反的情况：见 [[kubernetes-workload-certificates_zh|VI.F.02 Kubernetes 工作负载证书]]。
 
-![FreeIPA CA 到 Kubernetes 的工作流程（A3，英文）。阶段 5–6（分发信任、Pod 作为 TLS 客户端）以及 C1–C4 区（应用设置、客户端检查、信任域、按层排障）是本篇的主题](freeipa_ca_kubernetes_workflow_a3.svg)
+![VI.E.09 FreeIPA CA 到 Kubernetes 的工作流程（A3，英文）。阶段 5–6（分发信任、Pod 作为 TLS 客户端）以及 C1–C4 区（应用设置、客户端检查、信任域、按层排障）是本篇的主题](freeipa_ca_kubernetes_workflow_a3.svg)
 
 示例：FreeIPA 服务器 `ipa01/02/03.idm.example.com`（`192.168.1.50–52`），Kubernetes 节点位于 `192.168.1.0/24`，演示命名空间 `pki-demo`，已验证的 CA 文件 `./freeipa-ca.crt`。
 
@@ -36,7 +36,7 @@ flowchart LR
     IPA -->|叶证书 + 持有密钥的证明| POD
 ```
 
-挂载文件不等于信任它：必须告诉应用使用 `/etc/freeipa-ca/ca.crt`（见第 4 节）。之后客户端在每次连接时检查什么，见 [[tls-handshake-and-verification_zh#3. 客户端在每次连接时检查什么|TLS 第 3 节]]。
+挂载文件不等于信任它：必须告诉应用使用 `/etc/freeipa-ca/ca.crt`（见第 4 节）。之后客户端在每次连接时检查什么，见 [[tls-handshake-and-verification_zh#3. 客户端在每次连接时检查什么|VI.B.01 TLS 第 3 节]]。
 
 ## 2. 把 CA 证书放进 ConfigMap
 
@@ -208,8 +208,8 @@ volumes:
 
 TLS 只认证**服务器**并保护通道；用户是谁、能做什么是另外决定的。
 
-- **LDAP 客户端：** `ldaps://ipa01.idm.example.com:636`，或使用**强制** StartTLS 的 `ldap://…:389`；绝不允许回退到明文绑定。用专门的系统账户绑定，其密码放在 Secret 中，绝不放在 CA ConfigMap 中。设置以及 `s_client`/`ldapsearch` 测试见 [[freeipa-ldap-and-kerberos_zh#5. 应用绑定账户|LDAP 第 5 节]]。
-- **Keycloak** 通过 LDAP 联合连接 FreeIPA：挂载 ConfigMap 并设置信任库（合并到真实的 Deployment 或 Helm values 中）。联合设置本身见 [[sso-and-keycloak_zh|SSO 与 Keycloak]]。
+- **LDAP 客户端：** `ldaps://ipa01.idm.example.com:636`，或使用**强制** StartTLS 的 `ldap://…:389`；绝不允许回退到明文绑定。用专门的系统账户绑定，其密码放在 Secret 中，绝不放在 CA ConfigMap 中。设置以及 `s_client`/`ldapsearch` 测试见 [[freeipa-ldap-and-kerberos_zh#5. 应用绑定账户|VI.E.07 LDAP 第 5 节]]。
+- **Keycloak** 通过 LDAP 联合连接 FreeIPA：挂载 ConfigMap 并设置信任库（合并到真实的 Deployment 或 Helm values 中）。联合设置本身见 [[sso-and-keycloak_zh|VI.H.02 SSO 与 Keycloak]]。
 
 ```yaml
 containers:
@@ -246,7 +246,7 @@ c.LDAPAuthenticator.bind_dn_template = [
 
   绝不要使用 `tls_strategy = "insecure"`。已弃用的 1.x 选项 `use_ssl` 对应 `"on_connect"`。
 
-- **SSSD、Slurm、Linux 身份：** 身份来自已注册的**主机**；绝不要注册短生命周期的 Pod，也不要把主机 keytab 复制进用户 Pod，并且要记住，主机的 NSS/SSSD 配置不会成为其容器的配置（见[[freeipa-client-enrollment_zh#3.7 需要 IdM 的 Pod|需要 IdM 的 Pod]]）。Jupyter、Slurm 和 CephFS 之间的 UID/GID 对齐见[[identity-across-kubernetes-hpc-cephfs_zh|跨 Kubernetes、HPC 和 CephFS 的身份]]。
+- **SSSD、Slurm、Linux 身份：** 身份来自已注册的**主机**；绝不要注册短生命周期的 Pod，也不要把主机 keytab 复制进用户 Pod，并且要记住，主机的 NSS/SSSD 配置不会成为其容器的配置（见[[freeipa-client-enrollment_zh#3.7 需要 IdM 的 Pod|VI.E.05 需要 IdM 的 Pod]]）。Jupyter、Slurm 和 CephFS 之间的 UID/GID 对齐见[[identity-across-kubernetes-hpc-cephfs_zh|VI.I.03 跨 Kubernetes、HPC 和 CephFS 的身份]]。
 
 ## 6. 从 Pod 到 FreeIPA 的网络路径
 
@@ -301,7 +301,7 @@ spec:
 
 一旦有任何出站策略选中了某个 Pod，策略中没有列出的所有出站流量都会被拒绝：还要加上工作负载的其他目的地。
 
-**FreeIPA 防火墙。** Pod 流量离开集群时通常被源地址转换为节点 IP（取决于 CNI），所以 FreeIPA 服务器必须放行**节点**网络，我们的 `idm` 防火墙区域正是这样做的（见[[freeipa-server-installation_zh#2.2 只向已知网络开放端口（每台 IdM 服务器）|防火墙]]）。
+**FreeIPA 防火墙。** Pod 流量离开集群时通常被源地址转换为节点 IP（取决于 CNI），所以 FreeIPA 服务器必须放行**节点**网络，我们的 `idm` 防火墙区域正是这样做的（见[[freeipa-server-installation_zh#2.2 只向已知网络开放端口（每台 IdM 服务器）|VI.E.03 防火墙]]）。
 
 ## 7. 保持信任域分离
 
@@ -332,7 +332,7 @@ flowchart TD
 | Kubernetes 集群 CA 信任 | 验证 Kubernetes API（以及部分基础设施端点） | kubeconfig 中的 CA 数据；Pod 中的 `kube-root-ca.crt`，仅用于 API |
 | 服务账户签名密钥 | 签发和验证服务账户 JWT | 控制平面；与 TLS CA 密钥不同 |
 | 服务账户令牌 | 让工作负载向 Kubernetes API 认证 | 开启自动挂载时的投射卷（`/var/run/secrets/kubernetes.io/serviceaccount/`） |
-| OIDC 签名密钥（JWKS） | 验证 OIDC/JWT 签名 | 身份提供者的 JWKS 端点；与 TLS 信任无关（见 [[oauth2-oidc-and-jwt_zh\|JWT]]） |
+| OIDC 签名密钥（JWKS） | 验证 OIDC/JWT 签名 | 身份提供者的 JWKS 端点；与 TLS 信任无关（见 [[oauth2-oidc-and-jwt_zh\|VI.H.01 JWT]]） |
 | Kerberos keytab | 认证一个 Kerberos 主体 | 受保护的主机或服务文件 |
 | CephX 密钥 | 认证并授权 Ceph 客户端 | 受保护的 keyring 或 CSI Secret |
 
@@ -341,7 +341,7 @@ flowchart TD
 
 ## 8. 轮换 CA 证书包
 
-当 IdM CA 证书变更时（见[[freeipa-certificate-authority_zh#11. CA 证书自身的生命周期|CA 生命周期]]），要在任何服务器出示新 CA 签发的叶证书**之前**，把经过验证的新证书包分发到每个命名空间。计划内的轮换，在过渡期内把新旧**两个** CA 证书都放进 `ca.crt`，等每台服务器都出示新 CA 签发的叶证书后再删除旧的。
+当 IdM CA 证书变更时（见[[freeipa-certificate-authority_zh#11. CA 证书自身的生命周期|VI.E.08 CA 生命周期]]），要在任何服务器出示新 CA 签发的叶证书**之前**，把经过验证的新证书包分发到每个命名空间。计划内的轮换，在过渡期内把新旧**两个** CA 证书都放进 `ca.crt`，等每台服务器都出示新 CA 签发的叶证书后再删除旧的。
 
 ```bash
 kubectl -n pki-demo create configmap freeipa-ca \
@@ -362,7 +362,7 @@ kubectl -n pki-demo rollout status deployment/my-app
 
 ## 9. 故障排查
 
-从最底层往上读故障（DNS → 网络 → 信任 → 名称 → 时间 → 认证），方法见 [[tls-handshake-and-verification_zh#6. 按层次分析故障|TLS 第 6 节]]。Kubernetes 额外带来这些情况：
+从最底层往上读故障（DNS → 网络 → 信任 → 名称 → 时间 → 认证），方法见 [[tls-handshake-and-verification_zh#6. 按层次分析故障|VI.B.01 TLS 第 6 节]]。Kubernetes 额外带来这些情况：
 
 | 症状 | 可能的层次 | 首先要做的 |
 |---|---|---|
@@ -379,7 +379,7 @@ kubectl -n pki-demo rollout status deployment/my-app
 
 **为新命名空间或新应用的工作顺序：**
 
-- [ ] 建立并验证 `freeipa-ca.crt` 的初始信任（见 [[freeipa-certificate-authority_zh#5. 建立对 IdM CA 的初始信任|CA 第 5 节]]）。
+- [ ] 建立并验证 `freeipa-ca.crt` 的初始信任（见 [[freeipa-certificate-authority_zh#5. 建立对 IdM CA 的初始信任|VI.E.08 CA 第 5 节]]）。
 - [ ] 创建 ConfigMap；比对其指纹；限制写权限。
 - [ ] 从测试 Pod 检查 DNS 和 NetworkPolicy。
 - [ ] 分别在有无 CA 的情况下测试；始终保持验证开启。

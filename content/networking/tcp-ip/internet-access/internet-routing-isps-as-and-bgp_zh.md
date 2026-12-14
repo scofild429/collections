@@ -1,12 +1,12 @@
 ---
-title: "互联网路由：ISP、自治系统与 BGP"
+title: "IV.C.03 互联网路由：ISP、自治系统与 BGP"
 unlisted: true
 permalink: network/internet_routing_isps_as_and_bgp_zh
 ---
 
-[[internet-routing-isps-as-and-bgp_en|English]] · [[networking/tcp-ip/internet-access/index|互联网接入]] · [[network-overview_zh|网络总览]]
+[[internet-routing-isps-as-and-bgp_en|IV.C.03 English]] · [[networking/tcp-ip/internet-access/index|IV.C.00 互联网接入]] · [[network-overview_zh|IV.B.01 网络总览]]
 
-包离开家庭或公司的出口后，会进入运营商网络，通常还要经过若干个独立管理的网络。本篇说明数据进入 ISP 后会怎样、自治系统（AS）和 ASN 是什么、BGP 怎样让全球网络彼此可达，以及为什么互联网按前缀路由。每台路由器怎样转发一个包，见 [[ip-forwarding-hop-by-hop_zh|IP 逐跳转发]]；公网地址从哪里来，见 [[public-ip-allocation_zh|公网 IP 分配]]。
+包离开家庭或公司的出口后，会进入运营商网络，通常还要经过若干个独立管理的网络。本篇说明数据进入 ISP 后会怎样、自治系统（AS）和 ASN 是什么、BGP 怎样让全球网络彼此可达，以及为什么互联网按前缀路由。每台路由器怎样转发一个包，见 [[ip-forwarding-hop-by-hop_zh|IV.B.08 IP 逐跳转发]]；公网地址从哪里来，见 [[public-ip-allocation_zh|IV.C.01 公网 IP 分配]]。
 
 ## 1. 数据进入 ISP 后会怎样
 
@@ -42,13 +42,13 @@ flowchart LR
     Y -->|"按自己的策略继续传递路由"| Z["家庭用户的 ISP"]
 ```
 
-BGP 负责学习路由；它不是数据包要经过的一站，也不会为每个请求现场询问一次。学习路由与转发数据包的区别见[[ip-forwarding-hop-by-hop_zh#4. 学习路由与转发数据包：RIB 与 FIB|IP 逐跳转发第 4 节]]。ISP 内部还可以使用其他路由机制，并非每台路由器都承担相同的 BGP 工作。
+BGP 负责学习路由；它不是数据包要经过的一站，也不会为每个请求现场询问一次。学习路由与转发数据包的区别见[[ip-forwarding-hop-by-hop_zh#4. 学习路由与转发数据包：RIB 与 FIB|IV.B.08 IP 逐跳转发第 4 节]]。ISP 内部还可以使用其他路由机制，并非每台路由器都承担相同的 BGP 工作。
 
 ## 4. 为什么互联网按前缀路由
 
 路由器不必为某块网络中的每个地址都单独存一条路由。例如可用一条 `8.8.8.0/24` 来代表一整块目标地址，而不是逐个列出 `8.8.8.1`、`8.8.8.2` 等。这里仅演示前缀的表达方式，不是在展示实时的互联网路由。
 
-这正是网络地址与前缀的价值（[[ipv4-subnetting-and-cidr_zh#3. 网络地址、主机地址和广播地址|子网划分第 3 节]]）：把许多目的地址组织成可管理的路由范围。主机使用的 `/24` 直连路由与互联网中的前缀路由，共享同一种基本思路，也同样使用最长前缀匹配（[[routing-tables-and-route-selection_zh#5. 最长前缀匹配|路由表第 5 节]]）。
+这正是网络地址与前缀的价值（[[ipv4-subnetting-and-cidr_zh#3. 网络地址、主机地址和广播地址|IV.A.02 子网划分第 3 节]]）：把许多目的地址组织成可管理的路由范围。主机使用的 `/24` 直连路由与互联网中的前缀路由，共享同一种基本思路，也同样使用最长前缀匹配（[[routing-tables-and-route-selection_zh#5. 最长前缀匹配|IV.B.03 路由表第 5 节]]）。
 
 ## 5. 易错点
 

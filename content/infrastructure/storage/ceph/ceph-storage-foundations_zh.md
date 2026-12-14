@@ -1,14 +1,14 @@
 ---
-title: "Ceph 存储基础"
+title: "III.E.04 Ceph 存储基础"
 unlisted: true
 permalink: ceph/ceph_storage_foundations_zh
 ---
 
-[[ceph-storage-foundations_en|English]] · [[infrastructure/storage/ceph/index|Ceph]] · [[ceph-overview_zh|Ceph 总览]]
+[[ceph-storage-foundations_en|III.E.04 English]] · [[infrastructure/storage/ceph/index|III.E.00 Ceph]] · [[ceph-overview_zh|III.E.01 Ceph 总览]]
 
 先不谈 Ceph 本身：它在各种存储栈中处于什么位置，本地后端在一台服务器上做什么，让许多节点看到同一个共享文件视图需要什么，以及在真实应用中谁来协调写入。本篇对应 *Ceph Overview* 海报的第 01、02、03 和 05 节。层次依次是：物理设备 → 本地后端 → 分布式数据管理 → 文件 / 块 / 对象接口 → 应用。海报上的箭头表示访问或依赖关系，不表示性能排名。
 
-![Ceph Overview 海报第 01–05 节（英文）](ceph_storage.svg)
+![III.E.08 Ceph Overview 海报第 01–05 节（英文）](ceph_storage.svg)
 
 ## 1. 五种存储栈
 
@@ -22,7 +22,7 @@ permalink: ceph/ceph_storage_foundations_zh
 | **BeeGFS**：并行文件系统 | 客户端 → 共享命名空间，供 HPC / AI 并行访问数据 | Meta 服务（元数据）和 storage 服务（文件数据） | ext4 → 磁盘（元数据），XFS → 磁盘（数据） | 这是常见搭配，但不是唯一选择；元数据和数据可以用不同后端。可选的 Buddy Mirroring 提供副本。 |
 | **GlusterFS** | 客户端 → 分布式卷，共享命名空间 | Brick：服务器上的一个目录，由本地 POSIX 文件系统承载 | 通常 XFS → 磁盘 | 后端不能随意互换。本地文件系统 ≠ 分布式协议。共享命名空间 ≠ 自动复制。 |
 
-Lustre、BeeGFS 以及各系统在 HPC 站点中扮演的角色，见 [[hpc-parallel-file-systems_zh|并行与分布式文件系统]]；底层的驱动器见 [[hpc-storage-devices-hdd-ssd-nvme_zh|存储设备]]。
+Lustre、BeeGFS 以及各系统在 HPC 站点中扮演的角色，见 [[hpc-parallel-file-systems_zh|II.D.02 并行与分布式文件系统]]；底层的驱动器见 [[hpc-storage-devices-hdd-ssd-nvme_zh|II.D.01 存储设备]]。
 
 ## 2. 本地后端：数据在一台服务器上
 
@@ -60,9 +60,9 @@ Lustre、BeeGFS 以及各系统在 HPC 站点中扮演的角色，见 [[hpc-para
 | Lustre | LDLM 分布式锁处理冲突访问 |
 | BeeGFS | 锁 + 缓存超时；版本和配置很重要 |
 
-这里的“caps”是 MDS 发放的、针对单个 inode 的缓存权限，并不是 [[ceph-access-control-and-cephx_zh|访问控制与 CephX]] 中的 CephX 访问 caps。
+这里的“caps”是 MDS 发放的、针对单个 inode 的缓存权限，并不是 [[ceph-access-control-and-cephx_zh|III.E.07 访问控制与 CephX]] 中的 CephX 访问 caps。
 
-**一次 Ceph 副本写入（size = 3）：**客户端把写请求发给**主 OSD**，主 OSD 转发给副本 OSD 1 和 2。副本按要求确认后，主 OSD 再向客户端确认。`size=3` 是目标副本数；`min_size=2` 是允许 I/O 的门槛，而不是“任意两个 ACK”；PG 状态也要考虑。故障时：PG peering → 权威历史 → recovery / backfill（[[ceph-failure-and-recovery_zh|故障与恢复]]）。
+**一次 Ceph 副本写入（size = 3）：**客户端把写请求发给**主 OSD**，主 OSD 转发给副本 OSD 1 和 2。副本按要求确认后，主 OSD 再向客户端确认。`size=3` 是目标副本数；`min_size=2` 是允许 I/O 的门槛，而不是“任意两个 ACK”；PG 状态也要考虑。故障时：PG peering → 权威历史 → recovery / backfill（[[ceph-failure-and-recovery_zh|III.E.06 故障与恢复]]）。
 
 ```mermaid
 sequenceDiagram
@@ -88,6 +88,6 @@ sequenceDiagram
 
 | 场景 | 由谁协调 |
 |---|---|
-| **HPC / Slurm** | 由应用决定谁写哪里。在分布式文件系统上使用 MPI-IO / Parallel HDF5：对一个 100 GB 的文件，rank 0–3 各写自己的 25 GB 区域。应用协调布局；文件系统协调共享访问（[[hpc-openmp-and-mpi_zh\|OpenMP 与 MPI]]）。 |
-| **Kubernetes / Ceph** | 选对接口。CephFS + CSI → 跨 Pod 共享的目录（RWX）。RBD + CSI → 块卷 → ext4 / XFS（RWO）。**永远不要在多台主机上以读写方式挂载同一个 ext4 RBD 镜像。**（[[ceph-csi-on-kubernetes_zh#6. 通过 CSI 使用 CephFS 和 RBD\|通过 CSI 使用 CephFS 和 RBD]]） |
+| **HPC / Slurm** | 由应用决定谁写哪里。在分布式文件系统上使用 MPI-IO / Parallel HDF5：对一个 100 GB 的文件，rank 0–3 各写自己的 25 GB 区域。应用协调布局；文件系统协调共享访问（[[hpc-openmp-and-mpi_zh\|II.C.01 OpenMP 与 MPI]]）。 |
+| **Kubernetes / Ceph** | 选对接口。CephFS + CSI → 跨 Pod 共享的目录（RWX）。RBD + CSI → 块卷 → ext4 / XFS（RWO）。**永远不要在多台主机上以读写方式挂载同一个 ext4 RBD 镜像。**（[[ceph-csi-on-kubernetes_zh#6. 通过 CSI 使用 CephFS 和 RBD\|III.E.14 通过 CSI 使用 CephFS 和 RBD]]） |
 | **选择和检查存储** | 用真实的文件大小、并发度和网络做基准测试。已有 Ceph 集群时：先集成 CephFS + RBD，再重新评估。`lsblk -f` 列出块设备；`df -Th` 列出已挂载的文件系统。 |

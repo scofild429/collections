@@ -1,11 +1,11 @@
 ---
-title: "Qdrant Distributed Labs"
+title: "I.H.02 Qdrant Distributed Labs"
 permalink: ai/ai_engineering/qdrant_distributed_labs_en
 ---
 
-[[qdrant-distributed-labs_zh|中文版]] · [[artificial-intelligence/engineering/vector-databases/index|Vector database labs]] · [[ai-engineering-overview_en|AI Engineering Overview]]
+[[qdrant-distributed-labs_zh|I.H.02 中文版]] · [[artificial-intelligence/engineering/vector-databases/index|I.H.00 Vector database labs]] · [[ai-engineering-overview_en|I.F.01 AI Engineering Overview]]
 
-Hands-on labs for Qdrant in distributed mode: a three-node cluster with Docker Compose, adding and removing a node, and a five-pod StatefulSet on Kubernetes. How Qdrant compares with other systems is in [[vector-search-and-vector-databases_en#4. Choosing a vector search system|Choosing a vector search system]].
+Hands-on labs for Qdrant in distributed mode: a three-node cluster with Docker Compose, adding and removing a node, and a five-pod StatefulSet on Kubernetes. How Qdrant compares with other systems is in [[vector-search-and-vector-databases_en#4. Choosing a vector search system|I.G.02 Choosing a vector search system]].
 
 These configurations are learning examples. The pinned Qdrant `1.16.3` image is kept for context; interoperability, readiness and resource needs have not been runtime-tested. Save each configuration in its own lab directory.
 
@@ -126,7 +126,7 @@ Sources: [Qdrant distributed deployment](https://qdrant.tech/documentation/scali
 
 ## 4. A five-pod StatefulSet on Kubernetes
 
-This hand-written StatefulSet is an illustrative lab manifest. It needs a cluster, for example the kind cluster from [[k8s-milvus-on-kind-with-helm_en#1. Create a kind cluster|Create a kind cluster]], and a default StorageClass (or an explicit, compatible `storageClassName`) for the PVCs.
+This hand-written StatefulSet is an illustrative lab manifest. It needs a cluster, for example the kind cluster from [[k8s-milvus-on-kind-with-helm_en#1. Create a kind cluster|I.H.03 Create a kind cluster]], and a default StorageClass (or an explicit, compatible `storageClassName`) for the PVCs.
 
 - `replicas: 5` counts pods, not copies of each data shard.
 - The headless Service publishes the pod addresses during bootstrap, including pods that are not ready yet (`publishNotReadyAddresses: true`). Each pod gets a stable DNS name such as `qdrant-1.qdrant-headless`.

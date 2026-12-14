@@ -1,10 +1,10 @@
 ---
-title: "inotify：文件监视数上限"
+title: "VII.A.04 inotify：文件监视数上限"
 unlisted: true
 permalink: notes/linux_handbook/linux_inotify_watch_limit_zh
 ---
 
-[[linux-inotify-watch-limit_en|English]] · [[systems/linux/administration/index|Linux 系统管理]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[linux-inotify-watch-limit_en|VII.A.04 English]] · [[systems/linux/administration/index|VII.A.00 Linux 系统管理]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
 本篇说明错误 *“System limit for number of file watchers reached”* 是什么意思、如何查看上限，以及如何用 `sysctl.d` 文件永久提高上限。
 

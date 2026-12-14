@@ -1,12 +1,12 @@
 ---
-title: "PKI 与 X.509 证书：从公钥到可信身份"
+title: "VI.A.04 PKI 与 X.509 证书：从公钥到可信身份"
 unlisted: true
 permalink: infra/cryptography_and_certificates/pki_and_x509_certificates_zh
 ---
 
-[[pki-and-x509-certificates_en|English]] · [[security/cryptography/pki/index|公钥基础设施]] · [[identity-and-pki-overview_zh|身份与 PKI 总览]]
+[[pki-and-x509-certificates_en|VI.A.04 English]] · [[security/cryptography/pki/index|VI.A.00 公钥基础设施]] · [[identity-and-pki-overview_zh|VI.A.01 身份与 PKI 总览]]
 
-签名只能证明“*某个*密钥签过某样东西”（见[[cryptography-fundamentals_zh|密码学基础]]）。本篇回答下一个问题：**凭什么相信某个公钥属于某台服务器、某个人或某个服务？** 内容包括证书颁发机构（CA）、X.509 证书里有什么、如何从 CSR 签发证书、证书链与路径验证、信任库、吊销、文件格式，以及检查这一切的 OpenSSL 命令。证书在实际连接中如何使用，见 [[tls-handshake-and-verification_zh|TLS 握手与验证]]；我们环境中负责签发证书的 FreeIPA CA，见 [[freeipa-certificate-authority_zh|FreeIPA 证书颁发机构]]。
+签名只能证明“*某个*密钥签过某样东西”（见[[cryptography-fundamentals_zh|VI.A.02 密码学基础]]）。本篇回答下一个问题：**凭什么相信某个公钥属于某台服务器、某个人或某个服务？** 内容包括证书颁发机构（CA）、X.509 证书里有什么、如何从 CSR 签发证书、证书链与路径验证、信任库、吊销、文件格式，以及检查这一切的 OpenSSL 命令。证书在实际连接中如何使用，见 [[tls-handshake-and-verification_zh|VI.B.01 TLS 握手与验证]]；我们环境中负责签发证书的 FreeIPA CA，见 [[freeipa-certificate-authority_zh|VI.E.08 FreeIPA 证书颁发机构]]。
 
 ## 1. 为什么单有公钥还不够
 
@@ -49,9 +49,9 @@ CA **不**转发流量，也不加密消息。它在通信*之前*建立对身�
 
 ## 3. 签发过程逐步拆解
 
-下图中每个密钥、消息（M）和签名（σ）都只画一次。编号 ① 到 ⑫ 表示顺序；本节讲 ① 到 ⑩，⑪–⑫（TLS 握手）在 [[tls-handshake-and-verification_zh#2. TLS 1.3 握手|TLS 笔记]]中继续。
+下图中每个密钥、消息（M）和签名（σ）都只画一次。编号 ① 到 ⑫ 表示顺序；本节讲 ① 到 ⑩，⑪–⑫（TLS 握手）在 [[tls-handshake-and-verification_zh#2. TLS 1.3 握手|VI.B.01 TLS 笔记]]中继续。
 
-![一张图看懂 PKI：密钥、签名、CSR、证书与 TLS，步骤 ① 到 ⑫（英文）](pki_keys_signatures_certificates.svg)
+![VI.A.05 一张图看懂 PKI：密钥、签名、CSR、证书与 TLS，步骤 ① 到 ⑫（英文）](pki_keys_signatures_certificates.svg)
 
 | 步骤 | 谁 | 发生了什么 | 实验命令 |
 |---|---|---|---|
@@ -129,7 +129,7 @@ openssl x509 -in ca.crt     -noout -subject -ext subjectKeyIdentifier
 
 **CA 需要的是 CSR，从来不需要私钥。** CSR 本身还不是受信任的证书。
 
-有些提供方会**替你生成密钥**，交给你一个密钥文件或 `.p12`（[[smime-email-encryption_zh|S/MIME]] 中的大学邮件证书就是例子）。这是合理的模式，但会改变安全属性：
+有些提供方会**替你生成密钥**，交给你一个密钥文件或 `.p12`（[[smime-email-encryption_zh|VI.A.06 S/MIME]] 中的大学邮件证书就是例子）。这是合理的模式，但会改变安全属性：
 
 - **加密密钥**：提供方生成往往伴随**密钥托管**，机构可以在你丢失密钥时恢复加密邮件，这可能是有意设计的。
 - **签名密钥**：除你以外的人在某个时刻拥有过私钥，这会**削弱不可否认性**。能选择时，优先使用基于 CSR、在本地生成密钥的签名证书。
@@ -172,7 +172,7 @@ openssl x509 -in ca.crt     -noout -subject -ext subjectKeyIdentifier
 | 新容器镜像是否信任 | 通常信任，靠镜像自带的 CA 证书包 | 不信任：必须显式添加 |
 | 例子 | 链到公共可信根的 Let's Encrypt 证书链 | FreeIPA 集成根 CA |
 
-私有 CA 提供的 TLS 在密码学上同样强。区别在于**信任如何分发**，而不在加密强度。公共 CA 不能为任意内部私有名称签发证书；公开注册的域名只要端点能通过验证，就可以获得公共证书。为公开网站申请 Let's Encrypt 证书、为本地开发生成自签名证书的命令，见 [[linux-tls-certificates-in-practice_zh|TLS 证书实践]]。
+私有 CA 提供的 TLS 在密码学上同样强。区别在于**信任如何分发**，而不在加密强度。公共 CA 不能为任意内部私有名称签发证书；公开注册的域名只要端点能通过验证，就可以获得公共证书。为公开网站申请 Let's Encrypt 证书、为本地开发生成自签名证书的命令，见 [[linux-tls-certificates-in-practice_zh|VI.B.02 TLS 证书实践]]。
 
 ## 7. 信任库与 CA 服务器
 
@@ -204,16 +204,16 @@ sudo update-ca-certificates
 
 添加私有根证书的规则：
 
-- **第一份副本必须经过认证。** 谁控制了你安装的那份副本，谁就控制了之后所有信任它的东西。要通过已认证的渠道获取（主机密钥已核对的 SSH、虚拟机控制台），并把它的 SHA-256 指纹与在 CA 主机上读到的指纹比对。绝不要信任刚从未经验证的 HTTPS 下载的文件。FreeIPA 的具体步骤见 [[freeipa-certificate-authority_zh#5. 建立对 IdM CA 的初始信任|FreeIPA 证书颁发机构]]。
+- **第一份副本必须经过认证。** 谁控制了你安装的那份副本，谁就控制了之后所有信任它的东西。要通过已认证的渠道获取（主机密钥已核对的 SSH、虚拟机控制台），并把它的 SHA-256 指纹与在 CA 主机上读到的指纹比对。绝不要信任刚从未经验证的 HTTPS 下载的文件。FreeIPA 的具体步骤见 [[freeipa-certificate-authority_zh#5. 建立对 IdM CA 的初始信任|VI.E.08 FreeIPA 证书颁发机构]]。
 - **系统级信任会扩大机器信任的范围。** 只在批准的主机上添加；不需要广泛信任时，优先使用应用级信任。
-- **应用可能不使用操作系统信任库**：Java 有自己的信任库，Python 的 `certifi` 自带根证书，许多工具接受显式指定的 CA 文件。这在容器中尤其重要（见 [[kubernetes-trust-freeipa-ca_zh|Kubernetes：信任 FreeIPA CA]]）。
-- 加入 FreeIPA 的主机会自动获得 IdM CA（见[[freeipa-client-enrollment_zh|客户端注册]]），不要再手工添加信任锚。
+- **应用可能不使用操作系统信任库**：Java 有自己的信任库，Python 的 `certifi` 自带根证书，许多工具接受显式指定的 CA 文件。这在容器中尤其重要（见 [[kubernetes-trust-freeipa-ca_zh|VI.F.01 Kubernetes：信任 FreeIPA CA]]）。
+- 加入 FreeIPA 的主机会自动获得 IdM CA（见[[freeipa-client-enrollment_zh|VI.E.05 客户端注册]]），不要再手工添加信任锚。
 
 ## 8. 吊销与有效期
 
 - **吊销**是 CA 在证书到期前宣布其无效（密钥泄露、人员离职）。客户端通过 **CRL**（已签名的吊销序列号列表）或 **OCSP**（在线查询）得知。检查往往是“失败即放行”，因此吊销的实际效果比看上去弱。公共 Web PKI 正在转向 CRL：CA/浏览器论坛已规定公共可信 TLS 证书必须提供 CRL，OCSP 改为可选。
 - **缩短有效期**是限制损害的主要手段。根据 CA/浏览器论坛 SC-081 投票，公共可信 TLS 证书**自 2026 年 3 月 15 日起最长 200 天**，2027 年 3 月 15 日降至 100 天，2029 年 3 月 15 日降至 47 天。请自动化续期（ACME）。这些限制不适用于私有 PKI 和 S/MIME，后两者有各自的规则（CA/B 论坛 S/MIME 基线要求，自 2023 年 9 月 1 日起生效）。
-- **SSH** 没有 CRL：被吊销的密钥和证书列入**密钥吊销列表（KRL）**（见 [[ssh-host-and-user-keys_zh#9. SSH 证书|SSH 证书]]）。
+- **SSH** 没有 CRL：被吊销的密钥和证书列入**密钥吊销列表（KRL）**（见 [[ssh-host-and-user-keys_zh#9. SSH 证书|VI.D.01 SSH 证书]]）。
 
 ## 9. 文件与编码
 
@@ -297,4 +297,4 @@ CA 策略检查   = 真正决定身份的一步（图中的 ⑦）
 吊销          = CRL / OCSP（X.509）、KRL（SSH）；短有效期限制损害
 ```
 
-下一步：客户端在连接过程中如何使用这些内容，见 [[tls-handshake-and-verification_zh|TLS 握手与验证]]。
+下一步：客户端在连接过程中如何使用这些内容，见 [[tls-handshake-and-verification_zh|VI.B.01 TLS 握手与验证]]。

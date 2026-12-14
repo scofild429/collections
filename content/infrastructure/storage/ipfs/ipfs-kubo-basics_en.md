@@ -1,9 +1,9 @@
 ---
-title: "IPFS with Kubo"
+title: "III.F.01 IPFS with Kubo"
 permalink: notes/linux_handbook/ipfs_kubo_basics_en
 ---
 
-[[ipfs-kubo-basics_zh|中文版]] · [[infrastructure/storage/ipfs/index|IPFS]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[ipfs-kubo-basics_zh|III.F.01 中文版]] · [[infrastructure/storage/ipfs/index|III.F.00 IPFS]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
 Running a local IPFS node with Kubo (the reference IPFS implementation, formerly go-ipfs), adding and reading content by its CID, and publishing a stable IPNS name. See [Kubo CLI](https://docs.ipfs.tech/reference/kubo/cli/).
 

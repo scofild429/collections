@@ -1,11 +1,11 @@
 ---
-title: "NVIDIA Drivers on Ubuntu"
+title: "VII.C.02 NVIDIA Drivers on Ubuntu"
 permalink: notes/linux_handbook/ubuntu_nvidia_drivers_en
 ---
 
-[[ubuntu-nvidia-drivers_zh|中文版]] · [[systems/linux/hardware/index|Hardware drivers]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[ubuntu-nvidia-drivers_zh|VII.C.02 中文版]] · [[systems/linux/hardware/index|VII.C.00 Hardware drivers]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
-Installing the NVIDIA driver Ubuntu recommends, getting it past Secure Boot, and checking that the GPU works. Using the GPU inside Docker containers is in [[docker-engine-setup-and-usage_en#4. GPUs in containers|Docker §4]]. Which driver the kernel bound to a device is shown in [[linux-hardware-devices-and-drivers_en#1. List PCIe devices and their drivers|PCIe Devices and Drivers §1]].
+Installing the NVIDIA driver Ubuntu recommends, getting it past Secure Boot, and checking that the GPU works. Using the GPU inside Docker containers is in [[docker-engine-setup-and-usage_en#4. GPUs in containers|III.B.02 Docker §4]]. Which driver the kernel bound to a device is shown in [[linux-hardware-devices-and-drivers_en#1. List PCIe devices and their drivers|VII.C.01 PCIe Devices and Drivers §1]].
 
 ## 1. Install the recommended driver
 

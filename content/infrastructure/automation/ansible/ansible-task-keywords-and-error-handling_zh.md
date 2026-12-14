@@ -1,14 +1,14 @@
 ---
-title: "Ansible 任务关键字与错误处理"
+title: "III.A.08 Ansible 任务关键字与错误处理"
 unlisted: true
 permalink: infra/ansible/ansible_task_keywords_and_error_handling_zh
 ---
 
-[[ansible-task-keywords-and-error-handling_en|English]] · [[infrastructure/automation/ansible/index|Ansible]] · [[ansible-overview_zh|Ansible 总览]]
+[[ansible-task-keywords-and-error-handling_en|III.A.08 English]] · [[infrastructure/automation/ansible/index|III.A.00 Ansible]] · [[ansible-overview_zh|III.A.01 Ansible 总览]]
 
-任务关键字是[[ansible-playbook-anatomy_zh#3. 四部分模型|四部分模型]]中的第 3 部分：它们决定任务在哪些主机上、何时、怎样、以谁的身份运行，以及结果如何处理。本篇按用途列出全部 42 个任务关键字（海报面板 I），并说明怎样用 `block`、`rescue` 和 `always` 处理失败（面板 J）。哪些关键字也能用在 play 和 block 上，见 [[ansible-playbook-anatomy_zh#2. 哪个关键字在哪一层有效|关键字层级]]。
+任务关键字是[[ansible-playbook-anatomy_zh#3. 四部分模型|III.A.04 四部分模型]]中的第 3 部分：它们决定任务在哪些主机上、何时、怎样、以谁的身份运行，以及结果如何处理。本篇按用途列出全部 42 个任务关键字（海报面板 I），并说明怎样用 `block`、`rescue` 和 `always` 处理失败（面板 J）。哪些关键字也能用在 play 和 block 上，见 [[ansible-playbook-anatomy_zh#2. 哪个关键字在哪一层有效|III.A.04 关键字层级]]。
 
-![海报面板 I 和 J：任务关键字与错误处理（英文）](ansible_summary_a3_page2.svg)
+![III.A.07 海报面板 I 和 J：任务关键字与错误处理（英文）](ansible_summary_a3_page2.svg)
 
 ## 1. 按用途划分的任务关键字
 
@@ -107,7 +107,7 @@ permalink: infra/ansible/ansible_task_keywords_and_error_handling_zh
   become: true                  # 作用于内部所有任务
 ```
 
-- `rescue:` 只在 `block:` 中有任务失败时运行。它处理掉的失败在汇总中计为 **rescued**（[[ansible-play-execution-and-results_zh#5. 结果状态与 PLAY RECAP|结果状态]]）。
+- `rescue:` 只在 `block:` 中有任务失败时运行。它处理掉的失败在汇总中计为 **rescued**（[[ansible-play-execution-and-results_zh#5. 结果状态与 PLAY RECAP|III.A.06 结果状态]]）。
 - `always:` 不论 block 成功还是失败都会运行。
 - block 上的关键字（这里是 `become`，`when` 和 `tags` 也一样）作用于内部每个任务。
 

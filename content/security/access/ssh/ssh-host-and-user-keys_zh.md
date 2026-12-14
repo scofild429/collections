@@ -1,14 +1,14 @@
 ---
-title: "SSH：主机密钥、用户密钥与 SSH 证书"
+title: "VI.D.01 SSH：主机密钥、用户密钥与 SSH 证书"
 unlisted: true
 permalink: infra/ssh_freeipa_and_kubernetes/ssh_host_and_user_keys_zh
 ---
 
-[[ssh-host-and-user-keys_en|English]] · [[security/access/ssh/index|SSH]] · [[identity-and-pki-overview_zh|身份与 PKI 总览]]
+[[ssh-host-and-user-keys_en|VI.D.01 English]] · [[security/access/ssh/index|VI.D.00 SSH]] · [[identity-and-pki-overview_zh|VI.A.01 身份与 PKI 总览]]
 
-SSH 用**两个不同的密钥对认证两件不同的事**：服务器（主机密钥）和用户（用户密钥、密码或 Kerberos 票据）。本篇解释 SSH 会话如何建立、双方各自如何获得信任、`known_hosts` 与 `authorized_keys` 的区别、HPC 中常用的替代方案（基于主机的认证、Kerberos、SSH 证书）以及排错方法。用 Ansible 在集群中分发密钥，见 [[ssh-key-mesh-for-ansible-and-hpc_zh|面向 Ansible 与 HPC 的 SSH 密钥网格]]；基础原语见[[cryptography-fundamentals_zh|密码学基础]]。单台机器上日常的客户端与服务器设置（密钥登录、主机别名、agent、`sshd` 加固）见 [[linux-ssh-client-and-server_zh|SSH 客户端与服务器]]。
+SSH 用**两个不同的密钥对认证两件不同的事**：服务器（主机密钥）和用户（用户密钥、密码或 Kerberos 票据）。本篇解释 SSH 会话如何建立、双方各自如何获得信任、`known_hosts` 与 `authorized_keys` 的区别、HPC 中常用的替代方案（基于主机的认证、Kerberos、SSH 证书）以及排错方法。用 Ansible 在集群中分发密钥，见 [[ssh-key-mesh-for-ansible-and-hpc_zh|VI.D.03 面向 Ansible 与 HPC 的 SSH 密钥网格]]；基础原语见[[cryptography-fundamentals_zh|VI.A.02 密码学基础]]。单台机器上日常的客户端与服务器设置（密钥登录、主机别名、agent、`sshd` 加固）见 [[linux-ssh-client-and-server_zh|VI.D.02 SSH 客户端与服务器]]。
 
-![海报面板 ⑥（SSH 的两种身份）和面板 ⑨（SSH 证书与排错）（英文）](cryptography_ssh_workflow_a3.svg)
+![VI.A.03 海报面板 ⑥（SSH 的两种身份）和面板 ⑨（SSH 证书与排错）（英文）](cryptography_ssh_workflow_a3.svg)
 
 ## 1. 两种身份
 
@@ -123,7 +123,7 @@ expiry-time="20270331" ssh-ed25519 AAAA… contractor@laptop
 | **基于主机的认证** | 客户端*机器*用**它的主机密钥**签名（通过 setuid 辅助程序 `ssh-keysign`）。服务器接受来自 `/etc/ssh/shosts.equiv` 所列主机、且主机密钥在其 `/etc/ssh/ssh_known_hosts` 中的用户。双方都需 `HostbasedAuthentication yes`，客户端还需 `EnableSSHKeysign yes` | 无需每用户密钥即可让**所有**用户在集群内免密 SSH。信任按机器计算：一个节点被攻陷，就能冒充其上的任何用户 |
 | **Kerberos / GSSAPI** | 用户用 Kerberos 票据认证（`gssapi-with-mic`） | 已有 Kerberos 领域的站点，如 FreeIPA 域（第 8 节） |
 | **SSH 证书** | 第 9 节 | 大规模集群和短期凭据 |
-| **每用户密钥** | [[ssh-key-mesh-for-ansible-and-hpc_zh\|SSH 密钥网格]] | 节点很少，或需要明确的每节点身份 |
+| **每用户密钥** | [[ssh-key-mesh-for-ansible-and-hpc_zh\|VI.D.03 SSH 密钥网格]] | 节点很少，或需要明确的每节点身份 |
 
 ## 7. 故障排查
 
@@ -160,20 +160,20 @@ sudo restorecon -Rv ~user/.ssh      # SELinux：修复文件标签
 能预防上述大多数问题的安全规则：
 
 - **权限**：`~/.ssh` 为 `0700`；私钥 `0600`；`authorized_keys` 为 `0600`（或 `0644`），属主为该用户。主目录及其每一级父目录都不得对组或其他人可写（`StrictModes`）。修改前先用 `namei -l` 检查。
-- **绝不为了让自动化跑通而关闭主机密钥验证**（`StrictHostKeyChecking=no`、`ANSIBLE_HOST_KEY_CHECKING=False`）。应正确地建立初始信任（[[ssh-key-mesh-for-ansible-and-hpc_zh#4. 阶段 0：建立初始信任|阶段 0]]）。
+- **绝不为了让自动化跑通而关闭主机密钥验证**（`StrictHostKeyChecking=no`、`ANSIBLE_HOST_KEY_CHECKING=False`）。应正确地建立初始信任（[[ssh-key-mesh-for-ansible-and-hpc_zh#4. 阶段 0：建立初始信任|VI.D.03 阶段 0]]）。
 - **每个身份和角色使用独立密钥**；按计划轮换；一旦泄露立即删除。
 - **算法**：OpenSSH 10 已移除 DSA；`ssh-rsa`（SHA-1）签名默认禁用，但 RSA *密钥*仍可配合 `rsa-sha2-256/512` 使用。
 
 ## 8. FreeIPA 域中的 SSH
 
-在用 `ipa-client-install` 注册的主机上（见[[freeipa-client-enrollment_zh|客户端注册]]），OpenSSH 与 IdM 连在一起：
+在用 `ipa-client-install` 注册的主机上（见[[freeipa-client-enrollment_zh|VI.E.05 客户端注册]]），OpenSSH 与 IdM 连在一起：
 
 - 已注册主机的**主机密钥**存放在 IdM 中，SSSD 把它们提供给 SSH 客户端，用户无需在首次连接时手工接受。
 - **用户公钥**可以存放在 IdM 中（`ipa user-mod alice --sshpubkey="$(cat ~/.ssh/id_ed25519.pub)"`），由 SSSD 通过 `AuthorizedKeysCommand /usr/bin/sss_ssh_authorizedkeys` 提供给 sshd，无需编辑任何 `authorized_keys` 文件。
 - **Kerberos 单点登录**：持有票据（`kinit`）的用户通过 `gssapi-with-mic` 登录，无需输入密码。
-- **访问仍由 HBAC 规则决定**，SSSD 在 PAM 账户检查时评估这些规则（见[[freeipa-users-groups-and-policy_zh|访问策略]]）。
+- **访问仍由 HBAC 规则决定**，SSSD 在 PAM 账户检查时评估这些规则（见[[freeipa-users-groups-and-policy_zh|VI.E.06 访问策略]]）。
 
-完整的登录路径（NSS、PAM、SSSD、Kerberos）在 [[linux-identity-sssd-nss-pam_zh|Linux 身份：SSSD、NSS 与 PAM]] 中逐步画出。
+完整的登录路径（NSS、PAM、SSSD、Kerberos）在 [[linux-identity-sssd-nss-pam_zh|VI.I.01 Linux 身份：SSSD、NSS 与 PAM]] 中逐步画出。
 
 ## 9. SSH 证书
 

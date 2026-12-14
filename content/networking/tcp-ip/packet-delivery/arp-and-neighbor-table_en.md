@@ -1,11 +1,11 @@
 ---
-title: "ARP and the Neighbor Table"
+title: "IV.B.05 ARP and the Neighbor Table"
 permalink: network/arp_and_neighbor_table_en
 ---
 
-[[arp-and-neighbor-table_zh|中文版]] · [[networking/tcp-ip/packet-delivery/index|Packet delivery]] · [[network-overview_en|Networking Overview]]
+[[arp-and-neighbor-table_zh|IV.B.05 中文版]] · [[networking/tcp-ip/packet-delivery/index|IV.B.00 Packet delivery]] · [[network-overview_en|IV.B.01 Networking Overview]]
 
-Once the routing table has chosen a next hop, the host still needs that next hop's MAC address before it can send an Ethernet frame. This note explains how ARP finds it, how far ARP reaches, and how to read the neighbor table on Linux. Choosing the next hop is in [[routing-tables-and-route-selection_en|Routing Tables and Route Selection]]; the whole sending sequence is in [[packet-delivery_en|Packet Delivery]]. IPv6 replaces ARP with the Neighbor Discovery Protocol (NDP); this note describes IPv4.
+Once the routing table has chosen a next hop, the host still needs that next hop's MAC address before it can send an Ethernet frame. This note explains how ARP finds it, how far ARP reaches, and how to read the neighbor table on Linux. Choosing the next hop is in [[routing-tables-and-route-selection_en|IV.B.03 Routing Tables and Route Selection]]; the whole sending sequence is in [[packet-delivery_en|IV.B.07 Packet Delivery]]. IPv6 replaces ARP with the Neighbor Discovery Protocol (NDP); this note describes IPv4.
 
 ## 1. After choosing the next hop, find its MAC
 
@@ -35,7 +35,7 @@ sequenceDiagram
 - An ARP request is normally a Layer 2 broadcast (destination MAC `ff:ff:ff:ff:ff:ff`), which switches flood to the other forwarding ports of the same VLAN.
 - Normally only the device that owns the IP replies, though with special configurations such as proxy ARP another device may answer for it.
 - The ARP reply is usually unicast back to the requester.
-- **An ARP request is carried directly in an Ethernet frame; it is not an IPv4 packet sent to the subnet broadcast address** such as `192.168.1.255`. The two kinds of broadcast are compared in [[ipv4-broadcast_en#2. Layer 2 broadcast and IPv4 broadcast|IPv4 Broadcast, section 2]].
+- **An ARP request is carried directly in an Ethernet frame; it is not an IPv4 packet sent to the subnet broadcast address** such as `192.168.1.255`. The two kinds of broadcast are compared in [[ipv4-broadcast_en#2. Layer 2 broadcast and IPv4 broadcast|IV.A.03 IPv4 Broadcast, section 2]].
 - ARP works only within the local Layer 2 network: **it never looks up a remote server's MAC across the Internet.**
 
 ## 4. Reading the neighbor table

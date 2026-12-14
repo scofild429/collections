@@ -1,10 +1,10 @@
 ---
-title: "旧版 X11 技巧"
+title: "VII.F.05 旧版 X11 技巧"
 unlisted: true
 permalink: notes/linux_handbook/linux_legacy_x11_tips_zh
 ---
 
-[[linux-legacy-x11-tips_en|English]] · [[systems/linux/gnome/index|GNOME 桌面]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[linux-legacy-x11-tips_en|VII.F.05 English]] · [[systems/linux/gnome/index|VII.F.00 GNOME 桌面]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
 只在 **X11 会话**中有效的工具和技巧：适用于 Ubuntu 24.04 等较旧版本，或其他 X11 桌面。它们对本机使用的 GNOME Wayland 不起作用；每节都给出了 Wayland 下对应做法的链接。
 
@@ -12,7 +12,7 @@ permalink: notes/linux_handbook/linux_legacy_x11_tips_zh
 
 | 会话 | 使用 |
 |---|---|
-| GNOME Wayland（Ubuntu 26.04 没有 Xorg 会话） | `gsettings`，见 [[gnome-keyboard-and-touchpad_zh\|键盘与触控板]] |
+| GNOME Wayland（Ubuntu 26.04 没有 Xorg 会话） | `gsettings`，见 [[gnome-keyboard-and-touchpad_zh\|VII.F.01 键盘与触控板]] |
 | X11（较旧版本、其他桌面） | 本篇 |
 
 用 `echo $XDG_SESSION_TYPE` 检查。
@@ -28,7 +28,7 @@ xinput set-prop 'SYNA1D31:00 06CB:CD48 Touchpad' 'Device Enabled' 0   # （个�
 setxkbmap -option ctrl:nocaps
 ```
 
-要在登录时运行 `xinput`，把它放进自启动条目（[[gnome-desktop-entries_zh#1. 桌面文件放在哪里|桌面条目 §1]]）：`Exec=xinput set-prop "NAME" "Device Enabled" 0`。注意 `Exec` 中必须使用**双引号**。
+要在登录时运行 `xinput`，把它放进自启动条目（[[gnome-desktop-entries_zh#1. 桌面文件放在哪里|VII.F.03 桌面条目 §1]]）：`Exec=xinput set-prop "NAME" "Device Enabled" 0`。注意 `Exec` 中必须使用**双引号**。
 
 ## 3. 强制使用 Xorg 会话
 

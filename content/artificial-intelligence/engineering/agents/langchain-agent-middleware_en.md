@@ -1,11 +1,11 @@
 ---
-title: "LangChain Agent Middleware"
+title: "I.I.02 LangChain Agent Middleware"
 permalink: ai/ai_engineering/langchain_agent_middleware_en
 ---
 
-[[langchain-agent-middleware_zh|中文版]] · [[artificial-intelligence/engineering/agents/index|Tool-using agents]] · [[ai-engineering-overview_en|AI Engineering Overview]]
+[[langchain-agent-middleware_zh|I.I.02 中文版]] · [[artificial-intelligence/engineering/agents/index|I.I.00 Tool-using agents]] · [[ai-engineering-overview_en|I.F.01 AI Engineering Overview]]
 
-Middleware controls how a LangChain agent runs: what happens around model and tool calls, which tools are allowed, how failures are retried or reported, and what gets logged. This note covers the hook types, the two ways to write middleware, the order in which layers run, and a customer-support example that combines seven layers. Agents, tools and state are covered in [[langchain-agents-tools-and-state_en|LangChain Agents, Tools and State]].
+Middleware controls how a LangChain agent runs: what happens around model and tool calls, which tools are allowed, how failures are retried or reported, and what gets logged. This note covers the hook types, the two ways to write middleware, the order in which layers run, and a customer-support example that combines seven layers. Agents, tools and state are covered in [[langchain-agents-tools-and-state_en|I.I.01 LangChain Agents, Tools and State]].
 
 The example scripts are not part of these notes. The details below describe them as they were recorded; they were not re-run.
 

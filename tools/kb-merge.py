@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Preview or import Markdown notes and attachments into the Quartz collection.
+"""Find existing material and merge new notes into the Quartz collection.
 
+  python3 tools/note-merge.py --scan
+  python3 tools/note-merge.py --topic ceph --apply
+  python3 tools/note-merge.py --topic docker --after docker-images-and-dockerfiles_en
+  python3 tools/note-merge.py --plan topics.json --apply
   python3 tools/kb-merge.py ~/notes/ceph-lab --topic ceph
-  python3 tools/kb-merge.py ~/notes/Go --topic programming/languages/go --title Go --apply
-  python3 tools/kb-merge.py --plan topics.json
 
-Group one topic per input batch. A JSON plan can map several batches in one pass.
-Sources are read only. Nothing in the vault changes without --apply.
+No sources selects the content/tmp inbox. Use the note-merge skill for natural
+language placement and editorial merges. Sources stay in place. Only --apply writes.
 """
 
 import argparse
@@ -17,16 +19,18 @@ import os
 from pathlib import Path
 import posixpath
 import re
-import shutil
-import stat
 import sys
-import tempfile
 import unicodedata
 import urllib.parse
 
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parent / "kb-note" / "scripts"))
+TOOLS = Path(__file__).resolve().parent
+sys.path.insert(0, str(TOOLS / "kb-note" / "scripts"))
+sys.path.insert(0, str(TOOLS / "note-merge" / "scripts"))
+import edits
 import kb
+import reading
+import inbox
 
 
 def slug(value):
@@ -90,14 +94,20 @@ def destination(source, topic, prefix):
 
 
 def sources(vault, paths):
+    tray = vault.root / kb.INBOX
     for path in paths:
-        path = path.expanduser()
+        path = path.expanduser().absolute()
         if path.is_symlink() or not path.exists():
             raise ValueError(f"Missing source or symbolic link: {path}")
-        path = path.resolve()
-        if path.is_relative_to(vault.root) or vault.root.is_relative_to(path):
-            raise ValueError(f"Use an input outside the destination vault: {path}")
-        if vault._ignored(path.name.lower()):
+        resolved = path.resolve()
+        if path.is_relative_to(tray) and path != resolved:
+            raise ValueError(f"Unsafe inbox path: {path}")
+        path = resolved
+        inside = path.is_relative_to(tray)
+        if vault.root.is_relative_to(path) or (path.is_relative_to(vault.root) and not inside):
+            raise ValueError(f"Use content/tmp or a source outside the vault: {path}")
+        name = path.relative_to(tray).as_posix() if inside else path.name
+        if path != tray and vault._ignored(name.lower(), source=True):
             raise ValueError(f"Hidden or ignored input: {path}")
         if path.is_file():
             yield path
@@ -105,9 +115,10 @@ def sources(vault, paths):
         if not path.is_dir():
             raise ValueError(f"Expected a regular file or directory: {path}")
         for folder, dirs, files in os.walk(path, onerror=raise_io_error):
+            dirs.sort()
             for name in sorted(dirs + files):
                 entry = Path(folder) / name
-                if vault._ignored(entry.relative_to(path).as_posix().lower()) or entry.is_symlink():
+                if vault._ignored(entry.relative_to(path).as_posix().lower(), source=True) or entry.is_symlink():
                     if name in dirs:
                         dirs.remove(name)
                     print("SKIP", entry)
@@ -130,11 +141,19 @@ class Batch:
     prefix: str = ""
     section: str = "Notes"
     related: list = None
+    after: str = ""
+    # Set when expanding a directory. Explicit file lists retain their order.
+    from_directory = False
+
+    def expand(self, vault):
+        self.from_directory = self.from_directory or any(p.is_dir() for p in self.sources)
+        self.sources = list(dict.fromkeys(sources(vault, self.sources)))
 
 
 def batches(args):
     if args.plan:
-        if args.sources or args.topic or args.title or args.intro or args.prefix or args.related or args.section:
+        if (args.sources or args.topic or args.title or args.intro or args.prefix
+                or args.related or args.section or args.after):
             raise ValueError("Specify import options inside the plan or on the command line, not both.")
         plan = args.plan.expanduser().resolve()
         records = json.loads(plan.read_text(encoding="utf-8"))
@@ -144,7 +163,7 @@ def batches(args):
     else:
         records = [dict(topic=args.topic, sources=args.sources, title=args.title,
                         intro=args.intro, prefix=args.prefix, section=args.section or "Notes",
-                        related=args.related)]
+                        related=args.related, after=args.after)]
         base = Path.cwd()
     for entry in records:
         if not isinstance(entry, dict) or set(entry) - set(Batch.__annotations__):
@@ -155,7 +174,7 @@ def batches(args):
         for group in (batch.sources, batch.related or []):
             if not isinstance(group, list) or any(not isinstance(s, str) or not s for s in group):
                 raise ValueError("sources and related must be lists of strings.")
-        for value in (batch.title, batch.intro, batch.prefix, batch.topic, batch.section):
+        for value in (batch.title, batch.intro, batch.prefix, batch.topic, batch.section, batch.after):
             if not isinstance(value, str) or "\n" in value or "\r" in value:
                 raise ValueError("Use a single line of text for each topic option.")
         batch.sources = [base / Path(name).expanduser() for name in batch.sources]
@@ -170,12 +189,12 @@ def key(value):
 class Links:
     """Resolve the source graph before flattening each batch to its topic."""
 
-    def __init__(self, vault, moves):
+    def __init__(self, vault, moves, reused=None):
         self.by_path = defaultdict(set)
         self.by_name = defaultdict(set)
         self.vault = defaultdict(set)
         self.folders = set(vault.folders)
-        for source, dest in moves.items():
+        for source, dest in {**(reused or {}), **moves}.items():
             self.by_path[key(source)].add(dest)
             # Obsidian may write a path starting at the original vault root.
             # We know only the selected inputs, so require a unique path suffix.
@@ -251,16 +270,10 @@ class Links:
         return lines
 
 
-def prepare_note(source, dest, links, topic_title):
-    doc = links.docs[dest]
-    if doc.text.startswith("---\n") and not doc.body_start:
-        raise ValueError(f"{source}: unterminated frontmatter")
-    flags = {k.lower(): str(v).strip().lower() for k, v in doc.fm.items()}
-    private = ["draft", "private"] + ([] if doc.lang == "ZH" else ["unlisted"])
-    if ("password" in flags or
-            any(flags.get(k, "false") not in {"false", "off", "no", "0"} for k in private) or
-            any(flags.get(k, "true") not in {"true", "on", "yes", "1"} for k in ("publish", "published"))):
-        raise ValueError(f"{source}: private or unpublished note in a public import")
+def prepare_note(source, dest, links, topic_title, doc=None):
+    doc = doc or links.docs[dest]
+    if reason := inbox.hold_reason(doc):
+        raise ValueError(f"{source}: {reason}")
     lines = links.rewrite(source, doc)
     title = doc.fm.get("title")
     start = doc.body_start
@@ -269,7 +282,7 @@ def prepare_note(source, dest, links, topic_title):
         heading = lines[first][2:].strip()
         if not title:
             title = kb.strip_md_inline(heading)
-        if heading == title and kb.heading_slug(heading) not in links.anchors[dest]:
+        if isinstance(title, str) and heading == reading.bare(title) and kb.heading_slug(heading) not in links.anchors[dest]:
             # Quartz displays the frontmatter title, but that title has no ID.
             # Keep the original heading when a link relies on its fragment.
             del lines[first]
@@ -316,7 +329,7 @@ def index_file(folder):
 
 
 def insert_entry(text, section, entry):
-    """Add one list item without regenerating the surrounding hand-written prose."""
+    """Keep the original grouping for older vaults without numbered navigation."""
     doc = kb.Doc("index.md", text)
     sections = [(ln - 1, level, title) for ln, level, title, _ in doc.headings if level >= 2]
     lines = doc.lines
@@ -349,6 +362,24 @@ def insert_entry(text, section, entry):
     return before + gap + prefix + entry + ("\n\n" + after if after else "\n")
 
 
+def insert_ordered(doc, link, description, after):
+    """Insert a primary row. An inline reference to the same file is a different thing."""
+    rows = reading.primary_links(doc)
+    row = f"- **{link}** — {description}"
+    if not after or (not rows and after == "@start"):
+        return doc.text.rstrip("\n") + ("\n" if rows else "\n\n") + row + "\n"
+    if after == "@start":
+        index = rows[0].line - 1
+    else:
+        stems = [item for item in rows if key(Path(item.target).name) == key(after)]
+        if len(stems) != 1:
+            raise ValueError(f"{doc.rel}: --after must name one main file in the list, got {after!r}")
+        index = stems[0].line
+    lines = doc.lines.copy()
+    lines.insert(index, row)
+    return "\n".join(lines)
+
+
 def summary(doc):
     value = doc.fm.get("description")
     if isinstance(value, str) and value.strip():
@@ -366,18 +397,34 @@ def summary(doc):
     return ""
 
 
+def with_attachments(files, notes):
+    """Group each attachment with its first local reading in an expanded directory."""
+    assets = {Path(rel).name: rel for rel in files if rel not in notes}
+    for rel in files:
+        if rel in notes:
+            yield rel
+            for link in sorted(notes[rel].links, key=lambda item: (item.line, item.start)):
+                if link.target in assets:
+                    yield assets.pop(link.target)
+    yield from assets.values()
+
+
 class Plan:
-    def __init__(self, vault, jobs):
+    def __init__(self, vault, jobs, reused=None, copies=None):
         self.vault = vault
+        self.ordered = reading.enabled(vault)
         self.changes = {}
         self.before = {}
         self.titles = {posixpath.dirname(r): kb.note_title(d)
                        for r, d in vault.docs.items() if d.name == "index"}
         self.known = {Path(f).name: f for f in vault.folders if len(Path(f).parts) == kb.TOPIC_DEPTH}
         self.moves = {}
-        self.sections = {}
         used = {}
         for job in jobs:
+            if self.ordered and job.section != "Notes":
+                raise ValueError("This vault has one reading list per index. Use --after FILE to choose a position.")
+            if not self.ordered and job.after:
+                raise ValueError("--after needs a vault with reading_order enabled.")
             job.topic = topic_path(job.topic, self.known)
             folder = job.topic
             if vault._ignored(folder):
@@ -386,10 +433,11 @@ class Plan:
             if job.title and folder in self.titles and self.titles[folder] != job.title:
                 raise ValueError(f"{folder} already has the title {self.titles[folder]!r}")
             self.titles.setdefault(folder, job.title or display(Path(folder).name))
-            paths = sorted(set(sources(vault, job.sources)))
-            if not paths:
+            # Keep explicit source order. Directory contents have a deterministic fallback.
+            job.expand(vault)
+            if not job.sources:
                 raise ValueError(f"No files selected for {folder}")
-            for source in paths:
+            for source in job.sources:
                 dest = destination(source, folder, job.prefix)
                 if source in self.moves:
                     raise ValueError(f"Selected twice: {source}")
@@ -398,8 +446,10 @@ class Plan:
                     raise ValueError(f"Both {used[name]} and {source} would use {name}")
                 used[name] = source
                 self.moves[source] = dest
-                self.sections[dest] = job.section
-        links = Links(vault, self.moves)
+        aliases = dict(reused or {})
+        for source, original in (copies or {}).items():
+            aliases[source] = self.moves[original]
+        links = Links(vault, self.moves, aliases)
         self.notes = {}
         for source, dest in self.moves.items():
             if dest.endswith(".md"):
@@ -412,22 +462,25 @@ class Plan:
             self.put(dest, data)
         for job in jobs:
             self.add_topic(job)
-        self.add_files()
         for job in jobs:
+            related = []
             for ref in job.related or []:
                 folder = topic_path(ref, self.known)
                 if folder not in self.titles or folder == job.topic:
                     raise ValueError(f"Expected a different, existing topic for --related: {ref}")
-                self.list_item(job.topic, index_file(folder), "Related",
-                               wiki(folder + "/index", self.titles[folder]))
+                related.append((folder, wiki(folder + "/index", self.titles[folder])))
+            self.add_files(job, related)
+            if not self.ordered:
+                for folder, link in related:
+                    self.list_item(job.topic, index_file(folder), "Related", link)
 
-    def put(self, rel, data, *, index=False):
+    def put(self, rel, data, *, edit=False):
         path = self.vault.root / rel
         if path.resolve() != path or path.is_symlink() or self.vault._ignored(rel):
             raise ValueError(f"Unsafe or ignored path: {rel}")
         if rel not in self.before:
             data_on_disk = path.read_bytes() if path.exists() else None
-            if index:
+            if edit:
                 doc = self.vault.docs.get(rel)
                 expected = doc.text if doc else None
                 current = data_on_disk.decode().replace("\r\n", "\n") if data_on_disk is not None else None
@@ -436,19 +489,29 @@ class Plan:
             self.before[rel] = data_on_disk
         original = self.before[rel]
         if original == data:
+            self.changes.pop(rel, None)
             return
-        if original is not None and not index:
+        if original is not None and not edit:
+            if self.ordered and rel in self.notes and rel in self.vault.docs:
+                if inbox.comparison(self.notes[rel]) == inbox.comparison(self.vault.docs[rel]):
+                    return
             raise ValueError(f"Different content at {rel}. Use --prefix or review the files manually.")
         self.changes[rel] = data
 
-    def list_item(self, parent, target, section, entry):
+    def list_item(self, parent, target, section, entry, description="", after=""):
         index = index_file(parent)
         text = (self.changes[index].decode() if index in self.changes
                 else self.vault.docs[index].text)
+        doc = kb.Doc(index, text)
+        links = reading.primary_links(doc) if self.ordered else doc.links
         if any(self.vault.resolve(l.target, index)[0] == target or
-               l.target == target.removesuffix(".md") for l in kb.Doc(index, text).links):
+               l.target == target.removesuffix(".md") for l in links):
             return
-        self.put(index, insert_entry(text, section, entry).encode(), index=True)
+        if self.ordered:
+            updated = insert_ordered(doc, entry, description, after)
+        else:
+            updated = insert_entry(text, section, entry + (" — " + description if description else ""))
+        self.put(index, updated.encode(), edit=True)
 
     def add_topic(self, job):
         files = [doc for r, doc in self.notes.items()
@@ -469,52 +532,66 @@ class Plan:
                 intro = f"Explore {title}, starting with {self.titles[child]}."
             else:
                 intro = "Browse the collection by subject. Each topic has its own reading list."
-            text = "---\ntitle: " + json.dumps(title, ensure_ascii=False) + "\n---\n\n" + intro + "\n"
-            self.put(rel, text.encode(), index=True)
+            classes = "\ncssclasses: [reading-index]" if self.ordered else ""
+            text = "---\ntitle: " + json.dumps(title, ensure_ascii=False) + classes + "\n---\n\n" + intro + "\n"
+            self.put(rel, text.encode(), edit=True)
 
         for depth in range(kb.TOPIC_DEPTH):
             parent = "/".join(parts[:depth])
             child = "/".join(parts[:depth + 1])
             entry = wiki(child + "/index", self.titles[child])
-            if child == job.topic and job.intro:
-                entry += " — " + job.intro
+            description = job.intro if child == job.topic else ""
+            if self.ordered and not description and index_file(child) in self.changes:
+                added = kb.Doc(index_file(child), self.changes[index_file(child)].decode())
+                description = next(line for line in added.lines[added.body_start:] if line.strip())
             section = ("Browse by subject", "Subjects", "Topics")[depth]
-            self.list_item(parent, index_file(child), section, entry)
+            self.list_item(parent, index_file(child), section, entry, description)
 
-    def add_files(self):
-        for rel, doc in self.notes.items():
-            if doc.lang == "ZH":
-                continue
-            entry = wiki(doc.name, kb.note_title(doc))
-            desc = summary(doc)
-            if desc:
-                entry += " — " + desc
-            self.list_item(posixpath.dirname(rel), rel, self.sections[rel], entry)
-
+    def add_files(self, job, related):
+        files = [self.moves[path] for path in job.sources]
+        if self.ordered and job.from_directory:
+            files = list(with_attachments(files, self.notes))
+        files = [rel for rel in files if rel not in self.notes or self.notes[rel].lang != "ZH"]
+        last = next((rel for rel in reversed(files) if rel in self.notes), files[-1] if files else None)
         referenced = {l.target for d in self.notes.values() for l in d.links}
-        for dest in self.moves.values():
-            if dest in self.notes or Path(dest).name in referenced or dest not in self.changes:
-                continue
-            name = Path(dest).name
-            entry = f"[{name}]({name})"
-            if name.endswith(".htm"):
-                entry = f'<a href="{name}" data-router-ignore>{name}</a>'
-            self.list_item(posixpath.dirname(dest), dest, "Files", entry)
+        after = job.after
+        for rel in files:
+            name = Path(rel).name
+            if rel in self.notes:
+                doc = self.notes[rel]
+                entry = wiki(doc.name, kb.note_title(doc))
+                description = summary(doc)
+                if self.ordered and not description:
+                    first = next((kb.strip_num(h[2]) for h in doc.headings if h[1] == 2), "")
+                    description = f"Start with {label(first)}." if first else f"Notes on {label(kb.note_title(doc))}."
+                section = job.section
+            else:
+                if not self.ordered and (name in referenced or rel not in self.changes):
+                    continue
+                entry = f"[{name}]({name})"
+                if name.endswith(".htm"):
+                    entry = f'<a href="{name}" data-router-ignore>{name}</a>'
+                description = f"{Path(name).suffix[1:].upper()} reference for {self.titles[job.topic]}." if self.ordered else ""
+                section = "Files"
+            if self.ordered and rel == last and related:
+                description += " Continue with " + ", ".join(dict.fromkeys(link for _, link in related)) + "."
+            self.list_item(job.topic, rel, section, entry, description, after)
+            if after:
+                after = name
 
     def validate(self):
         """Check the complete prospective tree, including old inbound links."""
-        with tempfile.TemporaryDirectory(prefix="kb-merge-") as directory:
-            root = Path(directory) / "content"
-            for f in self.vault.folders:
-                (root / f).mkdir(parents=True, exist_ok=True)
-            for rel in self.vault.files:
-                if rel not in self.changes:
-                    shutil.copyfile(self.vault.root / rel, root / rel)
-            for rel, data in self.changes.items():
-                target = root / rel
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(data)
+        with edits.stage(self.vault, self.changes) as root:
             staged = kb.Vault(root)
+            if self.ordered:
+                # An insertion can change references anywhere, even in unrelated topics.
+                refresh = reading.replacements(staged)
+                for rel, text in refresh.items():
+                    data = text.encode("utf-8")
+                    self.put(rel, data, edit=True)
+                    (root / rel).write_bytes(data)
+                if refresh:
+                    staged = kb.Vault(root)
             if missing := set(self.changes) - set(staged.files):
                 raise ValueError("Files would be ignored: " + ", ".join(sorted(missing)))
             errors = []
@@ -533,35 +610,7 @@ class Plan:
                     raise ValueError(f"Invalid redirect: {alias!r}")
 
     def apply(self):
-        # Create data first and update indexes from leaf to root. Keep the
-        # originals for rollback and never replace a concurrent edit.
-        root = self.vault.root
-        written, created = [], []
-        try:
-            for rel in sorted(self.changes, key=lambda r: (r.endswith("/index.md") or r == "index.md",
-                                                            -r.count("/"), r)):
-                path = root / rel
-                if path.resolve() != path or path.is_symlink():
-                    raise ValueError(f"Destination changed: {path}")
-                for parent in reversed(path.parents):
-                    if parent.is_relative_to(root) and not parent.exists():
-                        parent.mkdir()
-                        created.append(parent)
-                write_checked(path, self.before[rel], self.changes[rel])
-                written.append(rel)
-        except BaseException:
-            for rel in reversed(written):
-                path = root / rel
-                try:
-                    write_checked(path, self.changes[rel], self.before[rel])
-                except (OSError, ValueError) as error:
-                    print(f"Review {path}: rollback failed ({error})", file=sys.stderr)
-            for folder in reversed(created):
-                try:
-                    folder.rmdir()
-                except OSError:
-                    pass
-            raise
+        edits.apply(self.vault.root, self.before, self.changes)
 
 
 def safe_redirect(value):
@@ -569,57 +618,135 @@ def safe_redirect(value):
             and "\\" not in value and not any(p in ("", ".", "..") for p in value.split("/")))
 
 
-def write_checked(path, expected, data):
-    if path.is_symlink() or (path.read_bytes() if path.exists() else None) != expected:
-        raise ValueError(f"File changed while planning: {path}")
-    if data is None:  # rollback of a newly created file
-        path.unlink()
-        return
-    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
-        temp = Path(handle.name)
-        try:
-            handle.write(data)
-            handle.close()
-            if expected is None:
-                os.link(temp, path)  # fails if a file appeared in the meantime
-            else:
-                temp.chmod(stat.S_IMODE(path.stat().st_mode))
-                os.replace(temp, path)
-        finally:
-            temp.unlink(missing_ok=True)
+def inbox_plan(vault, args):
+    """Scan selected inbox files before assigning any new names or writing indexes."""
+    tray = vault.root / kb.INBOX
+    automatic = not (args.sources or args.plan or args.topic)
+    if args.scan and (not automatic or args.apply or args.reuse):
+        raise ValueError("--scan is a read-only inventory of the entire inbox.")
+    if automatic and (args.title or args.intro or args.prefix or args.section or args.related or args.after):
+        raise ValueError("Supply --topic for these import options.")
+    if not args.sources and not args.plan:
+        if not tray.exists() and not tray.is_symlink():
+            print(f"Inbox is empty. Nothing to merge. Put notes in {tray}.")
+            return None, None
+        if tray.is_symlink() or not tray.is_dir():
+            raise ValueError(f"Expected a real inbox directory: {tray}")
+        if not any(tray.iterdir()):
+            print("Inbox is empty. Nothing to merge.")
+            return None, None
+        args.sources = [str(tray)]
+    jobs = [] if automatic else list(batches(args))
+    selected = set()
+    if automatic:
+        selected.update(sources(vault, [tray]))
+    else:
+        for job in jobs:
+            job.expand(vault)
+            if not job.sources:
+                raise ValueError(f"No files selected for {job.topic}")
+            selected.update(p for p in job.sources if p.is_relative_to(tray))
+    if not automatic and not selected and not args.reuse:
+        return Plan(vault, jobs), None
+
+    for source, _ in args.reuse:
+        path = tray / source
+        if path.resolve() != path or not path.is_relative_to(tray) or not path.is_file():
+            raise ValueError(f"Expected a file relative to content/tmp: {source}")
+        selected.update(sources(vault, [path]))
+    inventory = inbox.Inventory(vault, selected)
+    for source, rel in args.reuse:
+        if inventory.merged.get(tray / source) != rel:
+            inventory.reuse(tray / source, rel)
+    # A previous import may have normalized both ends of a link. A candidate
+    # only counts as merged if the rewritten body also matches.
+    possible = {p: rels[0] for p, rels in inventory.candidates.items() if len(rels) == 1}
+    known = {**possible, **inventory.merged}
+    for copy, first in inventory.copies.items():
+        if first in known:
+            known[copy] = known[first]
+    inventory.match_rewritten_links(Links(vault, {}, known), prepare_note)
+    external = any(not p.is_relative_to(tray) for job in jobs for p in job.sources)
+    inventory.report(details=automatic, summary=not external)
+    if inventory.held and not args.scan:
+        raise ValueError("Select the eligible files separately. No changes.")
+
+    if automatic:
+        if args.scan or not inventory.pending:
+            return None, inventory
+        groups = defaultdict(list)
+        for path in inventory.pending:
+            folder = inventory.topic(path)
+            if not folder or path in inventory.candidates:
+                message = ("Use the note-merge skill to compare and place these notes, "
+                           "or supply --topic or --plan. No changes.")
+                if args.apply:
+                    raise ValueError(message)
+                print(message)
+                return None, inventory
+            groups[folder].append(path)
+        jobs = [Batch(folder, paths) for folder, paths in groups.items()]
+        for job in jobs:
+            job.from_directory = True
+    else:
+        for job in jobs:
+            job.sources = [p for p in job.sources if p not in inventory.merged and p not in inventory.copies]
+        jobs = [j for j in jobs if j.sources]
+        if not jobs:
+            return None, inventory
+    return Plan(vault, jobs, inventory.merged, inventory.copies), inventory
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("sources", nargs="*", help="one or more files or directories for the same topic")
     parser.add_argument("--root", default=kb.DEFAULT_ROOT, help="vault content directory")
+    parser.add_argument("--scan", action="store_true", help="compare the entire tmp inbox without writing")
+    parser.add_argument("--reuse", action="append", nargs=2, default=[], metavar=("INPUT", "PAGE"),
+                        help="map a reviewed note under tmp to an existing page under content")
+    parser.add_argument("--record", action="append", nargs=2, metavar=("INPUT", "PAGE"),
+                        help="remember a verified editorial merge (repeatable, writes only with --apply)")
     parser.add_argument("--topic", help="domain/subject/topic or an existing topic name")
     parser.add_argument("--title", default="", help="display title for a new topic")
     parser.add_argument("--intro", default="", help="one-paragraph introduction for a new topic")
     parser.add_argument("--prefix", default="", help="prefix incoming names to avoid collisions")
-    parser.add_argument("--section", help="add notes under this heading in the topic index")
-    parser.add_argument("--related", action="append", help="related topic to link in the index (repeatable)")
+    parser.add_argument("--section", help="target heading in a legacy, unnumbered collection")
+    parser.add_argument("--after", default="", metavar="FILE", help="place this batch after a file stem or @start")
+    parser.add_argument("--related", action="append", help="link a related topic beside this reading (repeatable)")
     parser.add_argument("--plan", type=Path, help="JSON array of batches, with paths relative to the plan")
     parser.add_argument("--apply", action="store_true", help="write the validated changes")
     args = parser.parse_args()
     try:
         vault = kb.Vault(args.root)
-        plan = Plan(vault, list(batches(args)))
+        if args.record:
+            if (args.scan or args.reuse or args.sources or args.plan or args.topic or args.title
+                    or args.intro or args.prefix or args.section or args.related or args.after):
+                raise ValueError("Record verified results separately after finishing the merge.")
+            inbox.record(vault, args.record, args.apply, edits.write_checked)
+            return
+        plan, inventory = inbox_plan(vault, args)
+        if plan is None:
+            return
+        plan.validate()
         for src, dest in plan.moves.items():
             print("ADD" if dest in plan.changes else "SAME", src, "->", dest)
         for rel in plan.changes:
             if Path(rel).name == "index.md":
                 print("UPDATE" if plan.before[rel] is not None else "CREATE", rel)
-        plan.validate()
+            elif rel not in plan.notes:
+                if rel in vault.docs:
+                    print("REFRESH", rel)
         if not plan.changes:
             print("Already present. No changes.")
         elif args.apply:
+            if inventory:
+                inventory.check_unchanged()
             plan.apply()
             print(f"Applied {len(plan.changes)} file changes. Sources unchanged.")
         else:
             print(f"Preview passed. {len(plan.changes)} files would change. Repeat with --apply to write.")
     except (OSError, ValueError) as error:
-        parser.exit(1, f"kb-merge: {error}\n")
+        parser.exit(1, f"{parser.prog}: {error}\n")
 
 
 if __name__ == "__main__":

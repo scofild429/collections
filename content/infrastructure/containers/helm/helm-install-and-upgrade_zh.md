@@ -1,14 +1,14 @@
 ---
-title: "Helm 安装与升级"
+title: "III.D.07 Helm 安装与升级"
 unlisted: true
 permalink: infra/helm/helm_install_and_upgrade_zh
 ---
 
-[[helm-install-and-upgrade_en|English]] · [[infrastructure/containers/helm/index|Helm]] · [[helm-overview_zh|Helm 总览]]
+[[helm-install-and-upgrade_en|III.D.07 English]] · [[infrastructure/containers/helm/index|III.D.00 Helm]] · [[helm-overview_zh|III.D.01 Helm 总览]]
 
 `helm upgrade --install` 是首次部署和之后每次部署都用的同一条命令。本篇解释 z2jh 推荐的这条命令的每个参数、其他值得了解的参数、Helm 在命令内部具体做了什么（安装路径、升级路径、步骤 ⓐ–ⓗ、成功与失败），以及如何验证结果。对应工作流程海报的步骤 ⑦ 和 ⑧。
 
-![Helm 工作流程海报（英文）：步骤 ⑦ helm upgrade --install 及其步骤 ⓐ–ⓗ，步骤 ⑧ 验证](helm-workflow-a3.svg)
+![III.D.02 Helm 工作流程海报（英文）：步骤 ⑦ helm upgrade --install 及其步骤 ⓐ–ⓗ，步骤 ⑧ 验证](helm-workflow-a3.svg)
 
 ## 1. 命令
 
@@ -32,7 +32,7 @@ helm upgrade --install --cleanup-on-fail \
   --values config-prod.yaml
 ```
 
-values 文件 `config-prod.yaml` 见 [[helm-values-and-rendering_zh#1. 只写你的覆盖值|Values 与渲染]]。
+values 文件 `config-prod.yaml` 见 [[helm-values-and-rendering_zh#1. 只写你的覆盖值|III.D.05 Values 与渲染]]。
 
 ## 2. 示例中的每个参数
 
@@ -42,12 +42,12 @@ values 文件 `config-prod.yaml` 见 [[helm-values-and-rendering_zh#1. 只写你
 | `upgrade` | `upgrade` | 子命令：为已有 release 创建一个**新修订** |
 | `--install` / `-i` | — | 如果该命名空间中没有这个名字的 release，就改为**安装**。这样同一条命令既能用于首次部署，也能用于之后的每次部署（幂等的自动化）。 |
 | `--cleanup-on-fail` | — | **升级**失败时，删除*这次升级新创建的*资源。它不会撤销对已有资源的修改（这不是回滚），并且**在安装路径上不起任何作用**，因为 `helm install` 没有这个选项。 |
-| `RELEASE_NAME`（第 1 个位置参数） | `jhub-prod` | 你给这次安装起的标识；之后每条命令都要沿用它（[[helm-release-identity-and-storage_zh#1. 什么标识一个 release\|release 标识]]） |
+| `RELEASE_NAME`（第 1 个位置参数） | `jhub-prod` | 你给这次安装起的标识；之后每条命令都要沿用它（[[helm-release-identity-and-storage_zh#1. 什么标识一个 release\|III.D.06 release 标识]]） |
 | `ALIAS/CHART`（第 2 个位置参数） | `jupyterhub/jupyterhub` | Chart 引用：本地仓库别名加上仓库中的 chart 名。也可以是本地目录（`./jupyterhub`）、`.tgz`、URL 或 `oci://` 引用。 |
 | `--namespace` / `-n` | `jupyter-prod` | Release 命名空间：release Secret 存放于此，命名空间级资源也放在这里（除非模板自己指定了命名空间）。不加时，Helm 使用 kube 上下文的命名空间。 |
 | `--create-namespace` | — | 仅在安装路径上：命名空间不存在时创建它。之后 Helm 不再管理这个命名空间，`helm uninstall` 也不会删除它。 |
 | `--version` | `4.4.3` | **Chart** 版本，或 semver 约束（`^4.4.0`、`~4.4`）。既不是 Helm 版本，也不是应用版本。省略时使用最新的稳定版本，结果不可重现，所以务必固定。 |
-| `--values` / `-f` | `config-prod.yaml` | 你的覆盖值；可以重复（[[helm-values-and-rendering_zh#2. values 优先级\|values 优先级]]） |
+| `--values` / `-f` | `config-prod.yaml` | 你的覆盖值；可以重复（[[helm-values-and-rendering_zh#2. values 优先级\|III.D.05 values 优先级]]） |
 
 ## 3. 还应了解的其他参数
 
@@ -67,7 +67,7 @@ values 文件 `config-prod.yaml` 见 [[helm-values-and-rendering_zh#1. 只写你
 | `--devel` | 关 | 未给出 `--version` 时，允许使用预发布的 chart 版本 |
 | `--repo URL` | — | 直接使用仓库 URL，而不是别名 |
 
-Values 相关的参数（`--set*`、`--reuse-values`、`--reset-then-reuse-values`、`--reset-values`）见 [[helm-values-and-rendering_zh#3. 升级时的 values 参数|Values 与渲染]]，`--dry-run` 见[[helm-values-and-rendering_zh#7. 用 dry run 在服务器端验证|服务器端验证]]。Hook 见 [Chart hooks](https://helm.sh/docs/topics/charts_hooks/)；全部参数见 [`helm upgrade` 参考](https://helm.sh/docs/helm/helm_upgrade/)。
+Values 相关的参数（`--set*`、`--reuse-values`、`--reset-then-reuse-values`、`--reset-values`）见 [[helm-values-and-rendering_zh#3. 升级时的 values 参数|III.D.05 Values 与渲染]]，`--dry-run` 见[[helm-values-and-rendering_zh#7. 用 dry run 在服务器端验证|III.D.05 服务器端验证]]。Hook 见 [Chart hooks](https://helm.sh/docs/topics/charts_hooks/)；全部参数见 [`helm upgrade` 参考](https://helm.sh/docs/helm/helm_upgrade/)。
 
 ## 4. `helm upgrade --install` 逐步做了什么
 
@@ -132,4 +132,4 @@ kubectl get events -n jupyter-prod --sort-by=.lastTimestamp
 kubectl get all -n jupyter-prod
 ```
 
-`kubectl get all` **并不**显示所有资源类型。它涵盖 Pod、Service 和工作负载控制器，但不包括 PVC、ConfigMap、Secret、Ingress、NetworkPolicy、ServiceAccount 和 RBAC 对象。要准确看到 Helm 管理的内容，运行 `helm get manifest jhub-prod -n jupyter-prod`（[[helm-history-rollback-and-uninstall_zh#3. 查看 values 和清单|查看 values 和清单]]）。
+`kubectl get all` **并不**显示所有资源类型。它涵盖 Pod、Service 和工作负载控制器，但不包括 PVC、ConfigMap、Secret、Ingress、NetworkPolicy、ServiceAccount 和 RBAC 对象。要准确看到 Helm 管理的内容，运行 `helm get manifest jhub-prod -n jupyter-prod`（[[helm-history-rollback-and-uninstall_zh#3. 查看 values 和清单|III.D.08 查看 values 和清单]]）。

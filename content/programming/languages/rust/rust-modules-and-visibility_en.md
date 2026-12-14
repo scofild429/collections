@@ -1,11 +1,11 @@
 ---
-title: "Rust Modules, Visibility and Imports"
+title: "V.C.01 Rust Modules, Visibility and Imports"
 permalink: program/rust_modules_and_visibility_en
 ---
 
-[[rust-modules-and-visibility_zh|中文版]] · [[programming/languages/rust/index|Rust]] · [[programming/languages/index|Programming]]
+[[rust-modules-and-visibility_zh|V.C.01 中文版]] · [[programming/languages/rust/index|V.C.00 Rust]] · [[programming/languages/index|V.A–C.– Programming]]
 
-How Rust code is split into modules and files, which code can see which item, and how `use` and `pub use` shorten paths. Six small projects build on one another, from an inline module to a package with a library and a binary. Types and ownership are covered in [[rust-ownership-and-types_en|Rust Ownership and Types]].
+How Rust code is split into modules and files, which code can see which item, and how `use` and `pub use` shorten paths. Six small projects build on one another, from an inline module to a package with a library and a binary. Types and ownership are covered in [[rust-ownership-and-types_en|V.C.02 Rust Ownership and Types]].
 
 ## 1. Syntax and visibility rules
 

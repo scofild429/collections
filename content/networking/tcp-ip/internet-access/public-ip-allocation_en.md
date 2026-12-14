@@ -1,11 +1,11 @@
 ---
-title: "Public IP Address Allocation: IANA, RIRs and ISPs"
+title: "IV.C.01 Public IP Address Allocation: IANA, RIRs and ISPs"
 permalink: network/public_ip_allocation_en
 ---
 
-[[public-ip-allocation_zh|中文版]] · [[networking/tcp-ip/internet-access/index|Internet access]] · [[network-overview_en|Networking Overview]]
+[[public-ip-allocation_zh|IV.C.01 中文版]] · [[networking/tcp-ip/internet-access/index|IV.C.00 Internet access]] · [[network-overview_en|IV.B.01 Networking Overview]]
 
-Public IPv4 addresses cannot be chosen freely; they are allocated through the global Internet number registry system. This note shows that chain and why holding an address is not the same as being reachable. What a public address is, compared with private and special-purpose ones, is in [[ipv4-addresses_en|IPv4 Addresses]]; how internal (private) addresses are planned is in [[site-network-design_en|Site Network Design]].
+Public IPv4 addresses cannot be chosen freely; they are allocated through the global Internet number registry system. This note shows that chain and why holding an address is not the same as being reachable. What a public address is, compared with private and special-purpose ones, is in [[ipv4-addresses_en|IV.A.01 IPv4 Addresses]]; how internal (private) addresses are planned is in [[site-network-design_en|IV.D.01 Site Network Design]].
 
 ## 1. The allocation hierarchy
 
@@ -42,9 +42,9 @@ Having the right to use an address and others being able to reach it are two dif
 
 | Requirement | Where it is explained |
 |---|---|
-| Upstream connectivity to a provider | [[internet-routing-isps-as-and-bgp_en#1. Inside the ISP\|Internet Routing, section 1]] |
-| Route announcements for the prefix | [[internet-routing-isps-as-and-bgp_en#3. BGP exchanges reachability\|Internet Routing, section 3]] |
-| Correct forwarding along the path | [[ip-forwarding-hop-by-hop_en\|IP Forwarding Hop by Hop]] |
+| Upstream connectivity to a provider | [[internet-routing-isps-as-and-bgp_en#1. Inside the ISP\|IV.C.03 Internet Routing, section 1]] |
+| Route announcements for the prefix | [[internet-routing-isps-as-and-bgp_en#3. BGP exchanges reachability\|IV.C.03 Internet Routing, section 3]] |
+| Correct forwarding along the path | [[ip-forwarding-hop-by-hop_en\|IV.B.08 IP Forwarding Hop by Hop]] |
 
 ## 4. Common misconceptions
 

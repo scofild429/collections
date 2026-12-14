@@ -1,11 +1,11 @@
 ---
-title: "Dynamic Programming: Value and Policy Iteration"
+title: "I.A.02 Dynamic Programming: Value and Policy Iteration"
 permalink: ai/reinforcement_learning/rl_dynamic_programming_en
 ---
 
-[[rl-dynamic-programming_zh|中文版]] · [[artificial-intelligence/reinforcement-learning/planning/index|Planning with a known model]] · [[artificial-intelligence/reinforcement-learning/index|Reinforcement Learning]]
+[[rl-dynamic-programming_zh|I.A.02 中文版]] · [[artificial-intelligence/reinforcement-learning/planning/index|I.A.00 Planning with a known model]] · [[artificial-intelligence/reinforcement-learning/index|I.A–B.– Reinforcement Learning]]
 
-When the transition and reward model is known, the Bellman equations can be solved by repeated sweeps over the states. This note covers why these iterations converge, value iteration, policy iteration and the truncated form between the two. The equations are defined in [[rl-mdp-and-bellman-equations_en|Markov Decision Processes and Bellman Equations]]; methods that learn without a model are in [[rl-monte-carlo-and-temporal-difference_en|Monte Carlo and Temporal-Difference Learning]].
+When the transition and reward model is known, the Bellman equations can be solved by repeated sweeps over the states. This note covers why these iterations converge, value iteration, policy iteration and the truncated form between the two. The equations are defined in [[rl-mdp-and-bellman-equations_en|I.A.01 Markov Decision Processes and Bellman Equations]]; methods that learn without a model are in [[rl-monte-carlo-and-temporal-difference_en|I.B.01 Monte Carlo and Temporal-Difference Learning]].
 
 ## 1. Why the iterations converge
 

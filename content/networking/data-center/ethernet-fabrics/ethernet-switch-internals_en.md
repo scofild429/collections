@@ -1,11 +1,11 @@
 ---
-title: "Inside an Ethernet Switch: Pipeline, QoS, Buffers and Scheduling"
+title: "IV.J.01 Inside an Ethernet Switch: Pipeline, QoS, Buffers and Scheduling"
 permalink: infra/rdma_and_roce/ethernet_switch_internals_en
 ---
 
-[[ethernet-switch-internals_zh|中文版]] · [[networking/data-center/ethernet-fabrics/index|Ethernet fabrics]] · [[rdma-roce-overview_en|RDMA and RoCE Overview]]
+[[ethernet-switch-internals_zh|IV.J.01 中文版]] · [[networking/data-center/ethernet-fabrics/index|IV.J.00 Ethernet fabrics]] · [[rdma-roce-overview_en|IV.K.01 RDMA and RoCE Overview]]
 
-This note follows a packet through one data center switch: how it is parsed and classified, where it waits, how buffers are shared and how the scheduler decides what leaves next. The mechanisms are general Ethernet; RoCE traffic serves as the example class. The congestion control mechanisms that act on these queues — ECN, CNP, DCQCN and PFC — are in [[roce-congestion-control_en|RoCE Congestion Control]]; how many switches form a network is in [[data-center-fabric_en|Data Center Fabric]].
+This note follows a packet through one data center switch: how it is parsed and classified, where it waits, how buffers are shared and how the scheduler decides what leaves next. The mechanisms are general Ethernet; RoCE traffic serves as the example class. The congestion control mechanisms that act on these queues — ECN, CNP, DCQCN and PFC — are in [[roce-congestion-control_en|IV.K.05 RoCE Congestion Control]]; how many switches form a network is in [[data-center-fabric_en|IV.J.02 Data Center Fabric]].
 
 ## 1. The ASIC and the packet path
 
@@ -50,7 +50,7 @@ A RoCEv2 packet is `Ethernet → IP → UDP → RoCEv2`, so all of these fields 
 | Forwarding lookup | Destination MAC / IP, routing table, ECMP hash | Next hop, egress port, forwarding action |
 | QoS classification | DSCP, PCP, port policy, classification rules | Internal priority, ingress priority group, egress traffic class / queue |
 
-For example: destination IP → routing table → egress Port 8; and at the same time DSCP 26 → QoS classification → RoCE priority → RoCE queue. These are logical relationships; ASICs do not all run them in the same strict order. How the MAC table behind the Layer 2 lookup is learned is in [[ethernet-switching-and-mac-tables_en|Ethernet Switching]], and how a routing table picks the longest matching prefix in [[routing-tables-and-route-selection_en#5. Longest prefix match|Routing Tables, section 5]].
+For example: destination IP → routing table → egress Port 8; and at the same time DSCP 26 → QoS classification → RoCE priority → RoCE queue. These are logical relationships; ASICs do not all run them in the same strict order. How the MAC table behind the Layer 2 lookup is learned is in [[ethernet-switching-and-mac-tables_en|IV.B.06 Ethernet Switching]], and how a routing table picks the longest matching prefix in [[routing-tables-and-route-selection_en#5. Longest prefix match|IV.B.03 Routing Tables, section 5]].
 
 ## 4. The switching fabric
 
@@ -131,7 +131,7 @@ The example network in these notes uses one lossless class for RoCE data and a s
 | CNPs (congestion notifications) | 48 | 6 | Strict-priority queue | Served before data |
 | Other traffic | Other values | Default class | Default queue | Ordinary, lossy |
 
-On NVIDIA NICs in DSCP-trust mode the default map is *priority = DSCP ÷ 8* (integer division), so 26 → 3 and 48 → 6; the switch must be configured with the same mapping. Where each of these settings lives on hosts and switches is listed in [[roce-configuration-and-troubleshooting_en#4. Settings that must agree|RoCE Configuration, Bring-up and Troubleshooting, §4]].
+On NVIDIA NICs in DSCP-trust mode the default map is *priority = DSCP ÷ 8* (integer division), so 26 → 3 and 48 → 6; the switch must be configured with the same mapping. Where each of these settings lives on hosts and switches is listed in [[roce-configuration-and-troubleshooting_en#4. Settings that must agree|IV.K.06 RoCE Configuration, Bring-up and Troubleshooting, §4]].
 
 ### 6.4 Consistency along the path, and the limits of isolation
 
@@ -227,7 +227,7 @@ total buffer
 └───────────────────────────────┘
 ```
 
-Headroom may be dedicated or a protected part of the shared pool; what matters is that it is really available when needed and that ordinary traffic cannot use it up. How to size it is covered in [[roce-congestion-control_en#9. PFC: hop-by-hop, per-priority flow control|RoCE Congestion Control, §9]].
+Headroom may be dedicated or a protected part of the shared pool; what matters is that it is really available when needed and that ordinary traffic cannot use it up. How to size it is covered in [[roce-congestion-control_en#9. PFC: hop-by-hop, per-priority flow control|IV.K.05 RoCE Congestion Control, §9]].
 
 ## 8. Head-of-line blocking and virtual output queues
 

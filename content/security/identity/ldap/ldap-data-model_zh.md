@@ -1,12 +1,12 @@
 ---
-title: "LDAP 数据模型：条目、DN、属性与 LDIF"
+title: "VI.G.13 LDAP 数据模型：条目、DN、属性与 LDIF"
 unlisted: true
 permalink: ldap/ldap_data_model_zh
 ---
 
-[[ldap-data-model_en|English]] · [[security/identity/ldap/index|LDAP]] · [[ldap-overview_zh|LDAP 总览]]
+[[ldap-data-model_en|VI.G.13 English]] · [[security/identity/ldap/index|VI.G.00 LDAP]] · [[ldap-overview_zh|VI.G.01 LDAP 总览]]
 
-条目 = DN + 一组属性；objectClass 决定它能有哪些属性。本篇讲 DN 和 RDN、属性、objectClass、操作属性、代码里处理 DN 的规矩、LDIF 文本格式，以及最常见的属性。例子取自[[ldap-sample-directory_zh|示例目录]]。
+条目 = DN + 一组属性；objectClass 决定它能有哪些属性。本篇讲 DN 和 RDN、属性、objectClass、操作属性、代码里处理 DN 的规矩、LDIF 文本格式，以及最常见的属性。例子取自[[ldap-sample-directory_zh|VI.G.11 示例目录]]。
 
 ## 1. DN 与 RDN
 
@@ -36,7 +36,7 @@ RDN（Relative DN）是 DN 最左边的一段，只要求在同一个父条目�
 
 - **属性名不区分大小写。** `mail` 和 `Mail` 是同一个。
 - **大多数属性可以有多个值。** 比如一个人有两个邮箱，就像示例目录里的 `lisi`。
-- **值怎么比较由匹配规则决定。** 匹配规则来自 schema（见[[ldap-schema-and-oids_zh#2. 读懂 schema 定义|Schema §2]]），多数字符串属性比较时不区分大小写。
+- **值怎么比较由匹配规则决定。** 匹配规则来自 schema（见[[ldap-schema-and-oids_zh#2. 读懂 schema 定义|VI.G.07 Schema §2]]），多数字符串属性比较时不区分大小写。
 
 ## 3. objectClass
 
@@ -58,24 +58,24 @@ objectClass 分三种：
 | 辅助型（AUXILIARY） | 给条目挂上额外属性 | `posixAccount`，增加 `uidNumber`、`homeDirectory` |
 | 抽象型（ABSTRACT） | 只用来被继承 | `top` |
 
-所有属性类型和 objectClass 的定义合起来就是 schema，见 [[ldap-schema-and-oids_zh|Schema 与 OID]]。
+所有属性类型和 objectClass 的定义合起来就是 schema，见 [[ldap-schema-and-oids_zh|VI.G.07 Schema 与 OID]]。
 
 ## 4. 操作属性
 
-有些属性由服务器自己维护。它们默认不出现在搜索结果里，要么点名要，要么用特殊的属性名 `+` 一次全要（见[[ldap-operations-and-search_zh#3. 搜索参数|操作与搜索 §3]]）。
+有些属性由服务器自己维护。它们默认不出现在搜索结果里，要么点名要，要么用特殊的属性名 `+` 一次全要（见[[ldap-operations-and-search_zh#3. 搜索参数|VI.G.14 操作与搜索 §3]]）。
 
 | 属性 | 服务器在里面记什么 |
 |---|---|
 | `createTimestamp`、`modifyTimestamp` | 条目的创建时间和最后修改时间 |
-| `entryUUID` | 条目的永久 ID（见[[ldap-users-and-groups_zh#7. 用户的永久 ID\|用户与组 §7]]） |
-| `memberOf` | 条目直接所属的组，要启用了才有（见[[ldap-users-and-groups_zh#3. 查一个人在哪些组\|用户与组 §3]]） |
+| `entryUUID` | 条目的永久 ID（见[[ldap-users-and-groups_zh#7. 用户的永久 ID\|VI.G.16 用户与组 §7]]） |
+| `memberOf` | 条目直接所属的组，要启用了才有（见[[ldap-users-and-groups_zh#3. 查一个人在哪些组\|VI.G.16 用户与组 §3]]） |
 
 ## 5. DN 的几条规矩
 
 - **大小写和空格不敏感。** `CN=Zhang San, OU=People` 和 `cn=zhang san,ou=people` 通常是同一个条目，代码里比较 DN 不要直接比字符串。
-- **特殊字符要转义。** 值里出现 `, + " \ < > ;`，以及开头的空格或 `#`、结尾的空格，要加反斜杠（RFC 4514）。AD 里常见 `CN=Zhang\, San,OU=Staff,…`。拼 DN 一律用库的转义函数。过滤器的转义规则与此不同，见[[ldap-search-filters_zh#3. 值的转义|搜索过滤器 §3]]。
+- **特殊字符要转义。** 值里出现 `, + " \ < > ;`，以及开头的空格或 `#`、结尾的空格，要加反斜杠（RFC 4514）。AD 里常见 `CN=Zhang\, San,OU=Staff,…`。拼 DN 一律用库的转义函数。过滤器的转义规则与此不同，见[[ldap-search-filters_zh#3. 值的转义|VI.G.15 搜索过滤器 §3]]。
 - **RDN 可以是多值的。** 如 `cn=张三+employeeNumber=10086`，少见但合法。
-- **DN 会变。** 改名、调部门挪 OU 都会改 DN。DN 用来定位，不要当主键；主键用 `entryUUID`（AD 是 `objectGUID`），见[[ldap-users-and-groups_zh#7. 用户的永久 ID|用户与组 §7]]。
+- **DN 会变。** 改名、调部门挪 OU 都会改 DN。DN 用来定位，不要当主键；主键用 `entryUUID`（AD 是 `objectGUID`），见[[ldap-users-and-groups_zh#7. 用户的永久 ID|VI.G.16 用户与组 §7]]。
 
 ## 6. LDIF
 
@@ -118,7 +118,7 @@ add: mail
 mail: san.zhang@example.com
 ```
 
-示例目录全部 12 个条目的 LDIF 见[[ldap-sample-directory_zh#2. 全部条目的 LDIF|示例目录 §2]]。
+示例目录全部 12 个条目的 LDIF 见[[ldap-sample-directory_zh#2. 全部条目的 LDIF|VI.G.11 示例目录 §2]]。
 
 ## 7. 常见属性
 
@@ -135,4 +135,4 @@ mail: san.zhang@example.com
 | `memberOf` | | 所属的组，由服务器反向生成 |
 | `sAMAccountName`、`userPrincipalName` | | AD 的登录名，以及 `zhangsan@corp.example.com` 形式的登录名 |
 | `entryUUID`、`objectGUID` | | 条目永久不变的唯一 ID（OpenLDAP、AD） |
-| `userPassword`、`unicodePwd` | | 密码哈希，通常不可读（OpenLDAP、AD），见[[ldap-security_zh#5. 密码存储与密码策略\|安全 §5]] |
+| `userPassword`、`unicodePwd` | | 密码哈希，通常不可读（OpenLDAP、AD），见[[ldap-security_zh#5. 密码存储与密码策略\|VI.G.10 安全 §5]] |

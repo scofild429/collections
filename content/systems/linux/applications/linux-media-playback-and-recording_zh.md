@@ -1,10 +1,10 @@
 ---
-title: "媒体播放与录屏"
+title: "VII.G.02 媒体播放与录屏"
 unlisted: true
 permalink: notes/linux_handbook/linux_media_playback_and_recording_zh
 ---
 
-[[linux-media-playback-and-recording_en|English]] · [[systems/linux/applications/index|Linux 桌面应用]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[linux-media-playback-and-recording_en|VII.G.02 English]] · [[systems/linux/applications/index|VII.G.00 Linux 桌面应用]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
 在 Ubuntu 上用 mpv 播放视频以及录制屏幕。各种录屏工具的主要区别在于能否在 Wayland（GNOME 的默认会话）下工作。
 
@@ -35,4 +35,4 @@ screenshot-format=png
 | **OBS Studio**（`obs-studio`） | ✅ 通过 PipeWire | 用于更复杂的需求 |
 | **SimpleScreenRecorder**（`simplescreenrecorder`） | ❌ 仅支持 X11 | 无法录制 GNOME 的 Wayland 桌面 |
 
-**（个人）** 在 X11 下我用过 `alias ssr='simplescreenrecorder'`，并用它可配置的快捷键 `Ctrl+Shift+Alt+V` 开始/暂停。其他仅适用于 X11 的技巧见 [[linux-legacy-x11-tips_zh|旧版 X11 技巧]]。
+**（个人）** 在 X11 下我用过 `alias ssr='simplescreenrecorder'`，并用它可配置的快捷键 `Ctrl+Shift+Alt+V` 开始/暂停。其他仅适用于 X11 的技巧见 [[linux-legacy-x11-tips_zh|VII.F.05 旧版 X11 技巧]]。

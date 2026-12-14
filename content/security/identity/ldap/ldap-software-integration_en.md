@@ -1,11 +1,11 @@
 ---
-title: "Connecting Common Software to LDAP"
+title: "VI.G.26 Connecting Common Software to LDAP"
 permalink: ldap/ldap_software_integration_en
 ---
 
-[[ldap-software-integration_zh|中文版]] · [[security/identity/ldap/index|LDAP]] · [[ldap-overview_en|LDAP Overview]]
+[[ldap-software-integration_zh|VI.G.26 中文版]] · [[security/identity/ldap/index|VI.G.00 LDAP]] · [[ldap-overview_en|VI.G.01 LDAP Overview]]
 
-Most off-the-shelf software can log users in against LDAP, and their settings pages all ask for the same handful of things. This note maps those common settings to LDAP concepts, lists how popular software connects, and gives working configurations for PostgreSQL, Apache httpd and Grafana. The concepts behind the settings are explained in [[ldap-app-integration_en|Integrating an Application]].
+Most off-the-shelf software can log users in against LDAP, and their settings pages all ask for the same handful of things. This note maps those common settings to LDAP concepts, lists how popular software connects, and gives working configurations for PostgreSQL, Apache httpd and Grafana. The concepts behind the settings are explained in [[ldap-app-integration_en|VI.G.17 Integrating an Application]].
 
 ## 1. Settings every LDAP login page asks for
 
@@ -38,11 +38,11 @@ GitLab, Jenkins, Grafana, Harbor and others name the fields of their LDAP settin
 | HashiCorp Vault | LDAP auth method | Groups map to policies | The LDAP secrets engine can also rotate service account passwords automatically |
 | PostgreSQL | The `ldap` method in `pg_hba.conf` (§3) | Not involved; only checks passwords | A role with the same name must still exist in the database |
 | MySQL, MongoDB | LDAP plugins of the enterprise editions | Groups can be mapped to roles | Community editions can go through PAM |
-| Kubernetes | Not supported directly | OIDC login through Dex or Keycloak, then bind groups with RBAC ([[ldap-identity-providers_en#2. Common identity providers\|Identity Providers §2]]) | |
+| Kubernetes | Not supported directly | OIDC login through Dex or Keycloak, then bind groups with RBAC ([[ldap-identity-providers_en#2. Common identity providers\|VI.G.23 Identity Providers §2]]) | |
 | Apache httpd | `mod_authnz_ldap` (§4) | `Require ldap-group` | |
 | Nginx | Not supported directly | Hand the check to an external authentication service with `auth_request` | Or use oauth2-proxy with OIDC |
 | Postfix, Dovecot | LDAP lookup tables; passdb and userdb | | Mail addresses, aliases, delivery targets |
-| FreeRADIUS | The `rlm_ldap` module | Assigns VLANs by group ([[ldap-use-cases_en#4. Network access through RADIUS\|Use Cases §4]]) | |
+| FreeRADIUS | The `rlm_ldap` module | Assigns VLANs by group ([[ldap-use-cases_en#4. Network access through RADIUS\|VI.G.21 Use Cases §4]]) | |
 | OpenVPN, pfSense | A plugin or built-in LDAP authentication | Controls access by group | |
 
 ## 3. PostgreSQL
@@ -119,4 +119,4 @@ group_dn = "*"
 org_role = "Viewer"
 ```
 
-If the directory has no `memberOf`, use `group_search_filter` and `group_search_base_dns` to search the groups instead ([[ldap-users-and-groups_en#3. Finding a user's groups|Users and Groups §3]]).
+If the directory has no `memberOf`, use `group_search_filter` and `group_search_base_dns` to search the groups instead ([[ldap-users-and-groups_en#3. Finding a user's groups|VI.G.16 Users and Groups §3]]).

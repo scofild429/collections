@@ -1,12 +1,12 @@
 ---
-title: "LDAP 的用户与组"
+title: "VI.G.16 LDAP 的用户与组"
 unlisted: true
 permalink: ldap/ldap_users_and_groups_zh
 ---
 
-[[ldap-users-and-groups_en|English]] · [[security/identity/ldap/index|LDAP]] · [[ldap-overview_zh|LDAP 总览]]
+[[ldap-users-and-groups_en|VI.G.16 English]] · [[security/identity/ldap/index|VI.G.00 LDAP]] · [[ldap-overview_zh|VI.G.01 LDAP 总览]]
 
-组成员关系是“引用”，不是树的层级。这是初学者最容易混淆的一点，后面的内容都由它而来：怎样查一个人在哪些组、常见的几种组、嵌套组、AD 的主要组陷阱、用什么当用户的永久 ID，以及怎样判断账号状态。最后是 AD 与 OpenLDAP 的对照表。例子取自[[ldap-sample-directory_zh|示例目录]]。
+组成员关系是“引用”，不是树的层级。这是初学者最容易混淆的一点，后面的内容都由它而来：怎样查一个人在哪些组、常见的几种组、嵌套组、AD 的主要组陷阱、用什么当用户的永久 ID，以及怎样判断账号状态。最后是 AD 与 OpenLDAP 的对照表。例子取自[[ldap-sample-directory_zh|VI.G.11 示例目录]]。
 
 ## 1. OU 决定位置而组决定权限
 
@@ -59,7 +59,7 @@ flowchart LR
 | 389 DS | MemberOf 插件 |
 | FreeIPA | 默认就有 |
 
-先问管理员有没有 `memberOf`：有就用第一种，没有就用第二种。把用户 DN 放进过滤器时要按过滤器规则转义（见[[ldap-search-filters_zh#3. 值的转义|搜索过滤器 §3]]）。两种办法在示例数据上的结果见[[ldap-sample-directory_zh#4. 可以试的搜索|示例目录 §4]]。
+先问管理员有没有 `memberOf`：有就用第一种，没有就用第二种。把用户 DN 放进过滤器时要按过滤器规则转义（见[[ldap-search-filters_zh#3. 值的转义|VI.G.15 搜索过滤器 §3]]）。两种办法在示例数据上的结果见[[ldap-sample-directory_zh#4. 可以试的搜索|VI.G.11 示例目录 §4]]。
 
 ## 4. 五种常见的组
 
@@ -67,7 +67,7 @@ flowchart LR
 |---|---|---|---|---|---|
 | 标准静态组 | `groupOfNames` | `member` | 成员的完整 DN | `(member=用户DN)` | 至少要有一个成员（MUST），空组建不出来 |
 | 唯一名组 | `groupOfUniqueNames` | `uniqueMember` | 成员 DN，可带 `#'…'B` 后缀 | `(uniqueMember=用户DN)` | 老系统里常见 |
-| POSIX 组 | `posixGroup` | `memberUid` | 用户名，不是 DN | `(memberUid=zhangsan)` | 给 Linux 用，带 `gidNumber`（见[[ldap-linux-integration_zh#1. 用户条目上的 POSIX 属性\|Linux §1]]）；用户改名就断 |
+| POSIX 组 | `posixGroup` | `memberUid` | 用户名，不是 DN | `(memberUid=zhangsan)` | 给 Linux 用，带 `gidNumber`（见[[ldap-linux-integration_zh#1. 用户条目上的 POSIX 属性\|VI.G.25 Linux §1]]）；用户改名就断 |
 | AD 组 | `group` | `member` | 成员的 DN | 读 `memberOf`，或 `(member=用户DN)` | 安全组和通讯组由 `groupType` 区分 |
 | 动态组 | `groupOfURLs` | `memberURL` | 一条 LDAP URL，成员按条件自动算出 | 依赖服务器支持 | AD 不支持 |
 
@@ -103,7 +103,7 @@ flowchart TD
 
 | 服务器 | 属性 | 说明 |
 |---|---|---|
-| OpenLDAP 等 | `entryUUID` | RFC 4530，UUID 字符串；是操作属性，要点名请求（见[[ldap-data-model_zh#4. 操作属性\|数据模型 §4]]） |
+| OpenLDAP 等 | `entryUUID` | RFC 4530，UUID 字符串；是操作属性，要点名请求（见[[ldap-data-model_zh#4. 操作属性\|VI.G.13 数据模型 §4]]） |
 | AD | `objectGUID` | 16 字节二进制；转成常见的 GUID 字符串时，前三段要按字节反序 |
 | AD | `objectSid` | Windows 安全标识；账号迁到别的域时会变 |
 | 389 DS、RHDS | `nsUniqueId` | 服务器生成的唯一 ID |
@@ -126,7 +126,7 @@ flowchart TD
 | OpenLDAP（ppolicy） | 有 `pwdAccountLockedTime` 表示被锁定 |
 | 389 DS、FreeIPA | `nsAccountLock: TRUE` 表示停用 |
 
-禁用或锁定的账号 Bind 会失败，所以登录这一步不用额外判断；但同步任务要据此停用应用里的本地用户（见[[ldap-app-integration_zh#5. 账号生命周期|接入应用 §5]]）。锁定账号的密码策略见[[ldap-security_zh#5. 密码存储与密码策略|安全 §5]]。
+禁用或锁定的账号 Bind 会失败，所以登录这一步不用额外判断；但同步任务要据此停用应用里的本地用户（见[[ldap-app-integration_zh#5. 账号生命周期|VI.G.17 接入应用 §5]]）。锁定账号的密码策略见[[ldap-security_zh#5. 密码存储与密码策略|VI.G.10 安全 §5]]。
 
 ## 9. AD 与 OpenLDAP 对照
 
@@ -144,4 +144,4 @@ flowchart TD
 | 单次返回上限 | 默认 500 条 | 每页 1000 条 |
 | 端口 | 389、636 | 389、636，全局编录 3268、3269 |
 
-FreeIPA 基于 389 DS，用自己的 `ipa` 命令管理这些条目，包括 POSIX 组、非 POSIX 组、外部组和自动成员，见[[freeipa-users-groups-and-policy_zh#3. 组|FreeIPA 用户、组与访问策略第 3 节]]。
+FreeIPA 基于 389 DS，用自己的 `ipa` 命令管理这些条目，包括 POSIX 组、非 POSIX 组、外部组和自动成员，见[[freeipa-users-groups-and-policy_zh#3. 组|VI.E.06 FreeIPA 用户、组与访问策略第 3 节]]。

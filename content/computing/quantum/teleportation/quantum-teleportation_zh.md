@@ -1,12 +1,12 @@
 ---
-title: "量子隐形传态"
+title: "II.F.01 量子隐形传态"
 unlisted: true
 permalink: notes/quantum_computation/quantum_teleportation_zh
 ---
 
-[[quantum-teleportation_en|English]] · [[computing/quantum/teleportation/index|量子隐形传态]] · [[quantum-computation-overview_zh|量子计算]]
+[[quantum-teleportation_en|II.F.01 English]] · [[computing/quantum/teleportation/index|II.F.00 量子隐形传态]] · [[quantum-computation-overview_zh|II.E.01 量子计算]]
 
-Alice 利用一个共享的 Bell 对和两个经典比特，把一个未知的量子比特状态转移给 Bob。该协议用到 [[quantum-two-qubit-gates-and-entanglement_zh|双量子比特门与纠缠]] 中的 Bell 态和 CNOT，以及 [[quantum-single-qubit-gates-and-measurement_zh#1. Pauli 门|单量子比特门 §1]] 中的 Pauli 纠正操作。
+Alice 利用一个共享的 Bell 对和两个经典比特，把一个未知的量子比特状态转移给 Bob。该协议用到 [[quantum-two-qubit-gates-and-entanglement_zh|II.E.04 双量子比特门与纠缠]] 中的 Bell 态和 CNOT，以及 [[quantum-single-qubit-gates-and-measurement_zh#1. Pauli 门|II.E.03 单量子比特门 §1]] 中的 Pauli 纠正操作。
 
 ```mermaid
 sequenceDiagram

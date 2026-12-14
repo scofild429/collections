@@ -1,12 +1,12 @@
 ---
-title: "公网 IP 地址分配：IANA、RIR 与 ISP"
+title: "IV.C.01 公网 IP 地址分配：IANA、RIR 与 ISP"
 unlisted: true
 permalink: network/public_ip_allocation_zh
 ---
 
-[[public-ip-allocation_en|English]] · [[networking/tcp-ip/internet-access/index|互联网接入]] · [[network-overview_zh|网络总览]]
+[[public-ip-allocation_en|IV.C.01 English]] · [[networking/tcp-ip/internet-access/index|IV.C.00 互联网接入]] · [[network-overview_zh|IV.B.01 网络总览]]
 
-公网 IPv4 地址不能随便选择，需要按照全球互联网地址管理体系分配。本篇说明这条分配链，以及为什么拥有地址不等于别人能访问到它。公网地址与私有、特殊用途地址的区别见 [[ipv4-addresses_zh|IPv4 地址]]；内部（私有）地址怎样规划见 [[site-network-design_zh|站点网络设计]]。
+公网 IPv4 地址不能随便选择，需要按照全球互联网地址管理体系分配。本篇说明这条分配链，以及为什么拥有地址不等于别人能访问到它。公网地址与私有、特殊用途地址的区别见 [[ipv4-addresses_zh|IV.A.01 IPv4 地址]]；内部（私有）地址怎样规划见 [[site-network-design_zh|IV.D.01 站点网络设计]]。
 
 ## 1. 分配层级
 
@@ -43,9 +43,9 @@ flowchart TD
 
 | 条件 | 详见 |
 |---|---|
-| 到运营商的上游连接 | [[internet-routing-isps-as-and-bgp_zh#1. 数据进入 ISP 后会怎样\|互联网路由第 1 节]] |
-| 该前缀的路由通告 | [[internet-routing-isps-as-and-bgp_zh#3. BGP 交换的是可达性信息\|互联网路由第 3 节]] |
-| 沿途正确的转发 | [[ip-forwarding-hop-by-hop_zh\|IP 逐跳转发]] |
+| 到运营商的上游连接 | [[internet-routing-isps-as-and-bgp_zh#1. 数据进入 ISP 后会怎样\|IV.C.03 互联网路由第 1 节]] |
+| 该前缀的路由通告 | [[internet-routing-isps-as-and-bgp_zh#3. BGP 交换的是可达性信息\|IV.C.03 互联网路由第 3 节]] |
+| 沿途正确的转发 | [[ip-forwarding-hop-by-hop_zh\|IV.B.08 IP 逐跳转发]] |
 
 ## 4. 易错点
 

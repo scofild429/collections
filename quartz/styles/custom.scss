@@ -1,18 +1,28 @@
 @use "./variables.scss" as *;
 
+// Hand-ordered indexes already contain every child. Quartz also emits a date-sorted list.
+article.reading-index + .page-listing {
+  display: none;
+}
+
+article.reading-index .markdown-preview-view ul {
+  padding-left: 0;
+  list-style: none;
+
+  > li + li {
+    margin-top: 0.8em;
+  }
+}
+
 // put your custom CSS here!
 /* Full-width Reader Mode for Quartz v5.0.0 */
 
 @media screen and (min-width: 1201px) {
-
   :root[reader-mode="on"] {
-
     .page[data-frame="default"]:has(> #quartz-body > .center .readermode) {
-
       max-width: none;
 
       > #quartz-body {
-
         display: block;
         padding: 0 2rem;
         box-sizing: border-box;

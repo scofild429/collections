@@ -1,14 +1,14 @@
 ---
-title: "Linux 身份：SSSD、NSS 与 PAM"
+title: "VI.I.01 Linux 身份：SSSD、NSS 与 PAM"
 unlisted: true
 permalink: infra/web_and_cross_system_identity/linux_identity_sssd_nss_pam_zh
 ---
 
-[[linux-identity-sssd-nss-pam_en|English]] · [[security/identity/unix-identity/index|跨系统 Unix 身份]] · [[identity-and-pki-overview_zh|身份与 PKI 总览]]
+[[linux-identity-sssd-nss-pam_en|VI.I.01 English]] · [[security/identity/unix-identity/index|VI.I.00 跨系统 Unix 身份]] · [[identity-and-pki-overview_zh|VI.A.01 身份与 PKI 总览]]
 
-Keycloak 为 **Web 应用**提供集中身份；SSSD 为 **Linux** 提供集中身份。本篇讲 FreeIPA 域的客户端一侧：NSS 如何回答“这个用户是谁？”，PAM 如何回答“他能登录吗？”，以及 SSSD 如何把两者连接到 FreeIPA 并缓存答案。SSSD 与 IdM 服务器之间在线路上发生的事（LDAP 查询、Kerberos 交换）见 [[freeipa-ldap-and-kerberos_zh#11.1 在 Kubernetes 节点上用密码 SSH 登录|LDAP 与 Kerberos 第 11.1 节]]；SSSD 执行的 HBAC 和 sudo 规则在[[freeipa-users-groups-and-policy_zh|用户、组与策略]]中定义。若要让 SSSD 改为连接普通 LDAP 目录（OpenLDAP、389 DS）或 Active Directory，见[[ldap-linux-integration_zh#4. 配置 SSSD|Linux 接入 LDAP 第 4 节]]。
+Keycloak 为 **Web 应用**提供集中身份；SSSD 为 **Linux** 提供集中身份。本篇讲 FreeIPA 域的客户端一侧：NSS 如何回答“这个用户是谁？”，PAM 如何回答“他能登录吗？”，以及 SSSD 如何把两者连接到 FreeIPA 并缓存答案。SSSD 与 IdM 服务器之间在线路上发生的事（LDAP 查询、Kerberos 交换）见 [[freeipa-ldap-and-kerberos_zh#11.1 在 Kubernetes 节点上用密码 SSH 登录|VI.E.07 LDAP 与 Kerberos 第 11.1 节]]；SSSD 执行的 HBAC 和 sudo 规则在[[freeipa-users-groups-and-policy_zh|VI.E.06 用户、组与策略]]中定义。若要让 SSSD 改为连接普通 LDAP 目录（OpenLDAP、389 DS）或 Active Directory，见[[ldap-linux-integration_zh#4. 配置 SSSD|VI.G.25 Linux 接入 LDAP 第 4 节]]。
 
-![统一身份工作流程（A3，英文）。B 区（Linux 路径）是本篇的主题：步骤 B1–B15 跟随一次 SSH 密码登录，依次经过 sshd、NSS、PAM、SSSD 和 FreeIPA](identity_workflow_a3.svg)
+![VI.I.02 统一身份工作流程（A3，英文）。B 区（Linux 路径）是本篇的主题：步骤 B1–B15 跟随一次 SSH 密码登录，依次经过 sshd、NSS、PAM、SSSD 和 FreeIPA](identity_workflow_a3.svg)
 
 示例（与图中 B 区一致）：主机 `node01.example.org`，IdM 服务器 `ipa.example.org`，领域 `EXAMPLE.ORG`，用户 `alice`，UID/GID 10001，属于组 `researchers`（GID 10020）。
 
@@ -23,7 +23,7 @@ Keycloak 为 **Web 应用**提供集中身份；SSSD 为 **Linux** 提供集中�
 | `/etc/group`、`/etc/gshadow` | 组及其成员 |
 | `/etc/sudoers` | sudo 规则 |
 
-在有大量主机和用户的集群上，让这些文件在每台机器上都一致是不现实的，而同一用户在两台主机上的 UID 不同，会破坏共享存储上的文件属主。有了 FreeIPA，身份只需集中管理**一次**；每台主机上的 SSSD 按需获取，不会往 `/etc/passwd` 里复制任何东西。主机用 `ipa-client-install` 加入域，它会写入 keytab、`sssd.conf`、`krb5.conf` 并选择 authselect 配置（见[[freeipa-client-enrollment_zh#1. 注册做了什么|注册做了什么]]）。在单台机器上管理本地用户和组，见[[linux-hostname-and-users_zh#2. 用户、组与 root|主机名、用户与 root 账户第 2 节]]。
+在有大量主机和用户的集群上，让这些文件在每台机器上都一致是不现实的，而同一用户在两台主机上的 UID 不同，会破坏共享存储上的文件属主。有了 FreeIPA，身份只需集中管理**一次**；每台主机上的 SSSD 按需获取，不会往 `/etc/passwd` 里复制任何东西。主机用 `ipa-client-install` 加入域，它会写入 keytab、`sssd.conf`、`krb5.conf` 并选择 authselect 配置（见[[freeipa-client-enrollment_zh#1. 注册做了什么|VI.E.05 注册做了什么]]）。在单台机器上管理本地用户和组，见[[linux-hostname-and-users_zh#2. 用户、组与 root|VII.A.02 主机名、用户与 root 账户第 2 节]]。
 
 ## 2. 组成部分
 
@@ -72,7 +72,7 @@ domains = example.org
 services = nss, pam, ssh, sudo
 ```
 
-`_srv_` 表示“通过 DNS SRV 记录查找服务器”（见 [[freeipa-dns-records_zh|DNS 记录]]）。SSSD 不会自己重新读取这个文件：修改后要重启 `sssd`。
+`_srv_` 表示“通过 DNS SRV 记录查找服务器”（见 [[freeipa-dns-records_zh|VI.E.02 DNS 记录]]）。SSSD 不会自己重新读取这个文件：修改后要重启 `sssd`。
 
 ## 3. SSSD 做什么，不做什么
 
@@ -155,7 +155,7 @@ session  optional     pam_sss.so
 ```
 
 - `pam_sss.so` 把认证、账户检查和密码修改交给 SSSD，再由 SSSD 与 FreeIPA 通信。
-- `pam_oddjob_mkhomedir.so`（在启用 SELinux 的系统上优先于 `pam_mkhomedir.so`）在首次登录时创建家目录。创建家目录不是 SSSD 的职责；在集群上，家目录通常位于共享存储，并在开通用户时创建（见 [[identity-across-kubernetes-hpc-cephfs_zh#7. CephFS 与共享家目录|CephFS 家目录]]）。
+- `pam_oddjob_mkhomedir.so`（在启用 SELinux 的系统上优先于 `pam_mkhomedir.so`）在首次登录时创建家目录。创建家目录不是 SSSD 的职责；在集群上，家目录通常位于共享存储，并在开通用户时创建（见 [[identity-across-kubernetes-hpc-cephfs_zh#7. CephFS 与共享家目录|VI.I.03 CephFS 家目录]]）。
 - sudo 用 PAM 认证调用者，用 SSSD 的 sudo 响应器读取规则。
 - Ubuntu 用 `pam-auth-update` 管理的 `/etc/pam.d/common-*`，而不是 authselect。
 
@@ -171,7 +171,7 @@ session  optional     pam_sss.so
 
 ## 7. 一次 SSH 密码登录经过本地各层
 
-`ssh alice@node01.example.org`，使用密码。步骤 B1–B15 即图中 B 区的步骤；与 IdM 服务器之间的交换详见 [[freeipa-ldap-and-kerberos_zh#11.1 在 Kubernetes 节点上用密码 SSH 登录|LDAP 与 Kerberos 第 11.1 节]]。
+`ssh alice@node01.example.org`，使用密码。步骤 B1–B15 即图中 B 区的步骤；与 IdM 服务器之间的交换详见 [[freeipa-ldap-and-kerberos_zh#11.1 在 Kubernetes 节点上用密码 SSH 登录|VI.E.07 LDAP 与 Kerberos 第 11.1 节]]。
 
 ```mermaid
 sequenceDiagram
@@ -220,7 +220,7 @@ AuthorizedKeysCommandUser nobody
 | SSH 公钥 | sshd 自己验证密钥；`sss_ssh_authorizedkeys` 从 IdM 提供 alice 的公钥。PAM 的 `auth` 栈被跳过，但 `account`（HBAC）和 `session` 仍会执行。**不会得到 TGT**：需要 Kerberos 服务时运行 `kinit` |
 | Kerberos / GSSAPI | 持有 TGT 的客户端获取 `host/node01` 票据，sshd 用自己的 keytab 检查。`GSSAPIDelegateCredentials yes` 会转发 TGT。PAM `account` 仍然生效 |
 | 密码 + OTP | 有令牌的用户把密码和 OTP 一起输入；`pam_sss` 把它们放进一次加固（FAST）的 Kerberos 交换 |
-| 主机认证 | 客户端应检查服务器的主机密钥：IdM 通过 SSSD（`sss_ssh_knownhostsproxy` / `sss_ssh_knownhosts`）以及可选的 SSHFP 记录发布主机密钥，免去首次使用时的盲目信任（见 [[ssh-host-and-user-keys_zh#8. FreeIPA 域中的 SSH\|FreeIPA 域中的 SSH]]） |
+| 主机认证 | 客户端应检查服务器的主机密钥：IdM 通过 SSSD（`sss_ssh_knownhostsproxy` / `sss_ssh_knownhosts`）以及可选的 SSHFP 记录发布主机密钥，免去首次使用时的盲目信任（见 [[ssh-host-and-user-keys_zh#8. FreeIPA 域中的 SSH\|VI.D.01 FreeIPA 域中的 SSH]]） |
 
 ### 7.2 登录被拒绝时
 
@@ -229,13 +229,13 @@ ipa hbactest --user alice --host node01.example.org --service sshd   # 来自 Id
 sudo sssctl user-checks alice -s sshd                                # 本地 NSS/PAM 路径
 ```
 
-日志和更多症状见[[freeipa-operations_zh#8. 故障排查|运维：故障排查]]。
+日志和更多症状见[[freeipa-operations_zh#8. 故障排查|VI.E.10 运维：故障排查]]。
 
 ## 8. 缓存及其影响
 
 - 条目在 `entry_cache_timeout`（默认 5400 秒）后过期，在下次请求时或在后台刷新。要让变更立即生效：`sudo sss_cache -E`（全部）或 `sudo sss_cache -u alice`。
 - 设置 `cache_credentials = True` 后，以前登录过的用户在 FreeIPA 不可达时仍能登录。这提高了可用性，但停用账户、移除组成员关系或撤销访问可能不会立即到达离线的客户端。
-- 与 SSSD 无关，已签发的 TGT 在过期（默认 1 天）之前一直有效，停用账户也不会结束正在运行的 SSH 会话或进程。吊销的全貌见[[identity-across-kubernetes-hpc-cephfs_zh#9. 撤销访问与吊销延迟|撤销访问]]。
+- 与 SSSD 无关，已签发的 TGT 在过期（默认 1 天）之前一直有效，停用账户也不会结束正在运行的 SSH 会话或进程。吊销的全貌见[[identity-across-kubernetes-hpc-cephfs_zh#9. 撤销访问与吊销延迟|VI.I.03 撤销访问]]。
 
 ## 9. 参考资料
 

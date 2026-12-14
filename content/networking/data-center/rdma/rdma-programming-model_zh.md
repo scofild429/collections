@@ -1,12 +1,12 @@
 ---
-title: "RDMA 编程模型：Verbs、内存注册与完成语义"
+title: "IV.K.03 RDMA 编程模型：Verbs、内存注册与完成语义"
 unlisted: true
 permalink: infra/rdma_and_roce/rdma_programming_model_zh
 ---
 
-[[rdma-programming-model_en|English]] · [[networking/data-center/rdma/index|以太网上的 RDMA]] · [[rdma-roce-overview_zh|RDMA 与 RoCE 总览]]
+[[rdma-programming-model_en|IV.K.03 English]] · [[networking/data-center/rdma/index|IV.K.00 以太网上的 RDMA]] · [[rdma-roce-overview_zh|IV.K.01 RDMA 与 RoCE 总览]]
 
-本篇从端点的角度看 RDMA：应用请求什么、创建哪些对象、RNIC 检查并执行什么，以及“完成”究竟意味着什么。这些内容与底层网络是 InfiniBand 还是 RoCE 无关。RoCE 如何承载这些操作，见 [[roce-protocol-and-packet-format_zh|RoCE 协议与报文格式]]；整体架构见 [[rdma-roce-overview_zh|RDMA 与 RoCE 总览]]。
+本篇从端点的角度看 RDMA：应用请求什么、创建哪些对象、RNIC 检查并执行什么，以及“完成”究竟意味着什么。这些内容与底层网络是 InfiniBand 还是 RoCE 无关。RoCE 如何承载这些操作，见 [[roce-protocol-and-packet-format_zh|IV.K.04 RoCE 协议与报文格式]]；整体架构见 [[rdma-roce-overview_zh|IV.K.01 RDMA 与 RoCE 总览]]。
 
 ## 1. RDMA 为什么能降低 CPU 开销
 
@@ -212,7 +212,7 @@ GPUDirect RDMA：  GPU Memory ↔ RNIC ↔ Network
 - GPU 与 RNIC 之间的 PCIe 路径，以及能否直接 DMA；
 - 接收端处理能力、同步方式和应用层串行依赖。
 
-这类问题通常表现为“很慢，但没有排队、没有 ECN、也没有 PFC”。网络侧原因见 [[roce-congestion-control_zh|RoCE 拥塞控制]]；症状排查表见 [[roce-configuration-and-troubleshooting_zh|RoCE 配置、部署验证与排障]]。
+这类问题通常表现为“很慢，但没有排队、没有 ECN、也没有 PFC”。网络侧原因见 [[roce-congestion-control_zh|IV.K.05 RoCE 拥塞控制]]；症状排查表见 [[roce-configuration-and-troubleshooting_zh|IV.K.06 RoCE 配置、部署验证与排障]]。
 
 ## 11. 常见误解
 

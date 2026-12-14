@@ -1,12 +1,12 @@
 ---
-title: "LDAP 的实现与部署形态"
+title: "VI.G.04 LDAP 的实现与部署形态"
 unlisted: true
 permalink: ldap/ldap_implementations_zh
 ---
 
-[[ldap-implementations_en|English]] · [[security/identity/ldap/index|LDAP]] · [[ldap-overview_zh|LDAP 总览]]
+[[ldap-implementations_en|VI.G.04 English]] · [[security/identity/ldap/index|VI.G.00 LDAP]] · [[ldap-overview_zh|VI.G.01 LDAP 总览]]
 
-今天的目录产品大多能追溯到几个源头。本篇画出主要实现的家谱，介绍实践中最重要的两条线（微软 Active Directory 和开源服务器），说明 AD 和 FreeIPA 为什么不只是 LDAP，并列出目录服务的几种部署形态。LDAP 本身的来历见 [[ldap-history_zh|LDAP 的历史]]。
+今天的目录产品大多能追溯到几个源头。本篇画出主要实现的家谱，介绍实践中最重要的两条线（微软 Active Directory 和开源服务器），说明 AD 和 FreeIPA 为什么不只是 LDAP，并列出目录服务的几种部署形态。LDAP 本身的来历见 [[ldap-history_zh|VI.G.03 LDAP 的历史]]。
 
 ## 1. 主要实现的家谱
 
@@ -30,13 +30,13 @@ flowchart LR
 
 Active Directory 让 LDAP 进入几乎每一家公司。Windows 2000 带来了 Active Directory。它把 LDAP 目录、Kerberos 认证和 DNS 装进同一台域控，用来管理用户、电脑和组策略。随着 Windows 在企业里普及，AD 成了大多数公司事实上的目录，很多人第一次接触 LDAP，其实是在查 AD。
 
-AD 的其他细节：域控作为 KDC 见 [[ldap-kerberos_zh#2. 一台服务器两个角色|Kerberos §2]]，分区和全局编录见 [[ldap-distribution-and-replication_zh#3. AD 的分区与全局编录|分布 §3]]，和 OpenLDAP 的差异见 [[ldap-users-and-groups_zh#9. AD 与 OpenLDAP 对照|用户与组 §9]]。
+AD 的其他细节：域控作为 KDC 见 [[ldap-kerberos_zh#2. 一台服务器两个角色|VI.G.24 Kerberos §2]]，分区和全局编录见 [[ldap-distribution-and-replication_zh#3. AD 的分区与全局编录|VI.G.09 分布 §3]]，和 OpenLDAP 的差异见 [[ldap-users-and-groups_zh#9. AD 与 OpenLDAP 对照|VI.G.16 用户与组 §9]]。
 
 ## 3. 开源的两条主线
 
 开源世界有 OpenLDAP 和 389 DS 两条主线：
 
-- **OpenLDAP。** 1998 年 Kurt Zeilenga 在密歇根大学代码的基础上创立 OpenLDAP 项目，如今由 Symas 的 Howard Chu 主导开发，2011 年推出的 LMDB 存储引擎让它的读性能非常突出（见[[ldap-storage-and-indexing_zh#1. 存储引擎|存储 §1]]）。
+- **OpenLDAP。** 1998 年 Kurt Zeilenga 在密歇根大学代码的基础上创立 OpenLDAP 项目，如今由 Symas 的 Howard Chu 主导开发，2011 年推出的 LMDB 存储引擎让它的读性能非常突出（见[[ldap-storage-and-indexing_zh#1. 存储引擎|VI.G.08 存储 §1]]）。
 - **389 Directory Server。** 另一条线来自 Netscape：Red Hat 收购后开源，成为 389 Directory Server，FreeIPA 就建立在它之上。
 
 ## 4. FreeIPA 与完整的身份系统
@@ -59,7 +59,7 @@ flowchart LR
   IPA <-->|"信任关系"| ADC
 ```
 
-这条线说明了一件事：LDAP 擅长存“谁是谁”，但完整的身份系统还需要 Kerberos、证书、DNS 配合。AD 和 FreeIPA 都是这样的组合产品。Kerberos 和 LDAP 怎样配合见 [[ldap-kerberos_zh|Kerberos 与 LDAP]]。一套真实的 FreeIPA 部署，包括它在 Rocky Linux 10 上的组件和安装时就定下的决策，见[[freeipa-overview-and-planning_zh|Rocky Linux 10 上的 FreeIPA：总览与规划]]。
+这条线说明了一件事：LDAP 擅长存“谁是谁”，但完整的身份系统还需要 Kerberos、证书、DNS 配合。AD 和 FreeIPA 都是这样的组合产品。Kerberos 和 LDAP 怎样配合见 [[ldap-kerberos_zh|VI.G.24 Kerberos 与 LDAP]]。一套真实的 FreeIPA 部署，包括它在 Rocky Linux 10 上的组件和安装时就定下的决策，见[[freeipa-overview-and-planning_zh|VI.E.01 Rocky Linux 10 上的 FreeIPA：总览与规划]]。
 
 ## 5. 部署形态
 

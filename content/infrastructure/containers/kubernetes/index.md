@@ -1,48 +1,20 @@
 ---
-title: "Kubernetes"
+title: "III.C.00 Kubernetes"
+cssclasses: [reading-index]
 ---
 
 Follow a container image into a Pod. Learn how controllers replace Pods, how the scheduler places them, and how Services, configuration and persistent storage reach them.
 
-Start with [[kubernetes-and-docker-overview_en|Kubernetes and Docker Overview]] ([[kubernetes-and-docker-overview_zh|Kubernetes 与 Docker 总览]]).
-
-## Kubernetes basics
-
-Where `kubectl` acts, the Pod, and how objects find each other.
-
-1. [[k8s-contexts-namespaces-and-pods_en|Contexts, Namespaces and Pods]] — cluster, user and namespace, and the everyday Pod commands.
-2. [[k8s-labels-selectors-and-annotations_en|Labels, Selectors and Annotations]] — how Deployments, Services and nodes select objects.
-3. [[k8s-imperative-kubectl-commands_en|Imperative kubectl and Dry Runs]] — generating manifests instead of writing them by hand.
-
-## Workloads and Pods
-
-The controllers that create Pods, and what happens inside a Pod.
-
-1. [[k8s-workloads-and-rollouts_en|Workloads and Rollouts]] — Deployments and other controllers, with an update and a rollback.
-2. [[k8s-pod-lifecycle-and-probes_en|Pod Lifecycle, Restarts and Probes]] — Pod phases, shutdown, restarts, image pulls and health probes.
-3. [[k8s-init-and-sidecar-containers_en|Init Containers and Sidecars]] — more than one container in a Pod.
-
-## Scheduling and resources
-
-Which node a Pod lands on, and how much CPU and memory it gets.
-
-1. [[k8s-scheduling-and-node-placement_en|Scheduling and Node Placement]] — `nodeSelector`, node affinity, taints and tolerations.
-2. [[k8s-resources-and-autoscaling_en|Resources and Autoscaling]] — requests and limits, Metrics Server, and the three ways to scale.
-
-## Networking
-
-Reaching Pods from inside and outside the cluster.
-
-1. [[k8s-services-and-networkpolicy_en|Services and NetworkPolicy]] — one stable address for changing Pods, the three port fields, and traffic rules.
-2. [[k8s-ingress_en|Ingress]] — HTTP and HTTPS routing by host and path, with a TLS example.
-
-## Configuration and storage
-
-Handing settings and persistent data to containers.
-
-1. [[k8s-configmaps-secrets-and-downward-api_en|ConfigMaps, Secrets and the Downward API]] — configuration as environment variables or files.
-2. [[k8s-volumes-and-persistent-storage_en|Volumes and Persistent Storage]] — from `emptyDir` to persistent volumes bound through claims.
-
-## Related
-
-For a full deployment, run [[k8s-milvus-on-kind-with-helm_en|Milvus on kind]]. For cluster integration, follow [[ceph-csi-on-kubernetes_en|a volume claim into Ceph]] or [[security/access/kubernetes-certificates/index|a certificate into a Pod]].
+- **[[kubernetes-and-docker-overview_en|III.C.01 Kubernetes and Docker Overview]]** — Follow the path from an image to a running Pod and review the conventions for the examples. [[kubernetes-and-docker-overview_zh|III.C.01 Kubernetes 与 Docker 总览]]
+- **[[k8s-contexts-namespaces-and-pods_en|III.C.02 Contexts, Namespaces and Pods]]** — Check which cluster, user and namespace `kubectl` uses before running everyday Pod commands.
+- **[[k8s-labels-selectors-and-annotations_en|III.C.03 Labels, Selectors and Annotations]]** — Trace how Deployments, Services and nodes select objects by label.
+- **[[k8s-imperative-kubectl-commands_en|III.C.04 Imperative kubectl and Dry Runs]]** — Generate a manifest with a dry run and inspect it before applying it.
+- **[[k8s-workloads-and-rollouts_en|III.C.05 Workloads and Rollouts]]** — Compare Deployments with other controllers. Roll out an update and then roll it back.
+- **[[k8s-pod-lifecycle-and-probes_en|III.C.06 Pod Lifecycle, Restarts and Probes]]** — Trace image pulls, Pod phases, health probes, restarts and shutdown.
+- **[[k8s-init-and-sidecar-containers_en|III.C.07 Init Containers and Sidecars]]** — Compare how init containers and sidecars work alongside the application in one Pod.
+- **[[k8s-scheduling-and-node-placement_en|III.C.08 Scheduling and Node Placement]]** — Determine where a Pod can run using `nodeSelector`, node affinity, taints and tolerations.
+- **[[k8s-resources-and-autoscaling_en|III.C.09 Resources and Autoscaling]]** — Set requests and limits, check Metrics Server and compare the three ways to scale.
+- **[[k8s-services-and-networkpolicy_en|III.C.10 Services and NetworkPolicy]]** — Give changing Pods one stable address, match the three port fields and check traffic rules.
+- **[[k8s-ingress_en|III.C.11 Ingress]]** — Route HTTP and HTTPS by host and path, then work through the TLS example.
+- **[[k8s-configmaps-secrets-and-downward-api_en|III.C.12 ConfigMaps, Secrets and the Downward API]]** — Provide configuration as environment variables or files. See how to supply [[security/access/kubernetes-certificates/index|VI.F.00 a certificate to a Pod]].
+- **[[k8s-volumes-and-persistent-storage_en|III.C.13 Volumes and Persistent Storage]]** — Compare `emptyDir` with persistent volumes bound through claims. Follow [[ceph-csi-on-kubernetes_en|III.E.14 a volume claim into Ceph]], then run [[k8s-milvus-on-kind-with-helm_en|I.H.03 Milvus on kind]] for a complete deployment.

@@ -1,11 +1,11 @@
 ---
-title: "Rust Ownership and Types: Copy, Slices, self and Derived Traits"
+title: "V.C.02 Rust Ownership and Types: Copy, Slices, self and Derived Traits"
 permalink: program/rust_ownership_and_types_en
 ---
 
-[[rust-ownership-and-types_zh|中文版]] · [[programming/languages/rust/index|Rust]] · [[programming/languages/index|Programming]]
+[[rust-ownership-and-types_zh|V.C.02 中文版]] · [[programming/languages/rust/index|V.C.00 Rust]] · [[programming/languages/index|V.A–C.– Programming]]
 
-Four questions about Rust types that come up early: when an assignment copies and when it moves, what a slice is, what `Self`, `self`, `&self` and `&mut self` mean in methods, and why a struct does not automatically get its fields' traits. Modules are covered in [[rust-modules-and-visibility_en|Rust Modules, Visibility and Imports]], trait objects in [[rust-trait-objects_en|Rust Trait Objects]].
+Four questions about Rust types that come up early: when an assignment copies and when it moves, what a slice is, what `Self`, `self`, `&self` and `&mut self` mean in methods, and why a struct does not automatically get its fields' traits. Modules are covered in [[rust-modules-and-visibility_en|V.C.01 Rust Modules, Visibility and Imports]], trait objects in [[rust-trait-objects_en|V.C.03 Rust Trait Objects]].
 
 ## 1. Copy: copying versus moving
 

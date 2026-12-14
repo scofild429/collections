@@ -1,14 +1,14 @@
 ---
-title: "Ceph 集群运维"
+title: "III.E.17 Ceph 集群运维"
 unlisted: true
 permalink: ceph/ceph_cluster_operations_zh
 ---
 
-[[ceph-cluster-operations_en|English]] · [[infrastructure/storage/ceph/index|Ceph]] · [[ceph-overview_zh|Ceph 总览]]
+[[ceph-cluster-operations_en|III.E.17 English]] · [[infrastructure/storage/ceph/index|III.E.00 Ceph]] · [[ceph-overview_zh|III.E.01 Ceph 总览]]
 
-日常运行一个由 cephadm 管理的集群：读取健康状态，主机本地的 `cephadm` 工具，监视器、管理器和集中配置，主机与编排服务，维护标志与升级，以及监控和基准测试，另附两个操作手册。对应 *Ceph administration* 速查表的第 01–04、15、16 节和四个操作手册中的两个。速查表上每条命令都有标记：橙色条 = 改变集群状态，红色条 = 销毁数据（下文写作 **销毁数据**）。占位符的含义见[[ceph-overview_zh#3. 三张海报|总览]]。磁盘、池、PG 和 CRUSH 另有专门的笔记：[[ceph-osd-pool-and-pg-administration_zh|OSD、池与 PG 管理]]。
+日常运行一个由 cephadm 管理的集群：读取健康状态，主机本地的 `cephadm` 工具，监视器、管理器和集中配置，主机与编排服务，维护标志与升级，以及监控和基准测试，另附两个操作手册。对应 *Ceph administration* 速查表的第 01–04、15、16 节和四个操作手册中的两个。速查表上每条命令都有标记：橙色条 = 改变集群状态，红色条 = 销毁数据（下文写作 **销毁数据**）。占位符的含义见[[ceph-overview_zh#3. 三张海报|III.E.01 总览]]。磁盘、池、PG 和 CRUSH 另有专门的笔记：[[ceph-osd-pool-and-pg-administration_zh|III.E.18 OSD、池与 PG 管理]]。
 
-![Ceph administration 速查表（英文）：控制平面与第 01–04 节（第 1 页），第 15–16 节与操作手册（第 2 页）](ceph_commands.svg)
+![III.E.15 Ceph administration 速查表（英文）：控制平面与第 01–04 节（第 1 页），第 15–16 节与操作手册（第 2 页）](ceph_commands.svg)
 
 ## 1. 健康、状态与初步查看
 
@@ -30,7 +30,7 @@ permalink: ceph/ceph_cluster_operations_zh
 | `ceph fsid` | 集群 UUID：出现在 unit 名、数据路径和 CSI 配置中 |
 | `ceph time-sync-status` | 监视器之间的时钟偏差。超过 0.05 秒 MON 会告警 |
 
-健康状态和 PG 状态的含义：[[ceph-failure-and-recovery_zh#5. 集群、OSD 与 PG 状态|集群、OSD 与 PG 状态]]。
+健康状态和 PG 状态的含义：[[ceph-failure-and-recovery_zh#5. 集群、OSD 与 PG 状态|III.E.06 集群、OSD 与 PG 状态]]。
 
 ## 2. 主机上的 cephadm
 
@@ -111,7 +111,7 @@ permalink: ceph/ceph_cluster_operations_zh
 | `ceph orch upgrade pause` | 暂停；用 `resume` 继续，用 `stop` 中止 |
 | `ceph orch ls --export > specs.yaml` | 备份所有服务 spec。与 `ceph config dump` 和 CRUSH map 一起保存 |
 
-为什么 `noout` 很重要：[[ceph-failure-and-recovery_zh#1. 故障的时间线|故障的时间线]]。
+为什么 `noout` 很重要：[[ceph-failure-and-recovery_zh#1. 故障的时间线|III.E.06 故障的时间线]]。
 
 ## 6. 监控、排障与基准测试
 

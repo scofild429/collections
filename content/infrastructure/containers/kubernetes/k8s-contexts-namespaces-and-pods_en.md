@@ -1,11 +1,11 @@
 ---
-title: "Kubernetes Contexts, Namespaces and Pods"
+title: "III.C.02 Kubernetes Contexts, Namespaces and Pods"
 permalink: notes/kubernetes_and_docker/k8s_contexts_namespaces_and_pods_en
 ---
 
-[[k8s-contexts-namespaces-and-pods_zh|中文版]] · [[infrastructure/containers/kubernetes/index|Kubernetes]] · [[kubernetes-and-docker-overview_en|Kubernetes and Docker Overview]]
+[[k8s-contexts-namespaces-and-pods_zh|III.C.02 中文版]] · [[infrastructure/containers/kubernetes/index|III.C.00 Kubernetes]] · [[kubernetes-and-docker-overview_en|III.C.01 Kubernetes and Docker Overview]]
 
-Where a `kubectl` command acts (cluster, user, namespace) and the everyday commands for the smallest deployable unit, the Pod. Why a Pod is stuck or restarting is explained in [[k8s-pod-lifecycle-and-probes_en#1. Pod phases and debugging|Pod Lifecycle §1]].
+Where a `kubectl` command acts (cluster, user, namespace) and the everyday commands for the smallest deployable unit, the Pod. Why a Pod is stuck or restarting is explained in [[k8s-pod-lifecycle-and-probes_en#1. Pod phases and debugging|III.C.06 Pod Lifecycle §1]].
 
 ## 1. Contexts and namespaces
 
@@ -55,4 +55,4 @@ kubectl delete pod POD
 ```
 
 - The requested shell must exist in the image. Minimal images may have no shell.
-- A workload controller may replace a deleted Pod ([[k8s-workloads-and-rollouts_en|Workloads and Rollouts]]).
+- A workload controller may replace a deleted Pod ([[k8s-workloads-and-rollouts_en|III.C.05 Workloads and Rollouts]]).

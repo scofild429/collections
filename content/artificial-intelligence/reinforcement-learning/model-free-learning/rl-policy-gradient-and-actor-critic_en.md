@@ -1,11 +1,11 @@
 ---
-title: "Policy Gradient and Actor-Critic"
+title: "I.B.02 Policy Gradient and Actor-Critic"
 permalink: ai/reinforcement_learning/rl_policy_gradient_and_actor_critic_en
 ---
 
-[[rl-policy-gradient-and-actor-critic_zh|中文版]] · [[artificial-intelligence/reinforcement-learning/model-free-learning/index|Model-free learning]] · [[artificial-intelligence/reinforcement-learning/index|Reinforcement Learning]]
+[[rl-policy-gradient-and-actor-critic_zh|I.B.02 中文版]] · [[artificial-intelligence/reinforcement-learning/model-free-learning/index|I.B.00 Model-free learning]] · [[artificial-intelligence/reinforcement-learning/index|I.A–B.– Reinforcement Learning]]
 
-Policy-gradient methods adjust a parameterized policy $\pi_\theta$ directly, in the direction that increases expected return, instead of learning values and acting greedily on them. This note covers the objectives, the exact gradient, REINFORCE with a baseline, and actor-critic methods, which learn a value estimate to reduce variance. Value functions and the advantage are defined in [[rl-mdp-and-bellman-equations_en#3. Value functions and advantage|value functions and advantage]]; using these methods to fine-tune language models is covered in [[llm-rl-fine-tuning-with-ppo_en|RL Fine-Tuning of LLMs with PPO]].
+Policy-gradient methods adjust a parameterized policy $\pi_\theta$ directly, in the direction that increases expected return, instead of learning values and acting greedily on them. This note covers the objectives, the exact gradient, REINFORCE with a baseline, and actor-critic methods, which learn a value estimate to reduce variance. Value functions and the advantage are defined in [[rl-mdp-and-bellman-equations_en#3. Value functions and advantage|I.A.01 value functions and advantage]]; using these methods to fine-tune language models is covered in [[llm-rl-fine-tuning-with-ppo_en|I.E.01 RL Fine-Tuning of LLMs with PPO]].
 
 ## 1. Discounted and average-reward objectives
 

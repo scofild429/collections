@@ -1,7 +1,12 @@
 # House style for the Quartz notes
 
 Use a neighboring note and its index to see how these conventions fit the subject.
-The collection includes more than 200 English and Chinese pairs.
+
+Start with what the reader came to find. For a procedure, give the outcome,
+prerequisites, steps and a way to verify the result. For a concept, define it in
+plain language, show a concrete example and explain where the model stops working.
+For an incident, separate observations, diagnosis and the fix that was verified.
+Use only the sections the material needs.
 
 ## 1. Files and names
 
@@ -17,22 +22,25 @@ The collection includes more than 200 English and Chinese pairs.
 
 An incoming standalone note can keep a single Markdown file without a language suffix.
 Write new bilingual material as pairs. Keep technical capitalization in titles and prose.
+Keep the unpublished `content/tmp/` inbox outside the topic tree. Link to the final
+home of a file, never to its inbox path.
 
 ## 2. Frontmatter
 
-EN:
+The English page shows its position at the start of the title.
 
 ```yaml
 ---
-title: "Dropbox Ignore Flag with attr"
+title: "VII.E.05 Dropbox Ignore Flag with attr"
 ---
 ```
 
-ZH (always `unlisted: true`, so only the EN page shows in the explorer):
+The Chinese translation shares that position. Set `unlisted: true` so the
+explorer shows one entry for the pair.
 
 ```yaml
 ---
-title: "用 attr 设置 Dropbox 忽略标记"
+title: "VII.E.05 用 attr 设置 Dropbox 忽略标记"
 unlisted: true
 ---
 ```
@@ -40,25 +48,26 @@ unlisted: true
 Keep existing metadata, including `org_id`, `craft_id` and `aliases`. A `permalink`
 on a moved page gives Quartz the former public URL to redirect. Preserve it when
 editing the note. A fresh note needs only its title and, for Chinese, `unlisted: true`.
+The `kb order` command derives title prefixes from the [indexes](#12-indexmd).
 
 ## 3. Top of a note
 
 ```markdown
-[[linux-dropbox-ignore-with-attr_zh|中文版]] · [[systems/linux/shell/index|Linux shell]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[linux-dropbox-ignore-with-attr_zh|VII.E.05 中文版]] · [[systems/linux/shell/index|VII.E.00 Linux shell]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
 Keep a folder such as `node_modules` on this computer while Dropbox skips it.
-For file watcher limits, see [[linux-inotify-watch-limit_en|inotify]].
+For file watcher limits, see [[linux-inotify-watch-limit_en|VII.A.04 inotify]].
 
-![Dropbox ignore flag on Linux](dropbox_ignore_flag.svg)
+![VII.E.06 Dropbox ignore flag on Linux](dropbox_ignore_flag.svg)
 ```
 
 - Quartz uses `title` as the H1. Begin the body with navigation.
 - Link the partner, then the full path to the topic index. Add a link to the
   same-language overview when the reader would benefit from a broader map.
-- On the Chinese page use `[[name_en|English]] · [[domain/subject/topic/index|主题名称]]`.
+- On the Chinese page use `[[name_en|VII.E.05 English]] · [[domain/subject/topic/index|VII.E.00 主题名称]]`.
 - A standalone imported note links to its topic index without a language switch.
-- **Intro**: 2–4 sentences. What problem or topic, what the sections cover, and links to the
-  notes that own neighbouring topics. No heading above it.
+- Introduce the question and its answer in two to four sentences. Link to a
+  prerequisite or a related topic when it helps. No heading above the introduction.
 - Troubleshooting records may add a result callout right after the intro:
 
   ```markdown
@@ -99,8 +108,8 @@ For file watcher limits, see [[linux-inotify-watch-limit_en|inotify]].
 - Code blocks: identical code; translate only the comments.
 - `**（个人）**` for personal facts.
 - Headings are translated; links to ZH notes use the ZH heading text in anchors:
-  `[[netplan-vlan-interface_zh#3. vlans 配置块|Netplan 第 3 节]]`.
-- Image captions translated; if the image text is English, say so: `![Dropbox 忽略标记（英文）：① …](Dropbox_Ignore_Flag.svg)`.
+  `[[netplan-vlan-interface_zh#3. vlans 配置块|IV.F.05 Netplan 第 3 节]]`.
+- Translate image captions and identify English labels, e.g. `![VII.E.06 Dropbox 忽略标记（英文）](dropbox_ignore_flag.svg)`.
 
 ## 7. Tables
 
@@ -130,13 +139,19 @@ architecture is easier to see than to read:
 
 ## 10. Links
 
-- Link to a note with `[[name_en|Readable title]]`. In a table use `[[name_en\|Readable title]]`.
-- Link to a section with `[[name_en#3. Heading text|Readable §3]]`. Use the visible heading text.
-- On the same page use `[[#4. Troubleshooting order|troubleshooting order]]`.
-- Folder indexes use full paths, e.g. `[[infrastructure/containers/helm/index|Helm]]`.
-- Use `![caption with panels](diagram.svg)` for images and `![[poster.pdf]]` for PDF embeds.
-- External: `[text](https://…)`.
+Use the destination's three-part code and a space at the start of every internal
+link label. This applies throughout the note, including the language switch,
+tables, captions, references and links to a section of the current file.
+Keep paths, anchors, external URLs and examples in code unchanged.
 
+- Use `[[name_en|III.B.01 Readable title]]` or `[[name_en\|III.B.01 Readable title]]` in a table.
+- Use the actual destination heading in `[[name_en#3. Heading text|III.B.01 Title §3]]`.
+- Within that file, use `[[#4. Troubleshooting order|III.B.01 troubleshooting order]]`.
+- Give folder indexes full paths, such as `[[infrastructure/containers/helm/index|III.D.00 Helm]]`.
+- Use `[III.E.02 Ceph diagram](ceph_structure.svg)` for a direct link,
+  `![III.E.02 Ceph data path](ceph_structure.svg)` for an image and
+  `![[ceph_structure.pdf|III.E.03 Ceph diagram]]` for a PDF embed.
+- Keep external links in ordinary Markdown, such as `[text](https://…)`.
 - EN notes link only to EN notes, ZH notes only to ZH notes (the language line is the only
   crossing).
 - Prefer linking to the exact section that holds the detail.
@@ -153,26 +168,59 @@ architecture is easier to see than to read:
 
 ## 12. index.md
 
-Begin with a short description of the folder and who it helps. Give every direct
-child a descriptive link. Subject and domain pages can point to useful starting
-notes in addition to the child folders. The topic index lists each English or
-standalone note once in reading order. Group longer lists by task.
+Open with a brief paragraph describing the folder. Follow it with **one list in
+reading order**. Use one line per entry. Give each direct child a bold link and
+explain what the reader will learn there. Start with prerequisites, progress
+through examples and place troubleshooting or references where readers need them.
+Fold related links, overviews, language options and shortcuts into the description
+of the appropriate entry. Omit separate headings, side lists and extra directions.
+
+The indexes are the source of the reading order. The first bold link in each row
+assigns the place. Extra links point to that place from anywhere in the collection.
+
+| Destination | Example     | How it gets its position                                                                    |
+| ----------- | ----------- | ------------------------------------------------------------------------------------------- |
+| Home        | `–.–.–`     | Keep the home title plain. Use this code on links back to it.                               |
+| Domain      | `III.–.–`   | Use Roman numerals in the order of `content/index.md`.                                      |
+| Subject     | `III.B–D.–` | Show the range of topics in the subject. One topic uses a single letter as in `III.A.–`.    |
+| Topic index | `III.B.00`  | Assign letters across the domain, continuing from Z to AA. Restart at A in the next domain. |
+| File        | `III.B.01`  | Restart at 01 in each topic. An English and Chinese pair shares a position.                 |
+
+At the top three folder levels, list every child index once. Inside a topic, list
+the English member of each pair, each standalone page and each attachment once as
+a primary entry. A Chinese starting point can sit beside its English counterpart.
+Place a diagram or printable file near the explanation that uses it.
+
+Keep `reading_order: domain-topic-file` on the home page and the `reading-index`
+class on every index. Quartz hides the automatic second list for this class.
+The following excerpt shows the first two entries of a topic.
 
 ```markdown
 ---
-title: "Linux shell"
+title: "VII.E.00 Linux shell"
+cssclasses: [reading-index]
 ---
 
 Work with files, text and running processes in the terminal.
 
-1. [[linux-file-management_en|Files, Links and Archives]] — find files, inspect disk usage and create archives.
-2. [[linux-text-processing_en|Text Processing]] — search, sort and replace text across files.
-
-## Related
-
-Check [[linux-inotify-watch-limit_en|the file watcher limit]] when monitoring a large directory.
+- **[[linux-file-management_en|VII.E.01 Files, Links and Archives]]** — Find files and inspect disk usage. If a directory watcher runs out of resources, check [[linux-inotify-watch-limit_en|VII.A.04 the file watcher limit]].
+- **[[linux-text-processing_en|VII.E.02 Text Processing]]** — Search, sort and replace text across files.
 ```
 
-A shared overview can provide a Chinese entry point, e.g.
-`[[linux-handbook-overview_zh|Linux 手册总览]]`. Use a short explanation for each
-cross-topic link so the reader knows when to follow it.
+Move entire rows to change the order. Preview with `kb order`, refresh with
+`kb order --apply`, then run `kb check --style --all`. This updates titles and
+inbound links, including links from other domains. The merge tool performs the
+same refresh during import. Never put reading codes in filenames or anchors.
+
+## 13. Editing imported material
+
+Read the source and the destination together. Keep exact commands, code, error text,
+paths, units, dates and qualifications. Preserve the wording of direct quotations
+and their attribution. Keep personal observations distinct from general instructions.
+Retain source metadata, diagrams and attachment bytes.
+
+If a note adds one example to an existing explanation, place it with that explanation.
+Update the corresponding section of its translation. If the example deserves its own
+page, give it a focused title and a one-line description in the topic index.
+Use [the standalone template](templates.md#standalone-note) for a single
+language. Keep the originals in the inbox and verify incoming and outgoing links.

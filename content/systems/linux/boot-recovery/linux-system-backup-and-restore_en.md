@@ -1,11 +1,11 @@
 ---
-title: "System Backup and Restore"
+title: "VII.B.02 System Backup and Restore"
 permalink: notes/linux_handbook/linux_system_backup_and_restore_en
 ---
 
-[[linux-system-backup-and-restore_zh|中文版]] · [[systems/linux/boot-recovery/index|Boot and recovery]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[linux-system-backup-and-restore_zh|VII.B.02 中文版]] · [[systems/linux/boot-recovery/index|VII.B.00 Boot and recovery]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
-Two ways to back up and restore a Linux system: an exact block-level clone with `dd`, and a flexible file-level copy with `rsync`. Identifying the partitions involved is in [[linux-disks-and-bootable-usb_en#1. Disk tools and device names|Disks §1]]; making a restored system boot again ends in [[linux-grub-repair-and-boot-keys_en|GRUB Repair]].
+Two ways to back up and restore a Linux system: an exact block-level clone with `dd`, and a flexible file-level copy with `rsync`. Identifying the partitions involved is in [[linux-disks-and-bootable-usb_en#1. Disk tools and device names|VII.B.01 Disks §1]]; making a restored system boot again ends in [[linux-grub-repair-and-boot-keys_en|VII.B.03 GRUB Repair]].
 
 ## 1. Choosing a method
 
@@ -62,4 +62,4 @@ The trailing `/` in `/mnt/source/` means "the contents of" this directory. See t
 ## 4. Making a restored system bootable
 
 1. Update the UUIDs in `/etc/fstab` to the new partitions (see `sudo blkid`).
-2. Reinstall GRUB: [[linux-grub-repair-and-boot-keys_en#4. Repair from a live USB (chroot)|GRUB Repair §4]].
+2. Reinstall GRUB: [[linux-grub-repair-and-boot-keys_en#4. Repair from a live USB (chroot)|VII.B.03 GRUB Repair §4]].

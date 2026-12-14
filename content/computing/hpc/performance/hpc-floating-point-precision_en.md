@@ -1,11 +1,11 @@
 ---
-title: "Floating-Point Precision"
+title: "II.A.02 Floating-Point Precision"
 permalink: notes/hpc/hpc_floating_point_precision_en
 ---
 
-[[hpc-floating-point-precision_zh|中文版]] · [[computing/hpc/performance/index|Compute performance]] · [[hpc-overview_en|HPC Overview]]
+[[hpc-floating-point-precision_zh|II.A.02 中文版]] · [[computing/hpc/performance/index|II.A.00 Compute performance]] · [[hpc-overview_en|II.A.01 HPC Overview]]
 
-Which floating-point formats HPC and machine-learning codes use, what each can represent, and the specific ways lower precision goes wrong. Precision also decides how many elements fit in one vector register; that effect on speed is in [[hpc-peak-flops-and-roofline_en#1. SIMD and vector width|Peak FLOP/s §1]].
+Which floating-point formats HPC and machine-learning codes use, what each can represent, and the specific ways lower precision goes wrong. Precision also decides how many elements fit in one vector register; that effect on speed is in [[hpc-peak-flops-and-roofline_en#1. SIMD and vector width|II.A.03 Peak FLOP/s §1]].
 
 ## 1. The formats
 
@@ -26,7 +26,7 @@ Lower precision is faster and smaller, but it fails in specific ways:
 
 | Failure | What happens |
 |---|---|
-| **Absorption** | Adding a small number to a much larger one can lose the small number entirely ([[#3. Example: absorption in FP32\|example]]). |
+| **Absorption** | Adding a small number to a much larger one can lose the small number entirely ([[#3. Example: absorption in FP32\|II.A.02 example]]). |
 | **Cancellation** | Subtracting two nearly equal numbers leaves few correct digits. |
 | **Overflow / underflow** | Results outside the representable range become infinity, or lose precision as subnormals, or flush to zero. |
 | **Order dependence** | Floating-point addition is not associative, so a parallel reduction that changes the summation order can change the rounded result. |
@@ -53,4 +53,4 @@ assert fp32(large + 2.0) == large + 2.0    # +2 survives
 
 - Choose precision by the error your algorithm can tolerate and by its numerical stability, not by speed alone.
 - **Mixed precision** is a common compromise, e.g. compute in FP32 and accumulate in FP64.
-- Reordering a sum for speed (compiler reassociation, OpenMP `reduction`, see [[hpc-peak-flops-and-roofline_en#2. FLOPs, FMA, latency and throughput|Peak FLOP/s §2]]) is exactly the order dependence from §2: expect slightly different rounded results.
+- Reordering a sum for speed (compiler reassociation, OpenMP `reduction`, see [[hpc-peak-flops-and-roofline_en#2. FLOPs, FMA, latency and throughput|II.A.03 Peak FLOP/s §2]]) is exactly the order dependence from §2: expect slightly different rounded results.

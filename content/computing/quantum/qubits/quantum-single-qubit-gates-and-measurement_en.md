@@ -1,11 +1,11 @@
 ---
-title: "Single-Qubit Gates and Measurement"
+title: "II.E.03 Single-Qubit Gates and Measurement"
 permalink: notes/quantum_computation/quantum_single_qubit_gates_and_measurement_en
 ---
 
-[[quantum-single-qubit-gates-and-measurement_zh|中文版]] · [[computing/quantum/qubits/index|Qubits and gates]] · [[quantum-computation-overview_en|Quantum Computation]]
+[[quantum-single-qubit-gates-and-measurement_zh|II.E.03 中文版]] · [[computing/quantum/qubits/index|II.E.00 Qubits and gates]] · [[quantum-computation-overview_en|II.E.01 Quantum Computation]]
 
-The gates that act on one qubit (Pauli $X$, $Y$, $Z$, Hadamard $H$, phase $S$) and how measurement turns amplitudes into probabilities. The states and bases used here are defined in [[quantum-qubit-states-and-dirac-notation_en|Qubit States and Dirac Notation]].
+The gates that act on one qubit (Pauli $X$, $Y$, $Z$, Hadamard $H$, phase $S$) and how measurement turns amplitudes into probabilities. The states and bases used here are defined in [[quantum-qubit-states-and-dirac-notation_en|II.E.02 Qubit States and Dirac Notation]].
 
 ## 1. Pauli gates
 
@@ -51,7 +51,7 @@ S|+\rangle=|+i\rangle,
 S|-\rangle=|-i\rangle.
 $$
 
-Here $S$ denotes a gate; the subscript $S$ later denotes a separate qubit in the teleportation protocol ([[quantum-teleportation_en#1. Setup|Teleportation §1]]).
+Here $S$ denotes a gate; the subscript $S$ later denotes a separate qubit in the teleportation protocol ([[quantum-teleportation_en#1. Setup|II.F.01 Teleportation §1]]).
 
 ```mermaid
 flowchart LR
@@ -59,7 +59,7 @@ flowchart LR
   X -->|"S"| Y["Y basis<br/>|+i⟩, |−i⟩"]
 ```
 
-The Hadamard transform on many qubits is in [[quantum-oracles-and-hadamard-transform_en#3. Hadamard on one qubit|Oracles and Hadamard Transform §3]].
+The Hadamard transform on many qubits is in [[quantum-oracles-and-hadamard-transform_en#3. Hadamard on one qubit|II.G.01 Oracles and Hadamard Transform §3]].
 
 ## 3. Projective measurements
 

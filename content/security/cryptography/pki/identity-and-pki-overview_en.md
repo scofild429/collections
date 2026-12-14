@@ -1,12 +1,12 @@
 ---
-title: "Identity and PKI: Overview and Reading Guide"
+title: "VI.A.01 Identity and PKI: Overview and Reading Guide"
 aliases:
   - Identity and PKI
   - CA notes overview
 permalink: infra/cryptography_and_certificates/identity_and_pki_overview_en
 ---
 
-[[identity-and-pki-overview_zh|中文版]] · [[security/cryptography/pki/index|Public key infrastructure]]
+[[identity-and-pki-overview_zh|VI.A.01 中文版]] · [[security/cryptography/pki/index|VI.A.00 Public key infrastructure]]
 
 These notes explain how machines and people prove who they are in our infrastructure: the cryptography underneath, certificates and TLS, SSH keys, FreeIPA on **Rocky Linux 10** as the identity authority and certificate authority, Kubernetes workloads that trust it or get certificates from it, and web login through OIDC and Keycloak. Start here: this note gives the map, the reading order and the few ideas that hold everything together. Every other note covers one topic and links to the others instead of repeating them.
 
@@ -36,7 +36,7 @@ And five problems that are solved separately:
 
 ## 2. Map of the notes
 
-The reading guide spans three subjects in [[security/index|Security]]. Start with [[security/cryptography/index|Cryptography and Certificates]] for the foundations. Apply them to [[security/access/index|SSH, FreeIPA and Kubernetes]], then follow a user through [[security/identity/index|web and cross-system identity]]. The LDAP protocol itself, independent of FreeIPA and with Active Directory as the main example, is covered in the [[ldap-overview_en|LDAP notes]].
+The reading guide spans three subjects in [[security/index|VI.–.– Security]]. Start with [[security/cryptography/index|VI.A–C.– Cryptography and Certificates]] for the foundations. Apply them to [[security/access/index|VI.D–F.– SSH, FreeIPA and Kubernetes]], then follow a user through [[security/identity/index|VI.G–I.– web and cross-system identity]]. The LDAP protocol itself, independent of FreeIPA and with Active Directory as the main example, is covered in the [[ldap-overview_en|VI.G.01 LDAP notes]].
 
 ```mermaid
 flowchart LR
@@ -73,27 +73,27 @@ flowchart LR
 
 | Group | Note | What it covers |
 |---|---|---|
-| Foundations | [[cryptography-fundamentals_en\|Cryptography Fundamentals]] | Symmetric/AEAD, MAC, public-key, key agreement, hashes, signatures, algorithm choices |
-| | [[pki-and-x509-certificates_en\|PKI and X.509 Certificates]] | Certificates, issuance, CSR, chains, trust stores vs CAs, revocation, file formats, OpenSSL |
-| | [[tls-handshake-and-verification_en\|TLS Handshake and Verification]] | TLS 1.3, what a client checks, mTLS, testing endpoints, reading failures by layer |
-| | [[smime-email-encryption_en\|S/MIME Email Encryption]] | Signed and encrypted mail with CMS |
-| SSH | [[ssh-host-and-user-keys_en\|SSH Host and User Keys]] | Host vs user identity, `known_hosts`, `authorized_keys`, SSH certificates, SSH in a FreeIPA domain |
-| | [[ssh-key-mesh-for-ansible-and-hpc_en\|SSH Key Mesh for Ansible and HPC]] | Key architecture for an Ansible controller and a cluster |
-| FreeIPA | [[freeipa-overview-and-planning_en\|Overview and Planning]] | Components, Rocky 10 versions, irreversible decisions, our deployment, parameter sheet |
-| | [[freeipa-server-installation_en\|Server Installation]] | VM preparation, firewall, first server, verification, day-1 settings |
-| | [[freeipa-dns-records_en\|DNS Records]] | A/PTR, SRV/TXT/`ipa-ca` on external DNS (PowerDNS), integrated DNS |
-| | [[freeipa-replicas-and-topology_en\|Replicas and Topology]] | Replication, adding and removing servers |
-| | [[freeipa-client-enrollment_en\|Client Enrollment]] | Rocky clients, Kubernetes nodes, Ubuntu workstation, automount |
-| | [[freeipa-users-groups-and-policy_en\|Users, Groups and Policy]] | Users, groups, HBAC, sudo, RBAC, OTP/passkeys/external IdP, ID ranges |
-| | [[freeipa-ldap-and-kerberos_en\|LDAP and Kerberos]] | Directory layout, bind accounts, Kerberos, how both work in each login flow |
-| | [[freeipa-certificate-authority_en\|Certificate Authority]] | Dogtag CA: bootstrap trust, issuing, profiles, sub-CAs, ACME, renewal, recovery |
-| | [[freeipa-operations_en\|Operations]] | Services, backup/restore, monitoring, updates, Ansible, troubleshooting |
-| Kubernetes | [[kubernetes-trust-freeipa-ca_en\|Trusting the FreeIPA CA]] | CA ConfigMap, test Pod, application trust settings, network path, rotation |
-| | [[kubernetes-workload-certificates_en\|Workload Certificates]] | IdM certificates for Ingress/Gateway, TLS Secrets, certmonger and ACME automation |
-| Web and identity | [[oauth2-oidc-and-jwt_en\|OAuth 2.0, OIDC and JWT]] | The code flow with PKCE, tokens, JWT validation |
-| | [[sso-and-keycloak_en\|SSO and Keycloak]] | Single sign-on, lifetimes, Keycloak concepts, LDAP federation to FreeIPA |
-| | [[linux-identity-sssd-nss-pam_en\|Linux Identity: SSSD, NSS and PAM]] | The client side of a FreeIPA domain, an SSH login through the local stack, caching |
-| | [[identity-across-kubernetes-hpc-cephfs_en\|Identity Across Kubernetes, HPC and CephFS]] | UID/GID mapping, Pods, Kubernetes API via OIDC, CephFS, authorisation boundaries, deprovisioning |
+| Foundations | [[cryptography-fundamentals_en\|VI.A.02 Cryptography Fundamentals]] | Symmetric/AEAD, MAC, public-key, key agreement, hashes, signatures, algorithm choices |
+| | [[pki-and-x509-certificates_en\|VI.A.04 PKI and X.509 Certificates]] | Certificates, issuance, CSR, chains, trust stores vs CAs, revocation, file formats, OpenSSL |
+| | [[tls-handshake-and-verification_en\|VI.B.01 TLS Handshake and Verification]] | TLS 1.3, what a client checks, mTLS, testing endpoints, reading failures by layer |
+| | [[smime-email-encryption_en\|VI.A.06 S/MIME Email Encryption]] | Signed and encrypted mail with CMS |
+| SSH | [[ssh-host-and-user-keys_en\|VI.D.01 SSH Host and User Keys]] | Host vs user identity, `known_hosts`, `authorized_keys`, SSH certificates, SSH in a FreeIPA domain |
+| | [[ssh-key-mesh-for-ansible-and-hpc_en\|VI.D.03 SSH Key Mesh for Ansible and HPC]] | Key architecture for an Ansible controller and a cluster |
+| FreeIPA | [[freeipa-overview-and-planning_en\|VI.E.01 Overview and Planning]] | Components, Rocky 10 versions, irreversible decisions, our deployment, parameter sheet |
+| | [[freeipa-server-installation_en\|VI.E.03 Server Installation]] | VM preparation, firewall, first server, verification, day-1 settings |
+| | [[freeipa-dns-records_en\|VI.E.02 DNS Records]] | A/PTR, SRV/TXT/`ipa-ca` on external DNS (PowerDNS), integrated DNS |
+| | [[freeipa-replicas-and-topology_en\|VI.E.04 Replicas and Topology]] | Replication, adding and removing servers |
+| | [[freeipa-client-enrollment_en\|VI.E.05 Client Enrollment]] | Rocky clients, Kubernetes nodes, Ubuntu workstation, automount |
+| | [[freeipa-users-groups-and-policy_en\|VI.E.06 Users, Groups and Policy]] | Users, groups, HBAC, sudo, RBAC, OTP/passkeys/external IdP, ID ranges |
+| | [[freeipa-ldap-and-kerberos_en\|VI.E.07 LDAP and Kerberos]] | Directory layout, bind accounts, Kerberos, how both work in each login flow |
+| | [[freeipa-certificate-authority_en\|VI.E.08 Certificate Authority]] | Dogtag CA: bootstrap trust, issuing, profiles, sub-CAs, ACME, renewal, recovery |
+| | [[freeipa-operations_en\|VI.E.10 Operations]] | Services, backup/restore, monitoring, updates, Ansible, troubleshooting |
+| Kubernetes | [[kubernetes-trust-freeipa-ca_en\|VI.F.01 Trusting the FreeIPA CA]] | CA ConfigMap, test Pod, application trust settings, network path, rotation |
+| | [[kubernetes-workload-certificates_en\|VI.F.02 Workload Certificates]] | IdM certificates for Ingress/Gateway, TLS Secrets, certmonger and ACME automation |
+| Web and identity | [[oauth2-oidc-and-jwt_en\|VI.H.01 OAuth 2.0, OIDC and JWT]] | The code flow with PKCE, tokens, JWT validation |
+| | [[sso-and-keycloak_en\|VI.H.02 SSO and Keycloak]] | Single sign-on, lifetimes, Keycloak concepts, LDAP federation to FreeIPA |
+| | [[linux-identity-sssd-nss-pam_en\|VI.I.01 Linux Identity: SSSD, NSS and PAM]] | The client side of a FreeIPA domain, an SSH login through the local stack, caching |
+| | [[identity-across-kubernetes-hpc-cephfs_en\|VI.I.03 Identity Across Kubernetes, HPC and CephFS]] | UID/GID mapping, Pods, Kubernetes API via OIDC, CephFS, authorisation boundaries, deprovisioning |
 
 ## 3. Reading paths
 
@@ -149,16 +149,16 @@ Shared file system:   UID/GID → POSIX permissions / ACL → CephFS;  Ceph clie
 
 ## 6. Principles that apply everywhere
 
-- **Private keys never travel**: not through Git, e-mail, chat, ConfigMaps or user Pods. A `.p12` with a key is just as secret. A key someone else generated for you was exposed to them. ([[pki-and-x509-certificates_en|PKI]])
-- **Authenticate public keys and CA certificates before trusting them.** "Public" does not mean trustworthy; `ssh-keyscan`, "accept new" and an unverified download are discovery, not verification. ([[freeipa-certificate-authority_en#5. Bootstrap trust in the IdM CA|bootstrap trust]], [[ssh-host-and-user-keys_en|SSH]])
+- **Private keys never travel**: not through Git, e-mail, chat, ConfigMaps or user Pods. A `.p12` with a key is just as secret. A key someone else generated for you was exposed to them. ([[pki-and-x509-certificates_en|VI.A.04 PKI]])
+- **Authenticate public keys and CA certificates before trusting them.** "Public" does not mean trustworthy; `ssh-keyscan`, "accept new" and an unverified download are discovery, not verification. ([[freeipa-certificate-authority_en#5. Bootstrap trust in the IdM CA|VI.E.08 bootstrap trust]], [[ssh-host-and-user-keys_en|VI.D.01 SSH]])
 - **Never switch verification off** to make something work: no `curl -k`, `StrictHostKeyChecking=no`, `ANSIBLE_HOST_KEY_CHECKING=False` or `tls_strategy = "insecure"`. Fix the trust instead.
 - **One key per identity and role**; rotate on schedule; revoke at once on compromise.
 - **Signatures authenticate keys, not people.** Certificates, policies and key custody connect the two.
-- **Forward secrecy** comes from ephemeral key exchange (TLS 1.3, SSH); stored-message encryption such as S/MIME has none. ([[smime-email-encryption_en|S/MIME]])
-- **Keep trust domains apart**: the IdM CA, the Kubernetes cluster CA, OIDC signing keys, Kerberos keys and CephX keys each answer a different question. ([[kubernetes-trust-freeipa-ca_en#7. Keep the trust domains separate|trust domains]])
-- **Everything expires, nothing is revoked instantly**: plan renewals with alarms, and design deprovisioning explicitly. ([[freeipa-certificate-authority_en#14. Monitoring expiry|expiry monitoring]], [[identity-across-kubernetes-hpc-cephfs_en#9. Deprovisioning and revocation latency|revocation latency]])
+- **Forward secrecy** comes from ephemeral key exchange (TLS 1.3, SSH); stored-message encryption such as S/MIME has none. ([[smime-email-encryption_en|VI.A.06 S/MIME]])
+- **Keep trust domains apart**: the IdM CA, the Kubernetes cluster CA, OIDC signing keys, Kerberos keys and CephX keys each answer a different question. ([[kubernetes-trust-freeipa-ca_en#7. Keep the trust domains separate|VI.F.01 trust domains]])
+- **Everything expires, nothing is revoked instantly**: plan renewals with alarms, and design deprovisioning explicitly. ([[freeipa-certificate-authority_en#14. Monitoring expiry|VI.E.08 expiry monitoring]], [[identity-across-kubernetes-hpc-cephfs_en#9. Deprovisioning and revocation latency|VI.I.03 revocation latency]])
 - **Bearer artifacts** (tokens, Kerberos caches, CephX keys) grant access to whoever holds them; keep them out of URLs, logs and user-controlled containers.
-- **Endpoints are the limit**: a compromised client or server sees plaintext and can use loaded keys. Algorithm choices and the post-quantum transition: [[cryptography-fundamentals_en#11. Algorithm choices and the post-quantum transition|algorithms]].
+- **Endpoints are the limit**: a compromised client or server sees plaintext and can use loaded keys. Algorithm choices and the post-quantum transition: [[cryptography-fundamentals_en#11. Algorithm choices and the post-quantum transition|VI.A.02 algorithms]].
 
 ## 7. The posters
 
@@ -166,14 +166,14 @@ The folders hold four drawings; the notes embed them and refer to their panel an
 
 | Poster | Explained in |
 |---|---|
-| [PKI in one picture](pki_keys_signatures_certificates.svg): keys → signatures → CSR → certificates → TLS | [[pki-and-x509-certificates_en\|PKI and X.509]] |
-| [Cryptography, certificates, S/MIME and SSH](cryptography_ssh_workflow_a3.svg), panels ①–⑨ | Cryptography (①②), PKI (③), TLS (④), S/MIME (⑤), SSH keys (⑥⑨), SSH key mesh (⑦⑧) |
-| [FreeIPA CA → Kubernetes workflow](freeipa_ca_kubernetes_workflow_a3.svg) | FreeIPA Server Installation and Certificate Authority (phases 0–4), Kubernetes trust (5–7, C1–C4), workload certificates (8–9) |
-| [Unified identity workflow](identity_workflow_a3.svg), bands A, B, F, P | OAuth/OIDC (A), SSO and Keycloak (A19–A24, P4–P5), Linux identity (B), identity across systems (F, P) |
+| [VI.A.05 PKI in one picture](pki_keys_signatures_certificates.svg): keys → signatures → CSR → certificates → TLS | [[pki-and-x509-certificates_en\|VI.A.04 PKI and X.509]] |
+| [VI.A.03 Cryptography, certificates, S/MIME and SSH](cryptography_ssh_workflow_a3.svg), panels ①–⑨ | Cryptography (①②), PKI (③), TLS (④), S/MIME (⑤), SSH keys (⑥⑨), SSH key mesh (⑦⑧) |
+| [VI.E.09 FreeIPA CA → Kubernetes workflow](freeipa_ca_kubernetes_workflow_a3.svg) | FreeIPA Server Installation and Certificate Authority (phases 0–4), Kubernetes trust (5–7, C1–C4), workload certificates (8–9) |
+| [VI.I.02 Unified identity workflow](identity_workflow_a3.svg), bands A, B, F, P | OAuth/OIDC (A), SSO and Keycloak (A19–A24, P4–P5), Linux identity (B), identity across systems (F, P) |
 
 ## 8. Conventions
 
-- **Rocky Linux 10 only.** Versions as shipped by Rocky 10.3: FreeIPA 4.13, 389 Directory Server 3.x (LMDB), SSSD 2.13 ([[freeipa-overview-and-planning_en#2. What Rocky Linux 10 ships|full list]]). The cryptography, TLS and SSH notes describe OpenSSL 3.5 and OpenSSH 10 behaviour; check `openssl version` and `ssh -V` on your hosts. Keycloak examples assume Keycloak 26.
-- **Two example worlds.** The FreeIPA and Kubernetes notes use our deployment: domain `idm.example.com`, realm `IDM.EXAMPLE.COM`, servers `ipa01/02/03` at `192.168.1.50–52` ([[freeipa-overview-and-planning_en#4. Our deployment at a glance|deployment]]). The web-identity notes keep the names drawn in the identity poster: Keycloak `auth.example.org`, realm `hpc`, IdM `ipa.example.org`, Kerberos realm `EXAMPLE.ORG`, user alice with UID 10001.
+- **Rocky Linux 10 only.** Versions as shipped by Rocky 10.3: FreeIPA 4.13, 389 Directory Server 3.x (LMDB), SSSD 2.13 ([[freeipa-overview-and-planning_en#2. What Rocky Linux 10 ships|VI.E.01 full list]]). The cryptography, TLS and SSH notes describe OpenSSL 3.5 and OpenSSH 10 behaviour; check `openssl version` and `ssh -V` on your hosts. Keycloak examples assume Keycloak 26.
+- **Two example worlds.** The FreeIPA and Kubernetes notes use our deployment: domain `idm.example.com`, realm `IDM.EXAMPLE.COM`, servers `ipa01/02/03` at `192.168.1.50–52` ([[freeipa-overview-and-planning_en#4. Our deployment at a glance|VI.E.01 deployment]]). The web-identity notes keep the names drawn in the identity poster: Keycloak `auth.example.org`, realm `hpc`, IdM `ipa.example.org`, Kerberos realm `EXAMPLE.ORG`, user alice with UID 10001.
 - **Placeholders only.** No real names, addresses or secrets; record where a secret is stored, never the secret.
 - **Every note has an English and a Chinese version**, linked at the top. Links between notes point at the section that holds the detail; a topic lives in exactly one note.

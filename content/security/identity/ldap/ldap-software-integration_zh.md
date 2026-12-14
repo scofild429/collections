@@ -1,12 +1,12 @@
 ---
-title: "常见软件怎样接 LDAP"
+title: "VI.G.26 常见软件怎样接 LDAP"
 unlisted: true
 permalink: ldap/ldap_software_integration_zh
 ---
 
-[[ldap-software-integration_en|English]] · [[security/identity/ldap/index|LDAP]] · [[ldap-overview_zh|LDAP 总览]]
+[[ldap-software-integration_en|VI.G.26 English]] · [[security/identity/ldap/index|VI.G.00 LDAP]] · [[ldap-overview_zh|VI.G.01 LDAP 总览]]
 
-多数现成软件都能用 LDAP 登录，它们的设置页问的也总是那几样。本篇把常见配置项对应到 LDAP 概念，列出常见软件的接入方式，并给出 PostgreSQL、Apache httpd 和 Grafana 的配置示例。配置项背后的概念见[[ldap-app-integration_zh|把应用接入 LDAP]]。
+多数现成软件都能用 LDAP 登录，它们的设置页问的也总是那几样。本篇把常见配置项对应到 LDAP 概念，列出常见软件的接入方式，并给出 PostgreSQL、Apache httpd 和 Grafana 的配置示例。配置项背后的概念见[[ldap-app-integration_zh|VI.G.17 把应用接入 LDAP]]。
 
 ## 1. LDAP 设置页的通用配置项
 
@@ -39,11 +39,11 @@ GitLab、Jenkins、Grafana、Harbor 等系统的 LDAP 设置页字段名各不�
 | HashiCorp Vault | LDAP 认证方法 | 组映射到策略 | LDAP 密钥引擎还能自动轮换服务账号密码 |
 | PostgreSQL | `pg_hba.conf` 的 `ldap` 方法（见 §3） | 不涉及，只校验密码 | 数据库里仍要有同名角色 |
 | MySQL、MongoDB | 企业版的 LDAP 插件 | 可以把组映射成角色 | 社区版可以借助 PAM |
-| Kubernetes | 不直接支持 | 经 Dex 或 Keycloak 的 OIDC 登录，再用 RBAC 绑定组（见[[ldap-identity-providers_zh#2. 常见的身份提供方\|身份提供方 §2]]） | |
+| Kubernetes | 不直接支持 | 经 Dex 或 Keycloak 的 OIDC 登录，再用 RBAC 绑定组（见[[ldap-identity-providers_zh#2. 常见的身份提供方\|VI.G.23 身份提供方 §2]]） | |
 | Apache httpd | `mod_authnz_ldap`（见 §4） | `Require ldap-group` | |
 | Nginx | 不直接支持 | 用 `auth_request` 转给外部认证服务 | 或用 oauth2-proxy 走 OIDC |
 | Postfix、Dovecot | LDAP 查表；passdb 和 userdb | | 邮件地址、别名、投递目标 |
-| FreeRADIUS | `rlm_ldap` 模块 | 按组下发 VLAN（见[[ldap-use-cases_zh#4. 经 RADIUS 的网络接入\|用途 §4]]） | |
+| FreeRADIUS | `rlm_ldap` 模块 | 按组下发 VLAN（见[[ldap-use-cases_zh#4. 经 RADIUS 的网络接入\|VI.G.21 用途 §4]]） | |
 | OpenVPN、pfSense | 插件或内置的 LDAP 认证 | 按组控制访问 | |
 
 ## 3. PostgreSQL
@@ -120,4 +120,4 @@ group_dn = "*"
 org_role = "Viewer"
 ```
 
-目录没有 `memberOf` 时，改用 `group_search_filter` 和 `group_search_base_dns` 在组里反查（见[[ldap-users-and-groups_zh#3. 查一个人在哪些组|用户与组 §3]]）。
+目录没有 `memberOf` 时，改用 `group_search_filter` 和 `group_search_base_dns` 在组里反查（见[[ldap-users-and-groups_zh#3. 查一个人在哪些组|VI.G.16 用户与组 §3]]）。

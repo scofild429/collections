@@ -1,19 +1,11 @@
 ---
-title: "AI"
+title: "I.–.– AI"
 permalink: ai/index
+cssclasses: [reading-index]
 ---
 
-Follow a token through a language model, learn how a policy improves from feedback, or build an application that searches documents and calls tools.
+Learn how a policy improves from feedback, follow a token through a language model and build an application that searches documents and calls tools.
 
-## Training language models
-
-Start with the model to see how text becomes a prediction. Follow the reinforcement learning examples to understand how feedback changes the model’s behavior.
-
-1. [[artificial-intelligence/llm-training/index|LLM Training]] — tokenizers and embeddings, position encoding, FlashAttention, Tensor Cores, mixture of experts, multi-token prediction, and post-training with PPO, GRPO and DPO.
-2. [[artificial-intelligence/reinforcement-learning/index|Reinforcement Learning]] — Markov decision processes and Bellman equations, dynamic programming, Monte Carlo and temporal-difference learning, policy gradients and actor-critic.
-
-## Building AI applications
-
-Use a trained model in software. The examples progress from a single prompt to an agent that retrieves information and calls tools.
-
-1. [[artificial-intelligence/engineering/index|AI Engineering]] — prompting, embeddings and vector search, Milvus and Qdrant labs, and LangChain and LangGraph agents with tools, state, middleware and interrupts.
+- **[[artificial-intelligence/reinforcement-learning/index|I.A–B.– Reinforcement Learning]]** — Start with Markov decision processes and Bellman equations. Compare dynamic programming, Monte Carlo and temporal-difference learning, then study policy gradients and actor-critic methods.
+- **[[artificial-intelligence/llm-training/index|I.C–E.– LLM Training]]** — Follow text through tokenizers, embeddings, position encoding, mixture of experts and multi-token prediction. Study FlashAttention and Tensor Cores, then compare PPO, GRPO and DPO for post-training.
+- **[[artificial-intelligence/engineering/index|I.F–I.– AI Engineering]]** — Use a trained model in software. Move from prompts and embeddings to vector search with Milvus and Qdrant. Build LangChain and LangGraph agents with tools, state, middleware and interrupts.

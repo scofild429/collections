@@ -1,11 +1,11 @@
 ---
-title: "Encrypted Folder with gocryptfs"
+title: "VI.C.02 Encrypted Folder with gocryptfs"
 permalink: notes/linux_handbook/linux_encrypted_folder_gocryptfs_en
 ---
 
-[[linux-encrypted-folder-gocryptfs_zh|中文版]] · [[security/cryptography/file-encryption/index|File encryption]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[linux-encrypted-folder-gocryptfs_zh|VI.C.02 中文版]] · [[security/cryptography/file-encryption/index|VI.C.00 File encryption]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
-gocryptfs keeps important files in an encrypted directory and shows them decrypted in a second directory only while it is mounted. It encrypts file by file, so the encrypted directory can be backed up like any other folder. Encrypting a single file or a message for someone else is done with [[gpg-encryption-and-signing_en|GPG]].
+gocryptfs keeps important files in an encrypted directory and shows them decrypted in a second directory only while it is mounted. It encrypts file by file, so the encrypted directory can be backed up like any other folder. Encrypting a single file or a message for someone else is done with [[gpg-encryption-and-signing_en|VI.C.01 GPG]].
 
 ## 1. How it works
 

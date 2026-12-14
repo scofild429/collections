@@ -1,12 +1,12 @@
 ---
-title: "LLM 的分词器与词元嵌入"
+title: "I.C.02 LLM 的分词器与词元嵌入"
 unlisted: true
 permalink: ai/llm_training/llm_tokenizers_and_embeddings_zh
 ---
 
-[[llm-tokenizers-and-embeddings_en|English]] · [[artificial-intelligence/llm-training/architecture/index|模型架构]] · [[llm-training-overview_zh|LLM 训练总览]]
+[[llm-tokenizers-and-embeddings_en|I.C.02 English]] · [[artificial-intelligence/llm-training/architecture/index|I.C.00 模型架构]] · [[llm-training-overview_zh|I.C.01 LLM 训练总览]]
 
-语言模型从不直接看到文本：分词器（tokenizer）把文本变成整数 ID，嵌入表（embedding table）再把每个 ID 变成一个向量。本篇介绍如何训练 BPE 分词器、词表大小的取舍、从文本到模型输入的张量形状、嵌入表在什么时候参与训练，以及嵌入宽度与模型宽度和计算量的关系。位置信息另外加入，见 [[llm-position-encoding-rope-and-yarn_zh|位置编码：RoPE 与 YaRN]]。
+语言模型从不直接看到文本：分词器（tokenizer）把文本变成整数 ID，嵌入表（embedding table）再把每个 ID 变成一个向量。本篇介绍如何训练 BPE 分词器、词表大小的取舍、从文本到模型输入的张量形状、嵌入表在什么时候参与训练，以及嵌入宽度与模型宽度和计算量的关系。位置信息另外加入，见 [[llm-position-encoding-rope-and-yarn_zh|I.C.03 位置编码：RoPE 与 YaRN]]。
 
 ```mermaid
 flowchart LR

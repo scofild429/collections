@@ -1,12 +1,12 @@
 ---
-title: "FreeIPA 用户、组与访问策略"
+title: "VI.E.06 FreeIPA 用户、组与访问策略"
 unlisted: true
 permalink: infra/ssh_freeipa_and_kubernetes/freeipa_users_groups_and_policy_zh
 ---
 
-[[freeipa-users-groups-and-policy_en|English]] · [[security/access/freeipa/index|FreeIPA]] · [[identity-and-pki-overview_zh|身份与 PKI 总览]]
+[[freeipa-users-groups-and-policy_en|VI.E.06 English]] · [[security/access/freeipa/index|VI.E.00 FreeIPA]] · [[identity-and-pki-overview_zh|VI.A.01 身份与 PKI 总览]]
 
-本篇管理 IdM 中的身份（用户、组、主机）以及决定它们能做什么的策略：密码策略、基于主机的访问控制（HBAC）、sudo 规则、委派管理、双因素认证、ID 视图和 ID 范围。这里的一切都存放在 LDAP 中并复制到每台服务器；已注册的客户端通过 SSSD 获取它们（见[[freeipa-client-enrollment_zh|客户端注册]]）。示例使用持有票据（`kinit alice-adm`）的 `ipa` 命令行；Web UI 提供同样的操作。
+本篇管理 IdM 中的身份（用户、组、主机）以及决定它们能做什么的策略：密码策略、基于主机的访问控制（HBAC）、sudo 规则、委派管理、双因素认证、ID 视图和 ID 范围。这里的一切都存放在 LDAP 中并复制到每台服务器；已注册的客户端通过 SSSD 获取它们（见[[freeipa-client-enrollment_zh|VI.E.05 客户端注册]]）。示例使用持有票据（`kinit alice-adm`）的 `ipa` 命令行；Web UI 提供同样的操作。
 
 > [!tip] 一个选项的多个值
 > `ipa` 不会按逗号拆分：`--users=alice,bob` 表示一个名叫 "alice,bob" 的用户。请重复该选项（`--users=alice --users=bob`）或使用 bash 花括号（`--users={alice,bob}`）。
@@ -35,7 +35,7 @@ flowchart LR
     E -- 否 --> G["sudo 被拒绝"]
 ```
 
-SSSD、NSS 和 PAM 内部的完整流程见 [[linux-identity-sssd-nss-pam_zh|Linux 身份：SSSD、NSS 与 PAM]]。
+SSSD、NSS 和 PAM 内部的完整流程见 [[linux-identity-sssd-nss-pam_zh|VI.I.01 Linux 身份：SSSD、NSS 与 PAM]]。
 
 ## 2. 用户
 
@@ -52,7 +52,7 @@ ipa user-find --in-groups=hpc-users --all
 
 - **暂存用户**（`cn=staged users`）可以由外部预置系统通过 LDAP 创建，之后再激活。
 - **保留的用户**保持其 UID 和历史，因此他们拥有的文件仍能对应到人。
-- 锁定计数器按服务器单独保存（见[[freeipa-replicas-and-topology_zh#1. 哪些会复制，哪些不会|复制]]）。
+- 锁定计数器按服务器单独保存（见[[freeipa-replicas-and-topology_zh#1. 哪些会复制，哪些不会|VI.E.04 复制]]）。
 
 ## 3. 组
 
@@ -65,7 +65,7 @@ ipa group-add-member-manager hpc-users --users=carol      # carol 可以管理�
 ipa group-show hpc-users
 ```
 
-成员关系在 LDAP 中怎样存储（`member` 和 `memberOf`）、嵌套组以及组的一般类型，见[[ldap-users-and-groups_zh#2. 成员关系是引用|LDAP 的用户与组第 2 至 5 节]]。
+成员关系在 LDAP 中怎样存储（`member` 和 `memberOf`）、嵌套组以及组的一般类型，见[[ldap-users-and-groups_zh#2. 成员关系是引用|VI.G.16 LDAP 的用户与组第 2 至 5 节]]。
 
 **自动成员**（automember）按属性把新条目放入组：
 
@@ -77,7 +77,7 @@ ipa automember-add-condition --type=hostgroup compute --key=fqdn --inclusive-reg
 ipa automember-rebuild --type=hostgroup --hosts=node01.idm.example.com   # 应用到已有条目
 ```
 
-Kubernetes 节点主机组正是这样做的（见[[freeipa-client-enrollment_zh#3.3 IdM 对象（只需一次）|客户端注册第 3.3 节]]）。
+Kubernetes 节点主机组正是这样做的（见[[freeipa-client-enrollment_zh#3.3 IdM 对象（只需一次）|VI.E.05 客户端注册第 3.3 节]]）。
 
 ## 4. 主机与主机组
 
@@ -103,13 +103,13 @@ ipa pwpolicy-find
 - 额外的检查（`--maxrepeat`、`--maxsequence`、`--dictcheck`、`--usercheck`）使用 libpwquality。
 - 到期日期在设置密码时计算，所以要在创建用户之前设定策略。
 - 密码到期通知工具（`ipa-client-epn` 软件包、`ipa-epn.timer`）会在密码到期前给用户发邮件。
-- 策略由 LDAP 和 Kerberos 共同执行（见 [[freeipa-ldap-and-kerberos_zh|LDAP 与 Kerberos]]）。
+- 策略由 LDAP 和 Kerberos 共同执行（见 [[freeipa-ldap-and-kerberos_zh|VI.E.07 LDAP 与 Kerberos]]）。
 
 ## 6. 基于主机的访问控制（HBAC）
 
 HBAC 决定**谁可以通过哪些服务登录哪些主机**（`sshd`、`login`、`sudo`、`su`、`gdm` …）。SSSD 在客户端上、在 PAM 的 *account* 步骤中评估这些规则。
 
-我们的域安装时使用了 `--no-hbac-allow`，因此在有规则允许之前没有人能登录；`allow_admins` 规则在第一天就已创建（见[[freeipa-server-installation_zh#6. 第一天的设置|服务器安装第 6 节]]）。不带该选项安装的域会有 `allow_all`，允许所有人登录所有地方：按第 4 步替换它。
+我们的域安装时使用了 `--no-hbac-allow`，因此在有规则允许之前没有人能登录；`allow_admins` 规则在第一天就已创建（见[[freeipa-server-installation_zh#6. 第一天的设置|VI.E.03 服务器安装第 6 节]]）。不带该选项安装的域会有 `allow_all`，允许所有人登录所有地方：按第 4 步替换它。
 
 ```bash
 # 1. 管理员可登录所有地方（第一天的规则）
@@ -193,7 +193,7 @@ ipa user-mod alice --user-auth-type=idp --idp=keycloak --idp-user-id=alice@examp
 - 列出多种类型（`--user-auth-type=password --user-auth-type=otp`）时，用户可以任选其一。
 - 至少要求 `admins` 组使用 OTP；应急用的 `admin` 账户密码离线保存。
 - Rocky 10.2+ 可以在 GDM 登录界面上提供多种认证机制供选择（技术预览）。
-- 反方向的关系（Keycloak *从* IdM 联合用户）见 [[sso-and-keycloak_zh|SSO 与 Keycloak]]。
+- 反方向的关系（Keycloak *从* IdM 联合用户）见 [[sso-and-keycloak_zh|VI.H.02 SSO 与 Keycloak]]。
 
 ## 10. ID 视图
 
@@ -216,6 +216,6 @@ sudo ipa-idrange-fix                 # 找出不在任何范围内的用户/组�
 ipa subid-generate --owner=alice     # 用于无 root Podman 的从属 UID/GID
 ```
 
-- 我们的范围是 `1000000`–`1199999`（见[[freeipa-overview-and-planning_zh#5.1 安装程序设置（ipa-server-install 选项）|参数表]]）。它不得与本地 UID、其他目录或共享存储上现有文件的属主重叠。
+- 我们的范围是 `1000000`–`1199999`（见[[freeipa-overview-and-planning_zh#5.1 安装程序设置（ipa-server-install 选项）|VI.E.01 参数表]]）。它不得与本地 UID、其他目录或共享存储上现有文件的属主重叠。
 - 服务器在第一次创建条目时获得它那一份范围（DNA 范围）。移除唯一拥有 DNA 范围的服务器之前，先在另一台服务器上创建一个测试用户。
 - UID 最大可到 2³²−2，但必须先执行 `ipa config-mod --addattr ipaconfigstring=SubID:Disable` 并删除从属 ID 范围：否则 32 位空间的上半部分保留给从属 ID。

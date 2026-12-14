@@ -1,11 +1,11 @@
 ---
-title: "Kubernetes ConfigMaps, Secrets and the Downward API"
+title: "III.C.12 Kubernetes ConfigMaps, Secrets and the Downward API"
 permalink: notes/kubernetes_and_docker/k8s_configmaps_secrets_and_downward_api_en
 ---
 
-[[k8s-configmaps-secrets-and-downward-api_zh|中文版]] · [[infrastructure/containers/kubernetes/index|Kubernetes]] · [[kubernetes-and-docker-overview_en|Kubernetes and Docker Overview]]
+[[k8s-configmaps-secrets-and-downward-api_zh|III.C.12 中文版]] · [[infrastructure/containers/kubernetes/index|III.C.00 Kubernetes]] · [[kubernetes-and-docker-overview_en|III.C.01 Kubernetes and Docker Overview]]
 
-How to hand configuration to containers as environment variables or files: ConfigMaps for ordinary settings, Secrets for confidential ones, and the Downward API for the Pod's own metadata. Also what happens to a running Pod when the configuration changes. Other volume types are in [[k8s-volumes-and-persistent-storage_en|Volumes and Persistent Storage]].
+How to hand configuration to containers as environment variables or files: ConfigMaps for ordinary settings, Secrets for confidential ones, and the Downward API for the Pod's own metadata. Also what happens to a running Pod when the configuration changes. Other volume types are in [[k8s-volumes-and-persistent-storage_en|III.C.13 Volumes and Persistent Storage]].
 
 ## 1. ConfigMaps
 
@@ -85,7 +85,7 @@ A `subPath` mount does not receive updates (§4).
 
 Secrets hold confidential data and can also be consumed through environment variables or volumes. They are distinct API objects: use `secretKeyRef` or a `secret` volume source.
 
-Base64 encoding is not encryption; configure suitable access control and encryption at rest. See [Secrets](https://kubernetes.io/docs/concepts/configuration/secret/). A TLS Secret is created in [[k8s-ingress_en#2. Prerequisites|Ingress §2]].
+Base64 encoding is not encryption; configure suitable access control and encryption at rest. See [Secrets](https://kubernetes.io/docs/concepts/configuration/secret/). A TLS Secret is created in [[k8s-ingress_en#2. Prerequisites|III.C.11 Ingress §2]].
 
 ## 4. When a ConfigMap or Secret changes
 

@@ -1,12 +1,12 @@
 ---
-title: "在 SQLite 中存储嵌入"
+title: "I.G.03 在 SQLite 中存储嵌入"
 unlisted: true
 permalink: ai/ai_engineering/embeddings_in_sqlite_zh
 ---
 
-[[embeddings-in-sqlite_en|English]] · [[artificial-intelligence/engineering/semantic-search/index|语义检索]] · [[ai-engineering-overview_zh|AI 工程总览]]
+[[embeddings-in-sqlite_en|I.G.03 English]] · [[artificial-intelligence/engineering/semantic-search/index|I.G.00 语义检索]] · [[ai-engineering-overview_zh|I.F.01 AI 工程总览]]
 
-嵌入可以作为二进制 blob 存进普通的 SQLite 表，但这样一来，应用必须自己保证序列化前后一致，并自己完成相似度搜索。本篇讲解一个用 OpenAI API 把文本向量化并存储向量的示例，说明为什么它记录下的输出不是可靠的往返（round trip），并给出一种一致的序列化方法。余弦相似度的定义见 [[embeddings-and-semantic-similarity_zh#2. 余弦相似度|嵌入与语义相似度]]。
+嵌入可以作为二进制 blob 存进普通的 SQLite 表，但这样一来，应用必须自己保证序列化前后一致，并自己完成相似度搜索。本篇讲解一个用 OpenAI API 把文本向量化并存储向量的示例，说明为什么它记录下的输出不是可靠的往返（round trip），并给出一种一致的序列化方法。余弦相似度的定义见 [[embeddings-and-semantic-similarity_zh#2. 余弦相似度|I.G.01 嵌入与语义相似度]]。
 
 ## 1. 向量化与持久化流程
 
@@ -69,4 +69,4 @@ def deserialize_vector(blob, dimension):
 - 关于食物的那段文本在主循环之前嵌入了一次，在循环中又嵌入了一次；第一次的结果没有被使用。
 - 示例演示了持久化，但没有实现对重新读取的向量做查询和排序。
 
-**与向量数据库的关系：**这里 SQLite 只负责存储；应用仍然需要自己完成相似度搜索。FAISS 和 Milvus 则直接提供搜索操作（[[vector-search-and-vector-databases_zh|向量搜索与向量数据库]]）。
+**与向量数据库的关系：**这里 SQLite 只负责存储；应用仍然需要自己完成相似度搜索。FAISS 和 Milvus 则直接提供搜索操作（[[vector-search-and-vector-databases_zh|I.G.02 向量搜索与向量数据库]]）。

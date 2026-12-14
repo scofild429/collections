@@ -1,11 +1,11 @@
 ---
-title: "RL Fine-Tuning of LLMs with PPO"
+title: "I.E.01 RL Fine-Tuning of LLMs with PPO"
 permalink: ai/llm_training/llm_rl_fine_tuning_with_ppo_en
 ---
 
-[[llm-rl-fine-tuning-with-ppo_zh|中文版]] · [[artificial-intelligence/llm-training/post-training/index|Post-training]] · [[llm-training-overview_en|LLM Training Overview]]
+[[llm-rl-fine-tuning-with-ppo_zh|I.E.01 中文版]] · [[artificial-intelligence/llm-training/post-training/index|I.E.00 Post-training]] · [[llm-training-overview_en|I.C.01 LLM Training Overview]]
 
-Reinforcement learning can fine-tune a language model by treating each generated token as an action and scoring the response with a reward. This note sets up that view, the advantage estimates (GAE) and critic targets, the path from vanilla policy gradient through TRPO to PPO, one complete PPO rollout and update, and PyTorch functions for the loss. The general RL background is in [[rl-policy-gradient-and-actor-critic_en|Policy Gradient and Actor-Critic]]; [[llm-grpo_en|GRPO]] removes the critic, and [[llm-dpo_en|DPO]] learns from preference pairs without RL.
+Reinforcement learning can fine-tune a language model by treating each generated token as an action and scoring the response with a reward. This note sets up that view, the advantage estimates (GAE) and critic targets, the path from vanilla policy gradient through TRPO to PPO, one complete PPO rollout and update, and PyTorch functions for the loss. The general RL background is in [[rl-policy-gradient-and-actor-critic_en|I.B.02 Policy Gradient and Actor-Critic]]; [[llm-grpo_en|I.E.02 GRPO]] removes the critic, and [[llm-dpo_en|I.E.03 DPO]] learns from preference pairs without RL.
 
 ## 1. Tokens as actions
 
@@ -28,7 +28,7 @@ Here $T$ is the number of actions in the trajectory, not the number of possible 
 
 ## 2. Advantage estimates and GAE
 
-The value $V$, the action value $Q$ and the advantage $A=Q-V$ are defined in [[rl-mdp-and-bellman-equations_en#3. Value functions and advantage|value functions and advantage]]. Below, $r_{t+1}$ is the reward that follows action $a_t$; some texts write the same reward as $r_t$.
+The value $V$, the action value $Q$ and the advantage $A=Q-V$ are defined in [[rl-mdp-and-bellman-equations_en#3. Value functions and advantage|I.A.01 value functions and advantage]]. Below, $r_{t+1}$ is the reward that follows action $a_t$; some texts write the same reward as $r_t$.
 
 For $n$ steps before termination, with terminal value $V=0$:
 
@@ -66,7 +66,7 @@ $$
 \hat g=\sum_{t=0}^{T-1}\nabla_\theta\log\pi_\theta(a_t\mid s_t)\hat A_t.
 $$
 
-VPG maximizes this sampled log-probability objective, weighted by fixed advantages. For a discounted start-state objective, the corresponding trajectory expression includes an outer $\gamma^t$ factor ([[rl-policy-gradient-and-actor-critic_en#3. REINFORCE and the log-derivative trick|REINFORCE]]). A state-dependent baseline can reduce variance without biasing the exact policy gradient; approximate advantage estimates can introduce bias. The advantage is treated as a fixed target during the actor update. Step size and estimation noise affect stability.
+VPG maximizes this sampled log-probability objective, weighted by fixed advantages. For a discounted start-state objective, the corresponding trajectory expression includes an outer $\gamma^t$ factor ([[rl-policy-gradient-and-actor-critic_en#3. REINFORCE and the log-derivative trick|I.B.02 REINFORCE]]). A state-dependent baseline can reduce variance without biasing the exact policy gradient; approximate advantage estimates can introduce bias. The advantage is treated as a fixed target during the actor update. Step size and estimation noise affect stability.
 
 ### 4.2 TRPO
 

@@ -1,9 +1,9 @@
 ---
-title: "Python: iter() with a Sentinel"
+title: "V.B.01 Python: iter() with a Sentinel"
 permalink: program/python_iter_with_sentinel_en
 ---
 
-[[python-iter-with-sentinel_zh|中文版]] · [[programming/languages/python/index|Python]] · [[programming/languages/index|Programming]]
+[[python-iter-with-sentinel_zh|V.B.01 中文版]] · [[programming/languages/python/index|V.B.00 Python]] · [[programming/languages/index|V.A–C.– Programming]]
 
 The built-in `iter()` has a second form that turns a function into an iterator: it keeps calling the function until the function returns a stop value. This note covers how that form works, an example that reads a stream in fixed-size blocks together with the equivalent loop, and the details that are easy to get wrong.
 

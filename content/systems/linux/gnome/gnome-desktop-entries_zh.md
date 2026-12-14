@@ -1,12 +1,12 @@
 ---
-title: "桌面条目：启动器与自启动"
+title: "VII.F.03 桌面条目：启动器与自启动"
 unlisted: true
 permalink: notes/linux_handbook/gnome_desktop_entries_zh
 ---
 
-[[gnome-desktop-entries_en|English]] · [[systems/linux/gnome/index|GNOME 桌面]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[gnome-desktop-entries_en|VII.F.03 English]] · [[systems/linux/gnome/index|VII.F.00 GNOME 桌面]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
-`.desktop` 文件向桌面描述一个应用。放在哪里，决定了它是出现在应用菜单中，还是在登录时自动启动。本篇介绍存放位置、两个示例、`Exec` 行的规则，以及如何覆盖软件包安装的启动器。覆盖的一个实际用例（添加 Wayland 参数）见 [[gnome-wayland-app-fixes_zh#4. 让参数永久生效|Wayland 应用修复 §4]]。
+`.desktop` 文件向桌面描述一个应用。放在哪里，决定了它是出现在应用菜单中，还是在登录时自动启动。本篇介绍存放位置、两个示例、`Exec` 行的规则，以及如何覆盖软件包安装的启动器。覆盖的一个实际用例（添加 Wayland 参数）见 [[gnome-wayland-app-fixes_zh#4. 让参数永久生效|VII.F.04 Wayland 应用修复 §4]]。
 
 ## 1. 桌面文件放在哪里
 

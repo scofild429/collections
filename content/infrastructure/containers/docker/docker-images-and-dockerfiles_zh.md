@@ -1,12 +1,12 @@
 ---
-title: "Docker 镜像与 Dockerfile"
+title: "III.B.01 Docker 镜像与 Dockerfile"
 unlisted: true
 permalink: notes/kubernetes_and_docker/docker_images_and_dockerfiles_zh
 ---
 
-[[docker-images-and-dockerfiles_en|English]] · [[infrastructure/containers/docker/index|Docker]] · [[kubernetes-and-docker-overview_zh|Kubernetes 与 Docker 总览]]
+[[docker-images-and-dockerfiles_en|III.B.01 English]] · [[infrastructure/containers/docker/index|III.B.00 Docker]] · [[kubernetes-and-docker-overview_zh|III.C.01 Kubernetes 与 Docker 总览]]
 
-本篇说明镜像名如何解析、如何构建/打标签/推送镜像、主要 Dockerfile 指令的作用，以及多阶段构建为什么有用。Docker 的安装和日常容器命令见 [[docker-engine-setup-and-usage_zh|Docker Engine 安装与使用]]；Kubernetes 如何拉取镜像见 [[k8s-pod-lifecycle-and-probes_zh#4. 镜像拉取策略|Pod 生命周期 §4]]。
+本篇说明镜像名如何解析、如何构建/打标签/推送镜像、主要 Dockerfile 指令的作用，以及多阶段构建为什么有用。Docker 的安装和日常容器命令见 [[docker-engine-setup-and-usage_zh|III.B.02 Docker Engine 安装与使用]]；Kubernetes 如何拉取镜像见 [[k8s-pod-lifecycle-and-probes_zh#4. 镜像拉取策略|III.C.06 Pod 生命周期 §4]]。
 
 ## 1. 镜像名
 
@@ -48,7 +48,7 @@ flowchart LR
 | `CMD ["echo", "Hello World"]` | Exec 形式；直接运行可执行文件 |
 | `ENTRYPOINT ["executable"]` | 指定可执行文件；运行时参数通常替换 `CMD` 的参数 |
 
-`docker run -p 80:5000 my-app:dev` 即使没有 `EXPOSE`，也会把主机端口 80 发布到容器端口 5000。应用必须监听容器网络可以访问到的地址，通常是 `0.0.0.0`。（发布的端口会绕过 UFW，见 [[linux-firewall-ufw-and-firewalld_zh#4. Docker 会绕过 UFW|防火墙 §4]]。）
+`docker run -p 80:5000 my-app:dev` 即使没有 `EXPOSE`，也会把主机端口 80 发布到容器端口 5000。应用必须监听容器网络可以访问到的地址，通常是 `0.0.0.0`。（发布的端口会绕过 UFW，见 [[linux-firewall-ufw-and-firewalld_zh#4. Docker 会绕过 UFW|IV.G.02 防火墙 §4]]。）
 
 ## 4. CMD 与 ENTRYPOINT
 

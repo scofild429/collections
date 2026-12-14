@@ -1,11 +1,11 @@
 ---
-title: "Multi-Token Prediction"
+title: "I.C.05 Multi-Token Prediction"
 permalink: ai/llm_training/llm_multi_token_prediction_en
 ---
 
-[[llm-multi-token-prediction_zh|中文版]] · [[artificial-intelligence/llm-training/architecture/index|Model architecture]] · [[llm-training-overview_en|LLM Training Overview]]
+[[llm-multi-token-prediction_zh|I.C.05 中文版]] · [[artificial-intelligence/llm-training/architecture/index|I.C.00 Model architecture]] · [[llm-training-overview_en|I.C.01 LLM Training Overview]]
 
-Multi-token prediction (MTP) trains a model to predict several future tokens, not only the next one. This note separates MTP from speculative decoding, then describes an unvalidated research proposal that combines MTP heads with a value head on a shared backbone, and how such a proposal would have to be evaluated. Shared actor-critic backbones in general are covered in [[rl-policy-gradient-and-actor-critic_en#6. Shared or separate networks|Policy Gradient and Actor-Critic]].
+Multi-token prediction (MTP) trains a model to predict several future tokens, not only the next one. This note separates MTP from speculative decoding, then describes an unvalidated research proposal that combines MTP heads with a value head on a shared backbone, and how such a proposal would have to be evaluated. Shared actor-critic backbones in general are covered in [[rl-policy-gradient-and-actor-critic_en#6. Shared or separate networks|I.B.02 Policy Gradient and Actor-Critic]].
 
 ## 1. MTP versus speculative decoding
 
@@ -48,4 +48,4 @@ An exponential moving average, $\bar\psi\leftarrow\tau\psi+(1-\tau)\bar\psi$, di
 
 The proposal may save memory compared with two full backbones, but the savings and the learning quality have to be measured. Bootstrapping does not reveal exactly which token caused a reward, and MTP does not guarantee better planning or lower variance. There is no established "golden" loss ratio, and no general justification for fixing the value coefficient to `0.1`.
 
-Compare against a standard shared-backbone actor-critic and suitable PPO or GRPO baselines ([[llm-rl-fine-tuning-with-ppo_en|PPO]], [[llm-grpo_en|GRPO]]). Measure reward, held-out language quality, value calibration, memory and throughput. Ablate the MTP loss, the target-update strategy and the loss weights before claiming a benefit.
+Compare against a standard shared-backbone actor-critic and suitable PPO or GRPO baselines ([[llm-rl-fine-tuning-with-ppo_en|I.E.01 PPO]], [[llm-grpo_en|I.E.02 GRPO]]). Measure reward, held-out language quality, value calibration, memory and throughput. Ablate the MTP loss, the target-update strategy and the loss weights before claiming a benefit.

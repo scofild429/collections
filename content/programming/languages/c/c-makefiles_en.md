@@ -1,11 +1,11 @@
 ---
-title: "Makefiles"
+title: "V.A.02 Makefiles"
 permalink: notes/linux_handbook/c_makefiles_en
 ---
 
-[[c-makefiles_zh|中文版]] · [[programming/languages/c/index|C systems programming]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[c-makefiles_zh|V.A.02 中文版]] · [[programming/languages/c/index|V.A.00 C systems programming]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
-`make` reruns only the build steps whose inputs changed. This note builds the same small C program three ways, from the simplest Makefile to one that finds source files and tracks headers automatically. The compiler commands themselves are in [[c-gcc-and-libraries_en|GCC and Libraries]].
+`make` reruns only the build steps whose inputs changed. This note builds the same small C program three ways, from the simplest Makefile to one that finds source files and tracks headers automatically. The compiler commands themselves are in [[c-gcc-and-libraries_en|V.A.01 GCC and Libraries]].
 
 ## 1. Rules
 

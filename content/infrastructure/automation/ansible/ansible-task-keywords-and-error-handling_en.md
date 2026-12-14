@@ -1,13 +1,13 @@
 ---
-title: "Ansible Task Keywords and Error Handling"
+title: "III.A.08 Ansible Task Keywords and Error Handling"
 permalink: infra/ansible/ansible_task_keywords_and_error_handling_en
 ---
 
-[[ansible-task-keywords-and-error-handling_zh|中文版]] · [[infrastructure/automation/ansible/index|Ansible]] · [[ansible-overview_en|Ansible Overview]]
+[[ansible-task-keywords-and-error-handling_zh|III.A.08 中文版]] · [[infrastructure/automation/ansible/index|III.A.00 Ansible]] · [[ansible-overview_en|III.A.01 Ansible Overview]]
 
-Task keywords are part 3 of the [[ansible-playbook-anatomy_en#3. The four-part model|four-part model]]: they decide on which hosts, when, how, as whom a task runs and what happens with its result. This note lists all 42 task keywords by purpose (panel I of the poster) and shows how to handle failures with `block`, `rescue` and `always` (panel J). Which keywords are also valid on plays and blocks is in [[ansible-playbook-anatomy_en#2. Which keyword is valid at which level|keyword levels]].
+Task keywords are part 3 of the [[ansible-playbook-anatomy_en#3. The four-part model|III.A.04 four-part model]]: they decide on which hosts, when, how, as whom a task runs and what happens with its result. This note lists all 42 task keywords by purpose (panel I of the poster) and shows how to handle failures with `block`, `rescue` and `always` (panel J). Which keywords are also valid on plays and blocks is in [[ansible-playbook-anatomy_en#2. Which keyword is valid at which level|III.A.04 keyword levels]].
 
-![Panels I and J of the poster: task keywords and error handling](ansible_summary_a3_page2.svg)
+![III.A.07 Panels I and J of the poster: task keywords and error handling](ansible_summary_a3_page2.svg)
 
 ## 1. Task keywords by purpose
 
@@ -106,7 +106,7 @@ Check any keyword with `ansible-doc -t keyword KEYWORD`.
   become: true                  # applies to all tasks inside
 ```
 
-- `rescue:` runs only if a task in `block:` failed. A failure it handles is counted as **rescued** in the recap ([[ansible-play-execution-and-results_en#5. Result states and the play recap|result states]]).
+- `rescue:` runs only if a task in `block:` failed. A failure it handles is counted as **rescued** in the recap ([[ansible-play-execution-and-results_en#5. Result states and the play recap|III.A.06 result states]]).
 - `always:` runs whether the block succeeded or failed.
 - Keywords on the block (`become` here, also `when` and `tags`) apply to every task inside.
 

@@ -1,11 +1,11 @@
 ---
-title: "Shell Redirection and Terminal Tools"
+title: "VII.E.03 Shell Redirection and Terminal Tools"
 permalink: notes/linux_handbook/linux_shell_redirection_and_terminal_en
 ---
 
-[[linux-shell-redirection-and-terminal_zh|中文版]] · [[systems/linux/shell/index|Linux shell]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[linux-shell-redirection-and-terminal_zh|VII.E.03 中文版]] · [[systems/linux/shell/index|VII.E.00 Linux shell]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
-Working comfortably in the terminal: redirecting output and errors, the readline shortcuts, the `less` pager, a Zsh prompt with Powerlevel10k, better history search with hstr, and a few one-liners. Text filters (`grep`, `sed`, …) are in [[linux-text-processing_en|Text Processing]].
+Working comfortably in the terminal: redirecting output and errors, the readline shortcuts, the `less` pager, a Zsh prompt with Powerlevel10k, better history search with hstr, and a few one-liners. Text filters (`grep`, `sed`, …) are in [[linux-text-processing_en|VII.E.02 Text Processing]].
 
 ## 1. Redirection
 
@@ -77,4 +77,4 @@ curl -4 https://ifconfig.me                                   # public IPv4 addr
 cd "$(dirname "$(readlink -f "$(command -v cling)")")"        # go to a program's real install dir
 ```
 
-`command -v` may return a symlink like `/usr/bin/cling`; `readlink -f` follows it to the real location ([[linux-file-management_en#2. Symbolic and hard links|symlinks]]).
+`command -v` may return a symlink like `/usr/bin/cling`; `readlink -f` follows it to the real location ([[linux-file-management_en#2. Symbolic and hard links|VII.E.01 symlinks]]).

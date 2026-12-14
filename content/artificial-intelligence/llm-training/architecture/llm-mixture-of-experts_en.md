@@ -1,9 +1,9 @@
 ---
-title: "Mixture of Experts: Routing and Load Balancing"
+title: "I.C.04 Mixture of Experts: Routing and Load Balancing"
 permalink: ai/llm_training/llm_mixture_of_experts_en
 ---
 
-[[llm-mixture-of-experts_zh|中文版]] · [[artificial-intelligence/llm-training/architecture/index|Model architecture]] · [[llm-training-overview_en|LLM Training Overview]]
+[[llm-mixture-of-experts_zh|I.C.04 中文版]] · [[artificial-intelligence/llm-training/architecture/index|I.C.00 Model architecture]] · [[llm-training-overview_en|I.C.01 LLM Training Overview]]
 
 A mixture-of-experts (MoE) layer replaces one feed-forward network with several expert subnetworks and a router that sends each token to a few of them. This note covers what routing and shared experts do, and two ways to keep the experts evenly loaded: an auxiliary balancing loss (Switch Transformers) and the auxiliary-loss-free bias of DeepSeek-V3.
 

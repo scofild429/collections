@@ -1,14 +1,14 @@
 ---
-title: "Ceph 访问控制与 CephX"
+title: "III.E.07 Ceph 访问控制与 CephX"
 unlisted: true
 permalink: ceph/ceph_access_control_and_cephx_zh
 ---
 
-[[ceph-access-control-and-cephx_en|English]] · [[infrastructure/storage/ceph/index|Ceph]] · [[ceph-overview_zh|Ceph 总览]]
+[[ceph-access-control-and-cephx_en|III.E.07 English]] · [[infrastructure/storage/ceph/index|III.E.00 Ceph]] · [[ceph-overview_zh|III.E.01 Ceph 总览]]
 
 每个 Ceph 客户端都用 **CephX** 登录：身份证明自己持有密钥，附加在该身份上的 **caps** 决定它在每个守护进程上能做什么。本篇介绍身份、caps、规则和认证配置（auth profile）；谁与哪个守护进程通信；CephX 登录的六个步骤；典型的身份；管理身份的命令；以及请求必须通过的全部权限层。对应 *Ceph at a glance* 的面板 ⑦、*Ceph Overview* 海报的第 06、07、08、09 A 和 14 节，以及 *Ceph administration* 速查表的第 14 节。
 
-![Ceph at a glance 面板 ⑦（英文）：访问控制](ceph_structure.svg)
+![III.E.02 Ceph at a glance 面板 ⑦（英文）：访问控制](ceph_structure.svg)
 
 ## 1. 身份、caps、规则与认证配置
 
@@ -38,15 +38,15 @@ flowchart LR
 - 池加入文件系统时，Ceph 会自动加上这个标签，所以这条规则也覆盖**之后新增**的数据池。`pool=POOL` 规则只覆盖它点名的那一个池。
 - `allow rw tag cephfs metadata=labfs` 对元数据池起同样的作用。
 
-命名空间规则（`namespace=team1`）把客户端限制在池的一个分区内（[[ceph-data-placement_zh#7. 命名空间与归置组|命名空间]]）。
+命名空间规则（`namespace=team1`）把客户端限制在池的一个分区内（[[ceph-data-placement_zh#7. 命名空间与归置组|III.E.05 命名空间]]）。
 
 ## 3. profile 一词的三种含义
 
 | 名称 | 位置 | 含义 |
 |---|---|---|
 | 认证配置（auth profile） | Ceph，身份的 caps 中 | 该身份被允许做什么 |
-| 纠删码配置（erasure-code profile） | Ceph，池上 | 纠删码池如何存储数据（例如 `k=4 m=2`；[[ceph-data-placement_zh#6. 副本与纠删码\|纠删码]]） |
-| CSI ClientProfile | Kubernetes（ceph-csi-operator） | 在哪里、怎样连接 Ceph（[[ceph-csi-on-kubernetes_zh#2. 对象之间如何关联\|CSI 对象]]） |
+| 纠删码配置（erasure-code profile） | Ceph，池上 | 纠删码池如何存储数据（例如 `k=4 m=2`；[[ceph-data-placement_zh#6. 副本与纠删码\|III.E.05 纠删码]]） |
+| CSI ClientProfile | Kubernetes（ceph-csi-operator） | 在哪里、怎样连接 Ceph（[[ceph-csi-on-kubernetes_zh#2. 对象之间如何关联\|III.E.14 CSI 对象]]） |
 
 ## 4. 谁与哪个守护进程通信
 
@@ -123,7 +123,7 @@ sequenceDiagram
 5. 把命令发给 MON、MGR 或某个守护进程。
 6. 该守护进程检查 caps，或回答 `EACCES`。
 
-用 `ceph --id USER -s` 测试某个身份：起决定作用的是 caps，而不是 Linux 用户。以受限身份挂载 CephFS（第 09 B 节）见 [[cephfs-mounting-and-permissions_zh#3. 受限挂载的步骤|CephFS 挂载]]。
+用 `ceph --id USER -s` 测试某个身份：起决定作用的是 caps，而不是 Linux 用户。以受限身份挂载 CephFS（第 09 B 节）见 [[cephfs-mounting-and-permissions_zh#3. 受限挂载的步骤|III.E.11 CephFS 挂载]]。
 
 ## 8. 管理身份
 
@@ -154,12 +154,12 @@ sequenceDiagram
 | 1 | 网络 | MON 3300 / 6789 和守护进程 6800–7568 是否可达？ |
 | 2 | CephX 认证 | 身份 + 密钥是否有效？ |
 | 3 | CephX 授权 | caps 是否允许这个请求？ |
-| 4 | POSIX | 属主、权限位、ACL、配额、fsGroup（[[cephfs-mounting-and-permissions_zh#5. 已挂载 CephFS 上的权限\|权限]]） |
+| 4 | POSIX | 属主、权限位、ACL、配额、fsGroup（[[cephfs-mounting-and-permissions_zh#5. 已挂载 CephFS 上的权限\|III.E.11 权限]]） |
 | 5 | Kubernetes RBAC | 谁能读取 Secret、创建 PVC？ |
 | 6 | PVC / Pod 策略 | 命名空间、绑定、securityContext |
 
 海报页脚的三点澄清：
 
-- **CephX 认证的是客户端和守护进程，而不是人：**同一台主机或同一个 StorageClass 上的所有人共用一个身份。人如何映射为 CephFS 上的 UID，以及为什么 CephX 密钥必须只放在可信组件中，见 [[identity-across-kubernetes-hpc-cephfs_zh#7. CephFS 与共享家目录|跨 Kubernetes、HPC 与 CephFS 的身份]]。
+- **CephX 认证的是客户端和守护进程，而不是人：**同一台主机或同一个 StorageClass 上的所有人共用一个身份。人如何映射为 CephFS 上的 UID，以及为什么 CephX 密钥必须只放在可信组件中，见 [[identity-across-kubernetes-hpc-cephfs_zh#7. CephFS 与共享家目录|VI.I.03 跨 Kubernetes、HPC 与 CephFS 的身份]]。
 - **CephX 不是加密；**加密靠 msgr2 的 secure 模式。
 - **RWX 是 Kubernetes 的访问模式，不是 CephX 的 cap。**

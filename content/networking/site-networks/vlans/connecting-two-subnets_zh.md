@@ -1,16 +1,16 @@
 ---
-title: "连接两个子网：二层测试与可选方案"
+title: "IV.F.04 连接两个子网：二层测试与可选方案"
 unlisted: true
 permalink: vlan/connecting_two_subnets_zh
 ---
 
-[[connecting-two-subnets_en|English]] · [[networking/site-networks/vlans/index|VLAN]]
+[[connecting-two-subnets_en|IV.F.04 English]] · [[networking/site-networks/vlans/index|IV.F.00 VLAN]]
 
-在决定如何连接位于不同 IP 子网的两台主机之前，先弄清它们是否共享同一个二层网段：这一个事实就决定了哪些方案可行。本篇说明怎样测试这一点，列出连接两个子网的所有方案，并比较在防火墙阻断路由路径时剩下的两种方案。实际应用见 [[vlan3032-case-report_zh#5.1 诊断（第 1 至 2 步）|VLAN 3032 案例报告]]；VLAN 怎样把一台交换机分成多台见 [[vlan-tagging-and-switch-ports_zh|VLAN 标签与交换机端口]]。
+在决定如何连接位于不同 IP 子网的两台主机之前，先弄清它们是否共享同一个二层网段：这一个事实就决定了哪些方案可行。本篇说明怎样测试这一点，列出连接两个子网的所有方案，并比较在防火墙阻断路由路径时剩下的两种方案。实际应用见 [[vlan3032-case-report_zh#5.1 诊断（第 1 至 2 步）|IV.F.02 VLAN 3032 案例报告]]；VLAN 怎样把一台交换机分成多台见 [[vlan-tagging-and-switch-ports_zh|IV.F.03 VLAN 标签与交换机端口]]。
 
 ## 1. 为什么先检查二层
 
-主机只会把数据包*直接*发给它认为**直连（on-link）**的地址，也就是位于它某个已连接子网内的地址。其他一切都发给**网关**（见[[multi-homed-route-selection_zh#2. 最长前缀匹配|最长前缀匹配]]）。两个不同的 IP 子网*可以*共享同一个二层网段（同一个 VLAN），这时只改主机的廉价方案就能奏效。如果它们在不同的 VLAN 中，就只有路由器能把它们连起来。
+主机只会把数据包*直接*发给它认为**直连（on-link）**的地址，也就是位于它某个已连接子网内的地址。其他一切都发给**网关**（见[[multi-homed-route-selection_zh#2. 最长前缀匹配|IV.B.04 最长前缀匹配]]）。两个不同的 IP 子网*可以*共享同一个二层网段（同一个 VLAN），这时只改主机的廉价方案就能奏效。如果它们在不同的 VLAN 中，就只有路由器能把它们连起来。
 
 “同一台物理交换机”**不**等于“同一个二层网络”。VLAN 会把一台交换机分成几台互相独立的交换机。
 
@@ -51,7 +51,7 @@ flowchart TD
 | 防火墙/ACL 规则 | 网络团队在所需端口上放行 C → A | ✅ 可行，但需要网络团队 |
 | **加入网络 A 的 VLAN** | node01 获得一个 VLAN 3032 接口和一个 `10.107.32.x` 中的 IP | ✅ **选定** |
 
-最后两种方案的比较见[[#4. 经网关路由还是加入 VLAN|第 4 节]]。选定方案的配置方法见 [[netplan-vlan-interface_zh|Netplan VLAN 接口]]。
+最后两种方案的比较见[[#4. 经网关路由还是加入 VLAN|IV.F.04 第 4 节]]。选定方案的配置方法见 [[netplan-vlan-interface_zh|IV.F.05 Netplan VLAN 接口]]。
 
 ## 4. 经网关路由还是加入 VLAN
 
@@ -71,5 +71,5 @@ flowchart TD
 **无论选择哪种方案，都别忘了：**
 
 - **防火墙：** 主机上的 iptables、nftables、firewalld 和 ufw，以及中间路由器上的任何防火墙或 ACL。
-- **反向路径过滤：** 严格模式的 `rp_filter` 会悄悄丢弃多宿主主机上非对称路径的数据包。见[[multi-homed-route-selection_zh#6. 反向路径过滤|路由选择第 6 节]]。
+- **反向路径过滤：** 严格模式的 `rp_filter` 会悄悄丢弃多宿主主机上非对称路径的数据包。见[[multi-homed-route-selection_zh#6. 反向路径过滤|IV.B.04 路由选择第 6 节]]。
 - **Kubernetes CNI：** 如果节点位于不同子网，CNI 可能需要知道这一点。例如 Calico 在 `CrossSubnet` 模式下使用 IP-in-IP 或 VXLAN。

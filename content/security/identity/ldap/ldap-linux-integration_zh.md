@@ -1,12 +1,12 @@
 ---
-title: "Linux 接入 LDAP：SSSD、POSIX 账号、sudo 与 SSH 公钥"
+title: "VI.G.25 Linux 接入 LDAP：SSSD、POSIX 账号、sudo 与 SSH 公钥"
 unlisted: true
 permalink: ldap/ldap_linux_integration_zh
 ---
 
-[[ldap-linux-integration_en|English]] · [[security/identity/ldap/index|LDAP]] · [[ldap-overview_zh|LDAP 总览]]
+[[ldap-linux-integration_en|VI.G.25 English]] · [[security/identity/ldap/index|VI.G.00 LDAP]] · [[ldap-overview_zh|VI.G.01 LDAP 总览]]
 
-Linux 服务器可以从服务 Windows 的同一个目录里拿到账号、组、sudo 规则和 SSH 公钥。本篇讲用户条目上 Linux 需要的属性、sudo 规则怎样存进目录、SSSD 做什么、怎样配置它，以及怎样检查是否生效。Unix 账号从 NIS 到 LDAP、再到 SSSD 的演进见[[ldap-history_zh#5. Unix 与 Linux 账号的演进|历史 §5]]。
+Linux 服务器可以从服务 Windows 的同一个目录里拿到账号、组、sudo 规则和 SSH 公钥。本篇讲用户条目上 Linux 需要的属性、sudo 规则怎样存进目录、SSSD 做什么、怎样配置它，以及怎样检查是否生效。Unix 账号从 NIS 到 LDAP、再到 SSSD 的演进见[[ldap-history_zh#5. Unix 与 Linux 账号的演进|VI.G.03 历史 §5]]。
 
 ## 1. 用户条目上的 POSIX 属性
 
@@ -33,7 +33,7 @@ sshPublicKey: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKq… zhangsan@laptop
 | `homeDirectory`、`loginShell` | 家目录和登录 shell |
 | `sshPublicKey` | SSH 公钥，由 sshd 的 `AuthorizedKeysCommand` 配合 `sss_ssh_authorizedkeys` 读取 |
 
-给 Linux 用的组通常是带 `gidNumber` 的 `posixGroup` 条目（见[[ldap-users-and-groups_zh#4. 五种常见的组|用户与组 §4]]）。
+给 Linux 用的组通常是带 `gidNumber` 的 `posixGroup` 条目（见[[ldap-users-and-groups_zh#4. 五种常见的组|VI.G.16 用户与组 §4]]）。
 
 ## 2. 目录里的 sudo 规则
 
@@ -68,7 +68,7 @@ flowchart LR
   S --> B["LDAP、Kerberos 或 AD"]
 ```
 
-NSS、PAM 和 SSSD 怎样回答登录的每一步、缓存和离线登录怎样工作、登录被拒时查什么，以 FreeIPA 域为例在 [[linux-identity-sssd-nss-pam_zh|Linux 身份：SSSD、NSS 与 PAM]] 中详细讲解。
+NSS、PAM 和 SSSD 怎样回答登录的每一步、缓存和离线登录怎样工作、登录被拒时查什么，以 FreeIPA 域为例在 [[linux-identity-sssd-nss-pam_zh|VI.I.01 Linux 身份：SSSD、NSS 与 PAM]] 中详细讲解。
 
 ## 4. 配置 SSSD
 

@@ -1,12 +1,12 @@
 ---
-title: "LDAP 登录代码：Python、Java、Go"
+title: "VI.G.18 LDAP 登录代码：Python、Java、Go"
 unlisted: true
 permalink: ldap/ldap_code_examples_zh
 ---
 
-[[ldap-code-examples_en|English]] · [[security/identity/ldap/index|LDAP]] · [[ldap-overview_zh|LDAP 总览]]
+[[ldap-code-examples_en|VI.G.18 English]] · [[security/identity/ldap/index|VI.G.00 LDAP]] · [[ldap-overview_zh|VI.G.01 LDAP 总览]]
 
-同一段逻辑的三种写法：服务账号查人，用户密码 Bind，再查组。每段程序都按[[ldap-app-integration_zh#2. 先搜索再绑定的登录流程|接入应用 §2]]的登录流程写成，对应 OpenLDAP 风格的[[ldap-sample-directory_zh|示例目录]]。换成 AD 时，把 `uid` 换成 `sAMAccountName`，`entryUUID` 换成 `objectGUID`，查组可以直接读 `memberOf`。
+同一段逻辑的三种写法：服务账号查人，用户密码 Bind，再查组。每段程序都按[[ldap-app-integration_zh#2. 先搜索再绑定的登录流程|VI.G.17 接入应用 §2]]的登录流程写成，对应 OpenLDAP 风格的[[ldap-sample-directory_zh|VI.G.11 示例目录]]。换成 AD 时，把 `uid` 换成 `sAMAccountName`，`entryUUID` 换成 `objectGUID`，查组可以直接读 `memberOf`。
 
 登录流程的每一步在代码里的位置：
 
@@ -246,4 +246,4 @@ func Login(username, password string) (*User, error) {
 写自动化测试时：
 
 - **Java：** 用 UnboundID LDAP SDK 的内存目录服务器，Spring Boot 的嵌入式 LDAP 也基于它。
-- **其他语言：** 用 Testcontainers 起一个 OpenLDAP 容器，导入 LDIF 当测试数据（见[[ldap-data-model_zh#6. LDIF|数据模型 §6]]）。
+- **其他语言：** 用 Testcontainers 起一个 OpenLDAP 容器，导入 LDIF 当测试数据（见[[ldap-data-model_zh#6. LDIF|VI.G.13 数据模型 §6]]）。

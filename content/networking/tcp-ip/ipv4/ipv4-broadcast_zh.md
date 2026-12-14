@@ -1,12 +1,12 @@
 ---
-title: "IPv4 广播与广播域"
+title: "IV.A.03 IPv4 广播与广播域"
 unlisted: true
 permalink: network/ipv4_broadcast_zh
 ---
 
-[[ipv4-broadcast_en|English]] · [[networking/tcp-ip/ipv4/index|IPv4 编址]] · [[network-overview_zh|网络总览]]
+[[ipv4-broadcast_en|IV.A.03 English]] · [[networking/tcp-ip/ipv4/index|IV.A.00 IPv4 编址]] · [[network-overview_zh|IV.B.01 网络总览]]
 
-本篇说明广播用来做什么、二层广播与 IPv4 广播的区别、广播能传多远，以及哪些协议依赖广播。子网广播地址的计算见[[ipv4-subnetting-and-cidr_zh#5. 更多网络地址与广播地址的例子|子网划分第 5 节]]。IPv6 没有广播，改用组播。
+本篇说明广播用来做什么、二层广播与 IPv4 广播的区别、广播能传多远，以及哪些协议依赖广播。子网广播地址的计算见[[ipv4-subnetting-and-cidr_zh#5. 更多网络地址与广播地址的例子|IV.A.02 子网划分第 5 节]]。IPv6 没有广播，改用组播。
 
 ## 1. 广播解决什么问题
 
@@ -28,7 +28,7 @@ permalink: network/ipv4_broadcast_zh
 | IPv4 子网定向广播，L3 | `192.168.1.255`，对应 `/24` | 向指定 IPv4 子网广播 |
 | IPv4 有限广播，L3 | `255.255.255.255` | 向本地链路广播，路由器不转发 |
 
-在 Linux 上，`ip -4 addr` 输出中 `brd` 后面就是接口的子网定向广播地址，见[[linux-network-troubleshooting_zh#2. 一个只读观察练习|排障第 2 节]]。
+在 Linux 上，`ip -4 addr` 输出中 `brd` 后面就是接口的子网定向广播地址，见[[linux-network-troubleshooting_zh#2. 一个只读观察练习|IV.I.01 排障第 2 节]]。
 
 ## 3. 广播能传多远
 
@@ -44,7 +44,7 @@ flowchart LR
     R -.->|广播到此为止| X["其他网络、互联网"]
 ```
 
-- Ethernet 广播只在自己的 VLAN 内泛洪，见 [[vlans-and-inter-vlan-routing_zh#1. VLAN 是什么|VLAN 第 1 节]]和[[ethernet-switching-and-mac-tables_zh#3. 转发与泛洪|交换第 3 节]]。
+- Ethernet 广播只在自己的 VLAN 内泛洪，见 [[vlans-and-inter-vlan-routing_zh#1. VLAN 是什么|IV.F.01 VLAN 第 1 节]]和[[ethernet-switching-and-mac-tables_zh#3. 转发与泛洪|IV.B.06 交换第 3 节]]。
 - 普通 IP 路由不会把一个 VLAN 的 Ethernet 广播原样转发到另一个 VLAN。
 - IPv4 子网定向广播在路由器上应默认禁止转发，除非明确配置允许；有限广播则永远不转发。
 
@@ -54,10 +54,10 @@ flowchart LR
 
 | 协议 | 为什么要广播 | 广播类型 | 详见 |
 |---|---|---|---|
-| ARP | 主机知道下一跳的 IPv4 地址，但不知道它的 MAC | Ethernet 广播，不是 IPv4 包 | [[arp-and-neighbor-table_zh#3. ARP 的作用范围\|ARP 第 3 节]] |
-| DHCP 发现 | 主机刚接入网络、还没有地址，需要先在本地寻找 DHCP 服务器 | 初始发现使用广播 | [[host-network-configuration-and-dhcp_zh#3. DHCP：自动领取配置\|主机配置第 3 节]] |
+| ARP | 主机知道下一跳的 IPv4 地址，但不知道它的 MAC | Ethernet 广播，不是 IPv4 包 | [[arp-and-neighbor-table_zh#3. ARP 的作用范围\|IV.B.05 ARP 第 3 节]] |
+| DHCP 发现 | 主机刚接入网络、还没有地址，需要先在本地寻找 DHCP 服务器 | 初始发现使用广播 | [[host-network-configuration-and-dhcp_zh#3. DHCP：自动领取配置\|IV.E.01 主机配置第 3 节]] |
 
-由于广播只在本地，DHCP 服务器位于其他子网时需要中继，见 [[host-network-configuration-and-dhcp_zh#4. DHCP 中继|DHCP 中继]]。
+由于广播只在本地，DHCP 服务器位于其他子网时需要中继，见 [[host-network-configuration-and-dhcp_zh#4. DHCP 中继|IV.E.01 DHCP 中继]]。
 
 ## 5. 易错点
 

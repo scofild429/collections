@@ -1,13 +1,13 @@
 ---
-title: "Ansible Inventory and Connections"
+title: "III.A.03 Ansible Inventory and Connections"
 permalink: infra/ansible/ansible_inventory_and_connections_en
 ---
 
-[[ansible-inventory-and-connections_zh|中文版]] · [[infrastructure/automation/ansible/index|Ansible]] · [[ansible-overview_en|Ansible Overview]]
+[[ansible-inventory-and-connections_zh|III.A.03 中文版]] · [[infrastructure/automation/ansible/index|III.A.00 Ansible]] · [[ansible-overview_en|III.A.01 Ansible Overview]]
 
 The inventory says **who gets managed**: hosts, the groups they belong to and the variables attached to them. Every play's `hosts:` line and every `--limit` on the command line selects from it. This note covers the inventory file, host patterns, the variable files that sit beside it, and how Ansible then reaches each host. It follows panel B of the poster.
 
-![Panel B of the poster: inventory, host patterns and connection variables](ansible_summary_a3_page1.svg)
+![III.A.02 Panel B of the poster: inventory, host patterns and connection variables](ansible_summary_a3_page1.svg)
 
 ## 1. Inventory: who gets managed
 
@@ -65,7 +65,7 @@ Files next to the inventory are **loaded by name**: the file name must match a g
 | `group_vars/kube_node.yml` | that group |
 | `host_vars/worker01.yml` | that host |
 
-Where these sources sit in the precedence order is in [[ansible-variables-jinja2-and-vault_en#2. Variable precedence|variable precedence]] (levels 2 and 4).
+Where these sources sit in the precedence order is in [[ansible-variables-jinja2-and-vault_en#2. Variable precedence|III.A.09 variable precedence]] (levels 2 and 4).
 
 **Connection variables** tell Ansible how to reach a host: `ansible_host`, `ansible_user`, `ansible_port`, `ansible_connection`, `ansible_python_interpreter`.
 
@@ -76,9 +76,9 @@ Where these sources sit in the precedence order is in [[ansible-variables-jinja2
 
 ## 5. Connections and transport
 
-Ansible's **connection plugin** controls transport. The default for Linux hosts is `ansible.builtin.ssh`: the module code and its arguments travel over SSH, and the JSON result comes back the same way (panel A). Other plugins exist (`local`, network CLI, NETCONF, HTTP APIs), and many network modules run on the control node and talk to the device from there. You pick a plugin with the `ansible_connection` variable or the `connection` keyword ([[ansible-task-keywords-and-error-handling_en#1.4 Connection, privileges and delegation|connection keywords]]).
+Ansible's **connection plugin** controls transport. The default for Linux hosts is `ansible.builtin.ssh`: the module code and its arguments travel over SSH, and the JSON result comes back the same way (panel A). Other plugins exist (`local`, network CLI, NETCONF, HTTP APIs), and many network modules run on the control node and talk to the device from there. You pick a plugin with the `ansible_connection` variable or the `connection` keyword ([[ansible-task-keywords-and-error-handling_en#1.4 Connection, privileges and delegation|III.A.08 connection keywords]]).
 
-The managed node needs only SSH and Python; no agent is installed. The SSH keys that let a control node log in to many nodes, and the host keys it must trust, are set up in [[ssh-key-mesh-for-ansible-and-hpc_en|SSH Key Mesh for Ansible and HPC]].
+The managed node needs only SSH and Python; no agent is installed. The SSH keys that let a control node log in to many nodes, and the host keys it must trust, are set up in [[ssh-key-mesh-for-ansible-and-hpc_en|VI.D.03 SSH Key Mesh for Ansible and HPC]].
 
 ## 6. SSH file transfer
 

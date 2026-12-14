@@ -1,12 +1,12 @@
 ---
-title: "内存、缓存、交换与系统监视器"
+title: "VII.A.03 内存、缓存、交换与系统监视器"
 unlisted: true
 permalink: notes/linux_handbook/linux_memory_and_system_monitoring_zh
 ---
 
-[[linux-memory-and-system-monitoring_en|English]] · [[systems/linux/administration/index|Linux 系统管理]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[linux-memory-and-system-monitoring_en|VII.A.03 English]] · [[systems/linux/administration/index|VII.A.00 Linux 系统管理]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
-本篇介绍如何正确读懂 Linux 的内存数字、在什么（很少见的）情况下清空缓存或交换区，以及查看 CPU 和内存的工具。查找特定进程见 [[linux-processes-and-ports_zh|进程与端口]]。
+本篇介绍如何正确读懂 Linux 的内存数字、在什么（很少见的）情况下清空缓存或交换区，以及查看 CPU 和内存的工具。查找特定进程见 [[linux-processes-and-ports_zh|VII.E.04 进程与端口]]。
 
 ## 1. 读懂 free -h
 

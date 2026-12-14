@@ -1,12 +1,12 @@
 ---
-title: "SSH 客户端与服务器"
+title: "VI.D.02 SSH 客户端与服务器"
 unlisted: true
 permalink: notes/linux_handbook/linux_ssh_client_and_server_zh
 ---
 
-[[linux-ssh-client-and-server_en|English]] · [[security/access/ssh/index|SSH]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[linux-ssh-client-and-server_en|VI.D.02 English]] · [[security/access/ssh/index|VI.D.00 SSH]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
-Ubuntu 上日常使用 SSH：密钥登录、简短的主机别名、agent、加固 `sshd`，以及我当年申请 GWDG 云主机的过程。SSH 为什么有主机密钥和用户密钥、SSH 证书如何工作，见 [[ssh-host-and-user-keys_zh|SSH 主机密钥与用户密钥]]。
+Ubuntu 上日常使用 SSH：密钥登录、简短的主机别名、agent、加固 `sshd`，以及我当年申请 GWDG 云主机的过程。SSH 为什么有主机密钥和用户密钥、SSH 证书如何工作，见 [[ssh-host-and-user-keys_zh|VI.D.01 SSH 主机密钥与用户密钥]]。
 
 ## 1. 密钥与免密登录
 
@@ -19,7 +19,7 @@ ssh user@host                            # 现在用密钥登录
 - `ssh-copy-id localhost` 会安装你的密钥，用于以当前用户登录**你自己的机器**；那些通过 SSH 连接 `localhost` 的工具需要它（例如 Hadoop、某些 MPI 环境）。
 - 权限过于宽松时，密钥登录会无声无息地失败：`chmod 700 ~/.ssh`，以及 `chmod 600 ~/.ssh/authorized_keys ~/.ssh/id_ed25519`。
 - 脚本中要配合 `ssh-agent` 使用密钥，绝不能写明文密码。
-- 对整个集群，每个节点都要能登录其他每个节点时，按[[ssh-key-mesh-for-ansible-and-hpc_zh|面向 Ansible 与 HPC 的 SSH 密钥网格]]用 Ansible 分发密钥。
+- 对整个集群，每个节点都要能登录其他每个节点时，按[[ssh-key-mesh-for-ansible-and-hpc_zh|VI.D.03 面向 Ansible 与 HPC 的 SSH 密钥网格]]用 Ansible 分发密钥。
 
 ## 2. 客户端配置：主机别名
 
@@ -69,7 +69,7 @@ sudo systemctl reload ssh
 ```
 
 - Ubuntu 通过**套接字激活**（`ssh.socket`）启动 sshd。修改 `Port` 或 `ListenAddress` 后，执行 `sudo systemctl daemon-reload && sudo systemctl restart ssh.socket`。
-- 如果启用了 UFW，要先放行 SSH 再启用：[[linux-firewall-ufw-and-firewalld_zh#2. UFW|防火墙 §2]]。
+- 如果启用了 UFW，要先放行 SSH 再启用：[[linux-firewall-ufw-and-firewalld_zh#2. UFW|IV.G.02 防火墙 §2]]。
 
 ## 5. 示例：GWDG 云服务器（历史记录）
 

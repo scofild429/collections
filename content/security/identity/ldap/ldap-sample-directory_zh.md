@@ -1,12 +1,12 @@
 ---
-title: "示例目录 dc=example,dc=com"
+title: "VI.G.11 示例目录 dc=example,dc=com"
 unlisted: true
 permalink: ldap/ldap_sample_directory_zh
 ---
 
-[[ldap-sample-directory_en|English]] · [[security/identity/ldap/index|LDAP]] · [[ldap-overview_zh|LDAP 总览]]
+[[ldap-sample-directory_en|VI.G.11 English]] · [[security/identity/ldap/index|VI.G.00 LDAP]] · [[ldap-overview_zh|VI.G.01 LDAP 总览]]
 
-这组笔记里的例子都用同一个虚构公司的小目录。本篇给出它的目录树、全部 12 个条目的 LDIF、每类条目说明什么、八个搜索及其结果，以及 scope 怎样改变搜索结果。<a href="ldap-guide.htm" data-router-ignore>原页面</a>可以点选条目、在这棵树上执行搜索；这里把那些结果直接写了出来。
+这组笔记里的例子都用同一个虚构公司的小目录。本篇给出它的目录树、全部 12 个条目的 LDIF、每类条目说明什么、八个搜索及其结果，以及 scope 怎样改变搜索结果。<a href="ldap-guide.htm" data-router-ignore>VI.G.12 原页面</a>可以点选条目、在这棵树上执行搜索；这里把那些结果直接写了出来。
 
 ## 1. 目录树
 
@@ -75,7 +75,7 @@ flowchart LR
 
 ## 2. 全部条目的 LDIF
 
-为便于阅读，中文值直接显示；`ldapsearch` 实际会输出 Base64，例如 `cn:: 5byg5LiJ`（见[[ldap-data-model_zh#6. LDIF|数据模型 §6]]）。用户和组条目里注释行之后的是操作属性（见[[ldap-data-model_zh#4. 操作属性|数据模型 §4]]）。
+为便于阅读，中文值直接显示；`ldapsearch` 实际会输出 Base64，例如 `cn:: 5byg5LiJ`（见[[ldap-data-model_zh#6. LDIF|VI.G.13 数据模型 §6]]）。用户和组条目里注释行之后的是操作属性（见[[ldap-data-model_zh#4. 操作属性|VI.G.13 数据模型 §4]]）。
 
 ```text
 dn: dc=example,dc=com
@@ -237,7 +237,7 @@ userPassword: {SSHA}…（ACL 一般不允许读取）
 | engineering | `cn=developers`、`cn=ops` | zhangsan 和 lisi（经由 developers）、wangwu（经由 ops） |
 | app-admins | `uid=zhangsan` | zhangsan |
 
-成员关系为什么是引用、怎样查询，见[[ldap-users-and-groups_zh|用户与组]]。
+成员关系为什么是引用、怎样查询，见[[ldap-users-and-groups_zh|VI.G.16 用户与组]]。
 
 ## 4. 可以试的搜索
 
@@ -261,7 +261,7 @@ ldapsearch -x -H ldaps://ldap.example.com \
 | memberOf 只含直接组 | `(memberOf=cn=engineering,ou=Groups,dc=example,dc=com)` | developers、ops | 命中的是两个组，而不是人：`memberOf` 只记录直接所属的组 |
 | 递归成员（AD） | `(&(objectClass=inetOrgPerson)(memberOf:1.2.840.113556.1.4.1941:=cn=engineering,ou=Groups,dc=example,dc=com))` | zhangsan、lisi、wangwu | `1.2.840.113556.1.4.1941` 是 AD 专有的递归匹配规则，原页面在这份数据上模拟了它：三个人都经由子组属于 engineering |
 
-过滤器语法见[[ldap-search-filters_zh#1. 过滤器语法|搜索过滤器 §1]]。
+过滤器语法见[[ldap-search-filters_zh#1. 过滤器语法|VI.G.15 搜索过滤器 §1]]。
 
 ## 5. scope 怎样改变结果
 
@@ -287,4 +287,4 @@ flowchart TB
   classDef deep fill:#f3f5f9,color:#0b1f4b,stroke:#8a94a6
 ```
 
-搜索没有结果时，常常是 scope 的原因：`base` 只检查起点这一个条目，`one` 只看起点的直接子条目，更深的层级不算。全部搜索参数见[[ldap-operations-and-search_zh#3. 搜索参数|操作与搜索 §3]]。
+搜索没有结果时，常常是 scope 的原因：`base` 只检查起点这一个条目，`one` 只看起点的直接子条目，更深的层级不算。全部搜索参数见[[ldap-operations-and-search_zh#3. 搜索参数|VI.G.14 操作与搜索 §3]]。

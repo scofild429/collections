@@ -1,12 +1,12 @@
 ---
-title: "LangGraph 中断：暂停以等待人工输入"
+title: "I.I.03 LangGraph 中断：暂停以等待人工输入"
 unlisted: true
 permalink: ai/ai_engineering/langgraph_interrupts_zh
 ---
 
-[[langgraph-interrupts_en|English]] · [[artificial-intelligence/engineering/agents/index|智能体与工具调用]] · [[ai-engineering-overview_zh|AI 工程总览]]
+[[langgraph-interrupts_en|I.I.03 English]] · [[artificial-intelligence/engineering/agents/index|I.I.00 智能体与工具调用]] · [[ai-engineering-overview_zh|I.F.01 AI 工程总览]]
 
-LangGraph 图可以在运行中途暂停，等待人或其他系统的输入，然后从保存的检查点继续。本篇比较三种暂停方式，说明恢复时会重新运行什么，并给出一个经过测试的审批示例。检查点和线程 ID 的介绍见 [[langchain-agents-tools-and-state_zh#4. 检查点与交互循环|LangChain 智能体、工具与状态]]。
+LangGraph 图可以在运行中途暂停，等待人或其他系统的输入，然后从保存的检查点继续。本篇比较三种暂停方式，说明恢复时会重新运行什么，并给出一个经过测试的审批示例。检查点和线程 ID 的介绍见 [[langchain-agents-tools-and-state_zh#4. 检查点与交互循环|I.I.01 LangChain 智能体、工具与状态]]。
 
 ## 1. 三种暂停方式
 

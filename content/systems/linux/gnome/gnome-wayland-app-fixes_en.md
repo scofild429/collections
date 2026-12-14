@@ -1,11 +1,11 @@
 ---
-title: "Blurry Text and Wrong Keys in Wayland Apps"
+title: "VII.F.04 Blurry Text and Wrong Keys in Wayland Apps"
 permalink: notes/linux_handbook/gnome_wayland_app_fixes_en
 ---
 
-[[gnome-wayland-app-fixes_zh|中文版]] · [[systems/linux/gnome/index|GNOME desktop]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[gnome-wayland-app-fixes_zh|VII.F.04 中文版]] · [[systems/linux/gnome/index|VII.F.00 GNOME desktop]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
-Why some applications look fuzzy and get German keys wrong on GNOME Wayland while native GNOME apps are fine, and how running them natively on Wayland fixes it: Emacs through its PGTK build, Electron/Chromium apps through a command-line flag made permanent in their launcher. Fcitx5 itself is set up in [[ubuntu-chinese-language-support_en#2. Chinese input with Fcitx5|Chinese Language Support §2]].
+Why some applications look fuzzy and get German keys wrong on GNOME Wayland while native GNOME apps are fine, and how running them natively on Wayland fixes it: Emacs through its PGTK build, Electron/Chromium apps through a command-line flag made permanent in their launcher. Fcitx5 itself is set up in [[ubuntu-chinese-language-support_en#2. Chinese input with Fcitx5|VII.F.02 Chinese Language Support §2]].
 
 ## 1. Symptom and cause
 
@@ -61,7 +61,7 @@ chatgpt --ozone-platform=wayland --enable-wayland-ime --wayland-text-input-versi
 
 ## 4. Make the flag permanent
 
-Override the system launcher as described in [[gnome-desktop-entries_en#4. Override a system launcher|Desktop Entries §4]]:
+Override the system launcher as described in [[gnome-desktop-entries_en#4. Override a system launcher|VII.F.03 Desktop Entries §4]]:
 
 ```bash
 mkdir -p ~/.local/share/applications

@@ -1,10 +1,10 @@
 ---
-title: "LDAP 搜索过滤器与转义"
+title: "VI.G.15 LDAP 搜索过滤器与转义"
 unlisted: true
 permalink: ldap/ldap_search_filters_zh
 ---
 
-[[ldap-search-filters_en|English]] · [[security/identity/ldap/index|LDAP]] · [[ldap-overview_zh|LDAP 总览]]
+[[ldap-search-filters_en|VI.G.15 English]] · [[security/identity/ldap/index|VI.G.00 LDAP]] · [[ldap-overview_zh|VI.G.01 LDAP 总览]]
 
 过滤器是括号里的前缀表达式；拼接用户输入之前必须转义。本篇讲过滤器语法、AD 的常用写法、转义规则、用真实输入演示过滤器注入，以及最常见的语法错误。
 
@@ -33,7 +33,7 @@ flowchart TB
   NOT --> C2["(employeeType=外包)"]
 ```
 
-更多过滤器及其在示例数据上的结果见[[ldap-sample-directory_zh#4. 可以试的搜索|示例目录 §4]]；哪些过滤器能用上索引见[[ldap-storage-and-indexing_zh#2. 索引类型|存储 §2]]。
+更多过滤器及其在示例数据上的结果见[[ldap-sample-directory_zh#4. 可以试的搜索|VI.G.11 示例目录 §4]]；哪些过滤器能用上索引见[[ldap-storage-and-indexing_zh#2. 索引类型|VI.G.08 存储 §2]]。
 
 ## 2. AD 常用写法
 
@@ -41,7 +41,7 @@ flowchart TB
 |---|---|---|
 | 只要人，不要计算机账号 | `(&(objectCategory=person)(objectClass=user))` | 更快的写法是 `(sAMAccountType=805306368)` |
 | 排除已禁用账号 | `(!(userAccountControl:1.2.840.113556.1.4.803:=2))` | 规则 803 表示按位与；2 这一位表示已禁用 |
-| 递归查组成员 | `(memberOf:1.2.840.113556.1.4.1941:=CN=engineering,OU=Groups,DC=corp,DC=example,DC=com)` | 规则 1941 让服务器沿嵌套组递归（见[[ldap-users-and-groups_zh#5. 嵌套组\|用户与组 §5]]） |
+| 递归查组成员 | `(memberOf:1.2.840.113556.1.4.1941:=CN=engineering,OU=Groups,DC=corp,DC=example,DC=com)` | 规则 1941 让服务器沿嵌套组递归（见[[ldap-users-and-groups_zh#5. 嵌套组\|VI.G.16 用户与组 §5]]） |
 
 ## 3. 值的转义
 
@@ -55,7 +55,7 @@ flowchart TB
 | `\` | `\5c` |
 | NUL | `\00` |
 
-这是过滤器的规则（RFC 4515），和 DN 的转义规则（RFC 4514，见[[ldap-data-model_zh#5. DN 的几条规矩|数据模型 §5]]）不同，不能混用。把 DN 放进过滤器时，比如 `(member=用户DN)`，要再按过滤器规则转义一次。
+这是过滤器的规则（RFC 4515），和 DN 的转义规则（RFC 4514，见[[ldap-data-model_zh#5. DN 的几条规矩|VI.G.13 数据模型 §5]]）不同，不能混用。把 DN 放进过滤器时，比如 `(member=用户DN)`，要再按过滤器规则转义一次。
 
 各语言的库都有现成函数：
 
@@ -67,7 +67,7 @@ flowchart TB
 
 ## 4. 过滤器注入
 
-假设登录代码这样拼过滤器：`(&(objectClass=inetOrgPerson)(uid=` + 用户名 + `))`。下面是四个用户名在[[ldap-sample-directory_zh|示例目录]]上的结果，对比转义前后：
+假设登录代码这样拼过滤器：`(&(objectClass=inetOrgPerson)(uid=` + 用户名 + `))`。下面是四个用户名在[[ldap-sample-directory_zh|VI.G.11 示例目录]]上的结果，对比转义前后：
 
 | 登录框里输入的用户名 | 直接拼接的过滤器 | 结果 | 转义之后的过滤器 | 结果 |
 |---|---|---|---|---|
@@ -82,7 +82,7 @@ flowchart TB
 - `*)(departmentNumber=研发` 这样的输入能探测别的属性。
 - 更糟的老写法是把密码也拼进过滤器 `(&(uid=…)(userPassword=…))`，输入 `*` 就直接绕过认证。永远不要这样写。
 
-防御办法：用库的转义函数，并要求结果恰好 1 条（见[[ldap-app-integration_zh#2. 先搜索再绑定的登录流程|接入应用 §2]]）。
+防御办法：用库的转义函数，并要求结果恰好 1 条（见[[ldap-app-integration_zh#2. 先搜索再绑定的登录流程|VI.G.17 接入应用 §2]]）。
 
 ## 5. 常见语法错误
 

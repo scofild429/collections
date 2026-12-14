@@ -1,12 +1,12 @@
 ---
-title: "Tensor Core 与混合精度"
+title: "I.D.02 Tensor Core 与混合精度"
 unlisted: true
 permalink: ai/llm_training/llm_tensor_cores_and_mixed_precision_zh
 ---
 
-[[llm-tensor-cores-and-mixed-precision_en|English]] · [[artificial-intelligence/llm-training/acceleration/index|GPU 加速]] · [[llm-training-overview_zh|LLM 训练总览]]
+[[llm-tensor-cores-and-mixed-precision_en|I.D.02 English]] · [[artificial-intelligence/llm-training/acceleration/index|I.D.00 GPU 加速]] · [[llm-training-overview_zh|I.C.01 LLM 训练总览]]
 
-训练和推理中的大部分运算是矩阵乘法；在 NVIDIA GPU 上，它们以低精度输入在 Tensor Core 上执行。本篇说明 Tensor Core 指令计算的是什么，以及用 FP32 累加能解决什么、不能解决什么。注意力如何围绕这些矩阵乘法分块，见 [[llm-flashattention-and-online-softmax_zh|FlashAttention 与在线 softmax]]。
+训练和推理中的大部分运算是矩阵乘法；在 NVIDIA GPU 上，它们以低精度输入在 Tensor Core 上执行。本篇说明 Tensor Core 指令计算的是什么，以及用 FP32 累加能解决什么、不能解决什么。注意力如何围绕这些矩阵乘法分块，见 [[llm-flashattention-and-online-softmax_zh|I.D.01 FlashAttention 与在线 softmax]]。
 
 ## 1. Tensor Core 指令计算什么
 

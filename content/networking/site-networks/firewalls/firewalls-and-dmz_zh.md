@@ -1,12 +1,12 @@
 ---
-title: "防火墙与 DMZ：决定哪些流量允许通过"
+title: "IV.G.01 防火墙与 DMZ：决定哪些流量允许通过"
 unlisted: true
 permalink: network/firewalls_and_dmz_zh
 ---
 
-[[firewalls-and-dmz_en|English]] · [[networking/site-networks/firewalls/index|防火墙]] · [[network-overview_zh|网络总览]]
+[[firewalls-and-dmz_en|IV.G.01 English]] · [[networking/site-networks/firewalls/index|IV.G.00 防火墙]] · [[network-overview_zh|IV.B.01 网络总览]]
 
-路由决定包能去哪里，防火墙决定它是否被允许。本篇说明防火墙策略、为什么路由可用不等于允许、为什么 NAT 不是访问控制、DMZ 是什么，以及为什么仅靠子网和 VLAN 不能实现隔离。这些功能在站点中的位置见[[site-network-design_zh#3. 拓扑|站点网络设计第 3 节]]。
+路由决定包能去哪里，防火墙决定它是否被允许。本篇说明防火墙策略、为什么路由可用不等于允许、为什么 NAT 不是访问控制、DMZ 是什么，以及为什么仅靠子网和 VLAN 不能实现隔离。这些功能在站点中的位置见[[site-network-design_zh#3. 拓扑|IV.D.01 站点网络设计第 3 节]]。
 
 ## 1. 防火墙决定什么
 
@@ -18,7 +18,7 @@ Firewall（防火墙）决定哪些流量允许通过、哪些禁止通过。策
 | Internet → Compute | 禁止直接访问 |
 | Internet → DMZ Web Server | 允许 HTTPS，TCP 443 |
 
-同样的决策也可以在每台 Linux 主机上做；在主机上用 UFW 或 firewalld 开关端口，见[[linux-firewall-ufw-and-firewalld_zh|防火墙：UFW 或 firewalld]]。
+同样的决策也可以在每台 Linux 主机上做；在主机上用 UFW 或 firewalld 开关端口，见[[linux-firewall-ufw-and-firewalld_zh|IV.G.02 防火墙：UFW 或 firewalld]]。
 
 ## 2. 有路由不等于允许
 
@@ -26,16 +26,16 @@ Firewall（防火墙）决定哪些流量允许通过、哪些禁止通过。策
 
 | 条件 | 详见 |
 |---|---|
-| 有可用的前向和返回路由 | [[routing-tables-and-route-selection_zh\|路由表]]、[[vlans-and-inter-vlan-routing_zh#4. SVI 之外的路由\|VLAN §4]] |
-| 下一跳能交付 | [[arp-and-neighbor-table_zh\|ARP]]、[[packet-delivery_zh\|数据包交付]] |
+| 有可用的前向和返回路由 | [[routing-tables-and-route-selection_zh\|IV.B.03 路由表]]、[[vlans-and-inter-vlan-routing_zh#4. SVI 之外的路由\|IV.F.01 VLAN §4]] |
+| 下一跳能交付 | [[arp-and-neighbor-table_zh\|IV.B.05 ARP]]、[[packet-delivery_zh\|IV.B.07 数据包交付]] |
 | 策略允许 | 第 1 节 |
-| 目标服务正在监听 | [[network-building-blocks_zh#4. 端口、TCP 与 UDP\|基本组成 §4]] |
+| 目标服务正在监听 | [[network-building-blocks_zh#4. 端口、TCP 与 UDP\|IV.B.02 基本组成 §4]] |
 
 路由正确不等于应用一定可用。
 
 ## 3. NAT 不是访问控制
 
-NAT 修改地址和端口；防火墙执行访问策略。**两者是不同功能**，即使由同一个盒子完成。仅靠地址转换不等于完整的访问控制：入站连接既需要 NAT 映射（例如端口转发），也需要允许它的防火墙规则，见[[nat-and-pat_zh#5. 入站连接与端口转发|NAT 与 PAT 第 5 节]]。
+NAT 修改地址和端口；防火墙执行访问策略。**两者是不同功能**，即使由同一个盒子完成。仅靠地址转换不等于完整的访问控制：入站连接既需要 NAT 映射（例如端口转发），也需要允许它的防火墙规则，见[[nat-and-pat_zh#5. 入站连接与端口转发|IV.C.02 NAT 与 PAT 第 5 节]]。
 
 ## 4. DMZ
 
@@ -45,7 +45,7 @@ DMZ（Demilitarized Zone，隔离区）是用于放置对外服务（例如公�
 
 ## 5. 子网和 VLAN 本身不提供隔离
 
-划分子网或 VLAN 不会自动生成访问规则。子网划分的是地址空间（[[ipv4-subnetting-and-cidr_zh#1. 为什么需要子网|子网划分第 1 节]]），VLAN 划分的是二层广播域（[[vlans-and-inter-vlan-routing_zh#1. VLAN 是什么|VLAN 第 1 节]]）；隔离还需要路由和防火墙配置。例如“管理网络能访问计算节点，但计算节点不能随意访问管理服务”是一条防火墙策略（第 1 节表格的第一行，加上反方向的禁止规则），而不是 VLAN 能做到的事。
+划分子网或 VLAN 不会自动生成访问规则。子网划分的是地址空间（[[ipv4-subnetting-and-cidr_zh#1. 为什么需要子网|IV.A.02 子网划分第 1 节]]），VLAN 划分的是二层广播域（[[vlans-and-inter-vlan-routing_zh#1. VLAN 是什么|IV.F.01 VLAN 第 1 节]]）；隔离还需要路由和防火墙配置。例如“管理网络能访问计算节点，但计算节点不能随意访问管理服务”是一条防火墙策略（第 1 节表格的第一行，加上反方向的禁止规则），而不是 VLAN 能做到的事。
 
 ## 6. 易错点
 

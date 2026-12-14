@@ -1,10 +1,10 @@
 ---
-title: "动手探索公司的 LDAP 目录"
+title: "VI.G.19 动手探索公司的 LDAP 目录"
 unlisted: true
 permalink: ldap/ldap_exploring_a_directory_zh
 ---
 
-[[ldap-exploring-a-directory_en|English]] · [[security/identity/ldap/index|LDAP]] · [[ldap-overview_zh|LDAP 总览]]
+[[ldap-exploring-a-directory_en|VI.G.19 English]] · [[security/identity/ldap/index|VI.G.00 LDAP]] · [[ldap-overview_zh|VI.G.01 LDAP 总览]]
 
 动手之前，先向 IT 要齐信息，再用 `ldapsearch` 只读地看一看。本篇给出向 IT 要的清单、探索时的规矩，以及几条命令：读服务器的自我介绍、查一个人和他所在的组、校验密码、在 AD 上做同样的事。最后是 macOS 自带 `ldapsearch` 在 TLS 上的特殊之处。
 
@@ -28,7 +28,7 @@ flowchart LR
 - [ ] 公司有没有 SSO（OIDC 或 SAML），应用能否直接接 SSO
 - [ ] 一个用于测试的普通账号
 
-每一项为什么重要：服务器类型见[[ldap-implementations_zh|实现与部署形态]]，TLS 见[[ldap-security_zh#4. 传输加密|安全 §4]]，组和账号状态见[[ldap-users-and-groups_zh|用户与组]]，SSO 见[[ldap-app-integration_zh#1. 先选接入方式|接入应用 §1]]。
+每一项为什么重要：服务器类型见[[ldap-implementations_zh|VI.G.04 实现与部署形态]]，TLS 见[[ldap-security_zh#4. 传输加密|VI.G.10 安全 §4]]，组和账号状态见[[ldap-users-and-groups_zh|VI.G.16 用户与组]]，SSO 见[[ldap-app-integration_zh#1. 先选接入方式|VI.G.17 接入应用 §1]]。
 
 ## 2. 探索时的规矩
 
@@ -47,10 +47,10 @@ ldapsearch -x -H ldaps://ldap.example.com -b "" -s base "(objectClass=*)" "*" "+
 
 | 输出里的属性 | 告诉你什么 |
 |---|---|
-| `namingContexts` | 有哪些 Base DN（见[[ldap-distribution-and-replication_zh#1. 命名上下文与后缀\|分布 §1]]） |
-| `supportedControl` | 服务器支持哪些控制（见[[ldap-protocol_zh#4. 控制与扩展操作\|协议 §4]]） |
-| `supportedSASLMechanisms` | 能用哪些 SASL 机制绑定（见[[ldap-security_zh#2. 认证与绑定方式\|安全 §2]]） |
-| `subschemaSubentry` | 到哪里读 schema（见[[ldap-schema-and-oids_zh#3. 服务器在哪里公开 schema\|Schema §3]]） |
+| `namingContexts` | 有哪些 Base DN（见[[ldap-distribution-and-replication_zh#1. 命名上下文与后缀\|VI.G.09 分布 §1]]） |
+| `supportedControl` | 服务器支持哪些控制（见[[ldap-protocol_zh#4. 控制与扩展操作\|VI.G.06 协议 §4]]） |
+| `supportedSASLMechanisms` | 能用哪些 SASL 机制绑定（见[[ldap-security_zh#2. 认证与绑定方式\|VI.G.10 安全 §2]]） |
+| `subschemaSubentry` | 到哪里读 schema（见[[ldap-schema-and-oids_zh#3. 服务器在哪里公开 schema\|VI.G.07 Schema §3]]） |
 | `defaultNamingContext`、`forestFunctionality`、`dnsHostName` | 出现这些的是 AD |
 | `vendorName` | 有这个属性的会直接写着厂商 |
 
@@ -81,14 +81,14 @@ ldapsearch -x -H ldaps://ldap.example.com \
 | `-x` | 用简单绑定，不用 SASL |
 | `-H` | 服务器 URL |
 | `-D`、`-W` | 绑定 DN，以及交互输入它的密码 |
-| `-b`、`-s` | 搜索起点和范围（见[[ldap-operations-and-search_zh#3. 搜索参数\|操作与搜索 §3]]） |
+| `-b`、`-s` | 搜索起点和范围（见[[ldap-operations-and-search_zh#3. 搜索参数\|VI.G.14 操作与搜索 §3]]） |
 | `-LLL` | 输出纯 LDIF，不带注释和版本行 |
-| `-o ldif-wrap=no` | 不折断长行（见[[ldap-data-model_zh#6. LDIF\|数据模型 §6]]） |
+| `-o ldif-wrap=no` | 不折断长行（见[[ldap-data-model_zh#6. LDIF\|VI.G.13 数据模型 §6]]） |
 | 过滤器后面的词 | 要返回的属性 |
 
 ## 5. 用 ldapwhoami 校验密码
 
-校验某个账号的密码，相当于应用登录流程的第 ④ 步（见[[ldap-app-integration_zh#2. 先搜索再绑定的登录流程|接入应用 §2]]）：
+校验某个账号的密码，相当于应用登录流程的第 ④ 步（见[[ldap-app-integration_zh#2. 先搜索再绑定的登录流程|VI.G.17 接入应用 §2]]）：
 
 ```bash
 ldapwhoami -x -H ldaps://ldap.example.com -D "uid=zhangsan,ou=People,dc=example,dc=com" -W
@@ -112,10 +112,10 @@ ldapsearch -x -H ldaps://dc01.corp.example.com \
   cn mail memberOf objectGUID userAccountControl
 ```
 
-- `-D` 用的是 UPN，AD 接受它作为绑定名（见[[ldap-security_zh#2. 认证与绑定方式|安全 §2]]）。
-- `-E pr=500/noprompt` 表示每页 500 条、页与页之间不暂停（见[[ldap-operations-and-search_zh#4. 返回上限与分页|操作与搜索 §4]]）。
-- `(sAMAccountType=805306368)` 只选人（见[[ldap-search-filters_zh#2. AD 常用写法|搜索过滤器 §2]]）。
-- `objectGUID` 和 `userAccountControl` 的含义见[[ldap-users-and-groups_zh#7. 用户的永久 ID|用户与组 §7]]和[[ldap-users-and-groups_zh#8. 账号状态|§8]]。
+- `-D` 用的是 UPN，AD 接受它作为绑定名（见[[ldap-security_zh#2. 认证与绑定方式|VI.G.10 安全 §2]]）。
+- `-E pr=500/noprompt` 表示每页 500 条、页与页之间不暂停（见[[ldap-operations-and-search_zh#4. 返回上限与分页|VI.G.14 操作与搜索 §4]]）。
+- `(sAMAccountType=805306368)` 只选人（见[[ldap-search-filters_zh#2. AD 常用写法|VI.G.15 搜索过滤器 §2]]）。
+- `objectGUID` 和 `userAccountControl` 的含义见[[ldap-users-and-groups_zh#7. 用户的永久 ID|VI.G.16 用户与组 §7]]和[[ldap-users-and-groups_zh#8. 账号状态|VI.G.16 §8]]。
 
 ## 7. macOS 上的 TLS
 

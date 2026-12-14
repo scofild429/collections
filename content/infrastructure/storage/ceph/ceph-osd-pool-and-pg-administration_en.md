@@ -1,13 +1,13 @@
 ---
-title: "Ceph OSD, Pool and PG Administration"
+title: "III.E.18 Ceph OSD, Pool and PG Administration"
 permalink: ceph/ceph_osd_pool_and_pg_administration_en
 ---
 
-[[ceph-osd-pool-and-pg-administration_zh|中文版]] · [[infrastructure/storage/ceph/index|Ceph]] · [[ceph-overview_en|Ceph Overview]]
+[[ceph-osd-pool-and-pg-administration_zh|III.E.18 中文版]] · [[infrastructure/storage/ceph/index|III.E.00 Ceph]] · [[ceph-overview_en|III.E.01 Ceph Overview]]
 
-The commands that manage where data lives: OSDs and their disks, pools and erasure coding, placement groups with scrub and repair, and the CRUSH map, balancer and capacity thresholds, plus the runbooks for a failed disk and a full cluster. It follows sections 05–08 and two of the four runbooks of the *Ceph administration* sheet. The concepts behind these commands are in [[ceph-data-placement_en|Data Placement]] and [[ceph-failure-and-recovery_en|Failure and Recovery]]; commands marked **Destroys data** carry a red bar on the sheet.
+The commands that manage where data lives: OSDs and their disks, pools and erasure coding, placement groups with scrub and repair, and the CRUSH map, balancer and capacity thresholds, plus the runbooks for a failed disk and a full cluster. It follows sections 05–08 and two of the four runbooks of the *Ceph administration* sheet. The concepts behind these commands are in [[ceph-data-placement_en|III.E.05 Data Placement]] and [[ceph-failure-and-recovery_en|III.E.06 Failure and Recovery]]; commands marked **Destroys data** carry a red bar on the sheet.
 
-![Ceph administration sheet, page 1: sections 05–08 and the state tables](ceph_commands.svg)
+![III.E.15 Ceph administration sheet, page 1: sections 05–08 and the state tables](ceph_commands.svg)
 
 ## 1. OSD lifecycle and devices
 
@@ -53,7 +53,7 @@ Section 06. size = copies · min_size = copies needed for I/O.
 
 ## 3. Placement groups: state, scrub and repair
 
-Section 07. Goal: every PG active+clean. The states are explained in [[ceph-failure-and-recovery_en#5. Cluster, OSD and PG states|cluster, OSD and PG states]].
+Section 07. Goal: every PG active+clean. The states are explained in [[ceph-failure-and-recovery_en#5. Cluster, OSD and PG states|III.E.06 cluster, OSD and PG states]].
 
 | Command | Effect |
 |---|---|

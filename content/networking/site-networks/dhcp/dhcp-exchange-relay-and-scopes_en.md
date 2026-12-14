@@ -1,11 +1,11 @@
 ---
-title: "DHCP: Exchange, Relay and Scope Selection"
+title: "IV.E.02 DHCP: Exchange, Relay and Scope Selection"
 permalink: vlan/dhcp_exchange_relay_and_scopes_en
 ---
 
-[[dhcp-exchange-relay-and-scopes_zh|中文版]] · [[networking/site-networks/dhcp/index|DHCP]] · [[networking/site-networks/vlans/index|VLAN 3032 Notes]]
+[[dhcp-exchange-relay-and-scopes_zh|IV.E.02 中文版]] · [[networking/site-networks/dhcp/index|IV.E.00 DHCP]] · [[networking/site-networks/vlans/index|IV.F.00 VLAN 3032 Notes]]
 
-`dhcp4: true` is all a client needs, yet it ends up with an address from the right pool of the right server. This note explains who decides a VLAN's subnet, the DORA exchange, how a broadcast finds its server through a relay, how servers pick a scope, and what the client receives. How to troubleshoot a client that gets no answer is in [[vlan-interface-dhcp-troubleshooting_en|Troubleshooting a VLAN Interface]]; the netplan side is in [[netplan-vlan-interface_en#3. The vlans block|Netplan VLAN Interface, section 3]]. The basics, the four settings every host needs and static configuration versus DHCP, are in [[host-network-configuration-and-dhcp_en|Host Network Configuration and DHCP]].
+`dhcp4: true` is all a client needs, yet it ends up with an address from the right pool of the right server. This note explains who decides a VLAN's subnet, the DORA exchange, how a broadcast finds its server through a relay, how servers pick a scope, and what the client receives. How to troubleshoot a client that gets no answer is in [[vlan-interface-dhcp-troubleshooting_en|IV.F.06 Troubleshooting a VLAN Interface]]; the netplan side is in [[netplan-vlan-interface_en#3. The vlans block|IV.F.05 Netplan VLAN Interface, section 3]]. The basics, the four settings every host needs and static configuration versus DHCP, are in [[host-network-configuration-and-dhcp_en|IV.E.01 Host Network Configuration and DHCP]].
 
 ## 1. Who decides the subnet of a VLAN
 
@@ -92,7 +92,7 @@ host node01-ceph {
 ]
 ```
 
-`dhcp-identifier: mac` in netplan makes the client send its MAC as client ID, so MAC-based reservations match (see [[netplan-vlan-interface_en#3. The vlans block|Netplan, section 3]]).
+`dhcp-identifier: mac` in netplan makes the client send its MAC as client ID, so MAC-based reservations match (see [[netplan-vlan-interface_en#3. The vlans block|IV.F.05 Netplan, section 3]]).
 
 ## 7. What the client knows and what it receives
 

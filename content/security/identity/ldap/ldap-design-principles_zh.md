@@ -1,12 +1,12 @@
 ---
-title: "LDAP 的设计：四个模型与取舍"
+title: "VI.G.05 LDAP 的设计：四个模型与取舍"
 unlisted: true
 permalink: ldap/ldap_design_principles_zh
 ---
 
-[[ldap-design-principles_en|English]] · [[security/identity/ldap/index|LDAP]] · [[ldap-overview_zh|LDAP 总览]]
+[[ldap-design-principles_en|VI.G.05 English]] · [[security/identity/ldap/index|VI.G.00 LDAP]] · [[ldap-overview_zh|VI.G.01 LDAP 总览]]
 
-LDAP 是为“读多写少、分布各地”而生的协议。它的设计可以拆成四个模型：信息模型规定数据长什么样，命名模型规定数据放在哪，功能模型规定能做哪些操作，安全模型规定谁能做。本篇逐个说明四个模型及其取舍，解释目录为什么不是数据库，并总结设计的得与失。协议本身是一串二进制消息，一次登录请求在网线上的真实字节见 [[ldap-protocol_zh#1. 逐字节看一次绑定请求|协议 §1]]。
+LDAP 是为“读多写少、分布各地”而生的协议。它的设计可以拆成四个模型：信息模型规定数据长什么样，命名模型规定数据放在哪，功能模型规定能做哪些操作，安全模型规定谁能做。本篇逐个说明四个模型及其取舍，解释目录为什么不是数据库，并总结设计的得与失。协议本身是一串二进制消息，一次登录请求在网线上的真实字节见 [[ldap-protocol_zh#1. 逐字节看一次绑定请求|VI.G.06 协议 §1]]。
 
 ## 1. 四个模型
 
@@ -22,10 +22,10 @@ flowchart TD
 
 | 模型 | 问题 | 规定了什么 | 取舍 | 详见 |
 |---|---|---|---|---|
-| 信息模型 | 数据长什么样？ | 条目由属性组成，属性可以多值；objectClass 规定必须有和可以有的属性；schema 用 OID 定义每个属性的语法和比较规则 | 全行业共享 inetOrgPerson 这类标准 schema，换一家产品，数据照样能读；代价是扩展要守 OID 的规矩 | [[ldap-data-model_zh\|数据模型]]、[[ldap-schema-and-oids_zh\|Schema]] |
-| 命名模型 | 数据放在哪、怎么称呼？ | 条目排成一棵树（DIT），每个条目用 DN 定位；一台服务器负责一棵或几棵子树，叫命名上下文 | 层级命名便于按子树分区、复制和委派管理；代价是改名或挪 OU 都会改变 DN | [[ldap-data-model_zh#1. DN 与 RDN\|数据模型 §1]]、[[ldap-distribution-and-replication_zh\|分布与复制]] |
-| 功能模型 | 能做什么？ | 查询类：Search、Compare；更新类：Add、Delete、Modify、ModifyDN；认证与会话：Bind、Unbind、Abandon；外加可自定义的 Extended | 操作少而通用，靠控制和扩展操作演进；没有 join，也没有跨条目事务 | [[ldap-operations-and-search_zh\|操作与搜索]]、[[ldap-protocol_zh#4. 控制与扩展操作\|协议 §4]] |
-| 安全模型 | 谁能做？ | 认证：匿名、简单绑定、SASL；加密：TLS；授权：服务器上的访问控制规则；另有密码策略 | 认证和加密有标准，访问控制却从未统一，每家产品各写各的 | [[ldap-security_zh\|LDAP 安全]] |
+| 信息模型 | 数据长什么样？ | 条目由属性组成，属性可以多值；objectClass 规定必须有和可以有的属性；schema 用 OID 定义每个属性的语法和比较规则 | 全行业共享 inetOrgPerson 这类标准 schema，换一家产品，数据照样能读；代价是扩展要守 OID 的规矩 | [[ldap-data-model_zh\|VI.G.13 数据模型]]、[[ldap-schema-and-oids_zh\|VI.G.07 Schema]] |
+| 命名模型 | 数据放在哪、怎么称呼？ | 条目排成一棵树（DIT），每个条目用 DN 定位；一台服务器负责一棵或几棵子树，叫命名上下文 | 层级命名便于按子树分区、复制和委派管理；代价是改名或挪 OU 都会改变 DN | [[ldap-data-model_zh#1. DN 与 RDN\|VI.G.13 数据模型 §1]]、[[ldap-distribution-and-replication_zh\|VI.G.09 分布与复制]] |
+| 功能模型 | 能做什么？ | 查询类：Search、Compare；更新类：Add、Delete、Modify、ModifyDN；认证与会话：Bind、Unbind、Abandon；外加可自定义的 Extended | 操作少而通用，靠控制和扩展操作演进；没有 join，也没有跨条目事务 | [[ldap-operations-and-search_zh\|VI.G.14 操作与搜索]]、[[ldap-protocol_zh#4. 控制与扩展操作\|VI.G.06 协议 §4]] |
+| 安全模型 | 谁能做？ | 认证：匿名、简单绑定、SASL；加密：TLS；授权：服务器上的访问控制规则；另有密码策略 | 认证和加密有标准，访问控制却从未统一，每家产品各写各的 | [[ldap-security_zh\|VI.G.10 LDAP 安全]] |
 
 ## 2. 目录不是数据库
 
@@ -44,7 +44,7 @@ flowchart TD
 | 访问方式 | 标准协议，跨厂商互通 | SQL 方言加各家驱动 |
 | 典型数据 | 人、组、设备、证书 | 订单、日志、业务数据 |
 
-最终一致对应用意味着什么，见 [[ldap-distribution-and-replication_zh#6. 复制对应用的影响|分布 §6]]；哪些数据不该放进目录，见 [[ldap-use-cases_zh#6. 哪些东西不该放进 LDAP|用途 §6]]。
+最终一致对应用意味着什么，见 [[ldap-distribution-and-replication_zh#6. 复制对应用的影响|VI.G.09 分布 §6]]；哪些数据不该放进目录，见 [[ldap-use-cases_zh#6. 哪些东西不该放进 LDAP|VI.G.21 用途 §6]]。
 
 ## 3. 做对了什么
 
@@ -59,7 +59,7 @@ flowchart TD
 
 这些缺口，正是需要 SAML 和 OIDC 来补位的原因：
 
-- **访问控制和复制没有统一标准。** 换厂商就得重做权限和复制（见[[ldap-security_zh#6. 授权与访问控制|安全 §6]]、[[ldap-distribution-and-replication_zh#5. 各家怎样实现复制|分布 §5]]）。
-- **对新手不友好。** 二进制协议、DN 转义、过滤器语法都要专门学（见[[ldap-data-model_zh#5. DN 的几条规矩|数据模型 §5]]、[[ldap-search-filters_zh|搜索过滤器]]）。
+- **访问控制和复制没有统一标准。** 换厂商就得重做权限和复制（见[[ldap-security_zh#6. 授权与访问控制|VI.G.10 安全 §6]]、[[ldap-distribution-and-replication_zh#5. 各家怎样实现复制|VI.G.09 分布 §5]]）。
+- **对新手不友好。** 二进制协议、DN 转义、过滤器语法都要专门学（见[[ldap-data-model_zh#5. DN 的几条规矩|VI.G.13 数据模型 §5]]、[[ldap-search-filters_zh|VI.G.15 搜索过滤器]]）。
 - **没有事务。** 跨条目的一致性只能靠应用自己保证。
-- **不适合直接面向互联网。** 应用要经手用户密码，也没有现代的授权和多因素认证模型，所以 Web 和 SaaS 时代需要 SAML、OIDC 在前面补位（见[[ldap-identity-ecosystem_zh|LDAP 在身份生态中的位置]]）。
+- **不适合直接面向互联网。** 应用要经手用户密码，也没有现代的授权和多因素认证模型，所以 Web 和 SaaS 时代需要 SAML、OIDC 在前面补位（见[[ldap-identity-ecosystem_zh|VI.G.22 LDAP 在身份生态中的位置]]）。

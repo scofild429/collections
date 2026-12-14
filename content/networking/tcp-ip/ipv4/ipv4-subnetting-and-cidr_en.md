@@ -1,11 +1,11 @@
 ---
-title: "IPv4 Subnetting and CIDR: Prefixes, Masks, Network and Broadcast Addresses"
+title: "IV.A.02 IPv4 Subnetting and CIDR: Prefixes, Masks, Network and Broadcast Addresses"
 permalink: network/ipv4_subnetting_and_cidr_en
 ---
 
-[[ipv4-subnetting-and-cidr_zh|中文版]] · [[networking/tcp-ip/ipv4/index|IPv4 addressing]] · [[network-overview_en|Networking Overview]]
+[[ipv4-subnetting-and-cidr_zh|IV.A.02 中文版]] · [[networking/tcp-ip/ipv4/index|IV.A.00 IPv4 addressing]] · [[network-overview_en|IV.B.01 Networking Overview]]
 
-This note explains how a prefix divides an IPv4 address into a network part and a host part, and how to calculate the network address, the broadcast address and the usable host range of any subnet. The address kinds (public, private, special-purpose) are in [[ipv4-addresses_en|IPv4 Addresses]]; what broadcast is used for and how far it reaches is in [[ipv4-broadcast_en|IPv4 Broadcast]]; how routing tables use prefixes is in [[routing-tables-and-route-selection_en|Routing Tables and Route Selection]].
+This note explains how a prefix divides an IPv4 address into a network part and a host part, and how to calculate the network address, the broadcast address and the usable host range of any subnet. The address kinds (public, private, special-purpose) are in [[ipv4-addresses_en|IV.A.01 IPv4 Addresses]]; what broadcast is used for and how far it reaches is in [[ipv4-broadcast_en|IV.A.03 IPv4 Broadcast]]; how routing tables use prefixes is in [[routing-tables-and-route-selection_en|IV.B.03 Routing Tables and Route Selection]].
 
 ## 1. Why subnets
 
@@ -21,7 +21,7 @@ A subnet (subnetwork) divides an address space into smaller networks, which make
 └── 10.30.0.0/16   storage pool
 ```
 
-A larger pool can be subdivided further; it does not have to become one LAN. How an administrator chooses such pools is in [[site-network-design_en#2. An address plan for an HPC and AI cluster|Site Network Design, section 2]]. Subnetting by itself does not create access control; see [[firewalls-and-dmz_en#5. Subnets and VLANs do not isolate by themselves|Firewalls, section 5]].
+A larger pool can be subdivided further; it does not have to become one LAN. How an administrator chooses such pools is in [[site-network-design_en#2. An address plan for an HPC and AI cluster|IV.D.01 Site Network Design, section 2]]. Subnetting by itself does not create access control; see [[firewalls-and-dmz_en#5. Subnets and VLANs do not isolate by themselves|IV.G.01 Firewalls, section 5]].
 
 ## 2. CIDR notation and prefix length
 
@@ -75,7 +75,7 @@ Broadcast:        192.168.1.255
 
 An ordinary `/24` therefore has 256 addresses, of which usually `256 − 2 = 254` can be assigned to interfaces, and the gateway interface takes one of those. Gateways are often `.1`, but that is a convention, not a protocol rule.
 
-Keep "host address/prefix" and "network address/prefix" apart: `192.168.1.100/24` describes an interface's configuration, `192.168.1.0/24` the network it belongs to. Routers and Linux routing tables use the latter to describe whole blocks of destinations: `192.168.8.0/21 dev eth0` means "every destination in `192.168.8.0/21` is reached directly through `eth0`" (see [[routing-tables-and-route-selection_en#2. Connected routes|connected routes]]). Internet routing is likewise organized by prefix rather than by individual address; see [[internet-routing-isps-as-and-bgp_en#4. Why the Internet routes by prefix|Internet Routing, section 4]].
+Keep "host address/prefix" and "network address/prefix" apart: `192.168.1.100/24` describes an interface's configuration, `192.168.1.0/24` the network it belongs to. Routers and Linux routing tables use the latter to describe whole blocks of destinations: `192.168.8.0/21 dev eth0` means "every destination in `192.168.8.0/21` is reached directly through `eth0`" (see [[routing-tables-and-route-selection_en#2. Connected routes|IV.B.03 connected routes]]). Internet routing is likewise organized by prefix rather than by individual address; see [[internet-routing-isps-as-and-bgp_en#4. Why the Internet routes by prefix|IV.C.03 Internet Routing, section 4]].
 
 ## 4. Worked example: a prefix that is not a whole octet
 

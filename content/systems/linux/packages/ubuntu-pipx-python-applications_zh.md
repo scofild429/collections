@@ -1,12 +1,12 @@
 ---
-title: "用 pipx 安装 Python 命令行应用"
+title: "VII.D.02 用 pipx 安装 Python 命令行应用"
 unlisted: true
 permalink: notes/linux_handbook/ubuntu_pipx_python_applications_zh
 ---
 
-[[ubuntu-pipx-python-applications_en|English]] · [[systems/linux/packages/index|软件包管理]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[ubuntu-pipx-python-applications_en|VII.D.02 English]] · [[systems/linux/packages/index|VII.D.00 软件包管理]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
-在 Ubuntu 26.04 上用 `pipx` 安装 Python 命令行应用，以 Ansible 为例。系统软件包来自 APT（[[ubuntu-apt-package-management_zh|APT 软件包管理]]）；Ansible 本身的用法见 [[ansible-overview_zh|Ansible 总览]]，为它准备 SSH 密钥见 [[ssh-key-mesh-for-ansible-and-hpc_zh|Ansible 与 HPC 的 SSH 密钥网络]]。
+在 Ubuntu 26.04 上用 `pipx` 安装 Python 命令行应用，以 Ansible 为例。系统软件包来自 APT（[[ubuntu-apt-package-management_zh|VII.D.01 APT 软件包管理]]）；Ansible 本身的用法见 [[ansible-overview_zh|III.A.01 Ansible 总览]]，为它准备 SSH 密钥见 [[ssh-key-mesh-for-ansible-and-hpc_zh|VI.D.03 Ansible 与 HPC 的 SSH 密钥网络]]。
 
 ## 1. pipx 是什么
 

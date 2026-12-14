@@ -1,10 +1,10 @@
 ---
-title: "用 Kubo 使用 IPFS"
+title: "III.F.01 用 Kubo 使用 IPFS"
 unlisted: true
 permalink: notes/linux_handbook/ipfs_kubo_basics_zh
 ---
 
-[[ipfs-kubo-basics_en|English]] · [[infrastructure/storage/ipfs/index|IPFS]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[ipfs-kubo-basics_en|III.F.01 English]] · [[infrastructure/storage/ipfs/index|III.F.00 IPFS]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
 用 Kubo（IPFS 的参考实现，原名 go-ipfs）运行本地 IPFS 节点，按 CID 添加和读取内容，以及发布一个稳定的 IPNS 名称。参见 [Kubo CLI](https://docs.ipfs.tech/reference/kubo/cli/)。
 

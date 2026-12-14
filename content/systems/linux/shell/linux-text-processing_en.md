@@ -1,11 +1,11 @@
 ---
-title: "Text Processing: grep, sort, awk and sed"
+title: "VII.E.02 Text Processing: grep, sort, awk and sed"
 permalink: notes/linux_handbook/linux_text_processing_en
 ---
 
-[[linux-text-processing_zh|中文版]] · [[systems/linux/shell/index|Linux shell]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[linux-text-processing_zh|VII.E.02 中文版]] · [[systems/linux/shell/index|VII.E.00 Linux shell]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
-Searching, sorting and de-duplicating text on the command line, replacing text across many files safely, and a `sed` quick reference. Finding files by name is in [[linux-file-management_en#1. Find files and check disk usage|Files §1]]; sending output into files is in [[linux-shell-redirection-and-terminal_en#1. Redirection|Redirection]].
+Searching, sorting and de-duplicating text on the command line, replacing text across many files safely, and a `sed` quick reference. Finding files by name is in [[linux-file-management_en#1. Find files and check disk usage|VII.E.01 Files §1]]; sending output into files is in [[linux-shell-redirection-and-terminal_en#1. Redirection|VII.E.03 Redirection]].
 
 ## 1. Search, sort and deduplicate
 

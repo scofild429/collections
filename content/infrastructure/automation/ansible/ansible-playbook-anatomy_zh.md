@@ -1,14 +1,14 @@
 ---
-title: "Ansible Playbook 结构"
+title: "III.A.04 Ansible Playbook 结构"
 unlisted: true
 permalink: infra/ansible/ansible_playbook_anatomy_zh
 ---
 
-[[ansible-playbook-anatomy_en|English]] · [[infrastructure/automation/ansible/index|Ansible]] · [[ansible-overview_zh|Ansible 总览]]
+[[ansible-playbook-anatomy_en|III.A.04 English]] · [[infrastructure/automation/ansible/index|III.A.00 Ansible]] · [[ansible-overview_zh|III.A.01 Ansible 总览]]
 
-Playbook 是一个 YAML 文件，但其中的每一行并不是同一类东西。本篇说明谁包含谁（playbook → play → block → task）、哪个关键字可以出现在哪一层，以及**四部分模型**：把任务中的每一行归为元数据、操作、执行或能力。对应海报面板 C 和 D。Playbook 运行时发生了什么，见 [[ansible-play-execution-and-results_zh|Play 执行与结果]]。
+Playbook 是一个 YAML 文件，但其中的每一行并不是同一类东西。本篇说明谁包含谁（playbook → play → block → task）、哪个关键字可以出现在哪一层，以及**四部分模型**：把任务中的每一行归为元数据、操作、执行或能力。对应海报面板 C 和 D。Playbook 运行时发生了什么，见 [[ansible-play-execution-and-results_zh|III.A.06 Play 执行与结果]]。
 
-![海报面板 C 和 D：playbook 结构与四部分模型（英文）](ansible_summary_a3_page1.svg)
+![III.A.02 海报面板 C 和 D：playbook 结构与四部分模型（英文）](ansible_summary_a3_page1.svg)
 
 ## 1. 包含关系：playbook、play、block、task
 
@@ -32,9 +32,9 @@ flowchart TD
 | **Play** | 把一组主机映射到一个有序的工作列表，例如 `- name: Prepare HPC workers` |
 | Play 关键字 | *在哪里*、*怎样*：`hosts`、`become`、`gather_facts`、`vars`、`vars_files`、`serial`、`strategy`、`environment`、`tags`。它们成为 play 内部所有内容的默认值 |
 | `pre_tasks:` | 必须在角色之前运行的任务 |
-| `roles:` | 每个角色 = 打包好的任务 + handler + 模板 + 文件 + 默认变量（[[ansible-roles_zh\|角色]]） |
+| `roles:` | 每个角色 = 打包好的任务 + handler + 模板 + 文件 + 默认变量（[[ansible-roles_zh\|III.A.11 角色]]） |
 | `tasks:` | 主任务列表，在 play 的每台主机上按顺序运行 |
-| **Block**（可选） | `block:` 把任务分成一组，共享 `when`、`become`、`tags`；`rescue:` 只在 block 失败时运行，`always:` 无论如何都运行（[[ansible-task-keywords-and-error-handling_zh#2. 用 block、rescue 和 always 处理错误\|错误处理]]） |
+| **Block**（可选） | `block:` 把任务分成一组，共享 `when`、`become`、`tags`；`rescue:` 只在 block 失败时运行，`always:` 无论如何都运行（[[ansible-task-keywords-and-error-handling_zh#2. 用 block、rescue 和 always 处理错误\|III.A.08 错误处理]]） |
 | **Task** | 恰好调用一个模块；任务严格按顺序运行 |
 | `post_tasks:` | 在主列表之后运行的任务 |
 | `handlers:` | 只有被**changed** 的任务通知时才运行，在下一次刷新时只运行一次 |
@@ -65,7 +65,7 @@ flowchart TD
 | **play、block、task 都可以** | `name`、`become`、`vars`、`tags`、`environment`、`check_mode`、`diff`、`no_log`、`ignore_errors`、`any_errors_fatal`、`run_once`、`throttle`、`timeout`、`connection`、`remote_user`、`module_defaults` |
 | **不能用在 play 上** | `when`、`delegate_to`：可用于角色、block 和 task |
 
-在 play、角色或 block 上设置的值是其内部每个任务的**默认值**；任务自己的值优先。block 或角色上的 `when` 和 `tags` 会应用到其中的每个任务。每个任务关键字的作用见 [[ansible-task-keywords-and-error-handling_zh#1. 按用途划分的任务关键字|任务关键字]]。
+在 play、角色或 block 上设置的值是其内部每个任务的**默认值**；任务自己的值优先。block 或角色上的 `when` 和 `tags` 会应用到其中的每个任务。每个任务关键字的作用见 [[ansible-task-keywords-and-error-handling_zh#1. 按用途划分的任务关键字|III.A.08 任务关键字]]。
 
 ## 3. 四部分模型
 
@@ -76,7 +76,7 @@ flowchart TD
 | **1 元数据** | 这个 play 或任务叫什么？ | `name:` | 只起标签作用的关键字。会出现在输出中；`notify` 和 `--start-at-task` 按它匹配 |
 | **2 操作** | 要做什么，用哪些输入？ | `ansible.builtin.package:` 及 `name`、`state`、`use` | **模块**及其**参数**，参数缩进在模块之下 |
 | **3 执行** | 在哪些主机上、何时、怎样、以谁的身份运行，结果怎么处理？ | `hosts`、`become`、`when`、`loop`、`register`、`notify`、`tags`、`check_mode`、`diff` | play、block 和 task 的**关键字**，与模块名同一缩进 |
-| **4 能力** | 选用的模块是否支持我要用的功能？ | 什么都不写。你去查 `check_mode`、`diff_mode`、`async`、`platform` … | 模块文档：`ansible-doc MODULE` 的 **ATTRIBUTES** 部分（[[ansible-modules_zh#7. 属性：模块支持什么\|属性]]） |
+| **4 能力** | 选用的模块是否支持我要用的功能？ | 什么都不写。你去查 `check_mode`、`diff_mode`、`async`、`platform` … | 模块文档：`ansible-doc MODULE` 的 **ATTRIBUTES** 部分（[[ansible-modules_zh#7. 属性：模块支持什么\|III.A.05 属性]]） |
 
 这四部分是一种分类方法，并不是四个 YAML 块。真正的结构是第 1 节中的包含关系。
 
@@ -93,7 +93,7 @@ flowchart TD
   tags: [packages]                             # 3 关键字：可用 --tags packages 选中
 ```
 
-一个**操作**就是一个模块加上它的参数值。`state:` 通常决定结果：软件包用 `present` / `absent` / `latest`，文件用 `directory` / `link` / `absent`，服务用 `started` / `stopped` / `restarted`。模块名是 FQCN（`ansible.builtin.package` = 命名空间 . 集合 . 模块；见 [[ansible-modules_zh#2. 完全限定集合名（FQCN）|FQCN]]）。
+一个**操作**就是一个模块加上它的参数值。`state:` 通常决定结果：软件包用 `present` / `absent` / `latest`，文件用 `directory` / `link` / `absent`，服务用 `started` / `stopped` / `restarted`。模块名是 FQCN（`ansible.builtin.package` = 命名空间 . 集合 . 模块；见 [[ansible-modules_zh#2. 完全限定集合名（FQCN）|III.A.05 FQCN]]）。
 
 ## 5. 完整示例（install.yml）
 

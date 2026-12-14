@@ -1,9 +1,9 @@
 ---
-title: "PDF Tools on Linux"
+title: "VII.G.01 PDF Tools on Linux"
 permalink: notes/linux_handbook/linux_pdf_tools_en
 ---
 
-[[linux-pdf-tools_zh|中文版]] · [[systems/linux/applications/index|Linux applications]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[linux-pdf-tools_zh|VII.G.01 中文版]] · [[systems/linux/applications/index|VII.G.00 Linux applications]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
 Programs for reading, annotating, and rewriting PDFs on Ubuntu: three viewers/annotators, my own Okular key bindings, and Ghostscript for repairing or shrinking files.
 

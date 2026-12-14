@@ -1,16 +1,16 @@
 ---
-title: "FreeIPA Certificate Authority (Dogtag) on Rocky Linux 10"
+title: "VI.E.08 FreeIPA Certificate Authority (Dogtag) on Rocky Linux 10"
 aliases:
   - IdM CA
   - Dogtag CA
 permalink: infra/ssh_freeipa_and_kubernetes/freeipa_certificate_authority_en
 ---
 
-[[freeipa-certificate-authority_zh|中文版]] · [[security/access/freeipa/index|FreeIPA]] · [[identity-and-pki-overview_en|Identity and PKI Overview]]
+[[freeipa-certificate-authority_zh|VI.E.08 中文版]] · [[security/access/freeipa/index|VI.E.00 FreeIPA]] · [[identity-and-pki-overview_en|VI.A.01 Identity and PKI Overview]]
 
-FreeIPA's integrated CA is a Dogtag PKI instance that runs on every IdM server installed with the CA role. This note covers what the installer builds, how other machines come to trust it, how to issue, restrict, renew and revoke certificates, and how to recover when certificates have expired. The general concepts (CSR, chain, trust store, revocation) are in [[pki-and-x509-certificates_en|PKI and X.509 Certificates]]; installing the CA is in [[freeipa-server-installation_en|Server Installation]]; distributing its certificate into Kubernetes is in [[kubernetes-trust-freeipa-ca_en|Kubernetes: Trusting the FreeIPA CA]].
+FreeIPA's integrated CA is a Dogtag PKI instance that runs on every IdM server installed with the CA role. This note covers what the installer builds, how other machines come to trust it, how to issue, restrict, renew and revoke certificates, and how to recover when certificates have expired. The general concepts (CSR, chain, trust store, revocation) are in [[pki-and-x509-certificates_en|VI.A.04 PKI and X.509 Certificates]]; installing the CA is in [[freeipa-server-installation_en|VI.E.03 Server Installation]]; distributing its certificate into Kubernetes is in [[kubernetes-trust-freeipa-ca_en|VI.F.01 Kubernetes: Trusting the FreeIPA CA]].
 
-![FreeIPA CA to Kubernetes workflow (A3). Phases 2–4 (create the CA, verify it, bootstrap trust) and the lifecycle loop in band B are the subject of this note](freeipa_ca_kubernetes_workflow_a3.svg)
+![VI.E.09 FreeIPA CA to Kubernetes workflow (A3). Phases 2–4 (create the CA, verify it, bootstrap trust) and the lifecycle loop in band B are the subject of this note](freeipa_ca_kubernetes_workflow_a3.svg)
 
 Our domain: integrated **self-signed root** `CN=IDM.EXAMPLE.COM Root CA,O=IDM.EXAMPLE.COM`, CA servers `ipa01` (renewal server, CRL publisher) and `ipa02`, all in `idm.example.com`.
 
@@ -24,7 +24,7 @@ The mode is chosen at installation and decides who the root of trust is.
 | **Integrated, externally signed** (`--external-ca`) | Dogtag with its own key, its certificate signed by an organisational CA | The organisational root (often already present) | Central PKI policy permits subordinate CAs |
 | **CA-less** (certificate files, no `--no-ca` option) | No CA; you supply the HTTP and LDAP certificates | Whatever CA issued them | Issuance is managed elsewhere; IdM cannot issue host or workload certificates |
 
-Installation commands for each mode are in [[freeipa-server-installation_en#8. Other installation scenarios|Server Installation §8]]. The integrated CA cannot be removed later. A self-signed IdM CA can later be re-signed by an organisational CA, and an externally signed one can become self-signed (section 11). A CA can be added to a CA-less deployment with `ipa-ca-install`.
+Installation commands for each mode are in [[freeipa-server-installation_en#8. Other installation scenarios|VI.E.03 Server Installation §8]]. The integrated CA cannot be removed later. A self-signed IdM CA can later be re-signed by an organisational CA, and an externally signed one can become self-signed (section 11). A CA can be added to a CA-less deployment with `ipa-ca-install`.
 
 ## 2. How the IdM CA is built
 
@@ -59,7 +59,7 @@ Installation commands for each mode are in [[freeipa-server-installation_en#8. O
 - CRL: `http://ipa-ca.idm.example.com/ipa/crl/MasterCRL.bin`
 - OCSP: `http://ipa-ca.idm.example.com/ca/ocsp`
 
-`ipa-ca.idm.example.com` must resolve to every CA server ([[freeipa-dns-records_en#5. System records: SRV, TXT and ipa-ca|DNS Records]]).
+`ipa-ca.idm.example.com` must resolve to every CA server ([[freeipa-dns-records_en#5. System records: SRV, TXT and ipa-ca|VI.E.02 DNS Records]]).
 
 **Default lifetimes:**
 
@@ -122,7 +122,7 @@ ipa server-del ipa01.idm.example.com                            # on ipa02
 sudo ipa-server-install --uninstall                             # on ipa01
 ```
 
-The general procedure for removing a server is in [[freeipa-replicas-and-topology_en|Replicas and Topology]].
+The general procedure for removing a server is in [[freeipa-replicas-and-topology_en|VI.E.04 Replicas and Topology]].
 
 ## 5. Bootstrap trust in the IdM CA
 
@@ -144,11 +144,11 @@ curl -sS --cacert ./freeipa-ca.crt -o /dev/null -w '%{http_code}\n' https://ipa0
 echo "curl exit code: $?"
 ```
 
-- Exit code 0 means TLS succeeded, whatever the HTTP status (a redirect or 401 is still a TLS success, and still no login). A certificate failure prints `000` and exit code 60 ([[tls-handshake-and-verification_en#5.3 Error messages and what they mean|TLS errors]]).
+- Exit code 0 means TLS succeeded, whatever the HTTP status (a redirect or 401 is still a TLS success, and still no login). A certificate failure prints `000` and exit code 60 ([[tls-handshake-and-verification_en#5.3 Error messages and what they mean|VI.B.01 TLS errors]]).
 - Never trust a file freshly downloaded over unverified HTTPS. For a bundle, authenticate the whole file and check every certificate in it, not just the first fingerprint.
-- To trust the CA system-wide on a non-enrolled machine, install it as an anchor with `update-ca-trust` (Rocky) or `update-ca-certificates` (Ubuntu), as shown in [[pki-and-x509-certificates_en#7. Trust store versus CA server|PKI §7]]. A global anchor extends what the whole machine trusts, so prefer application-specific trust (`--cacert`, `REQUESTS_CA_BUNDLE`, a Java truststore) where that is enough.
-- Installing the CA certificate does not enrol the host: no SSSD, no keytab, no IdM users. That is [[freeipa-client-enrollment_en|Client Enrollment]].
-- **Kubernetes** consumes the same verified file through a ConfigMap: [[kubernetes-trust-freeipa-ca_en|Kubernetes: Trusting the FreeIPA CA]].
+- To trust the CA system-wide on a non-enrolled machine, install it as an anchor with `update-ca-trust` (Rocky) or `update-ca-certificates` (Ubuntu), as shown in [[pki-and-x509-certificates_en#7. Trust store versus CA server|VI.A.04 PKI §7]]. A global anchor extends what the whole machine trusts, so prefer application-specific trust (`--cacert`, `REQUESTS_CA_BUNDLE`, a Java truststore) where that is enough.
+- Installing the CA certificate does not enrol the host: no SSSD, no keytab, no IdM users. That is [[freeipa-client-enrollment_en|VI.E.05 Client Enrollment]].
+- **Kubernetes** consumes the same verified file through a ConfigMap: [[kubernetes-trust-freeipa-ca_en|VI.F.01 Kubernetes: Trusting the FreeIPA CA]].
 
 ## 6. Issuing certificates
 
@@ -207,7 +207,7 @@ ipa cert-request app.csr --principal=HTTP/app.idm.example.com --certificate-out=
 openssl x509 -in app.crt -noout -subject -issuer -ext subjectAltName -dates
 ```
 
-Create the CSR where the key will be used; never copy service private keys to IdM servers. Add `--profile-id=…` for another profile and `--ca=…` for a sub-CA. This is the path for a Kubernetes workload that needs its own IdM certificate: [[kubernetes-workload-certificates_en|Kubernetes Workload Certificates]].
+Create the CSR where the key will be used; never copy service private keys to IdM servers. Add `--profile-id=…` for another profile and `--ca=…` for a sub-CA. This is the path for a Kubernetes workload that needs its own IdM certificate: [[kubernetes-workload-certificates_en|VI.F.02 Kubernetes Workload Certificates]].
 
 ### 6.3 Find, export, revoke
 
@@ -253,7 +253,7 @@ ipa caacl-show svc90d_acl
 ipa cert-request app.csr --principal=HTTP/app.idm.example.com --profile-id=svc90d
 ```
 
-Example: S/MIME user certificates ([[smime-email-encryption_en|S/MIME]]). Copy a profile, set the extended key usage to email protection (`policyset.serverCertSet.7.default.params.exKeyUsageOIDs=1.3.6.1.5.5.7.3.4`), import it as `smime`, then grant it to a group:
+Example: S/MIME user certificates ([[smime-email-encryption_en|VI.A.06 S/MIME]]). Copy a profile, set the extended key usage to email protection (`policyset.serverCertSet.7.default.params.exKeyUsageOIDs=1.3.6.1.5.5.7.3.4`), import it as `smime`, then grant it to a group:
 
 ```bash
 ipa caacl-add smime_acl
@@ -308,7 +308,7 @@ sudo certbot certonly --standalone \
 
 - An enrolled client already trusts the IdM CA. On a non-enrolled machine, point the ACME client at the CA file first (for certbot: `REQUESTS_CA_BUNDLE=/etc/ipa/ca.crt` in root's environment).
 - ACME authorises by demonstrated control of the **DNS name**, not by Kerberos identity. Restrict who can reach the ACME endpoint if that matters in your network.
-- In Kubernetes, a cert-manager ACME issuer points at the same directory URL ([[kubernetes-workload-certificates_en|Workload Certificates]]).
+- In Kubernetes, a cert-manager ACME issuer points at the same directory URL ([[kubernetes-workload-certificates_en|VI.F.02 Workload Certificates]]).
 
 ## 10. Random serial numbers and pruning
 
@@ -327,7 +327,7 @@ With **RSNv3**, the default for a new CA in FreeIPA 4.13 and therefore on Rocky 
 | A leaf private key compromised | `ipa cert-revoke SERIAL --revocation-reason=1`, new key and certificate, investigate | No |
 | The CA private key compromised | Incident plan: new CA, re-issue everything, remove the old anchor everywhere | Yes, urgently |
 
-"Non-enrolled copies" are Kubernetes ConfigMaps ([[kubernetes-trust-freeipa-ca_en|Kubernetes trust]]), Java truststores, container images that embed the CA, and browsers on non-enrolled machines. Distribute a new CA certificate **before** anything is issued by it, and keep the old one in bundles until every server presents a leaf from the new CA.
+"Non-enrolled copies" are Kubernetes ConfigMaps ([[kubernetes-trust-freeipa-ca_en|VI.F.01 Kubernetes trust]]), Java truststores, container images that embed the CA, and browsers on non-enrolled machines. Distribute a new CA certificate **before** anything is issued by it, and keep the old one in bundles until every server presents a leaf from the new CA.
 
 ### 11.2 Renewing
 
@@ -440,7 +440,7 @@ openssl x509 -in /etc/ipa/ca.crt -noout -checkend 31536000 \
 openssl x509 -in app.crt -noout -checkend 2592000 || echo "app.crt expires within 30 days"
 ```
 
-`-checkend N` exits 0 if the certificate is still valid N seconds from now. Also keep the renewal server healthy and replicating (section 4). The healthcheck timer and alerting are set up in [[freeipa-operations_en|Operations]].
+`-checkend N` exits 0 if the certificate is still valid N seconds from now. Also keep the renewal server healthy and replicating (section 4). The healthcheck timer and alerting are set up in [[freeipa-operations_en|VI.E.10 Operations]].
 
 ## 15. KRA and vaults
 

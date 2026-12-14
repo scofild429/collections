@@ -1,11 +1,11 @@
 ---
-title: "Storage Devices: HDD, SSD and NVMe"
+title: "II.D.01 Storage Devices: HDD, SSD and NVMe"
 permalink: notes/hpc/hpc_storage_devices_hdd_ssd_nvme_en
 ---
 
-[[hpc-storage-devices-hdd-ssd-nvme_zh|中文版]] · [[computing/hpc/storage-io/index|Storage I/O]] · [[hpc-overview_en|HPC Overview]]
+[[hpc-storage-devices-hdd-ssd-nvme_zh|II.D.01 中文版]] · [[computing/hpc/storage-io/index|II.D.00 Storage I/O]] · [[hpc-overview_en|II.A.01 HPC Overview]]
 
-The single drives that every storage system is built from: how fast each kind is, and why NVMe beats SATA by more than its link speed. How many drives and servers are combined into one shared filesystem is in [[hpc-parallel-file-systems_en|Parallel File Systems]].
+The single drives that every storage system is built from: how fast each kind is, and why NVMe beats SATA by more than its link speed. How many drives and servers are combined into one shared filesystem is in [[hpc-parallel-file-systems_en|II.D.02 Parallel File Systems]].
 
 ## 1. Medium versus interface
 
@@ -35,7 +35,7 @@ The drive transfers data by **DMA**, but it is still block storage: it is not lo
 
 ## 4. NVMe over Fabrics
 
-**NVMe over Fabrics (NVMe-oF)** carries the same protocol over a network (RDMA over InfiniBand or [[rdma-roce-overview_en|RoCE]], TCP, or Fibre Channel), so remote flash behaves almost like a local drive. See [NVM Express specifications](https://nvmexpress.org/specifications/).
+**NVMe over Fabrics (NVMe-oF)** carries the same protocol over a network (RDMA over InfiniBand or [[rdma-roce-overview_en|IV.K.01 RoCE]], TCP, or Fibre Channel), so remote flash behaves almost like a local drive. See [NVM Express specifications](https://nvmexpress.org/specifications/).
 
 ## 5. Rule of thumb
 

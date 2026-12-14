@@ -1,11 +1,11 @@
 ---
-title: "POSIX Threads (pthreads)"
+title: "V.A.04 POSIX Threads (pthreads)"
 permalink: notes/linux_handbook/c_posix_threads_en
 ---
 
-[[c-posix-threads_zh|中文版]] · [[programming/languages/c/index|C systems programming]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[c-posix-threads_zh|V.A.04 中文版]] · [[programming/languages/c/index|V.A.00 C systems programming]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
-Threads of one process share its memory, so they need locks to coordinate. This note lists the pthread functions and the three lock types (mutex, condition variable, read-write lock), with thread attributes and lock-free atomics at the end. Communication **between** processes is in [[linux-ipc-mechanisms_en|IPC Mechanisms]]; why cache coherence alone doesn't make shared data safe is in [[hpc-numa-and-cache-coherence_en#3. Cache coherence and false sharing|NUMA and Cache Coherence §3]]. Spreading a computation over many cores with OpenMP directives or MPI processes, instead of managing threads by hand, is in [[hpc-openmp-and-mpi_en|OpenMP and MPI]].
+Threads of one process share its memory, so they need locks to coordinate. This note lists the pthread functions and the three lock types (mutex, condition variable, read-write lock), with thread attributes and lock-free atomics at the end. Communication **between** processes is in [[linux-ipc-mechanisms_en|V.A.03 IPC Mechanisms]]; why cache coherence alone doesn't make shared data safe is in [[hpc-numa-and-cache-coherence_en#3. Cache coherence and false sharing|II.B.02 NUMA and Cache Coherence §3]]. Spreading a computation over many cores with OpenMP directives or MPI processes, instead of managing threads by hand, is in [[hpc-openmp-and-mpi_en|II.C.01 OpenMP and MPI]].
 
 Compile and link with `-pthread`. Most pthread functions **return** an error number (0 = success) instead of setting `errno`; check it in real code. The snippets below assume `#include <pthread.h>`, a `pthread_t tid`, and a thread function `void *func(void *arg)`.
 
@@ -25,10 +25,10 @@ Which synchronization tool to use:
 
 | Need | Tool | Section |
 |---|---|---|
-| One thread at a time in a critical section | Mutex | [[#2. Mutex\|§2]] |
-| Wait until some condition becomes true | Condition variable + mutex | [[#3. Condition variable\|§3]] |
-| Many readers *or* one writer | Read-write lock | [[#4. Read-write lock\|§4]] |
-| A simple shared counter or flag | C11 atomic | [[#6. Atomics instead of locks\|§6]] |
+| One thread at a time in a critical section | Mutex | [[#2. Mutex\|V.A.04 §2]] |
+| Wait until some condition becomes true | Condition variable + mutex | [[#3. Condition variable\|V.A.04 §3]] |
+| Many readers *or* one writer | Read-write lock | [[#4. Read-write lock\|V.A.04 §4]] |
+| A simple shared counter or flag | C11 atomic | [[#6. Atomics instead of locks\|V.A.04 §6]] |
 
 ## 2. Mutex
 

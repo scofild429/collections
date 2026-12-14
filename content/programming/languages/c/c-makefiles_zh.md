@@ -1,12 +1,12 @@
 ---
-title: "Makefile"
+title: "V.A.02 Makefile"
 unlisted: true
 permalink: notes/linux_handbook/c_makefiles_zh
 ---
 
-[[c-makefiles_en|English]] · [[programming/languages/c/index|C 系统编程]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[c-makefiles_en|V.A.02 English]] · [[programming/languages/c/index|V.A.00 C 系统编程]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
-`make` 只重新执行输入发生变化的构建步骤。本篇用三种方式构建同一个小型 C 程序，从最简单的 Makefile 到能自动查找源文件并跟踪头文件的版本。编译器命令本身见 [[c-gcc-and-libraries_zh|GCC 与库]]。
+`make` 只重新执行输入发生变化的构建步骤。本篇用三种方式构建同一个小型 C 程序，从最简单的 Makefile 到能自动查找源文件并跟踪头文件的版本。编译器命令本身见 [[c-gcc-and-libraries_zh|V.A.01 GCC 与库]]。
 
 ## 1. 规则
 

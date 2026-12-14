@@ -1,11 +1,11 @@
 ---
-title: "LDAP Login Code in Python, Java and Go"
+title: "VI.G.18 LDAP Login Code in Python, Java and Go"
 permalink: ldap/ldap_code_examples_en
 ---
 
-[[ldap-code-examples_zh|中文版]] · [[security/identity/ldap/index|LDAP]] · [[ldap-overview_en|LDAP Overview]]
+[[ldap-code-examples_zh|VI.G.18 中文版]] · [[security/identity/ldap/index|VI.G.00 LDAP]] · [[ldap-overview_en|VI.G.01 LDAP Overview]]
 
-The same logic written three ways: look up the user with the service account, bind with the user's password, then look up the groups. Each program follows the login flow in [[ldap-app-integration_en#2. The search-then-bind login flow|App Integration §2]] and fits the OpenLDAP-style [[ldap-sample-directory_en|example directory]]. For Active Directory (AD), replace `uid` with `sAMAccountName` and `entryUUID` with `objectGUID`; the groups can then be read straight from `memberOf`.
+The same logic written three ways: look up the user with the service account, bind with the user's password, then look up the groups. Each program follows the login flow in [[ldap-app-integration_en#2. The search-then-bind login flow|VI.G.17 App Integration §2]] and fits the OpenLDAP-style [[ldap-sample-directory_en|VI.G.11 example directory]]. For Active Directory (AD), replace `uid` with `sAMAccountName` and `entryUUID` with `objectGUID`; the groups can then be read straight from `memberOf`.
 
 Where each step of the login flow happens in the code:
 
@@ -245,4 +245,4 @@ func Login(username, password string) (*User, error) {
 For automated tests:
 
 - **Java:** use the in-memory directory server of the UnboundID LDAP SDK. Spring Boot's embedded LDAP is built on it.
-- **Other languages:** start an OpenLDAP container with Testcontainers and import LDIF files as test data ([[ldap-data-model_en#6. LDIF|Data Model §6]]).
+- **Other languages:** start an OpenLDAP container with Testcontainers and import LDIF files as test data ([[ldap-data-model_en#6. LDIF|VI.G.13 Data Model §6]]).

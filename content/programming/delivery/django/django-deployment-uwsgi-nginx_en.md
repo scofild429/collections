@@ -1,11 +1,11 @@
 ---
-title: "Deploy Django with uWSGI and Nginx"
+title: "V.E.01 Deploy Django with uWSGI and Nginx"
 permalink: notes/linux_handbook/django_deployment_uwsgi_nginx_en
 ---
 
-[[django-deployment-uwsgi-nginx_zh|中文版]] · [[programming/delivery/django/index|Django deployment]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[django-deployment-uwsgi-nginx_zh|V.E.01 中文版]] · [[programming/delivery/django/index|V.E.00 Django deployment]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
-A production setup for a Django project on Ubuntu: Nginx serves static files and forwards everything else over a Unix socket to uWSGI workers managed by systemd. Adding HTTPS afterwards is in [[linux-tls-certificates-in-practice_en#1. Public site: Let's Encrypt with Certbot|TLS Certificates §1]]. Reference: [uWSGI Django + Nginx tutorial](https://uwsgi-docs.readthedocs.io/en/latest/tutorials/Django_and_nginx.html).
+A production setup for a Django project on Ubuntu: Nginx serves static files and forwards everything else over a Unix socket to uWSGI workers managed by systemd. Adding HTTPS afterwards is in [[linux-tls-certificates-in-practice_en#1. Public site: Let's Encrypt with Certbot|VI.B.02 TLS Certificates §1]]. Reference: [uWSGI Django + Nginx tutorial](https://uwsgi-docs.readthedocs.io/en/latest/tutorials/Django_and_nginx.html).
 
 ## 1. Architecture
 
@@ -122,4 +122,4 @@ sudo nginx -t && sudo systemctl reload nginx
 journalctl -u uwsgi -f                    # follow the logs
 ```
 
-Add HTTPS before production ([[linux-tls-certificates-in-practice_en#1. Public site: Let's Encrypt with Certbot|TLS Certificates §1]]).
+Add HTTPS before production ([[linux-tls-certificates-in-practice_en#1. Public site: Let's Encrypt with Certbot|VI.B.02 TLS Certificates §1]]).

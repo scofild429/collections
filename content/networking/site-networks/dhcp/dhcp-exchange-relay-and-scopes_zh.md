@@ -1,12 +1,12 @@
 ---
-title: "DHCP：交互过程、中继与作用域选择"
+title: "IV.E.02 DHCP：交互过程、中继与作用域选择"
 unlisted: true
 permalink: vlan/dhcp_exchange_relay_and_scopes_zh
 ---
 
-[[dhcp-exchange-relay-and-scopes_en|English]] · [[networking/site-networks/dhcp/index|DHCP]] · [[networking/site-networks/vlans/index|VLAN 3032 笔记]]
+[[dhcp-exchange-relay-and-scopes_en|IV.E.02 English]] · [[networking/site-networks/dhcp/index|IV.E.00 DHCP]] · [[networking/site-networks/vlans/index|IV.F.00 VLAN 3032 笔记]]
 
-客户端只需要 `dhcp4: true`，最终却能从正确服务器的正确地址池拿到地址。本篇说明谁决定 VLAN 的子网、DORA 交互过程、广播怎样经中继找到服务器、服务器怎样选择作用域，以及客户端收到了什么。客户端收不到应答时如何排查见[[vlan-interface-dhcp-troubleshooting_zh|排查 VLAN 接口]]；netplan 一侧见 [[netplan-vlan-interface_zh#3. vlans 配置块|Netplan VLAN 接口第 3 节]]。基础知识，即每台主机需要的四项参数以及静态配置与 DHCP 的区别，见[[host-network-configuration-and-dhcp_zh|主机网络配置：静态地址与 DHCP]]。
+客户端只需要 `dhcp4: true`，最终却能从正确服务器的正确地址池拿到地址。本篇说明谁决定 VLAN 的子网、DORA 交互过程、广播怎样经中继找到服务器、服务器怎样选择作用域，以及客户端收到了什么。客户端收不到应答时如何排查见[[vlan-interface-dhcp-troubleshooting_zh|IV.F.06 排查 VLAN 接口]]；netplan 一侧见 [[netplan-vlan-interface_zh#3. vlans 配置块|IV.F.05 Netplan VLAN 接口第 3 节]]。基础知识，即每台主机需要的四项参数以及静态配置与 DHCP 的区别，见[[host-network-configuration-and-dhcp_zh|IV.E.01 主机网络配置：静态地址与 DHCP]]。
 
 ## 1. 谁决定 VLAN 的子网
 
@@ -93,7 +93,7 @@ host node01-ceph {
 ]
 ```
 
-netplan 中的 `dhcp-identifier: mac` 让客户端以 MAC 作为客户端 ID 发送，因此基于 MAC 的保留能够匹配（见 [[netplan-vlan-interface_zh#3. vlans 配置块|Netplan 第 3 节]]）。
+netplan 中的 `dhcp-identifier: mac` 让客户端以 MAC 作为客户端 ID 发送，因此基于 MAC 的保留能够匹配（见 [[netplan-vlan-interface_zh#3. vlans 配置块|IV.F.05 Netplan 第 3 节]]）。
 
 ## 7. 客户端知道什么、收到什么
 

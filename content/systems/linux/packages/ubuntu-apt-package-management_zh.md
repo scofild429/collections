@@ -1,12 +1,12 @@
 ---
-title: "APT 软件包管理"
+title: "VII.D.01 APT 软件包管理"
 unlisted: true
 permalink: notes/linux_handbook/ubuntu_apt_package_management_zh
 ---
 
-[[ubuntu-apt-package-management_en|English]] · [[systems/linux/packages/index|软件包管理]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[ubuntu-apt-package-management_en|VII.D.01 English]] · [[systems/linux/packages/index|VII.D.00 软件包管理]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
-本篇介绍在 Ubuntu 上用 APT 安装、查看和删除软件，以及 APT 报告锁错误或安装中途中断时怎么办。驱动有自己的工具：[[ubuntu-nvidia-drivers_zh|NVIDIA 驱动]]。Python 命令行应用用 [[ubuntu-pipx-python-applications_zh|pipx]] 安装。
+本篇介绍在 Ubuntu 上用 APT 安装、查看和删除软件，以及 APT 报告锁错误或安装中途中断时怎么办。驱动有自己的工具：[[ubuntu-nvidia-drivers_zh|VII.C.02 NVIDIA 驱动]]。Python 命令行应用用 [[ubuntu-pipx-python-applications_zh|VII.D.02 pipx]] 安装。
 
 ## 1. 日常命令
 

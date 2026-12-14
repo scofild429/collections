@@ -1,11 +1,11 @@
 ---
-title: "Hostname, Users and the Root Account"
+title: "VII.A.02 Hostname, Users and the Root Account"
 permalink: notes/linux_handbook/linux_hostname_and_users_en
 ---
 
-[[linux-hostname-and-users_zh|中文版]] · [[systems/linux/administration/index|Linux administration]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[linux-hostname-and-users_zh|VII.A.02 中文版]] · [[systems/linux/administration/index|VII.A.00 Linux administration]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
-Renaming the machine without breaking `sudo`, adding yourself to groups, and handling Ubuntu's locked root account. Centrally managed users (FreeIPA, SSSD) are a different topic, covered in [[linux-identity-sssd-nss-pam_en|Linux Identity: SSSD, NSS and PAM]].
+Renaming the machine without breaking `sudo`, adding yourself to groups, and handling Ubuntu's locked root account. Centrally managed users (FreeIPA, SSSD) are a different topic, covered in [[linux-identity-sssd-nss-pam_en|VI.I.01 Linux Identity: SSSD, NSS and PAM]].
 
 ## 1. Hostname
 

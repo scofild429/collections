@@ -1,11 +1,11 @@
 ---
-title: "SSH Client and Server"
+title: "VI.D.02 SSH Client and Server"
 permalink: notes/linux_handbook/linux_ssh_client_and_server_en
 ---
 
-[[linux-ssh-client-and-server_zh|中文版]] · [[security/access/ssh/index|SSH]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[linux-ssh-client-and-server_zh|VI.D.02 中文版]] · [[security/access/ssh/index|VI.D.00 SSH]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
-Day-to-day SSH on Ubuntu: key-based login, short host aliases, the agent, hardening `sshd`, and how I once got a GWDG cloud VM. Why SSH has host keys and user keys, and how SSH certificates work, is explained in [[ssh-host-and-user-keys_en|SSH Host and User Keys]].
+Day-to-day SSH on Ubuntu: key-based login, short host aliases, the agent, hardening `sshd`, and how I once got a GWDG cloud VM. Why SSH has host keys and user keys, and how SSH certificates work, is explained in [[ssh-host-and-user-keys_en|VI.D.01 SSH Host and User Keys]].
 
 ## 1. Keys and passwordless login
 
@@ -18,7 +18,7 @@ ssh user@host                            # now logs in with the key
 - `ssh-copy-id localhost` installs your key for logging into **your own machine** as the current user, which tools that SSH to `localhost` need (e.g. Hadoop, some MPI setups).
 - Key login fails silently if permissions are too open: `chmod 700 ~/.ssh` and `chmod 600 ~/.ssh/authorized_keys ~/.ssh/id_ed25519`.
 - For scripts, use keys with `ssh-agent`, never a literal password.
-- For a whole cluster, where every node must log in to every other node, distribute the keys with Ansible as in [[ssh-key-mesh-for-ansible-and-hpc_en|SSH Key Mesh for Ansible and HPC]].
+- For a whole cluster, where every node must log in to every other node, distribute the keys with Ansible as in [[ssh-key-mesh-for-ansible-and-hpc_en|VI.D.03 SSH Key Mesh for Ansible and HPC]].
 
 ## 2. Client config: short host names
 
@@ -68,7 +68,7 @@ sudo systemctl reload ssh
 ```
 
 - Ubuntu starts sshd through **socket activation** (`ssh.socket`). After changing `Port` or `ListenAddress`, run `sudo systemctl daemon-reload && sudo systemctl restart ssh.socket`.
-- If UFW is active, allow SSH before enabling it: [[linux-firewall-ufw-and-firewalld_en#2. UFW|Firewall §2]].
+- If UFW is active, allow SSH before enabling it: [[linux-firewall-ufw-and-firewalld_en#2. UFW|IV.G.02 Firewall §2]].
 
 ## 5. Example: GWDG cloud server (historical)
 

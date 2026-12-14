@@ -1,12 +1,12 @@
 ---
-title: "GPG 加密与签名"
+title: "VI.C.01 GPG 加密与签名"
 unlisted: true
 permalink: notes/linux_handbook/gpg_encryption_and_signing_zh
 ---
 
-[[gpg-encryption-and-signing_en|English]] · [[security/cryptography/file-encryption/index|文件加密]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[gpg-encryption-and-signing_en|VI.C.01 English]] · [[security/cryptography/file-encryption/index|VI.C.00 文件加密]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
-用 GnuPG 管理密钥、加密和解密文件、制作和检查签名的命令，包括在 Emacs 中完成同样工作的两个命令。TLS 证书是另一套公钥体系，见 [[linux-tls-certificates-in-practice_zh|TLS 证书实践]]。要让整个文件夹保持加密，用 [[linux-encrypted-folder-gocryptfs_zh|gocryptfs]]。`gpg -e` 在底层做了什么，即用一个随机密钥加密文件、再为每个接收方保护这个密钥，见[[cryptography-fundamentals_zh#6.2 混合加密|密码学基础第 6.2 节]]。
+用 GnuPG 管理密钥、加密和解密文件、制作和检查签名的命令，包括在 Emacs 中完成同样工作的两个命令。TLS 证书是另一套公钥体系，见 [[linux-tls-certificates-in-practice_zh|VI.B.02 TLS 证书实践]]。要让整个文件夹保持加密，用 [[linux-encrypted-folder-gocryptfs_zh|VI.C.02 gocryptfs]]。`gpg -e` 在底层做了什么，即用一个随机密钥加密文件、再为每个接收方保护这个密钥，见[[cryptography-fundamentals_zh#6.2 混合加密|VI.A.02 密码学基础第 6.2 节]]。
 
 ```mermaid
 flowchart LR

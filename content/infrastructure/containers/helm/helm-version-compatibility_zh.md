@@ -1,14 +1,14 @@
 ---
-title: "Helm 版本兼容性"
+title: "III.D.03 Helm 版本兼容性"
 unlisted: true
 permalink: infra/helm/helm_version_compatibility_zh
 ---
 
-[[helm-version-compatibility_en|English]] · [[infrastructure/containers/helm/index|Helm]] · [[helm-overview_zh|Helm 总览]]
+[[helm-version-compatibility_en|III.D.03 English]] · [[infrastructure/containers/helm/index|III.D.00 Helm]] · [[helm-overview_zh|III.D.01 Helm 总览]]
 
 在安装任何东西之前，先确认你连的是正确的集群，并确认 Kubernetes、kubectl、Helm、chart 和应用的版本能相互配合。它们是各自独立的版本号，要求的是*兼容*，而不是*相同*。本篇对应工作流程海报的步骤 ①、② 和“哪个版本号是哪个”方框。
 
-![Helm 工作流程海报（英文）：步骤 ①、② 和“Which number is which”方框](helm-workflow-a3.svg)
+![III.D.02 Helm 工作流程海报（英文）：步骤 ①、② 和“Which number is which”方框](helm-workflow-a3.svg)
 
 ## 1. 确认你连的是什么
 
@@ -38,7 +38,7 @@ helm version                       # Helm CLI 版本（以及它编译时所用�
 | Chart API | `v2` | chart 格式 |
 | 修订 | `1, 2, 3 …` | `helm history`、Secret `…vN` |
 
-每个术语的含义见[[helm-overview_zh#3. 术语|术语表]]。
+每个术语的含义见[[helm-overview_zh#3. 术语|III.D.01 术语表]]。
 
 ## 3. 兼容性规则
 
@@ -49,7 +49,7 @@ helm version                       # Helm CLI 版本（以及它编译时所用�
 | Helm ↔ chart | Helm 客户端必须理解 chart 格式（`apiVersion: v2` 适用于 Helm 3 和 4）以及 chart 用到的模板函数。chart 没有正式的“最低 Helm 版本”字段，请阅读 chart 的文档。 |
 | Chart ↔ Kubernetes | `Chart.yaml` 中的 `kubeVersion` 会在安装、升级和 template 时被 Helm **强制检查**。模板用到的 Kubernetes API 也必须在你的集群中存在。 |
 | Chart ↔ 应用 | chart 的默认 values 固定了容器镜像。多个 chart 版本可以包含同一个应用版本。 |
-| 配置 ↔ chart | 支持的键、默认值和 schema 会随 chart 版本变化。阅读更新日志和升级说明，并重新校验你的 values（[[helm-values-and-rendering_zh#4. Schema 校验\|schema 校验]]）。 |
+| 配置 ↔ chart | 支持的键、默认值和 schema 会随 chart 版本变化。阅读更新日志和升级说明，并重新校验你的 values（[[helm-values-and-rendering_zh#4. Schema 校验\|III.D.05 schema 校验]]）。 |
 
 ```mermaid
 flowchart LR
@@ -104,6 +104,6 @@ annotations:
 | 4.4.3 | 5.5.3 |
 | 4.4.5 | 5.5.5（2026-11-27 索引中的最新版） |
 
-**Release 修订**是第三个、毫不相关的计数器。它统计的是*你*对*你的*安装所做的变更（[[helm-history-rollback-and-uninstall_zh#2. 修订历史|修订历史]]）。
+**Release 修订**是第三个、毫不相关的计数器。它统计的是*你*对*你的*安装所做的变更（[[helm-history-rollback-and-uninstall_zh#2. 修订历史|III.D.08 修订历史]]）。
 
 参考：[Helm version skew](https://helm.sh/docs/topics/version_skew/)、[Kubernetes version skew policy](https://kubernetes.io/releases/version-skew-policy/)。

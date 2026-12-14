@@ -1,20 +1,20 @@
 ---
-title: "Ceph RBD Block Devices"
+title: "III.E.12 Ceph RBD Block Devices"
 permalink: ceph/ceph_rbd_block_devices_en
 ---
 
-[[ceph-rbd-block-devices_zh|中文版]] · [[infrastructure/storage/ceph/index|Ceph]] · [[ceph-overview_en|Ceph Overview]]
+[[ceph-rbd-block-devices_zh|III.E.12 中文版]] · [[infrastructure/storage/ceph/index|III.E.00 Ceph]] · [[ceph-overview_en|III.E.01 Ceph Overview]]
 
 RBD (RADOS Block Device) turns a pool into virtual disks: thin-provisioned images made of 4 MiB objects, with instant snapshots and copy-on-write clones. Only MONs and OSDs are involved (plus rbd-mirror for disaster recovery); clients are the kernel driver krbd, librbd (QEMU), rbd-nbd and the Ceph CSI driver. This note covers images, snapshots and clones, mapping an image on a Linux host, backups, and mirroring to a second cluster. It follows sections 11 and 12 of the *Ceph administration* sheet.
 
-![Ceph administration sheet, sections 11 and 12: RBD](ceph_commands.svg)
+![III.E.15 Ceph administration sheet, sections 11 and 12: RBD](ceph_commands.svg)
 
 ## 1. What RBD is
 
-- An image is a virtual disk striped over RADOS objects in one pool; objects exist only once written ([[ceph-data-placement_en#2. Objects|objects]]).
+- An image is a virtual disk striped over RADOS objects in one pool; objects exist only once written ([[ceph-data-placement_en#2. Objects|III.E.05 objects]]).
 - Block I/O goes straight from the client to the OSDs.
 - The client puts its own file system (ext4, XFS) on the image. That file system is not cluster-aware: **never mount one ext4 RBD image read-write on several hosts.** For shared directories use CephFS.
-- Through Kubernetes CSI, one PVC becomes one image `csi-vol-…`, access mode RWO ([[ceph-csi-on-kubernetes_en#6. CephFS and RBD through CSI|CephFS and RBD through CSI]]).
+- Through Kubernetes CSI, one PVC becomes one image `csi-vol-…`, access mode RWO ([[ceph-csi-on-kubernetes_en#6. CephFS and RBD through CSI|III.E.14 CephFS and RBD through CSI]]).
 
 ## 2. Images, snapshots and clones
 
@@ -37,7 +37,7 @@ Section 11: thin images, instant snapshots, COW clones.
 | `rbd trash mv POOL/IMG` | Deferred delete: `rbd trash restore` brings it back until the trash is purged |
 | `rbd rm POOL/IMG` | **Destroys data:** delete for good; refused with snapshots or watchers |
 
-An EC data pool needs `allow_ec_overwrites true` first ([[ceph-osd-pool-and-pg-administration_en#2. Pools, erasure coding and quotas|pool commands]]).
+An EC data pool needs `allow_ec_overwrites true` first ([[ceph-osd-pool-and-pg-administration_en#2. Pools, erasure coding and quotas|III.E.18 pool commands]]).
 
 ## 3. Mapping on a Linux client
 
@@ -48,7 +48,7 @@ An EC data pool needs `allow_ec_overwrites true` first ([[ceph-osd-pool-and-pg-a
 | `sudo rbd device unmap /dev/rbdN` | Detach the device; unmount its file system first |
 | `rbd lock ls POOL/IMG` | Lock holder. Stale after a crash: `rbd lock rm` |
 
-After `map`: `mkfs` once, then `mount` like any disk. An RBD user limited to one pool is created with `ceph auth get-or-create … 'profile rbd pool=POOL'` ([[ceph-access-control-and-cephx_en#8. Managing identities|managing identities]]).
+After `map`: `mkfs` once, then `mount` like any disk. An RBD user limited to one pool is created with `ceph auth get-or-create … 'profile rbd pool=POOL'` ([[ceph-access-control-and-cephx_en#8. Managing identities|III.E.07 managing identities]]).
 
 ## 4. Backups with export and export-diff
 
@@ -74,4 +74,4 @@ Section 12: mirroring = an asynchronous copy to a second cluster.
 
 ## 6. Performance
 
-`rbd perf image iostat POOL` shows live IOPS, throughput and latency per image. Benchmarking through librbd (`rbd bench`) is in [[ceph-cluster-operations_en#6. Monitoring, troubleshooting and benchmarks|monitoring and benchmarks]].
+`rbd perf image iostat POOL` shows live IOPS, throughput and latency per image. Benchmarking through librbd (`rbd bench`) is in [[ceph-cluster-operations_en#6. Monitoring, troubleshooting and benchmarks|III.E.17 monitoring and benchmarks]].

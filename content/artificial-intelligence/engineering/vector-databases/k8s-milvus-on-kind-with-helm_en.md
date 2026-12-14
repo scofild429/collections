@@ -1,11 +1,11 @@
 ---
-title: "Milvus on a Local kind Cluster with Helm"
+title: "I.H.03 Milvus on a Local kind Cluster with Helm"
 permalink: notes/kubernetes_and_docker/k8s_milvus_on_kind_with_helm_en
 ---
 
-[[k8s-milvus-on-kind-with-helm_zh|中文版]] · [[artificial-intelligence/engineering/vector-databases/index|Vector database labs]] · [[kubernetes-and-docker-overview_en|Kubernetes and Docker Overview]]
+[[k8s-milvus-on-kind-with-helm_zh|I.H.03 中文版]] · [[artificial-intelligence/engineering/vector-databases/index|I.H.00 Vector database labs]] · [[kubernetes-and-docker-overview_en|III.C.01 Kubernetes and Docker Overview]]
 
-A complete example: create a multi-node kind cluster on one machine, then install the Milvus vector database from a pinned Helm chart after reviewing its values. Helm itself (charts, releases, values) is explained in [[helm-overview_en|the Helm notes]]; the PVCs the chart creates are covered in [[k8s-volumes-and-persistent-storage_en|Volumes and Persistent Storage]]. Python examples that use the installed server are in [[milvus-labs_en|Milvus Labs]].
+A complete example: create a multi-node kind cluster on one machine, then install the Milvus vector database from a pinned Helm chart after reviewing its values. Helm itself (charts, releases, values) is explained in [[helm-overview_en|III.D.01 the Helm notes]]; the PVCs the chart creates are covered in [[k8s-volumes-and-persistent-storage_en|III.C.13 Volumes and Persistent Storage]]. Python examples that use the installed server are in [[milvus-labs_en|I.H.01 Milvus Labs]].
 
 ```mermaid
 flowchart LR
@@ -109,7 +109,7 @@ kubectl -n milvus get pods,pvc
 helm status my-milvus -n milvus
 ```
 
-To apply edited values later, run `helm upgrade --install` with the same chart, version, namespace and values file. It upgrades the release, or installs it if it does not exist yet ([[helm-install-and-upgrade_en|Helm Install and Upgrade]]):
+To apply edited values later, run `helm upgrade --install` with the same chart, version, namespace and values file. It upgrades the release, or installs it if it does not exist yet ([[helm-install-and-upgrade_en|III.D.07 Helm Install and Upgrade]]):
 
 ```bash
 helm upgrade --install my-milvus milvus/milvus \
@@ -120,7 +120,7 @@ helm upgrade --install my-milvus milvus/milvus \
 
 ## 4. Connect, pause and remove
 
-**Connect.** Service names depend on the chart and the release. List the services to find the Milvus proxy, then forward its client port `19530`; the Python examples in [[milvus-labs_en|Milvus Labs]] connect to `http://localhost:19530`. Replace PROXY_SERVICE with the proxy's service name:
+**Connect.** Service names depend on the chart and the release. List the services to find the Milvus proxy, then forward its client port `19530`; the Python examples in [[milvus-labs_en|I.H.01 Milvus Labs]] connect to `http://localhost:19530`. Replace PROXY_SERVICE with the proxy's service name:
 
 ```bash
 kubectl get svc -n milvus
@@ -147,7 +147,7 @@ helm uninstall my-milvus -n milvus
 kubectl get pvc -l app.kubernetes.io/instance=my-milvus -n milvus
 ```
 
-**Discard the data.** Only when you intend to discard the lab and its stored data: after uninstalling, inspect the PVCs under both label conventions, `release=` and `app.kubernetes.io/instance=`, before deleting them. Deleting a PVC can delete its backing volume, depending on the [[k8s-volumes-and-persistent-storage_en#2. PersistentVolumes, claims and StorageClasses|reclaim policy]].
+**Discard the data.** Only when you intend to discard the lab and its stored data: after uninstalling, inspect the PVCs under both label conventions, `release=` and `app.kubernetes.io/instance=`, before deleting them. Deleting a PVC can delete its backing volume, depending on the [[k8s-volumes-and-persistent-storage_en#2. PersistentVolumes, claims and StorageClasses|III.C.13 reclaim policy]].
 
 ```bash
 kubectl get pvc -l release=my-milvus -n milvus

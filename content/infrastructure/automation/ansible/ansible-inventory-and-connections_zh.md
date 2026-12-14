@@ -1,14 +1,14 @@
 ---
-title: "Ansible 清单与连接"
+title: "III.A.03 Ansible 清单与连接"
 unlisted: true
 permalink: infra/ansible/ansible_inventory_and_connections_zh
 ---
 
-[[ansible-inventory-and-connections_en|English]] · [[infrastructure/automation/ansible/index|Ansible]] · [[ansible-overview_zh|Ansible 总览]]
+[[ansible-inventory-and-connections_en|III.A.03 English]] · [[infrastructure/automation/ansible/index|III.A.00 Ansible]] · [[ansible-overview_zh|III.A.01 Ansible 总览]]
 
 清单（inventory）说明**管理谁**：主机、主机所属的组，以及附加在它们上面的变量。每个 play 的 `hosts:` 行和命令行上的每个 `--limit` 都从清单中选择主机。本篇介绍清单文件、主机模式、放在清单旁边的变量文件，以及 Ansible 怎样连到每台主机。对应海报面板 B。
 
-![海报面板 B：清单、主机模式与连接变量（英文）](ansible_summary_a3_page1.svg)
+![III.A.02 海报面板 B：清单、主机模式与连接变量（英文）](ansible_summary_a3_page1.svg)
 
 ## 1. 清单：管理哪些主机
 
@@ -66,7 +66,7 @@ ansible-inventory -i inventory/hosts.yml --list    # 含全部变量的 JSON
 | `group_vars/kube_node.yml` | 该组 |
 | `host_vars/worker01.yml` | 该主机 |
 
-这些来源在优先级顺序中的位置见 [[ansible-variables-jinja2-and-vault_zh#2. 变量优先级|变量优先级]]（第 2 级和第 4 级）。
+这些来源在优先级顺序中的位置见 [[ansible-variables-jinja2-and-vault_zh#2. 变量优先级|III.A.09 变量优先级]]（第 2 级和第 4 级）。
 
 **连接变量**告诉 Ansible 怎样连到主机：`ansible_host`、`ansible_user`、`ansible_port`、`ansible_connection`、`ansible_python_interpreter`。
 
@@ -77,9 +77,9 @@ ansible-inventory -i inventory/hosts.yml --list    # 含全部变量的 JSON
 
 ## 5. 连接与传输
 
-Ansible 的**连接插件**决定传输方式。Linux 主机默认使用 `ansible.builtin.ssh`：模块代码和参数通过 SSH 传过去，JSON 结果也经同一通道返回（面板 A）。还有其他插件（`local`、网络 CLI、NETCONF、HTTP API），许多网络模块在控制节点上运行，从那里与设备通信。用 `ansible_connection` 变量或 `connection` 关键字选择插件（[[ansible-task-keywords-and-error-handling_zh#1.4 连接、权限与委派|连接相关关键字]]）。
+Ansible 的**连接插件**决定传输方式。Linux 主机默认使用 `ansible.builtin.ssh`：模块代码和参数通过 SSH 传过去，JSON 结果也经同一通道返回（面板 A）。还有其他插件（`local`、网络 CLI、NETCONF、HTTP API），许多网络模块在控制节点上运行，从那里与设备通信。用 `ansible_connection` 变量或 `connection` 关键字选择插件（[[ansible-task-keywords-and-error-handling_zh#1.4 连接、权限与委派|III.A.08 连接相关关键字]]）。
 
-受管节点只需要 SSH 和 Python，不安装任何代理。让控制节点能登录许多节点的 SSH 密钥，以及它必须信任的主机密钥，在 [[ssh-key-mesh-for-ansible-and-hpc_zh|用于 Ansible 与 HPC 的 SSH 密钥网]] 中配置。
+受管节点只需要 SSH 和 Python，不安装任何代理。让控制节点能登录许多节点的 SSH 密钥，以及它必须信任的主机密钥，在 [[ssh-key-mesh-for-ansible-and-hpc_zh|VI.D.03 用于 Ansible 与 HPC 的 SSH 密钥网]] 中配置。
 
 ## 6. SSH 文件传输
 

@@ -1,11 +1,11 @@
 ---
-title: "Python Command-Line Apps with pipx"
+title: "VII.D.02 Python Command-Line Apps with pipx"
 permalink: notes/linux_handbook/ubuntu_pipx_python_applications_en
 ---
 
-[[ubuntu-pipx-python-applications_zh|中文版]] · [[systems/linux/packages/index|Package management]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[ubuntu-pipx-python-applications_zh|VII.D.02 中文版]] · [[systems/linux/packages/index|VII.D.00 Package management]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
-Installing Python command-line applications on Ubuntu 26.04 with `pipx`, using Ansible as the example. System packages come from APT ([[ubuntu-apt-package-management_en|APT Package Management]]); using Ansible itself is in [[ansible-overview_en|Ansible Overview]], and preparing SSH keys for it in [[ssh-key-mesh-for-ansible-and-hpc_en|SSH Key Mesh for Ansible and HPC]].
+Installing Python command-line applications on Ubuntu 26.04 with `pipx`, using Ansible as the example. System packages come from APT ([[ubuntu-apt-package-management_en|VII.D.01 APT Package Management]]); using Ansible itself is in [[ansible-overview_en|III.A.01 Ansible Overview]], and preparing SSH keys for it in [[ssh-key-mesh-for-ansible-and-hpc_en|VI.D.03 SSH Key Mesh for Ansible and HPC]].
 
 ## 1. What pipx is
 

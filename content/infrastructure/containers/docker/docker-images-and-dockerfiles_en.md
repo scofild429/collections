@@ -1,11 +1,11 @@
 ---
-title: "Docker Images and Dockerfiles"
+title: "III.B.01 Docker Images and Dockerfiles"
 permalink: notes/kubernetes_and_docker/docker_images_and_dockerfiles_en
 ---
 
-[[docker-images-and-dockerfiles_zh|中文版]] · [[infrastructure/containers/docker/index|Docker]] · [[kubernetes-and-docker-overview_en|Kubernetes and Docker Overview]]
+[[docker-images-and-dockerfiles_zh|III.B.01 中文版]] · [[infrastructure/containers/docker/index|III.B.00 Docker]] · [[kubernetes-and-docker-overview_en|III.C.01 Kubernetes and Docker Overview]]
 
-How image names resolve, how to build, tag and push an image, what the main Dockerfile instructions do, and why multi-stage builds help. Installing Docker and day-to-day container commands are in [[docker-engine-setup-and-usage_en|Docker Engine Setup and Use]]; how Kubernetes pulls an image is in [[k8s-pod-lifecycle-and-probes_en#4. Image pull policies|Pod Lifecycle §4]].
+How image names resolve, how to build, tag and push an image, what the main Dockerfile instructions do, and why multi-stage builds help. Installing Docker and day-to-day container commands are in [[docker-engine-setup-and-usage_en|III.B.02 Docker Engine Setup and Use]]; how Kubernetes pulls an image is in [[k8s-pod-lifecycle-and-probes_en#4. Image pull policies|III.C.06 Pod Lifecycle §4]].
 
 ## 1. Image names
 
@@ -47,7 +47,7 @@ flowchart LR
 | `CMD ["echo", "Hello World"]` | Exec form; runs the executable directly |
 | `ENTRYPOINT ["executable"]` | Defines the executable; runtime arguments normally replace `CMD` arguments |
 
-`docker run -p 80:5000 my-app:dev` publishes host port 80 to container port 5000 even without `EXPOSE`. The application must listen on an address reachable through the container network, usually `0.0.0.0`. (Published ports bypass UFW; see [[linux-firewall-ufw-and-firewalld_en#4. Docker bypasses UFW|Firewall §4]].)
+`docker run -p 80:5000 my-app:dev` publishes host port 80 to container port 5000 even without `EXPOSE`. The application must listen on an address reachable through the container network, usually `0.0.0.0`. (Published ports bypass UFW; see [[linux-firewall-ufw-and-firewalld_en#4. Docker bypasses UFW|IV.G.02 Firewall §4]].)
 
 ## 4. CMD and ENTRYPOINT
 

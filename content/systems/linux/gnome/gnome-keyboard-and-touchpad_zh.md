@@ -1,12 +1,12 @@
 ---
-title: "GNOME 键盘与触控板"
+title: "VII.F.01 GNOME 键盘与触控板"
 unlisted: true
 permalink: notes/linux_handbook/gnome_keyboard_and_touchpad_zh
 ---
 
-[[gnome-keyboard-and-touchpad_en|English]] · [[systems/linux/gnome/index|GNOME 桌面]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[gnome-keyboard-and-touchpad_en|VII.F.01 English]] · [[systems/linux/gnome/index|VII.F.00 GNOME 桌面]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
-本篇介绍 GNOME（Wayland）上的输入设备设置：重新映射 Caps Lock、Ctrl、Alt 和 Super；锁定键盘布局，使其在登录后不被改掉；我的快捷键；以及触控板。中文输入（Fcitx5）见 [[ubuntu-chinese-language-support_zh#2. 用 Fcitx5 输入中文|中文支持 §2]]；只适用于 X11 的对应方法（`setxkbmap`、`xinput`）见 [[linux-legacy-x11-tips_zh|旧版 X11 技巧]]。
+本篇介绍 GNOME（Wayland）上的输入设备设置：重新映射 Caps Lock、Ctrl、Alt 和 Super；锁定键盘布局，使其在登录后不被改掉；我的快捷键；以及触控板。中文输入（Fcitx5）见 [[ubuntu-chinese-language-support_zh#2. 用 Fcitx5 输入中文|VII.F.02 中文支持 §2]]；只适用于 X11 的对应方法（`setxkbmap`、`xinput`）见 [[linux-legacy-x11-tips_zh|VII.F.05 旧版 X11 技巧]]。
 
 ## 1. 重新映射修饰键
 

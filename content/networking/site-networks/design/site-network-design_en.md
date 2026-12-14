@@ -1,11 +1,11 @@
 ---
-title: "Designing a Site Network: Address Plan, Topology and Deployment Order"
+title: "IV.D.01 Designing a Site Network: Address Plan, Topology and Deployment Order"
 permalink: network/site_network_design_en
 ---
 
-[[site-network-design_zh|中文版]] · [[networking/site-networks/design/index|Site network design]] · [[network-overview_en|Networking Overview]]
+[[site-network-design_zh|IV.D.01 中文版]] · [[networking/site-networks/design/index|IV.D.00 Site network design]] · [[network-overview_en|IV.B.01 Networking Overview]]
 
-This note takes the administrator's view of a whole site, such as an enterprise or an HPC/AI (high-performance computing / artificial intelligence) cluster: how internal addresses are planned, how the pieces are arranged into one topology, and in what order a site is brought online. Each building block it uses has its own note: [[vlans-and-inter-vlan-routing_en|VLANs]], [[host-network-configuration-and-dhcp_en|host configuration and DHCP]], [[firewalls-and-dmz_en|firewalls and DMZs]], [[nat-and-pat_en|NAT]] and [[public-ip-allocation_en|public IP allocation]]. Subnet arithmetic is in [[ipv4-subnetting-and-cidr_en|IPv4 Subnetting and CIDR]].
+This note takes the administrator's view of a whole site, such as an enterprise or an HPC/AI (high-performance computing / artificial intelligence) cluster: how internal addresses are planned, how the pieces are arranged into one topology, and in what order a site is brought online. Each building block it uses has its own note: [[vlans-and-inter-vlan-routing_en|IV.F.01 VLANs]], [[host-network-configuration-and-dhcp_en|IV.E.01 host configuration and DHCP]], [[firewalls-and-dmz_en|IV.G.01 firewalls and DMZs]], [[nat-and-pat_en|IV.C.02 NAT]] and [[public-ip-allocation_en|IV.C.01 public IP allocation]]. Subnet arithmetic is in [[ipv4-subnetting-and-cidr_en|IV.A.02 IPv4 Subnetting and CIDR]].
 
 ## 1. Four planning questions
 
@@ -36,7 +36,7 @@ The plan should also record:
 - DHCP ranges,
 - DNS servers.
 
-Coordinate static addresses with DHCP pools so that no address is handed to two devices; see [[host-network-configuration-and-dhcp_en|Host Configuration and DHCP]]. Public-facing services can sit in a separate DMZ and be exposed through public addresses or address translation; see [[firewalls-and-dmz_en#4. The DMZ|Firewalls, section 4]].
+Coordinate static addresses with DHCP pools so that no address is handed to two devices; see [[host-network-configuration-and-dhcp_en|IV.E.01 Host Configuration and DHCP]]. Public-facing services can sit in a separate DMZ and be exposed through public addresses or address translation; see [[firewalls-and-dmz_en#4. The DMZ|IV.G.01 Firewalls, section 4]].
 
 ## 3. Topology
 
@@ -59,17 +59,17 @@ flowchart TD
 
 | Element | Role in this design | Detail |
 |---|---|---|
-| ISP and other ASes | Carry traffic between this site and the rest of the Internet | [[internet-routing-isps-as-and-bgp_en\|Internet Routing]] |
-| Edge router | Connects the site to external networks | [[ip-forwarding-hop-by-hop_en\|IP Forwarding]] |
-| Firewall / NAT | Marks where those functions sit; they can live in one device or be spread over several | [[firewalls-and-dmz_en\|Firewalls]], [[nat-and-pat_en\|NAT]] |
-| DMZ | Separate zone for public-facing services | [[firewalls-and-dmz_en#4. The DMZ\|Firewalls, section 4]] |
-| L3 switch with SVIs | Routes between the VLANs and gives each VLAN its gateway | [[vlans-and-inter-vlan-routing_en#3. Routing between VLANs: L3 switches and SVIs\|VLANs, section 3]] |
-| VLANs 10 / 20 / 30 | One VLAN per subnet, as is usual | [[vlans-and-inter-vlan-routing_en#2. VLAN and subnet are different concepts\|VLANs, section 2]] |
-| Access switches below each VLAN | Forward frames by MAC | [[ethernet-switching-and-mac-tables_en\|Ethernet Switching]] |
+| ISP and other ASes | Carry traffic between this site and the rest of the Internet | [[internet-routing-isps-as-and-bgp_en\|IV.C.03 Internet Routing]] |
+| Edge router | Connects the site to external networks | [[ip-forwarding-hop-by-hop_en\|IV.B.08 IP Forwarding]] |
+| Firewall / NAT | Marks where those functions sit; they can live in one device or be spread over several | [[firewalls-and-dmz_en\|IV.G.01 Firewalls]], [[nat-and-pat_en\|IV.C.02 NAT]] |
+| DMZ | Separate zone for public-facing services | [[firewalls-and-dmz_en#4. The DMZ\|IV.G.01 Firewalls, section 4]] |
+| L3 switch with SVIs | Routes between the VLANs and gives each VLAN its gateway | [[vlans-and-inter-vlan-routing_en#3. Routing between VLANs: L3 switches and SVIs\|IV.F.01 VLANs, section 3]] |
+| VLANs 10 / 20 / 30 | One VLAN per subnet, as is usual | [[vlans-and-inter-vlan-routing_en#2. VLAN and subnet are different concepts\|IV.F.01 VLANs, section 2]] |
+| Access switches below each VLAN | Forward frames by MAC | [[ethernet-switching-and-mac-tables_en\|IV.B.06 Ethernet Switching]] |
 
 The compute `/16` pool reserved in section 2 can be split into more compute VLANs; the diagram shows only one `/24`, and the management and storage pools work the same way.
 
-The compute and storage networks of a large HPC or AI cluster are usually built as a leaf-spine fabric; how that fabric spreads traffic over its parallel paths, and where congestion comes from, is in [[data-center-fabric_en|Data Center Fabric]].
+The compute and storage networks of a large HPC or AI cluster are usually built as a leaf-spine fabric; how that fabric spreads traffic over its parallel paths, and where congestion comes from, is in [[data-center-fabric_en|IV.J.02 Data Center Fabric]].
 
 A home network is a reduced version of this design: one box acts as edge router, NAT, firewall, switch and access point.
 
@@ -92,6 +92,6 @@ flowchart TD
 
 | Step | Who is responsible | Detail |
 |---|---|---|
-| Public address resources | The IANA / RIR / ISP system | [[public-ip-allocation_en\|Public IP Allocation]] |
+| Public address resources | The IANA / RIR / ISP system | [[public-ip-allocation_en\|IV.C.01 Public IP Allocation]] |
 | Internal address plan, VLANs, routes, DHCP, DNS, firewall, NAT | The administrator | Sections 1–3, and the notes linked there |
-| Using the configuration | Hosts, which start communicating by these rules only after they receive it | [[packet-delivery_en\|Packet Delivery]] |
+| Using the configuration | Hosts, which start communicating by these rules only after they receive it | [[packet-delivery_en\|IV.B.07 Packet Delivery]] |

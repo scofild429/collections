@@ -1,22 +1,32 @@
 ---
 name: kb-note
-description: File what was solved or learned in this conversation into the user's Quartz knowledge base (~/Dropbox/quartz/content) as English and Chinese note pairs, organized under a unique domain/subject/topic path, indexed and checked for missing content and broken links. Use for /kb-note or requests to save, summarize or add what we learned to the user's notes, knowledge base, Quartz or Dropbox notes.
+description: Write or restyle Quartz notes using the collection's house style, including bilingual pairs, reading order, domain.topic.file codes on internal links, numbered sections and folder indexes. Use for /kb-note, requests to save a conversation as notes, improve existing notes or explain the note format. Route incoming files and content/tmp to note-merge.
 ---
 
-# Turn what we learned into Quartz notes
+# Write and restyle Quartz notes
 
-The vault is `~/Dropbox/quartz/content` (set `KB_ROOT` to override). Use lowercase
+Use the `content` folder of this Quartz checkout (set `KB_ROOT` to override). Use lowercase
 `domain/subject/topic/` folders. Only indexes live above the third level. Quartz 5
 uses `markdownLinkResolution: shortest`, so every file name except `index.md` must
 be unique across the collection. Each third-level topic also has a unique name.
+The unpublished `content/tmp/` inbox is excluded from this structure.
 
 Run `python3 <skill directory>/scripts/kb.py`, called `kb` below. Use `kb -h` for
-options. For existing Markdown files, see the [import workflow](README.md#import-files).
-Use a batch plan when importing several topics with links between them.
+options. Choose the workflow from the user's request.
 
-Before writing, read the [house style](references/style.md) and
-[templates](references/templates.md). Check a neighboring note in the target
-topic to see how these conventions apply.
+- **Explain the style** — read the [house style](references/style.md) and
+  [templates](references/templates.md). Show an example without editing files.
+- **Restyle existing notes** — read the originals, both translations if present,
+  the topic index and a neighboring note. Preserve facts, examples, diagrams,
+  source links, custom metadata and working section links. Use steps 2, 5–8 below.
+  Update only the requested material and its affected links.
+- **Merge incoming notes** — use [note-merge](../note-merge/SKILL.md). Its
+  duplicate check comes before editing. Follow the style and templates here
+  for new material without repeating the conversation planning workflow.
+- **Save a conversation** — use the workflow below to write a bilingual pair.
+
+Before writing, read the style and templates and check one neighboring note to see
+how the conventions apply. Lead with the reader's question and the useful answer.
 
 If the user passed arguments, treat them as a hint (a topic, a target folder, or "no plan"
 to skip the approval step).
@@ -25,7 +35,7 @@ The vault is usually outside the current project. If reading or writing there is
 ask the user to run `/add-dir ~/Dropbox/quartz` (or add it to `permissions.additionalDirectories`
 in `~/.claude/settings.json`) and continue.
 
-## Workflow
+## Conversation workflow
 
 ### 1. Collect what was learned
 
@@ -50,14 +60,14 @@ say so in the note or leave it out.
 kb snapshot
 ```
 
-Always take a snapshot before editing. Later, `kb check --baseline` reports new
+Take a snapshot before editing. Later, `kb check --baseline` reports new
 problems and flags content that may have disappeared.
 
 ### 3. Find the best place for each topic
 
 ```bash
-kb map                                  # all folders, their index, every EN note
-kb map --folder systems/linux --sections  # one subject with H2 sections and index groups
+kb map                                  # ordered folders, notes and attachments
+kb map --folder systems/linux --sections  # one subject with H2 sections
 kb find inotify "file watcher" xattr    # which notes/sections already talk about this
 ```
 
@@ -70,7 +80,7 @@ Find the most specific existing home for the material.
 
 Each note should answer a question a reader would look up on its own. For explanations
 that already exist, write a sentence and link to the relevant section, for example
-`[[other-note_en#3. Heading|…]]`.
+`[[network-overview_en#3. One request, end to end|IV.B.01 one website request]]`.
 
 Choose descriptive lowercase names following the topic's convention (`ceph-`, `linux-`,
 `k8s-`, `ubuntu-`, `hpc-`, `freeipa-` …) and confirm they are free.
@@ -99,7 +109,7 @@ links must change. Mention any existing content you plan to remove and why.
 - Keep every fact, command, link and image when restructuring a note. Review the
   actual diff as well as running the checks in step 7.
 - After renaming a heading, fix inbound links in both languages.
-- Write `name_zh.md` as a faithful translation with the same section order, images
+- For a bilingual pair, write `name_zh.md` as a faithful translation with the same section order, images
   and code. Translate comments, use `_zh` targets and Chinese heading text in links,
   and set `unlisted: true` in the Chinese frontmatter.
 
@@ -113,8 +123,21 @@ example in the picture, not a vault file, add `<!-- kb-ignore: NAME -->` to the 
 
 ### 6. Update indexes and overviews
 
-- Add each new English note to its topic's `index.md` with a one-line description
-  in the appropriate group. An imported standalone note gets its own entry too.
+- Follow [the index style](references/style.md#12-indexmd). Use one short introduction
+  and one continuous list in each index. Each row has the form
+  `- **[[name_en|III.B.01 Title]]** — What the reader learns.`
+  Place prerequisites before examples, then practice, troubleshooting and references
+  where applicable. Put related links in the description they help explain.
+- The first bold link gives a direct child its place. Give each folder, standalone
+  note, English note and attachment one row in the parent index. Place a Chinese
+  entry point beside its English counterpart. Keep additional links out of the
+  main sequence.
+- Use Roman numerals for domains in home-page order, consecutive letters for
+  topics within each domain and numbers starting at `01` in every topic. Both
+  languages share one file number. Subject folders show the topic range.
+  Prefix the title and all internal links with the destination code, including
+  switch links, references to the same page and attachments. Use `kb order`
+  to calculate the codes after placing the rows.
 - If an overview maps these notes, update it in both languages. It may live in a
   neighboring topic, especially when it covers an entire handbook.
 - Every folder needs a short introductory paragraph and links to its direct children.
@@ -123,11 +146,20 @@ example in the picture, not a vault file, add `<!-- kb-ignore: NAME -->` to the 
 ### 7. Check, fix, repeat
 
 ```bash
-kb check --baseline
+kb order
+kb order --apply
+kb check --style --baseline
 ```
+
+Preview the list changes first. `kb order --apply` refreshes titles and labels
+in the affected pages, including inbound links from outside the edited topic.
+The source of the numbering is the row order in each index.
 
 Repeat until it prints `RESULT: PASS`.
 
+- Review the style warnings for changed files, especially duplicated titles,
+  missing introductions, navigation and subsection numbering. Preserve a linked
+  heading until the incoming links are updated.
 - **NEW ERRORS** — fix all of them (broken links/anchors/images, missing pair, missing
   language line, `unlisted`, duplicate names).
 - **NEW WARNS** — fix them, or tell the user why one stays.
@@ -154,10 +186,12 @@ Keep it short:
 
 ## Rules that are easy to forget
 
-- Never touch `quartz/`, `quartz.config.yaml`, `node_modules/` or `public/`.
-- Use `[[name_en|Readable title]]` and `[[name_en#3. Heading text|…]]` with the
-  displayed heading text. Escape the pipe inside tables, e.g. `[[name_en\|title]]`.
-  Index links need the full path, e.g. `[[infrastructure/containers/helm/index|Helm]]`.
+- Keep ordinary note edits in the published topic folders. Leave `quartz/`,
+  `quartz.config.yaml`, `node_modules/` and `public/` alone during note editing.
+  Do not list or link inbox files in the collection.
+- Use `[[name_en|III.B.01 Readable title]]` and `[[name_en#3. Heading text|III.B.01 Title §3]]`
+  with the displayed heading text. Escape the pipe in tables as `[[name_en\|III.B.01 Title]]`.
+  Give indexes their full path, as in `[[infrastructure/containers/helm/index|III.D.00 Helm]]`.
 - EN notes link to EN notes, ZH notes to ZH notes; only the language line crosses over.
 - Commands must be copy-pasteable; placeholders in UPPERCASE (`PATH`, `HOST`).
 - Do not invent sources. Cite what was actually used.

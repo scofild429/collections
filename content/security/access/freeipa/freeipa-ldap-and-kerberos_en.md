@@ -1,14 +1,14 @@
 ---
-title: "FreeIPA LDAP and Kerberos: Directory, Tickets and How They Work Together"
+title: "VI.E.07 FreeIPA LDAP and Kerberos: Directory, Tickets and How They Work Together"
 aliases:
   - IdM LDAP
   - IdM Kerberos
 permalink: infra/ssh_freeipa_and_kubernetes/freeipa_ldap_and_kerberos_en
 ---
 
-[[freeipa-ldap-and-kerberos_zh|中文版]] · [[security/access/freeipa/index|FreeIPA]] · [[identity-and-pki-overview_en|Identity and PKI Overview]]
+[[freeipa-ldap-and-kerberos_zh|VI.E.07 中文版]] · [[security/access/freeipa/index|VI.E.00 FreeIPA]] · [[identity-and-pki-overview_en|VI.A.01 Identity and PKI Overview]]
 
-Inside every IdM server, two protocols do most of the work: **LDAP** (389 Directory Server) stores who exists and what the policies are, and **Kerberos** (MIT KDC) proves who someone is. This note explains how the directory is organised and administered, how applications bind to it, how Kerberos tickets and keytabs work, and then follows real requests (an SSH login, single sign-on, the `ipa` CLI, an application in Kubernetes, a password change) through both. The objects stored in the directory are managed as described in [[freeipa-users-groups-and-policy_en|Users, Groups and Access Policy]]; the client side (SSSD, NSS, PAM) is in [[linux-identity-sssd-nss-pam_en|Linux Identity: SSSD, NSS and PAM]]. The LDAP protocol itself, independent of FreeIPA, is covered in the [[ldap-overview_en|LDAP notes]], and [[ldap-kerberos_en|Kerberos and LDAP]] shows the same partnership in Active Directory.
+Inside every IdM server, two protocols do most of the work: **LDAP** (389 Directory Server) stores who exists and what the policies are, and **Kerberos** (MIT KDC) proves who someone is. This note explains how the directory is organised and administered, how applications bind to it, how Kerberos tickets and keytabs work, and then follows real requests (an SSH login, single sign-on, the `ipa` CLI, an application in Kubernetes, a password change) through both. The objects stored in the directory are managed as described in [[freeipa-users-groups-and-policy_en|VI.E.06 Users, Groups and Access Policy]]; the client side (SSSD, NSS, PAM) is in [[linux-identity-sssd-nss-pam_en|VI.I.01 Linux Identity: SSSD, NSS and PAM]]. The LDAP protocol itself, independent of FreeIPA, is covered in the [[ldap-overview_en|VI.G.01 LDAP notes]], and [[ldap-kerberos_en|VI.G.24 Kerberos and LDAP]] shows the same partnership in Active Directory.
 
 ## 1. Division of labour
 
@@ -93,7 +93,7 @@ Enrolled clients have `/etc/openldap/ldap.conf` with `URI`, `BASE` and `TLS_CACE
 
 - Anonymous binds are allowed by default but see only a limited set of attributes.
 - Every authenticated identity (user, host, system account) can read standard user, group and host attributes. That is enough for most applications that authenticate users and read group membership.
-- Writes and sensitive attributes are controlled by RBAC permissions, which are LDAP ACIs underneath ([[freeipa-users-groups-and-policy_en#8. Delegating administration (RBAC)|RBAC]]).
+- Writes and sensitive attributes are controlled by RBAC permissions, which are LDAP ACIs underneath ([[freeipa-users-groups-and-policy_en#8. Delegating administration (RBAC)|VI.E.06 RBAC]]).
 
 ## 5. Application bind accounts
 
@@ -128,7 +128,7 @@ The "privileged" setting lives in the non-replicated `ipa_pwd_extop` plug-in con
 | Setting | Value |
 |---|---|
 | URI | `ldaps://ipa01.idm.example.com` (plus `ipa02` as fallback), or `ldap://…` with mandatory StartTLS |
-| CA file | `/etc/ipa/ca.crt` (in Kubernetes: the ConfigMap, [[kubernetes-trust-freeipa-ca_en\|Kubernetes trust]]) |
+| CA file | `/etc/ipa/ca.crt` (in Kubernetes: the ConfigMap, [[kubernetes-trust-freeipa-ca_en\|VI.F.01 Kubernetes trust]]) |
 | Bind DN | `uid=jupyterhub,cn=sysaccounts,cn=etc,dc=idm,dc=example,dc=com` |
 | User base | `cn=users,cn=accounts,dc=idm,dc=example,dc=com` |
 | User filter | `(&(objectClass=posixAccount)(uid={username}))` |
@@ -158,7 +158,7 @@ LDAPTLS_CACERT=./freeipa-ca.crt LDAPTLS_REQCERT=demand \
 | `-b '' -s base` | Search the root DSE (empty base, scope base) |
 | `-ZZ` (StartTLS variant: `-H ldap://…:389 -ZZ`) | Issue StartTLS and **fail** if it does not succeed (`-Z` alone would continue unencrypted) |
 
-The meaning of the `s_client` options is in [[tls-handshake-and-verification_en#5.1 openssl s_client|TLS §5.1]].
+The meaning of the `s_client` options is in [[tls-handshake-and-verification_en#5.1 openssl s_client|VI.B.01 TLS §5.1]].
 
 ## 6. The Directory Manager
 
@@ -173,7 +173,7 @@ sudo vi /etc/dirsrv/slapd-IDM-EXAMPLE-COM/dse.ldif      # set  nsslapd-rootpw: {
 sudo ipactl start
 ```
 
-The password also encrypts `/root/cacert.p12` and `/root/ca-agent.p12`; update the parameter sheet entry when it changes ([[freeipa-overview-and-planning_en#5.2 Management accounts and passwords|parameter sheet]]).
+The password also encrypts `/root/cacert.p12` and `/root/ca-agent.p12`; update the parameter sheet entry when it changes ([[freeipa-overview-and-planning_en#5.2 Management accounts and passwords|VI.E.01 parameter sheet]]).
 
 ## 7. Restricting anonymous access
 
@@ -309,7 +309,7 @@ sequenceDiagram
     D-->>S: PAM success, home directory created at first login
 ```
 
-SSSD caches identities, rules and (after a successful login) credentials, so logins keep working for a while if no server answers. What happens inside the client (NSS, PAM modules, SSSD responders and cache) is in [[linux-identity-sssd-nss-pam_en|Linux Identity]].
+SSSD caches identities, rules and (after a successful login) credentials, so logins keep working for a while if no server answers. What happens inside the client (NSS, PAM modules, SSSD responders and cache) is in [[linux-identity-sssd-nss-pam_en|VI.I.01 Linux Identity]].
 
 ### 11.2 Single sign-on from the workstation
 
@@ -327,7 +327,7 @@ SSSD caches identities, rules and (after a successful login) credentials, so log
 
 ### 11.4 Applications in Kubernetes (JupyterHub, Keycloak)
 
-LDAPS to port 636, with TLS verified against the CA from the ConfigMap. The application binds as its system account (section 5) and searches for the user, then checks the user's password by binding as the user's DN with the password the user typed, and reads groups from `memberOf`. No Kerberos is involved, and the application never stores user passwords. Keycloak's LDAP federation works the same way ([[sso-and-keycloak_en|SSO and Keycloak]]).
+LDAPS to port 636, with TLS verified against the CA from the ConfigMap. The application binds as its system account (section 5) and searches for the user, then checks the user's password by binding as the user's DN with the password the user typed, and reads groups from `memberOf`. No Kerberos is involved, and the application never stores user passwords. Keycloak's LDAP federation works the same way ([[sso-and-keycloak_en|VI.H.02 SSO and Keycloak]]).
 
 ### 11.5 Password changes
 
@@ -335,11 +335,11 @@ LDAPS to port 636, with TLS verified against the CA from the ConfigMap. The appl
 
 ### 11.6 Between servers
 
-The two LDAP suffixes replicate over port 389, authenticated by GSSAPI with the `ldap/` principals: `domain` (`dc=idm,dc=example,dc=com`) between all servers, and `ca` (`o=ipaca`) between CA servers. During a replica installation, Custodia transfers the CA keys over HTTPS ([[freeipa-replicas-and-topology_en|Replicas]]).
+The two LDAP suffixes replicate over port 389, authenticated by GSSAPI with the `ldap/` principals: `domain` (`dc=idm,dc=example,dc=com`) between all servers, and `ca` (`o=ipaca`) between CA servers. During a replica installation, Custodia transfers the CA keys over HTTPS ([[freeipa-replicas-and-topology_en|VI.E.04 Replicas]]).
 
 ### 11.7 Why DNS and time matter
 
-- Clients locate LDAP and the KDCs through the SRV records and learn the realm from the `_kerberos` TXT record: a missing record means failed enrolment or no failover ([[freeipa-dns-records_en|DNS Records]]).
+- Clients locate LDAP and the KDCs through the SRV records and learn the realm from the `_kerberos` TXT record: a missing record means failed enrolment or no failover ([[freeipa-dns-records_en|VI.E.02 DNS Records]]).
 - Kerberos principals and TLS certificates are tied to FQDNs, so forward and reverse DNS must agree.
 - Kerberos rejects clocks more than 5 minutes apart.
 - `ipa-ca` must resolve to the CA servers, because issued certificates point to it for OCSP and CRL.

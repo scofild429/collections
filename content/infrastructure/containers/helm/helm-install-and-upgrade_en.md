@@ -1,13 +1,13 @@
 ---
-title: "Helm Install and Upgrade"
+title: "III.D.07 Helm Install and Upgrade"
 permalink: infra/helm/helm_install_and_upgrade_en
 ---
 
-[[helm-install-and-upgrade_zh|中文版]] · [[infrastructure/containers/helm/index|Helm]] · [[helm-overview_en|Helm Overview]]
+[[helm-install-and-upgrade_zh|III.D.07 中文版]] · [[infrastructure/containers/helm/index|III.D.00 Helm]] · [[helm-overview_en|III.D.01 Helm Overview]]
 
 `helm upgrade --install` is the one command for the first deployment and every later one. This note explains every argument of the command recommended by z2jh, the other flags worth knowing, exactly what Helm does inside the command (the install path, the upgrade path, steps ⓐ–ⓗ, success and failure), and how to verify the result. It covers steps ⑦ and ⑧ of the workflow poster.
 
-![Helm workflow poster: step ⑦ helm upgrade --install with steps ⓐ–ⓗ, and step ⑧ verify](helm-workflow-a3.svg)
+![III.D.02 Helm workflow poster: step ⑦ helm upgrade --install with steps ⓐ–ⓗ, and step ⑧ verify](helm-workflow-a3.svg)
 
 ## 1. The command
 
@@ -31,7 +31,7 @@ helm upgrade --install --cleanup-on-fail \
   --values config-prod.yaml
 ```
 
-The values file `config-prod.yaml` is shown in [[helm-values-and-rendering_en#1. Write only your overrides|Values and Rendering]].
+The values file `config-prod.yaml` is shown in [[helm-values-and-rendering_en#1. Write only your overrides|III.D.05 Values and Rendering]].
 
 ## 2. Every argument in the example
 
@@ -41,12 +41,12 @@ The values file `config-prod.yaml` is shown in [[helm-values-and-rendering_en#1.
 | `upgrade` | `upgrade` | Sub-command: create a **new revision** of an existing release |
 | `--install` / `-i` | — | If no release with this name exists in the namespace, **install** it instead. This makes the same command work for the first deployment and every later one (idempotent automation). |
 | `--cleanup-on-fail` | — | If an **upgrade** fails, delete the resources *newly created by that upgrade*. It does not undo changes to existing resources (that is not a rollback), and it does **nothing on the install path**, because `helm install` has no such option. |
-| `RELEASE_NAME` (1st positional) | `jhub-prod` | Your identifier for this installation; reuse it in every later command ([[helm-release-identity-and-storage_en#1. What identifies a release\|release identity]]) |
+| `RELEASE_NAME` (1st positional) | `jhub-prod` | Your identifier for this installation; reuse it in every later command ([[helm-release-identity-and-storage_en#1. What identifies a release\|III.D.06 release identity]]) |
 | `ALIAS/CHART` (2nd positional) | `jupyterhub/jupyterhub` | Chart reference: local repository alias plus the chart name from the repository. Could also be a local directory (`./jupyterhub`), a `.tgz`, a URL or an `oci://` reference. |
 | `--namespace` / `-n` | `jupyter-prod` | Release namespace: where the release Secrets live and where namespaced resources go (unless a template sets its own namespace). Without it, Helm uses the kube context's namespace. |
 | `--create-namespace` | — | On the install path only: create the namespace if it is missing. Helm does not manage the namespace afterwards, and `helm uninstall` does not delete it. |
 | `--version` | `4.4.3` | **Chart** version, or a semver constraint (`^4.4.0`, `~4.4`). Not the Helm version and not the application version. If omitted, the latest stable version is used, which is not reproducible, so always pin it. |
-| `--values` / `-f` | `config-prod.yaml` | Your overrides; repeatable ([[helm-values-and-rendering_en#2. Values precedence\|values precedence]]) |
+| `--values` / `-f` | `config-prod.yaml` | Your overrides; repeatable ([[helm-values-and-rendering_en#2. Values precedence\|III.D.05 values precedence]]) |
 
 ## 3. Other arguments you should know
 
@@ -66,7 +66,7 @@ The values file `config-prod.yaml` is shown in [[helm-values-and-rendering_en#1.
 | `--devel` | off | Allow pre-release chart versions when `--version` is not given |
 | `--repo URL` | — | Use a repository URL directly instead of an alias |
 
-The values flags (`--set*`, `--reuse-values`, `--reset-then-reuse-values`, `--reset-values`) are in [[helm-values-and-rendering_en#3. Values flags on upgrade|Values and Rendering]], and `--dry-run` in [[helm-values-and-rendering_en#7. Validate on the server with a dry run|server-side validation]]. Hooks are described in [Chart hooks](https://helm.sh/docs/topics/charts_hooks/); all flags in the [`helm upgrade` reference](https://helm.sh/docs/helm/helm_upgrade/).
+The values flags (`--set*`, `--reuse-values`, `--reset-then-reuse-values`, `--reset-values`) are in [[helm-values-and-rendering_en#3. Values flags on upgrade|III.D.05 Values and Rendering]], and `--dry-run` in [[helm-values-and-rendering_en#7. Validate on the server with a dry run|III.D.05 server-side validation]]. Hooks are described in [Chart hooks](https://helm.sh/docs/topics/charts_hooks/); all flags in the [`helm upgrade` reference](https://helm.sh/docs/helm/helm_upgrade/).
 
 ## 4. What `helm upgrade --install` does, step by step
 
@@ -131,4 +131,4 @@ kubectl get events -n jupyter-prod --sort-by=.lastTimestamp
 kubectl get all -n jupyter-prod
 ```
 
-`kubectl get all` does **not** show every resource type. It covers pods, services and the workload controllers, but not PVCs, ConfigMaps, Secrets, Ingresses, NetworkPolicies, ServiceAccounts or RBAC objects. To see exactly what Helm manages, run `helm get manifest jhub-prod -n jupyter-prod` ([[helm-history-rollback-and-uninstall_en#3. Inspect values and manifests|inspect values and manifests]]).
+`kubectl get all` does **not** show every resource type. It covers pods, services and the workload controllers, but not PVCs, ConfigMaps, Secrets, Ingresses, NetworkPolicies, ServiceAccounts or RBAC objects. To see exactly what Helm manages, run `helm get manifest jhub-prod -n jupyter-prod` ([[helm-history-rollback-and-uninstall_en#3. Inspect values and manifests|III.D.08 inspect values and manifests]]).

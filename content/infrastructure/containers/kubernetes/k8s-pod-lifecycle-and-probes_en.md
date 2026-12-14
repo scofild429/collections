@@ -1,11 +1,11 @@
 ---
-title: "Kubernetes Pod Lifecycle, Restarts and Probes"
+title: "III.C.06 Kubernetes Pod Lifecycle, Restarts and Probes"
 permalink: notes/kubernetes_and_docker/k8s_pod_lifecycle_and_probes_en
 ---
 
-[[k8s-pod-lifecycle-and-probes_zh|中文版]] · [[infrastructure/containers/kubernetes/index|Kubernetes]] · [[kubernetes-and-docker-overview_en|Kubernetes and Docker Overview]]
+[[k8s-pod-lifecycle-and-probes_zh|III.C.06 中文版]] · [[infrastructure/containers/kubernetes/index|III.C.00 Kubernetes]] · [[kubernetes-and-docker-overview_en|III.C.01 Kubernetes and Docker Overview]]
 
-What state a Pod is in and how to debug it, how it shuts down, when its containers are restarted or their images pulled again, and how health probes decide readiness and restarts. The everyday Pod commands are in [[k8s-contexts-namespaces-and-pods_en#2. Pod commands|Contexts and Pods §2]]; multi-container ordering is in [[k8s-init-and-sidecar-containers_en|Init Containers and Sidecars]].
+What state a Pod is in and how to debug it, how it shuts down, when its containers are restarted or their images pulled again, and how health probes decide readiness and restarts. The everyday Pod commands are in [[k8s-contexts-namespaces-and-pods_en#2. Pod commands|III.C.02 Contexts and Pods §2]]; multi-container ordering is in [[k8s-init-and-sidecar-containers_en|III.C.07 Init Containers and Sidecars]].
 
 ## 1. Pod phases and debugging
 
@@ -13,7 +13,7 @@ What state a Pod is in and how to debug it, how it shuts down, when its containe
 |---|---|
 | `Pending`, `Running`, `Succeeded`, `Failed`, `Unknown` | Pod **phases**. `Running` does not imply readiness. |
 | `CrashLoopBackOff`, `ImagePullBackOff` | Displayed waiting/backoff **reasons** of a container |
-| `OOMKilled` | A container **termination reason** (memory limit, see [[k8s-resources-and-autoscaling_en#1. Requests and limits\|Resources §1]]), not a Pod phase |
+| `OOMKilled` | A container **termination reason** (memory limit, see [[k8s-resources-and-autoscaling_en#1. Requests and limits\|III.C.09 Resources §1]]), not a Pod phase |
 
 Start with `kubectl describe pod`, container logs, and `kubectl logs --previous`. The [Pod lifecycle reference](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/) describes the distinction between Pod phase and container state.
 
@@ -79,7 +79,7 @@ spec:
 | `IfNotPresent` | Pull only if the image is absent locally |
 | `Never` | Use local content only; fail if unavailable |
 
-When omitted, `:latest` or no tag defaults to `Always`; another tag or a digest defaults to `IfNotPresent`. The default is set at object creation and does not automatically change when the image reference changes. See [container images](https://kubernetes.io/docs/concepts/containers/images/). How image names and tags are formed is in [[docker-images-and-dockerfiles_en#1. Image names|Docker Images §1]].
+When omitted, `:latest` or no tag defaults to `Always`; another tag or a digest defaults to `IfNotPresent`. The default is set at object creation and does not automatically change when the image reference changes. See [container images](https://kubernetes.io/docs/concepts/containers/images/). How image names and tags are formed is in [[docker-images-and-dockerfiles_en#1. Image names|III.B.01 Docker Images §1]].
 
 ## 5. Health probes
 

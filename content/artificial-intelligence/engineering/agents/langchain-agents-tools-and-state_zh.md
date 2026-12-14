@@ -1,12 +1,12 @@
 ---
-title: "LangChain 智能体、工具与状态"
+title: "I.I.01 LangChain 智能体、工具与状态"
 unlisted: true
 permalink: ai/ai_engineering/langchain_agents_tools_and_state_zh
 ---
 
-[[langchain-agents-tools-and-state_en|English]] · [[artificial-intelligence/engineering/agents/index|智能体与工具调用]] · [[ai-engineering-overview_zh|AI 工程总览]]
+[[langchain-agents-tools-and-state_en|I.I.01 English]] · [[artificial-intelligence/engineering/agents/index|I.I.00 智能体与工具调用]] · [[ai-engineering-overview_zh|I.F.01 AI 工程总览]]
 
-LangChain 智能体（agent）如何调用工具、在智能体状态中保存自己的工作数据，以及如何用检查点（checkpointer）把状态带到后续轮次。贯穿全篇的例子是一个计算器智能体，它的工具会更新两个操作数。控制工具周围的执行过程（日志、授权、重试）见 [[langchain-agent-middleware_zh|LangChain 智能体中间件]]。
+LangChain 智能体（agent）如何调用工具、在智能体状态中保存自己的工作数据，以及如何用检查点（checkpointer）把状态带到后续轮次。贯穿全篇的例子是一个计算器智能体，它的工具会更新两个操作数。控制工具周围的执行过程（日志、授权、重试）见 [[langchain-agent-middleware_zh|I.I.02 LangChain 智能体中间件]]。
 
 示例脚本不在这些笔记中。下面的细节按当初的记录描述这些脚本，没有重新运行。
 

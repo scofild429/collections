@@ -1,13 +1,13 @@
 ---
-title: "Helm Version Compatibility"
+title: "III.D.03 Helm Version Compatibility"
 permalink: infra/helm/helm_version_compatibility_en
 ---
 
-[[helm-version-compatibility_zh|中文版]] · [[infrastructure/containers/helm/index|Helm]] · [[helm-overview_en|Helm Overview]]
+[[helm-version-compatibility_zh|III.D.03 中文版]] · [[infrastructure/containers/helm/index|III.D.00 Helm]] · [[helm-overview_en|III.D.01 Helm Overview]]
 
 Before installing anything, make sure you are talking to the right cluster and that the versions of Kubernetes, kubectl, Helm, the chart and the application fit together. They are independent numbers that must be *compatible*, not identical. This note covers steps ① and ② and the "Which number is which" box of the workflow poster.
 
-![Helm workflow poster: steps ① and ② and the box "Which number is which"](helm-workflow-a3.svg)
+![III.D.02 Helm workflow poster: steps ① and ② and the box "Which number is which"](helm-workflow-a3.svg)
 
 ## 1. Check what you are talking to
 
@@ -37,7 +37,7 @@ The poster's "#" box, with the example values used throughout these notes:
 | Chart API | `v2` | chart format |
 | Revision | `1, 2, 3 …` | `helm history`, Secret `…vN` |
 
-The meaning of each term is in the [[helm-overview_en#3. Terminology|terminology table]].
+The meaning of each term is in the [[helm-overview_en#3. Terminology|III.D.01 terminology table]].
 
 ## 3. Compatibility rules
 
@@ -48,7 +48,7 @@ The meaning of each term is in the [[helm-overview_en#3. Terminology|terminology
 | Helm ↔ chart | The Helm client must understand the chart format (`apiVersion: v2` works with Helm 3 and 4) and any template functions the chart uses. Charts have no formal "minimum Helm" field, so read the chart docs. |
 | Chart ↔ Kubernetes | `kubeVersion` in `Chart.yaml` is **enforced** by Helm at install, upgrade and template time. The Kubernetes APIs used by the templates must also exist in your cluster. |
 | Chart ↔ application | The chart's default values pin the container images. Several chart versions can ship the same application version. |
-| Configuration ↔ chart | Supported keys, defaults and the schema change between chart versions. Read the changelog and upgrade notes, and re-validate your values ([[helm-values-and-rendering_en#4. Schema validation\|schema validation]]). |
+| Configuration ↔ chart | Supported keys, defaults and the schema change between chart versions. Read the changelog and upgrade notes, and re-validate your values ([[helm-values-and-rendering_en#4. Schema validation\|III.D.05 schema validation]]). |
 
 ```mermaid
 flowchart LR
@@ -103,6 +103,6 @@ Real data from the repository (`helm search repo jupyterhub/jupyterhub --version
 | 4.4.3 | 5.5.3 |
 | 4.4.5 | 5.5.5 (latest in the index on 2026-11-27) |
 
-The **release revision** is a third, unrelated counter. It counts the changes *you* make to *your* installation ([[helm-history-rollback-and-uninstall_en#2. Revision history|revision history]]).
+The **release revision** is a third, unrelated counter. It counts the changes *you* make to *your* installation ([[helm-history-rollback-and-uninstall_en#2. Revision history|III.D.08 revision history]]).
 
 References: [Helm version skew](https://helm.sh/docs/topics/version_skew/), [Kubernetes version skew policy](https://kubernetes.io/releases/version-skew-policy/).

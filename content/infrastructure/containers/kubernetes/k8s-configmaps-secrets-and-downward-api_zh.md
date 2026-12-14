@@ -1,12 +1,12 @@
 ---
-title: "Kubernetes ConfigMap、Secret 与 Downward API"
+title: "III.C.12 Kubernetes ConfigMap、Secret 与 Downward API"
 unlisted: true
 permalink: notes/kubernetes_and_docker/k8s_configmaps_secrets_and_downward_api_zh
 ---
 
-[[k8s-configmaps-secrets-and-downward-api_en|English]] · [[infrastructure/containers/kubernetes/index|Kubernetes]] · [[kubernetes-and-docker-overview_zh|Kubernetes 与 Docker 总览]]
+[[k8s-configmaps-secrets-and-downward-api_en|III.C.12 English]] · [[infrastructure/containers/kubernetes/index|III.C.00 Kubernetes]] · [[kubernetes-and-docker-overview_zh|III.C.01 Kubernetes 与 Docker 总览]]
 
-本篇说明怎样以环境变量或文件的形式把配置交给容器：ConfigMap 存放普通配置，Secret 存放机密配置，Downward API 提供 Pod 自身的元数据。还说明配置改变时正在运行的 Pod 会怎样。其他卷类型见 [[k8s-volumes-and-persistent-storage_zh|卷与持久存储]]。
+本篇说明怎样以环境变量或文件的形式把配置交给容器：ConfigMap 存放普通配置，Secret 存放机密配置，Downward API 提供 Pod 自身的元数据。还说明配置改变时正在运行的 Pod 会怎样。其他卷类型见 [[k8s-volumes-and-persistent-storage_zh|III.C.13 卷与持久存储]]。
 
 ## 1. ConfigMap
 
@@ -86,7 +86,7 @@ volumeMounts:
 
 Secret 存放机密数据，同样可以通过环境变量或卷使用。它们是独立的 API 对象：使用 `secretKeyRef` 或 `secret` 卷来源。
 
-Base64 编码不是加密；请配置合适的访问控制和静态加密。参见 [Secret](https://kubernetes.io/docs/concepts/configuration/secret/)。创建 TLS Secret 的例子见 [[k8s-ingress_zh#2. 前提条件|Ingress §2]]。
+Base64 编码不是加密；请配置合适的访问控制和静态加密。参见 [Secret](https://kubernetes.io/docs/concepts/configuration/secret/)。创建 TLS Secret 的例子见 [[k8s-ingress_zh#2. 前提条件|III.C.11 Ingress §2]]。
 
 ## 4. ConfigMap 或 Secret 改变时
 

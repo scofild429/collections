@@ -1,26 +1,26 @@
 ---
-title: "FreeIPA on Rocky Linux 10: Overview and Planning"
+title: "VI.E.01 FreeIPA on Rocky Linux 10: Overview and Planning"
 aliases:
   - FreeIPA
   - IdM
 permalink: infra/ssh_freeipa_and_kubernetes/freeipa_overview_and_planning_en
 ---
 
-[[freeipa-overview-and-planning_zh|中文版]] · [[security/access/freeipa/index|FreeIPA]] · [[identity-and-pki-overview_en|Identity and PKI Overview]]
+[[freeipa-overview-and-planning_zh|VI.E.01 中文版]] · [[security/access/freeipa/index|VI.E.00 FreeIPA]] · [[identity-and-pki-overview_en|VI.A.01 Identity and PKI Overview]]
 
 This is the entry point to the FreeIPA notes. It explains what FreeIPA is made of, what Rocky Linux 10 ships, which decisions are fixed at installation time, and how **our** domain is laid out, with every installer value and every management secret recorded in one parameter sheet. The other FreeIPA notes do the work:
 
 | Note | What it covers |
 |---|---|
 | This note | Components, versions, planning, our deployment, parameter sheet |
-| [[freeipa-server-installation_en\|Server Installation]] | Preparing the VM, firewall, installing and verifying the first server, day-1 settings, other installation scenarios |
-| [[freeipa-dns-records_en\|DNS Records]] | Forward/reverse records, the SRV/TXT/`ipa-ca` records on external DNS, integrated DNS |
-| [[freeipa-replicas-and-topology_en\|Replicas and Topology]] | Adding, connecting and removing servers |
-| [[freeipa-client-enrollment_en\|Client Enrollment]] | Kubernetes nodes, Rocky and Ubuntu machines, automount |
-| [[freeipa-users-groups-and-policy_en\|Users, Groups and Access Policy]] | Users, groups, hosts, password policy, HBAC, sudo, RBAC, 2FA, ID ranges |
-| [[freeipa-ldap-and-kerberos_en\|LDAP and Kerberos]] | The directory, bind accounts, Kerberos, and how both work together in every login flow |
-| [[freeipa-certificate-authority_en\|Certificate Authority]] | The integrated Dogtag CA: trust, issuing, profiles, renewal, ACME, recovery |
-| [[freeipa-operations_en\|Operations]] | Services, Web UI access, backup and restore, monitoring, updates, Ansible, troubleshooting |
+| [[freeipa-server-installation_en\|VI.E.03 Server Installation]] | Preparing the VM, firewall, installing and verifying the first server, day-1 settings, other installation scenarios |
+| [[freeipa-dns-records_en\|VI.E.02 DNS Records]] | Forward/reverse records, the SRV/TXT/`ipa-ca` records on external DNS, integrated DNS |
+| [[freeipa-replicas-and-topology_en\|VI.E.04 Replicas and Topology]] | Adding, connecting and removing servers |
+| [[freeipa-client-enrollment_en\|VI.E.05 Client Enrollment]] | Kubernetes nodes, Rocky and Ubuntu machines, automount |
+| [[freeipa-users-groups-and-policy_en\|VI.E.06 Users, Groups and Access Policy]] | Users, groups, hosts, password policy, HBAC, sudo, RBAC, 2FA, ID ranges |
+| [[freeipa-ldap-and-kerberos_en\|VI.E.07 LDAP and Kerberos]] | The directory, bind accounts, Kerberos, and how both work together in every login flow |
+| [[freeipa-certificate-authority_en\|VI.E.08 Certificate Authority]] | The integrated Dogtag CA: trust, issuing, profiles, renewal, ACME, recovery |
+| [[freeipa-operations_en\|VI.E.10 Operations]] | Services, Web UI access, backup and restore, monitoring, updates, Ansible, troubleshooting |
 
 > [!warning] Placeholders only
 > All names, addresses and secrets in the FreeIPA notes are examples. These notes may be published with the Quartz site: keep real passwords in the password manager or in Ansible Vault, and record here only *where* each one is stored.
@@ -63,7 +63,7 @@ FreeIPA is not one daemon. It is a set of standard services that share **one rep
 | certmonger | `certmonger` | Tracks every IdM certificate and renews it before expiry | `/var/lib/certmonger/` |
 | Samba/winbind (optional) | `smb`, `winbind` | Only with an Active Directory trust | — |
 
-The 389-ds instance name is the realm with dots replaced by dashes. The client side is deliberately small: **SSSD** (identity, authentication, caching, HBAC/sudo/automount rules), **certmonger**, Kerberos configuration (`/etc/krb5.conf`), the CA bundle (`/etc/ipa/ca.crt`) and the `ipa` CLI. How LDAP and Kerberos divide the work is in [[freeipa-ldap-and-kerberos_en|LDAP and Kerberos]]. How FreeIPA compares with Active Directory, OpenLDAP and 389 DS, and why an identity system needs more than LDAP, is in [[ldap-implementations_en#4. FreeIPA and the full identity stack|LDAP Implementations, section 4]].
+The 389-ds instance name is the realm with dots replaced by dashes. The client side is deliberately small: **SSSD** (identity, authentication, caching, HBAC/sudo/automount rules), **certmonger**, Kerberos configuration (`/etc/krb5.conf`), the CA bundle (`/etc/ipa/ca.crt`) and the `ipa` CLI. How LDAP and Kerberos divide the work is in [[freeipa-ldap-and-kerberos_en|VI.E.07 LDAP and Kerberos]]. How FreeIPA compares with Active Directory, OpenLDAP and 389 DS, and why an identity system needs more than LDAP, is in [[ldap-implementations_en#4. FreeIPA and the full identity stack|VI.G.04 LDAP Implementations, section 4]].
 
 ## 2. What Rocky Linux 10 ships
 
@@ -96,11 +96,11 @@ FreeIPA 4.13 defaults worth knowing up front:
 | Default | Effect on a new installation |
 |---|---|
 | Random Serial Numbers v3 (RSNv3) | Random certificate serials; expired certificates are pruned automatically 30 days after expiry |
-| Compat tree and NIS plug-ins disabled | Legacy LDAP clients that read `cn=compat` need `ipa-compat-manage enable` ([[freeipa-ldap-and-kerberos_en\|LDAP]]) |
+| Compat tree and NIS plug-ins disabled | Legacy LDAP clients that read `cn=compat` need `ipa-compat-manage enable` ([[freeipa-ldap-and-kerberos_en\|VI.E.07 LDAP]]) |
 | `ipa sysaccount-*` commands | Application LDAP bind accounts are managed with the CLI instead of hand-written LDIF |
 | Encrypted DNS (DNS over TLS) | `--dns-over-tls` options for servers, replicas and clients (integrated DNS only) |
 | `ipa-idrange-fix` | Finds users and groups outside the defined ID ranges and proposes fixes |
-| Full 32-bit UID/GID space | Possible only after disabling subordinate IDs ([[freeipa-users-groups-and-policy_en\|ID ranges]]) |
+| Full 32-bit UID/GID space | Possible only after disabling subordinate IDs ([[freeipa-users-groups-and-policy_en\|VI.E.06 ID ranges]]) |
 
 ## 3. Planning: decisions you cannot undo
 
@@ -129,7 +129,7 @@ FreeIPA 4.13 defaults worth knowing up front:
 | ACME | `ipa-acme-manage enable` |
 | Encrypted DNS | `ipa-dns-install --dns-over-tls …` |
 
-Integrated versus external DNS is compared in [[freeipa-dns-records_en#2. Integrated or external DNS|DNS Records]]. We use **external DNS**.
+Integrated versus external DNS is compared in [[freeipa-dns-records_en#2. Integrated or external DNS|VI.E.02 DNS Records]]. We use **external DNS**.
 
 ### 3.3 Topology and sizing
 
@@ -190,11 +190,11 @@ flowchart LR
 **Build order**
 
 1. Fill in the parameter sheet and store the secrets (section 5).
-2. Create `ipa01`, publish its A and PTR records, open the firewall ([[freeipa-server-installation_en|Server Installation]], [[freeipa-dns-records_en|DNS Records]]).
+2. Create `ipa01`, publish its A and PTR records, open the firewall ([[freeipa-server-installation_en|VI.E.03 Server Installation]], [[freeipa-dns-records_en|VI.E.02 DNS Records]]).
 3. Install `ipa01`, publish the generated records, apply the day-1 settings.
-4. Add `ipa02`, then `ipa03`, and republish the records after each one ([[freeipa-replicas-and-topology_en|Replicas]]).
-5. Set up backups on `ipa03` ([[freeipa-operations_en|Operations]]).
-6. Enrol the Kubernetes nodes and the workstation ([[freeipa-client-enrollment_en|Client Enrollment]]); administer through the Web UI or CLI.
+4. Add `ipa02`, then `ipa03`, and republish the records after each one ([[freeipa-replicas-and-topology_en|VI.E.04 Replicas]]).
+5. Set up backups on `ipa03` ([[freeipa-operations_en|VI.E.10 Operations]]).
+6. Enrol the Kubernetes nodes and the workstation ([[freeipa-client-enrollment_en|VI.E.05 Client Enrollment]]); administer through the Web UI or CLI.
 
 ## 5. Parameter sheet: settings and passwords
 
@@ -242,7 +242,7 @@ Generate each secret in the password manager. The last column is the only thing 
 
 ### 5.3 The same values as Ansible variables
 
-Our Ansible repository uses the [ansible-freeipa](https://github.com/freeipa/ansible-freeipa) roles ([[freeipa-operations_en#7. Automating with Ansible|automation]]). The variables mirror the options above; the two passwords live in an `ansible-vault` file:
+Our Ansible repository uses the [ansible-freeipa](https://github.com/freeipa/ansible-freeipa) roles ([[freeipa-operations_en#7. Automating with Ansible|VI.E.10 automation]]). The variables mirror the options above; the two passwords live in an `ansible-vault` file:
 
 ```yaml
 # group_vars/ipaserver.yml (non-secret)

@@ -1,11 +1,11 @@
 ---
-title: "Language Models, Prompting and Generation Controls"
+title: "I.F.02 Language Models, Prompting and Generation Controls"
 permalink: ai/ai_engineering/prompting_and_generation_controls_en
 ---
 
-[[prompting-and-generation-controls_zh|中文版]] · [[artificial-intelligence/engineering/generation/index|Text generation]] · [[ai-engineering-overview_en|AI Engineering Overview]]
+[[prompting-and-generation-controls_zh|I.F.02 中文版]] · [[artificial-intelligence/engineering/generation/index|I.F.00 Text generation]] · [[ai-engineering-overview_en|I.F.01 AI Engineering Overview]]
 
-The basics for using a language model in an application: where the field came from, what pretraining and fine-tuning mean, the controls that shape generated text, and how to write prompts. How the models themselves are trained is covered in [[artificial-intelligence/llm-training/index|LLM Training]].
+The basics for using a language model in an application: where the field came from, what pretraining and fine-tuning mean, the controls that shape generated text, and how to write prompts. How the models themselves are trained is covered in [[artificial-intelligence/llm-training/index|I.C–E.– LLM Training]].
 
 ## 1. Historical milestones
 

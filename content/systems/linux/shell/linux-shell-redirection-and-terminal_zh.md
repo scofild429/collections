@@ -1,12 +1,12 @@
 ---
-title: "Shell 重定向与终端工具"
+title: "VII.E.03 Shell 重定向与终端工具"
 unlisted: true
 permalink: notes/linux_handbook/linux_shell_redirection_and_terminal_zh
 ---
 
-[[linux-shell-redirection-and-terminal_en|English]] · [[systems/linux/shell/index|Linux 命令行]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[linux-shell-redirection-and-terminal_en|VII.E.03 English]] · [[systems/linux/shell/index|VII.E.00 Linux 命令行]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
-让终端用起来更顺手：重定向输出和错误、readline 快捷键、`less` 分页器、使用 Powerlevel10k 的 Zsh 提示符、用 hstr 改进历史搜索，以及几条单行命令。文本过滤工具（`grep`、`sed` 等）见 [[linux-text-processing_zh|文本处理]]。
+让终端用起来更顺手：重定向输出和错误、readline 快捷键、`less` 分页器、使用 Powerlevel10k 的 Zsh 提示符、用 hstr 改进历史搜索，以及几条单行命令。文本过滤工具（`grep`、`sed` 等）见 [[linux-text-processing_zh|VII.E.02 文本处理]]。
 
 ## 1. 重定向
 
@@ -78,4 +78,4 @@ curl -4 https://ifconfig.me                                   # 公网 IPv4 地�
 cd "$(dirname "$(readlink -f "$(command -v cling)")")"        # 进入程序真正的安装目录
 ```
 
-`command -v` 可能返回 `/usr/bin/cling` 这样的符号链接；`readlink -f` 会跟随它找到真正的位置（[[linux-file-management_zh#2. 符号链接与硬链接|符号链接]]）。
+`command -v` 可能返回 `/usr/bin/cling` 这样的符号链接；`readlink -f` 会跟随它找到真正的位置（[[linux-file-management_zh#2. 符号链接与硬链接|VII.E.01 符号链接]]）。

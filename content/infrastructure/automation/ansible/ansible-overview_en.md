@@ -1,28 +1,28 @@
 ---
-title: "Ansible Overview"
+title: "III.A.01 Ansible Overview"
 permalink: infra/ansible/ansible_overview_en
 ---
 
-[[ansible-overview_zh|中文版]] · [[infrastructure/automation/ansible/index|Ansible]]
+[[ansible-overview_zh|III.A.01 中文版]] · [[infrastructure/automation/ansible/index|III.A.00 Ansible]]
 
 Ansible configures many machines from one control node. You describe the wanted state in YAML, and Ansible pushes small programs (modules) over SSH, runs them, and collects the results. This note explains how the pieces fit together and where each one is explained in detail. It also maps every panel of the two-page **Ansible Usage Summary** poster to the note that explains it.
 
-![Ansible Usage Summary, page 1: panels A–E](ansible_summary_a3_page1.svg)
+![III.A.02 Ansible Usage Summary, page 1: panels A–E](ansible_summary_a3_page1.svg)
 
 ## 1. How Ansible works
 
 Panel A of the poster shows the whole system: **one control node pushes work to many managed nodes**.
 
-**The control node** is where you run Ansible (Linux, macOS or WSL). Only it needs `ansible-core` and Python installed; on Ubuntu, [[ubuntu-pipx-python-applications_en#3. Install Ansible with pipx|install Ansible with pipx]]. Its project inputs are plain text files, kept in Git:
+**The control node** is where you run Ansible (Linux, macOS or WSL). Only it needs `ansible-core` and Python installed; on Ubuntu, [[ubuntu-pipx-python-applications_en#3. Install Ansible with pipx|VII.D.02 install Ansible with pipx]]. Its project inputs are plain text files, kept in Git:
 
 | Input | Holds | Detail |
 |---|---|---|
-| `ansible.cfg` | Settings: default inventory, remote user, forks, become, roles path, SSH options | [[ansible-configuration_en\|Configuration]] |
-| `inventory/` | WHO: hosts and groups, plus variables in `group_vars/` and `host_vars/` | [[ansible-inventory-and-connections_en\|Inventory]] |
-| `playbook.yml` | WHAT: plays that map hosts to tasks; each task calls one module | [[ansible-playbook-anatomy_en\|Playbook anatomy]] |
-| `roles/` | Reusable bundles of tasks, handlers, templates, files and default variables | [[ansible-roles_en\|Roles]] |
-| collections | Packaged modules and plugins: `ansible.builtin`, `ansible.posix`, `kubernetes.core` … | [[ansible-collections_en\|Collections]] |
-| vault files | Encrypted variables (secrets), decrypted only in memory during the run | [[ansible-variables-jinja2-and-vault_en#5. Secrets with Ansible Vault\|Vault]] |
+| `ansible.cfg` | Settings: default inventory, remote user, forks, become, roles path, SSH options | [[ansible-configuration_en\|III.A.10 Configuration]] |
+| `inventory/` | WHO: hosts and groups, plus variables in `group_vars/` and `host_vars/` | [[ansible-inventory-and-connections_en\|III.A.03 Inventory]] |
+| `playbook.yml` | WHAT: plays that map hosts to tasks; each task calls one module | [[ansible-playbook-anatomy_en\|III.A.04 Playbook anatomy]] |
+| `roles/` | Reusable bundles of tasks, handlers, templates, files and default variables | [[ansible-roles_en\|III.A.11 Roles]] |
+| collections | Packaged modules and plugins: `ansible.builtin`, `ansible.posix`, `kubernetes.core` … | [[ansible-collections_en\|III.A.12 Collections]] |
+| vault files | Encrypted variables (secrets), decrypted only in memory during the run | [[ansible-variables-jinja2-and-vault_en#5. Secrets with Ansible Vault\|III.A.09 Vault]] |
 
 Without a playbook you can run one module ad hoc: `ansible kube_node -m ansible.builtin.ping`.
 
@@ -88,7 +88,7 @@ sequenceDiagram
     C-->>U: Display recap
 ```
 
-**Caveat:** Not every module executes on the managed host. Many network automation modules run on the **control node** and talk to switches and routers over CLI, NETCONF or vendor APIs. Local actions, delegated tasks and plugins also have their own execution models ([[ansible-inventory-and-connections_en#5. Connections and transport|connections]]).
+**Caveat:** Not every module executes on the managed host. Many network automation modules run on the **control node** and talk to switches and routers over CLI, NETCONF or vendor APIs. Local actions, delegated tasks and plugins also have their own execution models ([[ansible-inventory-and-connections_en#5. Connections and transport|III.A.03 connections]]).
 
 The layers of responsibility:
 
@@ -105,38 +105,38 @@ The layers of responsibility:
 
 The poster is two A3 pages. Its colour code is the same on both: **1 Metadata** (grey), **2 Operation: module + parameters** (blue), **3 Execution: keywords** (orange), **4 Capabilities: ATTRIBUTES** (purple), plus **Inventory**, **Variables** and **Secrets**. It reflects the ansible-core 2.21 documentation as checked on 2026-11-13; run `ansible --version` to see what you have.
 
-![Ansible Usage Summary, page 2: panels F–Q](ansible_summary_a3_page2.svg)
+![III.A.07 Ansible Usage Summary, page 2: panels F–Q](ansible_summary_a3_page2.svg)
 
 | Panel | Topic | Explained in |
 |---|---|---|
 | A | How Ansible works | this note, section 1 |
-| B | Inventory | [[ansible-inventory-and-connections_en\|Inventory and Connections]] |
-| C | Playbook anatomy, keyword levels | [[ansible-playbook-anatomy_en\|Playbook Anatomy]] |
-| D | The four-part model; module attributes | [[ansible-playbook-anatomy_en#3. The four-part model\|Playbook Anatomy]]; [[ansible-modules_en#7. Attributes: what a module supports\|Modules]] |
-| E | A run, step by step | [[ansible-play-execution-and-results_en\|Play Execution and Results]] |
-| F, G, H | Built-in modules, high-value modules, `ansible-doc` | [[ansible-modules_en\|Modules]] |
-| I, J | Task keywords; block, rescue, always | [[ansible-task-keywords-and-error-handling_en\|Task Keywords and Error Handling]] |
-| K, L, M | Variables, Jinja2, Vault | [[ansible-variables-jinja2-and-vault_en\|Variables, Jinja2 and Vault]] |
-| N | `ansible.cfg` | [[ansible-configuration_en\|Configuration]] |
-| O | Roles, includes, collections | [[ansible-roles_en\|Roles]]; [[ansible-collections_en\|Collections]] |
-| P, Q | Command line, good habits | [[ansible-command-line_en\|Command Line]] |
+| B | Inventory | [[ansible-inventory-and-connections_en\|III.A.03 Inventory and Connections]] |
+| C | Playbook anatomy, keyword levels | [[ansible-playbook-anatomy_en\|III.A.04 Playbook Anatomy]] |
+| D | The four-part model; module attributes | [[ansible-playbook-anatomy_en#3. The four-part model\|III.A.04 Playbook Anatomy]]; [[ansible-modules_en#7. Attributes: what a module supports\|III.A.05 Modules]] |
+| E | A run, step by step | [[ansible-play-execution-and-results_en\|III.A.06 Play Execution and Results]] |
+| F, G, H | Built-in modules, high-value modules, `ansible-doc` | [[ansible-modules_en\|III.A.05 Modules]] |
+| I, J | Task keywords; block, rescue, always | [[ansible-task-keywords-and-error-handling_en\|III.A.08 Task Keywords and Error Handling]] |
+| K, L, M | Variables, Jinja2, Vault | [[ansible-variables-jinja2-and-vault_en\|III.A.09 Variables, Jinja2 and Vault]] |
+| N | `ansible.cfg` | [[ansible-configuration_en\|III.A.10 Configuration]] |
+| O | Roles, includes, collections | [[ansible-roles_en\|III.A.11 Roles]]; [[ansible-collections_en\|III.A.12 Collections]] |
+| P, Q | Command line, good habits | [[ansible-command-line_en\|III.A.13 Command Line]] |
 
-Both pages are also in one PDF for printing: [[ansible_summary.pdf]].
+Both pages are also in one PDF for printing: [[ansible_summary.pdf|III.A.14 ansible_summary.pdf]].
 
 ## 5. Reading order
 
-1. [[ansible-inventory-and-connections_en|Inventory and Connections]]: which hosts, and how Ansible reaches them.
-2. [[ansible-playbook-anatomy_en|Playbook Anatomy]]: what a playbook contains, and the four kinds of lines in a task.
-3. [[ansible-modules_en|Modules]]: the operations tasks call.
-4. [[ansible-play-execution-and-results_en|Play Execution and Results]]: what happens when the playbook runs.
-5. [[ansible-task-keywords-and-error-handling_en|Task Keywords and Error Handling]]: controlling when, how and as whom tasks run.
-6. [[ansible-variables-jinja2-and-vault_en|Variables, Jinja2 and Vault]]: data that differs per host, and secrets.
-7. [[ansible-configuration_en|Configuration]]: `ansible.cfg` and which setting wins.
-8. [[ansible-roles_en|Roles]]: reusable workflows.
-9. [[ansible-collections_en|Collections]]: packaging, installing and combining content.
-10. [[ansible-command-line_en|Command Line]]: the commands and a safe routine for every change.
+1. [[ansible-inventory-and-connections_en|III.A.03 Inventory and Connections]]: which hosts, and how Ansible reaches them.
+2. [[ansible-playbook-anatomy_en|III.A.04 Playbook Anatomy]]: what a playbook contains, and the four kinds of lines in a task.
+3. [[ansible-modules_en|III.A.05 Modules]]: the operations tasks call.
+4. [[ansible-play-execution-and-results_en|III.A.06 Play Execution and Results]]: what happens when the playbook runs.
+5. [[ansible-task-keywords-and-error-handling_en|III.A.08 Task Keywords and Error Handling]]: controlling when, how and as whom tasks run.
+6. [[ansible-variables-jinja2-and-vault_en|III.A.09 Variables, Jinja2 and Vault]]: data that differs per host, and secrets.
+7. [[ansible-configuration_en|III.A.10 Configuration]]: `ansible.cfg` and which setting wins.
+8. [[ansible-roles_en|III.A.11 Roles]]: reusable workflows.
+9. [[ansible-collections_en|III.A.12 Collections]]: packaging, installing and combining content.
+10. [[ansible-command-line_en|III.A.13 Command Line]]: the commands and a safe routine for every change.
 
-SSH keys for the control node are prepared in [[ssh-key-mesh-for-ansible-and-hpc_en|SSH Key Mesh for Ansible and HPC]]. Helm releases can be driven from Ansible too: [[helm-automation-with-ansible_en|Helm Automation with Ansible]], part of the [[helm-overview_en|Helm notes]].
+SSH keys for the control node are prepared in [[ssh-key-mesh-for-ansible-and-hpc_en|VI.D.03 SSH Key Mesh for Ansible and HPC]]. Helm releases can be driven from Ansible too: [[helm-automation-with-ansible_en|III.D.09 Helm Automation with Ansible]], part of the [[helm-overview_en|III.D.01 Helm notes]].
 
 ## 6. When to create each building block
 
@@ -162,12 +162,12 @@ Each line gives the correction; the link leads to the detail.
 
 | Belief | Correction |
 |---|---|
-| "A role is just a big module." | Not exactly. A **module performs an operation**; a **role orchestrates tasks** and provides configuration resources ([[ansible-roles_en#1. What a role is\|roles]]). |
+| "A role is just a big module." | Not exactly. A **module performs an operation**; a **role orchestrates tasks** and provides configuration resources ([[ansible-roles_en#1. What a role is\|III.A.11 roles]]). |
 | "A collection executes the role." | No. A **collection packages and names content**; Ansible executes tasks referenced by the playbook or roles (section 2). |
-| "Every role must be in a collection." | No. Standalone roles are valid and widely used ([[ansible-collections_en#3. Are collections mandatory?\|collections]]). |
-| "A module can only be used from its own collection's roles." | No. A role can call a module from any installed, resolvable, compatible collection, preferably by FQCN ([[ansible-collections_en#6. Combining content across collections\|combining]]). |
-| "The `collections:` keyword installs collections." | No. It defines a short-name search context; `ansible-galaxy` installs content ([[ansible-collections_en#4. Name resolution: FQCN or collections keyword\|name resolution]]). |
-| "Installing a collection installs all runtime dependencies." | Not necessarily. Target-side packages, Python libraries, SDKs and credentials can need separate setup ([[ansible-collections_en#5. Installing collections and roles\|installing]]). |
+| "Every role must be in a collection." | No. Standalone roles are valid and widely used ([[ansible-collections_en#3. Are collections mandatory?\|III.A.12 collections]]). |
+| "A module can only be used from its own collection's roles." | No. A role can call a module from any installed, resolvable, compatible collection, preferably by FQCN ([[ansible-collections_en#6. Combining content across collections\|III.A.12 combining]]). |
+| "The `collections:` keyword installs collections." | No. It defines a short-name search context; `ansible-galaxy` installs content ([[ansible-collections_en#4. Name resolution: FQCN or collections keyword\|III.A.12 name resolution]]). |
+| "Installing a collection installs all runtime dependencies." | Not necessarily. Target-side packages, Python libraries, SDKs and credentials can need separate setup ([[ansible-collections_en#5. Installing collections and roles\|III.A.12 installing]]). |
 | "Modules always execute over SSH on managed Linux machines." | No. Connection plugins, delegation, local tasks and network modules support several execution patterns (section 3). |
 
 ## 8. Quick reference

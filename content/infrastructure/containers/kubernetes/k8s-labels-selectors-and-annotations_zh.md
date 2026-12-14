@@ -1,12 +1,12 @@
 ---
-title: "Kubernetes 标签、选择器与注解"
+title: "III.C.03 Kubernetes 标签、选择器与注解"
 unlisted: true
 permalink: notes/kubernetes_and_docker/k8s_labels_selectors_and_annotations_zh
 ---
 
-[[k8s-labels-selectors-and-annotations_en|English]] · [[infrastructure/containers/kubernetes/index|Kubernetes]] · [[kubernetes-and-docker-overview_zh|Kubernetes 与 Docker 总览]]
+[[k8s-labels-selectors-and-annotations_en|III.C.03 English]] · [[infrastructure/containers/kubernetes/index|III.C.00 Kubernetes]] · [[kubernetes-and-docker-overview_zh|III.C.01 Kubernetes 与 Docker 总览]]
 
-标签是 Kubernetes 对象彼此找到对方的方式：Deployment 找到它的 Pod，Service 找到它的后端，Pod 找到合适的节点。本篇介绍标签、两种选择器写法及其运算符，以及注解。为 Pod 选择**节点**见 [[k8s-scheduling-and-node-placement_zh|调度与节点放置]]。
+标签是 Kubernetes 对象彼此找到对方的方式：Deployment 找到它的 Pod，Service 找到它的后端，Pod 找到合适的节点。本篇介绍标签、两种选择器写法及其运算符，以及注解。为 Pod 选择**节点**见 [[k8s-scheduling-and-node-placement_zh|III.C.08 调度与节点放置]]。
 
 ## 1. 标签
 
@@ -56,7 +56,7 @@ selector:
 | `Exists` | 否 | 存在该标签键 |
 | `DoesNotExist` | 否 | 不存在该标签键 |
 
-节点亲和性另外支持 `Gt` 和 `Lt`（[[k8s-scheduling-and-node-placement_zh#5. 节点亲和性|调度 §5]]）。
+节点亲和性另外支持 `Gt` 和 `Lt`（[[k8s-scheduling-and-node-placement_zh#5. 节点亲和性|III.C.08 调度 §5]]）。
 
 ## 4. 注解
 
@@ -67,4 +67,4 @@ selector:
 | `metadata.annotations` | 对象本身 |
 | `spec.template.metadata.annotations` | 工作负载创建的 Pod |
 
-修改 Deployment 的 Pod 模板会触发滚动发布；只修改其顶层元数据则不会（[[k8s-workloads-and-rollouts_zh#2. Deployment 何时产生新版本|工作负载 §2]]）。
+修改 Deployment 的 Pod 模板会触发滚动发布；只修改其顶层元数据则不会（[[k8s-workloads-and-rollouts_zh#2. Deployment 何时产生新版本|III.C.05 工作负载 §2]]）。

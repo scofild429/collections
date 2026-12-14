@@ -1,12 +1,12 @@
 ---
-title: "主机名、用户与 root 账户"
+title: "VII.A.02 主机名、用户与 root 账户"
 unlisted: true
 permalink: notes/linux_handbook/linux_hostname_and_users_zh
 ---
 
-[[linux-hostname-and-users_en|English]] · [[systems/linux/administration/index|Linux 系统管理]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[linux-hostname-and-users_en|VII.A.02 English]] · [[systems/linux/administration/index|VII.A.00 Linux 系统管理]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
-本篇介绍如何修改主机名而不弄坏 `sudo`、如何把自己加入用户组，以及如何对待 Ubuntu 默认锁定的 root 账户。集中管理的用户（FreeIPA、SSSD）是另一个主题，见 [[linux-identity-sssd-nss-pam_zh|Linux 身份：SSSD、NSS 与 PAM]]。
+本篇介绍如何修改主机名而不弄坏 `sudo`、如何把自己加入用户组，以及如何对待 Ubuntu 默认锁定的 root 账户。集中管理的用户（FreeIPA、SSSD）是另一个主题，见 [[linux-identity-sssd-nss-pam_zh|VI.I.01 Linux 身份：SSSD、NSS 与 PAM]]。
 
 ## 1. 主机名
 

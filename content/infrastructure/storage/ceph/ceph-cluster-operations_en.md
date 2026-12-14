@@ -1,13 +1,13 @@
 ---
-title: "Ceph Cluster Operations"
+title: "III.E.17 Ceph Cluster Operations"
 permalink: ceph/ceph_cluster_operations_en
 ---
 
-[[ceph-cluster-operations_zh|中文版]] · [[infrastructure/storage/ceph/index|Ceph]] · [[ceph-overview_en|Ceph Overview]]
+[[ceph-cluster-operations_zh|III.E.17 中文版]] · [[infrastructure/storage/ceph/index|III.E.00 Ceph]] · [[ceph-overview_en|III.E.01 Ceph Overview]]
 
-Day-to-day running of a cephadm-managed cluster: reading its health, the host-local `cephadm` tools, the monitors, managers and central configuration, hosts and orchestrated services, maintenance flags and upgrades, and monitoring and benchmarks, plus two runbooks. It follows sections 01–04, 15 and 16 and two of the four runbooks of the *Ceph administration* sheet. Each command is marked on the sheet: an orange bar = changes cluster state, a red one = destroys data (written **Destroys data** below). Placeholders are explained in [[ceph-overview_en#3. The three posters|the overview]]. Disks, pools, PGs and CRUSH have their own note: [[ceph-osd-pool-and-pg-administration_en|OSD, Pool and PG Administration]].
+Day-to-day running of a cephadm-managed cluster: reading its health, the host-local `cephadm` tools, the monitors, managers and central configuration, hosts and orchestrated services, maintenance flags and upgrades, and monitoring and benchmarks, plus two runbooks. It follows sections 01–04, 15 and 16 and two of the four runbooks of the *Ceph administration* sheet. Each command is marked on the sheet: an orange bar = changes cluster state, a red one = destroys data (written **Destroys data** below). Placeholders are explained in [[ceph-overview_en#3. The three posters|III.E.01 the overview]]. Disks, pools, PGs and CRUSH have their own note: [[ceph-osd-pool-and-pg-administration_en|III.E.18 OSD, Pool and PG Administration]].
 
-![Ceph administration sheet: control plane and sections 01–04 (page 1), 15–16 and runbooks (page 2)](ceph_commands.svg)
+![III.E.15 Ceph administration sheet: control plane and sections 01–04 (page 1), 15–16 and runbooks (page 2)](ceph_commands.svg)
 
 ## 1. Health, status and first look
 
@@ -29,7 +29,7 @@ Section 01: read first, change later.
 | `ceph fsid` | Cluster UUID: in unit names, data paths and CSI configs |
 | `ceph time-sync-status` | Clock offsets between monitors. MONs warn above 0.05 s |
 
-What the health and PG states mean: [[ceph-failure-and-recovery_en#5. Cluster, OSD and PG states|cluster, OSD and PG states]].
+What the health and PG states mean: [[ceph-failure-and-recovery_en#5. Cluster, OSD and PG states|III.E.06 cluster, OSD and PG states]].
 
 ## 2. cephadm on the host
 
@@ -110,7 +110,7 @@ Section 15: set the flag, do the work, unset the flag.
 | `ceph orch upgrade pause` | Hold it; continue with `resume`, abort with `stop` |
 | `ceph orch ls --export > specs.yaml` | Back up all service specs. Keep with `ceph config dump` and the CRUSH map |
 
-Why `noout` matters: [[ceph-failure-and-recovery_en#1. The timeline of a failure|the timeline of a failure]].
+Why `noout` matters: [[ceph-failure-and-recovery_en#1. The timeline of a failure|III.E.06 the timeline of a failure]].
 
 ## 6. Monitoring, troubleshooting and benchmarks
 

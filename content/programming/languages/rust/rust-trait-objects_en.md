@@ -1,11 +1,11 @@
 ---
-title: "Rust Trait Objects and dyn Compatibility"
+title: "V.C.03 Rust Trait Objects and dyn Compatibility"
 permalink: program/rust_trait_objects_en
 ---
 
-[[rust-trait-objects_zh|中文版]] · [[programming/languages/rust/index|Rust]] · [[programming/languages/index|Programming]]
+[[rust-trait-objects_zh|V.C.03 中文版]] · [[programming/languages/rust/index|V.C.00 Rust]] · [[programming/languages/index|V.A–C.– Programming]]
 
-When one collection must hold values of different types that share a trait, Rust uses trait objects and dynamic dispatch. This note covers how trait objects differ from generics, and which traits can be used as `dyn Trait` (dyn compatibility, formerly called object safety). Deriving traits is covered in [[rust-ownership-and-types_en#4. Traits are not inherited from fields|Ownership and Types, section 4]].
+When one collection must hold values of different types that share a trait, Rust uses trait objects and dynamic dispatch. This note covers how trait objects differ from generics, and which traits can be used as `dyn Trait` (dyn compatibility, formerly called object safety). Deriving traits is covered in [[rust-ownership-and-types_en#4. Traits are not inherited from fields|V.C.02 Ownership and Types, section 4]].
 
 ## 1. Generics versus dynamic dispatch
 

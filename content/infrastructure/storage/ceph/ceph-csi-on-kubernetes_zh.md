@@ -1,24 +1,24 @@
 ---
-title: "Kubernetes 上的 Ceph CSI"
+title: "III.E.14 Kubernetes 上的 Ceph CSI"
 unlisted: true
 permalink: ceph/ceph_csi_on_kubernetes_zh
 ---
 
-[[ceph-csi-on-kubernetes_en|English]] · [[infrastructure/storage/ceph/index|Ceph]] · [[ceph-overview_zh|Ceph 总览]]
+[[ceph-csi-on-kubernetes_en|III.E.14 English]] · [[infrastructure/storage/ceph/index|III.E.00 Ceph]] · [[ceph-overview_zh|III.E.01 Ceph 总览]]
 
-Ceph CSI 驱动让 Kubernetes 能按需创建 CephFS 和 RBD 卷：PVC 指定一个 StorageClass，驱动把它变成一个 CephFS 子卷或 RBD 镜像，并挂载到 Pod 中。链条是 **PVC → StorageClass → ClientProfile + Secret → 一个 CephFS 子卷**，规则是一个 PVC = 一个子卷（或镜像）。本篇比较 CSI 与手动挂载，说明 Kubernetes 对象与 Ceph 对象如何关联、谁持有哪个凭据、十步生命周期、StorageClass 属性以及两种配置方式。对应 *Ceph at a glance* 第 2 页的面板 ⑪–⑮ 和 *Ceph Overview* 海报的第 10–13 节。PV、PVC 和 StorageClass 的一般概念见 [[k8s-volumes-and-persistent-storage_zh#2. PersistentVolume、PersistentVolumeClaim 与 StorageClass|Kubernetes 卷]]。
+Ceph CSI 驱动让 Kubernetes 能按需创建 CephFS 和 RBD 卷：PVC 指定一个 StorageClass，驱动把它变成一个 CephFS 子卷或 RBD 镜像，并挂载到 Pod 中。链条是 **PVC → StorageClass → ClientProfile + Secret → 一个 CephFS 子卷**，规则是一个 PVC = 一个子卷（或镜像）。本篇比较 CSI 与手动挂载，说明 Kubernetes 对象与 Ceph 对象如何关联、谁持有哪个凭据、十步生命周期、StorageClass 属性以及两种配置方式。对应 *Ceph at a glance* 第 2 页的面板 ⑪–⑮ 和 *Ceph Overview* 海报的第 10–13 节。PV、PVC 和 StorageClass 的一般概念见 [[k8s-volumes-and-persistent-storage_zh#2. PersistentVolume、PersistentVolumeClaim 与 StorageClass|III.C.13 Kubernetes 卷]]。
 
-![Ceph Overview 海报第 10–13 节（英文）：Kubernetes CSI](ceph_storage.svg)
+![III.E.08 Ceph Overview 海报第 10–13 节（英文）：Kubernetes CSI](ceph_storage.svg)
 
 面板 ⑪–⑮ 位于 *Ceph at a glance* PDF 的第 2 页：
 
-![[ceph_structure.pdf]]
+![[ceph_structure.pdf|III.E.03 ceph_structure.pdf]]
 
 ## 1. 手动挂载与 Ceph CSI
 
 面板 ⑪ 在两种场景下回答同样的问题：
 
-| | 手动挂载（[[cephfs-mounting-and-permissions_zh\|面板 ⑨]]） | Ceph CSI（面板 ⑫） |
+| | 手动挂载（[[cephfs-mounting-and-permissions_zh\|III.E.11 面板 ⑨]]） | Ceph CSI（面板 ⑫） |
 |---|---|---|
 | 哪个集群？ | 客户端上的 `ceph.conf` | CephConnection（MON 地址） |
 | 哪个 Ceph 用户？ | `client.bb` + 它的密钥环 | Secret（`userID` + `userKey`） |
@@ -43,7 +43,7 @@ flowchart LR
 
 - **`clusterID` = ClientProfile 的名字。**它不是生成的 ID，也不是 Ceph 用户。用 `kubectl get clientprofiles -n NAMESPACE` 查看。
 - **Ceph 用户在 Secret 中**（`userID` 和 `userKey`）。
-- **`…-secret-namespace` 是 Kubernetes 命名空间，**不是 Ceph/RADOS 命名空间（[[ceph-data-placement_zh#7. 命名空间与归置组|面板 ⑧]]）。
+- **`…-secret-namespace` 是 Kubernetes 命名空间，**不是 Ceph/RADOS 命名空间（[[ceph-data-placement_zh#7. 命名空间与归置组|III.E.05 面板 ⑧]]）。
 - **ClientProfile 与 caps 必须匹配：**该身份需要能访问 ClientProfile 中指定的子卷组。
 
 ## 3. 谁持有什么
@@ -106,7 +106,7 @@ labfs                       CephFS 文件系统
 - 多个 Pod 可以共享一个 PVC（CephFS `ReadWriteMany`），从而共享同一个子卷。
 - 删除 `reclaimPolicy: Delete` 的 PVC 会删除它的子卷。
 
-子卷本身见 [[cephfs-structure-and-subvolumes_zh#5. 子卷、快照与配额|CephFS 子卷]]。
+子卷本身见 [[cephfs-structure-and-subvolumes_zh#5. 子卷、快照与配额|III.E.10 CephFS 子卷]]。
 
 ## 6. 通过 CSI 使用 CephFS 和 RBD
 
@@ -120,7 +120,7 @@ labfs                       CephFS 文件系统
 | 在节点上 | `mount -t ceph` 或 ceph-fuse | `rbd map` → `mkfs` → `mount` |
 | 身份的 caps | `mgr rw` · 该组上的 `mds rws` · `osd` | 一个池上的 `profile rbd` |
 
-两个 CSI 身份 `client.k8s-cephfs` 和 `client.k8s-rbd` 见[[ceph-access-control-and-cephx_zh#6. 身份及其 caps|身份及其 caps]]。
+两个 CSI 身份 `client.k8s-cephfs` 和 `client.k8s-rbd` 见[[ceph-access-control-and-cephx_zh#6. 身份及其 caps|III.E.07 身份及其 caps]]。
 
 ## 7. StorageClass 属性
 
@@ -176,7 +176,7 @@ allowVolumeExpansion: false
 
 ## 9. 命令
 
-面板 ⑮，集群端和 Kubernetes 端（客户端挂载见 [[cephfs-mounting-and-permissions_zh#2. 可以挂载什么|CephFS 挂载]]）：
+面板 ⑮，集群端和 Kubernetes 端（客户端挂载见 [[cephfs-mounting-and-permissions_zh#2. 可以挂载什么|III.E.11 CephFS 挂载]]）：
 
 ```bash
 # Ceph：CSI 身份

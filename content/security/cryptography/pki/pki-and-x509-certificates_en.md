@@ -1,14 +1,14 @@
 ---
-title: "PKI and X.509 Certificates: From a Public Key to a Trusted Identity"
+title: "VI.A.04 PKI and X.509 Certificates: From a Public Key to a Trusted Identity"
 aliases:
   - PKI
   - X.509
 permalink: infra/cryptography_and_certificates/pki_and_x509_certificates_en
 ---
 
-[[pki-and-x509-certificates_zh|中文版]] · [[security/cryptography/pki/index|Public key infrastructure]] · [[identity-and-pki-overview_en|Identity and PKI Overview]]
+[[pki-and-x509-certificates_zh|VI.A.04 中文版]] · [[security/cryptography/pki/index|VI.A.00 Public key infrastructure]] · [[identity-and-pki-overview_en|VI.A.01 Identity and PKI Overview]]
 
-A signature proves that *some* key signed something ([[cryptography-fundamentals_en|Cryptography Fundamentals]]). This note answers the next question: **why should anyone believe that a public key belongs to a particular server, person or service?** It covers certificate authorities, what is inside an X.509 certificate, how a certificate is issued from a CSR, chains and path validation, trust stores, revocation, file formats and the OpenSSL commands to inspect all of it. How a certificate is then used in a live connection is in [[tls-handshake-and-verification_en|TLS Handshake and Verification]]; the FreeIPA CA that issues certificates in our environment is in [[freeipa-certificate-authority_en|FreeIPA Certificate Authority]].
+A signature proves that *some* key signed something ([[cryptography-fundamentals_en|VI.A.02 Cryptography Fundamentals]]). This note answers the next question: **why should anyone believe that a public key belongs to a particular server, person or service?** It covers certificate authorities, what is inside an X.509 certificate, how a certificate is issued from a CSR, chains and path validation, trust stores, revocation, file formats and the OpenSSL commands to inspect all of it. How a certificate is then used in a live connection is in [[tls-handshake-and-verification_en|VI.B.01 TLS Handshake and Verification]]; the FreeIPA CA that issues certificates in our environment is in [[freeipa-certificate-authority_en|VI.E.08 FreeIPA Certificate Authority]].
 
 ## 1. Why a public key alone is not enough
 
@@ -51,9 +51,9 @@ Remember: **a certificate is not a signature.** It is a document that *contains*
 
 ## 3. Issuance, step by step
 
-The diagram below draws every key, message (M) and signature (σ) exactly once. The numbers ① to ⑫ give the order; this section walks through ① to ⑩, and ⑪–⑫ (the TLS handshake) continue in [[tls-handshake-and-verification_en#2. The TLS 1.3 handshake|the TLS note]].
+The diagram below draws every key, message (M) and signature (σ) exactly once. The numbers ① to ⑫ give the order; this section walks through ① to ⑩, and ⑪–⑫ (the TLS handshake) continue in [[tls-handshake-and-verification_en#2. The TLS 1.3 handshake|VI.B.01 the TLS note]].
 
-![PKI in one picture: keys, signatures, CSR, certificates and TLS, steps ① to ⑫](pki_keys_signatures_certificates.svg)
+![VI.A.05 PKI in one picture: keys, signatures, CSR, certificates and TLS, steps ① to ⑫](pki_keys_signatures_certificates.svg)
 
 | Step | Who | What happens | Lab command |
 |---|---|---|---|
@@ -131,7 +131,7 @@ Normal issuance:
 
 **The CA needs the CSR, never the private key.** A CSR is not yet a trusted certificate.
 
-Some providers instead **generate the key for you** and hand over a key file or `.p12` (the university e-mail certificate in [[smime-email-encryption_en|S/MIME]] is an example). That is a legitimate model, but it changes the properties:
+Some providers instead **generate the key for you** and hand over a key file or `.p12` (the university e-mail certificate in [[smime-email-encryption_en|VI.A.06 S/MIME]] is an example). That is a legitimate model, but it changes the properties:
 
 - **Encryption keys:** provider-side generation often goes with **key escrow**, which lets an institution recover encrypted mail if you lose your key. That can be deliberate.
 - **Signing keys:** someone other than you had the private key at some point, which **weakens non-repudiation**. Where you can, prefer a CSR-based, locally generated signing certificate.
@@ -174,7 +174,7 @@ Consequences:
 | Trusted by a fresh container image | Usually, through the image's CA bundle | No: must be added explicitly |
 | Example | Let's Encrypt chain to a publicly trusted root | FreeIPA integrated root CA |
 
-A private CA gives cryptographically just as strong TLS. The difference is **how trust is distributed**, not the encryption. Public CAs cannot issue certificates for arbitrary private internal names; publicly registered names can get public certificates if the endpoint can be validated. The commands for getting a Let's Encrypt certificate for a public site, or a self-signed one for local development, are in [[linux-tls-certificates-in-practice_en|TLS Certificates in Practice]].
+A private CA gives cryptographically just as strong TLS. The difference is **how trust is distributed**, not the encryption. Public CAs cannot issue certificates for arbitrary private internal names; publicly registered names can get public certificates if the endpoint can be validated. The commands for getting a Let's Encrypt certificate for a public site, or a self-signed one for local development, are in [[linux-tls-certificates-in-practice_en|VI.B.02 TLS Certificates in Practice]].
 
 ## 7. Trust store versus CA server
 
@@ -206,16 +206,16 @@ sudo update-ca-certificates
 
 Rules for adding a private root:
 
-- **The first copy must be authenticated.** Whoever controls the copy you install controls everything that will trust it. Fetch it over a channel that is already authenticated (SSH with a verified host key, the VM console) and compare its SHA-256 fingerprint with one read on the CA host. Never trust a file just downloaded over unverified HTTPS. The FreeIPA procedure is in [[freeipa-certificate-authority_en#5. Bootstrap trust in the IdM CA|FreeIPA Certificate Authority]].
+- **The first copy must be authenticated.** Whoever controls the copy you install controls everything that will trust it. Fetch it over a channel that is already authenticated (SSH with a verified host key, the VM console) and compare its SHA-256 fingerprint with one read on the CA host. Never trust a file just downloaded over unverified HTTPS. The FreeIPA procedure is in [[freeipa-certificate-authority_en#5. Bootstrap trust in the IdM CA|VI.E.08 FreeIPA Certificate Authority]].
 - **System-wide trust widens what the machine trusts.** Add it only on approved hosts; prefer application-specific trust where broad trust is not needed.
-- **Applications may ignore the OS store:** Java uses its own truststore, Python `certifi` bundles its own roots, many tools take an explicit CA file. This matters inside containers ([[kubernetes-trust-freeipa-ca_en|Kubernetes: Trusting the FreeIPA CA]]).
-- Hosts enrolled in FreeIPA get the IdM CA automatically ([[freeipa-client-enrollment_en|client enrolment]]); do not add a manual anchor there.
+- **Applications may ignore the OS store:** Java uses its own truststore, Python `certifi` bundles its own roots, many tools take an explicit CA file. This matters inside containers ([[kubernetes-trust-freeipa-ca_en|VI.F.01 Kubernetes: Trusting the FreeIPA CA]]).
+- Hosts enrolled in FreeIPA get the IdM CA automatically ([[freeipa-client-enrollment_en|VI.E.05 client enrolment]]); do not add a manual anchor there.
 
 ## 8. Revocation and lifetimes
 
 - **Revocation** is the CA declaring a certificate invalid before it expires (key compromise, staff leaving). Clients learn about it from **CRLs** (signed lists of revoked serial numbers) or **OCSP** (an online query). Checking is often soft-fail, so revocation is weaker than it looks. The public Web PKI is moving to CRLs: the CA/Browser Forum made CRLs mandatory and OCSP optional for publicly trusted TLS certificates.
 - **Short lifetimes** are the main way to limit damage. Under CA/Browser Forum ballot SC-081, publicly trusted TLS certificates are limited to **200 days since 15 March 2026**, falling to 100 days on 15 March 2027 and 47 days on 15 March 2029. Automate renewal (ACME). These limits do not apply to private PKI or to S/MIME, which have their own rules (the CA/B Forum S/MIME Baseline Requirements, in force since 1 September 2023).
-- **SSH** has no CRL: revoked keys and certificates go into a **Key Revocation List (KRL)** ([[ssh-host-and-user-keys_en#9. SSH certificates|SSH certificates]]).
+- **SSH** has no CRL: revoked keys and certificates go into a **Key Revocation List (KRL)** ([[ssh-host-and-user-keys_en#9. SSH certificates|VI.D.01 SSH certificates]]).
 
 ## 9. Files and encodings
 
@@ -299,4 +299,4 @@ Trust store        = certificates you trust; a CA server = keys + policy that is
 Revocation         = CRL / OCSP (X.509), KRL (SSH); short lifetimes limit damage
 ```
 
-Next: how a client uses all of this during a connection, in [[tls-handshake-and-verification_en|TLS Handshake and Verification]].
+Next: how a client uses all of this during a connection, in [[tls-handshake-and-verification_en|VI.B.01 TLS Handshake and Verification]].

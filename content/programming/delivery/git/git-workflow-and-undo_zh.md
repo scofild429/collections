@@ -1,12 +1,12 @@
 ---
-title: "Git 工作流程与撤销"
+title: "V.D.01 Git 工作流程与撤销"
 unlisted: true
 permalink: notes/linux_handbook/git_workflow_and_undo_zh
 ---
 
-[[git-workflow-and-undo_en|English]] · [[programming/delivery/git/index|Git]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[git-workflow-and-undo_en|V.D.01 English]] · [[programming/delivery/git/index|V.D.00 Git]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
-命令行中的 Git：一次性设置、日常的 add/commit/push 循环、分支与合并和变基、储藏（stash），以及如何撤销几乎任何操作。最后一节把同样的操作对应到 Emacs 中 Magit 的按键。GitHub 相关技巧和 CI 触发条件见 [[github-tips-and-actions-triggers_zh|GitHub 技巧与 Actions 触发条件]]。
+命令行中的 Git：一次性设置、日常的 add/commit/push 循环、分支与合并和变基、储藏（stash），以及如何撤销几乎任何操作。最后一节把同样的操作对应到 Emacs 中 Magit 的按键。GitHub 相关技巧和 CI 触发条件见 [[github-tips-and-actions-triggers_zh|V.D.02 GitHub 技巧与 Actions 触发条件]]。
 
 ## 1. 设置
 
@@ -19,7 +19,7 @@ ssh-keygen -t ed25519 -C "EMAIL"          # 然后把 ~/.ssh/id_ed25519.pub 添�
 ssh -T git@github.com                      # 测试："Hi USER! You've successfully authenticated"
 ```
 
-SSH 密钥和 agent 的更多内容见 [[linux-ssh-client-and-server_zh#1. 密钥与免密登录|SSH §1]]。
+SSH 密钥和 agent 的更多内容见 [[linux-ssh-client-and-server_zh#1. 密钥与免密登录|VI.D.02 SSH §1]]。
 
 ## 2. 日常工作流程
 

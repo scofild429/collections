@@ -1,12 +1,12 @@
 ---
-title: "POSIX 线程（pthreads）"
+title: "V.A.04 POSIX 线程（pthreads）"
 unlisted: true
 permalink: notes/linux_handbook/c_posix_threads_zh
 ---
 
-[[c-posix-threads_en|English]] · [[programming/languages/c/index|C 系统编程]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[c-posix-threads_en|V.A.04 English]] · [[programming/languages/c/index|V.A.00 C 系统编程]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
-同一进程的线程共享内存，因此需要锁来协调。本篇列出 pthread 函数和三种锁（互斥锁、条件变量、读写锁），最后介绍线程属性和无锁的原子操作。**进程之间**的通信见 [[linux-ipc-mechanisms_zh|进程间通信机制]]；为什么仅靠缓存一致性无法保证共享数据安全，见 [[hpc-numa-and-cache-coherence_zh#3. 缓存一致性与伪共享|NUMA 与缓存一致性 §3]]。用 OpenMP 指令或 MPI 进程把计算分散到多个核心、而不是手工管理线程，见 [[hpc-openmp-and-mpi_zh|OpenMP 与 MPI]]。
+同一进程的线程共享内存，因此需要锁来协调。本篇列出 pthread 函数和三种锁（互斥锁、条件变量、读写锁），最后介绍线程属性和无锁的原子操作。**进程之间**的通信见 [[linux-ipc-mechanisms_zh|V.A.03 进程间通信机制]]；为什么仅靠缓存一致性无法保证共享数据安全，见 [[hpc-numa-and-cache-coherence_zh#3. 缓存一致性与伪共享|II.B.02 NUMA 与缓存一致性 §3]]。用 OpenMP 指令或 MPI 进程把计算分散到多个核心、而不是手工管理线程，见 [[hpc-openmp-and-mpi_zh|II.C.01 OpenMP 与 MPI]]。
 
 用 `-pthread` 编译和链接。大多数 pthread 函数**返回**错误码（0 = 成功），而不是设置 `errno`；实际代码中要检查它。下面的代码片段假设已经 `#include <pthread.h>`，有一个 `pthread_t tid` 和一个线程函数 `void *func(void *arg)`。
 
@@ -26,10 +26,10 @@ permalink: notes/linux_handbook/c_posix_threads_zh
 
 | 需求 | 工具 | 章节 |
 |---|---|---|
-| 临界区内同一时刻只有一个线程 | 互斥锁 | [[#2. 互斥锁\|§2]] |
-| 等待某个条件成立 | 条件变量 + 互斥锁 | [[#3. 条件变量\|§3]] |
-| 多个读者*或*一个写者 | 读写锁 | [[#4. 读写锁\|§4]] |
-| 简单的共享计数器或标志 | C11 原子操作 | [[#6. 用原子操作代替锁\|§6]] |
+| 临界区内同一时刻只有一个线程 | 互斥锁 | [[#2. 互斥锁\|V.A.04 §2]] |
+| 等待某个条件成立 | 条件变量 + 互斥锁 | [[#3. 条件变量\|V.A.04 §3]] |
+| 多个读者*或*一个写者 | 读写锁 | [[#4. 读写锁\|V.A.04 §4]] |
+| 简单的共享计数器或标志 | C11 原子操作 | [[#6. 用原子操作代替锁\|V.A.04 §6]] |
 
 ## 2. 互斥锁
 

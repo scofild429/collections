@@ -1,11 +1,11 @@
 ---
-title: "Linux and LDAP: SSSD, POSIX Accounts, sudo and SSH Keys"
+title: "VI.G.25 Linux and LDAP: SSSD, POSIX Accounts, sudo and SSH Keys"
 permalink: ldap/ldap_linux_integration_en
 ---
 
-[[ldap-linux-integration_zh|中文版]] · [[security/identity/ldap/index|LDAP]] · [[ldap-overview_en|LDAP Overview]]
+[[ldap-linux-integration_zh|VI.G.25 中文版]] · [[security/identity/ldap/index|VI.G.00 LDAP]] · [[ldap-overview_en|VI.G.01 LDAP Overview]]
 
-A Linux server can take its accounts, groups, sudo rules and SSH keys from the same directory that serves Windows. This note shows the attributes a user entry needs for Linux, how sudo rules are stored in the directory, what SSSD does, how to configure it, and how to check that it works. How Unix accounts moved from NIS to LDAP and SSSD is told in [[ldap-history_en#5. Unix and Linux accounts from NIS to SSSD|History §5]].
+A Linux server can take its accounts, groups, sudo rules and SSH keys from the same directory that serves Windows. This note shows the attributes a user entry needs for Linux, how sudo rules are stored in the directory, what SSSD does, how to configure it, and how to check that it works. How Unix accounts moved from NIS to LDAP and SSSD is told in [[ldap-history_en#5. Unix and Linux accounts from NIS to SSSD|VI.G.03 History §5]].
 
 ## 1. POSIX attributes on the user entry
 
@@ -32,7 +32,7 @@ sshPublicKey: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKq… zhangsan@laptop
 | `homeDirectory`, `loginShell` | The home directory and the shell |
 | `sshPublicKey` | The SSH public key. sshd reads it through `AuthorizedKeysCommand` together with `sss_ssh_authorizedkeys` |
 
-Groups for Linux are usually `posixGroup` entries with a `gidNumber` ([[ldap-users-and-groups_en#4. Five kinds of group|Users and Groups §4]]).
+Groups for Linux are usually `posixGroup` entries with a `gidNumber` ([[ldap-users-and-groups_en#4. Five kinds of group|VI.G.16 Users and Groups §4]]).
 
 ## 2. sudo rules in the directory
 
@@ -67,7 +67,7 @@ flowchart LR
   S --> B["LDAP, Kerberos or AD"]
 ```
 
-How NSS, PAM and SSSD answer each step of a login, how the cache and offline logins work, and what to check when a login is refused are explained for a FreeIPA domain in [[linux-identity-sssd-nss-pam_en|Linux Identity: SSSD, NSS and PAM]].
+How NSS, PAM and SSSD answer each step of a login, how the cache and offline logins work, and what to check when a login is refused are explained for a FreeIPA domain in [[linux-identity-sssd-nss-pam_en|VI.I.01 Linux Identity: SSSD, NSS and PAM]].
 
 ## 4. Configuring SSSD
 

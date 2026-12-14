@@ -1,12 +1,12 @@
 ---
-title: "Linux 路由表与路由选择"
+title: "IV.B.03 Linux 路由表与路由选择"
 unlisted: true
 permalink: network/routing_tables_and_route_selection_zh
 ---
 
-[[routing-tables-and-route-selection_en|English]] · [[networking/tcp-ip/packet-delivery/index|数据包转发]] · [[network-overview_zh|网络总览]]
+[[routing-tables-and-route-selection_en|IV.B.03 English]] · [[networking/tcp-ip/packet-delivery/index|IV.B.00 数据包转发]] · [[network-overview_zh|IV.B.01 网络总览]]
 
-路由表是主机发送一个包时要查的三张表中的第一张（见[[packet-delivery_zh#1. 三个问题，三张表|数据包交付第 1 节]]）。本篇说明怎样读 Linux 路由表，内核怎样在多条匹配路由中选择（最长前缀匹配、metric、策略路由），以及为什么要先查路由，再决定直接交付还是交给网关。示例沿用[[network-overview_zh#1. 范围与示例约定|共用示例地址]]；前缀计算见 [[ipv4-subnetting-and-cidr_zh|IPv4 子网划分与 CIDR]]。
+路由表是主机发送一个包时要查的三张表中的第一张（见[[packet-delivery_zh#1. 三个问题，三张表|IV.B.07 数据包交付第 1 节]]）。本篇说明怎样读 Linux 路由表，内核怎样在多条匹配路由中选择（最长前缀匹配、metric、策略路由），以及为什么要先查路由，再决定直接交付还是交给网关。示例沿用[[network-overview_zh#1. 范围与示例约定|IV.B.01 共用示例地址]]；前缀计算见 [[ipv4-subnetting-and-cidr_zh|IV.A.02 IPv4 子网划分与 CIDR]]。
 
 ## 1. 路由表回答什么问题
 
@@ -63,7 +63,7 @@ default via 192.168.1.1 dev wlan0
 电脑 → 192.168.1.1（默认网关）→ ISP → Internet → 8.8.8.8
 ```
 
-普通 Ethernet/Wi-Fi 配置下，默认网关通常有一个处于主机本地子网、可直接到达的接口。默认路由既可以承载私有目标，也可以承载公网目标；NAT 是路由器可能额外执行的功能，不是路由本身的要求，见[[nat-and-pat_zh#2. 什么时候不需要 NAT|NAT 与 PAT 第 2 节]]。
+普通 Ethernet/Wi-Fi 配置下，默认网关通常有一个处于主机本地子网、可直接到达的接口。默认路由既可以承载私有目标，也可以承载公网目标；NAT 是路由器可能额外执行的功能，不是路由本身的要求，见[[nat-and-pat_zh#2. 什么时候不需要 NAT|IV.C.02 NAT 与 PAT 第 2 节]]。
 
 **远程目标不一定走默认网关**：如果已经存在更具体的远程网络路由，就用那条路由（第 5 节）。默认网关是兜底选择。如果没有任何匹配路由，包括默认路由，系统就无法按这种普通单播方式发出该包。
 
@@ -80,7 +80,7 @@ default via 192.168.1.1 dev eth0
 
 在没有更具体路由或策略规则覆盖时，`10.0.0.5` 从 `ib0` 发出（`ib0` 是 IP over InfiniBand 接口）。**接口名本身不能证明可达**：链路层交付还需要相应的邻居 / 链路层机制正常工作。路由字段的完整说明见本机 `man ip-route` 或 [ip-route(8)](https://man7.org/linux/man-pages/man8/ip-route.8.html)。
 
-一台主机连着两个网络（主接口旁边再加一个 VLAN 接口）的完整案例见[[multi-homed-route-selection_zh|多宿主主机的路由选择]]：为什么第二个网络不能带来第二条默认路由，以及反向路径过滤怎样丢弃非对称流量。
+一台主机连着两个网络（主接口旁边再加一个 VLAN 接口）的完整案例见[[multi-homed-route-selection_zh|IV.B.04 多宿主主机的路由选择]]：为什么第二个网络不能带来第二条默认路由，以及反向路径过滤怎样丢弃非对称流量。
 
 ## 5. 最长前缀匹配
 
@@ -109,7 +109,7 @@ default via 192.168.1.1 dev eth0
 - 若同样具体的路由有多个，还可能比较 `metric` 等属性；一般较小的 metric 更优先，但低 metric 的 `/0` 永远不会盖过匹配的 `/24`。
 - 多路径（multipath）配置也可能在同等路由之间分担流量。
 
-同样的最长前缀匹配也用于路由器和互联网中的前缀路由，见[[internet-routing-isps-as-and-bgp_zh#4. 为什么互联网按前缀路由|互联网路由第 4 节]]。
+同样的最长前缀匹配也用于路由器和互联网中的前缀路由，见[[internet-routing-isps-as-and-bgp_zh#4. 为什么互联网按前缀路由|IV.C.03 互联网路由第 4 节]]。
 
 ## 6. 策略路由：ip rule
 
@@ -140,7 +140,7 @@ ip route get 192.168.1.20
 ip route get 8.8.8.8
 ```
 
-这些命令查询内核的路由决定，不会向目标发送探测包。输出示例与解读见[[linux-network-troubleshooting_zh#2. 一个只读观察练习|排障第 2 节]]。下一步是找到下一跳的 MAC：[[arp-and-neighbor-table_zh|ARP 与邻居表]]。
+这些命令查询内核的路由决定，不会向目标发送探测包。输出示例与解读见[[linux-network-troubleshooting_zh#2. 一个只读观察练习|IV.I.01 排障第 2 节]]。下一步是找到下一跳的 MAC：[[arp-and-neighbor-table_zh|IV.B.05 ARP 与邻居表]]。
 
 ## 8. 自测与易错点
 

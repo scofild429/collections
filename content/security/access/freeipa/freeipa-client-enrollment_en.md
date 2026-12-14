@@ -1,13 +1,13 @@
 ---
-title: "FreeIPA Client Enrollment: Rocky, Kubernetes Nodes and Ubuntu"
+title: "VI.E.05 FreeIPA Client Enrollment: Rocky, Kubernetes Nodes and Ubuntu"
 aliases:
   - IdM clients
 permalink: infra/ssh_freeipa_and_kubernetes/freeipa_client_enrollment_en
 ---
 
-[[freeipa-client-enrollment_zh|中文版]] · [[security/access/freeipa/index|FreeIPA]] · [[identity-and-pki-overview_en|Identity and PKI Overview]]
+[[freeipa-client-enrollment_zh|VI.E.05 中文版]] · [[security/access/freeipa/index|VI.E.00 FreeIPA]] · [[identity-and-pki-overview_en|VI.A.01 Identity and PKI Overview]]
 
-Enrolment turns a Linux host into an IdM client: it gets a Kerberos identity, trusts the IdM CA, and resolves and authenticates IdM users through SSSD. This note enrols Rocky Linux 10 hosts, the Kubernetes nodes and a personal Ubuntu workstation, and covers automount and re-enrolment. Who may log in where is decided by the policies in [[freeipa-users-groups-and-policy_en|Users, Groups and Access Policy]]; what happens inside SSSD at login is explained in [[linux-identity-sssd-nss-pam_en|Linux Identity: SSSD, NSS and PAM]].
+Enrolment turns a Linux host into an IdM client: it gets a Kerberos identity, trusts the IdM CA, and resolves and authenticates IdM users through SSSD. This note enrols Rocky Linux 10 hosts, the Kubernetes nodes and a personal Ubuntu workstation, and covers automount and re-enrolment. Who may log in where is decided by the policies in [[freeipa-users-groups-and-policy_en|VI.E.06 Users, Groups and Access Policy]]; what happens inside SSSD at login is explained in [[linux-identity-sssd-nss-pam_en|VI.I.01 Linux Identity: SSSD, NSS and PAM]].
 
 ## 1. What enrolment does
 
@@ -17,10 +17,10 @@ Enrolment turns a Linux host into an IdM client: it gets a Kerberos identity, tr
 - writes `/etc/sssd/sssd.conf`, `/etc/krb5.conf`, `/etc/ipa/ca.crt`, `/etc/ipa/default.conf` and `/etc/openldap/ldap.conf`;
 - adds the IdM root CA to the system trust store;
 - configures NSS and PAM (authselect profile `sssd` on Rocky, `pam-auth-update` on Ubuntu);
-- configures OpenSSH (GSSAPI, users' SSH keys from IdM, host keys published in IdM; see [[ssh-host-and-user-keys_en#8. SSH in a FreeIPA domain|SSH in a FreeIPA domain]]);
+- configures OpenSSH (GSSAPI, users' SSH keys from IdM, host keys published in IdM; see [[ssh-host-and-user-keys_en#8. SSH in a FreeIPA domain|VI.D.01 SSH in a FreeIPA domain]]);
 - configures chrony, unless `-N`.
 
-**Requirements:** a **static FQDN** host name; A and PTR records; the SRV records resolvable ([[freeipa-dns-records_en|DNS Records]]); synchronised time; outbound access to the IdM ports ([[freeipa-server-installation_en#2.1 Ports|ports]]).
+**Requirements:** a **static FQDN** host name; A and PTR records; the SRV records resolvable ([[freeipa-dns-records_en|VI.E.02 DNS Records]]); synchronised time; outbound access to the IdM ports ([[freeipa-server-installation_en#2.1 Ports|VI.E.03 ports]]).
 
 Red Hat publishes the supported client matrix in the RHEL 10 *Installing Identity Management* manual. Other distributions such as Ubuntu work well but are not supported by Red Hat.
 
@@ -52,7 +52,7 @@ sudo ipa-client-install --unattended --mkhomedir --password='ONE-TIME-PASSWORD' 
 | `--principal=… --password=…` | Enrol with an authorised user's credentials instead of a one-time password |
 | `--enable-dns-updates` | The client updates its own A/PTR records (GSS-TSIG; integrated DNS only) |
 | `--mkhomedir` | Create home directories at first login (`oddjob-mkhomedir`) |
-| `--server` | Pins the client to fixed servers and disables DNS discovery: avoid ([[freeipa-replicas-and-topology_en#5. How clients learn about a new server\|why]]) |
+| `--server` | Pins the client to fixed servers and disables DNS discovery: avoid ([[freeipa-replicas-and-topology_en#5. How clients learn about a new server\|VI.E.04 why]]) |
 | `--ntp-server`, `-N` | Time configuration |
 | `--force-join` | Re-enrol over an existing host entry |
 | `--keytab=/etc/krb5.keytab` | Re-enrol non-interactively with the existing host keytab |
@@ -84,7 +84,7 @@ authselect current             # the 'sssd' profile must be selected
 | Gives | Does not do |
 |---|---|
 | SSH logins to nodes with IdM accounts, controlled by HBAC and sudo rules | Make Pods IdM clients: containers do not see the host's SSSD |
-| The IdM root CA in each node's trust store (for registries with IdM certificates, for example) | Authenticate users to the Kubernetes API (that is OIDC through Keycloak: [[identity-across-kubernetes-hpc-cephfs_en\|identity across systems]]) |
+| The IdM root CA in each node's trust store (for registries with IdM certificates, for example) | Authenticate users to the Kubernetes API (that is OIDC through Keycloak: [[identity-across-kubernetes-hpc-cephfs_en\|VI.I.03 identity across systems]]) |
 | Consistent user and group names for numeric IDs on nodes (CephFS mounts, `hostPath`) | Change kubelet or the container runtime |
 
 ### 3.2 Kubespray and host names
@@ -189,10 +189,10 @@ Never enrol Pods as hosts, and never mount a host keytab into a Pod. Each need h
 
 | Need | How |
 |---|---|
-| Trust IdM TLS (LDAPS, HTTPS) | ConfigMap with the verified `ca.crt`: [[kubernetes-trust-freeipa-ca_en\|Kubernetes: Trusting the FreeIPA CA]] |
-| Resolve `*.idm.example.com`, reach the servers | CoreDNS forwarding and NetworkPolicy egress: [[kubernetes-trust-freeipa-ca_en#6. Network path from a Pod to FreeIPA\|network path from a Pod]] |
-| Look up users and check passwords (JupyterHub, Keycloak) | LDAPS with a system account: [[freeipa-ldap-and-kerberos_en#5. Application bind accounts\|bind accounts]] |
-| Run as the user's UID/GID | The spawner sets `runAsUser`/`runAsGroup` from IdM: [[identity-across-kubernetes-hpc-cephfs_en\|identity across systems]] |
+| Trust IdM TLS (LDAPS, HTTPS) | ConfigMap with the verified `ca.crt`: [[kubernetes-trust-freeipa-ca_en\|VI.F.01 Kubernetes: Trusting the FreeIPA CA]] |
+| Resolve `*.idm.example.com`, reach the servers | CoreDNS forwarding and NetworkPolicy egress: [[kubernetes-trust-freeipa-ca_en#6. Network path from a Pod to FreeIPA\|VI.F.01 network path from a Pod]] |
+| Look up users and check passwords (JupyterHub, Keycloak) | LDAPS with a system account: [[freeipa-ldap-and-kerberos_en#5. Application bind accounts\|VI.E.07 bind accounts]] |
+| Run as the user's UID/GID | The spawner sets `runAsUser`/`runAsGroup` from IdM: [[identity-across-kubernetes-hpc-cephfs_en\|VI.I.03 identity across systems]] |
 
 ## 4. A personal Ubuntu workstation (Ubuntu 26.04 LTS)
 
@@ -249,7 +249,7 @@ kinit alice@IDM.EXAMPLE.COM
 ssh -o GSSAPIAuthentication=yes alice@node01.idm.example.com
 ```
 
-The `tee` command replaces `/etc/krb5.conf`; skip this option if the file already configures other realms. For the Web UI, trust the IdM CA as described in [[freeipa-certificate-authority_en#5. Bootstrap trust in the IdM CA|Certificate Authority §5]] (copy, compare the fingerprint, install).
+The `tee` command replaces `/etc/krb5.conf`; skip this option if the file already configures other realms. For the Web UI, trust the IdM CA as described in [[freeipa-certificate-authority_en#5. Bootstrap trust in the IdM CA|VI.E.08 Certificate Authority §5]] (copy, compare the fingerprint, install).
 
 ## 5. Automount (NFS home directories)
 

@@ -1,10 +1,10 @@
 ---
-title: "LDAP 学习路线与参考资料"
+title: "VI.G.28 LDAP 学习路线与参考资料"
 unlisted: true
 permalink: ldap/ldap_learning_path_and_references_zh
 ---
 
-[[ldap-learning-path-and-references_en|English]] · [[security/identity/ldap/index|LDAP]] · [[ldap-overview_zh|LDAP 总览]]
+[[ldap-learning-path-and-references_en|VI.G.28 English]] · [[security/identity/ldap/index|VI.G.00 LDAP]] · [[ldap-overview_zh|VI.G.01 LDAP 总览]]
 
 从概念到上线的分阶段学习路线，每一站都有可检验的结果；后面是值得收藏的原始资料。
 
@@ -17,11 +17,11 @@ flowchart LR
 
 | 阶段 | 做什么 | 检验 | 对应笔记 |
 |---|---|---|---|
-| 1. 概念 | 读完这组笔记：来历、设计、用途，以及 DN、objectClass、Bind 和 Search 的 base、scope、filter | 能看懂任意一段 LDIF，能手写过滤器 | [[ldap-directory-concepts_zh\|LDAP 与目录]]、[[ldap-data-model_zh\|数据模型]]、[[ldap-operations-and-search_zh\|操作与搜索]]、[[ldap-search-filters_zh\|搜索过滤器]] |
-| 2. 只读探索 | 用 `ldapsearch` 或 Apache Directory Studio 连上公司目录，找到自己的条目和所在的组 | 能说清公司的用户和组模型 | [[ldap-exploring-a-directory_zh\|动手探索公司目录]]、[[ldap-users-and-groups_zh\|用户与组]] |
-| 3. 本地实验 | 用 Docker 跑一个 OpenLDAP，导入 LDIF，练增删改、建组、嵌套、ACL 和密码策略 | 能独立写 LDIF 改数据 | [[ldap-data-model_zh#6. LDIF\|数据模型 §6]]、[[ldap-security_zh\|LDAP 安全]] |
-| 4. 应用集成 | 实现先搜索再绑定、组到角色映射、定时同步，并对着本地目录写自动化测试 | 上线检查清单全部核对通过 | [[ldap-app-integration_zh\|接入应用]]、[[ldap-code-examples_zh\|代码示例]]、[[ldap-go-live-checklist_zh\|上线检查清单]] |
-| 5. 进阶 | 复制（syncrepl、AD 多主复制）、ACL 设计、SASL 和 Kerberos、密码策略，以及 OIDC、SAML 和 LDAP 的分工 | 能评审别人的 LDAP 集成方案 | [[ldap-distribution-and-replication_zh\|分布与复制]]、[[ldap-kerberos_zh\|Kerberos]]、[[ldap-identity-ecosystem_zh\|身份生态]] |
+| 1. 概念 | 读完这组笔记：来历、设计、用途，以及 DN、objectClass、Bind 和 Search 的 base、scope、filter | 能看懂任意一段 LDIF，能手写过滤器 | [[ldap-directory-concepts_zh\|VI.G.02 LDAP 与目录]]、[[ldap-data-model_zh\|VI.G.13 数据模型]]、[[ldap-operations-and-search_zh\|VI.G.14 操作与搜索]]、[[ldap-search-filters_zh\|VI.G.15 搜索过滤器]] |
+| 2. 只读探索 | 用 `ldapsearch` 或 Apache Directory Studio 连上公司目录，找到自己的条目和所在的组 | 能说清公司的用户和组模型 | [[ldap-exploring-a-directory_zh\|VI.G.19 动手探索公司目录]]、[[ldap-users-and-groups_zh\|VI.G.16 用户与组]] |
+| 3. 本地实验 | 用 Docker 跑一个 OpenLDAP，导入 LDIF，练增删改、建组、嵌套、ACL 和密码策略 | 能独立写 LDIF 改数据 | [[ldap-data-model_zh#6. LDIF\|VI.G.13 数据模型 §6]]、[[ldap-security_zh\|VI.G.10 LDAP 安全]] |
+| 4. 应用集成 | 实现先搜索再绑定、组到角色映射、定时同步，并对着本地目录写自动化测试 | 上线检查清单全部核对通过 | [[ldap-app-integration_zh\|VI.G.17 接入应用]]、[[ldap-code-examples_zh\|VI.G.18 代码示例]]、[[ldap-go-live-checklist_zh\|VI.G.20 上线检查清单]] |
+| 5. 进阶 | 复制（syncrepl、AD 多主复制）、ACL 设计、SASL 和 Kerberos、密码策略，以及 OIDC、SAML 和 LDAP 的分工 | 能评审别人的 LDAP 集成方案 | [[ldap-distribution-and-replication_zh\|VI.G.09 分布与复制]]、[[ldap-kerberos_zh\|VI.G.24 Kerberos]]、[[ldap-identity-ecosystem_zh\|VI.G.22 身份生态]] |
 
 ## 2. 参考资料
 

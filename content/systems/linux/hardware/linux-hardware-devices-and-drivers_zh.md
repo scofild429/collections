@@ -1,12 +1,12 @@
 ---
-title: "PCIe 设备、驱动与 NPU"
+title: "VII.C.01 PCIe 设备、驱动与 NPU"
 unlisted: true
 permalink: notes/linux_handbook/linux_hardware_devices_and_drivers_zh
 ---
 
-[[linux-hardware-devices-and-drivers_en|English]] · [[systems/linux/hardware/index|硬件驱动]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[linux-hardware-devices-and-drivers_en|VII.C.01 English]] · [[systems/linux/hardware/index|VII.C.00 硬件驱动]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
-如何查看 PCIe 总线上有哪些设备、每个设备使用哪个内核驱动，以及这对本机笔记本中的 NPU 说明了什么。安装 NVIDIA GPU 驱动见 [[ubuntu-nvidia-drivers_zh|NVIDIA 驱动]]；检查网络接口的链路见 [[linux-network-troubleshooting_zh#1. 按层次的常用命令|网络排错 §1]]。
+如何查看 PCIe 总线上有哪些设备、每个设备使用哪个内核驱动，以及这对本机笔记本中的 NPU 说明了什么。安装 NVIDIA GPU 驱动见 [[ubuntu-nvidia-drivers_zh|VII.C.02 NVIDIA 驱动]]；检查网络接口的链路见 [[linux-network-troubleshooting_zh#1. 按层次的常用命令|IV.I.01 网络排错 §1]]。
 
 ## 1. 列出 PCIe 设备及其驱动
 

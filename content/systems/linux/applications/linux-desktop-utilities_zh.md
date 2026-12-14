@@ -1,12 +1,12 @@
 ---
-title: "桌面小工具"
+title: "VII.G.03 桌面小工具"
 unlisted: true
 permalink: notes/linux_handbook/linux_desktop_utilities_zh
 ---
 
-[[linux-desktop-utilities_en|English]] · [[systems/linux/applications/index|Linux 桌面应用]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[linux-desktop-utilities_en|VII.G.03 English]] · [[systems/linux/applications/index|VII.G.00 Linux 桌面应用]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
-Ubuntu 桌面上的日常小程序：离线词典、Thunderbird、用 KDE Connect 连接手机与电脑、Graphviz、几个单一用途的工具，以及我的 Warp 终端按键。PDF 和媒体程序各有单独的笔记：[[linux-pdf-tools_zh|PDF 工具]] 和 [[linux-media-playback-and-recording_zh|媒体]]。
+Ubuntu 桌面上的日常小程序：离线词典、Thunderbird、用 KDE Connect 连接手机与电脑、Graphviz、几个单一用途的工具，以及我的 Warp 终端按键。PDF 和媒体程序各有单独的笔记：[[linux-pdf-tools_zh|VII.G.01 PDF 工具]] 和 [[linux-media-playback-and-recording_zh|VII.G.02 媒体]]。
 
 ## 1. 词典（StarDict 格式）
 
@@ -33,7 +33,7 @@ tar -xjf dictionary.tar.bz2 -C ~/.stardict/dic
   | Deb / 压缩包 | `~/.thunderbird/` |
   | Snap（Ubuntu 默认） | `~/snap/thunderbird/common/.thunderbird/` |
 
-- 用证书签名和加密邮件（S/MIME），包括为什么要先收到对方的签名邮件，才能给对方发加密邮件：[[smime-email-encryption_zh#6. 在 Thunderbird 中使用大学邮件证书|S/MIME §6]]。
+- 用证书签名和加密邮件（S/MIME），包括为什么要先收到对方的签名邮件，才能给对方发加密邮件：[[smime-email-encryption_zh#6. 在 Thunderbird 中使用大学邮件证书|VI.A.06 S/MIME §6]]。
 
 ## 3. 手机 ↔ 电脑：KDE Connect / GSConnect
 
@@ -45,7 +45,7 @@ flowchart LR
 1. 在手机上安装 **KDE Connect**。
 2. 在 GNOME 上安装 **GSConnect**（`gnome-shell-extension-gsconnect`，同一协议的 GNOME 实现），在 KDE 上安装 KDE Connect。
 3. 在同一网络中配对。
-4. 如果它们找不到对方，打开端口（UFW 本身见 [[linux-firewall-ufw-and-firewalld_zh#2. UFW|防火墙 §2]]），或检查 VPN / 访客 Wi-Fi 的客户端隔离：
+4. 如果它们找不到对方，打开端口（UFW 本身见 [[linux-firewall-ufw-and-firewalld_zh#2. UFW|IV.G.02 防火墙 §2]]），或检查 VPN / 访客 Wi-Fi 的客户端隔离：
 
    ```bash
    sudo ufw allow 1714:1764/udp

@@ -1,11 +1,11 @@
 ---
-title: "Internet Routing: ISPs, Autonomous Systems and BGP"
+title: "IV.C.03 Internet Routing: ISPs, Autonomous Systems and BGP"
 permalink: network/internet_routing_isps_as_and_bgp_en
 ---
 
-[[internet-routing-isps-as-and-bgp_zh|中文版]] · [[networking/tcp-ip/internet-access/index|Internet access]] · [[network-overview_en|Networking Overview]]
+[[internet-routing-isps-as-and-bgp_zh|IV.C.03 中文版]] · [[networking/tcp-ip/internet-access/index|IV.C.00 Internet access]] · [[network-overview_en|IV.B.01 Networking Overview]]
 
-Once a packet leaves the home or company edge, it enters a provider's network and, usually, several other independently run networks. This note explains what happens inside the ISP, what autonomous systems and ASNs are, how BGP makes the world's networks reachable from each other, and why the Internet routes by prefix. How each router forwards a packet is in [[ip-forwarding-hop-by-hop_en|IP Forwarding Hop by Hop]]; where public addresses come from is in [[public-ip-allocation_en|Public IP Allocation]].
+Once a packet leaves the home or company edge, it enters a provider's network and, usually, several other independently run networks. This note explains what happens inside the ISP, what autonomous systems and ASNs are, how BGP makes the world's networks reachable from each other, and why the Internet routes by prefix. How each router forwards a packet is in [[ip-forwarding-hop-by-hop_en|IV.B.08 IP Forwarding Hop by Hop]]; where public addresses come from is in [[public-ip-allocation_en|IV.C.01 Public IP Allocation]].
 
 ## 1. Inside the ISP
 
@@ -41,13 +41,13 @@ flowchart LR
     Y -->|"passes the route on, per its policy"| Z["ISP of the home user"]
 ```
 
-BGP learns routes; it is not a stop that packets pass through, and it is not consulted on the fly for each request. The difference between learning routes and forwarding packets is in [[ip-forwarding-hop-by-hop_en#4. Learning routes vs forwarding packets: RIB and FIB|IP Forwarding, section 4]]. ISPs can also use other routing mechanisms internally, and not every router does the same BGP work.
+BGP learns routes; it is not a stop that packets pass through, and it is not consulted on the fly for each request. The difference between learning routes and forwarding packets is in [[ip-forwarding-hop-by-hop_en#4. Learning routes vs forwarding packets: RIB and FIB|IV.B.08 IP Forwarding, section 4]]. ISPs can also use other routing mechanisms internally, and not every router does the same BGP work.
 
 ## 4. Why the Internet routes by prefix
 
 A router does not need a separate route for every address in a network. A single route for `8.8.8.0/24` can stand for the whole block instead of listing `8.8.8.1`, `8.8.8.2` and so on. This only illustrates prefix notation; it does not show live Internet routes.
 
-That is the value of network addresses and prefixes ([[ipv4-subnetting-and-cidr_en#3. Network, host and broadcast addresses|Subnetting, section 3]]): they organize huge numbers of destination addresses into manageable routing ranges. A host's connected `/24` route and the prefix routes of the Internet share the same basic idea and the same longest prefix match ([[routing-tables-and-route-selection_en#5. Longest prefix match|Routing Tables, section 5]]).
+That is the value of network addresses and prefixes ([[ipv4-subnetting-and-cidr_en#3. Network, host and broadcast addresses|IV.A.02 Subnetting, section 3]]): they organize huge numbers of destination addresses into manageable routing ranges. A host's connected `/24` route and the prefix routes of the Internet share the same basic idea and the same longest prefix match ([[routing-tables-and-route-selection_en#5. Longest prefix match|IV.B.03 Routing Tables, section 5]]).
 
 ## 5. Common misconceptions
 

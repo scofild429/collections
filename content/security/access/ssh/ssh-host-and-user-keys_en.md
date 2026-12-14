@@ -1,15 +1,15 @@
 ---
-title: "SSH: Host Keys, User Keys and SSH Certificates"
+title: "VI.D.01 SSH: Host Keys, User Keys and SSH Certificates"
 aliases:
   - SSH
 permalink: infra/ssh_freeipa_and_kubernetes/ssh_host_and_user_keys_en
 ---
 
-[[ssh-host-and-user-keys_zh|中文版]] · [[security/access/ssh/index|SSH]] · [[identity-and-pki-overview_en|Identity and PKI Overview]]
+[[ssh-host-and-user-keys_zh|VI.D.01 中文版]] · [[security/access/ssh/index|VI.D.00 SSH]] · [[identity-and-pki-overview_en|VI.A.01 Identity and PKI Overview]]
 
-SSH authenticates **two different things with two different key pairs**: the server (host key) and the user (user key, password or Kerberos ticket). This note explains how an SSH session is established, how each side is trusted, how `known_hosts` and `authorized_keys` differ, the alternatives used in HPC (host-based authentication, Kerberos, SSH certificates), and how to troubleshoot. Distributing keys across a cluster with Ansible is in [[ssh-key-mesh-for-ansible-and-hpc_en|SSH Key Mesh for Ansible and HPC]]; the primitives are in [[cryptography-fundamentals_en|Cryptography Fundamentals]]. Everyday client and server setup on one machine (key login, host aliases, the agent, `sshd` hardening) is in [[linux-ssh-client-and-server_en|SSH Client and Server]].
+SSH authenticates **two different things with two different key pairs**: the server (host key) and the user (user key, password or Kerberos ticket). This note explains how an SSH session is established, how each side is trusted, how `known_hosts` and `authorized_keys` differ, the alternatives used in HPC (host-based authentication, Kerberos, SSH certificates), and how to troubleshoot. Distributing keys across a cluster with Ansible is in [[ssh-key-mesh-for-ansible-and-hpc_en|VI.D.03 SSH Key Mesh for Ansible and HPC]]; the primitives are in [[cryptography-fundamentals_en|VI.A.02 Cryptography Fundamentals]]. Everyday client and server setup on one machine (key login, host aliases, the agent, `sshd` hardening) is in [[linux-ssh-client-and-server_en|VI.D.02 SSH Client and Server]].
 
-![Panel ⑥ (SSH, two identities) and panel ⑨ (SSH certificates, troubleshooting) of the poster](cryptography_ssh_workflow_a3.svg)
+![VI.A.03 Panel ⑥ (SSH, two identities) and panel ⑨ (SSH certificates, troubleshooting) of the poster](cryptography_ssh_workflow_a3.svg)
 
 ## 1. Two identities
 
@@ -124,7 +124,7 @@ A host key is not a login key and a user key is not a host identity: putting a h
 | **Host-based authentication** | The client *machine* signs with **its host key** (through the setuid helper `ssh-keysign`). The server accepts users from hosts listed in `/etc/ssh/shosts.equiv` whose host keys are in its `/etc/ssh/ssh_known_hosts`. Needs `HostbasedAuthentication yes` on both sides and `EnableSSHKeysign yes` on the client | Passwordless intra-cluster SSH for **all** users without per-user keys. Trust is per machine: one compromised node can act as any user it hosts |
 | **Kerberos / GSSAPI** | Users authenticate with Kerberos tickets (`gssapi-with-mic`) | Sites with a Kerberos realm, such as a FreeIPA domain (section 8) |
 | **SSH certificates** | Section 9 | Large fleets and short-lived credentials |
-| **Per-user keys** | [[ssh-key-mesh-for-ansible-and-hpc_en\|SSH key mesh]] | Few nodes, or explicit per-node identities required |
+| **Per-user keys** | [[ssh-key-mesh-for-ansible-and-hpc_en\|VI.D.03 SSH key mesh]] | Few nodes, or explicit per-node identities required |
 
 ## 7. Troubleshooting
 
@@ -161,20 +161,20 @@ sudo restorecon -Rv ~user/.ssh      # SELinux: fix file labels
 Security rules that prevent most of these problems:
 
 - **Permissions:** `~/.ssh` `0700`; private keys `0600`; `authorized_keys` `0600` (or `0644`), owned by the user. The home directory and every parent must not be group- or world-writable (`StrictModes`). Inspect with `namei -l` before changing anything.
-- **Never disable host-key verification** to make automation work (`StrictHostKeyChecking=no`, `ANSIBLE_HOST_KEY_CHECKING=False`). Bootstrap trust properly instead ([[ssh-key-mesh-for-ansible-and-hpc_en#4. Phase 0: bootstrap trust|phase 0]]).
+- **Never disable host-key verification** to make automation work (`StrictHostKeyChecking=no`, `ANSIBLE_HOST_KEY_CHECKING=False`). Bootstrap trust properly instead ([[ssh-key-mesh-for-ansible-and-hpc_en#4. Phase 0: bootstrap trust|VI.D.03 phase 0]]).
 - **One key per identity and role**; rotate on schedule; remove immediately on compromise.
 - **Algorithms:** OpenSSH 10 has removed DSA; `ssh-rsa` (SHA-1) signatures are disabled by default, but RSA *keys* still work with `rsa-sha2-256/512`.
 
 ## 8. SSH in a FreeIPA domain
 
-On a host enrolled with `ipa-client-install` ([[freeipa-client-enrollment_en|client enrolment]]), OpenSSH is wired to IdM:
+On a host enrolled with `ipa-client-install` ([[freeipa-client-enrollment_en|VI.E.05 client enrolment]]), OpenSSH is wired to IdM:
 
 - **Host keys** of enrolled hosts are stored in IdM, and SSSD hands them to SSH clients, so users do not have to accept them on first use.
 - **User public keys** can be stored in IdM (`ipa user-mod alice --sshpubkey="$(cat ~/.ssh/id_ed25519.pub)"`) and are served to sshd by SSSD through `AuthorizedKeysCommand /usr/bin/sss_ssh_authorizedkeys`; no `authorized_keys` file needs editing.
 - **Kerberos single sign-on:** a user with a ticket (`kinit`) logs in with `gssapi-with-mic` and types no password.
-- **Access is still decided by HBAC rules** evaluated by SSSD during PAM account checks ([[freeipa-users-groups-and-policy_en|access policy]]).
+- **Access is still decided by HBAC rules** evaluated by SSSD during PAM account checks ([[freeipa-users-groups-and-policy_en|VI.E.06 access policy]]).
 
-The complete login path (NSS, PAM, SSSD, Kerberos) is drawn step by step in [[linux-identity-sssd-nss-pam_en|Linux Identity: SSSD, NSS and PAM]].
+The complete login path (NSS, PAM, SSSD, Kerberos) is drawn step by step in [[linux-identity-sssd-nss-pam_en|VI.I.01 Linux Identity: SSSD, NSS and PAM]].
 
 ## 9. SSH certificates
 

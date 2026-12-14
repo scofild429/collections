@@ -1,11 +1,11 @@
 ---
-title: "LLM Tokenizers and Token Embeddings"
+title: "I.C.02 LLM Tokenizers and Token Embeddings"
 permalink: ai/llm_training/llm_tokenizers_and_embeddings_en
 ---
 
-[[llm-tokenizers-and-embeddings_zh|中文版]] · [[artificial-intelligence/llm-training/architecture/index|Model architecture]] · [[llm-training-overview_en|LLM Training Overview]]
+[[llm-tokenizers-and-embeddings_zh|I.C.02 中文版]] · [[artificial-intelligence/llm-training/architecture/index|I.C.00 Model architecture]] · [[llm-training-overview_en|I.C.01 LLM Training Overview]]
 
-A language model never sees text: a tokenizer turns text into integer IDs, and an embedding table turns each ID into a vector. This note covers training a BPE tokenizer, the trade-offs of vocabulary size, the tensor shapes from text to model input, when the embedding table is trained, and how the embedding width relates to the model width and to compute. Position information is added separately, see [[llm-position-encoding-rope-and-yarn_en|Position Encoding: RoPE and YaRN]].
+A language model never sees text: a tokenizer turns text into integer IDs, and an embedding table turns each ID into a vector. This note covers training a BPE tokenizer, the trade-offs of vocabulary size, the tensor shapes from text to model input, when the embedding table is trained, and how the embedding width relates to the model width and to compute. Position information is added separately, see [[llm-position-encoding-rope-and-yarn_en|I.C.03 Position Encoding: RoPE and YaRN]].
 
 ```mermaid
 flowchart LR

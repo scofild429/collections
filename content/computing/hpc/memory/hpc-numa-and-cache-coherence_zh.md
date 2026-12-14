@@ -1,12 +1,12 @@
 ---
-title: "NUMA 与缓存一致性"
+title: "II.B.02 NUMA 与缓存一致性"
 unlisted: true
 permalink: notes/hpc/hpc_numa_and_cache_coherence_zh
 ---
 
-[[hpc-numa-and-cache-coherence_en|English]] · [[computing/hpc/memory/index|节点内存]] · [[hpc-overview_zh|HPC 总览]]
+[[hpc-numa-and-cache-coherence_en|II.B.02 English]] · [[computing/hpc/memory/index|II.B.00 节点内存]] · [[hpc-overview_zh|II.A.01 HPC 总览]]
 
-本篇说明核心要用的数据在物理上位于哪里、为什么有些内存比另一些更慢、缓存如何保持一致，以及在 Linux 上怎样放置线程和内存页。文中的层次（插槽、核心、SMT）定义见 [[hpc-node-hardware-hierarchy_zh|节点硬件层次]]；带宽为什么如此重要，见 [[hpc-peak-flops-and-roofline_zh#4. Roofline：程序能达到峰值吗？|Roofline 模型]]。
+本篇说明核心要用的数据在物理上位于哪里、为什么有些内存比另一些更慢、缓存如何保持一致，以及在 Linux 上怎样放置线程和内存页。文中的层次（插槽、核心、SMT）定义见 [[hpc-node-hardware-hierarchy_zh|II.B.01 节点硬件层次]]；带宽为什么如此重要，见 [[hpc-peak-flops-and-roofline_zh#4. Roofline：程序能达到峰值吗？|II.A.03 Roofline 模型]]。
 
 ## 1. UMA：一致内存访问
 
@@ -42,7 +42,7 @@ flowchart LR
 | 后果 | 说明 |
 |---|---|
 | **伪共享（false sharing）** | 一致性以整个缓存行（通常 64 字节）为单位。如果两个线程写的是位于同一缓存行中的*不同*变量，该缓存行会在它们的缓存之间来回传递，性能急剧下降。解决办法是把每个线程的数据填充或对齐到缓存行大小。 |
-| 一致性**不是同步** | 它不能让一系列操作变成原子的或有序的；为此要使用原子操作、锁和语言的内存模型（见 [[c-posix-threads_zh\|POSIX 线程]]）。 |
+| 一致性**不是同步** | 它不能让一系列操作变成原子的或有序的；为此要使用原子操作、锁和语言的内存模型（见 [[c-posix-threads_zh\|V.A.04 POSIX 线程]]）。 |
 
 ## 4. 实践中的 NUMA
 
@@ -67,4 +67,4 @@ numactl --interleave=all ./app               # 把内存页分散到各节点（
 export OMP_PLACES=cores OMP_PROC_BIND=close
 ```
 
-参见 [`numactl(8)`](https://man7.org/linux/man-pages/man8/numactl.8.html)。Slurm 下混合 MPI + OpenMP 作业的绑核示例见 [[hpc-openmp-and-mpi_zh#2. 混合 MPI + OpenMP 示例（Slurm）|OpenMP 与 MPI §2]]。
+参见 [`numactl(8)`](https://man7.org/linux/man-pages/man8/numactl.8.html)。Slurm 下混合 MPI + OpenMP 作业的绑核示例见 [[hpc-openmp-and-mpi_zh#2. 混合 MPI + OpenMP 示例（Slurm）|II.C.01 OpenMP 与 MPI §2]]。

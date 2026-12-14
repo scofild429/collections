@@ -2,21 +2,23 @@
 
 Replace the placeholders, including the example paths. Use lowercase file names,
 one title in frontmatter and no duplicate H1. Keep numbering continuous. The
-Chinese note mirrors the English one section for section.
+Chinese note mirrors the English one section for section. The codes show sample
+positions. Place the primary rows first and run `kb order --apply` to derive the
+actual codes for each title, internal link, language switch and section link.
 
 ## EN note — `name_en.md`
 
 ````markdown
 ---
-title: "TITLE"
+title: "III.B.01 TITLE"
 ---
 
-[[name_zh|中文版]] · [[domain/subject/topic/index|TOPIC]] · [[subject-overview_en|OVERVIEW]]
+[[name_zh|III.B.01 中文版]] · [[domain/subject/topic/index|III.B.00 TOPIC]] · [[subject-overview_en|III.C.01 OVERVIEW]]
 
 WHAT THIS IS ABOUT, IN ONE OR TWO SENTENCES. THIS NOTE COVERS X, Y AND Z. RELATED TOPIC W IS
-COVERED IN [[other-note_en|OTHER TITLE]].
+COVERED IN [[other-note_en#2. HEADING|III.B.02 OTHER TITLE §2]].
 
-![WHAT THE DIAGRAM SHOWS](image-name.svg)
+![III.B.03 WHAT THE DIAGRAM SHOWS](image-name.svg)
 
 ## 1. CONCEPT OR SYMPTOM
 
@@ -57,19 +59,42 @@ See [SOURCE TITLE](https://…) and [SOURCE TITLE](https://…).
 
 Without a shared overview, end the navigation line after the topic link.
 
+## Standalone note
+
+For imported material in one language, use `name.md` and keep the original
+language. The topic index links to this page directly.
+
+```markdown
+---
+title: "III.B.04 TITLE"
+---
+
+[[domain/subject/topic/index|III.B.00 TOPIC]]
+
+THE READER'S QUESTION AND THE SHORT ANSWER.
+
+## 1. FIRST QUESTION
+
+THE EXPLANATION AND WORKED EXAMPLE.
+
+## 2. VERIFICATION
+
+WHAT TO CHECK AND HOW TO INTERPRET THE RESULT.
+```
+
 ## ZH note — `name_zh.md`
 
 ````markdown
 ---
-title: "中文标题"
+title: "III.B.01 中文标题"
 unlisted: true
 ---
 
-[[name_en|English]] · [[domain/subject/topic/index|主题名称]] · [[subject-overview_zh|中文总览]]
+[[name_en|III.B.01 English]] · [[domain/subject/topic/index|III.B.00 主题名称]] · [[subject-overview_zh|III.C.01 中文总览]]
 
-一两句话说明主题。本篇介绍 X、Y 和 Z。相关主题 W 见 [[other-note_zh|其他笔记标题]]。
+一两句话说明主题。本篇介绍 X、Y 和 Z。相关主题 W 见 [[other-note_zh#2. 标题|III.B.02 其他笔记第 2 节]]。
 
-![图示内容（英文）：① …，② …，③ …](image-name.svg)
+![III.B.03 图示内容（英文）](image-name.svg)
 
 ## 1. 概念或现象
 
@@ -108,46 +133,43 @@ COMMAND --check PATH             # 验证：输出 …
 
 ```markdown
 ---
-title: "TOPIC"
+title: "III.B.00 TOPIC"
+cssclasses: [reading-index]
 ---
 
 WHAT THE TOPIC COVERS AND WHO WILL FIND IT USEFUL.
 
-## GROUP ONE
-
-ONE LINE ON WHAT THIS GROUP COVERS.
-
-1. [[note-a_en|TITLE A]] — WHAT THE READER FINDS THERE.
-2. [[note-b_en|TITLE B]] — WHAT TO TRY NEXT.
-
-## Related
-
-Use [[domain/subject/another-topic/index|OTHER TOPIC]] for RELATED TASK.
+- **[[name_en|III.B.01 TITLE A]]** — THE FIRST CONCEPT OR PREREQUISITE. [[name_zh|III.B.01 中文标题]]
+- **[[other-note_en|III.B.02 TITLE B]]** — THE NEXT EXAMPLE. Use [[domain/subject/another-topic/index|III.C.00 OTHER TOPIC]] for RELATED TASK.
+- **[III.B.03 DIAGRAM](image-name.svg)** — WHAT TO TRACE IN THE DIAGRAM.
+- **[[standalone|III.B.04 STANDALONE TITLE]]** — WHAT TO CHECK WHEN SOMETHING GOES WRONG.
 ```
 
-If there is a shared overview, give readers a starting point after the introduction.
-
-```markdown
-Start with [[subject-overview_en|OVERVIEW]] ([[subject-overview_zh|中文总览]]) for READING ORDER.
-```
+Use the first bold link for a child of this folder. Put further links in the
+description of the row where they are useful. If a local overview introduces
+the whole topic, give it the first row. Link a shared overview from the
+description of the relevant entry.
 
 ## Subject index — `index.md`
 
 ```markdown
 ---
-title: "SUBJECT"
+title: "III.B–C.– SUBJECT"
+cssclasses: [reading-index]
 ---
 
 INTRODUCTION TO THE SUBJECT AND HOW THE TOPICS FIT TOGETHER.
 
-## Topics
-
-1. **[[domain/subject/topic/index|TOPIC]]** — WHAT TO START WITH.
-2. **[[domain/subject/another-topic/index|OTHER TOPIC]]** — WHAT TO TRY NEXT.
+- **[[domain/subject/topic/index|III.B.00 TOPIC]]** — WHAT TO START WITH. See [[subject-overview_en|III.C.01 OVERVIEW]] for THE SHARED EXAMPLE.
+- **[[domain/subject/another-topic/index|III.C.00 OTHER TOPIC]]** — WHAT TO TRY NEXT.
 ```
 
-A domain page links to each `[[domain/subject/index|SUBJECT]]`. The home page
-links to each `[[domain/index|DOMAIN]]`.
+Use the same form on the domain and home pages. A domain links to each subject
+with `[[domain/subject/index|III.B–C.– SUBJECT]]`. The home page links to each
+domain with `[[domain/index|III.–.– DOMAIN]]`. Only the home page carries
+`reading_order: domain-topic-file` and has a plain title. Every index uses
+`cssclasses: [reading-index]`. Keep a single introductory paragraph and a
+single list in reading order.
 
 ## Plan table (step 4 of the workflow)
 

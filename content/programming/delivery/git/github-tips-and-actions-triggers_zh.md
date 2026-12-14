@@ -1,12 +1,12 @@
 ---
-title: "GitHub 技巧与 Actions 触发条件"
+title: "V.D.02 GitHub 技巧与 Actions 触发条件"
 unlisted: true
 permalink: notes/linux_handbook/github_tips_and_actions_triggers_zh
 ---
 
-[[github-tips-and-actions-triggers_en|English]] · [[programming/delivery/git/index|Git]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[github-tips-and-actions-triggers_en|V.D.02 English]] · [[programming/delivery/git/index|V.D.00 Git]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
-两个 GitHub 小技巧，以及启动 GitHub Actions 工作流的事件。普通的 Git 命令（提交、分支、撤销）见 [[git-workflow-and-undo_zh|Git 工作流程与撤销]]。
+两个 GitHub 小技巧，以及启动 GitHub Actions 工作流的事件。普通的 Git 命令（提交、分支、撤销）见 [[git-workflow-and-undo_zh|V.D.01 Git 工作流程与撤销]]。
 
 ## 1. GitHub 技巧
 

@@ -1,20 +1,20 @@
 ---
-title: "CephFS Mounting and Permissions"
+title: "III.E.11 CephFS Mounting and Permissions"
 permalink: ceph/cephfs_mounting_and_permissions_en
 ---
 
-[[cephfs-mounting-and-permissions_zh|中文版]] · [[infrastructure/storage/ceph/index|Ceph]] · [[ceph-overview_en|Ceph Overview]]
+[[cephfs-mounting-and-permissions_zh|III.E.11 中文版]] · [[infrastructure/storage/ceph/index|III.E.00 Ceph]] · [[ceph-overview_en|III.E.01 Ceph Overview]]
 
-Mounting attaches a CephFS directory to a Linux directory so it works like a normal folder. Two separate layers then decide access: the Ceph user (CephX caps) decides *whether* a machine may mount a path, and ordinary Linux ownership decides *who* may do what with each file. This note covers what can be mounted, the kernel and FUSE clients, a restricted mount step by step, mounting at boot, NFS export, and how ownership behaves after mounting. It follows panels ⑨, ⑩ and ⑮ (client side) on page 2 of *Ceph at a glance* (`ceph_structure.pdf`) and section 09 B of the *Ceph Overview* poster. Mounting through Kubernetes is in [[ceph-csi-on-kubernetes_en|Ceph CSI on Kubernetes]].
+Mounting attaches a CephFS directory to a Linux directory so it works like a normal folder. Two separate layers then decide access: the Ceph user (CephX caps) decides *whether* a machine may mount a path, and ordinary Linux ownership decides *who* may do what with each file. This note covers what can be mounted, the kernel and FUSE clients, a restricted mount step by step, mounting at boot, NFS export, and how ownership behaves after mounting. It follows panels ⑨, ⑩ and ⑮ (client side) on page 2 of *Ceph at a glance* (`ceph_structure.pdf`) and section 09 B of the *Ceph Overview* poster. Mounting through Kubernetes is in [[ceph-csi-on-kubernetes_en|III.E.14 Ceph CSI on Kubernetes]].
 
-![Ceph Overview poster, section 09: Linux clients, CLI and CephFS mount](ceph_storage.svg)
+![III.E.08 Ceph Overview poster, section 09: Linux clients, CLI and CephFS mount](ceph_storage.svg)
 
 ## 1. CephFS or RBD
 
 | | CephFS | RBD |
 |---|---|---|
 | Type | Shared file system | Block device (a virtual disk) |
-| How to use | Mount directly | `rbd map` it, format it, then mount it ([[ceph-rbd-block-devices_en#3. Mapping on a Linux client\|RBD mapping]]) |
+| How to use | Mount directly | `rbd map` it, format it, then mount it ([[ceph-rbd-block-devices_en#3. Mapping on a Linux client\|III.E.12 RBD mapping]]) |
 | Clients | Many at the same time | Normally one at a time |
 
 ## 2. What can be mounted
@@ -39,7 +39,7 @@ The short forms from the *Ceph administration* sheet (section 10): `sudo mount -
 
 *Ceph Overview* section 09 B: one restricted subtree.
 
-1. The admin authorizes `client.student`: `/students` rw (`ceph fs authorize labfs client.student /students rw`; see [[ceph-access-control-and-cephx_en#8. Managing identities|managing identities]]).
+1. The admin authorizes `client.student`: `/students` rw (`ceph fs authorize labfs client.student /students rw`; see [[ceph-access-control-and-cephx_en#8. Managing identities|III.E.07 managing identities]]).
 2. `ceph.conf` + keyring go into `/etc/ceph` (owner root, mode 0600).
 3. `mount.ceph` hands both to the kernel.
 4. The kernel does the CephX login and fetches the maps.
@@ -79,4 +79,4 @@ Panel ⑩: two separate layers.
 
 **In one line:** the Ceph user decides *whether* a machine can mount a path; normal Linux permissions decide *who* can do what with each file.
 
-Keeping UID/GID consistent across login nodes, Slurm jobs and Pods (and why the MDS trusts the UID the client reports) is covered in [[identity-across-kubernetes-hpc-cephfs_en#7. CephFS and shared home directories|Identity Across Kubernetes, HPC and CephFS]].
+Keeping UID/GID consistent across login nodes, Slurm jobs and Pods (and why the MDS trusts the UID the client reports) is covered in [[identity-across-kubernetes-hpc-cephfs_en#7. CephFS and shared home directories|VI.I.03 Identity Across Kubernetes, HPC and CephFS]].

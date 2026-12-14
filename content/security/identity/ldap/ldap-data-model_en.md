@@ -1,11 +1,11 @@
 ---
-title: "LDAP Data Model: Entries, DNs, Attributes and LDIF"
+title: "VI.G.13 LDAP Data Model: Entries, DNs, Attributes and LDIF"
 permalink: ldap/ldap_data_model_en
 ---
 
-[[ldap-data-model_zh|中文版]] · [[security/identity/ldap/index|LDAP]] · [[ldap-overview_en|LDAP Overview]]
+[[ldap-data-model_zh|VI.G.13 中文版]] · [[security/identity/ldap/index|VI.G.00 LDAP]] · [[ldap-overview_en|VI.G.01 LDAP Overview]]
 
-An entry is a DN plus a set of attributes, and its objectClasses decide which attributes it may have. This note explains DNs and RDNs, attributes, objectClasses, operational attributes, the rules for handling DNs in code, the LDIF text format, and the attributes you will meet most often. The examples come from [[ldap-sample-directory_en|the example directory]].
+An entry is a DN plus a set of attributes, and its objectClasses decide which attributes it may have. This note explains DNs and RDNs, attributes, objectClasses, operational attributes, the rules for handling DNs in code, the LDIF text format, and the attributes you will meet most often. The examples come from [[ldap-sample-directory_en|VI.G.11 the example directory]].
 
 ## 1. DN and RDN
 
@@ -35,7 +35,7 @@ An RDN (Relative DN) is the leftmost part of a DN. It only has to be unique amon
 
 - **Names are case-insensitive.** `mail` and `Mail` are the same attribute.
 - **Most attributes can hold several values.** One person can have two mail addresses, like `lisi` in the example directory.
-- **Matching rules decide how values compare.** They come from the schema ([[ldap-schema-and-oids_en#2. Reading a schema definition|Schema §2]]). Most string attributes compare without regard to case.
+- **Matching rules decide how values compare.** They come from the schema ([[ldap-schema-and-oids_en#2. Reading a schema definition|VI.G.07 Schema §2]]). Most string attributes compare without regard to case.
 
 ## 3. objectClass
 
@@ -57,24 +57,24 @@ There are three kinds of objectClass:
 | AUXILIARY | Hangs extra attributes on an entry | `posixAccount`, which adds `uidNumber` and `homeDirectory` |
 | ABSTRACT | Exists only to be inherited from | `top` |
 
-The definitions of all attribute types and objectClasses together form the schema: see [[ldap-schema-and-oids_en|Schema and OIDs]].
+The definitions of all attribute types and objectClasses together form the schema: see [[ldap-schema-and-oids_en|VI.G.07 Schema and OIDs]].
 
 ## 4. Operational attributes
 
-Some attributes are maintained by the server itself. They do not appear in search results by default: request them by name, or use the special attribute name `+` to get all of them at once ([[ldap-operations-and-search_en#3. Search parameters|Operations and Search §3]]).
+Some attributes are maintained by the server itself. They do not appear in search results by default: request them by name, or use the special attribute name `+` to get all of them at once ([[ldap-operations-and-search_en#3. Search parameters|VI.G.14 Operations and Search §3]]).
 
 | Attribute | What the server keeps in it |
 |---|---|
 | `createTimestamp`, `modifyTimestamp` | When the entry was created and last changed |
-| `entryUUID` | The entry's permanent ID ([[ldap-users-and-groups_en#7. A permanent ID for each user\|Users and Groups §7]]) |
-| `memberOf` | The groups the entry belongs to directly, if the feature is enabled ([[ldap-users-and-groups_en#3. Finding a user's groups\|Users and Groups §3]]) |
+| `entryUUID` | The entry's permanent ID ([[ldap-users-and-groups_en#7. A permanent ID for each user\|VI.G.16 Users and Groups §7]]) |
+| `memberOf` | The groups the entry belongs to directly, if the feature is enabled ([[ldap-users-and-groups_en#3. Finding a user's groups\|VI.G.16 Users and Groups §3]]) |
 
 ## 5. Rules for working with DNs
 
 - **Case and spaces do not matter.** `CN=Zhang San, OU=People` and `cn=zhang san,ou=people` usually name the same entry, so never compare DNs as plain strings in code.
-- **Special characters must be escaped.** The characters `, + " \ < > ;` in a value, a leading space or `#`, and a trailing space all need a backslash (RFC 4514). In AD you often see `CN=Zhang\, San,OU=Staff,…`. Always build DNs with the escape function of your library. Filters have different escaping rules ([[ldap-search-filters_en#3. Escaping values|Search Filters §3]]).
+- **Special characters must be escaped.** The characters `, + " \ < > ;` in a value, a leading space or `#`, and a trailing space all need a backslash (RFC 4514). In AD you often see `CN=Zhang\, San,OU=Staff,…`. Always build DNs with the escape function of your library. Filters have different escaping rules ([[ldap-search-filters_en#3. Escaping values|VI.G.15 Search Filters §3]]).
 - **An RDN can have several values.** `cn=张三+employeeNumber=10086` is rare but legal.
-- **DNs change.** Renaming a person, or moving them to another OU when they change department, changes the DN. Use the DN to locate an entry, not as a primary key; for the key use `entryUUID` (`objectGUID` in AD), see [[ldap-users-and-groups_en#7. A permanent ID for each user|Users and Groups §7]].
+- **DNs change.** Renaming a person, or moving them to another OU when they change department, changes the DN. Use the DN to locate an entry, not as a primary key; for the key use `entryUUID` (`objectGUID` in AD), see [[ldap-users-and-groups_en#7. A permanent ID for each user|VI.G.16 Users and Groups §7]].
 
 ## 6. LDIF
 
@@ -117,7 +117,7 @@ add: mail
 mail: san.zhang@example.com
 ```
 
-All 12 entries of the example directory are listed in LDIF in [[ldap-sample-directory_en#2. All entries in LDIF|Sample Directory §2]].
+All 12 entries of the example directory are listed in LDIF in [[ldap-sample-directory_en#2. All entries in LDIF|VI.G.11 Sample Directory §2]].
 
 ## 7. Common attributes
 
@@ -134,4 +134,4 @@ All 12 entries of the example directory are listed in LDIF in [[ldap-sample-dire
 | `memberOf` | | The groups the entry belongs to, generated in reverse by the server |
 | `sAMAccountName`, `userPrincipalName` | | AD login names: the short name, and the form `zhangsan@corp.example.com` |
 | `entryUUID`, `objectGUID` | | The permanent unique ID of an entry (OpenLDAP, AD) |
-| `userPassword`, `unicodePwd` | | Password hashes, normally unreadable (OpenLDAP, AD); see [[ldap-security_en#5. Password storage and policy\|Security §5]] |
+| `userPassword`, `unicodePwd` | | Password hashes, normally unreadable (OpenLDAP, AD); see [[ldap-security_en#5. Password storage and policy\|VI.G.10 Security §5]] |

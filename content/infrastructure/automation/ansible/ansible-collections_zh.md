@@ -1,14 +1,14 @@
 ---
-title: "Ansible 集合"
+title: "III.A.12 Ansible 集合"
 unlisted: true
 permalink: infra/ansible/ansible_collections_zh
 ---
 
-[[ansible-collections_en|English]] · [[infrastructure/automation/ansible/index|Ansible]] · [[ansible-overview_zh|Ansible 总览]]
+[[ansible-collections_en|III.A.12 English]] · [[infrastructure/automation/ansible/index|III.A.00 Ansible]] · [[ansible-overview_zh|III.A.01 Ansible 总览]]
 
 集合（collection）是一个有名字、有版本的 Ansible 内容包：角色、模块和插件都在同一个 `namespace.collection` 名字之下。本篇介绍集合包含什么、其内容如何命名、Ansible 如何解析短名称、如何用 `ansible-galaxy` 安装集合和角色、不同集合的内容如何组合，以及一个 HPC 集合的设计示例。对应海报面板 O 中关于集合的一半。
 
-![海报面板 O：角色、include 与集合（英文）](ansible_summary_a3_page2.svg)
+![III.A.07 海报面板 O：角色、include 与集合（英文）](ansible_summary_a3_page2.svg)
 
 ## 1. 什么是集合
 
@@ -64,11 +64,11 @@ ansible_collections/
 | 自定义网络检查模块 | `mylab.infrastructure.inspect_network` |
 | 自定义 RDMA 模块 | `mylab.infrastructure.configure_rdma` |
 
-角色和模块的名字都遵循 `namespace.collection.item` 的模式（模块的形式见 [[ansible-modules_zh#2. 完全限定集合名（FQCN）|FQCN]]）。
+角色和模块的名字都遵循 `namespace.collection.item` 的模式（模块的形式见 [[ansible-modules_zh#2. 完全限定集合名（FQCN）|III.A.05 FQCN]]）。
 
 ## 3. 集合是必需的吗？
 
-**不是。**你可以在项目的 `roles/` 目录中编写独立角色（[[ansible-roles_zh#2. 角色目录结构|角色目录结构]]）。也可以从配置好的本地模块路径（例如项目的 `library/` 目录）加载自定义模块。
+**不是。**你可以在项目的 `roles/` 目录中编写独立角色（[[ansible-roles_zh#2. 角色目录结构|III.A.11 角色目录结构]]）。也可以从配置好的本地模块路径（例如项目的 `library/` 目录）加载自定义模块。
 
 当你想在多个项目或团队之间一致地**版本化、共享和分发**相关内容时，集合才特别有用。
 
@@ -166,7 +166,7 @@ ansible-galaxy install -r requirements.yml
 |---|---|
 | `ansible.posix` | `sysctl`、`mount`、`authorized_key`、`firewalld` |
 | `community.general` | `modprobe`、`timezone`、`nmcli`、`lvol` |
-| `kubernetes.core` | `k8s`、`k8s_info`、`helm`（[[helm-automation-with-ansible_zh\|Helm 自动化]]） |
+| `kubernetes.core` | `k8s`、`k8s_info`、`helm`（[[helm-automation-with-ansible_zh\|III.D.09 Helm 自动化]]） |
 
 为了可重现，**固定并测试版本**，确保与你的 Ansible Core 版本和目标平台兼容。集合还可以在其 `galaxy.yml` 元数据中声明对其他**集合的依赖**。
 
@@ -240,7 +240,7 @@ ansible-galaxy install -r requirements.yml
         proto: tcp
 ```
 
-这里两个角色在两个任务之前运行，因为 play 级别的 `roles:` 先于 `tasks:` 运行（[[ansible-play-execution-and-results_zh#1. 一个 play 内的执行顺序|一个 play 内的执行顺序]]）。
+这里两个角色在两个任务之前运行，因为 play 级别的 `roles:` 先于 `tasks:` 运行（[[ansible-play-execution-and-results_zh#1. 一个 play 内的执行顺序|III.A.06 一个 play 内的执行顺序]]）。
 
 ```mermaid
 flowchart LR
@@ -319,7 +319,7 @@ flowchart TD
     SC --> V["厂商 CLI、NETCONF 或 API 模块"]
 ```
 
-**网络方面的提醒：**RoCE 需要硬件和网络的专门支持。PFC、ECN、QoS 和交换机缓冲区的配置取决于厂商和操作系统。普通的 Linux 软件包模块无法配置交换机 ASIC。请使用兼容的厂商模块或受支持的接口；不要假设每台以太网交换机都提供相同的自动化 API。主机和交换机之间必须一致的配置列在 [[roce-configuration-and-troubleshooting_zh#4. 必须一致的配置|RoCE 必须一致的配置]]中。
+**网络方面的提醒：**RoCE 需要硬件和网络的专门支持。PFC、ECN、QoS 和交换机缓冲区的配置取决于厂商和操作系统。普通的 Linux 软件包模块无法配置交换机 ASIC。请使用兼容的厂商模块或受支持的接口；不要假设每台以太网交换机都提供相同的自动化 API。主机和交换机之间必须一致的配置列在 [[roce-configuration-and-troubleshooting_zh#4. 必须一致的配置|IV.K.06 RoCE 必须一致的配置]]中。
 
 ## 8. 参考资料
 

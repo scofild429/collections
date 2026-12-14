@@ -1,11 +1,11 @@
 ---
-title: "Qubit States and Dirac Notation"
+title: "II.E.02 Qubit States and Dirac Notation"
 permalink: notes/quantum_computation/quantum_qubit_states_and_dirac_notation_en
 ---
 
-[[quantum-qubit-states-and-dirac-notation_zh|中文版]] · [[computing/quantum/qubits/index|Qubits and gates]] · [[quantum-computation-overview_en|Quantum Computation]]
+[[quantum-qubit-states-and-dirac-notation_zh|II.E.02 中文版]] · [[computing/quantum/qubits/index|II.E.00 Qubits and gates]] · [[quantum-computation-overview_en|II.E.01 Quantum Computation]]
 
-The notation every later note uses: kets and bras, inner and outer products, what makes a single-qubit state valid, and the three bases ($Z$, $X$, $Y$) that appear again as the eigenstates of the Pauli gates in [[quantum-single-qubit-gates-and-measurement_en|Single-Qubit Gates and Measurement]].
+The notation every later note uses: kets and bras, inner and outer products, what makes a single-qubit state valid, and the three bases ($Z$, $X$, $Y$) that appear again as the eigenstates of the Pauli gates in [[quantum-single-qubit-gates-and-measurement_en|II.E.03 Single-Qubit Gates and Measurement]].
 
 ## 1. Kets, bras, and inner products
 
@@ -81,4 +81,4 @@ The factor $1/\sqrt{2}$ normalizes each of these equal-weight superpositions.
 | $X$ | $\lvert+\rangle$, $\lvert-\rangle$ | $+1$, $-1$ |
 | $Y$ | $\lvert+i\rangle$, $\lvert-i\rangle$ | $+i$, $-i$ |
 
-Gates that switch between these bases ($H$, $S$) are in [[quantum-single-qubit-gates-and-measurement_en#2. Hadamard and phase gates|Single-Qubit Gates §2]].
+Gates that switch between these bases ($H$, $S$) are in [[quantum-single-qubit-gates-and-measurement_en#2. Hadamard and phase gates|II.E.03 Single-Qubit Gates §2]].

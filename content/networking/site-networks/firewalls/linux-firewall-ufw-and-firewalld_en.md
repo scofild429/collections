@@ -1,11 +1,11 @@
 ---
-title: "Firewall: UFW or firewalld"
+title: "IV.G.02 Firewall: UFW or firewalld"
 permalink: notes/linux_handbook/linux_firewall_ufw_and_firewalld_en
 ---
 
-[[linux-firewall-ufw-and-firewalld_zh|中文版]] · [[networking/site-networks/firewalls/index|Firewalls]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[linux-firewall-ufw-and-firewalld_zh|IV.G.02 中文版]] · [[networking/site-networks/firewalls/index|IV.G.00 Firewalls]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
-Opening and closing ports on a Linux host with UFW (Ubuntu's default) or firewalld (zone-based), why Docker-published ports slip past UFW, and the difference between stopping and disabling a service. What firewalls and DMZs do on a network is explained in [[firewalls-and-dmz_en|Firewalls and DMZ]].
+Opening and closing ports on a Linux host with UFW (Ubuntu's default) or firewalld (zone-based), why Docker-published ports slip past UFW, and the difference between stopping and disabling a service. What firewalls and DMZs do on a network is explained in [[firewalls-and-dmz_en|IV.G.01 Firewalls and DMZ]].
 
 ## 1. Pick one firewall manager
 
@@ -51,7 +51,7 @@ flowchart LR
   DK -.->|"never reached for this port"| UFW["UFW rules"]
 ```
 
-Publishing ports is explained in [[docker-images-and-dockerfiles_en#3. Dockerfile instructions|Docker Images §3]].
+Publishing ports is explained in [[docker-images-and-dockerfiles_en#3. Dockerfile instructions|III.B.01 Docker Images §3]].
 
 ## 5. Stopping versus disabling a service
 

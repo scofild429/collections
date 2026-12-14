@@ -1,11 +1,11 @@
 ---
-title: "RoCE Configuration, Bring-up and Troubleshooting"
+title: "IV.K.06 RoCE Configuration, Bring-up and Troubleshooting"
 permalink: infra/rdma_and_roce/roce_configuration_and_troubleshooting_en
 ---
 
-[[roce-configuration-and-troubleshooting_zh|中文版]] · [[networking/data-center/rdma/index|RDMA over Ethernet]] · [[rdma-roce-overview_en|RDMA and RoCE Overview]]
+[[roce-configuration-and-troubleshooting_zh|IV.K.06 中文版]] · [[networking/data-center/rdma/index|IV.K.00 RDMA over Ethernet]] · [[rdma-roce-overview_en|IV.K.01 RDMA and RoCE Overview]]
 
-This note turns the concepts into practice: a reference configuration for one lossless RoCE class, the settings that must agree on hosts and switches, a bottom-up bring-up ladder, and where to look when something goes wrong. The examples use NVIDIA ConnectX NICs with the `mlx5` driver and an FS N9550-64D switch, as on the A3 poster ([rdma_network_a3.pdf](rdma_network_a3.pdf)), whose tags S1–S8 and checks 1–13 match the tables below. Commands, counter names and values such as CNP DSCP 48 / priority 6, MTU 9000 / 9216 and the GID index are common NVIDIA RoCE defaults; confirm them for your driver version, NIC and switch.
+This note turns the concepts into practice: a reference configuration for one lossless RoCE class, the settings that must agree on hosts and switches, a bottom-up bring-up ladder, and where to look when something goes wrong. The examples use NVIDIA ConnectX NICs with the `mlx5` driver and an FS N9550-64D switch, as on the A3 poster ([IV.K.07 rdma_network_a3.pdf](rdma_network_a3.pdf)), whose tags S1–S8 and checks 1–13 match the tables below. Commands, counter names and values such as CNP DSCP 48 / priority 6, MTU 9000 / 9216 and the GID index are common NVIDIA RoCE defaults; confirm them for your driver version, NIC and switch.
 
 ## 1. Reference design
 
@@ -18,7 +18,7 @@ This note turns the concepts into practice: a reference configuration for one lo
 | Congestion control | ECN + DCQCN act first (soft brake); PFC is the last resort (emergency brake) |
 | Design rule | `Kmin < Kmax < XOFF` for queue 3 / priority 3 |
 
-The reasons behind these choices: QoS mapping in [[ethernet-switch-internals_en|Inside an Ethernet Switch]], thresholds in [[roce-congestion-control_en|RoCE Congestion Control]], MTU and GIDs in [[roce-protocol-and-packet-format_en#8. Addressing and MTU|RoCE Protocol, §8]].
+The reasons behind these choices: QoS mapping in [[ethernet-switch-internals_en|IV.J.01 Inside an Ethernet Switch]], thresholds in [[roce-congestion-control_en|IV.K.05 RoCE Congestion Control]], MTU and GIDs in [[roce-protocol-and-packet-format_en#8. Addressing and MTU|IV.K.04 RoCE Protocol, §8]].
 
 ## 2. The host stack, layer by layer
 

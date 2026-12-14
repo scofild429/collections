@@ -1,11 +1,11 @@
 ---
-title: "Memory, Caches, Swap and System Monitors"
+title: "VII.A.03 Memory, Caches, Swap and System Monitors"
 permalink: notes/linux_handbook/linux_memory_and_system_monitoring_en
 ---
 
-[[linux-memory-and-system-monitoring_zh|中文版]] · [[systems/linux/administration/index|Linux administration]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[linux-memory-and-system-monitoring_zh|VII.A.03 中文版]] · [[systems/linux/administration/index|VII.A.00 Linux administration]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
-How to read Linux memory figures correctly, when (rarely) to drop caches or empty swap, and the tools for watching CPU and memory. Finding a specific process is in [[linux-processes-and-ports_en|Processes and Ports]].
+How to read Linux memory figures correctly, when (rarely) to drop caches or empty swap, and the tools for watching CPU and memory. Finding a specific process is in [[linux-processes-and-ports_en|VII.E.04 Processes and Ports]].
 
 ## 1. Reading free -h
 

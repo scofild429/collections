@@ -1,11 +1,11 @@
 ---
-title: "Kubernetes Ingress"
+title: "III.C.11 Kubernetes Ingress"
 permalink: notes/kubernetes_and_docker/k8s_ingress_en
 ---
 
-[[k8s-ingress_zh|中文版]] · [[infrastructure/containers/kubernetes/index|Kubernetes]] · [[kubernetes-and-docker-overview_en|Kubernetes and Docker Overview]]
+[[k8s-ingress_zh|III.C.11 中文版]] · [[infrastructure/containers/kubernetes/index|III.C.00 Kubernetes]] · [[kubernetes-and-docker-overview_en|III.C.01 Kubernetes and Docker Overview]]
 
-Routing HTTP and HTTPS from outside the cluster to Services by host name and path, with a complete TLS example. The Service behind the Ingress is explained in [[k8s-services-and-networkpolicy_en|Services and NetworkPolicy]]; making a certificate for the example host is in [[linux-tls-certificates-in-practice_en#2. Local development: self-signed certificate|TLS Certificates §2]], and certificates from the FreeIPA CA in [[kubernetes-workload-certificates_en|Workload Certificates]].
+Routing HTTP and HTTPS from outside the cluster to Services by host name and path, with a complete TLS example. The Service behind the Ingress is explained in [[k8s-services-and-networkpolicy_en|III.C.10 Services and NetworkPolicy]]; making a certificate for the example host is in [[linux-tls-certificates-in-practice_en#2. Local development: self-signed certificate|VI.B.02 TLS Certificates §2]], and certificates from the FreeIPA CA in [[kubernetes-workload-certificates_en|VI.F.02 Workload Certificates]].
 
 ## 1. Ingress and its controller
 
@@ -25,7 +25,7 @@ The original notes manually installed community Ingress NGINX `v1.10.0` with inc
 1. Install a maintained Ingress controller and expose it so clients can reach it.
 2. Find its IngressClass with `kubectl get ingressclass`; replace `example-class` below.
 3. Create the `ingress-demo` namespace and a TLS Secret containing a certificate for `webapp.example.test`.
-4. Resolve that hostname to the controller's reachable address, through DNS or a local hosts entry ([[ubuntu-dns-resolver-configuration_en#2. Configuration files|/etc/hosts]]).
+4. Resolve that hostname to the controller's reachable address, through DNS or a local hosts entry ([[ubuntu-dns-resolver-configuration_en#2. Configuration files|IV.H.02 /etc/hosts]]).
 
 ```bash
 kubectl create namespace ingress-demo

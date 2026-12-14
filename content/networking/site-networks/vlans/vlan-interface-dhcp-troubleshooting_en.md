@@ -1,11 +1,11 @@
 ---
-title: "Troubleshooting a VLAN Interface That Gets No DHCP Address"
+title: "IV.F.06 Troubleshooting a VLAN Interface That Gets No DHCP Address"
 permalink: vlan/vlan_interface_dhcp_troubleshooting_en
 ---
 
-[[vlan-interface-dhcp-troubleshooting_zh|中文版]] · [[networking/site-networks/vlans/index|VLANs]]
+[[vlan-interface-dhcp-troubleshooting_zh|IV.F.06 中文版]] · [[networking/site-networks/vlans/index|IV.F.00 VLANs]]
 
-A new VLAN interface that stays without an address can fail at several layers: the switch may not deliver the VLAN, DHCP may not answer, or the address may arrive but not work. This note is the method, bottom-up: read the state, check that tagged frames arrive, watch and decode the DHCP exchange, find and check the server, isolate the path with a static IP, and capture evidence before any reboot. The examples come from [[vlan3032-case-report_en|the VLAN 3032 case]]; the protocol itself is in [[dhcp-exchange-relay-and-scopes_en|DHCP: Exchange, Relay and Scope Selection]]; all commands on one page are in the [[vlan-networking-cheat-sheet_en|Cheat Sheet]]. The general layer-by-layer commands for any Linux host, and the order for narrowing down other faults, are in [[linux-network-troubleshooting_en|Linux Network Inspection and Troubleshooting]].
+A new VLAN interface that stays without an address can fail at several layers: the switch may not deliver the VLAN, DHCP may not answer, or the address may arrive but not work. This note is the method, bottom-up: read the state, check that tagged frames arrive, watch and decode the DHCP exchange, find and check the server, isolate the path with a static IP, and capture evidence before any reboot. The examples come from [[vlan3032-case-report_en|IV.F.02 the VLAN 3032 case]]; the protocol itself is in [[dhcp-exchange-relay-and-scopes_en|IV.E.02 DHCP: Exchange, Relay and Scope Selection]]; all commands on one page are in the [[vlan-networking-cheat-sheet_en|IV.F.07 Cheat Sheet]]. The general layer-by-layer commands for any Linux host, and the order for narrowing down other faults, are in [[linux-network-troubleshooting_en|IV.I.01 Linux Network Inspection and Troubleshooting]].
 
 ## 1. Troubleshooting flow
 
@@ -29,12 +29,12 @@ flowchart TD
 
 | Step | Section |
 |---|---|
-| Read the state | [[#2. Read the interface state\|2]] |
-| Tagged frames on the parent | [[#3. Check that tagged frames arrive\|3]] |
-| DHCP exchange | [[#4. Watch the DHCP exchange\|4]] |
-| Static test | [[#7. Static IP isolation test\|7]] |
-| Evidence and gentle reset | [[#9. Before you reboot\|9]] |
-| Verify a working interface | [[netplan-vlan-interface_en#9. Verify the result\|Netplan, section 9]] |
+| Read the state | [[#2. Read the interface state\|IV.F.06 2]] |
+| Tagged frames on the parent | [[#3. Check that tagged frames arrive\|IV.F.06 3]] |
+| DHCP exchange | [[#4. Watch the DHCP exchange\|IV.F.06 4]] |
+| Static test | [[#7. Static IP isolation test\|IV.F.06 7]] |
+| Evidence and gentle reset | [[#9. Before you reboot\|IV.F.06 9]] |
+| Verify a working interface | [[netplan-vlan-interface_en#9. Verify the result\|IV.F.05 Netplan, section 9]] |
 
 ## 2. Read the interface state
 
@@ -119,7 +119,7 @@ sudo networkctl reconfigure vlan3032                  # terminal 2: trigger a ne
 | `xid 0xfb147111` | Transaction ID. Replies carry the same xid |
 | **`secs 64`** | **Seconds since the client started trying: 64 s without an answer** |
 | `Flags [none]` | Broadcast flag not set: the client accepts a reply sent as unicast to its MAC |
-| `DHCP-Message (53): Discover` | The first step of the DHCP exchange (DORA, see [[dhcp-exchange-relay-and-scopes_en#2. The DORA exchange\|DHCP, section 2]]) |
+| `DHCP-Message (53): Discover` | The first step of the DHCP exchange (DORA, see [[dhcp-exchange-relay-and-scopes_en#2. The DORA exchange\|IV.E.02 DHCP, section 2]]) |
 | `Client-ID (61): ether 7c:c2:…` | The result of `dhcp-identifier: mac` |
 | `Parameter-Request (55)` | What the client **asks** the server for: mask, gateway, DNS, hostname, domain, MTU, NTP, … The client doesn't supply these itself |
 | `MSZ (57): 1472` | Largest DHCP message the client accepts |
@@ -134,14 +134,14 @@ tcpdump captures incoming packets *before* the host firewall (netfilter: ufw, nf
 
 ## 5. Find the DHCP server
 
-The client never names a DHCP server (see [[dhcp-exchange-relay-and-scopes_en#4. How a client reaches the right server and pool|DHCP, section 4]]). To find out who serves the VLAN today, look at a node that already has a DHCP lease there:
+The client never names a DHCP server (see [[dhcp-exchange-relay-and-scopes_en#4. How a client reaches the right server and pool|IV.E.02 DHCP, section 4]]). To find out who serves the VLAN today, look at a node that already has a DHCP lease there:
 
 ```bash
 sudo cat /run/systemd/netif/leases/*     # on the other node
 # ADDRESS=10.107.32.xx   NETMASK=…   SERVER_ADDRESS=…   ROUTER=…   DNS=…
 ```
 
-`SERVER_ADDRESS` is the server that answered. A working lease on another node tells you that a scope for the subnet exists and that some path from the VLAN to the server exists (server inside the VLAN, or a relay on the gateway). It does not prove that *new* clients are served: see [[dhcp-exchange-relay-and-scopes_en#3. Renewals do not prove that new clients are served|DHCP, section 3]].
+`SERVER_ADDRESS` is the server that answered. A working lease on another node tells you that a scope for the subnet exists and that some path from the VLAN to the server exists (server inside the VLAN, or a relay on the gateway). It does not prove that *new* clients are served: see [[dhcp-exchange-relay-and-scopes_en#3. Renewals do not prove that new clients are served|IV.E.02 DHCP, section 3]].
 
 ## 6. Check the DHCP server
 
@@ -155,7 +155,7 @@ With access to the server, this is what to look at:
 
 | Log says | Meaning |
 |---|---|
-| "unknown client", "ignored", "no permitted pool", "filtered" | Reservation or allow-listing needed (syntax in [[dhcp-exchange-relay-and-scopes_en#6. Reservations\|DHCP, section 6]]) |
+| "unknown client", "ignored", "no permitted pool", "filtered" | Reservation or allow-listing needed (syntax in [[dhcp-exchange-relay-and-scopes_en#6. Reservations\|IV.E.02 DHCP, section 6]]) |
 | "no free leases", "pool exhausted" | Pool is full |
 | Nothing about this MAC | The request never reached the server: check the relay and UDP 67/68 between relay and server |
 
@@ -172,8 +172,8 @@ sudo ip addr del 10.107.32.FREE/PREFIX dev vlan3032     # remove after the test
 
 | Ping result | Meaning |
 |---|---|
-| ✅ Works | The VLAN carries traffic in both directions and the direct Layer-2 path works. Only addressing is left: DHCP, or a static address (see [[netplan-vlan-interface_en#10. Addressing, DHCP or static\|Netplan, section 10]]) |
-| ❌ Fails | Wrong VLAN or subnet, or the switch blocks non-DHCP addresses (see [[netplan-vlan-interface_en#10.3 DHCP snooping and IP Source Guard\|Netplan, section 10.3]]) |
+| ✅ Works | The VLAN carries traffic in both directions and the direct Layer-2 path works. Only addressing is left: DHCP, or a static address (see [[netplan-vlan-interface_en#10. Addressing, DHCP or static\|IV.F.05 Netplan, section 10]]) |
+| ❌ Fails | Wrong VLAN or subnet, or the switch blocks non-DHCP addresses (see [[netplan-vlan-interface_en#10.3 DHCP snooping and IP Source Guard\|IV.F.05 Netplan, section 10.3]]) |
 
 This one test separates "path broken" from "DHCP broken" in one step.
 
@@ -214,7 +214,7 @@ sudo tcpdump -i enp1s0f0np0 -e -n '(port 67 or port 68) or (vlan and (port 67 or
 
 (The double expression is deliberate. After the keyword `vlan`, tcpdump shifts its offsets for the rest of the filter, so tagged and untagged packets need separate sub-expressions.)
 
-Then run the client-side probes from [[#8. Probe the DHCP server from the client|section 8]] (nmap discover, `duid`, passive tcpdump).
+Then run the client-side probes from [[#8. Probe the DHCP server from the client|IV.F.06 section 8]] (nmap discover, `duid`, passive tcpdump).
 
 ### 9.3 Reset gently, one layer at a time
 
@@ -239,4 +239,4 @@ sleep 15; networkctl status vlan3032
 
 ### 9.4 Ask the DHCP admin
 
-If you can, ask the DHCP admin for log lines about the client's MAC (here `7c:c2:55:42:72:98`) at the time of the failure. What the log lines mean is in [[#6. Check the DHCP server|section 6]].
+If you can, ask the DHCP admin for log lines about the client's MAC (here `7c:c2:55:42:72:98`) at the time of the failure. What the log lines mean is in [[#6. Check the DHCP server|IV.F.06 section 6]].

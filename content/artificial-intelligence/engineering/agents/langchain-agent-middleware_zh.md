@@ -1,12 +1,12 @@
 ---
-title: "LangChain 智能体中间件"
+title: "I.I.02 LangChain 智能体中间件"
 unlisted: true
 permalink: ai/ai_engineering/langchain_agent_middleware_zh
 ---
 
-[[langchain-agent-middleware_en|English]] · [[artificial-intelligence/engineering/agents/index|智能体与工具调用]] · [[ai-engineering-overview_zh|AI 工程总览]]
+[[langchain-agent-middleware_en|I.I.02 English]] · [[artificial-intelligence/engineering/agents/index|I.I.00 智能体与工具调用]] · [[ai-engineering-overview_zh|I.F.01 AI 工程总览]]
 
-中间件（middleware）控制 LangChain 智能体的运行方式：模型调用和工具调用前后做什么，允许使用哪些工具，失败时如何重试或报告，以及记录哪些日志。本篇介绍钩子的类型、编写中间件的两种方式、各层的执行顺序，以及一个组合了七层中间件的客服示例。智能体、工具和状态见 [[langchain-agents-tools-and-state_zh|LangChain 智能体、工具与状态]]。
+中间件（middleware）控制 LangChain 智能体的运行方式：模型调用和工具调用前后做什么，允许使用哪些工具，失败时如何重试或报告，以及记录哪些日志。本篇介绍钩子的类型、编写中间件的两种方式、各层的执行顺序，以及一个组合了七层中间件的客服示例。智能体、工具和状态见 [[langchain-agents-tools-and-state_zh|I.I.01 LangChain 智能体、工具与状态]]。
 
 示例脚本不在这些笔记中。下面的细节按当初的记录描述这些脚本，没有重新运行。
 

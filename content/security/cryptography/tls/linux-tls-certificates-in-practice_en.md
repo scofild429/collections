@@ -1,11 +1,11 @@
 ---
-title: "TLS Certificates in Practice"
+title: "VI.B.02 TLS Certificates in Practice"
 permalink: notes/linux_handbook/linux_tls_certificates_in_practice_en
 ---
 
-[[linux-tls-certificates-in-practice_zh|中文版]] · [[security/cryptography/tls/index|TLS]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[linux-tls-certificates-in-practice_zh|VI.B.02 中文版]] · [[security/cryptography/tls/index|VI.B.00 TLS]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
-The commands for getting, making, trusting and inspecting TLS certificates on a Linux host: Let's Encrypt for a public site, a self-signed certificate or `mkcert` for local development, adding a CA to the system trust store, and reading a certificate. How certificates, chains and the TLS handshake work is explained in [[pki-and-x509-certificates_en|PKI and X.509 Certificates]] and [[tls-handshake-and-verification_en|TLS Handshake and Verification]].
+The commands for getting, making, trusting and inspecting TLS certificates on a Linux host: Let's Encrypt for a public site, a self-signed certificate or `mkcert` for local development, adding a CA to the system trust store, and reading a certificate. How certificates, chains and the TLS handshake work is explained in [[pki-and-x509-certificates_en|VI.A.04 PKI and X.509 Certificates]] and [[tls-handshake-and-verification_en|VI.B.01 TLS Handshake and Verification]].
 
 ```mermaid
 flowchart TD
@@ -33,7 +33,7 @@ Without the Nginx plugin:
 | `certbot certonly --webroot -w /var/www/html -d example.com` | Next to a running web server |
 | `certbot certonly --standalone -d example.com` | Certbot runs its own server on port 80, so Nginx must be stopped during issuance and renewal |
 
-With `certonly`, you configure the web server and reload it after each renewal yourself. The Nginx site this is used with is in [[django-deployment-uwsgi-nginx_en#5. Nginx site|Django Deployment §5]].
+With `certonly`, you configure the web server and reload it after each renewal yourself. The Nginx site this is used with is in [[django-deployment-uwsgi-nginx_en#5. Nginx site|V.E.01 Django Deployment §5]].
 
 ## 2. Local development: self-signed certificate
 
@@ -62,7 +62,7 @@ sudo cp my-root-ca.crt /etc/pki/ca-trust/source/anchors/
 sudo update-ca-trust
 ```
 
-Firefox, Java, and Python's `certifi` keep **their own** trust stores. Where the files live on Rocky Linux 10, and the rules for adding a private root safely, are in [[pki-and-x509-certificates_en#7. Trust store versus CA server|PKI and X.509 Certificates, section 7]].
+Firefox, Java, and Python's `certifi` keep **their own** trust stores. Where the files live on Rocky Linux 10, and the rules for adding a private root safely, are in [[pki-and-x509-certificates_en#7. Trust store versus CA server|VI.A.04 PKI and X.509 Certificates, section 7]].
 
 ## 4. Inspect certificates
 
@@ -71,4 +71,4 @@ openssl x509 -in cert.pem -noout -subject -issuer -dates -ext subjectAltName
 openssl s_client -connect example.com:443 -servername example.com </dev/null | openssl x509 -noout -dates
 ```
 
-More inspection commands, such as a full dump, fingerprints and every certificate in a bundle, are in [[pki-and-x509-certificates_en#10. Inspecting certificates with OpenSSL|PKI and X.509 Certificates, section 10]]. Testing a server's chain and host name properly, with verification switched on, is in [[tls-handshake-and-verification_en#5. Testing a TLS endpoint|TLS Handshake and Verification, section 5]].
+More inspection commands, such as a full dump, fingerprints and every certificate in a bundle, are in [[pki-and-x509-certificates_en#10. Inspecting certificates with OpenSSL|VI.A.04 PKI and X.509 Certificates, section 10]]. Testing a server's chain and host name properly, with verification switched on, is in [[tls-handshake-and-verification_en#5. Testing a TLS endpoint|VI.B.01 TLS Handshake and Verification, section 5]].

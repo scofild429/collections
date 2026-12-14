@@ -1,21 +1,21 @@
 ---
-title: "CephFS 挂载与权限"
+title: "III.E.11 CephFS 挂载与权限"
 unlisted: true
 permalink: ceph/cephfs_mounting_and_permissions_zh
 ---
 
-[[cephfs-mounting-and-permissions_en|English]] · [[infrastructure/storage/ceph/index|Ceph]] · [[ceph-overview_zh|Ceph 总览]]
+[[cephfs-mounting-and-permissions_en|III.E.11 English]] · [[infrastructure/storage/ceph/index|III.E.00 Ceph]] · [[ceph-overview_zh|III.E.01 Ceph 总览]]
 
-挂载把 CephFS 的一个目录接到 Linux 的一个目录上，让它像普通文件夹一样使用。之后由两个独立的层决定访问：Ceph 用户（CephX caps）决定一台机器*能否*挂载某个路径，普通的 Linux 属主决定*谁*能对每个文件做什么。本篇介绍可以挂载什么、内核客户端和 FUSE 客户端、受限挂载的步骤、开机挂载、NFS 导出，以及挂载后属主的行为。对应 *Ceph at a glance* 第 2 页（`ceph_structure.pdf`）的面板 ⑨、⑩ 和 ⑮（客户端部分），以及 *Ceph Overview* 海报的第 09 B 节。通过 Kubernetes 挂载见 [[ceph-csi-on-kubernetes_zh|Kubernetes 上的 Ceph CSI]]。
+挂载把 CephFS 的一个目录接到 Linux 的一个目录上，让它像普通文件夹一样使用。之后由两个独立的层决定访问：Ceph 用户（CephX caps）决定一台机器*能否*挂载某个路径，普通的 Linux 属主决定*谁*能对每个文件做什么。本篇介绍可以挂载什么、内核客户端和 FUSE 客户端、受限挂载的步骤、开机挂载、NFS 导出，以及挂载后属主的行为。对应 *Ceph at a glance* 第 2 页（`ceph_structure.pdf`）的面板 ⑨、⑩ 和 ⑮（客户端部分），以及 *Ceph Overview* 海报的第 09 B 节。通过 Kubernetes 挂载见 [[ceph-csi-on-kubernetes_zh|III.E.14 Kubernetes 上的 Ceph CSI]]。
 
-![Ceph Overview 海报第 09 节（英文）：Linux 客户端、命令行与 CephFS 挂载](ceph_storage.svg)
+![III.E.08 Ceph Overview 海报第 09 节（英文）：Linux 客户端、命令行与 CephFS 挂载](ceph_storage.svg)
 
 ## 1. CephFS 还是 RBD
 
 | | CephFS | RBD |
 |---|---|---|
 | 类型 | 共享文件系统 | 块设备（虚拟磁盘） |
-| 用法 | 直接挂载 | 先 `rbd map`，再格式化，然后挂载（[[ceph-rbd-block-devices_zh#3. 在 Linux 客户端上映射\|RBD 映射]]） |
+| 用法 | 直接挂载 | 先 `rbd map`，再格式化，然后挂载（[[ceph-rbd-block-devices_zh#3. 在 Linux 客户端上映射\|III.E.12 RBD 映射]]） |
 | 客户端 | 可同时多个 | 通常一次一个 |
 
 ## 2. 可以挂载什么
@@ -40,7 +40,7 @@ ceph-fuse -n client.bb -r /filebb /home/aa/tmp
 
 *Ceph Overview* 第 09 B 节：一棵受限的子树。
 
-1. 管理员为 `client.student` 授权：`/students` 读写（`ceph fs authorize labfs client.student /students rw`；见[[ceph-access-control-and-cephx_zh#8. 管理身份|管理身份]]）。
+1. 管理员为 `client.student` 授权：`/students` 读写（`ceph fs authorize labfs client.student /students rw`；见[[ceph-access-control-and-cephx_zh#8. 管理身份|III.E.07 管理身份]]）。
 2. `ceph.conf` 和密钥环放进 `/etc/ceph`（属主 root，权限 0600）。
 3. `mount.ceph` 把两者交给内核。
 4. 内核做 CephX 登录并获取集群映射。
@@ -80,4 +80,4 @@ ceph-fuse -n client.bb -r /filebb /home/aa/tmp
 
 **一句话：**Ceph 用户决定一台机器*能否*挂载某个路径；普通的 Linux 权限决定*谁*能对每个文件做什么。
 
-如何在登录节点、Slurm 作业和 Pod 之间保持 UID/GID 一致（以及为什么 MDS 信任客户端报告的 UID），见 [[identity-across-kubernetes-hpc-cephfs_zh#7. CephFS 与共享家目录|跨 Kubernetes、HPC 与 CephFS 的身份]]。
+如何在登录节点、Slurm 作业和 Pod 之间保持 UID/GID 一致（以及为什么 MDS 信任客户端报告的 UID），见 [[identity-across-kubernetes-hpc-cephfs_zh#7. CephFS 与共享家目录|VI.I.03 跨 Kubernetes、HPC 与 CephFS 的身份]]。

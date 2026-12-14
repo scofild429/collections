@@ -1,14 +1,14 @@
 ---
-title: "OAuth 2.0、OpenID Connect 与 JWT"
+title: "VI.H.01 OAuth 2.0、OpenID Connect 与 JWT"
 unlisted: true
 permalink: infra/web_and_cross_system_identity/oauth2_oidc_and_jwt_zh
 ---
 
-[[oauth2-oidc-and-jwt_en|English]] · [[security/identity/web-sso/index|Web 单点登录]] · [[identity-and-pki-overview_zh|身份与 PKI 总览]]
+[[oauth2-oidc-and-jwt_en|VI.H.01 English]] · [[security/identity/web-sso/index|VI.H.00 Web 单点登录]] · [[identity-and-pki-overview_zh|VI.A.01 身份与 PKI 总览]]
 
-Web 应用如何让中央身份提供者替它完成用户登录，以及应用和它背后的 API 如何信任这个结果。本篇讲协议：OAuth 2.0（委托授权）、建立在它之上的 OpenID Connect（认证）以及 JWT（令牌格式）。示例中的身份提供者是 Keycloak；Keycloak 本身和单点登录见 [[sso-and-keycloak_zh|SSO 与 Keycloak]]，Linux 一侧的身份见 [[linux-identity-sssd-nss-pam_zh|Linux 身份]]。
+Web 应用如何让中央身份提供者替它完成用户登录，以及应用和它背后的 API 如何信任这个结果。本篇讲协议：OAuth 2.0（委托授权）、建立在它之上的 OpenID Connect（认证）以及 JWT（令牌格式）。示例中的身份提供者是 Keycloak；Keycloak 本身和单点登录见 [[sso-and-keycloak_zh|VI.H.02 SSO 与 Keycloak]]，Linux 一侧的身份见 [[linux-identity-sssd-nss-pam_zh|VI.I.01 Linux 身份]]。
 
-![统一身份工作流程（A3，英文）。A 区（Web 路径）是本篇的主题：步骤 A1–A15 是第 4 节的登录，A16–A18 是 API 调用，A25–A27 是刷新与登出。右下角的表列出了每种令牌及其生命周期](identity_workflow_a3.svg)
+![VI.I.02 统一身份工作流程（A3，英文）。A 区（Web 路径）是本篇的主题：步骤 A1–A15 是第 4 节的登录，A16–A18 是 API 调用，A25–A27 是刷新与登出。右下角的表列出了每种令牌及其生命周期](identity_workflow_a3.svg)
 
 示例（与图一致）：Keycloak 位于 `https://auth.example.org`，领域（realm）`hpc`；Web 应用 `portal` 位于 `https://portal.example.org`；API `hpc-api`；用户 `alice`。默认值指 Keycloak 26.x；Keycloak 17 及以后的路径不再带旧的 `/auth` 前缀。
 
@@ -40,7 +40,7 @@ flowchart TD
     I -->|签名的结果，复用已有的 SSO 会话| B
 ```
 
-OAuth、OIDC、SAML、Keycloak、FreeIPA、SSSD 等各自处于什么位置，见[[identity-and-pki-overview_zh|总览]]；这些协议怎样与 Kerberos、RADIUS、SCIM 一起围绕 LDAP 目录分工，见[[ldap-identity-ecosystem_zh#2. 各协议的分工|LDAP 在身份生态中的位置第 2 节]]。
+OAuth、OIDC、SAML、Keycloak、FreeIPA、SSSD 等各自处于什么位置，见[[identity-and-pki-overview_zh|VI.A.01 总览]]；这些协议怎样与 Kerberos、RADIUS、SCIM 一起围绕 LDAP 目录分工，见[[ldap-identity-ecosystem_zh#2. 各协议的分工|VI.G.22 LDAP 在身份生态中的位置第 2 节]]。
 
 ## 2. OAuth 2.0：委托授权
 
@@ -153,7 +153,7 @@ OpenID Connect Core 1.0（OpenID 基金会 2014 年发布，2023 年勘误；也
 | 访问令牌 | 资源服务器 / API | 不透明或 JWT（Keycloak：JWT） | 承载被授予的访问权 |
 | 刷新令牌 | 只给签发者的令牌端点 | 对客户端不透明（Keycloak：用领域 HMAC 密钥签名的 JWT） | 获取新令牌 |
 
-不要用 ID 令牌调用 API（Kubernetes 的 OIDC 认证是一个有意为之、有文档说明、使用专用受众的例外：见 [[identity-across-kubernetes-hpc-cephfs_zh#6. 用 Keycloak 访问 Kubernetes API|Kubernetes API]]）。刷新令牌只发给签发它的服务器，并像密码一样保存。
+不要用 ID 令牌调用 API（Kubernetes 的 OIDC 认证是一个有意为之、有文档说明、使用专用受众的例外：见 [[identity-across-kubernetes-hpc-cephfs_zh#6. 用 Keycloak 访问 Kubernetes API|VI.I.03 Kubernetes API]]）。刷新令牌只发给签发它的服务器，并像密码一样保存。
 
 ## 4. 带 PKCE 的授权码流程，逐步说明
 
@@ -232,7 +232,7 @@ https://auth.example.org/realms/hpc/protocol/openid-connect/auth
 | 可选 `prompt`、`max_age`、`login_hint`、`acr_values` | 强制或禁止交互、要求近期登录、预填用户名、要求更强的方式（升级认证） |
 | 可选 `kc_idp_hint` | Keycloak 专有：直接跳到某个代理的外部 IdP |
 
-从发现文档读取端点 URL，而不是硬编码（见 [[sso-and-keycloak_zh#6. 端点|Keycloak 端点]]）。
+从发现文档读取端点 URL，而不是硬编码（见 [[sso-and-keycloak_zh#6. 端点|VI.H.02 Keycloak 端点]]）。
 
 ### 4.2 Keycloak 认证用户（A5–A8）
 
@@ -282,7 +282,7 @@ Keycloak 检查：客户端是真的；授权码未用过、未过期、签发�
 }
 ```
 
-`expires_in` 300 秒是 Keycloak 默认的访问令牌寿命；`refresh_expires_in` 跟随 SSO 会话空闲超时（30 分钟）。所有生命周期见[[sso-and-keycloak_zh#3. 会话与令牌的生命周期|生命周期]]。
+`expires_in` 300 秒是 Keycloak 默认的访问令牌寿命；`refresh_expires_in` 跟随 SSO 会话空闲超时（30 分钟）。所有生命周期见[[sso-and-keycloak_zh#3. 会话与令牌的生命周期|VI.H.02 生命周期]]。
 
 ### 4.5 验证 ID 令牌并建立本地会话（A14–A15）
 
@@ -296,7 +296,7 @@ Keycloak 检查：客户端是真的；授权码未用过、未过期、签发�
 6. `nonce` 等于保存的值。
 7. 如果请求了 `max_age` 或 `acr_values`，检查 `auth_time` 和 `acr`。
 
-然后应用用 **`(iss, sub)`** 识别用户（原因见[[sso-and-keycloak_zh#7. 应用自己的用户记录|这里]]），创建一个**新的**会话 ID（防御会话固定），把令牌留在服务器端，只给浏览器一个随机 ID：
+然后应用用 **`(iss, sub)`** 识别用户（原因见[[sso-and-keycloak_zh#7. 应用自己的用户记录|VI.H.02 这里]]），创建一个**新的**会话 ID（防御会话固定），把令牌留在服务器端，只给浏览器一个随机 ID：
 
 ```http
 Set-Cookie: __Host-portal_session=<random_id>; Path=/; Secure; HttpOnly; SameSite=Lax
@@ -351,7 +351,7 @@ Signature = Sign( private_key, ASCII( BASE64URL(Header) + "." + BASE64URL(Payloa
 { "alg": "RS256", "typ": "JWT", "kid": "<key id>" }
 ```
 
-头部和载荷只是**编码，没有加密**：拿到令牌的人都能读。绝不要把密码、秘密或不必要的个人数据放进声明，也不要把令牌写入日志。签名让任何持有公钥的人都能检查头部和载荷确实来自密钥持有者、且未被修改（见[[cryptography-fundamentals_zh|数字签名]]）。
+头部和载荷只是**编码，没有加密**：拿到令牌的人都能读。绝不要把密码、秘密或不必要的个人数据放进声明，也不要把令牌写入日志。签名让任何持有公钥的人都能检查头部和载荷确实来自密钥持有者、且未被修改（见[[cryptography-fundamentals_zh|VI.A.02 数字签名]]）。
 
 签发给 `portal` 的 ID 令牌（`iat` = 2026-11-25 14:00:00 UTC）：
 
@@ -420,7 +420,7 @@ flowchart LR
     D -->|否| R[拒绝]
 ```
 
-Keycloak 用领域当前的非对称密钥签名（默认 RS256；也可配置 ES256、PS256 等）。验证方通过发现文档中的 `jwks_uri` 找到 JWKS，再按 `kid` 选取密钥。密钥轮换期间新旧密钥同时发布，所以验证方遇到未知 `kid` 时（限速地）重新获取 JWKS。这个 JWKS **不是** TLS 信任：让客户端通过 HTTPS 访问 `auth.example.org` 的 CA 证书包（见 [[tls-handshake-and-verification_zh|TLS]]）和 JWKS 中的签名密钥是两个独立的信任锚。
+Keycloak 用领域当前的非对称密钥签名（默认 RS256；也可配置 ES256、PS256 等）。验证方通过发现文档中的 `jwks_uri` 找到 JWKS，再按 `kid` 选取密钥。密钥轮换期间新旧密钥同时发布，所以验证方遇到未知 `kid` 时（限速地）重新获取 JWKS。这个 JWKS **不是** TLS 信任：让客户端通过 HTTPS 访问 `auth.example.org` 的 CA 证书包（见 [[tls-handshake-and-verification_zh|VI.B.01 TLS]]）和 JWKS 中的签名密钥是两个独立的信任锚。
 
 资源服务器按以下顺序验证每个令牌（RFC 8725，JWT 最佳实践）：
 
@@ -431,7 +431,7 @@ Keycloak 用领域当前的非对称密钥签名（默认 RS256；也可配置 E
 
 **解码 JWT 不等于认证。** 把载荷中的 `student` 改成 `admin`，签名就对不上了，但只有真正验证签名的接收方才会发现。
 
-用缓存的密钥在本地验证，免去了每次请求都访问 Keycloak，代价是：**吊销不是即时的**。已登出或已停用用户的访问令牌在 `exp` 之前依然有效。短寿命、内省（被吊销的令牌返回 `active: false`）或不透明令牌可以弥补这一点；吊销延迟的全貌见[[identity-across-kubernetes-hpc-cephfs_zh#9. 撤销访问与吊销延迟|撤销访问]]。
+用缓存的密钥在本地验证，免去了每次请求都访问 Keycloak，代价是：**吊销不是即时的**。已登出或已停用用户的访问令牌在 `exp` 之前依然有效。短寿命、内省（被吊销的令牌返回 `active: false`）或不透明令牌可以弥补这一点；吊销延迟的全貌见[[identity-across-kubernetes-hpc-cephfs_zh#9. 撤销访问与吊销延迟|VI.I.03 撤销访问]]。
 
 ## 7. 参考资料
 

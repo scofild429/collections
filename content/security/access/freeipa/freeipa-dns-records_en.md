@@ -1,13 +1,13 @@
 ---
-title: "FreeIPA DNS Records: External PowerDNS and Integrated DNS"
+title: "VI.E.02 FreeIPA DNS Records: External PowerDNS and Integrated DNS"
 aliases:
   - IdM DNS records
 permalink: infra/ssh_freeipa_and_kubernetes/freeipa_dns_records_en
 ---
 
-[[freeipa-dns-records_zh|中文版]] · [[security/access/freeipa/index|FreeIPA]] · [[identity-and-pki-overview_en|Identity and PKI Overview]]
+[[freeipa-dns-records_zh|VI.E.02 中文版]] · [[security/access/freeipa/index|VI.E.00 FreeIPA]] · [[identity-and-pki-overview_en|VI.A.01 Identity and PKI Overview]]
 
-IdM depends on DNS more than on anything else: Kerberos and certificates bind identities to host names, and clients find the servers through SRV records. This note lists every record IdM needs, shows how to publish them on our external PowerDNS server (and the alternatives), and how to verify them. Section 9 covers the integrated DNS server for deployments that use it. Name resolution in general (resolvers, zones, `dig`) is in [[dns-and-name-resolution_en|DNS and Name Resolution]].
+IdM depends on DNS more than on anything else: Kerberos and certificates bind identities to host names, and clients find the servers through SRV records. This note lists every record IdM needs, shows how to publish them on our external PowerDNS server (and the alternatives), and how to verify them. Section 9 covers the integrated DNS server for deployments that use it. Name resolution in general (resolvers, zones, `dig`) is in [[dns-and-name-resolution_en|IV.H.01 DNS and Name Resolution]].
 
 Our domain: zone `idm.example.com` on the institutional PowerDNS server `dns01.example.com`, resolvers `192.168.1.10` and `192.168.1.11`, IdM servers `ipa01/02/03` = `192.168.1.50/51/52`.
 
@@ -110,7 +110,7 @@ ipa dns-update-system-records --dry-run                                 # print 
 ipa dns-update-system-records --dry-run --out ipa-records.nsupdate      # the same in nsupdate format
 ```
 
-Always use `--dry-run`: without integrated DNS, IdM has no zone of its own to update. Hidden replicas are left out on purpose ([[freeipa-replicas-and-topology_en|Replicas]]).
+Always use `--dry-run`: without integrated DNS, IdM has no zone of its own to update. Hidden replicas are left out on purpose ([[freeipa-replicas-and-topology_en|VI.E.04 Replicas]]).
 
 ### 5.2 Target state with three servers
 
@@ -218,11 +218,11 @@ dig +short -x 192.168.1.51                         # ipa02.idm.example.com.
 sudo ipa-healthcheck --source ipahealthcheck.ipa.idns --output-type human   # every expected record resolves
 ```
 
-**Republish** after installing or removing a server, adding or removing the CA role on a server, or changing a server's IP address. Clients pick up the change on their next SRV lookup, with no reconfiguration ([[freeipa-replicas-and-topology_en|Replicas and Topology]]).
+**Republish** after installing or removing a server, adding or removing the CA role on a server, or changing a server's IP address. Clients pick up the change on their next SRV lookup, with no reconfiguration ([[freeipa-replicas-and-topology_en|VI.E.04 Replicas and Topology]]).
 
 ## 9. Integrated DNS
 
-For deployments that let IdM run DNS (installation: [[freeipa-server-installation_en#8.1 Integrated DNS|Server Installation §8.1]]). Zones are stored in LDAP (`bind-dyndb-ldap`), so every IdM DNS server sees every change through replication, and IdM maintains its own SRV records.
+For deployments that let IdM run DNS (installation: [[freeipa-server-installation_en#8.1 Integrated DNS|VI.E.03 Server Installation §8.1]]). Zones are stored in LDAP (`bind-dyndb-ldap`), so every IdM DNS server sees every change through replication, and IdM maintains its own SRV records.
 
 **Before installing**, check that each forwarder supports EDNS0, and DNSSEC if validation stays on:
 
@@ -267,7 +267,7 @@ ipa dns-update-system-records
 
 - **Adding the DNS role** to an existing server: `sudo dnf install ipa-server-dns && sudo ipa-dns-install` (asks about forwarders and reverse zones). There is no uninstall: to remove DNS from a server, decommission and reinstall it.
 - **DNS locations** (`ipa location-add`, `ipa server-mod --location=`) make clients in each site prefer nearby servers.
-- **Encrypted DNS** (DNS over TLS) is an installation option: [[freeipa-server-installation_en#8.6 Encrypted DNS (DNS over TLS)|Server Installation §8.6]].
+- **Encrypted DNS** (DNS over TLS) is an installation option: [[freeipa-server-installation_en#8.6 Encrypted DNS (DNS over TLS)|VI.E.03 Server Installation §8.6]].
 - **Logs:** `journalctl -u named`; `/var/named/data/named.run` if debug logging is enabled.
 
 ## 10. References

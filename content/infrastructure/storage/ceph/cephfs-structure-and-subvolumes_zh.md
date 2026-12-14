@@ -1,14 +1,14 @@
 ---
-title: "CephFS 结构与子卷"
+title: "III.E.10 CephFS 结构与子卷"
 unlisted: true
 permalink: ceph/cephfs_structure_and_subvolumes_zh
 ---
 
-[[cephfs-structure-and-subvolumes_en|English]] · [[infrastructure/storage/ceph/index|Ceph]] · [[ceph-overview_zh|Ceph 总览]]
+[[cephfs-structure-and-subvolumes_en|III.E.10 English]] · [[infrastructure/storage/ceph/index|III.E.00 Ceph]] · [[ceph-overview_zh|III.E.01 Ceph 总览]]
 
-CephFS 是一个 POSIX 文件系统：元数据由 MDS 守护进程提供，文件内容是 RADOS 对象。同一样东西可以从三个角度描述：卷和子卷（管理视角）、目录树（文件系统视角）、池和对象（RADOS 存储视角）。本篇把这三种视图对齐，展示卷如何拥有它的池、路径如何变成对象，逐步跟踪一次写入，并列出文件系统、MDS 守护进程、子卷和快照的相关命令。对应 *Ceph at a glance* 的面板 ②、⑤ 和 *Ceph administration* 速查表的第 09、10 节。挂载见 [[cephfs-mounting-and-permissions_zh|CephFS 挂载与权限]]。
+CephFS 是一个 POSIX 文件系统：元数据由 MDS 守护进程提供，文件内容是 RADOS 对象。同一样东西可以从三个角度描述：卷和子卷（管理视角）、目录树（文件系统视角）、池和对象（RADOS 存储视角）。本篇把这三种视图对齐，展示卷如何拥有它的池、路径如何变成对象，逐步跟踪一次写入，并列出文件系统、MDS 守护进程、子卷和快照的相关命令。对应 *Ceph at a glance* 的面板 ②、⑤ 和 *Ceph administration* 速查表的第 09、10 节。挂载见 [[cephfs-mounting-and-permissions_zh|III.E.11 CephFS 挂载与权限]]。
 
-![Ceph at a glance 面板 ②（英文）：CephFS 的三种视图，以及一次写入的步骤](ceph_structure.svg)
+![III.E.02 Ceph at a glance 面板 ②（英文）：CephFS 的三种视图，以及一次写入的步骤](ceph_structure.svg)
 
 ## 1. CephFS 的三种视图
 
@@ -22,7 +22,7 @@ CephFS 是一个 POSIX 文件系统：元数据由 MDS 守护进程提供，文�
 | 子卷以下，视图 1 就不再涉及：应用看到的只是普通目录和文件 | **子目录和文件**，元数据：名字、大小、属主、权限、布局（= inode），由 MDS 拥有并缓存 | MDS 把它们存在**元数据池**中：副本池，最好放在 SSD 上；每个目录分片一个对象 `<dir ino>.<frag>`，目录项以 omap 存储，另有每个 MDS 的日志。1 个目录 → 1+ 个对象 |
 | — | **文件内容**，数据：字节按文件布局切成对象（默认每个 4 MB）；每个文件是一条字节流 | 客户端把它们条带化写入**数据池**：默认是副本池，也可以添加 EC 池；对象名 `<file ino>.<chunk>`，例如 `10000000abc.00000000` = 前 4 MB。1 个文件 → 0..n 个对象 |
 
-池以下，视图 3 沿着[[ceph-data-placement_zh#1. 数据路径|数据路径]]继续：RADOS 对象（名字 + 字节 + xattr + omap；RADOS 只认识对象，不认识文件和目录）→ PG → OSD → BlueStore → 磁盘。
+池以下，视图 3 沿着[[ceph-data-placement_zh#1. 数据路径|III.E.05 数据路径]]继续：RADOS 对象（名字 + 字节 + xattr + omap；RADOS 只认识对象，不认识文件和目录）→ PG → OSD → BlueStore → 磁盘。
 
 **每种视图由谁负责：**
 
@@ -58,7 +58,7 @@ flowchart LR
 
 - **组 / 子卷** = 目录 + 配额、快照、权限。
 - `--pool_layout`：数据写入另一个数据池——这是唯一会改变数据物理去向的设置。
-- `--namespace-isolated`：在同一个池中使用自己的 RADOS 命名空间，用于访问控制（CephX）；PG 不变（[[ceph-data-placement_zh#7. 命名空间与归置组|命名空间与 PG]]）。
+- `--namespace-isolated`：在同一个池中使用自己的 RADOS 命名空间，用于访问控制（CephX）；PG 不变（[[ceph-data-placement_zh#7. 命名空间与归置组|III.E.05 命名空间与 PG]]）。
 - `ceph fs volume create` 会自动创建池和 MDS；`ceph fs new` 要求池事先已存在。
 
 ## 3. 一次写入的步骤

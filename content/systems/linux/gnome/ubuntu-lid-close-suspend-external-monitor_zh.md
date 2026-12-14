@@ -1,10 +1,10 @@
 ---
-title: "接外接显示器时合盖挂起"
+title: "VII.F.06 接外接显示器时合盖挂起"
 unlisted: true
 permalink: notes/linux_handbook/ubuntu_lid_close_suspend_external_monitor_zh
 ---
 
-[[ubuntu-lid-close-suspend-external-monitor_en|English]] · [[systems/linux/gnome/index|GNOME 桌面]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[ubuntu-lid-close-suspend-external-monitor_en|VII.F.06 English]] · [[systems/linux/gnome/index|VII.F.00 GNOME 桌面]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
 在 Ubuntu 26.04 上，笔记本连着外接显示器时合上盖子，机器不会挂起。本篇说明原因，以及如何用一条简单的 `acpid` 规则让合盖照样挂起笔记本，并给出排错方法和撤销方法。
 

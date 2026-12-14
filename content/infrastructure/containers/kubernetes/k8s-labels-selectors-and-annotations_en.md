@@ -1,11 +1,11 @@
 ---
-title: "Kubernetes Labels, Selectors and Annotations"
+title: "III.C.03 Kubernetes Labels, Selectors and Annotations"
 permalink: notes/kubernetes_and_docker/k8s_labels_selectors_and_annotations_en
 ---
 
-[[k8s-labels-selectors-and-annotations_zh|中文版]] · [[infrastructure/containers/kubernetes/index|Kubernetes]] · [[kubernetes-and-docker-overview_en|Kubernetes and Docker Overview]]
+[[k8s-labels-selectors-and-annotations_zh|III.C.03 中文版]] · [[infrastructure/containers/kubernetes/index|III.C.00 Kubernetes]] · [[kubernetes-and-docker-overview_en|III.C.01 Kubernetes and Docker Overview]]
 
-Labels are how Kubernetes objects find each other: a Deployment finds its Pods, a Service finds its endpoints, a Pod finds suitable nodes. This note covers labels, the two selector styles and their operators, and annotations. Selecting **nodes** for a Pod is in [[k8s-scheduling-and-node-placement_en|Scheduling and Node Placement]].
+Labels are how Kubernetes objects find each other: a Deployment finds its Pods, a Service finds its endpoints, a Pod finds suitable nodes. This note covers labels, the two selector styles and their operators, and annotations. Selecting **nodes** for a Pod is in [[k8s-scheduling-and-node-placement_en|III.C.08 Scheduling and Node Placement]].
 
 ## 1. Labels
 
@@ -55,7 +55,7 @@ All requirements in this selector must match, and the Pod template labels must s
 | `Exists` | No | Label key exists |
 | `DoesNotExist` | No | Label key is absent |
 
-Node affinity adds `Gt` and `Lt` ([[k8s-scheduling-and-node-placement_en#5. Node affinity|Scheduling §5]]).
+Node affinity adds `Gt` and `Lt` ([[k8s-scheduling-and-node-placement_en#5. Node affinity|III.C.08 Scheduling §5]]).
 
 ## 4. Annotations
 
@@ -66,4 +66,4 @@ Annotations store descriptive or tool-specific metadata.
 | `metadata.annotations` | The object itself |
 | `spec.template.metadata.annotations` | Pods created by a workload |
 
-Changing a Deployment's Pod template triggers a rollout; changing only its top-level metadata does not ([[k8s-workloads-and-rollouts_en#2. When a Deployment creates a revision|Workloads §2]]).
+Changing a Deployment's Pod template triggers a rollout; changing only its top-level metadata does not ([[k8s-workloads-and-rollouts_en#2. When a Deployment creates a revision|III.C.05 Workloads §2]]).

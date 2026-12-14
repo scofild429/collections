@@ -1,11 +1,11 @@
 ---
-title: "Docker Engine Setup and Use"
+title: "III.B.02 Docker Engine Setup and Use"
 permalink: notes/kubernetes_and_docker/docker_engine_setup_and_usage_en
 ---
 
-[[docker-engine-setup-and-usage_zh|中文版]] · [[infrastructure/containers/docker/index|Docker]] · [[kubernetes-and-docker-overview_en|Kubernetes and Docker Overview]]
+[[docker-engine-setup-and-usage_zh|III.B.02 中文版]] · [[infrastructure/containers/docker/index|III.B.00 Docker]] · [[kubernetes-and-docker-overview_en|III.C.01 Kubernetes and Docker Overview]]
 
-Installing Docker Engine on Ubuntu, running it without `sudo`, the everyday container commands, cleaning up disk space, and GPUs in containers. Building your own images is in [[docker-images-and-dockerfiles_en|Docker Images and Dockerfiles]].
+Installing Docker Engine on Ubuntu, running it without `sudo`, the everyday container commands, cleaning up disk space, and GPUs in containers. Building your own images is in [[docker-images-and-dockerfiles_en|III.B.01 Docker Images and Dockerfiles]].
 
 ## 1. Install and run without sudo
 
@@ -40,7 +40,7 @@ Each command asks for confirmation:
 
 ## 4. GPUs in containers
 
-GPUs in containers need the host NVIDIA driver ([[ubuntu-nvidia-drivers_en|NVIDIA Drivers]]) plus the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html):
+GPUs in containers need the host NVIDIA driver ([[ubuntu-nvidia-drivers_en|VII.C.02 NVIDIA Drivers]]) plus the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html):
 
 ```bash
 sudo nvidia-ctk runtime configure --runtime=docker
@@ -50,4 +50,4 @@ docker run --rm --gpus all ubuntu nvidia-smi   # test
 
 ## 5. Published ports and the firewall
 
-Ports published with `-p` are reachable from the network even if UFW denies them. How to avoid that is in [[linux-firewall-ufw-and-firewalld_en#4. Docker bypasses UFW|Firewall §4]].
+Ports published with `-p` are reachable from the network even if UFW denies them. How to avoid that is in [[linux-firewall-ufw-and-firewalld_en#4. Docker bypasses UFW|IV.G.02 Firewall §4]].

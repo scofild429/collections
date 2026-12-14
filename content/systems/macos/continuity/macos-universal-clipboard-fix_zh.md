@@ -1,5 +1,5 @@
 ---
-title: "修复 iPhone → Mac 通用剪贴板单向失效"
+title: "VII.H.01 修复 iPhone → Mac 通用剪贴板单向失效"
 unlisted: true
 aliases:
   - Mac
@@ -9,13 +9,13 @@ imported: 2026-09-27
 permalink: notes/macos/macos_universal_clipboard_fix_zh
 ---
 
-[[macos-universal-clipboard-fix_en|English]] · [[systems/macos/continuity/index|Apple 连续互通]] · [[systems/macos/index|macOS]]
+[[macos-universal-clipboard-fix_en|VII.H.01 English]] · [[systems/macos/continuity/index|VII.H.00 Apple 连续互通]] · [[systems/macos/index|VII.H.– macOS]]
 
 本篇记录一次通用剪贴板单向失效的排查：Mac → iPhone 能粘贴，iPhone → Mac 却不行。下面依次说明现象、通用剪贴板的工作原理（以及为什么会只坏一个方向）、Apple 的官方前提，以及从轻到重的排查顺序。
 
 > [!summary] 结论
 > 在这台 Mac mini 上，执行 `killall useractivityd sharingd` 后，iPhone → Mac 方向恢复正常，无需 `sudo`，也无需重启。
-> 这是个人故障记录，不是 Apple 官方修复步骤；若无效，按下面的[[#4. 排查顺序|排查顺序]]继续。
+> 这是个人故障记录，不是 Apple 官方修复步骤；若无效，按下面的[[#4. 排查顺序|VII.H.01 排查顺序]]继续。
 
 ## 1. 现象
 
@@ -79,7 +79,7 @@ flowchart TD
   S1 & S2 & S3 & S4 & S5 -.->|"恢复"| OK["完成"]
 ```
 
-1. **核对官方前提**（[[#3. 官方前提|第 3 节]]）：同一 Apple Account、Wi-Fi 和蓝牙都开着、两台设备都开了 Handoff。
+1. **核对官方前提**（[[#3. 官方前提|VII.H.01 第 3 节]]）：同一 Apple Account、Wi-Fi 和蓝牙都开着、两台设备都开了 Handoff。
 2. **在两台设备上关闭再打开 Handoff**（必要时也关闭再打开蓝牙和 Wi-Fi）。
 3. **重启 Mac 上的相关进程**（本机有效的方法）：
 

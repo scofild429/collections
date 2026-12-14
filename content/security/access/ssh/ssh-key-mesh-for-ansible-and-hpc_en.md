@@ -1,17 +1,17 @@
 ---
-title: "SSH Key Mesh for Ansible and an HPC Cluster"
+title: "VI.D.03 SSH Key Mesh for Ansible and an HPC Cluster"
 aliases:
   - SSH mesh
 permalink: infra/ssh_freeipa_and_kubernetes/ssh_key_mesh_for_ansible_and_hpc_en
 ---
 
-[[ssh-key-mesh-for-ansible-and-hpc_zh|中文版]] · [[security/access/ssh/index|SSH]] · [[identity-and-pki-overview_en|Identity and PKI Overview]]
+[[ssh-key-mesh-for-ansible-and-hpc_zh|VI.D.03 中文版]] · [[security/access/ssh/index|VI.D.00 SSH]] · [[identity-and-pki-overview_en|VI.A.01 Identity and PKI Overview]]
 
-A small cluster often needs two kinds of SSH trust: the Ansible controller logs in to every node as an administrator, and a cluster account logs in from every node to every other node (MPI, job launchers). This note designs that key architecture, counts the key pairs, shows how to bootstrap trust without ever disabling host-key checking, and gives a tested, idempotent Ansible playbook. The SSH mechanics (host keys, user keys, `known_hosts`, `authorized_keys`) are in [[ssh-host-and-user-keys_en|SSH: Host Keys, User Keys and SSH Certificates]]; setting up key login by hand for a single machine is in [[linux-ssh-client-and-server_en#1. Keys and passwordless login|SSH Client and Server, section 1]].
+A small cluster often needs two kinds of SSH trust: the Ansible controller logs in to every node as an administrator, and a cluster account logs in from every node to every other node (MPI, job launchers). This note designs that key architecture, counts the key pairs, shows how to bootstrap trust without ever disabling host-key checking, and gives a tested, idempotent Ansible playbook. The SSH mechanics (host keys, user keys, `known_hosts`, `authorized_keys`) are in [[ssh-host-and-user-keys_en|VI.D.01 SSH: Host Keys, User Keys and SSH Certificates]]; setting up key login by hand for a single machine is in [[linux-ssh-client-and-server_en#1. Keys and passwordless login|VI.D.02 SSH Client and Server, section 1]].
 
-In a FreeIPA domain much of this comes for free: enrolled hosts get each other's host keys from IdM, and IdM users can log in with Kerberos tickets ([[ssh-host-and-user-keys_en#8. SSH in a FreeIPA domain|SSH in a FreeIPA domain]]). The mesh below is for clusters, or local service accounts, that are not managed by IdM.
+In a FreeIPA domain much of this comes for free: enrolled hosts get each other's host keys from IdM, and IdM users can log in with Kerberos tickets ([[ssh-host-and-user-keys_en#8. SSH in a FreeIPA domain|VI.D.01 SSH in a FreeIPA domain]]). The mesh below is for clusters, or local service accounts, that are not managed by IdM.
 
-![Panels ⑦ (key architecture) and ⑧ (Ansible phases) of the poster](cryptography_ssh_workflow_a3.svg)
+![VI.A.03 Panels ⑦ (key architecture) and ⑧ (Ansible phases) of the poster](cryptography_ssh_workflow_a3.svg)
 
 ## 1. Three independent key roles
 
@@ -298,15 +298,15 @@ Each of these broke an earlier draft of the playbook:
 
 ## 8. UID/GID and shared home directories
 
-- **Consistent UID/GID** on every node matters for shared file systems (NFS, Lustre, GPFS, CephFS) and for job identity. It does **not** authorize SSH logins. In a FreeIPA domain IdM assigns these numbers ([[freeipa-users-groups-and-policy_en|users and groups]]).
+- **Consistent UID/GID** on every node matters for shared file systems (NFS, Lustre, GPFS, CephFS) and for job identity. It does **not** authorize SSH logins. In a FreeIPA domain IdM assigns these numbers ([[freeipa-users-groups-and-policy_en|VI.E.06 users and groups]]).
 - **If home directories are shared** (NFS `/home`), `~cluster/.ssh/` is **one** directory for all nodes:
   - Per-node key generation would race on the same `id_ed25519`, so independent per-node user keys are impossible. B5 fails on duplicated user keys, which is the intended warning.
-  - The usual design is then **one** cluster-user key pair, generated once, whose public key is in the shared `authorized_keys`. Alternatively use host-based authentication ([[ssh-host-and-user-keys_en#6. Alternatives common in HPC|alternatives]]).
+  - The usual design is then **one** cluster-user key pair, generated once, whose public key is in the shared `authorized_keys`. Alternatively use host-based authentication ([[ssh-host-and-user-keys_en#6. Alternatives common in HPC|VI.D.01 alternatives]]).
   - Host keys stay per node either way, because `/etc/ssh` is local; keep host trust in the local `/etc/ssh/ssh_known_hosts`.
 
 ## 9. Verifying and troubleshooting
 
-D1 is the real test: the cluster user logs in from each node to each peer with `BatchMode=yes` and `StrictHostKeyChecking=yes`, so any missing key or alias fails immediately instead of prompting. For failing logins use the symptom table in [[ssh-host-and-user-keys_en#7. Troubleshooting|SSH troubleshooting]]; the most common mesh problems are a missing alias in the managed `known_hosts` block, a `from=` network that does not match the interface actually used, and wrong permissions on the cluster user's home directory.
+D1 is the real test: the cluster user logs in from each node to each peer with `BatchMode=yes` and `StrictHostKeyChecking=yes`, so any missing key or alias fails immediately instead of prompting. For failing logins use the symptom table in [[ssh-host-and-user-keys_en#7. Troubleshooting|VI.D.01 SSH troubleshooting]]; the most common mesh problems are a missing alias in the managed `known_hosts` block, a `from=` network that does not match the interface actually used, and wrong permissions on the cluster user's home directory.
 
 ## 10. Summary
 

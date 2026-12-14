@@ -1,11 +1,11 @@
 ---
-title: "GRUB Repair and Boot Keys"
+title: "VII.B.03 GRUB Repair and Boot Keys"
 permalink: notes/linux_handbook/linux_grub_repair_and_boot_keys_en
 ---
 
-[[linux-grub-repair-and-boot-keys_zh|中文版]] · [[systems/linux/boot-recovery/index|Boot and recovery]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[linux-grub-repair-and-boot-keys_zh|VII.B.03 中文版]] · [[systems/linux/boot-recovery/index|VII.B.00 Boot and recovery]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
-What to do when Linux no longer boots: get in once from the `grub>` prompt, reinstall GRUB from the running system, or repair it from a live USB. Also the keys that open the boot menu and firmware setup on common laptops. Writing the live USB is in [[linux-disks-and-bootable-usb_en#2. Create a bootable USB stick|Disks §2]].
+What to do when Linux no longer boots: get in once from the `grub>` prompt, reinstall GRUB from the running system, or repair it from a live USB. Also the keys that open the boot menu and firmware setup on common laptops. Writing the live USB is in [[linux-disks-and-bootable-usb_en#2. Create a bootable USB stick|VII.B.01 Disks §2]].
 
 ## 1. Which repair do you need?
 

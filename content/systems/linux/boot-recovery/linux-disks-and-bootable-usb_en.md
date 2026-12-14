@@ -1,11 +1,11 @@
 ---
-title: "Disks, Partitions and Bootable USB Sticks"
+title: "VII.B.01 Disks, Partitions and Bootable USB Sticks"
 permalink: notes/linux_handbook/linux_disks_and_bootable_usb_en
 ---
 
-[[linux-disks-and-bootable-usb_zh|中文版]] · [[systems/linux/boot-recovery/index|Boot and recovery]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[linux-disks-and-bootable-usb_zh|VII.B.01 中文版]] · [[systems/linux/boot-recovery/index|VII.B.00 Boot and recovery]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
-Identifying disks, writing an installer image to a USB stick, and partitioning and formatting a data disk on Linux, plus the same reinitialization on Windows. Copying a whole system to another disk is in [[linux-system-backup-and-restore_en|System Backup and Restore]].
+Identifying disks, writing an installer image to a USB stick, and partitioning and formatting a data disk on Linux, plus the same reinitialization on Windows. Copying a whole system to another disk is in [[linux-system-backup-and-restore_en|VII.B.02 System Backup and Restore]].
 
 ## 1. Disk tools and device names
 

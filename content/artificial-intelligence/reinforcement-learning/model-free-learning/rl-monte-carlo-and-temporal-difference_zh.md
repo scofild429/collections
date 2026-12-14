@@ -1,12 +1,12 @@
 ---
-title: "蒙特卡洛与时序差分学习"
+title: "I.B.01 蒙特卡洛与时序差分学习"
 unlisted: true
 permalink: ai/reinforcement_learning/rl_monte_carlo_and_temporal_difference_zh
 ---
 
-[[rl-monte-carlo-and-temporal-difference_en|English]] · [[artificial-intelligence/reinforcement-learning/model-free-learning/index|无模型学习]] · [[artificial-intelligence/reinforcement-learning/index|强化学习]]
+[[rl-monte-carlo-and-temporal-difference_en|I.B.01 English]] · [[artificial-intelligence/reinforcement-learning/model-free-learning/index|I.B.00 无模型学习]] · [[artificial-intelligence/reinforcement-learning/index|I.A–B.– 强化学习]]
 
-无模型（model-free）方法从经验而不是从模型中估计价值。蒙特卡洛（Monte Carlo，MC）要等到完整回报出来；时序差分（temporal-difference，TD）学习则用自己当前的估计做自举（bootstrap）。本篇介绍这两种方法、从 Sarsa 到 Q-learning 的一族动作价值更新，以及深度 Q 学习（DQN）。这些方法所近似的贝尔曼方程见 [[rl-mdp-and-bellman-equations_zh#4. 贝尔曼期望方程|贝尔曼期望方程]]。
+无模型（model-free）方法从经验而不是从模型中估计价值。蒙特卡洛（Monte Carlo，MC）要等到完整回报出来；时序差分（temporal-difference，TD）学习则用自己当前的估计做自举（bootstrap）。本篇介绍这两种方法、从 Sarsa 到 Q-learning 的一族动作价值更新，以及深度 Q 学习（DQN）。这些方法所近似的贝尔曼方程见 [[rl-mdp-and-bellman-equations_zh#4. 贝尔曼期望方程|I.A.01 贝尔曼期望方程]]。
 
 ## 1. 蒙特卡洛估计
 

@@ -1,13 +1,13 @@
 ---
-title: "Ansible Play Execution and Results"
+title: "III.A.06 Ansible Play Execution and Results"
 permalink: infra/ansible/ansible_play_execution_and_results_en
 ---
 
-[[ansible-play-execution-and-results_zh|中文版]] · [[infrastructure/automation/ansible/index|Ansible]] · [[ansible-overview_en|Ansible Overview]]
+[[ansible-play-execution-and-results_zh|III.A.06 中文版]] · [[infrastructure/automation/ansible/index|III.A.00 Ansible]] · [[ansible-overview_en|III.A.01 Ansible Overview]]
 
-What the engine does when you run a playbook: the order of the sections inside one play, when handlers run, how hosts are processed in parallel, the path one task takes on one host, and what the result states in the PLAY RECAP mean. It follows panel E of the poster. The structure being executed is described in [[ansible-playbook-anatomy_en|Playbook Anatomy]].
+What the engine does when you run a playbook: the order of the sections inside one play, when handlers run, how hosts are processed in parallel, the path one task takes on one host, and what the result states in the PLAY RECAP mean. It follows panel E of the poster. The structure being executed is described in [[ansible-playbook-anatomy_en|III.A.04 Playbook Anatomy]].
 
-![Panel E of the poster: a run, step by step](ansible_summary_a3_page1.svg)
+![III.A.02 Panel E of the poster: a run, step by step](ansible_summary_a3_page1.svg)
 
 ## 1. Order inside one play
 
@@ -27,14 +27,14 @@ The usual successful sequence is:
 5. Handlers notified by roles/tasks.
 6. `post_tasks`, then their notified handlers.
 
-Conditions, tags, failures, and duplicate-role rules affect what actually runs. This is a play structure, not a guarantee that every host completes every role before any host starts ordinary tasks: `serial` batches and the [execution strategy](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_strategies.html) matter (section 3). Because play-level `roles:` run before `tasks:`, use `include_role` or `import_role` inside `tasks:` when a role must run at a particular point ([[ansible-roles_en#3. Three ways to use a role|three ways to use a role]]). See [role execution order](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_reuse_roles.html#using-roles-at-the-play-level).
+Conditions, tags, failures, and duplicate-role rules affect what actually runs. This is a play structure, not a guarantee that every host completes every role before any host starts ordinary tasks: `serial` batches and the [execution strategy](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_strategies.html) matter (section 3). Because play-level `roles:` run before `tasks:`, use `include_role` or `import_role` inside `tasks:` when a role must run at a particular point ([[ansible-roles_en#3. Three ways to use a role|III.A.11 three ways to use a role]]). See [role execution order](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_reuse_roles.html#using-roles-at-the-play-level).
 
 ## 2. Handlers
 
 - Handlers run at the **flush points** shown above, in the order they are **defined** (not the order they were notified), **once each**, however many tasks notified them.
 - Only a task that reports **changed** notifies its handler.
 - Flush early with `ansible.builtin.meta: flush_handlers`.
-- If a host fails, its pending handlers do not run unless `force_handlers: true` ([[ansible-task-keywords-and-error-handling_en#3. Other failure controls|failure controls]]).
+- If a host fails, its pending handlers do not run unless `force_handlers: true` ([[ansible-task-keywords-and-error-handling_en#3. Other failure controls|III.A.08 failure controls]]).
 
 ## 3. Strategy, serial and throttling
 
@@ -64,7 +64,7 @@ flowchart TD
     J --> FL["failed: until retries → rescue or ignore_errors, else the host leaves the play"]
 ```
 
-The keywords used on this path (`when`, `loop`, `become`, `delegate_to`, `changed_when`, `failed_when`, `register`, `until`, `retries`) are described in [[ansible-task-keywords-and-error-handling_en|Task Keywords and Error Handling]].
+The keywords used on this path (`when`, `loop`, `become`, `delegate_to`, `changed_when`, `failed_when`, `register`, `until`, `retries`) are described in [[ansible-task-keywords-and-error-handling_en|III.A.08 Task Keywords and Error Handling]].
 
 ## 5. Result states and the play recap
 
@@ -89,8 +89,8 @@ worker01 : ok=5  changed=2  unreachable=0  failed=0
 
 You describe the **wanted state**, and modules change only what differs, so a playbook is safe to run again. A healthy second run reports `changed=0`.
 
-Modules are commonly designed to be idempotent: if the host already matches the requested state, repeated runs generally do not make unnecessary changes. This is a design goal, not a guarantee for every module or every command (`command` and `shell` always report changed unless you add `creates:`, `removes:` or `changed_when:`; see [[ansible-modules_en#5. command or shell|command or shell]]).
+Modules are commonly designed to be idempotent: if the host already matches the requested state, repeated runs generally do not make unnecessary changes. This is a design goal, not a guarantee for every module or every command (`command` and `shell` always report changed unless you add `creates:`, `removes:` or `changed_when:`; see [[ansible-modules_en#5. command or shell|III.A.05 command or shell]]).
 
 ## 7. Check mode and diff
 
-Check mode (`--check`) walks the same path, but modules only **predict**. Tasks whose module lacks check-mode support are skipped, and later tasks may depend on changes that were never made, so it is a **preview, not a proof**. `--diff` adds before and after text and can expose secrets. Whether a module supports check mode and diff is listed in its [[ansible-modules_en#7. Attributes: what a module supports|attributes]].
+Check mode (`--check`) walks the same path, but modules only **predict**. Tasks whose module lacks check-mode support are skipped, and later tasks may depend on changes that were never made, so it is a **preview, not a proof**. `--diff` adds before and after text and can expose secrets. Whether a module supports check mode and diff is listed in its [[ansible-modules_en#7. Attributes: what a module supports|III.A.05 attributes]].

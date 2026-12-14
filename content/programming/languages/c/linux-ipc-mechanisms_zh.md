@@ -1,12 +1,12 @@
 ---
-title: "进程间通信机制与信号"
+title: "V.A.03 进程间通信机制与信号"
 unlisted: true
 permalink: notes/linux_handbook/linux_ipc_mechanisms_zh
 ---
 
-[[linux-ipc-mechanisms_en|English]] · [[programming/languages/c/index|C 系统编程]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[linux-ipc-mechanisms_en|V.A.03 English]] · [[programming/languages/c/index|V.A.00 C 系统编程]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
-本篇介绍同一台 Linux 机器上的不同进程如何交换数据和通知：管道、FIFO、消息队列、共享内存加信号量，以及信号。**同一个**进程内的线程直接共享内存，见 [[c-posix-threads_zh|POSIX 线程]]；在 shell 中查找和结束进程见 [[linux-processes-and-ports_zh|进程与端口]]。
+本篇介绍同一台 Linux 机器上的不同进程如何交换数据和通知：管道、FIFO、消息队列、共享内存加信号量，以及信号。**同一个**进程内的线程直接共享内存，见 [[c-posix-threads_zh|V.A.04 POSIX 线程]]；在 shell 中查找和结束进程见 [[linux-processes-and-ports_zh|VII.E.04 进程与端口]]。
 
 ## 1. 并发相关概念
 
@@ -21,13 +21,13 @@ permalink: notes/linux_handbook/linux_ipc_mechanisms_zh
 
 | 机制 | 谁可以通信 | 数据 | 说明 |
 |---|---|---|---|
-| 管道 `pipe()` | 有亲缘关系的进程（`fork` 之后） | 字节流，单向 | 最简单（[[#3. 管道\|§3]]） |
-| FIFO `mkfifo` | 任意本地进程 | 字节流，单向 | 在文件系统中有名字（[[#4. 命名管道（FIFO）\|§4]]） |
+| 管道 `pipe()` | 有亲缘关系的进程（`fork` 之后） | 字节流，单向 | 最简单（[[#3. 管道\|V.A.03 §3]]） |
+| FIFO `mkfifo` | 任意本地进程 | 字节流，单向 | 在文件系统中有名字（[[#4. 命名管道（FIFO）\|V.A.03 §4]]） |
 | Unix 域套接字 | 任意本地进程 | 流或数据报，双向 | 现代最常用的选择；可以传递文件描述符，并检查对端的 UID |
-| 消息队列（SysV `msg*`、POSIX `mq_*`） | 任意本地进程 | 带类型/优先级的离散消息 | 在内核中一直存在，直到被删除（[[#5. System V 消息队列\|§5]]） |
-| 共享内存（SysV `shm*`、POSIX `shm_open` + `mmap`） | 任意本地进程 | 共享的字节 | 最快；需要另外做同步（[[#6. 共享内存与信号量\|§6]]） |
-| 信号量（SysV `sem*`、POSIX `sem_*`） | 任意本地进程 | 计数器 | 只用于同步（[[#6. 共享内存与信号量\|§6]]） |
-| 信号 | 任意本地进程（权限允许时） | 只有信号编号 | 用于通知，不用于传输数据（[[#7. 信号\|§7]]） |
+| 消息队列（SysV `msg*`、POSIX `mq_*`） | 任意本地进程 | 带类型/优先级的离散消息 | 在内核中一直存在，直到被删除（[[#5. System V 消息队列\|V.A.03 §5]]） |
+| 共享内存（SysV `shm*`、POSIX `shm_open` + `mmap`） | 任意本地进程 | 共享的字节 | 最快；需要另外做同步（[[#6. 共享内存与信号量\|V.A.03 §6]]） |
+| 信号量（SysV `sem*`、POSIX `sem_*`） | 任意本地进程 | 计数器 | 只用于同步（[[#6. 共享内存与信号量\|V.A.03 §6]]） |
+| 信号 | 任意本地进程（权限允许时） | 只有信号编号 | 用于通知，不用于传输数据（[[#7. 信号\|V.A.03 §7]]） |
 
 ```mermaid
 flowchart TD
@@ -142,4 +142,4 @@ sigaction(SIGINT, &sa, NULL);
 
 - 处理函数中只能调用**异步信号安全**的函数（`write` 可以；`printf`、`malloc` 不行）。安全的做法是设置一个 `volatile sig_atomic_t` 标志，然后在主循环中处理。
 - `SIGKILL` 和 `SIGSTOP` 无法被捕获、阻塞或忽略。
-- 在 shell 中发送信号（`kill`、`pkill`）见 [[linux-processes-and-ports_zh|进程与端口]]。
+- 在 shell 中发送信号（`kill`、`pkill`）见 [[linux-processes-and-ports_zh|VII.E.04 进程与端口]]。

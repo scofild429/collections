@@ -1,11 +1,11 @@
 ---
-title: "Git Workflow and Undo"
+title: "V.D.01 Git Workflow and Undo"
 permalink: notes/linux_handbook/git_workflow_and_undo_en
 ---
 
-[[git-workflow-and-undo_zh|中文版]] · [[programming/delivery/git/index|Git]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[git-workflow-and-undo_zh|V.D.01 中文版]] · [[programming/delivery/git/index|V.D.00 Git]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
-Git from the command line: one-time setup, the daily add/commit/push loop, branches with merge and rebase, stashing, and how to undo almost anything. The last section maps the same actions to Magit keys in Emacs. GitHub-specific tips and CI triggers are in [[github-tips-and-actions-triggers_en|GitHub Tips and Actions Triggers]].
+Git from the command line: one-time setup, the daily add/commit/push loop, branches with merge and rebase, stashing, and how to undo almost anything. The last section maps the same actions to Magit keys in Emacs. GitHub-specific tips and CI triggers are in [[github-tips-and-actions-triggers_en|V.D.02 GitHub Tips and Actions Triggers]].
 
 ## 1. Setup
 
@@ -18,7 +18,7 @@ ssh-keygen -t ed25519 -C "EMAIL"          # then add ~/.ssh/id_ed25519.pub to Gi
 ssh -T git@github.com                      # test: "Hi USER! You've successfully authenticated"
 ```
 
-More on SSH keys and the agent: [[linux-ssh-client-and-server_en#1. Keys and passwordless login|SSH §1]].
+More on SSH keys and the agent: [[linux-ssh-client-and-server_en#1. Keys and passwordless login|VI.D.02 SSH §1]].
 
 ## 2. Everyday workflow
 

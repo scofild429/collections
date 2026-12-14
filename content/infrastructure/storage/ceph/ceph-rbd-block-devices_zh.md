@@ -1,21 +1,21 @@
 ---
-title: "Ceph RBD 块设备"
+title: "III.E.12 Ceph RBD 块设备"
 unlisted: true
 permalink: ceph/ceph_rbd_block_devices_zh
 ---
 
-[[ceph-rbd-block-devices_en|English]] · [[infrastructure/storage/ceph/index|Ceph]] · [[ceph-overview_zh|Ceph 总览]]
+[[ceph-rbd-block-devices_en|III.E.12 English]] · [[infrastructure/storage/ceph/index|III.E.00 Ceph]] · [[ceph-overview_zh|III.E.01 Ceph 总览]]
 
 RBD（RADOS Block Device）把一个池变成虚拟磁盘：由 4 MiB 对象组成的精简配置镜像，支持瞬时快照和写时复制克隆。只涉及 MON 和 OSD（灾备时另加 rbd-mirror）；客户端有内核驱动 krbd、librbd（QEMU）、rbd-nbd 和 Ceph CSI 驱动。本篇介绍镜像、快照和克隆，在 Linux 主机上映射镜像，备份，以及镜像复制到第二个集群。对应 *Ceph administration* 速查表的第 11、12 节。
 
-![Ceph administration 速查表第 11、12 节（英文）：RBD](ceph_commands.svg)
+![III.E.15 Ceph administration 速查表第 11、12 节（英文）：RBD](ceph_commands.svg)
 
 ## 1. 什么是 RBD
 
-- 镜像是条带化分布在一个池的 RADOS 对象上的虚拟磁盘；对象只在写入后才存在（[[ceph-data-placement_zh#2. 对象|对象]]）。
+- 镜像是条带化分布在一个池的 RADOS 对象上的虚拟磁盘；对象只在写入后才存在（[[ceph-data-placement_zh#2. 对象|III.E.05 对象]]）。
 - 块 I/O 直接从客户端发往 OSD。
 - 客户端在镜像上放置自己的文件系统（ext4、XFS）。这种文件系统不感知集群：**永远不要在多台主机上以读写方式挂载同一个 ext4 RBD 镜像。**需要共享目录时请用 CephFS。
-- 通过 Kubernetes CSI，一个 PVC 变成一个镜像 `csi-vol-…`，访问模式为 RWO（[[ceph-csi-on-kubernetes_zh#6. 通过 CSI 使用 CephFS 和 RBD|通过 CSI 使用 CephFS 和 RBD]]）。
+- 通过 Kubernetes CSI，一个 PVC 变成一个镜像 `csi-vol-…`，访问模式为 RWO（[[ceph-csi-on-kubernetes_zh#6. 通过 CSI 使用 CephFS 和 RBD|III.E.14 通过 CSI 使用 CephFS 和 RBD]]）。
 
 ## 2. 镜像、快照与克隆
 
@@ -38,7 +38,7 @@ RBD（RADOS Block Device）把一个池变成虚拟磁盘：由 4 MiB 对象组�
 | `rbd trash mv POOL/IMG` | 延迟删除：在回收站被清空之前，`rbd trash restore` 可以恢复 |
 | `rbd rm POOL/IMG` | **销毁数据：**彻底删除；有快照或 watcher 时会被拒绝 |
 
-EC 数据池需要先设置 `allow_ec_overwrites true`（[[ceph-osd-pool-and-pg-administration_zh#2. 池、纠删码与配额|池相关命令]]）。
+EC 数据池需要先设置 `allow_ec_overwrites true`（[[ceph-osd-pool-and-pg-administration_zh#2. 池、纠删码与配额|III.E.18 池相关命令]]）。
 
 ## 3. 在 Linux 客户端上映射
 
@@ -49,7 +49,7 @@ EC 数据池需要先设置 `allow_ec_overwrites true`（[[ceph-osd-pool-and-pg-
 | `sudo rbd device unmap /dev/rbdN` | 断开设备；先卸载其上的文件系统 |
 | `rbd lock ls POOL/IMG` | 锁的持有者。崩溃后残留的锁：`rbd lock rm` |
 
-`map` 之后：`mkfs` 一次，然后像普通磁盘一样 `mount`。限定于一个池的 RBD 用户用 `ceph auth get-or-create … 'profile rbd pool=POOL'` 创建（[[ceph-access-control-and-cephx_zh#8. 管理身份|管理身份]]）。
+`map` 之后：`mkfs` 一次，然后像普通磁盘一样 `mount`。限定于一个池的 RBD 用户用 `ceph auth get-or-create … 'profile rbd pool=POOL'` 创建（[[ceph-access-control-and-cephx_zh#8. 管理身份|III.E.07 管理身份]]）。
 
 ## 4. 用 export 和 export-diff 备份
 
@@ -75,4 +75,4 @@ EC 数据池需要先设置 `allow_ec_overwrites true`（[[ceph-osd-pool-and-pg-
 
 ## 6. 性能
 
-`rbd perf image iostat POOL` 显示每个镜像的实时 IOPS、吞吐量和延迟。通过 librbd 做基准测试（`rbd bench`）见[[ceph-cluster-operations_zh#6. 监控、排障与基准测试|监控与基准测试]]。
+`rbd perf image iostat POOL` 显示每个镜像的实时 IOPS、吞吐量和延迟。通过 librbd 做基准测试（`rbd bench`）见[[ceph-cluster-operations_zh#6. 监控、排障与基准测试|III.E.17 监控与基准测试]]。

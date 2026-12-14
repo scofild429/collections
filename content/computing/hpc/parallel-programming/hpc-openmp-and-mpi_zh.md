@@ -1,12 +1,12 @@
 ---
-title: "OpenMP 与 MPI"
+title: "II.C.01 OpenMP 与 MPI"
 unlisted: true
 permalink: notes/hpc/hpc_openmp_and_mpi_zh
 ---
 
-[[hpc-openmp-and-mpi_en|English]] · [[computing/hpc/parallel-programming/index|并行编程]] · [[hpc-overview_zh|HPC 总览]]
+[[hpc-openmp-and-mpi_en|II.C.01 English]] · [[computing/hpc/parallel-programming/index|II.C.00 并行编程]] · [[hpc-overview_zh|II.A.01 HPC 总览]]
 
-本篇介绍把一个计算分布到许多核心上的常用方式（节点内和跨节点），以及一个在 Slurm 上运行的混合 MPI + OpenMP 作业。让线程靠近其内存的方法见 [[hpc-numa-and-cache-coherence_zh#4. 实践中的 NUMA|NUMA §4]]。
+本篇介绍把一个计算分布到许多核心上的常用方式（节点内和跨节点），以及一个在 Slurm 上运行的混合 MPI + OpenMP 作业。让线程靠近其内存的方法见 [[hpc-numa-and-cache-coherence_zh#4. 实践中的 NUMA|II.B.02 NUMA §4]]。
 
 ## 1. 选择编程模型
 
@@ -19,7 +19,7 @@ permalink: notes/hpc/hpc_openmp_and_mpi_zh
 
 “OpenMP = 共享内存，MPI = 分布式内存”是很好的起点规则，但不是硬性限制。参见 [OpenMP 适用范围](https://www.openmp.org/spec-html/5.2/openmpse1.html) 和 [MPI 背景](https://www.mpi-forum.org/docs/mpi-4.1/mpi41-report/node13.htm)。
 
-如果改为手写线程，用 pthread 函数和锁，见 [[c-posix-threads_zh|POSIX 线程（pthreads）]]。
+如果改为手写线程，用 pthread 函数和锁，见 [[c-posix-threads_zh|V.A.04 POSIX 线程（pthreads）]]。
 
 ## 2. 混合 MPI + OpenMP 示例（Slurm）
 

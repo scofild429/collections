@@ -1,12 +1,9 @@
 ---
-title: "Quantum query algorithms"
+title: "II.G.00 Quantum query algorithms"
+cssclasses: [reading-index]
 ---
 
 Start with how a circuit queries a function through an oracle. Then combine phase kickback and Hadamard gates to distinguish constant functions from balanced ones.
 
-1. [[quantum-oracles-and-hadamard-transform_en|Oracles and the Hadamard Transform]] — bit and phase oracles, phase kickback, and $H^{\otimes n}$.
-2. [[quantum-deutsch-jozsa-algorithm_en|Deutsch–Jozsa Algorithm]] — constant or balanced with a single oracle query.
-
-## Related
-
-The [[quantum-computation-overview_en|quantum computation overview]] shows the prerequisites and the planned work on Grover’s algorithm.
+- **[[quantum-oracles-and-hadamard-transform_en|II.G.01 Oracles and the Hadamard Transform]]** — Compare bit and phase oracles, then follow phase kickback through $H^{\otimes n}$.
+- **[[quantum-deutsch-jozsa-algorithm_en|II.G.02 Deutsch–Jozsa Algorithm]]** — Distinguish a constant function from a balanced one with a single oracle query. The [[quantum-computation-overview_en|II.E.01 quantum computation overview]] shows the prerequisites and the planned work on Grover’s algorithm.

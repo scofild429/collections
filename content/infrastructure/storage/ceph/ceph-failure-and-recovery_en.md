@@ -1,13 +1,13 @@
 ---
-title: "Ceph Failure and Recovery"
+title: "III.E.06 Ceph Failure and Recovery"
 permalink: ceph/ceph_failure_and_recovery_en
 ---
 
-[[ceph-failure-and-recovery_zh|中文版]] · [[infrastructure/storage/ceph/index|Ceph]] · [[ceph-overview_en|Ceph Overview]]
+[[ceph-failure-and-recovery_zh|III.E.06 中文版]] · [[infrastructure/storage/ceph/index|III.E.00 Ceph]] · [[ceph-overview_en|III.E.01 Ceph Overview]]
 
-When a disk or a host fails, Ceph keeps serving I/O from the remaining copies and rebuilds the missing ones elsewhere. All repair work is done per placement group, at the RADOS level. This note explains the timeline of a failure, how many copies a PG needs, why one failed host affects only its own PGs, what each kind of event repairs, and what the cluster, OSD and PG states mean. It follows panels ④ and ⑥ of the *Ceph at a glance* poster and the state tables of the *Ceph administration* sheet. The placement concepts (PG, CRUSH, size, min_size) are in [[ceph-data-placement_en|Data Placement]].
+When a disk or a host fails, Ceph keeps serving I/O from the remaining copies and rebuilds the missing ones elsewhere. All repair work is done per placement group, at the RADOS level. This note explains the timeline of a failure, how many copies a PG needs, why one failed host affects only its own PGs, what each kind of event repairs, and what the cluster, OSD and PG states mean. It follows panels ④ and ⑥ of the *Ceph at a glance* poster and the state tables of the *Ceph administration* sheet. The placement concepts (PG, CRUSH, size, min_size) are in [[ceph-data-placement_en|III.E.05 Data Placement]].
 
-![Ceph at a glance, panel ④: one host down, only its PGs are affected](ceph_structure.svg)
+![III.E.02 Ceph at a glance, panel ④: one host down, only its PGs are affected](ceph_structure.svg)
 
 ## 1. The timeline of a failure
 
@@ -77,11 +77,11 @@ From the *Ceph administration* sheet, page 1:
 | stale | no OSD reports the PG; its holders may be down |
 | incomplete / down | needed OSDs are missing: bring them back |
 
-The goal is every PG **active+clean**. The commands that list, query and repair PGs are in [[ceph-osd-pool-and-pg-administration_en#3. Placement groups: state, scrub and repair|PG administration]].
+The goal is every PG **active+clean**. The commands that list, query and repair PGs are in [[ceph-osd-pool-and-pg-administration_en#3. Placement groups: state, scrub and repair|III.E.18 PG administration]].
 
 ## 6. Design rules
 
-- **Maintenance:** `ceph osd set noout` → no rebuild during a reboot ([[ceph-cluster-operations_en#5. Maintenance flags, recovery and upgrades|maintenance flags]]).
+- **Maintenance:** `ceph osd set noout` → no rebuild during a reboot ([[ceph-cluster-operations_en#5. Maintenance flags, recovery and upgrades|III.E.17 maintenance flags]]).
 - Have **more hosts than size** (≥ 4 for size 3, > k+m for EC), so a failed host's copies have somewhere to go.
 - **Pool** settings = *what* to protect. **OSD / cluster** settings = *how fast* to repair.
 - Many OSDs rebuild in parallel → much faster than a RAID rebuild.

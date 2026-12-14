@@ -1,20 +1,11 @@
 ---
-title: "Infrastructure access"
+title: "VI.D–F.– Infrastructure access"
 permalink: infra/ssh_freeipa_and_kubernetes/index
+cssclasses: [reading-index]
 ---
 
 Set up SSH access, build a FreeIPA domain on Rocky Linux 10 and provide the certificates that Kubernetes clients and servers need.
 
-Our machines use the keys and certificates described in [[security/cryptography/index|Cryptography and Certificates]]. SSH trusts keys directly in this setup. FreeIPA stores SSH keys, provides Kerberos login and acts as our identity and certificate authority. Kubernetes uses that CA.
-
-Start with [[identity-and-pki-overview_en|Identity and PKI]] ([[identity-and-pki-overview_zh|身份与 PKI：总览与阅读指南]]).
-
-## Topics
-
-1. **[[security/access/ssh/index|SSH]]** — Start with host and user keys. SSH usually trusts keys individually and can also use certificates.
-2. **[[security/access/freeipa/index|FreeIPA]]** — Build and run a domain on Rocky Linux 10. The certificate authority notes build on [[pki-and-x509-certificates_en|PKI and X.509]].
-3. **[[security/access/kubernetes-certificates/index|Kubernetes certificates]]** — Follow the two directions of trust with the FreeIPA CA. A client Pod verifies a service and a server Pod presents its own certificate.
-
-## Next
-
-Follow FreeIPA users into [[security/identity/index|web applications, Linux and shared storage]].
+- **[[security/access/ssh/index|VI.D.00 SSH]]** — Start with [[identity-and-pki-overview_en|VI.A.01 Identity and PKI]] ([[identity-and-pki-overview_zh|VI.A.01 身份与 PKI：总览与阅读指南]]) and the keys in [[security/cryptography/index|VI.A–C.– Cryptography and certificates]]. Our machines trust individual host and user keys directly. SSH can also use certificates.
+- **[[security/access/freeipa/index|VI.E.00 FreeIPA]]** — Build a domain on Rocky Linux 10. Our FreeIPA service stores SSH keys, provides Kerberos login and acts as the identity and certificate authority. Review [[pki-and-x509-certificates_en|VI.A.04 PKI and X.509]] for how the CA works.
+- **[[security/access/kubernetes-certificates/index|VI.F.00 Kubernetes certificates]]** — Follow the two directions of trust with the FreeIPA CA. A client Pod verifies a service and a server Pod presents its own certificate. Follow the same users into [[security/identity/index|VI.G–I.– web applications, Linux and shared storage]].

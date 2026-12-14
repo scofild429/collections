@@ -1,16 +1,16 @@
 ---
-title: "面向 Ansible 与 HPC 集群的 SSH 密钥网格"
+title: "VI.D.03 面向 Ansible 与 HPC 集群的 SSH 密钥网格"
 unlisted: true
 permalink: infra/ssh_freeipa_and_kubernetes/ssh_key_mesh_for_ansible_and_hpc_zh
 ---
 
-[[ssh-key-mesh-for-ansible-and-hpc_en|English]] · [[security/access/ssh/index|SSH]] · [[identity-and-pki-overview_zh|身份与 PKI 总览]]
+[[ssh-key-mesh-for-ansible-and-hpc_en|VI.D.03 English]] · [[security/access/ssh/index|VI.D.00 SSH]] · [[identity-and-pki-overview_zh|VI.A.01 身份与 PKI 总览]]
 
-小型集群通常需要两类 SSH 信任：Ansible 控制机以管理员身份登录每个节点，集群账户则从每个节点登录其他每个节点（MPI、作业启动器）。本篇设计这种密钥架构，统计密钥对数量，说明如何在不关闭主机密钥检查的前提下建立初始信任，并给出一个经过测试、幂等的 Ansible playbook。SSH 的机制本身（主机密钥、用户密钥、`known_hosts`、`authorized_keys`）见 [[ssh-host-and-user-keys_zh|SSH：主机密钥、用户密钥与 SSH 证书]]；为单台机器手工设置密钥登录，见[[linux-ssh-client-and-server_zh#1. 密钥与免密登录|SSH 客户端与服务器第 1 节]]。
+小型集群通常需要两类 SSH 信任：Ansible 控制机以管理员身份登录每个节点，集群账户则从每个节点登录其他每个节点（MPI、作业启动器）。本篇设计这种密钥架构，统计密钥对数量，说明如何在不关闭主机密钥检查的前提下建立初始信任，并给出一个经过测试、幂等的 Ansible playbook。SSH 的机制本身（主机密钥、用户密钥、`known_hosts`、`authorized_keys`）见 [[ssh-host-and-user-keys_zh|VI.D.01 SSH：主机密钥、用户密钥与 SSH 证书]]；为单台机器手工设置密钥登录，见[[linux-ssh-client-and-server_zh#1. 密钥与免密登录|VI.D.02 SSH 客户端与服务器第 1 节]]。
 
-在 FreeIPA 域中，这些大多是现成的：已注册主机从 IdM 获取彼此的主机密钥，IdM 用户可以用 Kerberos 票据登录（见 [[ssh-host-and-user-keys_zh#8. FreeIPA 域中的 SSH|FreeIPA 域中的 SSH]]）。下面的网格适用于不受 IdM 管理的集群或本地服务账户。
+在 FreeIPA 域中，这些大多是现成的：已注册主机从 IdM 获取彼此的主机密钥，IdM 用户可以用 Kerberos 票据登录（见 [[ssh-host-and-user-keys_zh#8. FreeIPA 域中的 SSH|VI.D.01 FreeIPA 域中的 SSH]]）。下面的网格适用于不受 IdM 管理的集群或本地服务账户。
 
-![海报面板 ⑦（密钥架构）和面板 ⑧（Ansible 各阶段）（英文）](cryptography_ssh_workflow_a3.svg)
+![VI.A.03 海报面板 ⑦（密钥架构）和面板 ⑧（Ansible 各阶段）（英文）](cryptography_ssh_workflow_a3.svg)
 
 ## 1. 三种相互独立的密钥角色
 
@@ -295,15 +295,15 @@ node03,10.0.0.13 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPJcX01r…
 
 ## 8. UID/GID 与共享主目录
 
-- **每个节点上一致的 UID/GID** 对共享文件系统（NFS、Lustre、GPFS、CephFS）和作业身份很重要，但它**不**授权 SSH 登录。在 FreeIPA 域中，这些编号由 IdM 分配（见[[freeipa-users-groups-and-policy_zh|用户与组]]）。
+- **每个节点上一致的 UID/GID** 对共享文件系统（NFS、Lustre、GPFS、CephFS）和作业身份很重要，但它**不**授权 SSH 登录。在 FreeIPA 域中，这些编号由 IdM 分配（见[[freeipa-users-groups-and-policy_zh|VI.E.06 用户与组]]）。
 - **如果主目录是共享的**（NFS `/home`），`~cluster/.ssh/` 对所有节点而言是**同一个**目录：
   - 每节点生成密钥会争抢同一个 `id_ed25519`，因此不可能有相互独立的每节点用户密钥。B5 会因用户密钥重复而失败，这正是预期的警告。
-  - 这种情况下通常的设计是只生成**一个**集群用户密钥对，其公钥放在共享的 `authorized_keys` 中。也可以改用基于主机的认证（见[[ssh-host-and-user-keys_zh#6. HPC 中常见的替代方案|替代方案]]）。
+  - 这种情况下通常的设计是只生成**一个**集群用户密钥对，其公钥放在共享的 `authorized_keys` 中。也可以改用基于主机的认证（见[[ssh-host-and-user-keys_zh#6. HPC 中常见的替代方案|VI.D.01 替代方案]]）。
   - 无论哪种设计，主机密钥都按节点区分，因为 `/etc/ssh` 是本地的；主机信任放在本地的 `/etc/ssh/ssh_known_hosts` 中。
 
 ## 9. 验证与排错
 
-D1 才是真正的测试：集群用户以 `BatchMode=yes` 和 `StrictHostKeyChecking=yes` 从每个节点登录每个对等节点，任何缺失的密钥或别名都会立即失败，而不是弹出询问。登录失败时，参照 [[ssh-host-and-user-keys_zh#7. 故障排查|SSH 故障排查]]中的现象表；网格中最常见的问题是受管 `known_hosts` 块中缺少别名、`from=` 网络与实际使用的接口不符，以及集群用户主目录权限不对。
+D1 才是真正的测试：集群用户以 `BatchMode=yes` 和 `StrictHostKeyChecking=yes` 从每个节点登录每个对等节点，任何缺失的密钥或别名都会立即失败，而不是弹出询问。登录失败时，参照 [[ssh-host-and-user-keys_zh#7. 故障排查|VI.D.01 SSH 故障排查]]中的现象表；网格中最常见的问题是受管 `known_hosts` 块中缺少别名、`from=` 网络与实际使用的接口不符，以及集群用户主目录权限不对。
 
 ## 10. 小结
 

@@ -1,10 +1,10 @@
 ---
-title: "混合专家：路由与负载均衡"
+title: "I.C.04 混合专家：路由与负载均衡"
 unlisted: true
 permalink: ai/llm_training/llm_mixture_of_experts_zh
 ---
 
-[[llm-mixture-of-experts_en|English]] · [[artificial-intelligence/llm-training/architecture/index|模型架构]] · [[llm-training-overview_zh|LLM 训练总览]]
+[[llm-mixture-of-experts_en|I.C.04 English]] · [[artificial-intelligence/llm-training/architecture/index|I.C.00 模型架构]] · [[llm-training-overview_zh|I.C.01 LLM 训练总览]]
 
 混合专家（mixture of experts，MoE）层用若干个专家子网络加一个路由器（router）取代单个前馈网络，路由器把每个 token 送到其中少数几个专家。本篇介绍路由和共享专家的作用，以及让专家负载保持均衡的两种办法：辅助均衡损失（Switch Transformers）和 DeepSeek-V3 不使用辅助损失的偏置方法。
 

@@ -1,14 +1,14 @@
 ---
-title: "Ceph 故障与恢复"
+title: "III.E.06 Ceph 故障与恢复"
 unlisted: true
 permalink: ceph/ceph_failure_and_recovery_zh
 ---
 
-[[ceph-failure-and-recovery_en|English]] · [[infrastructure/storage/ceph/index|Ceph]] · [[ceph-overview_zh|Ceph 总览]]
+[[ceph-failure-and-recovery_en|III.E.06 English]] · [[infrastructure/storage/ceph/index|III.E.00 Ceph]] · [[ceph-overview_zh|III.E.01 Ceph 总览]]
 
-当磁盘或主机发生故障时，Ceph 用剩余的副本继续提供 I/O，并在别处重建缺失的副本。所有修复工作都以归置组为单位、在 RADOS 层完成。本篇说明故障的时间线、一个 PG 需要多少份副本、为什么一台主机故障只影响它自己的 PG、每类事件会修复什么，以及集群、OSD 和 PG 各种状态的含义。对应 *Ceph at a glance* 海报的面板 ④、⑥ 和 *Ceph administration* 速查表中的状态表。放置相关的概念（PG、CRUSH、size、min_size）见 [[ceph-data-placement_zh|数据放置]]。
+当磁盘或主机发生故障时，Ceph 用剩余的副本继续提供 I/O，并在别处重建缺失的副本。所有修复工作都以归置组为单位、在 RADOS 层完成。本篇说明故障的时间线、一个 PG 需要多少份副本、为什么一台主机故障只影响它自己的 PG、每类事件会修复什么，以及集群、OSD 和 PG 各种状态的含义。对应 *Ceph at a glance* 海报的面板 ④、⑥ 和 *Ceph administration* 速查表中的状态表。放置相关的概念（PG、CRUSH、size、min_size）见 [[ceph-data-placement_zh|III.E.05 数据放置]]。
 
-![Ceph at a glance 面板 ④（英文）：一台主机宕机，只影响它的 PG](ceph_structure.svg)
+![III.E.02 Ceph at a glance 面板 ④（英文）：一台主机宕机，只影响它的 PG](ceph_structure.svg)
 
 ## 1. 故障的时间线
 
@@ -78,11 +78,11 @@ flowchart LR
 | stale | 没有 OSD 上报该 PG；持有它的 OSD 可能已经 down |
 | incomplete / down | 缺少必需的 OSD：让它们重新上线 |
 
-目标是所有 PG 都处于 **active+clean**。列出、查询和修复 PG 的命令见 [[ceph-osd-pool-and-pg-administration_zh#3. 归置组：状态、scrub 与修复|PG 管理]]。
+目标是所有 PG 都处于 **active+clean**。列出、查询和修复 PG 的命令见 [[ceph-osd-pool-and-pg-administration_zh#3. 归置组：状态、scrub 与修复|III.E.18 PG 管理]]。
 
 ## 6. 设计规则
 
-- **维护：**`ceph osd set noout` → 重启期间不重建（[[ceph-cluster-operations_zh#5. 维护标志、恢复与升级|维护标志]]）。
+- **维护：**`ceph osd set noout` → 重启期间不重建（[[ceph-cluster-operations_zh#5. 维护标志、恢复与升级|III.E.17 维护标志]]）。
 - **主机数要多于 size**（size 3 至少 4 台，EC 要多于 k+m 台），这样故障主机上的副本才有地方可去。
 - **池**的设置 = 保护*什么*。**OSD / 集群**的设置 = 修复*多快*。
 - 许多 OSD 并行重建 → 比 RAID 重建快得多。

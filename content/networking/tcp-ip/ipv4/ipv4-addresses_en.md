@@ -1,11 +1,11 @@
 ---
-title: "IPv4 Addresses: Structure, Public, Private and Special-Purpose Ranges"
+title: "IV.A.01 IPv4 Addresses: Structure, Public, Private and Special-Purpose Ranges"
 permalink: network/ipv4_addresses_en
 ---
 
-[[ipv4-addresses_zh|中文版]] · [[networking/tcp-ip/ipv4/index|IPv4 addressing]] · [[network-overview_en|Networking Overview]]
+[[ipv4-addresses_zh|IV.A.01 中文版]] · [[networking/tcp-ip/ipv4/index|IV.A.00 IPv4 addressing]] · [[network-overview_en|IV.B.01 Networking Overview]]
 
-This note covers what an IPv4 address is and which kinds of addresses exist: public, private and special-purpose. Prefixes, masks and subnet calculations are in [[ipv4-subnetting-and-cidr_en|IPv4 Subnetting and CIDR]]; where public addresses come from is in [[public-ip-allocation_en|Public IP Allocation]]. IPv6 uses 128-bit addresses with different rules; this note covers IPv4 only.
+This note covers what an IPv4 address is and which kinds of addresses exist: public, private and special-purpose. Prefixes, masks and subnet calculations are in [[ipv4-subnetting-and-cidr_en|IV.A.02 IPv4 Subnetting and CIDR]]; where public addresses come from is in [[public-ip-allocation_en|IV.C.01 Public IP Allocation]]. IPv6 uses 128-bit addresses with different rules; this note covers IPv4 only.
 
 ## 1. What an IP address is
 
@@ -19,7 +19,7 @@ An IPv4 address has **32 bits**, usually written as four decimal numbers of 8 bi
  8 + 8 + 8 + 8 = 32 bits
 ```
 
-A bit is either `0` or `1`. Decimal `192`, for example, is `11000000` in 8-bit binary. Subnet calculations use this notation; see [[ipv4-subnetting-and-cidr_en#4. Worked example: a prefix that is not a whole octet|the /21 worked example]].
+A bit is either `0` or `1`. Decimal `192`, for example, is `11000000` in 8-bit binary. Subnet calculations use this notation; see [[ipv4-subnetting-and-cidr_en#4. Worked example: a prefix that is not a whole octet|IV.A.02 the /21 worked example]].
 
 | Kind | Reachable from | Section |
 |---|---|---|
@@ -29,7 +29,7 @@ A bit is either `0` or `1`. Decimal `192`, for example, is `11000000` in 8-bit b
 
 ## 2. Public addresses
 
-A **public IP** is globally addressable on the Internet. It must be properly allocated and routed; you cannot simply pick one. You cannot, for example, configure `8.8.8.8` or `1.1.1.1` as your own server's public address just because you like them. Public addresses are allocated down the chain IANA → RIR → ISP; see [[public-ip-allocation_en#1. The allocation hierarchy|Public IP Allocation, section 1]].
+A **public IP** is globally addressable on the Internet. It must be properly allocated and routed; you cannot simply pick one. You cannot, for example, configure `8.8.8.8` or `1.1.1.1` as your own server's public address just because you like them. Public addresses are allocated down the chain IANA → RIR → ISP; see [[public-ip-allocation_en#1. The allocation hierarchy|IV.C.01 Public IP Allocation, section 1]].
 
 ## 3. Private addresses
 
@@ -41,11 +41,11 @@ A **public IP** is globally addressable on the Internet. It must be properly all
 | `172.16.0.0/12` | `172.16.0.0–172.31.255.255` | Enterprises, containers (e.g. Docker), virtual networks |
 | `192.168.0.0/16` | `192.168.0.0–192.168.255.255` | Homes, small LANs |
 
-The number after the slash gives the block size; see [[ipv4-subnetting-and-cidr_en#2. CIDR notation and prefix length|Subnetting, section 2]]. Only `172.16` through `172.31` is private: **not every `172.*` address is private.**
+The number after the slash gives the block size; see [[ipv4-subnetting-and-cidr_en#2. CIDR notation and prefix length|IV.A.02 Subnetting, section 2]]. Only `172.16` through `172.31` is private: **not every `172.*` address is private.**
 
 Your home, your neighbor's home and a company can each have a `192.168.1.10`, because these addresses only need to be coordinated within each network and are not routed as globally reachable addresses on the public Internet. If two networks using the same addresses are connected later, the overlap has to be dealt with.
 
-Private addresses can be routed between subnets inside an organization; "not routed on the public Internet" does not mean "no router will forward them". Private hosts usually reach the Internet through NAT at the edge; see [[nat-and-pat_en|NAT and PAT]].
+Private addresses can be routed between subnets inside an organization; "not routed on the public Internet" does not mean "no router will forward them". Private hosts usually reach the Internet through NAT at the edge; see [[nat-and-pat_en|IV.C.02 NAT and PAT]].
 
 ## 4. Special-purpose addresses
 
@@ -59,7 +59,7 @@ Private addresses can be routed between subnets inside an organization; "not rou
 | Shared address space, used by CGNAT | `100.64.0.0/10` |
 | Documentation | `192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24` |
 
-The documentation blocks supply the fictional public addresses in these notes; see the [[network-overview_en#1. Scope and example conventions|example conventions]]. What CGNAT does is in [[nat-and-pat_en#6. CGNAT: NAT at the provider|NAT and PAT, section 6]].
+The documentation blocks supply the fictional public addresses in these notes; see the [[network-overview_en#1. Scope and example conventions|IV.B.01 example conventions]]. What CGNAT does is in [[nat-and-pat_en#6. CGNAT: NAT at the provider|IV.C.02 NAT and PAT, section 6]].
 
 ## 5. Check yourself
 

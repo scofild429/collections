@@ -1,12 +1,12 @@
 ---
-title: "Rocky Linux 10 上的 FreeIPA 副本与拓扑"
+title: "VI.E.04 Rocky Linux 10 上的 FreeIPA 副本与拓扑"
 unlisted: true
 permalink: infra/ssh_freeipa_and_kubernetes/freeipa_replicas_and_topology_zh
 ---
 
-[[freeipa-replicas-and-topology_en|English]] · [[security/access/freeipa/index|FreeIPA]] · [[identity-and-pki-overview_zh|身份与 PKI 总览]]
+[[freeipa-replicas-and-topology_en|VI.E.04 English]] · [[security/access/freeipa/index|VI.E.00 FreeIPA]] · [[identity-and-pki-overview_zh|VI.A.01 身份与 PKI 总览]]
 
-副本是一台完整的 IdM 服务器，拥有自己的一份 LDAP 数据库。副本提供高可用、分担负载，并在某台服务器丢失时保留一份 CA 密钥。本篇为第一台服务器添加 `ipa02` 和 `ipa03`，把它们连接起来，并移除或替换服务器。每台新服务器都像第一台那样准备（见[[freeipa-server-installation_zh#1. 准备 Rocky Linux 10 虚拟机|服务器安装第 1–2 节]]）；*客户端*节点只需注册（见[[freeipa-client-enrollment_zh|客户端注册]]）。
+副本是一台完整的 IdM 服务器，拥有自己的一份 LDAP 数据库。副本提供高可用、分担负载，并在某台服务器丢失时保留一份 CA 密钥。本篇为第一台服务器添加 `ipa02` 和 `ipa03`，把它们连接起来，并移除或替换服务器。每台新服务器都像第一台那样准备（见[[freeipa-server-installation_zh#1. 准备 Rocky Linux 10 虚拟机|VI.E.03 服务器安装第 1–2 节]]）；*客户端*节点只需注册（见[[freeipa-client-enrollment_zh|VI.E.05 客户端注册]]）。
 
 ```mermaid
 flowchart LR
@@ -23,7 +23,7 @@ flowchart LR
 | 自动复制（LDAP 多供应者复制） | 每台服务器单独处理：每台新服务器都要重复 |
 |---|---|
 | 用户、组、主机、主机组、服务及其 Kerberos 密钥 | 操作系统更新、防火墙、chrony、`/etc/hosts`、Proxmox 设置 |
-| HBAC 和 sudo 规则、密码和票据策略、RBAC 角色、ID 视图、automount | 外部 DNS：A/PTR，然后是 SRV/TXT/`ipa-ca`（见 [[freeipa-dns-records_zh\|DNS 记录]]） |
+| HBAC 和 sudo 规则、密码和票据策略、RBAC 角色、ID 视图、automount | 外部 DNS：A/PTR，然后是 SRV/TXT/`ipa-ca`（见 [[freeipa-dns-records_zh\|VI.E.02 DNS 记录]]） |
 | 全局配置（`ipa config-mod`）、证书配置文件、CA ACL | `ipa-healthcheck.timer`、监控、备份定时器（仅备份主机） |
 | CA 服务器之间的证书、请求和 CRL 数据（`ca` 后缀） | Directory Server 的 `cn=config` 修改（匿名访问限制、审计日志）以及之后对 Directory Manager 密码的任何修改 |
 | CA 密钥：在安装新 CA 副本时复制过去 | CA 续期服务器和 CRL 发布者角色：各自恰好一台 |
@@ -49,7 +49,7 @@ flowchart LR
 
 ## 4. 安装副本（ipa02）
 
-1. 把虚拟机准备为 `ipa02.idm.example.com` / `192.168.1.51`，发布它的 A 和 PTR 记录，并开放防火墙（见[[freeipa-server-installation_zh|服务器安装第 1–2 节]]、[[freeipa-dns-records_zh#3. 主机记录：A 与 PTR|DNS 第 3 节]]）。
+1. 把虚拟机准备为 `ipa02.idm.example.com` / `192.168.1.51`，发布它的 A 和 PTR 记录，并开放防火墙（见[[freeipa-server-installation_zh|VI.E.03 服务器安装第 1–2 节]]、[[freeipa-dns-records_zh#3. 主机记录：A 与 PTR|VI.E.02 DNS 第 3 节]]）。
 2. 先把它注册为客户端，再提升为副本：
 
 ```bash
@@ -88,7 +88,7 @@ ipa user-del repltest
 sudo ipa-healthcheck --source ipahealthcheck.ds.replication --output-type human
 ```
 
-发布记录的方法见 [[freeipa-dns-records_zh#6. 用 PowerDNS（pdnsutil）发布|DNS 记录第 6 节]]。
+发布记录的方法见 [[freeipa-dns-records_zh#6. 用 PowerDNS（pdnsutil）发布|VI.E.02 DNS 记录第 6 节]]。
 
 **一步完成的方式：** 在未注册的主机上，使用 `ipa host-add ipa02.idm.example.com --random` 给出的一次性密码（并先把该主机加入 `ipaservers`）：`sudo ipa-replica-install --password='ONE-TIME-PASSWORD' --setup-ca`。
 
@@ -144,11 +144,11 @@ ipa server-state ipa03.idm.example.com --state=enabled
 ## 7. 移除或替换服务器
 
 1. 确认它不是**最后一台** CA、DNS 或 KRA 服务器：`ipa server-role-find --role='CA server'`（`'DNS server'`、`'KRA server'` 同理）。
-2. 如果它是 **CA 续期服务器**或 **CRL 发布者**，先迁移这些角色（见[[freeipa-certificate-authority_zh#4. CA 续期服务器与 CRL 发布者|证书颁发机构第 4 节]]）。
+2. 如果它是 **CA 续期服务器**或 **CRL 发布者**，先迁移这些角色（见[[freeipa-certificate-authority_zh#4. CA 续期服务器与 CRL 发布者|VI.E.08 证书颁发机构第 4 节]]）。
 3. 确认另一台服务器拥有用于新 UID 的 **DNA 范围**（`ipa-replica-manage dnarange-show`；在另一台服务器上创建一个测试用户就会分配一个范围）。
 4. 在另一台服务器上：`ipa server-del ipa01.idm.example.com`。这会删除 `domain` 和 `ca` 协议以及该服务器的条目。
 5. 在被移除的主机上：`sudo ipa-server-install --uninstall`。
-6. DNS：重新发布系统记录，并删除该主机的 A 和 PTR 记录（见 [[freeipa-dns-records_zh|DNS 记录]]）；使用集成 DNS 时，还要删除它的 NS 记录和父区域中的委派。
+6. DNS：重新发布系统记录，并删除该主机的 A 和 PTR 记录（见 [[freeipa-dns-records_zh|VI.E.02 DNS 记录]]）；使用集成 DNS 时，还要删除它的 NS 记录和父区域中的委派。
 7. 如有需要，清理残留的复制元数据：`ipa-replica-manage list-ruv`，然后 `ipa-replica-manage clean-dangling-ruv`。
 
 要**重命名**服务器，就用新名字安装一个新副本，再移除旧服务器。`--ignore-topology-disconnect` 和 `--ignore-last-of-role` 会跳过 `server-del`/卸载的安全检查：仅限紧急情况。

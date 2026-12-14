@@ -1,16 +1,16 @@
 ---
-title: "Identity Across Kubernetes, HPC and CephFS"
+title: "VI.I.03 Identity Across Kubernetes, HPC and CephFS"
 aliases:
   - Identity across systems
   - UID/GID mapping
 permalink: infra/web_and_cross_system_identity/identity_across_kubernetes_hpc_cephfs_en
 ---
 
-[[identity-across-kubernetes-hpc-cephfs_zh|中文版]] · [[security/identity/unix-identity/index|Unix identity across systems]] · [[identity-and-pki-overview_en|Identity and PKI Overview]]
+[[identity-across-kubernetes-hpc-cephfs_zh|VI.I.03 中文版]] · [[security/identity/unix-identity/index|VI.I.00 Unix identity across systems]] · [[identity-and-pki-overview_en|VI.A.01 Identity and PKI Overview]]
 
-One person, alice, appears as an OIDC subject in the web, a Kerberos principal and UID on Linux, a Kubernetes username, a Slurm job owner and a file owner on CephFS. This note shows how those identities line up, who is allowed to translate one into another, and where each system's authority ends. It builds on [[oauth2-oidc-and-jwt_en|OAuth 2.0 and OIDC]], [[sso-and-keycloak_en|SSO and Keycloak]] and [[linux-identity-sssd-nss-pam_en|Linux Identity]].
+One person, alice, appears as an OIDC subject in the web, a Kerberos principal and UID on Linux, a Kubernetes username, a Slurm job owner and a file owner on CephFS. This note shows how those identities line up, who is allowed to translate one into another, and where each system's authority ends. It builds on [[oauth2-oidc-and-jwt_en|VI.H.01 OAuth 2.0 and OIDC]], [[sso-and-keycloak_en|VI.H.02 SSO and Keycloak]] and [[linux-identity-sssd-nss-pam_en|VI.I.01 Linux Identity]].
 
-![Unified identity workflow (A3). Band F, workloads and shared storage (F1–F7), and band P, provisioning (P1–P7), are the subject of this note; the "Tokens, tickets and caches" table is the basis of section 9](identity_workflow_a3.svg)
+![VI.I.02 Unified identity workflow (A3). Band F, workloads and shared storage (F1–F7), and band P, provisioning (P1–P7), are the subject of this note; the "Tokens, tickets and caches" table is the basis of section 9](identity_workflow_a3.svg)
 
 Example: alice, `alice@EXAMPLE.ORG`, UID/GID 10001 (user private group), member of `researchers` (GID 10020); Keycloak realm `hpc` at `auth.example.org`.
 
@@ -52,9 +52,9 @@ Passwordless access from the web to Linux needs an explicit, trusted mechanism:
 
 | Mechanism | How it works | Note |
 |---|---|---|
-| FreeIPA external IdP | The KDC delegates the login to Keycloak through the device grant and issues a TGT ([[sso-and-keycloak_en#8.5 The reverse: FreeIPA delegating to Keycloak\|reverse delegation]]) | Real Kerberos credentials; supported by FreeIPA 4.13 on Rocky 10 |
+| FreeIPA external IdP | The KDC delegates the login to Keycloak through the device grant and issues a TGT ([[sso-and-keycloak_en#8.5 The reverse: FreeIPA delegating to Keycloak\|VI.H.02 reverse delegation]]) | Real Kerberos credentials; supported by FreeIPA 4.13 on Rocky 10 |
 | SSSD `idp` provider (SSSD 2.11+) | Linux reads users and groups from Keycloak's REST API and authenticates with the device grant | No FreeIPA needed; new, check its maturity on your release |
-| OIDC-backed SSH CA | After an OIDC login, a CA service issues a short-lived SSH user certificate; sshd trusts the CA through `TrustedUserCAKeys` ([[ssh-host-and-user-keys_en#9. SSH certificates\|SSH certificates]]) | Certificate principals must map to Linux user names by a protected rule |
+| OIDC-backed SSH CA | After an OIDC login, a CA service issues a short-lived SSH user certificate; sshd trusts the CA through `TrustedUserCAKeys` ([[ssh-host-and-user-keys_en#9. SSH certificates\|VI.D.01 SSH certificates]]) | Certificate principals must map to Linux user names by a protected rule |
 | Trusted launcher (Open OnDemand, JupyterHub spawners, web terminals) | The web app authenticates via OIDC, maps `(iss, sub)` to a Linux account and starts processes or Pods as that UID | The launcher is highly privileged; protect it accordingly |
 | Kerberos SPNEGO (other direction) | A user with a TGT signs in to Keycloak without a password | Linux → web |
 
@@ -66,7 +66,7 @@ Deploy SSSD where Linux really needs central identity resolution or authenticati
 |---|---|
 | FreeIPA server | Already configured by the server installation |
 | Keycloak server | Not for LDAP federation; only for Keycloak's SSSD federation provider |
-| Kubernetes control plane | Not for API authentication (the API server validates OIDC tokens itself); only for central SSH logins to the hosts ([[freeipa-client-enrollment_en#3. Kubernetes nodes\|enrolling nodes]]) |
+| Kubernetes control plane | Not for API authentication (the API server validates OIDC tokens itself); only for central SSH logins to the hosts ([[freeipa-client-enrollment_en#3. Kubernetes nodes\|VI.E.05 enrolling nodes]]) |
 | Kubernetes worker | Depends on host logins and on whether workloads rely on the host's name resolution |
 | Slurm login node | Yes, if FreeIPA manages Linux logins |
 | Slurm compute node | Consistent UID/GID and group resolution is required on every node because `slurmd` starts job steps as the user. SSSD is the usual answer; alternatives are Slurm's `nss_slurm` module or synchronised files. At scale avoid per-job lookup storms (Slurm can send the user's group list with the job) |
@@ -134,7 +134,7 @@ The web identifies alice by `(iss, sub)`; Linux identifies processes and file ow
 | Home | `/home/alice` | `/home/bob` |
 
 - The web application or resource manager must keep an **explicit, protected mapping**. Never trust a UID/GID the user submits, or an arbitrary token claim.
-- Preferred: look the UID/GID up in FreeIPA, keyed on a stable identifier ([[sso-and-keycloak_en#7. Application user records|why `sub` alone is not stable]]).
+- Preferred: look the UID/GID up in FreeIPA, keyed on a stable identifier ([[sso-and-keycloak_en#7. Application user records|VI.H.02 why `sub` alone is not stable]]).
 - If UID/GID travel as token claims (a Keycloak LDAP attribute mapper for `uidNumber`), the attribute must be read-only end to end: read-only LDAP mapper, admin-only in the Keycloak user profile, unmanaged attributes disabled. Otherwise users could edit their own UID in the account console.
 
 ## 6. Kubernetes API access with Keycloak
@@ -158,10 +158,10 @@ jwt:
 ```
 
 - `kubectl` gets the token through a credential plugin (kubelogin, for example) that runs the browser or device flow.
-- Kubernetes conventionally uses the **ID token** as the bearer token, with an audience dedicated to the cluster: the documented exception to "ID tokens are not for APIs" ([[oauth2-oidc-and-jwt_en#3.1 Three tokens, not interchangeable|three tokens]]).
+- Kubernetes conventionally uses the **ID token** as the bearer token, with an audience dedicated to the cluster: the documented exception to "ID tokens are not for APIs" ([[oauth2-oidc-and-jwt_en#3.1 Three tokens, not interchangeable|VI.H.01 three tokens]]).
 - Authentication only yields a user name and groups; **RBAC** bindings to `oidc:alice` or `oidc:researchers` decide what they may do.
 - `preferred_username` can change; mapping `sub` (with a prefix) is more robust, at the cost of less readable RBAC bindings.
-- The API server must trust the CA of Keycloak's HTTPS certificate, which is a different trust anchor from Keycloak's JWKS signing keys and from the cluster's own CA ([[kubernetes-trust-freeipa-ca_en#7. Keep the trust domains separate|trust domains]]).
+- The API server must trust the CA of Keycloak's HTTPS certificate, which is a different trust anchor from Keycloak's JWKS signing keys and from the cluster's own CA ([[kubernetes-trust-freeipa-ca_en#7. Keep the trust domains separate|VI.F.01 trust domains]]).
 
 ## 7. CephFS and shared home directories
 
@@ -194,7 +194,7 @@ flowchart TD
 - **The MDS trusts the UID/GID the client host reports.** Whoever has root on a host holding a CephX key, or the key itself, can act as any UID within that key's path caps. So CephX keys stay in trusted components (the node or ceph-csi, never user containers), caps are as narrow as possible, and privileged containers and `hostPath` are forbidden.
 - SSSD does not mount CephFS, create home directories, issue CephX keys or isolate containers. Provisioning creates the home directory with the right owner and mode (section 10).
 
-Mounting CephFS with a restricted CephX key, and how POSIX permissions behave on the mounted file system, are explained in [[cephfs-mounting-and-permissions_en|CephFS Mounting and Permissions]].
+Mounting CephFS with a restricted CephX key, and how POSIX permissions behave on the mounted file system, are explained in [[cephfs-mounting-and-permissions_en|III.E.11 CephFS Mounting and Permissions]].
 
 ## 8. Who authorises what
 
@@ -240,13 +240,13 @@ Band P of the image, in order, with where each step is described:
 
 | Step | What | Where |
 |---|---|---|
-| P1 | `ipa user-add alice`: UID/GID from the ID range, user private group, add to `researchers`, initial password or OTP token, SSH public key | [[freeipa-users-groups-and-policy_en#2. Users\|Users]] |
-| P2 | HBAC rule researchers → login-nodes → sshd; sudo rules; ticket and password policy | [[freeipa-users-groups-and-policy_en#6. Host-based access control (HBAC)\|HBAC]], [[freeipa-users-groups-and-policy_en#7. Sudo rules\|sudo]] |
-| P3 | Enrol the hosts: keytab, `sssd.conf`, authselect, sshd | [[freeipa-client-enrollment_en\|Client Enrollment]] |
-| P4 | Keycloak realm `hpc`: LDAP federation to FreeIPA, browser flow with OTP or passkey | [[sso-and-keycloak_en#8.1 LDAP user federation (the usual way)\|LDAP federation]] |
-| P5 | OIDC clients: `portal`, `jupyterhub`, `kubernetes`; audience mapper for `hpc-api` | [[oauth2-oidc-and-jwt_en#4. The authorisation code flow with PKCE, step by step\|code flow]], section 6 |
+| P1 | `ipa user-add alice`: UID/GID from the ID range, user private group, add to `researchers`, initial password or OTP token, SSH public key | [[freeipa-users-groups-and-policy_en#2. Users\|VI.E.06 Users]] |
+| P2 | HBAC rule researchers → login-nodes → sshd; sudo rules; ticket and password policy | [[freeipa-users-groups-and-policy_en#6. Host-based access control (HBAC)\|VI.E.06 HBAC]], [[freeipa-users-groups-and-policy_en#7. Sudo rules\|VI.E.06 sudo]] |
+| P3 | Enrol the hosts: keytab, `sssd.conf`, authselect, sshd | [[freeipa-client-enrollment_en\|VI.E.05 Client Enrollment]] |
+| P4 | Keycloak realm `hpc`: LDAP federation to FreeIPA, browser flow with OTP or passkey | [[sso-and-keycloak_en#8.1 LDAP user federation (the usual way)\|VI.H.02 LDAP federation]] |
+| P5 | OIDC clients: `portal`, `jupyterhub`, `kubernetes`; audience mapper for `hpc-api` | [[oauth2-oidc-and-jwt_en#4. The authorisation code flow with PKCE, step by step\|VI.H.01 code flow]], section 6 |
 | P6 | `/home/alice` on CephFS owned 10001:10001, mode 0700, with a quota; CephX keys only for nodes and ceph-csi | Section 7 |
-| P7 | Collect Keycloak events, KDC and LDAP logs, SSSD, sshd and sudo logs, Kubernetes audit and Slurm accounting in one place | [[sso-and-keycloak_en#4. Keycloak in one picture\|Keycloak events]], [[freeipa-operations_en\|Operations]] |
+| P7 | Collect Keycloak events, KDC and LDAP logs, SSSD, sshd and sudo logs, Kubernetes audit and Slurm accounting in one place | [[sso-and-keycloak_en#4. Keycloak in one picture\|VI.H.02 Keycloak events]], [[freeipa-operations_en\|VI.E.10 Operations]] |
 
 Offboarding runs the other way: disable in FreeIPA, then work through the table in section 9.
 

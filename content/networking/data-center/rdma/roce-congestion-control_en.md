@@ -1,11 +1,11 @@
 ---
-title: "RoCE Congestion Control: ECN, CNP, DCQCN and PFC"
+title: "IV.K.05 RoCE Congestion Control: ECN, CNP, DCQCN and PFC"
 permalink: infra/rdma_and_roce/roce_congestion_control_en
 ---
 
-[[roce-congestion-control_zh|中文版]] · [[networking/data-center/rdma/index|RDMA over Ethernet]] · [[rdma-roce-overview_en|RDMA and RoCE Overview]]
+[[roce-congestion-control_zh|IV.K.05 中文版]] · [[networking/data-center/rdma/index|IV.K.00 RDMA over Ethernet]] · [[rdma-roce-overview_en|IV.K.01 RDMA and RoCE Overview]]
 
-This note explains what happens when traffic arrives at a queue faster than it can leave: how ECN marks the problem, how CNPs carry the news back, how DCQCN slows the senders down, and how PFC acts as an emergency brake — and what that brake costs. It assumes the switch basics (buffers, queues, priorities) from [[ethernet-switch-internals_en|Inside an Ethernet Switch]]; where congestion comes from is in [[data-center-fabric_en|Data Center Fabric]].
+This note explains what happens when traffic arrives at a queue faster than it can leave: how ECN marks the problem, how CNPs carry the news back, how DCQCN slows the senders down, and how PFC acts as an emergency brake — and what that brake costs. It assumes the switch basics (buffers, queues, priorities) from [[ethernet-switch-internals_en|IV.J.01 Inside an Ethernet Switch]]; where congestion comes from is in [[data-center-fabric_en|IV.J.02 Data Center Fabric]].
 
 ## 1. Why RoCE cares about congestion
 
@@ -15,7 +15,7 @@ A typical TCP network tolerates loss:
 queue full → packet dropped → TCP detects the loss → retransmission → congestion window shrinks
 ```
 
-That works well for the Internet. RDMA, however, aims for very low latency, high throughput, very low CPU overhead and predictable performance, and frequent drops, retries, timeouts and recovery hurt all of these. (Why RC can recover from loss at all, and what that costs, is in [[roce-protocol-and-packet-format_en#5.5 Where reliability lives|RoCE Protocol, §5.5]].) RoCE deployments therefore try to **detect and control congestion before packets are lost**.
+That works well for the Internet. RDMA, however, aims for very low latency, high throughput, very low CPU overhead and predictable performance, and frequent drops, retries, timeouts and recovery hurt all of these. (Why RC can recover from loss at all, and what that costs, is in [[roce-protocol-and-packet-format_en#5.5 Where reliability lives|IV.K.04 RoCE Protocol, §5.5]].) RoCE deployments therefore try to **detect and control congestion before packets are lost**.
 
 The basic problem:
 
@@ -43,7 +43,7 @@ Four servers each send 100 Gbit/s toward one 100 Gbit/s port: 400 Gbit/s in, 100
 
 ## 3. Rate, time and capacity
 
-The fluid model from [[ethernet-switch-internals_en#7.2 What a buffer can and cannot do|Inside an Ethernet Switch, §7.2]] explains why reaction time matters. While the input exceeds the output, the backlog grows at:
+The fluid model from [[ethernet-switch-internals_en#7.2 What a buffer can and cannot do|IV.J.01 Inside an Ethernet Switch, §7.2]] explains why reaction time matters. While the input exceeds the output, the backlog grows at:
 
 ```text
 dQ/dt ≈ (R_in − R_out) / 8        bytes per second, rates in bit/s
@@ -399,7 +399,7 @@ congestion → ECN → CNP → DCQCN → sender slows down → queue drains
 
 with PFC triggering **rarely** — not "PFC, PFC, PFC, PFC". Healthy does not mean that all ECN / CNP counters stay at zero: those signals are a normal part of congestion control. The goal is high utilization, small queues, low latency and an acceptably low loss rate.
 
-If PFC fires often, the network needs a closer look: ECN and DCQCN parameters, buffers and headroom, QoS mapping, topology, oversubscription and incast. A checklist is in [[roce-configuration-and-troubleshooting_en#9. When PFC fires often|RoCE Configuration, Bring-up and Troubleshooting, §9]].
+If PFC fires often, the network needs a closer look: ECN and DCQCN parameters, buffers and headroom, QoS mapping, topology, oversubscription and incast. A checklist is in [[roce-configuration-and-troubleshooting_en#9. When PFC fires often|IV.K.06 RoCE Configuration, Bring-up and Troubleshooting, §9]].
 
 ### 10.4 The whole mechanism
 

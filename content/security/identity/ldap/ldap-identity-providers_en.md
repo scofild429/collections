@@ -1,11 +1,11 @@
 ---
-title: "Identity Providers: Single Sign-On on Top of LDAP"
+title: "VI.G.23 Identity Providers: Single Sign-On on Top of LDAP"
 permalink: ldap/ldap_identity_providers_en
 ---
 
-[[ldap-identity-providers_zh|中文版]] · [[security/identity/ldap/index|LDAP]] · [[ldap-overview_en|LDAP Overview]]
+[[ldap-identity-providers_zh|VI.G.23 中文版]] · [[security/identity/ldap/index|VI.G.00 LDAP]] · [[ldap-overview_en|VI.G.01 LDAP Overview]]
 
-An identity provider (IdP) turns an LDAP directory into single sign-on. This note shows how an IdP uses the directory and how groups travel from LDAP into an application, surveys the common identity providers, and lists the key settings for connecting Keycloak to LDAP. Where IdPs sit among the other protocols is in [[ldap-identity-ecosystem_en|LDAP in the Identity Ecosystem]].
+An identity provider (IdP) turns an LDAP directory into single sign-on. This note shows how an IdP uses the directory and how groups travel from LDAP into an application, surveys the common identity providers, and lists the key settings for connecting Keycloak to LDAP. Where IdPs sit among the other protocols is in [[ldap-identity-ecosystem_en|VI.G.22 LDAP in the Identity Ecosystem]].
 
 ## 1. How an IdP uses LDAP
 
@@ -27,7 +27,7 @@ sequenceDiagram
   Note over App: ⑦ Check the IdP's signature<br/>and map the groups to roles
 ```
 
-In step ④ the IdP talks LDAP to the directory, much like the search-then-bind flow in [[ldap-app-integration_en#2. The search-then-bind login flow|App Integration §2]]. The group information travels along this chain:
+In step ④ the IdP talks LDAP to the directory, much like the search-then-bind flow in [[ldap-app-integration_en#2. The search-then-bind login flow|VI.G.17 App Integration §2]]. The group information travels along this chain:
 
 ```mermaid
 flowchart LR
@@ -60,6 +60,6 @@ flowchart LR
 | Import users, Sync | Whether to import users into Keycloak's database, and whether to sync them periodically, in full or incrementally | Import, full sync daily |
 | Mappers | Map LDAP attributes and groups into Keycloak | group-ldap-mapper, role-ldap-mapper, msad-user-account-control-mapper |
 
-How Keycloak itself works (realms, clients, sessions and tokens) is in [[sso-and-keycloak_en|SSO and Keycloak]]; the same settings filled in for a FreeIPA directory are in [[sso-and-keycloak_en#8.1 LDAP user federation (the usual way)|its section 8.1]].
+How Keycloak itself works (realms, clients, sessions and tokens) is in [[sso-and-keycloak_en|VI.H.02 SSO and Keycloak]]; the same settings filled in for a FreeIPA directory are in [[sso-and-keycloak_en#8.1 LDAP user federation (the usual way)|VI.H.02 its section 8.1]].
 
-Keycloak can also use Kerberos for SPNEGO, so that a computer already logged in to the Windows domain signs in automatically when it opens the page ([[ldap-kerberos_en#4. Browser single sign-on with SPNEGO|Kerberos §4]]).
+Keycloak can also use Kerberos for SPNEGO, so that a computer already logged in to the Windows domain signs in automatically when it opens the page ([[ldap-kerberos_en#4. Browser single sign-on with SPNEGO|VI.G.24 Kerberos §4]]).

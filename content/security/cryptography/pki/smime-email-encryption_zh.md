@@ -1,14 +1,14 @@
 ---
-title: "S/MIME：用证书签名和加密电子邮件"
+title: "VI.A.06 S/MIME：用证书签名和加密电子邮件"
 unlisted: true
 permalink: infra/cryptography_and_certificates/smime_email_encryption_zh
 ---
 
-[[smime-email-encryption_en|English]] · [[security/cryptography/pki/index|公钥基础设施]] · [[identity-and-pki-overview_zh|身份与 PKI 总览]]
+[[smime-email-encryption_en|VI.A.06 English]] · [[security/cryptography/pki/index|VI.A.00 公钥基础设施]] · [[identity-and-pki-overview_zh|VI.A.01 身份与 PKI 总览]]
 
-S/MIME 把[[cryptography-fundamentals_zh|密码学基础]]中的构件（签名和混合加密）以及 [[pki-and-x509-certificates_zh|X.509 证书]]用于存储的电子邮件。本篇解释签名与加密、哪些信息仍然可见、如何用 `openssl cms` 动手测试，以及如何在 Thunderbird 中配置大学邮件证书。与 TLS 和 SSH 不同，S/MIME 保护的是*静态存储*的消息，这也是它没有前向保密的原因。
+S/MIME 把[[cryptography-fundamentals_zh|VI.A.02 密码学基础]]中的构件（签名和混合加密）以及 [[pki-and-x509-certificates_zh|VI.A.04 X.509 证书]]用于存储的电子邮件。本篇解释签名与加密、哪些信息仍然可见、如何用 `openssl cms` 动手测试，以及如何在 Thunderbird 中配置大学邮件证书。与 TLS 和 SSH 不同，S/MIME 保护的是*静态存储*的消息，这也是它没有前向保密的原因。
 
-![海报面板 ⑤：S/MIME 签名、加密与 Thunderbird 配置（英文）](cryptography_ssh_workflow_a3.svg)
+![VI.A.03 海报面板 ⑤：S/MIME 签名、加密与 Thunderbird 配置（英文）](cryptography_ssh_workflow_a3.svg)
 
 ## 1. S/MIME 是什么
 
@@ -38,7 +38,7 @@ Alice：随机 K → 用 K 加密消息（AES-GCM 或 AES-CBC）
 Bob：  用 Bob 的私钥取回 K → 解密
 ```
 
-这正是[[cryptography-fundamentals_zh#6.2 混合加密|密码学基础]]中的混合加密。
+这正是[[cryptography-fundamentals_zh#6.2 混合加密|VI.A.02 密码学基础]]中的混合加密。
 
 - Alice 需要 Bob **有效、受信任、且密钥可用于加密的证书**：RSA 需要 `keyEncipherment`，EC 需要 `keyAgreement`。有些 CA 会分别签发签名证书和加密证书。
 - Thunderbird 会为 **Alice 自己的证书**也加一份“受保护的 K”，这样她能阅读“已发送”文件夹。
@@ -47,7 +47,7 @@ Bob：  用 Bob 的私钥取回 K → 解密
 
 ## 4. 同时签名和加密，以及哪些信息仍然可见
 
-- 客户端通常**先签名，再加密**签好名的消息，这样签名（以及签名者身份）就藏在加密内容里。注意暗中转发问题（见[[cryptography-fundamentals_zh#8.1 有效签名不能证明什么|签名不能证明什么]]）。
+- 客户端通常**先签名，再加密**签好名的消息，这样签名（以及签名者身份）就藏在加密内容里。注意暗中转发问题（见[[cryptography-fundamentals_zh#8.1 有效签名不能证明什么|VI.A.02 签名不能证明什么]]）。
 - **即使是加密的 S/MIME 邮件，以下内容仍然可见**：`From`、`To`、`Cc`、`Date`、**`Subject`**（经典 S/MIME）、大小以及服务器路由头。有些客户端实现了*头部保护*（真实主题放在里面，外面显示占位符），但不要依赖它。
 - **EFAIL（2018）**利用 CBC 模式 `EnvelopedData` 的可延展性，通过 HTML 内容窃取明文。缓解措施：使用 AEAD（以 AES-GCM 实现的 `AuthEnvelopedData`，RFC 5083/5084，S/MIME 4.0 推荐），并且不在邮件中加载远程内容。各客户端对 `AuthEnvelopedData` 的支持程度不一。
 
@@ -77,7 +77,7 @@ openssl cms -verify -CAfile root.pem -in dec.eml
 
 ## 6. 在 Thunderbird 中使用大学邮件证书
 
-大学提供了证书、私钥、证书链、“证书 + 证书链”合并文件以及一个 `.p12`。既然提供方把私钥交给了你，私钥就是提供方生成的（[[pki-and-x509-certificates_zh#4. CSR，以及由谁生成密钥|这意味着什么]]）。
+大学提供了证书、私钥、证书链、“证书 + 证书链”合并文件以及一个 `.p12`。既然提供方把私钥交给了你，私钥就是提供方生成的（[[pki-and-x509-certificates_zh#4. CSR，以及由谁生成密钥|VI.A.04 这意味着什么]]）。
 
 **1. 导入前先检查材料。**
 

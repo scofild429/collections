@@ -1,12 +1,12 @@
 ---
-title: "动态规划：价值迭代与策略迭代"
+title: "I.A.02 动态规划：价值迭代与策略迭代"
 unlisted: true
 permalink: ai/reinforcement_learning/rl_dynamic_programming_zh
 ---
 
-[[rl-dynamic-programming_en|English]] · [[artificial-intelligence/reinforcement-learning/planning/index|基于模型的规划]] · [[artificial-intelligence/reinforcement-learning/index|强化学习]]
+[[rl-dynamic-programming_en|I.A.02 English]] · [[artificial-intelligence/reinforcement-learning/planning/index|I.A.00 基于模型的规划]] · [[artificial-intelligence/reinforcement-learning/index|I.A–B.– 强化学习]]
 
-已知状态转移和奖励模型时，可以对所有状态反复扫描来求解贝尔曼方程。本篇介绍这些迭代为什么收敛、价值迭代、策略迭代，以及介于两者之间的截断形式。方程的定义见 [[rl-mdp-and-bellman-equations_zh|马尔可夫决策过程与贝尔曼方程]]；不需要模型的学习方法见 [[rl-monte-carlo-and-temporal-difference_zh|蒙特卡洛与时序差分学习]]。
+已知状态转移和奖励模型时，可以对所有状态反复扫描来求解贝尔曼方程。本篇介绍这些迭代为什么收敛、价值迭代、策略迭代，以及介于两者之间的截断形式。方程的定义见 [[rl-mdp-and-bellman-equations_zh|I.A.01 马尔可夫决策过程与贝尔曼方程]]；不需要模型的学习方法见 [[rl-monte-carlo-and-temporal-difference_zh|I.B.01 蒙特卡洛与时序差分学习]]。
 
 ## 1. 迭代为什么收敛
 

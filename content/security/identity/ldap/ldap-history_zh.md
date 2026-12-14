@@ -1,12 +1,12 @@
 ---
-title: "LDAP 的历史"
+title: "VI.G.03 LDAP 的历史"
 unlisted: true
 permalink: ldap/ldap_history_zh
 ---
 
-[[ldap-history_en|English]] · [[security/identity/ldap/index|LDAP]] · [[ldap-overview_zh|LDAP 总览]]
+[[ldap-history_en|VI.G.03 English]] · [[security/identity/ldap/index|VI.G.00 LDAP]] · [[ldap-overview_zh|VI.G.01 LDAP 总览]]
 
-从 X.500 的全球电话簿，到今天企业身份的底座。LDAP 诞生于 1993 年，起初只是 X.500 目录的一个“轻量入口”；后来独立的 LDAP 服务器取代了 X.500 本身。三十多年里，它成了企业账号体系的公共语言；到了云时代，又退到幕后，成为身份平台背后的数据源。本篇沿着这条线讲下来；由此产生的各家产品见 [[ldap-implementations_zh|实现与部署形态]]。
+从 X.500 的全球电话簿，到今天企业身份的底座。LDAP 诞生于 1993 年，起初只是 X.500 目录的一个“轻量入口”；后来独立的 LDAP 服务器取代了 X.500 本身。三十多年里，它成了企业账号体系的公共语言；到了云时代，又退到幕后，成为身份平台背后的数据源。本篇沿着这条线讲下来；由此产生的各家产品见 [[ldap-implementations_zh|VI.G.04 实现与部署形态]]。
 
 ## 1. 五个时期一览
 
@@ -43,9 +43,9 @@ timeline
 | X.500、DAS、DIXIE | 下文 §2 |
 | RFC 1487、RFC 1777、加入 Netscape | 下文 §3 |
 | LDAPv3 及其 2006 年的修订 | 下文 §4 |
-| RFC 2307、SSSD | 下文 §5；配置见 [[ldap-linux-integration_zh\|Linux 接入 LDAP]] |
-| OpenLDAP、Active Directory、Red Hat 与 389 DS、FreeIPA、Samba 4、Ping 与 ForgeRock | [[ldap-implementations_zh\|实现与部署形态]] |
-| LMDB | [[ldap-storage-and-indexing_zh#1. 存储引擎\|存储 §1]] |
+| RFC 2307、SSSD | 下文 §5；配置见 [[ldap-linux-integration_zh\|VI.G.25 Linux 接入 LDAP]] |
+| OpenLDAP、Active Directory、Red Hat 与 389 DS、FreeIPA、Samba 4、Ping 与 ForgeRock | [[ldap-implementations_zh\|VI.G.04 实现与部署形态]] |
+| LMDB | [[ldap-storage-and-indexing_zh#1. 存储引擎\|VI.G.08 存储 §1]] |
 | OpenID Connect、SCIM 2.0、Entra ID | 下文 §6 |
 
 ## 2. X.500 与它留下的数据模型
@@ -65,8 +65,8 @@ X.500 设计得很完整：客户端（DUA）用 DAP 协议访问服务器（DSA
 | DSA | 存数据的服务器 | 就是 LDAP 服务器 |
 | DUA | 访问目录的客户端 | 就是 LDAP 客户端 |
 | DAP | 客户端访问协议，跑在 OSI 协议栈上 | 被 LDAP 取代，直接跑在 TCP/IP 上 |
-| DSP | 服务器之间转发请求（链接） | LDAP 更多用引用，让客户端自己去问（见[[ldap-distribution-and-replication_zh#2. 引用与链接\|分布 §2]]） |
-| DISP | 服务器之间复制数据 | LDAP 没有统一的复制标准，各家自己实现（见[[ldap-distribution-and-replication_zh#5. 各家怎样实现复制\|分布 §5]]） |
+| DSP | 服务器之间转发请求（链接） | LDAP 更多用引用，让客户端自己去问（见[[ldap-distribution-and-replication_zh#2. 引用与链接\|VI.G.09 分布 §2]]） |
+| DISP | 服务器之间复制数据 | LDAP 没有统一的复制标准，各家自己实现（见[[ldap-distribution-and-replication_zh#5. 各家怎样实现复制\|VI.G.09 分布 §5]]） |
 | `c=CN`、`o=公司` | 按国家和组织命名 | 后来更常用 `dc=域名` 的写法 |
 
 ## 3. LDAP 的诞生
@@ -100,29 +100,29 @@ LDAPv3 为扩展而设计，所以一直用到今天。1997 年 12 月发布的 
 
 | LDAPv3 新增 | 作用 | 例子 | 详见 |
 |---|---|---|---|
-| 控制（control） | 给已有操作加参数 | 分页、排序、代理授权 | [[ldap-protocol_zh#4. 控制与扩展操作\|协议 §4]] |
-| 扩展操作 | 定义全新的操作 | StartTLS、改密码、Who am I | [[ldap-protocol_zh#4. 控制与扩展操作\|协议 §4]] |
-| SASL 认证 | 接入任意认证机制 | Kerberos（GSSAPI）、客户端证书 | [[ldap-security_zh#2. 认证与绑定方式\|安全 §2]] |
-| 引用（referral） | 把请求指向别的服务器 | 跨分区、跨域的目录 | [[ldap-distribution-and-replication_zh#2. 引用与链接\|分布 §2]] |
-| schema 公开 | 客户端能读出服务器的 schema | RootDSE 里的 `subschemaSubentry` | [[ldap-schema-and-oids_zh#3. 服务器在哪里公开 schema\|Schema §3]] |
-| UTF-8 | 字符串统一用 UTF-8 | 中文姓名、中文部门 | [[ldap-data-model_zh#6. LDIF\|数据模型 §6]] |
+| 控制（control） | 给已有操作加参数 | 分页、排序、代理授权 | [[ldap-protocol_zh#4. 控制与扩展操作\|VI.G.06 协议 §4]] |
+| 扩展操作 | 定义全新的操作 | StartTLS、改密码、Who am I | [[ldap-protocol_zh#4. 控制与扩展操作\|VI.G.06 协议 §4]] |
+| SASL 认证 | 接入任意认证机制 | Kerberos（GSSAPI）、客户端证书 | [[ldap-security_zh#2. 认证与绑定方式\|VI.G.10 安全 §2]] |
+| 引用（referral） | 把请求指向别的服务器 | 跨分区、跨域的目录 | [[ldap-distribution-and-replication_zh#2. 引用与链接\|VI.G.09 分布 §2]] |
+| schema 公开 | 客户端能读出服务器的 schema | RootDSE 里的 `subschemaSubentry` | [[ldap-schema-and-oids_zh#3. 服务器在哪里公开 schema\|VI.G.07 Schema §3]] |
+| UTF-8 | 字符串统一用 UTF-8 | 中文姓名、中文部门 | [[ldap-data-model_zh#6. LDIF\|VI.G.13 数据模型 §6]] |
 
 ## 5. Unix 与 Linux 账号的演进
 
 从 NIS 到 LDAP，再到 SSSD。在 LDAP 之前，Unix 服务器共享账号靠的是 Sun 在 1985 年推出的 NIS（最初叫 Yellow Pages）。NIS 简单好用，但数据是平的，安全性也弱。1998 年的 RFC 2307 定义了 posixAccount、posixGroup 等 objectClass，把 `/etc/passwd`、`/etc/group` 里的信息搬进 LDAP，从此 Linux 和 Windows 可以共用一个目录。
 
-最早的 Linux 客户端是 nss_ldap 和 pam_ldap 两个模块，后来演变成 nslcd。2009 年前后 Red Hat 推出 SSSD，加入了缓存、离线登录和对 AD 的原生支持，成为今天的主流。怎样配置见 [[ldap-linux-integration_zh|Linux 接入 LDAP]]；Red Hat 在这条线上推出的 FreeIPA 见 [[ldap-implementations_zh#4. FreeIPA 与完整的身份系统|实现 §4]]。
+最早的 Linux 客户端是 nss_ldap 和 pam_ldap 两个模块，后来演变成 nslcd。2009 年前后 Red Hat 推出 SSSD，加入了缓存、离线登录和对 AD 的原生支持，成为今天的主流。怎样配置见 [[ldap-linux-integration_zh|VI.G.25 Linux 接入 LDAP]]；Red Hat 在这条线上推出的 FreeIPA 见 [[ldap-implementations_zh#4. FreeIPA 与完整的身份系统|VI.G.04 实现 §4]]。
 
 ## 6. 云时代的 LDAP
 
-LDAP 从台前退到幕后，但没有消失。Web 和 SaaS 带来了新需求：用户要在浏览器里登录几十个外部服务，应用也分布在公司网络之外。LDAP 不适合直接暴露在互联网上，于是出现了一批新标准：SAML 2.0（2005 年）负责 Web 单点登录，OAuth 2.0（2012 年）负责授权，OpenID Connect（2014 年）在 OAuth 之上加了身份层，SCIM 2.0（2015 年）负责跨系统建号和删号。它们和 LDAP 怎样分工，见 [[ldap-identity-ecosystem_zh|LDAP 在身份生态中的位置]]。
+LDAP 从台前退到幕后，但没有消失。Web 和 SaaS 带来了新需求：用户要在浏览器里登录几十个外部服务，应用也分布在公司网络之外。LDAP 不适合直接暴露在互联网上，于是出现了一批新标准：SAML 2.0（2005 年）负责 Web 单点登录，OAuth 2.0（2012 年）负责授权，OpenID Connect（2014 年）在 OAuth 之上加了身份层，SCIM 2.0（2015 年）负责跨系统建号和删号。它们和 LDAP 怎样分工，见 [[ldap-identity-ecosystem_zh|VI.G.22 LDAP 在身份生态中的位置]]。
 
-微软的云目录 Entra ID（2023 年前叫 Azure AD）对外提供的是 Microsoft Graph API 以及 OIDC、SAML，而不是 LDAP。需要 LDAP 的老应用搬上云时，可以用 Entra Domain Services、AWS Managed Microsoft AD 这类托管服务，或者 JumpCloud、Google Secure LDAP 这类目录即服务（见[[ldap-implementations_zh#5. 部署形态|实现 §5]]）。
+微软的云目录 Entra ID（2023 年前叫 Azure AD）对外提供的是 Microsoft Graph API 以及 OIDC、SAML，而不是 LDAP。需要 LDAP 的老应用搬上云时，可以用 Entra Domain Services、AWS Managed Microsoft AD 这类托管服务，或者 JumpCloud、Google Secure LDAP 这类目录即服务（见[[ldap-implementations_zh#5. 部署形态|VI.G.04 实现 §5]]）。
 
 LDAP 今天的三个位置：
 
 1. **公司内部的权威数据源。** 人和组在 AD 或 LDAP 里维护，其他系统从这里同步。
-2. **身份提供方的后端。** Keycloak、Okta、Entra Connect 读 LDAP，对外讲 SAML 和 OIDC（见[[ldap-identity-providers_zh|身份提供方]]）。
+2. **身份提供方的后端。** Keycloak、Okta、Entra Connect 读 LDAP，对外讲 SAML 和 OIDC（见[[ldap-identity-providers_zh|VI.G.23 身份提供方]]）。
 3. **基础设施的直接依赖。** Linux 服务器、网络设备、数据库和大量内部工具仍然直接说 LDAP。
 
 所以今天学 LDAP，学的是企业身份体系的地基。

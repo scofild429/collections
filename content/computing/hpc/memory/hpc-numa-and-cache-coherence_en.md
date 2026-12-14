@@ -1,11 +1,11 @@
 ---
-title: "NUMA and Cache Coherence"
+title: "II.B.02 NUMA and Cache Coherence"
 permalink: notes/hpc/hpc_numa_and_cache_coherence_en
 ---
 
-[[hpc-numa-and-cache-coherence_zh|中文版]] · [[computing/hpc/memory/index|Node memory]] · [[hpc-overview_en|HPC Overview]]
+[[hpc-numa-and-cache-coherence_zh|II.B.02 中文版]] · [[computing/hpc/memory/index|II.B.00 Node memory]] · [[hpc-overview_en|II.A.01 HPC Overview]]
 
-Where a core's data physically lives, why some memory is slower to reach than other memory, how caches stay consistent, and how to place threads and pages on Linux. The layers named here (socket, core, SMT) are defined in [[hpc-node-hardware-hierarchy_en|Node Hardware Hierarchy]]; why bandwidth matters so much is in [[hpc-peak-flops-and-roofline_en#4. Roofline: will the program reach the peak?|the roofline model]].
+Where a core's data physically lives, why some memory is slower to reach than other memory, how caches stay consistent, and how to place threads and pages on Linux. The layers named here (socket, core, SMT) are defined in [[hpc-node-hardware-hierarchy_en|II.B.01 Node Hardware Hierarchy]]; why bandwidth matters so much is in [[hpc-peak-flops-and-roofline_en#4. Roofline: will the program reach the peak?|II.A.03 the roofline model]].
 
 ## 1. UMA: Uniform Memory Access
 
@@ -41,7 +41,7 @@ Two practical consequences:
 | Consequence | Detail |
 |---|---|
 | **False sharing** | Coherence works on whole cache lines (typically 64 bytes). If two threads write *different* variables that sit in the same line, the line ping-pongs between their caches and performance collapses. Fix it by padding or aligning per-thread data to the line size. |
-| Coherence is **not synchronization** | It does not make a sequence of operations atomic or ordered; use atomics, locks, and the language's memory model for that (see [[c-posix-threads_en\|POSIX Threads]]). |
+| Coherence is **not synchronization** | It does not make a sequence of operations atomic or ordered; use atomics, locks, and the language's memory model for that (see [[c-posix-threads_en\|V.A.04 POSIX Threads]]). |
 
 ## 4. Working with NUMA in practice
 
@@ -66,4 +66,4 @@ numactl --interleave=all ./app               # spread pages across nodes (for ba
 export OMP_PLACES=cores OMP_PROC_BIND=close
 ```
 
-See [`numactl(8)`](https://man7.org/linux/man-pages/man8/numactl.8.html). Pinning for a hybrid MPI + OpenMP job under Slurm is shown in [[hpc-openmp-and-mpi_en#2. Hybrid MPI + OpenMP on Slurm|OpenMP and MPI §2]].
+See [`numactl(8)`](https://man7.org/linux/man-pages/man8/numactl.8.html). Pinning for a hybrid MPI + OpenMP job under Slurm is shown in [[hpc-openmp-and-mpi_en#2. Hybrid MPI + OpenMP on Slurm|II.C.01 OpenMP and MPI §2]].

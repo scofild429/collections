@@ -1,12 +1,12 @@
 ---
-title: "语言模型、提示词与生成控制"
+title: "I.F.02 语言模型、提示词与生成控制"
 unlisted: true
 permalink: ai/ai_engineering/prompting_and_generation_controls_zh
 ---
 
-[[prompting-and-generation-controls_en|English]] · [[artificial-intelligence/engineering/generation/index|文本生成]] · [[ai-engineering-overview_zh|AI 工程总览]]
+[[prompting-and-generation-controls_en|I.F.02 English]] · [[artificial-intelligence/engineering/generation/index|I.F.00 文本生成]] · [[ai-engineering-overview_zh|I.F.01 AI 工程总览]]
 
-在应用中使用语言模型的基础知识：这个领域从何而来，预训练和微调是什么意思，有哪些控制生成文本的参数，以及如何写提示词。模型本身如何训练见 [[artificial-intelligence/llm-training/index|LLM 训练]]。
+在应用中使用语言模型的基础知识：这个领域从何而来，预训练和微调是什么意思，有哪些控制生成文本的参数，以及如何写提示词。模型本身如何训练见 [[artificial-intelligence/llm-training/index|I.C–E.– LLM 训练]]。
 
 ## 1. 历史里程碑
 

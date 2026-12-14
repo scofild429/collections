@@ -1,14 +1,14 @@
 ---
-title: "FreeIPA Users, Groups and Access Policy"
+title: "VI.E.06 FreeIPA Users, Groups and Access Policy"
 aliases:
   - IdM access policy
   - HBAC
 permalink: infra/ssh_freeipa_and_kubernetes/freeipa_users_groups_and_policy_en
 ---
 
-[[freeipa-users-groups-and-policy_zh|中文版]] · [[security/access/freeipa/index|FreeIPA]] · [[identity-and-pki-overview_en|Identity and PKI Overview]]
+[[freeipa-users-groups-and-policy_zh|VI.E.06 中文版]] · [[security/access/freeipa/index|VI.E.00 FreeIPA]] · [[identity-and-pki-overview_en|VI.A.01 Identity and PKI Overview]]
 
-This note manages the identities in IdM (users, groups, hosts) and the policies that decide what they may do: password policy, host-based access control (HBAC), sudo rules, delegated administration, two-factor authentication, ID views and ID ranges. Everything here is stored in LDAP and replicates to every server; enrolled clients receive it through SSSD ([[freeipa-client-enrollment_en|Client Enrollment]]). The examples use the `ipa` CLI with a ticket (`kinit alice-adm`); the Web UI offers the same operations.
+This note manages the identities in IdM (users, groups, hosts) and the policies that decide what they may do: password policy, host-based access control (HBAC), sudo rules, delegated administration, two-factor authentication, ID views and ID ranges. Everything here is stored in LDAP and replicates to every server; enrolled clients receive it through SSSD ([[freeipa-client-enrollment_en|VI.E.05 Client Enrollment]]). The examples use the `ipa` CLI with a ticket (`kinit alice-adm`); the Web UI offers the same operations.
 
 > [!tip] Several values for one option
 > `ipa` does not split commas: `--users=alice,bob` means one user called "alice,bob". Repeat the option (`--users=alice --users=bob`) or use bash braces (`--users={alice,bob}`).
@@ -37,7 +37,7 @@ flowchart LR
     E -- no --> G["sudo refused"]
 ```
 
-The full flow inside SSSD, NSS and PAM is in [[linux-identity-sssd-nss-pam_en|Linux Identity: SSSD, NSS and PAM]].
+The full flow inside SSSD, NSS and PAM is in [[linux-identity-sssd-nss-pam_en|VI.I.01 Linux Identity: SSSD, NSS and PAM]].
 
 ## 2. Users
 
@@ -54,7 +54,7 @@ ipa user-find --in-groups=hpc-users --all
 
 - **Stage users** (`cn=staged users`) can be created by an external provisioning system through LDAP and activated later.
 - **Preserved users** keep their UID and history, so files they own stay attributable.
-- Lockout counters are kept per server ([[freeipa-replicas-and-topology_en#1. What replicates and what does not|replication]]).
+- Lockout counters are kept per server ([[freeipa-replicas-and-topology_en#1. What replicates and what does not|VI.E.04 replication]]).
 
 ## 3. Groups
 
@@ -67,7 +67,7 @@ ipa group-add-member-manager hpc-users --users=carol      # carol may manage the
 ipa group-show hpc-users
 ```
 
-How membership is stored in LDAP (`member` and `memberOf`), nested groups and the kinds of group in general are in [[ldap-users-and-groups_en#2. Membership is a reference|LDAP Users and Groups, sections 2 to 5]].
+How membership is stored in LDAP (`member` and `memberOf`), nested groups and the kinds of group in general are in [[ldap-users-and-groups_en#2. Membership is a reference|VI.G.16 LDAP Users and Groups, sections 2 to 5]].
 
 **Automatic membership** (automember) puts new entries into groups by attribute:
 
@@ -79,7 +79,7 @@ ipa automember-add-condition --type=hostgroup compute --key=fqdn --inclusive-reg
 ipa automember-rebuild --type=hostgroup --hosts=node01.idm.example.com   # apply to existing entries
 ```
 
-The Kubernetes node host group uses exactly this ([[freeipa-client-enrollment_en#3.3 IdM objects (once)|Client Enrollment §3.3]]).
+The Kubernetes node host group uses exactly this ([[freeipa-client-enrollment_en#3.3 IdM objects (once)|VI.E.05 Client Enrollment §3.3]]).
 
 ## 4. Hosts and host groups
 
@@ -105,13 +105,13 @@ ipa pwpolicy-find
 - Extra checks (`--maxrepeat`, `--maxsequence`, `--dictcheck`, `--usercheck`) use libpwquality.
 - An expiry date is computed when a password is set, so set the policy before creating users.
 - The Expiring Password Notification tool (`ipa-client-epn` package, `ipa-epn.timer`) emails users before their passwords expire.
-- The policy is enforced by LDAP and Kerberos together ([[freeipa-ldap-and-kerberos_en|LDAP and Kerberos]]).
+- The policy is enforced by LDAP and Kerberos together ([[freeipa-ldap-and-kerberos_en|VI.E.07 LDAP and Kerberos]]).
 
 ## 6. Host-based access control (HBAC)
 
 HBAC decides **who may log in to which hosts through which services** (`sshd`, `login`, `sudo`, `su`, `gdm` …). SSSD evaluates the rules on the client, in the PAM *account* step.
 
-Our domain was installed with `--no-hbac-allow`, so nobody may log in until a rule allows it; the `allow_admins` rule was created on day 1 ([[freeipa-server-installation_en#6. Day-1 settings|Server Installation §6]]). A domain installed without that option has `allow_all`, which lets everyone in everywhere: replace it as in step 4.
+Our domain was installed with `--no-hbac-allow`, so nobody may log in until a rule allows it; the `allow_admins` rule was created on day 1 ([[freeipa-server-installation_en#6. Day-1 settings|VI.E.03 Server Installation §6]]). A domain installed without that option has `allow_all`, which lets everyone in everywhere: replace it as in step 4.
 
 ```bash
 # 1. Admins everywhere (day-1 rule)
@@ -195,7 +195,7 @@ ipa user-mod alice --user-auth-type=idp --idp=keycloak --idp-user-id=alice@examp
 - Listing several types (`--user-auth-type=password --user-auth-type=otp`) lets the user choose either.
 - Require OTP for the `admins` group at least; keep the break-glass `admin` account's password offline.
 - Rocky 10.2+ can offer a choice of mechanisms on the GDM login screen (Technology Preview).
-- How Keycloak relates to IdM in the opposite direction (Keycloak federating users *from* IdM) is in [[sso-and-keycloak_en|SSO and Keycloak]].
+- How Keycloak relates to IdM in the opposite direction (Keycloak federating users *from* IdM) is in [[sso-and-keycloak_en|VI.H.02 SSO and Keycloak]].
 
 ## 10. ID views
 
@@ -218,6 +218,6 @@ sudo ipa-idrange-fix                 # finds users/groups outside every range an
 ipa subid-generate --owner=alice     # subordinate UIDs/GIDs for rootless Podman
 ```
 
-- Our range is `1000000`–`1199999` ([[freeipa-overview-and-planning_en#5.1 Installer settings (ipa-server-install options)|parameter sheet]]). It must not overlap local UIDs, other directories or existing file owners on shared storage.
+- Our range is `1000000`–`1199999` ([[freeipa-overview-and-planning_en#5.1 Installer settings (ipa-server-install options)|VI.E.01 parameter sheet]]). It must not overlap local UIDs, other directories or existing file owners on shared storage.
 - A server receives its share of the range (DNA range) when it first creates an entry. Before removing the only server with a DNA range, create a test user on another server.
 - UIDs up to 2³²−2 are possible, but only after `ipa config-mod --addattr ipaconfigstring=SubID:Disable` and removing the subordinate-ID range: otherwise the upper half of the 32-bit space is reserved for subordinate IDs.

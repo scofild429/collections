@@ -1,13 +1,13 @@
 ---
-title: "FreeIPA Operations: Services, Web UI, Backup, Monitoring, Updates and Troubleshooting"
+title: "VI.E.10 FreeIPA Operations: Services, Web UI, Backup, Monitoring, Updates and Troubleshooting"
 aliases:
   - IdM operations
 permalink: infra/ssh_freeipa_and_kubernetes/freeipa_operations_en
 ---
 
-[[freeipa-operations_zh|中文版]] · [[security/access/freeipa/index|FreeIPA]] · [[identity-and-pki-overview_en|Identity and PKI Overview]]
+[[freeipa-operations_zh|VI.E.10 中文版]] · [[security/access/freeipa/index|VI.E.00 FreeIPA]] · [[identity-and-pki-overview_en|VI.A.01 Identity and PKI Overview]]
 
-Day-2 work on the IdM servers of `idm.example.com`: controlling the services, reaching the Web UI, backing up and restoring, monitoring, applying updates, automating with Ansible, and troubleshooting. Certificate-specific operations (renewal, `ipa-cert-fix`, expiry monitoring) are in [[freeipa-certificate-authority_en|Certificate Authority]]; adding and removing servers is in [[freeipa-replicas-and-topology_en|Replicas and Topology]].
+Day-2 work on the IdM servers of `idm.example.com`: controlling the services, reaching the Web UI, backing up and restoring, monitoring, applying updates, automating with Ansible, and troubleshooting. Certificate-specific operations (renewal, `ipa-cert-fix`, expiry monitoring) are in [[freeipa-certificate-authority_en|VI.E.08 Certificate Authority]]; adding and removing servers is in [[freeipa-replicas-and-topology_en|VI.E.04 Replicas and Topology]].
 
 ## 1. Services: start, stop, status
 
@@ -82,7 +82,7 @@ The FQDN rule exists because the server redirects other host names to its FQDN, 
 
 - **Password form:** `alice-adm` (or `admin`) with the password, plus the OTP code if two-factor is enabled. Regular users see their self-service page (password, SSH keys, OTP tokens).
 - **Kerberos single sign-on:** `kinit alice-adm`, then in Firefox set `about:config` → `network.negotiate-auth.trusted-uris` = `.idm.example.com`; Chrome/Chromium: start with `--auth-server-allowlist="*.idm.example.com"`. If the snap sandbox blocks it, use the password form.
-- **Import the root CA into Firefox:** after checking the fingerprint ([[freeipa-certificate-authority_en#5. Bootstrap trust in the IdM CA|bootstrap trust]]), Settings → Privacy & Security → Certificates → View Certificates → Authorities → Import, and tick "Trust this CA to identify websites".
+- **Import the root CA into Firefox:** after checking the fingerprint ([[freeipa-certificate-authority_en#5. Bootstrap trust in the IdM CA|VI.E.08 bootstrap trust]]), Settings → Privacy & Security → Certificates → View Certificates → Authorities → Import, and tick "Trust this CA to identify websites".
 
 **From outside the infrastructure network**, use a SOCKS proxy through the bastion, so the browser still talks to the real FQDN on port 443:
 
@@ -123,7 +123,7 @@ A port forward such as `ssh -L 8443:ipa01.idm.example.com:443` does **not** work
 - A backup restores only on a host with the **same host name, IP address and FreeIPA version**: take a new full backup after every IdM package update.
 - `ipa-backup` refuses to run on a server that lacks a role used in the domain (CA, DNS, KRA), because such a backup could not restore the whole domain. Any of our three servers has every role; add the KRA to the backup host if you install it.
 - A **full** backup is as sensitive as the CA itself: always encrypt it and restrict access.
-- A dedicated **hidden replica** with every role is a good backup host, because stopping its services affects no client ([[freeipa-replicas-and-topology_en#4.1 Replica variants|hidden replica]]).
+- A dedicated **hidden replica** with every role is a good backup host, because stopping its services affects no client ([[freeipa-replicas-and-topology_en#4.1 Replica variants|VI.E.04 hidden replica]]).
 - If `/tmp` is too small: `TMPDIR=/srv/ipa-backup-tmp ipa-backup` as root. Uninstalling IdM does not delete backups.
 
 ### 3.3 One-time setup on ipa03
@@ -140,7 +140,7 @@ gpg --armor --export-secret-keys > /root/idm-backup-secret-key.asc
 exit
 ```
 
-Store `/root/idm-backup-secret-key.asc` with the passphrase (password manager or offline media: [[freeipa-overview-and-planning_en#5.2 Management accounts and passwords|parameter sheet]] row 6), then remove it from the server: `sudo shred -u /root/idm-backup-secret-key.asc`.
+Store `/root/idm-backup-secret-key.asc` with the passphrase (password manager or offline media: [[freeipa-overview-and-planning_en#5.2 Management accounts and passwords|VI.E.01 parameter sheet]] row 6), then remove it from the server: `sudo shred -u /root/idm-backup-secret-key.asc`.
 
 **Off-site copy.** Create a root SSH key on `ipa03` (`sudo ssh-keygen -t ed25519`), authorise it on `backup01` for a restricted user, then install the copy script:
 
@@ -226,8 +226,8 @@ Before a risky change, back up by hand: `sudo -i`, then `GNUPGHOME=/root/ipa-bac
 
 | Situation | Response |
 |---|---|
-| One server lost or broken | Do **not** restore. From a healthy server, `ipa server-del HOST`; reinstall it as a new replica; republish DNS ([[freeipa-replicas-and-topology_en\|Replicas]]) |
-| The CA renewal server lost | Make another CA server the renewal server and CRL publisher ([[freeipa-certificate-authority_en#4. The CA renewal server and the CRL publisher\|CA §4]]), `ipa server-del`, install a replacement CA replica |
+| One server lost or broken | Do **not** restore. From a healthy server, `ipa server-del HOST`; reinstall it as a new replica; republish DNS ([[freeipa-replicas-and-topology_en\|VI.E.04 Replicas]]) |
+| The CA renewal server lost | Make another CA server the renewal server and CRL publisher ([[freeipa-certificate-authority_en#4. The CA renewal server and the CRL publisher\|VI.E.08 CA §4]]), `ipa server-del`, install a replacement CA replica |
 | Several servers lost | If the renewal server survived, replace the others in any order; otherwise promote a surviving CA server to renewal server first |
 | A bad change replicated everywhere | Data restore on `ipa03`, then re-initialise the other servers from it |
 | Every server (or every CA server) lost | Rebuild `ipa03` (same name, IP and package versions), full restore, then install new replicas from it |
@@ -279,7 +279,7 @@ It needs no Kerberos ticket. It checks services, replication, certificate validi
 | Signal | Command / source | Alert when |
 |---|---|---|
 | Service state | `ipactl status`, systemd | Any component not running |
-| Certificate tracking | `getcert list` | Any status other than `MONITORING`; expiry < 30 days ([[freeipa-certificate-authority_en#14. Monitoring expiry\|CA §14]]) |
+| Certificate tracking | `getcert list` | Any status other than `MONITORING`; expiry < 30 days ([[freeipa-certificate-authority_en#14. Monitoring expiry\|VI.E.08 CA §14]]) |
 | Replication | Healthcheck (`ds.replication`), `ipa-replica-manage list -v`, `dsconf … replication monitor` | Agreement errors; growing lag |
 | Topology | `ipa topologysuffix-verify domain` and `ca` | Disconnected servers |
 | CA roles | `ipa config-show`, `ipa-crlgen-manage status` | No renewal server; not exactly one CRL publisher |
@@ -293,7 +293,7 @@ It needs no Kerberos ticket. It checks services, replication, certificate validi
 |---|---|
 | Server / replica / client installation | `/var/log/ipaserver-install.log`, `/var/log/ipareplica-install.log`, `/var/log/ipaclient-install.log` |
 | Upgrades | `/var/log/ipaupgrade.log` |
-| Directory Server | `/var/log/dirsrv/slapd-IDM-EXAMPLE-COM/{access,errors,audit}` ([[freeipa-ldap-and-kerberos_en#9. Logs, auditing and the 389-ds tools\|LDAP §9]]) |
+| Directory Server | `/var/log/dirsrv/slapd-IDM-EXAMPLE-COM/{access,errors,audit}` ([[freeipa-ldap-and-kerberos_en#9. Logs, auditing and the 389-ds tools\|VI.E.07 LDAP §9]]) |
 | Kerberos | `/var/log/krb5kdc.log`, `/var/log/kadmind.log` |
 | Web UI / API | `/var/log/httpd/error_log`, `/var/log/httpd/access_log` |
 | CA (Dogtag) | `/var/log/pki/pki-tomcat/ca/` (`debug.*`, `transactions`, `system`); ACME in `/var/log/pki/pki-tomcat/acme/` |
@@ -318,9 +318,9 @@ sudo ipactl status && sudo ipa-healthcheck --failures-only --output-type human
 - Update servers **one at a time** and wait **at least 10 minutes** between servers, so post-upgrade changes replicate before the next server changes data. Then take a new full backup (section 3.2).
 - Red Hat supports IdM updates only from the previous minor release (e.g. 10.2 → 10.3). Keep servers current; if one has fallen further behind, step through the intermediate release (Rocky keeps old minor releases under `dl.rockylinux.org/vault/rocky/`) or replace it with a fresh replica.
 - **Downgrading IdM is not supported.** Take a snapshot or backup first.
-- IdM servers have no in-place major-release upgrade. A future major release is adopted **by replication**: add replicas on the new release, move the CA renewal and CRL roles to one of them, re-point anything hard-coded, then remove the old servers ([[freeipa-replicas-and-topology_en#7. Remove or replace a server|replace a server]]).
+- IdM servers have no in-place major-release upgrade. A future major release is adopted **by replication**: add replicas on the new release, move the CA renewal and CRL roles to one of them, re-point anything hard-coded, then remove the old servers ([[freeipa-replicas-and-topology_en#7. Remove or replace a server|VI.E.04 replace a server]]).
 - To copy IdM data between separate deployments (for example staging → production), use `ipa-migrate` (`man ipa-migrate`).
-- Rocky 10 behaviour that differs from older guides (LMDB, no NIS, no enumeration, DH-only PKINIT, RSNv3) is listed in [[freeipa-overview-and-planning_en#2. What Rocky Linux 10 ships|Overview §2]].
+- Rocky 10 behaviour that differs from older guides (LMDB, no NIS, no enumeration, DH-only PKINIT, RSNv3) is listed in [[freeipa-overview-and-planning_en#2. What Rocky Linux 10 ships|VI.E.01 Overview §2]].
 
 ## 7. Automating with Ansible
 
@@ -335,7 +335,7 @@ ls /usr/share/doc/ansible-freeipa/playbooks/        # install-server.yml, instal
 
 Use fully qualified names (`freeipa.ansible_freeipa.ipaserver`, `freeipa.ansible_freeipa.ipauser`, …): on Rocky 10 the package installs only the collection.
 
-`inventory/idm.yml` (the server variables are those of [[freeipa-overview-and-planning_en#5.3 The same values as Ansible variables|Overview §5.3]], in `group_vars/ipaserver.yml`):
+`inventory/idm.yml` (the server variables are those of [[freeipa-overview-and-planning_en#5.3 The same values as Ansible variables|VI.E.01 Overview §5.3]], in `group_vars/ipaserver.yml`):
 
 ```yaml
 all:
@@ -388,18 +388,18 @@ ansible-playbook -i inventory/idm.yml install-idm.yml --ask-vault-pass
 ```
 
 - Unlike `ipa-server-install`, the `ipaserver` role opens the firewall services itself (in `ipaserver_firewalld_zone`).
-- With external DNS, the playbook does not publish the SRV/TXT/`ipa-ca` records: run `ipa dns-update-system-records --dry-run` afterwards and publish them ([[freeipa-dns-records_en|DNS Records]]).
-- Clients are enrolled with the `ipaclient` role: [[freeipa-client-enrollment_en#3.4 Option A: Ansible, all nodes at once|Client Enrollment §3.4]].
+- With external DNS, the playbook does not publish the SRV/TXT/`ipa-ca` records: run `ipa dns-update-system-records --dry-run` afterwards and publish them ([[freeipa-dns-records_en|VI.E.02 DNS Records]]).
+- Clients are enrolled with the `ipaclient` role: [[freeipa-client-enrollment_en#3.4 Option A: Ansible, all nodes at once|VI.E.05 Client Enrollment §3.4]].
 - Modules such as `ipauser`, `ipagroup`, `ipahbacrule`, `ipasudorule`, `ipadnsrecord` and `ipacert` manage day-2 configuration; Rocky 10.3 adds a read-only `query` state for `ipauser` and `ipagroup`. The `ipabackup` role creates, copies and restores backups.
 
 ## 8. Troubleshooting
 
 | Symptom | Likely cause | Check / fix |
 |---|---|---|
-| Installer: host name resolves to `127.x` or another IP | `/etc/hosts` or DNS wrong | [[freeipa-server-installation_en#1.2 Base OS checklist\|Base OS checklist]] |
+| Installer: host name resolves to `127.x` or another IP | `/etc/hosts` or DNS wrong | [[freeipa-server-installation_en#1.2 Base OS checklist\|VI.E.03 Base OS checklist]] |
 | Installer: CLDAP or Directory Server fails to start | IPv6 disabled in the kernel | Remove `ipv6.disable=1`; `sysctl net.ipv6.conf.all.disable_ipv6=0` |
 | Installer warns about umask; replica installation later fails | umask ≠ 0022 | `umask 0022`, reinstall |
-| Installer fails at the CA step | FUTURE crypto policy, fapolicyd blocking Java, `*_proxy` variables, too little RAM | `update-crypto-policies --set DEFAULT`; fapolicyd rules; unset proxies and clean up ([[freeipa-server-installation_en#8.3 Integrated CA signed by an external CA\|pkispawn cleanup]]) |
+| Installer fails at the CA step | FUTURE crypto policy, fapolicyd blocking Java, `*_proxy` variables, too little RAM | `update-crypto-policies --set DEFAULT`; fapolicyd rules; unset proxies and clean up ([[freeipa-server-installation_en#8.3 Integrated CA signed by an external CA\|VI.E.03 pkispawn cleanup]]) |
 | `IPA server is already configured` | Leftovers from a failed attempt | `ipa-server-install --uninstall`; reinstall the OS if it keeps failing |
 | `Clock skew too great` | Time drift | `chronyc tracking`; NTP reachability |
 | Replica installation: port check fails | Firewall between servers | `ipa-replica-conncheck` output; open the ports both ways |
@@ -408,15 +408,15 @@ ansible-playbook -i inventory/idm.yml install-idm.yml --ask-vault-pass
 | User resolves but cannot log in | No HBAC rule allows it | `ipa hbactest …`; `sudo sssctl user-checks alice`; `/var/log/sssd/sssd_idm.example.com.log` |
 | `sudo` rules ignored | HBAC lacks the `sudo` service, or a stale cache | Add `sudo`/`sudo-i` to an HBAC rule; `sudo sss_cache -E` |
 | A change is missing on another server | Replication | `ipa-healthcheck --source ipahealthcheck.ds.replication`; `ipa-replica-manage list -v`; Directory Server `errors` log |
-| IdM does not start after long downtime; certificate errors | Expired system certificates | `ipa-cert-fix` ([[freeipa-certificate-authority_en#13. Recovering from expired certificates\|CA §13]]) |
+| IdM does not start after long downtime; certificate errors | Expired system certificates | `ipa-cert-fix` ([[freeipa-certificate-authority_en#13. Recovering from expired certificates\|VI.E.08 CA §13]]) |
 | `getcert list` shows `CA_UNREACHABLE` / `NEED_CA` | CA down, or tracking added without `-c IPA` | Check `pki-tomcatd`; re-add tracking with `-c IPA` |
 | Clients do not trust a new CA certificate | `ipa-certupdate` not run | Run it on servers, then clients; update application trust stores |
 | Web UI: Referer error or redirect | Not using the server FQDN on port 443 | Section 2.2 |
 | Browser certificate warning | Root CA not trusted by the browser | Import it (section 2.2) |
-| `ipa: ERROR: … Insufficient access` | Missing role or privilege, or the wrong ticket | `klist`; `ipa user-show alice --all \| grep -i role`; [[freeipa-users-groups-and-policy_en#8. Delegating administration (RBAC)\|RBAC]] |
+| `ipa: ERROR: … Insufficient access` | Missing role or privilege, or the wrong ticket | `klist`; `ipa user-show alice --all \| grep -i role`; [[freeipa-users-groups-and-policy_en#8. Delegating administration (RBAC)\|VI.E.06 RBAC]] |
 | "no such entry" for `--users=a,b` | Comma-separated values | Repeat the option |
-| Applications fail after restricting anonymous access | They relied on anonymous binds | System accounts; SSSD `ldap_read_rootdse` ([[freeipa-ldap-and-kerberos_en#7. Restricting anonymous access\|LDAP §7]]) |
-| Lost Directory Manager password | – | [[freeipa-ldap-and-kerberos_en#6. The Directory Manager\|LDAP §6]] (`pwdhash` + `dse.ldif` on each server) |
+| Applications fail after restricting anonymous access | They relied on anonymous binds | System accounts; SSSD `ldap_read_rootdse` ([[freeipa-ldap-and-kerberos_en#7. Restricting anonymous access\|VI.E.07 LDAP §7]]) |
+| Lost Directory Manager password | – | [[freeipa-ldap-and-kerberos_en#6. The Directory Manager\|VI.E.07 LDAP §6]] (`pwdhash` + `dse.ldif` on each server) |
 
 **Debugging switches:** `ipa -vv COMMAND`, `ipa-client-install -d`, `KRB5_TRACE=/dev/stderr kinit alice`, `sudo sssctl debug-level 9` (reproduce, then read `/var/log/sssd/`), `sudo sss_cache -E`.
 

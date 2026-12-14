@@ -1,9 +1,9 @@
 ---
-title: "LDAP Operations and Search"
+title: "VI.G.14 LDAP Operations and Search"
 permalink: ldap/ldap_operations_and_search_en
 ---
 
-[[ldap-operations-and-search_zh|中文版]] · [[security/identity/ldap/index|LDAP]] · [[ldap-overview_en|LDAP Overview]]
+[[ldap-operations-and-search_zh|VI.G.14 中文版]] · [[security/identity/ldap/index|VI.G.00 LDAP]] · [[ldap-overview_en|VI.G.01 LDAP Overview]]
 
 LDAP has only a handful of operations. Bind answers "who are you?", and Search does almost all of the reading. This note lists the operations, shows where Bind fits in an application, explains every search parameter, covers size limits and paging, and decodes the result codes, including the extra detail that Active Directory (AD) hides behind code 49.
 
@@ -20,18 +20,18 @@ LDAP has only a handful of operations. Bind answers "who are you?", and Search d
 | Extended | Extended operations such as StartTLS, Who am I (RFC 4532) and Password Modify (RFC 3062) | StartTLS for encryption; Password Modify when users change their password |
 | Unbind, Abandon | Closes the connection; abandons an operation in progress | Connection management |
 
-How these operations travel on the wire, and how controls and extended operations extend them, is in [[ldap-protocol_en|The LDAP Protocol]].
+How these operations travel on the wire, and how controls and extended operations extend them, is in [[ldap-protocol_en|VI.G.06 The LDAP Protocol]].
 
 ## 2. Bind
 
-After a successful Bind, every later operation on the connection runs with that identity; binding again switches the identity ([[ldap-protocol_en#3. Connection state, StartTLS and disconnects|Protocol §3]]). An application binds for two different reasons:
+After a successful Bind, every later operation on the connection runs with that identity; binding again switches the identity ([[ldap-protocol_en#3. Connection state, StartTLS and disconnects|VI.G.06 Protocol §3]]). An application binds for two different reasons:
 
 | Bind as | Why | Detail |
 |---|---|---|
-| Its own service account | To search for users and groups | [[ldap-app-integration_en#2. The search-then-bind login flow\|App Integration §2]] |
-| The user, with the user's DN and the password they typed | To check that password | [[ldap-app-integration_en#2. The search-then-bind login flow\|App Integration §2]] |
+| Its own service account | To search for users and groups | [[ldap-app-integration_en#2. The search-then-bind login flow\|VI.G.17 App Integration §2]] |
+| The user, with the user's DN and the password they typed | To check that password | [[ldap-app-integration_en#2. The search-then-bind login flow\|VI.G.17 App Integration §2]] |
 
-The bind methods (anonymous, simple, SASL), the bind names each server accepts, and the empty-password trap are covered in [[ldap-security_en#2. Authentication and bind methods|Security §2]] and [[ldap-security_en#3. The empty-password trap|Security §3]].
+The bind methods (anonymous, simple, SASL), the bind names each server accepts, and the empty-password trap are covered in [[ldap-security_en#2. Authentication and bind methods|VI.G.10 Security §2]] and [[ldap-security_en#3. The empty-password trap|VI.G.10 Security §3]].
 
 ## 3. Search parameters
 
@@ -39,13 +39,13 @@ The bind methods (anonymous, simple, SASL), the bind names each server accepts, 
 |---|---|---|
 | base | The entry where the search starts | `ou=People,dc=example,dc=com` |
 | scope | `base`: only the starting entry itself; `one`: only its direct children; `sub`: the starting entry and all its descendants | `sub` |
-| filter | The matching condition ([[ldap-search-filters_en\|Search Filters]]) | `(uid=zhangsan)` |
+| filter | The matching condition ([[ldap-search-filters_en\|VI.G.15 Search Filters]]) | `(uid=zhangsan)` |
 | attributes | The attributes to return. None listed returns all ordinary attributes; `+` returns the operational attributes; `1.1` returns only the DN | `cn mail entryUUID` |
 | sizeLimit, timeLimit | The most entries to return and the most seconds to spend; the server has its own upper limits | `2`, `10` |
 | derefAliases | Whether to follow alias entries | `never` |
 | controls | Extra controls, such as paging (RFC 2696) or sorting | 500 entries per page |
 
-How each scope plays out on real data is shown in [[ldap-sample-directory_en#5. How scope changes the result|Sample Directory §5]]. Searches are fastest when the filter uses indexed attributes ([[ldap-storage-and-indexing_en#2. Index types|Storage §2]]).
+How each scope plays out on real data is shown in [[ldap-sample-directory_en#5. How scope changes the result|VI.G.11 Sample Directory §5]]. Searches are fastest when the filter uses indexed attributes ([[ldap-storage-and-indexing_en#2. Index types|VI.G.08 Storage §2]]).
 
 ## 4. Size limits and paging
 
@@ -70,7 +70,7 @@ sequenceDiagram
   S-->>App: The last entries, plus an empty cookie
 ```
 
-The OID of the paging control is listed in [[ldap-protocol_en#4. Controls and extended operations|Protocol §4]].
+The OID of the paging control is listed in [[ldap-protocol_en#4. Controls and extended operations|VI.G.06 Protocol §4]].
 
 ## 5. Result codes
 
@@ -78,9 +78,9 @@ The OID of the paging control is listed in [[ldap-protocol_en#4. Controls and ex
 |---|---|---|
 | 0 | success | Success |
 | 4 | sizeLimitExceeded | More results than the limit allows; use paging (§4) |
-| 10 | referral | A search across AD domains; turn off automatic referral chasing, or use the Global Catalog ([[ldap-distribution-and-replication_en#3. Active Directory partitions and the Global Catalog\|Distribution §3]]) |
+| 10 | referral | A search across AD domains; turn off automatic referral chasing, or use the Global Catalog ([[ldap-distribution-and-replication_en#3. Active Directory partitions and the Global Catalog\|VI.G.09 Distribution §3]]) |
 | 32 | noSuchObject | The base DN is wrong, or you have no permission to see it |
-| 34 | invalidDNSyntax | The DN is malformed, for example a comma that was not escaped ([[ldap-data-model_en#5. Rules for working with DNs\|Data Model §5]]) |
+| 34 | invalidDNSyntax | The DN is malformed, for example a comma that was not escaped ([[ldap-data-model_en#5. Rules for working with DNs\|VI.G.13 Data Model §5]]) |
 | 49 | invalidCredentials | Wrong password, unknown user, or a locked or expired account |
 | 50 | insufficientAccessRights | The service account lacks the permission |
 | 53 | unwillingToPerform | The server refuses, for example to change a password over an unencrypted connection |

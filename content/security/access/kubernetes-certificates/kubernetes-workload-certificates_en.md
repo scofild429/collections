@@ -1,16 +1,16 @@
 ---
-title: "Kubernetes: Workload Certificates from the FreeIPA CA"
+title: "VI.F.02 Kubernetes: Workload Certificates from the FreeIPA CA"
 aliases:
   - Kubernetes Workload Certificates
   - Ingress certificate from FreeIPA
 permalink: infra/ssh_freeipa_and_kubernetes/kubernetes_workload_certificates_en
 ---
 
-[[kubernetes-workload-certificates_zh|中文版]] · [[security/access/kubernetes-certificates/index|Kubernetes certificates]] · [[identity-and-pki-overview_en|Identity and PKI Overview]]
+[[kubernetes-workload-certificates_zh|VI.F.02 中文版]] · [[security/access/kubernetes-certificates/index|VI.F.00 Kubernetes certificates]] · [[identity-and-pki-overview_en|VI.A.01 Identity and PKI Overview]]
 
-[[kubernetes-trust-freeipa-ca_en|Trusting the FreeIPA CA]] covers a Pod that is a TLS **client** of FreeIPA. This note reverses the roles: a service running *in* Kubernetes is the TLS **server** and needs its own certificate issued by the IdM CA. This is optional; Pods do not need it to reach FreeIPA.
+[[kubernetes-trust-freeipa-ca_en|VI.F.01 Trusting the FreeIPA CA]] covers a Pod that is a TLS **client** of FreeIPA. This note reverses the roles: a service running *in* Kubernetes is the TLS **server** and needs its own certificate issued by the IdM CA. This is optional; Pods do not need it to reach FreeIPA.
 
-![FreeIPA CA to Kubernetes workflow (A3). Phase 8 (the workload gets its own certificate) and the lifecycle loop on the right of band B are the subject of this note](freeipa_ca_kubernetes_workflow_a3.svg)
+![VI.E.09 FreeIPA CA to Kubernetes workflow (A3). Phase 8 (the workload gets its own certificate) and the lifecycle loop on the right of band B are the subject of this note](freeipa_ca_kubernetes_workflow_a3.svg)
 
 Example: application `app.idm.example.com`, served by an Ingress controller at `192.168.1.80`, backed by Service `my-app` (port 80) in namespace `pki-demo`; the verified CA file is `./freeipa-ca.crt`.
 
@@ -59,11 +59,11 @@ openssl req -in app.csr -noout -verify -text
 | `-addext 'subjectAltName=DNS:…'` | Requested SAN; clients match the hostname against the SAN |
 | `req -verify -text` | Checks the CSR's self-signature (proof of possession) and prints it |
 
-The key is unencrypted, so its file permissions and where it is stored are its only protection. Never commit it to Git, and never send it to the CA. What a CSR is: [[pki-and-x509-certificates_en|PKI and X.509]].
+The key is unencrypted, so its file permissions and where it is stored are its only protection. Never commit it to Git, and never send it to the CA. What a CSR is: [[pki-and-x509-certificates_en|VI.A.04 PKI and X.509]].
 
 ## 3. Authorise the name and issue
 
-The ingress name must resolve first (an A record pointing at `192.168.1.80`, published as in [[freeipa-dns-records_en#3. Host records: A and PTR|DNS records]]). Then, with an IdM ticket, register the logical host and service once and request the certificate. This is the CSR path of [[freeipa-certificate-authority_en#6.2 From a CSR|CA §6.2]], applied to an ingress name:
+The ingress name must resolve first (an A record pointing at `192.168.1.80`, published as in [[freeipa-dns-records_en#3. Host records: A and PTR|VI.E.02 DNS records]]). Then, with an IdM ticket, register the logical host and service once and request the certificate. This is the CSR path of [[freeipa-certificate-authority_en#6.2 From a CSR|VI.E.08 CA §6.2]], applied to an ingress name:
 
 ```bash
 kinit alice-adm
@@ -86,7 +86,7 @@ ipa cert-request app.csr \
 
 - The host and service entries **authorise the name**; they do not make the ingress controller or a Pod an enrolled IdM host.
 - For an existing entry use `ipa host-show` / `ipa service-show` instead of adding it again.
-- If issuance is refused, check the principal, the host entry, the profile and the CA ACL ([[freeipa-certificate-authority_en#7. Certificate profiles and CA ACLs|profiles and CA ACLs]]); never loosen the policy to force it through.
+- If issuance is refused, check the principal, the host entry, the profile and the CA ACL ([[freeipa-certificate-authority_en#7. Certificate profiles and CA ACLs|VI.E.08 profiles and CA ACLs]]); never loosen the policy to force it through.
 - For recurring issuance, use a delegated role rather than an admin account (section 6.1).
 
 **Verify** in the key's workspace, both the trust and the name:
@@ -226,11 +226,11 @@ ipa-getcert request -K HTTP/app.idm.example.com -D app.idm.example.com \
   -C "/usr/local/sbin/push-app-tls"      # your script: kubectl apply the Secret
 ```
 
-The `ipa-getcert` options are explained in [[freeipa-certificate-authority_en#6.1 A service on an enrolled host (certmonger)|CA §6.1]]. The post-save script needs a narrowly scoped kubeconfig that can update only that one Secret.
+The `ipa-getcert` options are explained in [[freeipa-certificate-authority_en#6.1 A service on an enrolled host (certmonger)|VI.E.08 CA §6.1]]. The post-save script needs a narrowly scoped kubeconfig that can update only that one Secret.
 
 ### 6.2 FreeIPA ACME and cert-manager
 
-Enable ACME on IdM ([[freeipa-certificate-authority_en#9. ACME|CA §9]]) and check the directory from the admin host:
+Enable ACME on IdM ([[freeipa-certificate-authority_en#9. ACME|VI.E.08 CA §9]]) and check the directory from the admin host:
 
 ```bash
 curl --cacert ./freeipa-ca.crt https://ipa-ca.idm.example.com/acme/directory
@@ -281,7 +281,7 @@ spec:
 |---|---|---|
 | Workload leaf near expiry | Re-issue (or let certmonger/cert-manager do it), `kubectl apply` the Secret, reload the server | No |
 | Workload key compromised | Revoke the certificate, new key and certificate, investigate | No |
-| IdM CA certificate renewed or replaced | Follow [[freeipa-certificate-authority_en#11. The CA certificate's own life cycle\|CA life cycle]] | Yes, in every trust copy ([[kubernetes-trust-freeipa-ca_en#8. Rotating the CA bundle\|rotation]]) |
+| IdM CA certificate renewed or replaced | Follow [[freeipa-certificate-authority_en#11. The CA certificate's own life cycle\|VI.E.08 CA life cycle]] | Yes, in every trust copy ([[kubernetes-trust-freeipa-ca_en#8. Rotating the CA bundle\|VI.F.01 rotation]]) |
 
 ```bash
 # Alarm at 30 days for a leaf you track yourself
@@ -294,7 +294,7 @@ ipa cert-find --subject=app.idm.example.com
 ipa cert-revoke 0x1F4A9C3D --revocation-reason=1     # 1 = keyCompromise, 4 = superseded
 ```
 
-Revocation reason codes and how revocation is published: [[freeipa-certificate-authority_en#6.3 Find, export, revoke|CA §6.3]]. Most ingress controllers reload a changed Secret on their own; a Pod that reads `tls.crt` at start-up needs `kubectl rollout restart`.
+Revocation reason codes and how revocation is published: [[freeipa-certificate-authority_en#6.3 Find, export, revoke|VI.E.08 CA §6.3]]. Most ingress controllers reload a changed Secret on their own; a Pod that reads `tls.crt` at start-up needs `kubectl rollout restart`.
 
 ## 8. Troubleshooting
 
@@ -307,7 +307,7 @@ Revocation reason codes and how revocation is published: [[freeipa-certificate-a
 | Browser shows the ingress default certificate | Ingress `tls.hosts`/`secretName` or Gateway hostname mismatch | Check the Ingress/Gateway events and the Secret name and namespace |
 | cert-manager `Order` stuck pending | ACME challenge not reachable | From an IdM server, fetch the challenge URL; check DNS, firewall and solver class |
 | cert-manager: `x509: certificate signed by unknown authority` to the directory | Missing `caBundle` | Put the base64 of the verified CA into the `ClusterIssuer` |
-| Clients fail with error 20 / 19 | Client does not trust the IdM CA | Give clients the CA ([[kubernetes-trust-freeipa-ca_en#9. Troubleshooting\|trust troubleshooting]]) |
+| Clients fail with error 20 / 19 | Client does not trust the IdM CA | Give clients the CA ([[kubernetes-trust-freeipa-ca_en#9. Troubleshooting\|VI.F.01 trust troubleshooting]]) |
 
 ## 9. References
 

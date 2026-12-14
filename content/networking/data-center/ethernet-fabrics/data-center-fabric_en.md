@@ -1,11 +1,11 @@
 ---
-title: "Data Center Fabric: Leaf-Spine, ECMP, Oversubscription and Incast"
+title: "IV.J.02 Data Center Fabric: Leaf-Spine, ECMP, Oversubscription and Incast"
 permalink: infra/rdma_and_roce/data_center_fabric_en
 ---
 
-[[data-center-fabric_zh|中文版]] · [[networking/data-center/ethernet-fabrics/index|Ethernet fabrics]] · [[rdma-roce-overview_en|RDMA and RoCE Overview]]
+[[data-center-fabric_zh|IV.J.02 中文版]] · [[networking/data-center/ethernet-fabrics/index|IV.J.00 Ethernet fabrics]] · [[rdma-roce-overview_en|IV.K.01 RDMA and RoCE Overview]]
 
-This note moves from one switch to the whole network: how AI/HPC clusters connect many servers with a leaf-spine fabric, how ECMP spreads traffic over its paths, and where congestion comes from — oversubscription, hotspots and incast. How a single switch queues packets is in [[ethernet-switch-internals_en|Inside an Ethernet Switch]]; how the network reacts to congestion is in [[roce-congestion-control_en|RoCE Congestion Control]]. How the rest of a site network is planned, with addresses, VLANs, gateways and firewalls, is in [[site-network-design_en|Site Network Design]].
+This note moves from one switch to the whole network: how AI/HPC clusters connect many servers with a leaf-spine fabric, how ECMP spreads traffic over its paths, and where congestion comes from — oversubscription, hotspots and incast. How a single switch queues packets is in [[ethernet-switch-internals_en|IV.J.01 Inside an Ethernet Switch]]; how the network reacts to congestion is in [[roce-congestion-control_en|IV.K.05 RoCE Congestion Control]]. How the rest of a site network is planned, with addresses, VLANs, gateways and firewalls, is in [[site-network-design_en|IV.D.01 Site Network Design]].
 
 ## 1. North-south and east-west traffic
 
@@ -55,7 +55,7 @@ Flow C → Spine 3
 Flow D → Spine 4
 ```
 
-The usual method hashes header fields — source IP, destination IP, source port, destination port, protocol — and uses the result to choose a path. All packets of one flow hash the same way, so a flow normally stays on one path and its packets are not reordered; many flows together use many paths. RoCEv2 makes this work by putting flow entropy into the UDP source port; see [[roce-protocol-and-packet-format_en#6. UDP source port: entropy for ECMP|RoCE Protocol, §6]].
+The usual method hashes header fields — source IP, destination IP, source port, destination port, protocol — and uses the result to choose a path. All packets of one flow hash the same way, so a flow normally stays on one path and its packets are not reordered; many flows together use many paths. RoCEv2 makes this work by putting flow entropy into the UDP source port; see [[roce-protocol-and-packet-format_en#6. UDP source port: entropy for ECMP|IV.K.04 RoCE Protocol, §6]].
 
 **ECMP is a path selection mechanism, not a congestion feedback controller.** It does not guarantee an even spread at every moment, and it does not tell senders to slow down.
 
@@ -118,7 +118,7 @@ Node 2 ─┤
 Node 8 ─┘
 ```
 
-If eight nodes each send at 400G to a receiver with a single 400G port, 3.2 Tbit/s of instantaneous demand meets a 400G egress. The last hop backs up even if the fabric has no oversubscription at all: the queue grows at 2.8 Tbit/s, about 3.5 MB every 10 μs (see the queue model in [[ethernet-switch-internals_en#7. Buffers and queues|Inside an Ethernet Switch, §7]]).
+If eight nodes each send at 400G to a receiver with a single 400G port, 3.2 Tbit/s of instantaneous demand meets a 400G egress. The last hop backs up even if the fabric has no oversubscription at all: the queue grows at 2.8 Tbit/s, about 3.5 MB every 10 μs (see the queue model in [[ethernet-switch-internals_en#7. Buffers and queues|IV.J.01 Inside an Ethernet Switch, §7]]).
 
 ```text
 many flows → one egress port → egress queue builds up
@@ -157,7 +157,7 @@ traffic demand > capacity of some egress
    → if the growth is too fast: PFC pauses that priority on the upstream link
 ```
 
-How these mechanisms work and how they are tuned is in [[roce-congestion-control_en|RoCE Congestion Control]].
+How these mechanisms work and how they are tuned is in [[roce-congestion-control_en|IV.K.05 RoCE Congestion Control]].
 
 ## 10. Common misconceptions
 

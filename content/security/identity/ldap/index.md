@@ -1,75 +1,37 @@
 ---
-title: "LDAP"
+title: "VI.G.00 LDAP"
 permalink: ldap/index
+cssclasses: [reading-index]
 ---
 
-Applications, operating systems and identity providers use LDAP to look up people and groups in a company directory and check passwords. Work through one example directory from the first search to a production login.
+Applications, operating systems and identity providers use LDAP to look up people and groups in a company directory and check passwords. Work through one example directory from the first search to a production login. See how LDAP shares the work with Kerberos, RADIUS, SAML, OIDC and SCIM.
 
-The later notes show how LDAP shares the work with Kerberos, RADIUS, SAML, OIDC and SCIM.
-
-中文：从 [[ldap-overview_zh|LDAP 总览]] 开始；每篇笔记顶部都有中文版链接。
-
-Start with [[ldap-overview_en|LDAP Overview]]: where the directory sits in company IT, five ideas to keep in mind, and a reading order through the notes below, with short paths for common tasks.
-
-Open <a href="ldap-guide.htm" data-router-ignore>LDAP 全面指南</a> for the original Chinese guide, including its interactive directory tree and search simulator.
-
-## Foundations
-
-What a directory is, where LDAP came from, and which products implement it.
-
-1. [[ldap-directory-concepts_en|What LDAP and a Directory Are]] — one shared directory instead of an account table in every system, and LDAP as the protocol that reaches it.
-2. [[ldap-history_en|History of LDAP]] — from X.500 and a lightweight gateway to LDAPv3, Unix accounts and today's cloud identity platforms.
-3. [[ldap-implementations_en|Implementations and Deployment Options]] — Active Directory, OpenLDAP, 389 DS and FreeIPA, and six ways to run a directory.
-
-## Design and internals
-
-How the protocol and the server work underneath. Read these to understand why LDAP behaves the way it does.
-
-1. [[ldap-design-principles_en|Design: Four Models and Trade-offs]] — the information, naming, functional and security models, and why a directory is not a database.
-2. [[ldap-protocol_en|The LDAP Protocol]] — messages and BER encoding byte by byte, connection state, controls, extended operations and ports.
-3. [[ldap-schema-and-oids_en|Schema and OIDs]] — reading attribute and objectClass definitions, OID prefixes, and extending the schema safely.
-4. [[ldap-storage-and-indexing_en|Storage Engines and Indexes]] — LMDB, ESE and Berkeley DB, and the indexes that keep filters fast.
-5. [[ldap-distribution-and-replication_en|Distribution and Replication]] — splitting the tree across servers, referrals and chaining, the AD Global Catalog, and replication.
-6. [[ldap-security_en|Security]] — bind methods, the empty-password trap, TLS, password storage and policy, and access control.
-
-## Working with directory data
-
-The entries, searches and groups that every integration reads. All of them are shown on the same example directory.
-
-1. [[ldap-sample-directory_en|The Example Directory]] — the twelve entries behind every example, their LDIF, and preset searches with their results.
-2. [[ldap-data-model_en|Data Model]] — DNs and RDNs, attributes, objectClasses, operational attributes and LDIF.
-3. [[ldap-operations-and-search_en|Operations and Search]] — the eight operations, search parameters, size limits, paging and result codes.
-4. [[ldap-search-filters_en|Search Filters and Escaping]] — filter syntax, AD idioms, escaping user input, and filter injection.
-5. [[ldap-users-and-groups_en|Users and Groups]] — memberOf, kinds of group, nested groups, permanent IDs, account status, and AD compared with OpenLDAP.
-
-## Integrating an application
-
-From the login flow to production: what to build, how it looks in code, and what to check before launch.
-
-1. [[ldap-app-integration_en|Integrating an Application]] — choosing an approach, the search-then-bind login flow, role mapping, account lifecycle and connection settings.
-2. [[ldap-code-examples_en|Code Examples]] — the same login in Python, Java and Go, and how to test it.
-3. [[ldap-exploring-a-directory_en|Exploring a Company Directory]] — what to ask IT for, and read-only commands to find your way around.
-4. [[ldap-go-live-checklist_en|Go-Live Checklist]] — sixteen pitfalls to check before launch.
-
-## Uses and the identity ecosystem
-
-What else reads the directory, and how LDAP divides the work with the other identity protocols.
-
-1. [[ldap-use-cases_en|What Directories Are Used For]] — one employee's day, the uses by category, address books, RADIUS, certificates, and what not to store.
-2. [[ldap-identity-ecosystem_en|LDAP in the Identity Ecosystem]] — four paths into the directory, which protocol does what, and how to choose.
-3. [[ldap-identity-providers_en|Identity Providers]] — how Keycloak, Entra ID and Okta build single sign-on on top of LDAP.
-4. [[ldap-kerberos_en|Kerberos and LDAP]] — tickets, the domain controller's two roles, GSSAPI binds, SPNEGO, and troubleshooting.
-5. [[ldap-linux-integration_en|Linux and LDAP]] — POSIX accounts, sudo rules and SSH keys in the directory, and SSSD.
-6. [[ldap-software-integration_en|Connecting Common Software]] — the settings every LDAP login page asks for, and configurations for PostgreSQL, Apache and Grafana.
-7. [[ldap-provisioning-and-scim_en|Provisioning and SCIM]] — how accounts flow from HR to every SaaS, and what a SCIM request looks like.
-
-## Reference
-
-Where to go next, and every term in one place.
-
-1. [[ldap-learning-path-and-references_en|Learning Path and References]] — five stages from concepts to production, each with a check, and the primary sources.
-2. [[ldap-glossary_en|Glossary]] — every term in one line, linked to the section that explains it.
-
-## Related
-
-See [[security/access/freeipa/index|FreeIPA]] for a running domain, [[security/identity/web-sso/index|web single sign-on]] for federated login and [[security/identity/unix-identity/index|Unix identity]] for numeric IDs.
+- **[[ldap-overview_en|VI.G.01 LDAP Overview]]** — Locate the directory in company IT, learn five key ideas and choose a short path for a particular task. [[ldap-overview_zh|VI.G.01 LDAP 总览]] · 每篇笔记顶部都有中文版链接。
+- **[[ldap-directory-concepts_en|VI.G.02 What LDAP and a Directory Are]]** — See how applications use LDAP to reach a shared directory and replace separate account tables.
+- **[[ldap-history_en|VI.G.03 History of LDAP]]** — Trace LDAP from X.500 and a lightweight gateway to LDAPv3, Unix accounts and today’s cloud identity platforms.
+- **[[ldap-implementations_en|VI.G.04 Implementations and Deployment Options]]** — Compare Active Directory, OpenLDAP, 389 DS and FreeIPA across six ways to run a directory. See [[security/access/freeipa/index|VI.E.00 FreeIPA]] for a running domain.
+- **[[ldap-design-principles_en|VI.G.05 Design: Four Models and Trade-offs]]** — Use the information, naming, functional and security models to compare a directory with a database.
+- **[[ldap-protocol_en|VI.G.06 The LDAP Protocol]]** — Read a BER-encoded message byte by byte, then follow connection state, controls, extended operations and ports.
+- **[[ldap-schema-and-oids_en|VI.G.07 Schema and OIDs]]** — Read attribute and objectClass definitions, identify OID prefixes and review how to extend the schema safely.
+- **[[ldap-storage-and-indexing_en|VI.G.08 Storage Engines and Indexes]]** — Compare LMDB, ESE and Berkeley DB. Identify which indexes keep filters fast.
+- **[[ldap-distribution-and-replication_en|VI.G.09 Distribution and Replication]]** — Split the tree across servers and follow referrals, chaining, the AD Global Catalog and replication.
+- **[[ldap-security_en|VI.G.10 Security]]** — Compare bind methods and check the empty-password trap, TLS, password storage and policy, and access control.
+- **[[ldap-sample-directory_en|VI.G.11 The Example Directory]]** — Inspect the twelve entries used throughout the examples, read their LDIF and compare preset searches with their results.
+- **<a href="ldap-guide.htm" data-router-ignore>VI.G.12 LDAP 全面指南</a>** — Explore the original Chinese guide with its interactive directory tree and search simulator.
+- **[[ldap-data-model_en|VI.G.13 Data Model]]** — Read the LDIF for an entry and identify the DN, RDN, objectClasses, ordinary attributes and operational attributes.
+- **[[ldap-operations-and-search_en|VI.G.14 Operations and Search]]** — Review the eight operations, set search parameters and size limits, then interpret paging and result codes.
+- **[[ldap-search-filters_en|VI.G.15 Search Filters and Escaping]]** — Read filter syntax and AD idioms. Check how escaping user input prevents filter injection.
+- **[[ldap-users-and-groups_en|VI.G.16 Users and Groups]]** — Compare group types, nesting and memberOf in AD and OpenLDAP. Check permanent IDs and account status.
+- **[[ldap-app-integration_en|VI.G.17 Integrating an Application]]** — Choose an approach and trace a search-then-bind login. Review role mapping, the account lifecycle and connection settings.
+- **[[ldap-code-examples_en|VI.G.18 Code Examples]]** — Implement and test the same login in Python, Java and Go.
+- **[[ldap-exploring-a-directory_en|VI.G.19 Exploring a Company Directory]]** — Find out what to request from IT, then inspect the directory with read-only commands.
+- **[[ldap-go-live-checklist_en|VI.G.20 Go-Live Checklist]]** — Check sixteen common pitfalls before launching the integration.
+- **[[ldap-use-cases_en|VI.G.21 What Directories Are Used For]]** — Follow an employee’s day, compare uses such as address books, RADIUS and certificates, and decide what to keep outside the directory.
+- **[[ldap-identity-ecosystem_en|VI.G.22 LDAP in the Identity Ecosystem]]** — Trace four paths into a directory and choose a protocol for each job.
+- **[[ldap-identity-providers_en|VI.G.23 Identity Providers]]** — Compare how Keycloak, Entra ID and Okta use LDAP for single sign-on. Continue with [[security/identity/web-sso/index|VI.H.00 web single sign-on]] for federated login.
+- **[[ldap-kerberos_en|VI.G.24 Kerberos and LDAP]]** — Follow a ticket through the domain controller’s two roles and troubleshoot GSSAPI binds and SPNEGO.
+- **[[ldap-linux-integration_en|VI.G.25 Linux and LDAP]]** — Follow POSIX accounts, sudo rules and SSH keys from the directory to a Linux client using SSSD. See [[security/identity/unix-identity/index|VI.I.00 Unix identity]] for numeric IDs.
+- **[[ldap-software-integration_en|VI.G.26 Connecting Common Software]]** — Match common LDAP login settings to the PostgreSQL, Apache and Grafana configurations.
+- **[[ldap-provisioning-and-scim_en|VI.G.27 Provisioning and SCIM]]** — Trace an account from HR to SaaS applications and read the corresponding SCIM request.
+- **[[ldap-learning-path-and-references_en|VI.G.28 Learning Path and References]]** — Check your progress at five stages from concepts to production and consult the primary sources.
+- **[[ldap-glossary_en|VI.G.29 Glossary]]** — Look up a one-line definition and follow the link to the section that explains it.

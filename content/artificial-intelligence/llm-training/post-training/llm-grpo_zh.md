@@ -1,12 +1,12 @@
 ---
-title: "GRPO：组相对策略优化"
+title: "I.E.02 GRPO：组相对策略优化"
 unlisted: true
 permalink: ai/llm_training/llm_grpo_zh
 ---
 
-[[llm-grpo_en|English]] · [[artificial-intelligence/llm-training/post-training/index|后训练]] · [[llm-training-overview_zh|LLM 训练总览]]
+[[llm-grpo_en|I.E.02 English]] · [[artificial-intelligence/llm-training/post-training/index|I.E.00 后训练]] · [[llm-training-overview_zh|I.C.01 LLM 训练总览]]
 
-GRPO（Group Relative Policy Optimization）在没有学习型 critic 的情况下微调语言模型：它对同一个 prompt 采样一组回答，再用每个回答相对于组内其他回答的表现来打分。本篇介绍组相对优势、目标函数，以及去掉 critic 改变了什么、没有改变什么。GRPO 是在 PPO 基础上的修改，PPO 见 [[llm-rl-fine-tuning-with-ppo_zh|用 PPO 对 LLM 做强化学习微调]]。
+GRPO（Group Relative Policy Optimization）在没有学习型 critic 的情况下微调语言模型：它对同一个 prompt 采样一组回答，再用每个回答相对于组内其他回答的表现来打分。本篇介绍组相对优势、目标函数，以及去掉 critic 改变了什么、没有改变什么。GRPO 是在 PPO 基础上的修改，PPO 见 [[llm-rl-fine-tuning-with-ppo_zh|I.E.01 用 PPO 对 LLM 做强化学习微调]]。
 
 ```mermaid
 flowchart LR
@@ -43,7 +43,7 @@ $$
 -\beta\hat D_{KL,i,t}\right)\right].
 $$
 
-其中 $o_i$ 是第 $i$ 个回答，$\rho_{i,t}$ 是它第 $t$ 个 token 上当前策略与旧策略的概率比率，与 [[llm-rl-fine-tuning-with-ppo_zh#4.2 TRPO|PPO]] 中相同。KL 项针对的是**参考策略**做正则化，参考策略在概念上不同于采样时的旧策略。在最初的表述中，参考 KL 是一个单独的正则项，并没有并入组内归一化。
+其中 $o_i$ 是第 $i$ 个回答，$\rho_{i,t}$ 是它第 $t$ 个 token 上当前策略与旧策略的概率比率，与 [[llm-rl-fine-tuning-with-ppo_zh#4.2 TRPO|I.E.01 PPO]] 中相同。KL 项针对的是**参考策略**做正则化，参考策略在概念上不同于采样时的旧策略。在最初的表述中，参考 KL 是一个单独的正则项，并没有并入组内归一化。
 
 ## 3. 去掉 critic 改变了什么
 

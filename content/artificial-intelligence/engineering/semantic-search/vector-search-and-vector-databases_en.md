@@ -1,11 +1,11 @@
 ---
-title: "Vector Search and Vector Databases"
+title: "I.G.02 Vector Search and Vector Databases"
 permalink: ai/ai_engineering/vector_search_and_vector_databases_en
 ---
 
-[[vector-search-and-vector-databases_zh|中文版]] · [[artificial-intelligence/engineering/semantic-search/index|Semantic search]] · [[ai-engineering-overview_en|AI Engineering Overview]]
+[[vector-search-and-vector-databases_zh|I.G.02 中文版]] · [[artificial-intelligence/engineering/semantic-search/index|I.G.00 Semantic search]] · [[ai-engineering-overview_en|I.F.01 AI Engineering Overview]]
 
-Vector search ranks stored items by how close their embeddings are to the embedding of a query. This note walks through two examples, a FAISS movie recommender and a Milvus collection with metadata filtering, compares the storage approaches used in these notes, and lists what distinguishes the common vector search systems. Embeddings themselves are covered in [[embeddings-and-semantic-similarity_en|Embeddings and Semantic Similarity]]; running Milvus and Qdrant yourself in [[milvus-labs_en|Milvus Labs]] and [[qdrant-distributed-labs_en|Qdrant Distributed Labs]].
+Vector search ranks stored items by how close their embeddings are to the embedding of a query. This note walks through two examples, a FAISS movie recommender and a Milvus collection with metadata filtering, compares the storage approaches used in these notes, and lists what distinguishes the common vector search systems. Embeddings themselves are covered in [[embeddings-and-semantic-similarity_en|I.G.01 Embeddings and Semantic Similarity]]; running Milvus and Qdrant yourself in [[milvus-labs_en|I.H.01 Milvus Labs]] and [[qdrant-distributed-labs_en|I.H.02 Qdrant Distributed Labs]].
 
 ## 1. FAISS movie recommendation
 
@@ -67,7 +67,7 @@ The example also contains a commented-out Hugging Face mirror configuration for 
 | Direct Sentence Transformer | Pairwise vector comparison | No vector store needed |
 | FAISS wrapper | Top-k search over movie descriptions | Short recommendation pipeline |
 | Milvus | Insert and search records with metadata | Collection schema and subject filtering |
-| SQLite | Save and reload embedding bytes | Manual serialization; no similarity search in the database ([[embeddings-in-sqlite_en\|Storing Embeddings in SQLite]]) |
+| SQLite | Save and reload embedding bytes | Manual serialization; no similarity search in the database ([[embeddings-in-sqlite_en\|I.G.03 Storing Embeddings in SQLite]]) |
 
 ## 4. Choosing a vector search system
 

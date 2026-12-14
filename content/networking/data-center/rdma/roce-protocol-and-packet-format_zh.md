@@ -1,12 +1,12 @@
 ---
-title: "RoCE 协议：版本、封装与报文格式"
+title: "IV.K.04 RoCE 协议：版本、封装与报文格式"
 unlisted: true
 permalink: infra/rdma_and_roce/roce_protocol_and_packet_format_zh
 ---
 
-[[roce-protocol-and-packet-format_en|English]] · [[networking/data-center/rdma/index|以太网上的 RDMA]] · [[rdma-roce-overview_zh|RDMA 与 RoCE 总览]]
+[[roce-protocol-and-packet-format_en|IV.K.04 English]] · [[networking/data-center/rdma/index|IV.K.00 以太网上的 RDMA]] · [[rdma-roce-overview_zh|IV.K.01 RDMA 与 RoCE 总览]]
 
-本篇解释 RDMA 如何在 Ethernet 上运行：RoCE 为什么出现、复用了什么、新增了什么，RoCEv1 和 RoCEv2 与 InfiniBand、iWARP 有何区别，以及 RoCEv2 报文逐字段包含什么。RDMA 操作本身见 [[rdma-programming-model_zh|RDMA 编程模型]]；交换机如何处理这些报文见 [[ethernet-switch-internals_zh|Ethernet 交换机内部]]。
+本篇解释 RDMA 如何在 Ethernet 上运行：RoCE 为什么出现、复用了什么、新增了什么，RoCEv1 和 RoCEv2 与 InfiniBand、iWARP 有何区别，以及 RoCEv2 报文逐字段包含什么。RDMA 操作本身见 [[rdma-programming-model_zh|IV.K.03 RDMA 编程模型]]；交换机如何处理这些报文见 [[ethernet-switch-internals_zh|IV.J.01 Ethernet 交换机内部]]。
 
 ## 1. 为什么会出现 RoCE
 
@@ -181,7 +181,7 @@ DSCP 26，ECN 10（ECT(0)，由网卡设置）→ ToS 106（0x6A）
 DSCP 26，ECN 11（CE，由交换机设置）  → ToS 107（0x6B）
 ```
 
-配置工具常要求填写“RoCE ToS”；104 即表示 DSCP 26。启用 ECN 后由网卡设置 ECT 位，发生拥塞的交换机再把它改写为 CE。DSCP 如何映射到交换机队列，见 [[ethernet-switch-internals_zh#6. QoS：分类、优先级与队列|Ethernet 交换机内部 §6]]；CE 标记会触发什么，见 [[roce-congestion-control_zh|RoCE 拥塞控制]]。
+配置工具常要求填写“RoCE ToS”；104 即表示 DSCP 26。启用 ECN 后由网卡设置 ECT 位，发生拥塞的交换机再把它改写为 CE。DSCP 如何映射到交换机队列，见 [[ethernet-switch-internals_zh#6. QoS：分类、优先级与队列|IV.J.01 Ethernet 交换机内部 §6]]；CE 标记会触发什么，见 [[roce-congestion-control_zh|IV.K.05 RoCE 拥塞控制]]。
 
 ### 5.4 为什么用 UDP，而不用 TCP
 
@@ -195,7 +195,7 @@ Application → RDMA Transport（可靠性、顺序）→ UDP → IP
 
 **UDP 不可靠，不代表 UDP 上承载的所有协议都不可靠。** 对 RC 而言，序号、确认、重传和错误处理由端点上的 RDMA Transport 实现；NVIDIA 将 RoCEv2 描述为在 UDP 上运行 IB Transport 协议，而 IB Transport 自带端到端可靠交付。UC、UD 的保证更弱，因此不能把 RC 的可靠性推广到所有 RDMA 流量。
 
-可靠也不意味着“丢包没有代价”。重试、超时和恢复会增加延迟；重试用尽后，操作或连接会失败。某款 RNIC 对丢包和乱序的恢复能力取决于其实现。这就是 RoCE 部署要在丢包之前控制拥塞的原因，见 [[roce-congestion-control_zh|RoCE 拥塞控制]]。
+可靠也不意味着“丢包没有代价”。重试、超时和恢复会增加延迟；重试用尽后，操作或连接会失败。某款 RNIC 对丢包和乱序的恢复能力取决于其实现。这就是 RoCE 部署要在丢包之前控制拥塞的原因，见 [[roce-congestion-control_zh|IV.K.05 RoCE 拥塞控制]]。
 
 ## 6. UDP 源端口：为 ECMP 提供熵
 
@@ -211,7 +211,7 @@ Leaf-Spine 网络用 ECMP（Equal-Cost Multi-Path，等成本多路径）分担�
 IP + UDP 头 → ECMP Hash → 选择 Spine
 ```
 
-同一条有序流应保持相同的哈希输入，以免包乱序。源端口如何产生、QP 与流如何对应由设备实现决定：不能假设源端口就是 QP 编号，也不能认为一个 QP 会自动占满所有 ECMP 路径。参考：[NVIDIA：RoCEv2 流标识](https://networking-docs.nvidia.com/winofdocumentation/55052000/rocev2)。ECMP 在 Fabric 中的表现——哈希冲突、热点、大象流——见 [[data-center-fabric_zh|数据中心 Fabric]]。
+同一条有序流应保持相同的哈希输入，以免包乱序。源端口如何产生、QP 与流如何对应由设备实现决定：不能假设源端口就是 QP 编号，也不能认为一个 QP 会自动占满所有 ECMP 路径。参考：[NVIDIA：RoCEv2 流标识](https://networking-docs.nvidia.com/winofdocumentation/55052000/rocev2)。ECMP 在 Fabric 中的表现——哈希冲突、热点、大象流——见 [[data-center-fabric_zh|IV.J.02 数据中心 Fabric]]。
 
 这体现了 RoCE 的重要设计思想：**尽量让已有的 Ethernet/IP 交换机不需要理解 RDMA 本身。**
 

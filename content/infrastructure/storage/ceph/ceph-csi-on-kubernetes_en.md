@@ -1,23 +1,23 @@
 ---
-title: "Ceph CSI on Kubernetes"
+title: "III.E.14 Ceph CSI on Kubernetes"
 permalink: ceph/ceph_csi_on_kubernetes_en
 ---
 
-[[ceph-csi-on-kubernetes_zh|中文版]] · [[infrastructure/storage/ceph/index|Ceph]] · [[ceph-overview_en|Ceph Overview]]
+[[ceph-csi-on-kubernetes_zh|III.E.14 中文版]] · [[infrastructure/storage/ceph/index|III.E.00 Ceph]] · [[ceph-overview_en|III.E.01 Ceph Overview]]
 
-The Ceph CSI drivers let Kubernetes create CephFS and RBD volumes on demand: a PVC names a StorageClass, and the driver turns it into a CephFS subvolume or an RBD image and mounts it into the Pod. The chain is **PVC → StorageClass → ClientProfile + Secret → a CephFS subvolume**, and the rule is one PVC = one subvolume (or image). This note compares CSI with a manual mount, shows how the Kubernetes and Ceph objects link, who holds which credential, the ten-step lifecycle, the StorageClass attributes and the two configuration styles. It follows panels ⑪–⑮ on page 2 of *Ceph at a glance* and sections 10–13 of the *Ceph Overview* poster. PVs, PVCs and StorageClasses in general are explained in [[k8s-volumes-and-persistent-storage_en#2. PersistentVolumes, claims and StorageClasses|Kubernetes Volumes]].
+The Ceph CSI drivers let Kubernetes create CephFS and RBD volumes on demand: a PVC names a StorageClass, and the driver turns it into a CephFS subvolume or an RBD image and mounts it into the Pod. The chain is **PVC → StorageClass → ClientProfile + Secret → a CephFS subvolume**, and the rule is one PVC = one subvolume (or image). This note compares CSI with a manual mount, shows how the Kubernetes and Ceph objects link, who holds which credential, the ten-step lifecycle, the StorageClass attributes and the two configuration styles. It follows panels ⑪–⑮ on page 2 of *Ceph at a glance* and sections 10–13 of the *Ceph Overview* poster. PVs, PVCs and StorageClasses in general are explained in [[k8s-volumes-and-persistent-storage_en#2. PersistentVolumes, claims and StorageClasses|III.C.13 Kubernetes Volumes]].
 
-![Ceph Overview poster, sections 10–13: Kubernetes CSI](ceph_storage.svg)
+![III.E.08 Ceph Overview poster, sections 10–13: Kubernetes CSI](ceph_storage.svg)
 
 Panels ⑪–⑮ are on page 2 of the *Ceph at a glance* PDF:
 
-![[ceph_structure.pdf]]
+![[ceph_structure.pdf|III.E.03 ceph_structure.pdf]]
 
 ## 1. Manual mount vs Ceph CSI
 
 Panel ⑪ answers the same questions in two places:
 
-| | Manual mount ([[cephfs-mounting-and-permissions_en\|panel ⑨]]) | Ceph CSI (panel ⑫) |
+| | Manual mount ([[cephfs-mounting-and-permissions_en\|III.E.11 panel ⑨]]) | Ceph CSI (panel ⑫) |
 |---|---|---|
 | Which cluster? | `ceph.conf` on the client | CephConnection (monitor addresses) |
 | Which Ceph user? | `client.bb` + its keyring | Secret (`userID` + `userKey`) |
@@ -42,7 +42,7 @@ Key points:
 
 - **`clusterID` = the ClientProfile's name.** It is not a generated ID and not the Ceph user. Find it with `kubectl get clientprofiles -n NAMESPACE`.
 - **The Ceph user is in the Secret** (`userID` and `userKey`).
-- **`…-secret-namespace` is a Kubernetes namespace,** not a Ceph/RADOS namespace ([[ceph-data-placement_en#7. Namespaces vs placement groups|panel ⑧]]).
+- **`…-secret-namespace` is a Kubernetes namespace,** not a Ceph/RADOS namespace ([[ceph-data-placement_en#7. Namespaces vs placement groups|III.E.05 panel ⑧]]).
 - **The ClientProfile and the caps must match:** the identity needs access to the subvolume group named in the ClientProfile.
 
 ## 3. Who holds what
@@ -105,7 +105,7 @@ labfs                       the CephFS file system
 - Several Pods can share one PVC (CephFS `ReadWriteMany`) and then share the same subvolume.
 - Deleting a PVC with `reclaimPolicy: Delete` deletes its subvolume.
 
-Subvolumes themselves are described in [[cephfs-structure-and-subvolumes_en#5. Subvolumes, snapshots and quotas|CephFS subvolumes]].
+Subvolumes themselves are described in [[cephfs-structure-and-subvolumes_en#5. Subvolumes, snapshots and quotas|III.E.10 CephFS subvolumes]].
 
 ## 6. CephFS and RBD through CSI
 
@@ -119,7 +119,7 @@ Subvolumes themselves are described in [[cephfs-structure-and-subvolumes_en#5. S
 | On the node | `mount -t ceph`, or ceph-fuse | `rbd map` → `mkfs` → `mount` |
 | Identity caps | `mgr rw` · `mds rws` on the group · `osd` | `profile rbd` on one pool |
 
-The two CSI identities are `client.k8s-cephfs` and `client.k8s-rbd` in [[ceph-access-control-and-cephx_en#6. Identities and their caps|identities and their caps]].
+The two CSI identities are `client.k8s-cephfs` and `client.k8s-rbd` in [[ceph-access-control-and-cephx_en#6. Identities and their caps|III.E.07 identities and their caps]].
 
 ## 7. StorageClass attributes
 
@@ -175,7 +175,7 @@ allowVolumeExpansion: false
 
 ## 9. Commands
 
-Panel ⑮, cluster side and Kubernetes side (client-side mounting is in [[cephfs-mounting-and-permissions_en#2. What can be mounted|CephFS mounting]]):
+Panel ⑮, cluster side and Kubernetes side (client-side mounting is in [[cephfs-mounting-and-permissions_en#2. What can be mounted|III.E.11 CephFS mounting]]):
 
 ```bash
 # Ceph: the CSI identity

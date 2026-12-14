@@ -1,12 +1,12 @@
 ---
-title: "存储设备：HDD、SSD 与 NVMe"
+title: "II.D.01 存储设备：HDD、SSD 与 NVMe"
 unlisted: true
 permalink: notes/hpc/hpc_storage_devices_hdd_ssd_nvme_zh
 ---
 
-[[hpc-storage-devices-hdd-ssd-nvme_en|English]] · [[computing/hpc/storage-io/index|存储 I/O]] · [[hpc-overview_zh|HPC 总览]]
+[[hpc-storage-devices-hdd-ssd-nvme_en|II.D.01 English]] · [[computing/hpc/storage-io/index|II.D.00 存储 I/O]] · [[hpc-overview_zh|II.A.01 HPC 总览]]
 
-本篇讲所有存储系统都由之构成的单块驱动器：每种有多快，以及 NVMe 为什么比 SATA 快得不止链路速度那么多。许多驱动器和服务器如何组合成一个共享文件系统，见 [[hpc-parallel-file-systems_zh|并行文件系统]]。
+本篇讲所有存储系统都由之构成的单块驱动器：每种有多快，以及 NVMe 为什么比 SATA 快得不止链路速度那么多。许多驱动器和服务器如何组合成一个共享文件系统，见 [[hpc-parallel-file-systems_zh|II.D.02 并行文件系统]]。
 
 ## 1. 介质与接口
 
@@ -36,7 +36,7 @@ permalink: notes/hpc/hpc_storage_devices_hdd_ssd_nvme_zh
 
 ## 4. NVMe over Fabrics
 
-**NVMe over Fabrics（NVMe-oF）** 把同一协议承载在网络上（基于 InfiniBand 或 [[rdma-roce-overview_zh|RoCE]] 的 RDMA、TCP 或光纤通道），使远程闪存的表现几乎和本地盘一样。参见 [NVM Express 规范](https://nvmexpress.org/specifications/)。
+**NVMe over Fabrics（NVMe-oF）** 把同一协议承载在网络上（基于 InfiniBand 或 [[rdma-roce-overview_zh|IV.K.01 RoCE]] 的 RDMA、TCP 或光纤通道），使远程闪存的表现几乎和本地盘一样。参见 [NVM Express 规范](https://nvmexpress.org/specifications/)。
 
 ## 5. 经验法则
 

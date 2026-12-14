@@ -1,11 +1,11 @@
 ---
-title: "Desktop Entries: Launchers and Autostart"
+title: "VII.F.03 Desktop Entries: Launchers and Autostart"
 permalink: notes/linux_handbook/gnome_desktop_entries_en
 ---
 
-[[gnome-desktop-entries_zh|中文版]] · [[systems/linux/gnome/index|GNOME desktop]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[gnome-desktop-entries_zh|VII.F.03 中文版]] · [[systems/linux/gnome/index|VII.F.00 GNOME desktop]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
-A `.desktop` file describes an application to the desktop. Where you put it decides whether it appears in the app menu or starts at login. This note covers the locations, two examples, the rules for the `Exec` line, and how to override a launcher a package installed. A real use of the override (adding a Wayland flag) is in [[gnome-wayland-app-fixes_en#4. Make the flag permanent|Wayland App Fixes §4]].
+A `.desktop` file describes an application to the desktop. Where you put it decides whether it appears in the app menu or starts at login. This note covers the locations, two examples, the rules for the `Exec` line, and how to override a launcher a package installed. A real use of the override (adding a Wayland flag) is in [[gnome-wayland-app-fixes_en#4. Make the flag permanent|VII.F.04 Wayland App Fixes §4]].
 
 ## 1. Where a desktop file goes
 

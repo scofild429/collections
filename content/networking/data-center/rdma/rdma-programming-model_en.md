@@ -1,11 +1,11 @@
 ---
-title: "The RDMA Programming Model: Verbs, Memory Registration and Completions"
+title: "IV.K.03 The RDMA Programming Model: Verbs, Memory Registration and Completions"
 permalink: infra/rdma_and_roce/rdma_programming_model_en
 ---
 
-[[rdma-programming-model_zh|中文版]] · [[networking/data-center/rdma/index|RDMA over Ethernet]] · [[rdma-roce-overview_en|RDMA and RoCE Overview]]
+[[rdma-programming-model_zh|IV.K.03 中文版]] · [[networking/data-center/rdma/index|IV.K.00 RDMA over Ethernet]] · [[rdma-roce-overview_en|IV.K.01 RDMA and RoCE Overview]]
 
-This note looks at RDMA from the endpoint: what an application asks for, which objects it creates, what the RNIC checks and does, and what a completion actually means. None of this depends on whether the network underneath is InfiniBand or RoCE. How RoCE carries the operations is in [[roce-protocol-and-packet-format_en|RoCE Protocol and Packet Format]]; the big picture is in [[rdma-roce-overview_en|RDMA and RoCE Overview]].
+This note looks at RDMA from the endpoint: what an application asks for, which objects it creates, what the RNIC checks and does, and what a completion actually means. None of this depends on whether the network underneath is InfiniBand or RoCE. How RoCE carries the operations is in [[roce-protocol-and-packet-format_en|IV.K.04 RoCE Protocol and Packet Format]]; the big picture is in [[rdma-roce-overview_en|IV.K.01 RDMA and RoCE Overview]].
 
 ## 1. Why RDMA lowers CPU cost
 
@@ -211,7 +211,7 @@ End-to-end RDMA throughput can be limited before any switch queue fills:
 - the PCIe path between GPU and RNIC, and whether direct DMA is possible;
 - receiver processing, synchronization and serial dependencies in the application.
 
-These typically look like "slow, but no queues, no ECN, no PFC". Network-side causes are covered in [[roce-congestion-control_en|RoCE Congestion Control]]; a symptom table is in [[roce-configuration-and-troubleshooting_en|RoCE Configuration, Bring-up and Troubleshooting]].
+These typically look like "slow, but no queues, no ECN, no PFC". Network-side causes are covered in [[roce-congestion-control_en|IV.K.05 RoCE Congestion Control]]; a symptom table is in [[roce-configuration-and-troubleshooting_en|IV.K.06 RoCE Configuration, Bring-up and Troubleshooting]].
 
 ## 11. Common misconceptions
 

@@ -1,11 +1,11 @@
 ---
-title: "Desktop Utilities"
+title: "VII.G.03 Desktop Utilities"
 permalink: notes/linux_handbook/linux_desktop_utilities_en
 ---
 
-[[linux-desktop-utilities_zh|中文版]] · [[systems/linux/applications/index|Linux applications]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[linux-desktop-utilities_zh|VII.G.03 中文版]] · [[systems/linux/applications/index|VII.G.00 Linux applications]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
-Small everyday programs on the Ubuntu desktop: offline dictionaries, Thunderbird, phone ↔ PC with KDE Connect, Graphviz, a few single-purpose tools, and my Warp terminal keys. PDF and media programs have their own notes: [[linux-pdf-tools_en|PDF Tools]] and [[linux-media-playback-and-recording_en|Media]].
+Small everyday programs on the Ubuntu desktop: offline dictionaries, Thunderbird, phone ↔ PC with KDE Connect, Graphviz, a few single-purpose tools, and my Warp terminal keys. PDF and media programs have their own notes: [[linux-pdf-tools_en|VII.G.01 PDF Tools]] and [[linux-media-playback-and-recording_en|VII.G.02 Media]].
 
 ## 1. Dictionaries (StarDict format)
 
@@ -32,7 +32,7 @@ tar -xjf dictionary.tar.bz2 -C ~/.stardict/dic
   | Deb / tarball | `~/.thunderbird/` |
   | Snap (Ubuntu's default) | `~/snap/thunderbird/common/.thunderbird/` |
 
-- Signing and encrypting mail with a certificate (S/MIME), including why you need a signed mail from someone before you can send them an encrypted one: [[smime-email-encryption_en#6. A university e-mail certificate in Thunderbird|S/MIME §6]].
+- Signing and encrypting mail with a certificate (S/MIME), including why you need a signed mail from someone before you can send them an encrypted one: [[smime-email-encryption_en#6. A university e-mail certificate in Thunderbird|VI.A.06 S/MIME §6]].
 
 ## 3. Phone ↔ PC: KDE Connect / GSConnect
 
@@ -44,7 +44,7 @@ flowchart LR
 1. Install **KDE Connect** on the phone.
 2. Install **GSConnect** on GNOME (`gnome-shell-extension-gsconnect`, a GNOME implementation of the same protocol) or KDE Connect on KDE.
 3. Pair them on the same network.
-4. If they don't find each other, open the ports (UFW itself is in [[linux-firewall-ufw-and-firewalld_en#2. UFW|Firewall §2]]) or check VPN / guest-Wi-Fi client isolation:
+4. If they don't find each other, open the ports (UFW itself is in [[linux-firewall-ufw-and-firewalld_en#2. UFW|IV.G.02 Firewall §2]]) or check VPN / guest-Wi-Fi client isolation:
 
    ```bash
    sudo ufw allow 1714:1764/udp

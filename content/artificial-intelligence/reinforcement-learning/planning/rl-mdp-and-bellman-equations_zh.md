@@ -1,12 +1,12 @@
 ---
-title: "马尔可夫决策过程与贝尔曼方程"
+title: "I.A.01 马尔可夫决策过程与贝尔曼方程"
 unlisted: true
 permalink: ai/reinforcement_learning/rl_mdp_and_bellman_equations_zh
 ---
 
-[[rl-mdp-and-bellman-equations_en|English]] · [[artificial-intelligence/reinforcement-learning/planning/index|基于模型的规划]] · [[artificial-intelligence/reinforcement-learning/index|强化学习]]
+[[rl-mdp-and-bellman-equations_en|I.A.01 English]] · [[artificial-intelligence/reinforcement-learning/planning/index|I.A.00 基于模型的规划]] · [[artificial-intelligence/reinforcement-learning/index|I.A–B.– 强化学习]]
 
-强化学习研究这样一个智能体（agent）：它观察状态、选择动作并获得奖励。本篇定义马尔可夫决策过程（Markov decision process，MDP）、回报、价值函数，以及后续方法要求解或近似的贝尔曼方程（Bellman equation）。为便于阅读，公式使用离散的状态和动作；在连续情形中，求和换成积分。已知模型时如何求解这些方程见 [[rl-dynamic-programming_zh|动态规划]]，如何从经验中学习见 [[rl-monte-carlo-and-temporal-difference_zh|蒙特卡洛与时序差分学习]]。
+强化学习研究这样一个智能体（agent）：它观察状态、选择动作并获得奖励。本篇定义马尔可夫决策过程（Markov decision process，MDP）、回报、价值函数，以及后续方法要求解或近似的贝尔曼方程（Bellman equation）。为便于阅读，公式使用离散的状态和动作；在连续情形中，求和换成积分。已知模型时如何求解这些方程见 [[rl-dynamic-programming_zh|I.A.02 动态规划]]，如何从经验中学习见 [[rl-monte-carlo-and-temporal-difference_zh|I.B.01 蒙特卡洛与时序差分学习]]。
 
 ## 1. 马尔可夫决策过程
 

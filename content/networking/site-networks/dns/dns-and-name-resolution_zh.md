@@ -1,19 +1,19 @@
 ---
-title: "DNS 与名称解析"
+title: "IV.H.01 DNS 与名称解析"
 unlisted: true
 permalink: network/dns_and_name_resolution_zh
 ---
 
-[[dns-and-name-resolution_en|English]] · [[networking/site-networks/dns/index|DNS]] · [[network-overview_zh|网络总览]]
+[[dns-and-name-resolution_en|IV.H.01 English]] · [[networking/site-networks/dns/index|IV.H.00 DNS]] · [[network-overview_zh|IV.B.01 网络总览]]
 
-本篇说明名称解析在通信中的位置、DNS 做什么，以及 Linux 上的应用怎样把主机名解析成地址：NSS、`/etc/hosts`、`/etc/resolv.conf` 和 systemd-resolved。配置文件的逐项说明、Ubuntu 默认值和永久修改 DNS 的方法，见 Linux 手册中的 [[ubuntu-dns-resolver-configuration_zh|Ubuntu 的 DNS 解析配置]]。IdM/FreeIPA 域需要的 DNS 记录见 [[freeipa-dns-records_zh|FreeIPA DNS 记录]]。
+本篇说明名称解析在通信中的位置、DNS 做什么，以及 Linux 上的应用怎样把主机名解析成地址：NSS、`/etc/hosts`、`/etc/resolv.conf` 和 systemd-resolved。配置文件的逐项说明、Ubuntu 默认值和永久修改 DNS 的方法，见 Linux 手册中的 [[ubuntu-dns-resolver-configuration_zh|IV.H.02 Ubuntu 的 DNS 解析配置]]。IdM/FreeIPA 域需要的 DNS 记录见 [[freeipa-dns-records_zh|VI.E.02 FreeIPA DNS 记录]]。
 
 ## 1. 名称解析与路由是两件事
 
 | 机制 | 回答的问题 | 详见 |
 |---|---|---|
 | 名称解析 | **目标是哪个地址？** | 本篇 |
-| 路由 | **从哪个接口发出，下一跳是谁？** | [[routing-tables-and-route-selection_zh\|路由表]] |
+| 路由 | **从哪个接口发出，下一跳是谁？** | [[routing-tables-and-route-selection_zh\|IV.B.03 路由表]] |
 
 它们是相互独立的机制，而不是一条固定的“先解析、再路由”的两段式流水线：发往远程 DNS 服务器的查询本身就需要路由；应用可能直接使用缓存的地址；代理也可以替客户端解析名称。IP 转发只使用地址，不使用尚未解析的主机名。
 
@@ -89,7 +89,7 @@ resolvectl status                # 仅在使用 systemd-resolved 时
 resolvectl query example.com     # 通过 systemd-resolved 查询
 ```
 
-`getent` 与 `dig` 的结果可以合理地不同：`getent ahosts` 经过 NSS，可能先命中 `/etc/hosts` 或 mDNS；`dig` 只问 DNS。名称解析在整体排障顺序中的位置见[[linux-network-troubleshooting_zh#3. 按顺序缩小故障范围|排障第 3 节]]。
+`getent` 与 `dig` 的结果可以合理地不同：`getent ahosts` 经过 NSS，可能先命中 `/etc/hosts` 或 mDNS；`dig` 只问 DNS。名称解析在整体排障顺序中的位置见[[linux-network-troubleshooting_zh#3. 按顺序缩小故障范围|IV.I.01 排障第 3 节]]。
 
 ## 7. 易错点
 

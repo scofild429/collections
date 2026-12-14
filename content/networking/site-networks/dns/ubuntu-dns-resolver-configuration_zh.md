@@ -1,14 +1,14 @@
 ---
-title: "Ubuntu 的 DNS 解析配置"
+title: "IV.H.02 Ubuntu 的 DNS 解析配置"
 unlisted: true
 permalink: notes/linux_handbook/ubuntu_dns_resolver_configuration_zh
 ---
 
-[[ubuntu-dns-resolver-configuration_en|English]] · [[networking/site-networks/dns/index|DNS]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[ubuntu-dns-resolver-configuration_en|IV.H.02 English]] · [[networking/site-networks/dns/index|IV.H.00 DNS]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
 <!-- 合并自 Linux_DNS_Resolution.org（Org ID C28DE385-19F7-4B66-AB36-7A12DD2CF6DA）。 -->
 
-本篇是 Ubuntu 名称解析的逐文件参考：经过 NSS、mDNS 和 systemd-resolved 的查询路径，每个配置文件的作用，如何检查与排错，以及如何永久修改 DNS 服务器。DNS 是什么、它与路由的关系，见 [[dns-and-name-resolution_zh|DNS 与名称解析]]；路由、网关和 NAT 的整体关系见 [[network-overview_zh|网络总览]]。
+本篇是 Ubuntu 名称解析的逐文件参考：经过 NSS、mDNS 和 systemd-resolved 的查询路径，每个配置文件的作用，如何检查与排错，以及如何永久修改 DNS 服务器。DNS 是什么、它与路由的关系，见 [[dns-and-name-resolution_zh|IV.H.01 DNS 与名称解析]]；路由、网关和 NAT 的整体关系见 [[network-overview_zh|IV.B.01 网络总览]]。
 
 ## 1. 一次查询的过程
 

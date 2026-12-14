@@ -1,12 +1,12 @@
 ---
-title: "Ubuntu 中文支持"
+title: "VII.F.02 Ubuntu 中文支持"
 unlisted: true
 permalink: notes/linux_handbook/ubuntu_chinese_language_support_zh
 ---
 
-[[ubuntu-chinese-language-support_en|English]] · [[systems/linux/gnome/index|GNOME 桌面]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[ubuntu-chinese-language-support_en|VII.F.02 English]] · [[systems/linux/gnome/index|VII.F.00 GNOME 桌面]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
-在 Ubuntu 上使用中文涉及三个相互独立的部分：区域设置（字符如何处理）、输入法（如何输入中文）和字体（文档如何显示中文，以 pandoc 为例）。与 Fcitx5 一起使用的德语键盘布局见 [[gnome-keyboard-and-touchpad_zh#2. 把键盘布局锁定为德语|键盘 §2]]。
+在 Ubuntu 上使用中文涉及三个相互独立的部分：区域设置（字符如何处理）、输入法（如何输入中文）和字体（文档如何显示中文，以 pandoc 为例）。与 Fcitx5 一起使用的德语键盘布局见 [[gnome-keyboard-and-touchpad_zh#2. 把键盘布局锁定为德语|VII.F.01 键盘 §2]]。
 
 | 部分 | 控制的内容 | 章节 |
 |---|---|---|
@@ -38,8 +38,8 @@ im-config -n fcitx5
 ```
 
 - 在 GNOME Wayland 上，候选窗口无法绘制在 GNOME Shell 自身的界面之上。从 extensions.gnome.org 安装 **Input Method Panel**（kimpanel）扩展（例如用 *Extension Manager* 应用），候选窗口就能正确定位。
-- **Emacs**：图形界面的 Emacs 通过 XIM（X11 版本）或 GTK 输入法模块（PGTK 版本，见 [[gnome-wayland-app-fixes_zh#2. Emacs：使用 PGTK 版本|Wayland 应用修复 §2]]）与 Fcitx5 通信。也可以使用 Emacs 自带的输入法（`M-x set-input-method` → `chinese-py`）。
-- 原生 Wayland 下的 **Electron 应用**需要额外参数：[[gnome-wayland-app-fixes_zh#3. Electron 与 Chromium 应用|Wayland 应用修复 §3]]。
+- **Emacs**：图形界面的 Emacs 通过 XIM（X11 版本）或 GTK 输入法模块（PGTK 版本，见 [[gnome-wayland-app-fixes_zh#2. Emacs：使用 PGTK 版本|VII.F.04 Wayland 应用修复 §2]]）与 Fcitx5 通信。也可以使用 Emacs 自带的输入法（`M-x set-input-method` → `chinese-py`）。
+- 原生 Wayland 下的 **Electron 应用**需要额外参数：[[gnome-wayland-app-fixes_zh#3. Electron 与 Chromium 应用|VII.F.04 Wayland 应用修复 §3]]。
 - **旧方案：** 搜狗拼音是为 **Fcitx 4** 打包的厂商 `.deb`；它不能作为 Fcitx5 的插件使用。
 
 参见 [Fcitx5 安装指南](https://fcitx-im.org/wiki/Setup_Fcitx_5) 和 [Wayland 下的 Fcitx5](https://fcitx-im.org/wiki/Using_Fcitx_5_on_Wayland)。

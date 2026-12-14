@@ -1,15 +1,15 @@
 ---
-title: "Connecting Two Subnets: Layer-2 Test and Options"
+title: "IV.F.04 Connecting Two Subnets: Layer-2 Test and Options"
 permalink: vlan/connecting_two_subnets_en
 ---
 
-[[connecting-two-subnets_zh|中文版]] · [[networking/site-networks/vlans/index|VLANs]]
+[[connecting-two-subnets_zh|IV.F.04 中文版]] · [[networking/site-networks/vlans/index|IV.F.00 VLANs]]
 
-Before choosing how to connect two hosts in different IP subnets, find out whether they share one Layer-2 segment: that single fact decides which fixes can work. This note shows how to test it, lists every option for connecting two subnets, and compares the two that remain when a firewall blocks the routed path. Where this was applied is in [[vlan3032-case-report_en#5.1 Diagnosis, steps 1 and 2|the VLAN 3032 case report]]; how VLANs split one switch into several is in [[vlan-tagging-and-switch-ports_en|VLAN Tagging and Switch Ports]].
+Before choosing how to connect two hosts in different IP subnets, find out whether they share one Layer-2 segment: that single fact decides which fixes can work. This note shows how to test it, lists every option for connecting two subnets, and compares the two that remain when a firewall blocks the routed path. Where this was applied is in [[vlan3032-case-report_en#5.1 Diagnosis, steps 1 and 2|IV.F.02 the VLAN 3032 case report]]; how VLANs split one switch into several is in [[vlan-tagging-and-switch-ports_en|IV.F.03 VLAN Tagging and Switch Ports]].
 
 ## 1. Why check Layer 2 first
 
-A host sends packets *directly* only to addresses it believes are **on-link**, meaning inside one of its connected subnets. Everything else goes to its **gateway** (see [[multi-homed-route-selection_en#2. Longest prefix match|longest prefix match]]). Two different IP subnets *can* share one Layer-2 segment (one VLAN). In that case cheap host-only fixes work. If they are in different VLANs, only a router can connect them.
+A host sends packets *directly* only to addresses it believes are **on-link**, meaning inside one of its connected subnets. Everything else goes to its **gateway** (see [[multi-homed-route-selection_en#2. Longest prefix match|IV.B.04 longest prefix match]]). Two different IP subnets *can* share one Layer-2 segment (one VLAN). In that case cheap host-only fixes work. If they are in different VLANs, only a router can connect them.
 
 "Same physical switch" does **not** mean "same Layer-2 network". VLANs split one switch into several independent switches.
 
@@ -50,7 +50,7 @@ All options considered in the VLAN 3032 case (network C → network A, firewall/
 | Firewall/ACL rule | The network team allows C → A on the needed ports | ✅ Valid, but needs the network team |
 | **Join network A's VLAN** | node01 gets a VLAN 3032 interface and an IP in `10.107.32.x` | ✅ **Chosen** |
 
-The last two are compared in [[#4. Route through the gateway or join the VLAN|section 4]]. How the chosen option is configured is in [[netplan-vlan-interface_en|Netplan VLAN Interface]].
+The last two are compared in [[#4. Route through the gateway or join the VLAN|IV.F.04 section 4]]. How the chosen option is configured is in [[netplan-vlan-interface_en|IV.F.05 Netplan VLAN Interface]].
 
 ## 4. Route through the gateway or join the VLAN
 
@@ -70,5 +70,5 @@ The last two are compared in [[#4. Route through the gateway or join the VLAN|se
 **Don't forget, whichever option you choose:**
 
 - **Firewalls:** iptables, nftables, firewalld and ufw on the hosts, and any firewall or ACL on routers in between.
-- **Reverse-path filtering:** strict `rp_filter` silently drops packets on asymmetric paths of multi-homed hosts. See [[multi-homed-route-selection_en#6. Reverse-path filtering|Route Selection, section 6]].
+- **Reverse-path filtering:** strict `rp_filter` silently drops packets on asymmetric paths of multi-homed hosts. See [[multi-homed-route-selection_en#6. Reverse-path filtering|IV.B.04 Route Selection, section 6]].
 - **Kubernetes CNI:** if nodes sit in different subnets, the CNI may need to know. For example, Calico uses IP-in-IP or VXLAN in `CrossSubnet` mode.

@@ -1,15 +1,15 @@
 ---
-title: "Fix One-Way Universal Clipboard (iPhone → Mac)"
+title: "VII.H.01 Fix One-Way Universal Clipboard (iPhone → Mac)"
 permalink: notes/macos/macos_universal_clipboard_fix_en
 ---
 
-[[macos-universal-clipboard-fix_zh|中文版]] · [[systems/macos/continuity/index|Apple Continuity]] · [[systems/macos/index|macOS]]
+[[macos-universal-clipboard-fix_zh|VII.H.01 中文版]] · [[systems/macos/continuity/index|VII.H.00 Apple Continuity]] · [[systems/macos/index|VII.H.– macOS]]
 
 A record of troubleshooting a Universal Clipboard that worked in only one direction: pasting from Mac to iPhone worked, from iPhone to Mac did not. The sections cover the symptom, how Universal Clipboard works (and why only one direction can break), Apple's official prerequisites, and a troubleshooting order from least to most disruptive.
 
 > [!summary] Result
 > On this Mac mini, running `killall useractivityd sharingd` restored iPhone → Mac, with no `sudo` and no reboot.
-> This is a personal troubleshooting record, not Apple's official fix; if it doesn't help, continue with the [[#4. Troubleshooting order|troubleshooting order]] below.
+> This is a personal troubleshooting record, not Apple's official fix; if it doesn't help, continue with the [[#4. Troubleshooting order|VII.H.01 troubleshooting order]] below.
 
 ## 1. Symptom
 
@@ -73,7 +73,7 @@ flowchart TD
   S1 & S2 & S3 & S4 & S5 -.->|"works again"| OK["Done"]
 ```
 
-1. **Check the official prerequisites** ([[#3. Official prerequisites|section 3]]): same Apple Account, Wi-Fi and Bluetooth on, Handoff on for both devices.
+1. **Check the official prerequisites** ([[#3. Official prerequisites|VII.H.01 section 3]]): same Apple Account, Wi-Fi and Bluetooth on, Handoff on for both devices.
 2. **Turn Handoff off and back on on both devices** (Bluetooth and Wi-Fi too, if needed).
 3. **Restart the relevant processes on the Mac** (what worked on this machine):
 

@@ -1,12 +1,9 @@
 ---
-title: "Storage I/O"
+title: "II.D.00 Storage I/O"
+cssclasses: [reading-index]
 ---
 
 Start with the limits of one drive and work up to a shared file system serving thousands of processes. The examples compare storage tiers and parallel file system designs.
 
-1. [[hpc-storage-devices-hdd-ssd-nvme_en|Storage Devices: HDD, SSD and NVMe]] — how fast each kind of drive is, and why NVMe beats SATA.
-2. [[hpc-parallel-file-systems_en|Parallel and Distributed File Systems]] — storage tiers, and Lustre, Storage Scale (GPFS), BeeGFS and CephFS.
-
-## Related
-
-For administration and access control on a shared cluster, see [[infrastructure/storage/ceph/index|Ceph]].
+- **[[hpc-storage-devices-hdd-ssd-nvme_en|II.D.01 Storage Devices: HDD, SSD and NVMe]]** — Compare drive speeds and see why NVMe can outperform SATA.
+- **[[hpc-parallel-file-systems_en|II.D.02 Parallel and Distributed File Systems]]** — Match storage tiers to workloads and compare Lustre, Storage Scale (GPFS), BeeGFS and CephFS. For administration and access control on a shared cluster, see [[infrastructure/storage/ceph/index|III.E.00 Ceph]].

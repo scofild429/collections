@@ -1,12 +1,12 @@
 ---
-title: "RoCE 拥塞控制：ECN、CNP、DCQCN 与 PFC"
+title: "IV.K.05 RoCE 拥塞控制：ECN、CNP、DCQCN 与 PFC"
 unlisted: true
 permalink: infra/rdma_and_roce/roce_congestion_control_zh
 ---
 
-[[roce-congestion-control_en|English]] · [[networking/data-center/rdma/index|以太网上的 RDMA]] · [[rdma-roce-overview_zh|RDMA 与 RoCE 总览]]
+[[roce-congestion-control_en|IV.K.05 English]] · [[networking/data-center/rdma/index|IV.K.00 以太网上的 RDMA]] · [[rdma-roce-overview_zh|IV.K.01 RDMA 与 RoCE 总览]]
 
-本篇解释流量到达队列的速度超过离开速度时会发生什么：ECN 如何标记问题，CNP 如何把消息带回发送端，DCQCN 如何让发送端降速，PFC 如何充当紧急刹车——以及这个刹车的代价。本篇假定读者已了解 [[ethernet-switch-internals_zh|Ethernet 交换机内部]] 中的基础知识（Buffer、Queue、优先级）；拥塞从哪里来，见 [[data-center-fabric_zh|数据中心 Fabric]]。
+本篇解释流量到达队列的速度超过离开速度时会发生什么：ECN 如何标记问题，CNP 如何把消息带回发送端，DCQCN 如何让发送端降速，PFC 如何充当紧急刹车——以及这个刹车的代价。本篇假定读者已了解 [[ethernet-switch-internals_zh|IV.J.01 Ethernet 交换机内部]] 中的基础知识（Buffer、Queue、优先级）；拥塞从哪里来，见 [[data-center-fabric_zh|IV.J.02 数据中心 Fabric]]。
 
 ## 1. RoCE 为什么重视拥塞
 
@@ -16,7 +16,7 @@ permalink: infra/rdma_and_roce/roce_congestion_control_zh
 Queue 满 → 丢包 → TCP 检测到丢包 → 重传 → 拥塞窗口缩小
 ```
 
-这在 Internet 上运行良好。但 RDMA 追求极低延迟、高吞吐、极低 CPU 开销和可预测的性能，频繁的丢包、重试、超时和恢复会损害所有这些目标。（RC 为什么能够从丢包中恢复、恢复的代价是什么，见 [[roce-protocol-and-packet-format_zh#5.5 可靠性在哪里|RoCE 协议 §5.5]]。）因此 RoCE 部署力求 **在丢包发生之前发现并控制拥塞**。
+这在 Internet 上运行良好。但 RDMA 追求极低延迟、高吞吐、极低 CPU 开销和可预测的性能，频繁的丢包、重试、超时和恢复会损害所有这些目标。（RC 为什么能够从丢包中恢复、恢复的代价是什么，见 [[roce-protocol-and-packet-format_zh#5.5 可靠性在哪里|IV.K.04 RoCE 协议 §5.5]]。）因此 RoCE 部署力求 **在丢包发生之前发现并控制拥塞**。
 
 基本问题：
 
@@ -44,7 +44,7 @@ Server D ─┘
 
 ## 3. 速率、时间与容量
 
-[[ethernet-switch-internals_zh#7.2 Buffer 能做什么、不能做什么|Ethernet 交换机内部 §7.2]] 中的流体模型解释了反应时间为什么重要。当输入超过输出时，积压按以下速率增长：
+[[ethernet-switch-internals_zh#7.2 Buffer 能做什么、不能做什么|IV.J.01 Ethernet 交换机内部 §7.2]] 中的流体模型解释了反应时间为什么重要。当输入超过输出时，积压按以下速率增长：
 
 ```text
 dQ/dt ≈ (R_in − R_out) / 8        单位为 Byte/s，速率单位为 bit/s
@@ -400,7 +400,7 @@ RoCE 优先级占用的 Buffer
 
 而 PFC **很少** 触发——不是“PFC、PFC、PFC、PFC”。健康也不意味着所有 ECN / CNP 计数器都保持为零：这些信号是拥塞控制的正常组成部分。目标是高利用率、小队列、低延迟和可接受的低丢包率。
 
-如果 PFC 频繁触发，就需要仔细检查网络：ECN 与 DCQCN 参数、Buffer 与 Headroom、QoS 映射、拓扑、超额订阅和 Incast。检查清单见 [[roce-configuration-and-troubleshooting_zh#9. PFC 频繁触发时|RoCE 配置、部署验证与排障 §9]]。
+如果 PFC 频繁触发，就需要仔细检查网络：ECN 与 DCQCN 参数、Buffer 与 Headroom、QoS 映射、拓扑、超额订阅和 Incast。检查清单见 [[roce-configuration-and-troubleshooting_zh#9. PFC 频繁触发时|IV.K.06 RoCE 配置、部署验证与排障 §9]]。
 
 ### 10.4 完整机制
 

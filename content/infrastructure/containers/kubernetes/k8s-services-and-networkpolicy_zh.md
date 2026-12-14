@@ -1,16 +1,16 @@
 ---
-title: "Kubernetes Service 与 NetworkPolicy"
+title: "III.C.10 Kubernetes Service 与 NetworkPolicy"
 unlisted: true
 permalink: notes/kubernetes_and_docker/k8s_services_and_networkpolicy_zh
 ---
 
-[[k8s-services-and-networkpolicy_en|English]] · [[infrastructure/containers/kubernetes/index|Kubernetes]] · [[kubernetes-and-docker-overview_zh|Kubernetes 与 Docker 总览]]
+[[k8s-services-and-networkpolicy_en|III.C.10 English]] · [[infrastructure/containers/kubernetes/index|III.C.00 Kubernetes]] · [[kubernetes-and-docker-overview_zh|III.C.01 Kubernetes 与 Docker 总览]]
 
-本篇说明 Service 怎样给一组不断变化的 Pod 提供一个稳定的地址、三个端口字段分别是什么意思，以及 NetworkPolicy 如何限制 Pod 之间的流量。从集群外部进来的 HTTP 路由见 [[k8s-ingress_zh|Ingress]]；用命令行生成 Service 见 [[k8s-imperative-kubectl-commands_zh|命令式 kubectl]]。
+本篇说明 Service 怎样给一组不断变化的 Pod 提供一个稳定的地址、三个端口字段分别是什么意思，以及 NetworkPolicy 如何限制 Pod 之间的流量。从集群外部进来的 HTTP 路由见 [[k8s-ingress_zh|III.C.11 Ingress]]；用命令行生成 Service 见 [[k8s-imperative-kubectl-commands_zh|III.C.04 命令式 kubectl]]。
 
 ## 1. Service
 
-Service 为一组后端端点（通常是由[[k8s-labels-selectors-and-annotations_zh#2. 选择器|标签选择器]]选出的 Pod）提供稳定的抽象。大多数 Service 有稳定的虚拟 IP 和 DNS 名称；无头 Service（`clusterIP: None`）和 `ExternalName` 是例外。流量如何分配取决于具体实现和策略，不一定完全均匀。参见 [Service](https://kubernetes.io/docs/concepts/services-networking/service/)。
+Service 为一组后端端点（通常是由[[k8s-labels-selectors-and-annotations_zh#2. 选择器|III.C.03 标签选择器]]选出的 Pod）提供稳定的抽象。大多数 Service 有稳定的虚拟 IP 和 DNS 名称；无头 Service（`clusterIP: None`）和 `ExternalName` 是例外。流量如何分配取决于具体实现和策略，不一定完全均匀。参见 [Service](https://kubernetes.io/docs/concepts/services-networking/service/)。
 
 | 类型 | 用途 |
 |---|---|
@@ -34,7 +34,7 @@ flowchart LR
 | `targetPort` | 流量被转发到的后端端口（数字或容器端口的名字） |
 | `containerPort` | 在 Pod spec 中说明一个端口并可为其命名；它不会启动监听，也不会发布主机端口 |
 
-这些数字不必都相同。一个数字各不相同的完整例子见 [[k8s-imperative-kubectl-commands_zh#2. 生成并应用 Deployment 和 Service|命令式 kubectl §2]]。
+这些数字不必都相同。一个数字各不相同的完整例子见 [[k8s-imperative-kubectl-commands_zh#2. 生成并应用 Deployment 和 Service|III.C.04 命令式 kubectl §2]]。
 
 ## 3. NetworkPolicy
 

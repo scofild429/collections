@@ -1,11 +1,11 @@
 ---
-title: "NAT and PAT: How Private Addresses Reach the Internet"
+title: "IV.C.02 NAT and PAT: How Private Addresses Reach the Internet"
 permalink: network/nat_and_pat_en
 ---
 
-[[nat-and-pat_zh|中文版]] · [[networking/tcp-ip/internet-access/index|Internet access]] · [[network-overview_en|Networking Overview]]
+[[nat-and-pat_zh|IV.C.02 中文版]] · [[networking/tcp-ip/internet-access/index|IV.C.00 Internet access]] · [[network-overview_en|IV.B.01 Networking Overview]]
 
-This note explains how private IPv4 hosts reach the Internet through NAT / PAT, how return traffic finds its way back to the original host, why inbound connections need extra configuration, and what CGNAT is. Private addresses are defined in [[ipv4-addresses_en#3. Private addresses|IPv4 Addresses, section 3]]; why NAT is not a firewall is in [[firewalls-and-dmz_en#3. NAT is not access control|Firewalls, section 3]]; what happens to the packet after it leaves the edge is in [[internet-routing-isps-as-and-bgp_en|Internet Routing]].
+This note explains how private IPv4 hosts reach the Internet through NAT / PAT, how return traffic finds its way back to the original host, why inbound connections need extra configuration, and what CGNAT is. Private addresses are defined in [[ipv4-addresses_en#3. Private addresses|IV.A.01 IPv4 Addresses, section 3]]; why NAT is not a firewall is in [[firewalls-and-dmz_en#3. NAT is not access control|IV.G.01 Firewalls, section 3]]; what happens to the packet after it leaves the edge is in [[internet-routing-isps-as-and-bgp_en|IV.C.03 Internet Routing]].
 
 Examples use the computer `192.168.1.100`, the home router's public address `203.0.113.27` and the server `198.51.100.80` (the last two are documentation addresses).
 
@@ -66,15 +66,15 @@ sequenceDiagram
 
 Real implementations take the transport protocol, addresses, ports and other connection details into account; a destination port number alone does not identify every connection.
 
-The reply must come back through the device that holds this state; on the way out and back the Internet path may differ, but the edge cannot be skipped. The whole round trip is in the [[network-overview_en#3. One request, end to end|Overview, section 3]].
+The reply must come back through the device that holds this state; on the way out and back the Internet path may differ, but the edge cannot be skipped. The whole round trip is in the [[network-overview_en#3. One request, end to end|IV.B.01 Overview, section 3]].
 
 ## 5. Inbound connections and port forwarding
 
-When an outside host opens a new connection, there is no existing mapping. It usually needs port forwarding or another inbound mapping, plus firewall rules that allow the traffic; see [[firewalls-and-dmz_en#3. NAT is not access control|Firewalls, section 3]].
+When an outside host opens a new connection, there is no existing mapping. It usually needs port forwarding or another inbound mapping, plus firewall rules that allow the traffic; see [[firewalls-and-dmz_en#3. NAT is not access control|IV.G.01 Firewalls, section 3]].
 
 ## 6. CGNAT: NAT at the provider
 
-Providers sometimes add another layer of shared address translation upstream of the home router: CGNAT (carrier-grade NAT), often using the shared address space `100.64.0.0/10` ([[ipv4-addresses_en#4. Special-purpose addresses|IPv4 Addresses, section 4]]).
+Providers sometimes add another layer of shared address translation upstream of the home router: CGNAT (carrier-grade NAT), often using the shared address space `100.64.0.0/10` ([[ipv4-addresses_en#4. Special-purpose addresses|IV.A.01 IPv4 Addresses, section 4]]).
 
 ```text
 Computer 192.168.1.100 → home router NAT → provider CGNAT → Internet

@@ -1,9 +1,9 @@
 ---
-title: "LDAP Learning Path and References"
+title: "VI.G.28 LDAP Learning Path and References"
 permalink: ldap/ldap_learning_path_and_references_en
 ---
 
-[[ldap-learning-path-and-references_zh|中文版]] · [[security/identity/ldap/index|LDAP]] · [[ldap-overview_en|LDAP Overview]]
+[[ldap-learning-path-and-references_zh|VI.G.28 中文版]] · [[security/identity/ldap/index|VI.G.00 LDAP]] · [[ldap-overview_en|VI.G.01 LDAP Overview]]
 
 A staged path from first concepts to a production integration, where every stage ends with a result you can check, followed by the original sources worth bookmarking.
 
@@ -16,11 +16,11 @@ flowchart LR
 
 | Stage | What to do | Check that you can | Notes to use |
 |---|---|---|---|
-| 1. Concepts | Read these notes: the history, the design and the uses, plus DN, objectClass, Bind, and the base, scope and filter of Search | Read any piece of LDIF and write filters by hand | [[ldap-directory-concepts_en\|Directory Concepts]], [[ldap-data-model_en\|Data Model]], [[ldap-operations-and-search_en\|Operations and Search]], [[ldap-search-filters_en\|Search Filters]] |
-| 2. Read-only exploration | Connect to the company directory with `ldapsearch` or Apache Directory Studio, and find your own entry and your groups | Explain the company's user and group model | [[ldap-exploring-a-directory_en\|Exploring a Company Directory]], [[ldap-users-and-groups_en\|Users and Groups]] |
-| 3. Local lab | Run OpenLDAP in Docker, import LDIF, and practice adding, changing and deleting entries, creating and nesting groups, ACLs and password policies | Write LDIF on your own to change data | [[ldap-data-model_en#6. LDIF\|Data Model §6]], [[ldap-security_en\|Security]] |
-| 4. Application integration | Implement search then bind, group-to-role mapping and a scheduled sync, and write automated tests against the local directory | Pass every item of the go-live checklist | [[ldap-app-integration_en\|App Integration]], [[ldap-code-examples_en\|Code Examples]], [[ldap-go-live-checklist_en\|Go-Live Checklist]] |
-| 5. Advanced topics | Replication (syncrepl, AD multi-master replication), ACL design, SASL and Kerberos, password policies, and how OIDC, SAML and LDAP divide the work | Review someone else's LDAP integration design | [[ldap-distribution-and-replication_en\|Distribution and Replication]], [[ldap-kerberos_en\|Kerberos]], [[ldap-identity-ecosystem_en\|Identity Ecosystem]] |
+| 1. Concepts | Read these notes: the history, the design and the uses, plus DN, objectClass, Bind, and the base, scope and filter of Search | Read any piece of LDIF and write filters by hand | [[ldap-directory-concepts_en\|VI.G.02 Directory Concepts]], [[ldap-data-model_en\|VI.G.13 Data Model]], [[ldap-operations-and-search_en\|VI.G.14 Operations and Search]], [[ldap-search-filters_en\|VI.G.15 Search Filters]] |
+| 2. Read-only exploration | Connect to the company directory with `ldapsearch` or Apache Directory Studio, and find your own entry and your groups | Explain the company's user and group model | [[ldap-exploring-a-directory_en\|VI.G.19 Exploring a Company Directory]], [[ldap-users-and-groups_en\|VI.G.16 Users and Groups]] |
+| 3. Local lab | Run OpenLDAP in Docker, import LDIF, and practice adding, changing and deleting entries, creating and nesting groups, ACLs and password policies | Write LDIF on your own to change data | [[ldap-data-model_en#6. LDIF\|VI.G.13 Data Model §6]], [[ldap-security_en\|VI.G.10 Security]] |
+| 4. Application integration | Implement search then bind, group-to-role mapping and a scheduled sync, and write automated tests against the local directory | Pass every item of the go-live checklist | [[ldap-app-integration_en\|VI.G.17 App Integration]], [[ldap-code-examples_en\|VI.G.18 Code Examples]], [[ldap-go-live-checklist_en\|VI.G.20 Go-Live Checklist]] |
+| 5. Advanced topics | Replication (syncrepl, AD multi-master replication), ACL design, SASL and Kerberos, password policies, and how OIDC, SAML and LDAP divide the work | Review someone else's LDAP integration design | [[ldap-distribution-and-replication_en\|VI.G.09 Distribution and Replication]], [[ldap-kerberos_en\|VI.G.24 Kerberos]], [[ldap-identity-ecosystem_en\|VI.G.22 Identity Ecosystem]] |
 
 ## 2. References
 

@@ -1,12 +1,12 @@
 ---
-title: "Qdrant 分布式实验"
+title: "I.H.02 Qdrant 分布式实验"
 unlisted: true
 permalink: ai/ai_engineering/qdrant_distributed_labs_zh
 ---
 
-[[qdrant-distributed-labs_en|English]] · [[artificial-intelligence/engineering/vector-databases/index|向量数据库实验]] · [[ai-engineering-overview_zh|AI 工程总览]]
+[[qdrant-distributed-labs_en|I.H.02 English]] · [[artificial-intelligence/engineering/vector-databases/index|I.H.00 向量数据库实验]] · [[ai-engineering-overview_zh|I.F.01 AI 工程总览]]
 
-Qdrant 分布式模式的动手实验：用 Docker Compose 搭建三节点集群、增加和移除节点，以及在 Kubernetes 上运行五个 Pod 的 StatefulSet。Qdrant 与其他系统的比较见 [[vector-search-and-vector-databases_zh#4. 选择向量搜索系统|选择向量搜索系统]]。
+Qdrant 分布式模式的动手实验：用 Docker Compose 搭建三节点集群、增加和移除节点，以及在 Kubernetes 上运行五个 Pod 的 StatefulSet。Qdrant 与其他系统的比较见 [[vector-search-and-vector-databases_zh#4. 选择向量搜索系统|I.G.02 选择向量搜索系统]]。
 
 这些配置是学习用的示例。固定版本的 Qdrant `1.16.3` 镜像保留下来作为背景；各组件的互操作性、就绪情况和资源需求都没有经过实际运行测试。每个配置放在各自的实验目录中。
 
@@ -127,7 +127,7 @@ docker run -d \
 
 ## 4. 在 Kubernetes 上运行五个 Pod 的 StatefulSet
 
-这个手写的 StatefulSet 是用于演示的实验清单。它需要一个集群，例如 [[k8s-milvus-on-kind-with-helm_zh#1. 创建 kind 集群|创建 kind 集群]] 中的 kind 集群，还需要一个默认 StorageClass（或显式指定一个兼容的 `storageClassName`）来满足 PVC。
+这个手写的 StatefulSet 是用于演示的实验清单。它需要一个集群，例如 [[k8s-milvus-on-kind-with-helm_zh#1. 创建 kind 集群|I.H.03 创建 kind 集群]] 中的 kind 集群，还需要一个默认 StorageClass（或显式指定一个兼容的 `storageClassName`）来满足 PVC。
 
 - `replicas: 5` 指的是 Pod 的数量，而不是每个数据分片的副本数。
 - 无头（headless）Service 在引导阶段公布各个 Pod 的地址，包括尚未就绪的 Pod（`publishNotReadyAddresses: true`）。每个 Pod 都有一个稳定的 DNS 名称，例如 `qdrant-1.qdrant-headless`。

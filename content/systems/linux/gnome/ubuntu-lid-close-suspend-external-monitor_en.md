@@ -1,9 +1,9 @@
 ---
-title: "Suspend on Lid Close with an External Monitor"
+title: "VII.F.06 Suspend on Lid Close with an External Monitor"
 permalink: notes/linux_handbook/ubuntu_lid_close_suspend_external_monitor_en
 ---
 
-[[ubuntu-lid-close-suspend-external-monitor_zh|中文版]] · [[systems/linux/gnome/index|GNOME desktop]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[ubuntu-lid-close-suspend-external-monitor_zh|VII.F.06 中文版]] · [[systems/linux/gnome/index|VII.F.00 GNOME desktop]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
 On Ubuntu 26.04, closing the laptop lid while an external monitor is connected does not suspend the machine. This note explains why, and how a small `acpid` rule makes the lid suspend the laptop anyway, with troubleshooting and how to undo it.
 

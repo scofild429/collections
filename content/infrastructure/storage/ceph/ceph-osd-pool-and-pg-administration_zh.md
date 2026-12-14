@@ -1,14 +1,14 @@
 ---
-title: "Ceph OSD、池与 PG 管理"
+title: "III.E.18 Ceph OSD、池与 PG 管理"
 unlisted: true
 permalink: ceph/ceph_osd_pool_and_pg_administration_zh
 ---
 
-[[ceph-osd-pool-and-pg-administration_en|English]] · [[infrastructure/storage/ceph/index|Ceph]] · [[ceph-overview_zh|Ceph 总览]]
+[[ceph-osd-pool-and-pg-administration_en|III.E.18 English]] · [[infrastructure/storage/ceph/index|III.E.00 Ceph]] · [[ceph-overview_zh|III.E.01 Ceph 总览]]
 
-管理数据存放位置的命令：OSD 及其磁盘，池和纠删码，归置组及其 scrub 和修复，CRUSH map、均衡器和容量阈值，另附更换故障磁盘和集群快满两个操作手册。对应 *Ceph administration* 速查表的第 05–08 节和四个操作手册中的两个。这些命令背后的概念见 [[ceph-data-placement_zh|数据放置]]和 [[ceph-failure-and-recovery_zh|故障与恢复]]；标为 **销毁数据** 的命令在速查表上带红色条。
+管理数据存放位置的命令：OSD 及其磁盘，池和纠删码，归置组及其 scrub 和修复，CRUSH map、均衡器和容量阈值，另附更换故障磁盘和集群快满两个操作手册。对应 *Ceph administration* 速查表的第 05–08 节和四个操作手册中的两个。这些命令背后的概念见 [[ceph-data-placement_zh|III.E.05 数据放置]]和 [[ceph-failure-and-recovery_zh|III.E.06 故障与恢复]]；标为 **销毁数据** 的命令在速查表上带红色条。
 
-![Ceph administration 速查表第 1 页（英文）：第 05–08 节与状态表](ceph_commands.svg)
+![III.E.15 Ceph administration 速查表第 1 页（英文）：第 05–08 节与状态表](ceph_commands.svg)
 
 ## 1. OSD 生命周期与设备
 
@@ -54,7 +54,7 @@ permalink: ceph/ceph_osd_pool_and_pg_administration_zh
 
 ## 3. 归置组：状态、scrub 与修复
 
-第 07 节。目标：每个 PG 都是 active+clean。各状态的含义见[[ceph-failure-and-recovery_zh#5. 集群、OSD 与 PG 状态|集群、OSD 与 PG 状态]]。
+第 07 节。目标：每个 PG 都是 active+clean。各状态的含义见[[ceph-failure-and-recovery_zh#5. 集群、OSD 与 PG 状态|III.E.06 集群、OSD 与 PG 状态]]。
 
 | 命令 | 效果 |
 |---|---|

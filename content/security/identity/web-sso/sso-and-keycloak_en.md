@@ -1,5 +1,5 @@
 ---
-title: "Single Sign-On and Keycloak"
+title: "VI.H.02 Single Sign-On and Keycloak"
 aliases:
   - SSO
   - Keycloak
@@ -7,17 +7,17 @@ aliases:
 permalink: infra/web_and_cross_system_identity/sso_and_keycloak_en
 ---
 
-[[sso-and-keycloak_zh|中文版]] · [[security/identity/web-sso/index|Web single sign-on]] · [[identity-and-pki-overview_en|Identity and PKI Overview]]
+[[sso-and-keycloak_zh|VI.H.02 中文版]] · [[security/identity/web-sso/index|VI.H.00 Web single sign-on]] · [[identity-and-pki-overview_en|VI.A.01 Identity and PKI Overview]]
 
-Single sign-on lets one login serve many applications. This note explains how that works, how long each session and token lives, what Keycloak is made of, and how Keycloak uses FreeIPA as its user directory. The protocol underneath (the OIDC code flow, tokens, JWT validation) is in [[oauth2-oidc-and-jwt_en|OAuth 2.0, OIDC and JWT]].
+Single sign-on lets one login serve many applications. This note explains how that works, how long each session and token lives, what Keycloak is made of, and how Keycloak uses FreeIPA as its user directory. The protocol underneath (the OIDC code flow, tokens, JWT validation) is in [[oauth2-oidc-and-jwt_en|VI.H.01 OAuth 2.0, OIDC and JWT]].
 
-![Unified identity workflow (A3). Steps A19–A24 in band A are the single sign-on to a second application; panel P4 is the Keycloak realm with LDAP federation to FreeIPA, P5 the OIDC clients](identity_workflow_a3.svg)
+![VI.I.02 Unified identity workflow (A3). Steps A19–A24 in band A are the single sign-on to a second application; panel P4 is the Keycloak realm with LDAP federation to FreeIPA, P5 the OIDC clients](identity_workflow_a3.svg)
 
 Example: Keycloak at `https://auth.example.org`, realm `hpc`; applications Portal, JupyterHub and Grafana.
 
 ## 1. What single sign-on is
 
-**SSO** means a user authenticates once and reuses that authentication across several applications. It is a capability, not a protocol: OIDC, SAML 2.0, CAS and Kerberos (SPNEGO in browsers, GSSAPI for SSH) all provide it in their own setting. Kerberos SSO inside the cluster is described in [[freeipa-ldap-and-kerberos_en#10. Kerberos essentials|Kerberos]]; this note is about web SSO through Keycloak.
+**SSO** means a user authenticates once and reuses that authentication across several applications. It is a capability, not a protocol: OIDC, SAML 2.0, CAS and Kerberos (SPNEGO in browsers, GSSAPI for SSH) all provide it in their own setting. Kerberos SSO inside the cluster is described in [[freeipa-ldap-and-kerberos_en#10. Kerberos essentials|VI.E.07 Kerberos]]; this note is about web SSO through Keycloak.
 
 ## 2. How a second application reuses the login
 
@@ -68,7 +68,7 @@ sequenceDiagram
 
 - An expired access token does not log the user out: the application refreshes it.
 - An application session longer than the SSO session keeps the user signed in to that application after the central session ended, unless it refreshes or receives back-channel logout.
-- Logging out of one application does not log out the others; global logout needs the OIDC logout mechanisms ([[oauth2-oidc-and-jwt_en#4.8 Logout (A26–A27)|logout]]). Tokens already issued may live until they expire ([[identity-across-kubernetes-hpc-cephfs_en#9. Deprovisioning and revocation latency|revocation latency]]).
+- Logging out of one application does not log out the others; global logout needs the OIDC logout mechanisms ([[oauth2-oidc-and-jwt_en#4.8 Logout (A26–A27)|VI.H.01 logout]]). Tokens already issued may live until they expire ([[identity-across-kubernetes-hpc-cephfs_en#9. Deprovisioning and revocation latency|VI.I.03 revocation latency]]).
 
 ## 4. Keycloak in one picture
 
@@ -153,7 +153,7 @@ OIDC frees applications from passwords, not from user data: project memberships,
 
 - Key external identities on **`(iss, sub)`**, the only pair OIDC guarantees stable and unique, not on usernames or e-mail addresses, which can change. Pairwise subject identifiers differ per client, so correlating users across applications needs an explicit mapping.
 - In Keycloak, `sub` is Keycloak's internal user ID, not the FreeIPA username or UID. For an LDAP-federated user it is assigned when Keycloak first imports or links the user, so deleting and re-creating the federation provider, or re-importing users, can change it. Also map a stable, read-only directory attribute (`uid` or `ipaUniqueID`) into a claim.
-- Turning `(iss, sub)` into a Linux UID/GID is a separate, protected step: [[identity-across-kubernetes-hpc-cephfs_en#5. From (iss, sub) to UID and GID|from (iss, sub) to UID/GID]].
+- Turning `(iss, sub)` into a Linux UID/GID is a separate, protected step: [[identity-across-kubernetes-hpc-cephfs_en#5. From (iss, sub) to UID and GID|VI.I.03 from (iss, sub) to UID/GID]].
 
 ## 8. Keycloak and FreeIPA
 
@@ -161,7 +161,7 @@ FreeIPA is the authoritative directory of users and groups; Keycloak is the web 
 
 ### 8.1 LDAP user federation (the usual way)
 
-Keycloak searches FreeIPA's LDAP for users and groups and checks a password by **binding as the user** over LDAPS. FreeIPA passwords are never copied into Keycloak, and FreeIPA stays authoritative. The LDAP side of this (search, then bind as the user, groups from `memberOf`) is described in [[freeipa-ldap-and-kerberos_en#11.4 Applications in Kubernetes (JupyterHub, Keycloak)|LDAP and Kerberos]].
+Keycloak searches FreeIPA's LDAP for users and groups and checks a password by **binding as the user** over LDAPS. FreeIPA passwords are never copied into Keycloak, and FreeIPA stays authoritative. The LDAP side of this (search, then bind as the user, groups from `memberOf`) is described in [[freeipa-ldap-and-kerberos_en#11.4 Applications in Kubernetes (JupyterHub, Keycloak)|VI.E.07 LDAP and Kerberos]].
 
 The image draws this server as `ipa.example.org`; with the deployment of the FreeIPA notes the settings are:
 
@@ -169,7 +169,7 @@ The image draws this server as `ipa.example.org`; with the deployment of the Fre
 |---|---|
 | Vendor | Red Hat Directory Server |
 | Connection URL | `ldaps://ipa01.idm.example.com ldaps://ipa02.idm.example.com` (space-separated fallbacks) |
-| Bind DN | A read-only system account, e.g. `uid=keycloak,cn=sysaccounts,cn=etc,dc=idm,dc=example,dc=com`, created as in [[freeipa-ldap-and-kerberos_en#5. Application bind accounts\|bind accounts]] |
+| Bind DN | A read-only system account, e.g. `uid=keycloak,cn=sysaccounts,cn=etc,dc=idm,dc=example,dc=com`, created as in [[freeipa-ldap-and-kerberos_en#5. Application bind accounts\|VI.E.07 bind accounts]] |
 | Users DN | `cn=users,cn=accounts,dc=idm,dc=example,dc=com` |
 | Username / RDN attribute | `uid` |
 | UUID attribute | `ipaUniqueID` |
@@ -177,10 +177,10 @@ The image draws this server as `ipa.example.org`; with the deployment of the Fre
 | Edit mode | `READ_ONLY` |
 | Mappers | Group LDAP mapper on `cn=groups,cn=accounts,dc=idm,dc=example,dc=com`; read-only attribute mappers (e.g. `uidNumber`) only if applications need them |
 
-What each setting means, with the values for Active Directory, is in [[ldap-identity-providers_en#3. Keycloak LDAP settings|Identity Providers, section 3]].
+What each setting means, with the values for Active Directory, is in [[ldap-identity-providers_en#3. Keycloak LDAP settings|VI.G.23 Identity Providers, section 3]].
 
-- Keycloak must trust the IdM CA for LDAPS. In Kubernetes: `KC_TRUSTSTORE_PATHS` pointing at the CA from a ConfigMap ([[kubernetes-trust-freeipa-ca_en#5. Applications that talk to FreeIPA|Kubernetes trust]]). Keycloak always verifies the LDAP server's host name.
-- Users with an OTP token in FreeIPA: if `EnforceLDAPOTP` is set, an LDAP bind needs password+OTP; otherwise do MFA in Keycloak's own flow ([[freeipa-users-groups-and-policy_en#9. Two-factor, passkeys and external identity providers|two-factor]]).
+- Keycloak must trust the IdM CA for LDAPS. In Kubernetes: `KC_TRUSTSTORE_PATHS` pointing at the CA from a ConfigMap ([[kubernetes-trust-freeipa-ca_en#5. Applications that talk to FreeIPA|VI.F.01 Kubernetes trust]]). Keycloak always verifies the LDAP server's host name.
+- Users with an OTP token in FreeIPA: if `EnforceLDAPOTP` is set, an LDAP bind needs password+OTP; otherwise do MFA in Keycloak's own flow ([[freeipa-users-groups-and-policy_en#9. Two-factor, passkeys and external identity providers|VI.E.06 two-factor]]).
 
 ### 8.2 Kerberos (SPNEGO)
 
@@ -196,7 +196,7 @@ Keycloak delegates the login to an external OIDC or SAML IdP (a university login
 
 ### 8.5 The reverse: FreeIPA delegating to Keycloak
 
-FreeIPA can hand a user's authentication **to** an OAuth 2.0 IdP such as Keycloak through the device grant: at `kinit` or login the user is shown a URL and code, approves in a browser, and the KDC issues a normal Kerberos TGT. It is one of the few ways to turn a web (OIDC) login into a Linux credential. On the Keycloak side, create a client for FreeIPA with the device authorisation grant enabled; the IdM commands (`ipa idp-add`, `ipa user-mod --user-auth-type=idp`) are in [[freeipa-users-groups-and-policy_en#9. Two-factor, passkeys and external identity providers|Users, Groups and Policy]]. Other bridges between web and Linux identity: [[identity-across-kubernetes-hpc-cephfs_en#2. Bridging the web and Linux paths|bridging]].
+FreeIPA can hand a user's authentication **to** an OAuth 2.0 IdP such as Keycloak through the device grant: at `kinit` or login the user is shown a URL and code, approves in a browser, and the KDC issues a normal Kerberos TGT. It is one of the few ways to turn a web (OIDC) login into a Linux credential. On the Keycloak side, create a client for FreeIPA with the device authorisation grant enabled; the IdM commands (`ipa idp-add`, `ipa user-mod --user-auth-type=idp`) are in [[freeipa-users-groups-and-policy_en#9. Two-factor, passkeys and external identity providers|VI.E.06 Users, Groups and Policy]]. Other bridges between web and Linux identity: [[identity-across-kubernetes-hpc-cephfs_en#2. Bridging the web and Linux paths|VI.I.03 bridging]].
 
 ## 9. References
 

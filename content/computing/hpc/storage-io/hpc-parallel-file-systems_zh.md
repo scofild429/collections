@@ -1,12 +1,12 @@
 ---
-title: "并行与分布式文件系统"
+title: "II.D.02 并行与分布式文件系统"
 unlisted: true
 permalink: notes/hpc/hpc_parallel_file_systems_zh
 ---
 
-[[hpc-parallel-file-systems_en|English]] · [[computing/hpc/storage-io/index|存储 I/O]] · [[hpc-overview_zh|HPC 总览]]
+[[hpc-parallel-file-systems_en|II.D.02 English]] · [[computing/hpc/storage-io/index|II.D.00 存储 I/O]] · [[hpc-overview_zh|II.A.01 HPC 总览]]
 
-本篇说明 HPC 站点怎样让成千上万个进程同时读写同一批文件、站点通常提供哪些存储层级，以及四种常见系统：Lustre、IBM Storage Scale（GPFS）、BeeGFS 和 CephFS。底层的驱动器见 [[hpc-storage-devices-hdd-ssd-nvme_zh|存储设备]]。
+本篇说明 HPC 站点怎样让成千上万个进程同时读写同一批文件、站点通常提供哪些存储层级，以及四种常见系统：Lustre、IBM Storage Scale（GPFS）、BeeGFS 和 CephFS。底层的驱动器见 [[hpc-storage-devices-hdd-ssd-nvme_zh|II.D.01 存储设备]]。
 
 ## 1. 为什么需要并行文件系统
 
@@ -83,7 +83,7 @@ Ceph 是构建在 **RADOS**（可靠的对象存储）之上的通用分布式�
 - **CRUSH** 规则把每个池的数据映射到 OSD 和故障域。没有任何机制会自动把元数据放到 SSD 上，但可以给元数据池指定一条选择 SSD/NVMe OSD 的规则；Ceph 也建议元数据池使用快速存储。参见 [创建 CephFS 文件系统](https://docs.ceph.com/en/latest/cephfs/createfs/) 和 [CRUSH 映射](https://docs.ceph.com/en/latest/rados/operations/crush-map/)。
 - 优势：自愈、灵活的副本/纠删码、一个集群同时提供对象、块和文件服务。选择它更多是为了灵活性和韧性，而不是为了最高的流式带宽。一些 HPC 站点用 CephFS 做 home 或 project 空间；scratch 更常用 Lustre、Storage Scale 或 BeeGFS。
 
-Ceph 笔记深入讲解了这些内容，从 [[ceph-overview_zh|Ceph 总览]] 开始：各个守护进程、存储池与 PG、CephFS 子卷与挂载，以及 Kubernetes 上的 Ceph CSI。
+Ceph 笔记深入讲解了这些内容，从 [[ceph-overview_zh|III.E.01 Ceph 总览]] 开始：各个守护进程、存储池与 PG、CephFS 子卷与挂载，以及 Kubernetes 上的 Ceph CSI。
 
 ## 7. 对比
 

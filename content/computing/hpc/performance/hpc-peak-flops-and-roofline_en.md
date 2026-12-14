@@ -1,11 +1,11 @@
 ---
-title: "Peak FLOP/s and the Roofline Model"
+title: "II.A.03 Peak FLOP/s and the Roofline Model"
 permalink: notes/hpc/hpc_peak_flops_and_roofline_en
 ---
 
-[[hpc-peak-flops-and-roofline_zh|中文版]] · [[computing/hpc/performance/index|Compute performance]] · [[hpc-overview_en|HPC Overview]]
+[[hpc-peak-flops-and-roofline_zh|II.A.03 中文版]] · [[computing/hpc/performance/index|II.A.00 Compute performance]] · [[hpc-overview_en|II.A.01 HPC Overview]]
 
-How many floating-point operations a CPU can issue per second, worked out from vector width, FMA units and clock, and why most programs never get near that number. The number formats themselves are in [[hpc-floating-point-precision_en|Floating-Point Precision]]; the memory side of the roofline is explained in [[hpc-numa-and-cache-coherence_en|NUMA and Cache Coherence]].
+How many floating-point operations a CPU can issue per second, worked out from vector width, FMA units and clock, and why most programs never get near that number. The number formats themselves are in [[hpc-floating-point-precision_en|II.A.02 Floating-Point Precision]]; the memory side of the roofline is explained in [[hpc-numa-and-cache-coherence_en|II.B.02 NUMA and Cache Coherence]].
 
 ## 1. SIMD and vector width
 
@@ -38,7 +38,7 @@ Always check the specific microarchitecture. See [Intel AVX-512 overview](https:
 
 These two are very different. On many recent x86 cores an FMA has about 4 cycles of latency, and two FMA units can each start a new one every cycle. A loop with a single accumulator (`sum += a[i] * b[i]`) waits for the previous result each time and reaches only a fraction of peak.
 
-To keep both units busy you need about latency × throughput = 4 × 2 = **8 independent accumulators**. Compilers do this when allowed to reassociate, e.g. `-ffast-math` or OpenMP `reduction` (which changes the rounding, see [[hpc-floating-point-precision_en#2. How lower precision fails|order dependence]]). Check the specific processor's tables in the [Intel optimization reference](https://cdrdv2-public.intel.com/814199/356477-Optimization-Reference-Manual-V2-002.pdf) or similar vendor data.
+To keep both units busy you need about latency × throughput = 4 × 2 = **8 independent accumulators**. Compilers do this when allowed to reassociate, e.g. `-ffast-math` or OpenMP `reduction` (which changes the rounding, see [[hpc-floating-point-precision_en#2. How lower precision fails|II.A.02 order dependence]]). Check the specific processor's tables in the [Intel optimization reference](https://cdrdv2-public.intel.com/814199/356477-Optimization-Reference-Manual-V2-002.pdf) or similar vendor data.
 
 ## 3. Theoretical peak FLOP/s
 
@@ -66,7 +66,7 @@ Caveats:
 
 - This is an arithmetic ceiling, never a measured application speed.
 - Clocks under heavy vector load are often lower than the advertised base/boost clock.
-- Count **physical cores**. SMT/Hyper-Threading siblings share the same FMA units and add no peak FLOP/s ([[hpc-node-hardware-hierarchy_en#3. SMT and memory controllers|Hierarchy §3]]).
+- Count **physical cores**. SMT/Hyper-Threading siblings share the same FMA units and add no peak FLOP/s ([[hpc-node-hardware-hierarchy_en#3. SMT and memory controllers|II.B.01 Hierarchy §3]]).
 
 ## 4. Roofline: will the program reach the peak?
 

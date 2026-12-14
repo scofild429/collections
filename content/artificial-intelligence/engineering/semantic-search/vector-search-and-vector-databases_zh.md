@@ -1,12 +1,12 @@
 ---
-title: "向量搜索与向量数据库"
+title: "I.G.02 向量搜索与向量数据库"
 unlisted: true
 permalink: ai/ai_engineering/vector_search_and_vector_databases_zh
 ---
 
-[[vector-search-and-vector-databases_en|English]] · [[artificial-intelligence/engineering/semantic-search/index|语义检索]] · [[ai-engineering-overview_zh|AI 工程总览]]
+[[vector-search-and-vector-databases_en|I.G.02 English]] · [[artificial-intelligence/engineering/semantic-search/index|I.G.00 语义检索]] · [[ai-engineering-overview_zh|I.F.01 AI 工程总览]]
 
-向量搜索按照存储条目的嵌入与查询嵌入的接近程度对条目排序。本篇讲解两个示例：一个 FAISS 电影推荐，一个带元数据过滤的 Milvus 集合；然后比较这些笔记中用到的几种存储方式，并列出常见向量搜索系统之间的区别。嵌入本身见 [[embeddings-and-semantic-similarity_zh|嵌入与语义相似度]]；自己运行 Milvus 和 Qdrant 见 [[milvus-labs_zh|Milvus 实验]] 和 [[qdrant-distributed-labs_zh|Qdrant 分布式实验]]。
+向量搜索按照存储条目的嵌入与查询嵌入的接近程度对条目排序。本篇讲解两个示例：一个 FAISS 电影推荐，一个带元数据过滤的 Milvus 集合；然后比较这些笔记中用到的几种存储方式，并列出常见向量搜索系统之间的区别。嵌入本身见 [[embeddings-and-semantic-similarity_zh|I.G.01 嵌入与语义相似度]]；自己运行 Milvus 和 Qdrant 见 [[milvus-labs_zh|I.H.01 Milvus 实验]] 和 [[qdrant-distributed-labs_zh|I.H.02 Qdrant 分布式实验]]。
 
 ## 1. FAISS 电影推荐
 
@@ -68,7 +68,7 @@ filter="subject == 'biology'"
 | 直接使用 Sentence Transformer | 两两比较向量 | 不需要向量存储 |
 | FAISS 封装 | 在电影简介上做 top-k 搜索 | 简短的推荐流程 |
 | Milvus | 插入和搜索带元数据的记录 | 集合 schema 和按主题过滤 |
-| SQLite | 保存并重新读取嵌入的字节 | 手动序列化；数据库内没有相似度搜索（[[embeddings-in-sqlite_zh\|在 SQLite 中存储嵌入]]） |
+| SQLite | 保存并重新读取嵌入的字节 | 手动序列化；数据库内没有相似度搜索（[[embeddings-in-sqlite_zh\|I.G.03 在 SQLite 中存储嵌入]]） |
 
 ## 4. 选择向量搜索系统
 

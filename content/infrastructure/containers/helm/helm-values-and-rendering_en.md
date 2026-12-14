@@ -1,13 +1,13 @@
 ---
-title: "Helm Values and Rendering"
+title: "III.D.05 Helm Values and Rendering"
 permalink: infra/helm/helm_values_and_rendering_en
 ---
 
-[[helm-values-and-rendering_zh|中文版]] · [[infrastructure/containers/helm/index|Helm]] · [[helm-overview_en|Helm Overview]]
+[[helm-values-and-rendering_zh|III.D.05 中文版]] · [[infrastructure/containers/helm/index|III.D.00 Helm]] · [[helm-overview_en|III.D.01 Helm Overview]]
 
 Values are the configuration Helm feeds into a chart's templates: the chart's defaults plus your overrides. This note covers how to write your values file, which source wins when the same key is set twice, the flags that control values on upgrade, schema validation, and how to render or validate the result before anything is installed. It covers steps ⑤ and ⑥ of the workflow poster.
 
-![Helm workflow poster: step ⑤ write only your overrides, step ⑥ render and dry-run](helm-workflow-a3.svg)
+![III.D.02 Helm workflow poster: step ⑤ write only your overrides, step ⑥ render and dry-run](helm-workflow-a3.svg)
 
 ## 1. Write only your overrides
 

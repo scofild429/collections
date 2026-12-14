@@ -1,12 +1,12 @@
 ---
-title: "HPC 节点硬件层次"
+title: "II.B.01 HPC 节点硬件层次"
 unlisted: true
 permalink: notes/hpc/hpc_node_hardware_hierarchy_zh
 ---
 
-[[hpc-node-hardware-hierarchy_en|English]] · [[computing/hpc/memory/index|节点内存]] · [[hpc-overview_zh|HPC 总览]]
+[[hpc-node-hardware-hierarchy_en|II.B.01 English]] · [[computing/hpc/memory/index|II.B.00 节点内存]] · [[hpc-overview_zh|II.A.01 HPC 总览]]
 
-本篇说明从整个集群到操作系统调度的硬件线程之间有哪些层次，以及每个名称的含义。内存如何挂在这些层次上，见 [[hpc-numa-and-cache-coherence_zh|NUMA 与缓存一致性]]；程序如何分布到这些层次上，见 [[hpc-openmp-and-mpi_zh|OpenMP 与 MPI]]。
+本篇说明从整个集群到操作系统调度的硬件线程之间有哪些层次，以及每个名称的含义。内存如何挂在这些层次上，见 [[hpc-numa-and-cache-coherence_zh|II.B.02 NUMA 与缓存一致性]]；程序如何分布到这些层次上，见 [[hpc-openmp-and-mpi_zh|II.C.01 OpenMP 与 MPI]]。
 
 ## 1. 从集群到硬件线程
 
@@ -22,7 +22,7 @@ flowchart TD
   CO --> HT["硬件线程（SMT），例如每核 2 个"]
 ```
 
-网络接口把节点连接起来；RoCE 的讲解见 [[rdma-roce-overview_zh|RDMA 与 RoCE]]。
+网络接口把节点连接起来；RoCE 的讲解见 [[rdma-roce-overview_zh|IV.K.01 RDMA 与 RoCE]]。
 
 ## 2. 术语
 
@@ -38,5 +38,5 @@ flowchart TD
 
 ## 3. SMT 与内存控制器
 
-- Intel **超线程（Hyper-Threading）** 是 SMT 的一种实现，通常每核 2 个线程。SMT 有助于掩盖停顿，但不会让算力翻倍；对受 FLOP 限制的 HPC 代码，常常关闭或不使用（见 [[hpc-peak-flops-and-roofline_zh#3. 理论峰值 FLOP/s|为什么它不增加峰值 FLOP/s]]）。
+- Intel **超线程（Hyper-Threading）** 是 SMT 的一种实现，通常每核 2 个线程。SMT 有助于掩盖停顿，但不会让算力翻倍；对受 FLOP 限制的 HPC 代码，常常关闭或不使用（见 [[hpc-peak-flops-and-roofline_zh#3. 理论峰值 FLOP/s|II.A.03 为什么它不增加峰值 FLOP/s]]）。
 - 现代 CPU 采用**集成内存控制器**。过去由独立“北桥”承担内存控制器的设计已成为历史。

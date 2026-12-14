@@ -1,9 +1,9 @@
 ---
-title: "Kerberos and LDAP"
+title: "VI.G.24 Kerberos and LDAP"
 permalink: ldap/ldap_kerberos_en
 ---
 
-[[ldap-kerberos_zh|中文版]] · [[security/identity/ldap/index|LDAP]] · [[ldap-overview_en|LDAP Overview]]
+[[ldap-kerberos_zh|VI.G.24 中文版]] · [[security/identity/ldap/index|VI.G.00 LDAP]] · [[ldap-overview_en|VI.G.01 LDAP Overview]]
 
 Kerberos and LDAP are partners: one issues tickets, the other stores the data. This note explains how tickets replace passwords, how one server plays both roles, how to bind to LDAP with a Kerberos ticket, how browsers sign in without a password through SPNEGO, and what to check first when Kerberos fails.
 
@@ -24,7 +24,7 @@ sequenceDiagram
   S-->>C: Access granted, no password sent
 ```
 
-The exchange in full, with the AS and TGS steps, keytabs and ticket lifetimes, is in [[freeipa-ldap-and-kerberos_en#10. Kerberos essentials|FreeIPA LDAP and Kerberos, section 10]], with FreeIPA as the example.
+The exchange in full, with the AS and TGS steps, keytabs and ticket lifetimes, is in [[freeipa-ldap-and-kerberos_en#10. Kerberos essentials|VI.E.07 FreeIPA LDAP and Kerberos, section 10]], with FreeIPA as the example.
 
 ## 2. One server with two roles
 
@@ -43,12 +43,12 @@ flowchart LR
 | Product | LDAP and KDC |
 |---|---|
 | Active Directory | One domain controller provides both |
-| FreeIPA | The same combination ([[ldap-implementations_en#4. FreeIPA and the full identity stack\|Implementations §4]]) |
+| FreeIPA | The same combination ([[ldap-implementations_en#4. FreeIPA and the full identity stack\|VI.G.04 Implementations §4]]) |
 | MIT Kerberos, deployed on its own | Can use LDAP as its storage back end |
 
 ## 3. Binding to LDAP with Kerberos
 
-A client that already holds a ticket can bind to LDAP with SASL GSSAPI, without sending a password ([[ldap-security_en#2. Authentication and bind methods|Security §2]]). For example, get a ticket first, then search with `-Y GSSAPI` and the usual base, filter and attributes:
+A client that already holds a ticket can bind to LDAP with SASL GSSAPI, without sending a password ([[ldap-security_en#2. Authentication and bind methods|VI.G.10 Security §2]]). For example, get a ticket first, then search with `-Y GSSAPI` and the usual base, filter and attributes:
 
 ```bash
 kinit zhangsan
@@ -57,7 +57,7 @@ ldapsearch -Y GSSAPI -H ldap://dc01.corp.example.com …
 
 ## 4. Browser single sign-on with SPNEGO
 
-When an intranet website turns on SPNEGO (HTTP Negotiate), a computer that is logged in to the domain authenticates with its ticket automatically when it opens the page. Keycloak, Apache and IIS all support it; for Keycloak see [[ldap-identity-providers_en#3. Keycloak LDAP settings|Identity Providers §3]].
+When an intranet website turns on SPNEGO (HTTP Negotiate), a computer that is logged in to the domain authenticates with its ticket automatically when it opens the page. Keycloak, Apache and IIS all support it; for Keycloak see [[ldap-identity-providers_en#3. Keycloak LDAP settings|VI.G.23 Identity Providers §3]].
 
 ```mermaid
 sequenceDiagram
@@ -82,4 +82,4 @@ Check these three things first:
 | DNS | Forward and reverse DNS lookups must both be correct |
 | SPN | The service principal name must exist, and must not be registered twice |
 
-Why clocks and DNS matter so much is explained in [[freeipa-ldap-and-kerberos_en#11.7 Why DNS and time matter|FreeIPA LDAP and Kerberos, section 11.7]].
+Why clocks and DNS matter so much is explained in [[freeipa-ldap-and-kerberos_en#11.7 Why DNS and time matter|VI.E.07 FreeIPA LDAP and Kerberos, section 11.7]].

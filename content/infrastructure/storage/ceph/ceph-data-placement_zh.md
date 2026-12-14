@@ -1,14 +1,14 @@
 ---
-title: "Ceph 数据放置"
+title: "III.E.05 Ceph 数据放置"
 unlisted: true
 permalink: ceph/ceph_data_placement_zh
 ---
 
-[[ceph-data-placement_en|English]] · [[infrastructure/storage/ceph/index|Ceph]] · [[ceph-overview_zh|Ceph 总览]]
+[[ceph-data-placement_en|III.E.05 English]] · [[infrastructure/storage/ceph/index|III.E.00 Ceph]] · [[ceph-overview_zh|III.E.01 Ceph 总览]]
 
 Ceph 的每种接口最终都落到 RADOS 对象上，而每个对象都经由同一条链落到磁盘：**对象 → 池 → 归置组 → CRUSH → OSD → BlueStore → 磁盘**。池设定策略，PG 是管理单位，RADOS 对象是数据单位，OSD 把数据存到磁盘上。本篇对应 *Ceph at a glance* 海报的面板 ①、③、⑧，以及 *Ceph administration* 速查表的“Data path”条带。
 
-![Ceph at a glance（英文）：面板 ① 数据路径与面板 ③ 副本与纠删码](ceph_structure.svg)
+![III.E.02 Ceph at a glance（英文）：面板 ① 数据路径与面板 ③ 副本与纠删码](ceph_structure.svg)
 
 ## 1. 数据路径
 
@@ -40,7 +40,7 @@ flowchart TD
 - **`pg_num`**：PG 数量，由 PG 自动伸缩器调整；
 - 一个**应用**标签：`rbd`、`cephfs` 或 `rgw`。
 
-所有池共享全部 OSD；池并不划分硬件。*Ceph Overview* 海报（第 04 节）在同样的六个 OSD 上并排画了四个示例池：`rgw.buckets.data`（RGW 数据池）、`rbd`（RBD 池）、`cephfs_metadata`（只能是副本池）和 `cephfs_data`，每个池都有自己的 PG（池 1 中的 PG 1.0、1.1 …，池 2 中的 PG 2.0 …，以此类推）、自己的 PG 数量、策略和 CRUSH 规则。创建和调整池：[[ceph-osd-pool-and-pg-administration_zh#2. 池、纠删码与配额|池相关命令]]。
+所有池共享全部 OSD；池并不划分硬件。*Ceph Overview* 海报（第 04 节）在同样的六个 OSD 上并排画了四个示例池：`rgw.buckets.data`（RGW 数据池）、`rbd`（RBD 池）、`cephfs_metadata`（只能是副本池）和 `cephfs_data`，每个池都有自己的 PG（池 1 中的 PG 1.0、1.1 …，池 2 中的 PG 2.0 …，以此类推）、自己的 PG 数量、策略和 CRUSH 规则。创建和调整池：[[ceph-osd-pool-and-pg-administration_zh#2. 池、纠删码与配额|III.E.18 池相关命令]]。
 
 ## 4. 归置组
 
@@ -61,12 +61,12 @@ flowchart TD
 
 - CRUSH 根据池的规则和集群拓扑（OSDMap）计算 PG → OSD；**没有查找表**，也没有中心服务器。客户端自己计算放置位置。
 - 每份副本落在不同的故障域（例如主机）。例：`PG 4.1f → [osd.1 (primary), osd.9, osd.14]`。
-- 结果是 PG 的 **up set**，例如 `[3, 7, 12]`。通常它也就是 **acting set**，即实际为这个 PG 服务的 OSD：主 OSD 处理客户端 I/O，并复制给其余 OSD。数据迁移期间两者可能不同，PG 显示为 `remapped`（[[ceph-failure-and-recovery_zh#5. 集群、OSD 与 PG 状态|PG 状态]]）；`ceph pg map PGID` 会同时列出两者。
+- 结果是 PG 的 **up set**，例如 `[3, 7, 12]`。通常它也就是 **acting set**，即实际为这个 PG 服务的 OSD：主 OSD 处理客户端 I/O，并复制给其余 OSD。数据迁移期间两者可能不同，PG 显示为 `remapped`（[[ceph-failure-and-recovery_zh#5. 集群、OSD 与 PG 状态|III.E.06 PG 状态]]）；`ceph pg map PGID` 会同时列出两者。
 - CRUSH 是一种计算，而不是 I/O 代理。
 - 每个 OSD 是一块磁盘上的一个守护进程，使用 BlueStore：OSD 守护进程（RADOS）负责复制、EC、peering、recovery 和 scrub；BlueStore（仅限这块磁盘）存储对象、校验和与压缩数据；磁盘是 HDD、SSD 或 NVMe，以 4 KiB 为单位分配。1 个 OSD = 1 块磁盘 + 1 个守护进程；一台主机运行多个 OSD。
 - **静默损坏（bit rot）：**由 BlueStore 发现，由 RADOS 从另一份副本修复。
 
-编辑规则、bucket 和设备类别：[[ceph-osd-pool-and-pg-administration_zh#4. CRUSH、均衡器与容量|CRUSH 相关命令]]。
+编辑规则、bucket 和设备类别：[[ceph-osd-pool-and-pg-administration_zh#4. CRUSH、均衡器与容量|III.E.18 CRUSH 相关命令]]。
 
 ## 6. 副本与纠删码
 
@@ -92,4 +92,4 @@ flowchart TD
 | 由谁选择 | 你 | Ceph 自动选择 |
 | 是否用于权限 | 是，例如 `allow rw pool=x namespace=team1` | 否 |
 
-**命名空间说明*谁*可以使用数据，PG 说明数据存在*哪里*。**两者相互独立：一个命名空间的对象分布在许多 PG 中，一个 PG 也包含许多命名空间的对象。在面板中的池 `labpool` 里，命名空间 `team1`、`team2` 和默认命名空间在 PG 4.0–4.4 中都有对象。Kubernetes 命名空间不是 Ceph/RADOS 命名空间。CephFS 用 RADOS 命名空间来隔离子卷（[[cephfs-structure-and-subvolumes_zh#2. 后端上的 CephFS|后端上的 CephFS]]）。
+**命名空间说明*谁*可以使用数据，PG 说明数据存在*哪里*。**两者相互独立：一个命名空间的对象分布在许多 PG 中，一个 PG 也包含许多命名空间的对象。在面板中的池 `labpool` 里，命名空间 `team1`、`team2` 和默认命名空间在 PG 4.0–4.4 中都有对象。Kubernetes 命名空间不是 Ceph/RADOS 命名空间。CephFS 用 RADOS 命名空间来隔离子卷（[[cephfs-structure-and-subvolumes_zh#2. 后端上的 CephFS|III.E.10 后端上的 CephFS]]）。

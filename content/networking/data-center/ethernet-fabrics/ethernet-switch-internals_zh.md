@@ -1,12 +1,12 @@
 ---
-title: "Ethernet 交换机内部：处理流水线、QoS、缓冲与调度"
+title: "IV.J.01 Ethernet 交换机内部：处理流水线、QoS、缓冲与调度"
 unlisted: true
 permalink: infra/rdma_and_roce/ethernet_switch_internals_zh
 ---
 
-[[ethernet-switch-internals_en|English]] · [[networking/data-center/ethernet-fabrics/index|以太网交换网络]] · [[rdma-roce-overview_zh|RDMA 与 RoCE 总览]]
+[[ethernet-switch-internals_en|IV.J.01 English]] · [[networking/data-center/ethernet-fabrics/index|IV.J.00 以太网交换网络]] · [[rdma-roce-overview_zh|IV.K.01 RDMA 与 RoCE 总览]]
 
-本篇跟随一个数据包穿过一台数据中心交换机：它如何被解析和分类、在哪里等待、缓冲如何共享、Scheduler 如何决定下一个发送谁。这些机制属于通用 Ethernet 知识，RoCE 流量只是示例类别。作用在这些队列上的拥塞控制机制——ECN、CNP、DCQCN 和 PFC——见 [[roce-congestion-control_zh|RoCE 拥塞控制]]；多台交换机如何组成网络，见 [[data-center-fabric_zh|数据中心 Fabric]]。
+本篇跟随一个数据包穿过一台数据中心交换机：它如何被解析和分类、在哪里等待、缓冲如何共享、Scheduler 如何决定下一个发送谁。这些机制属于通用 Ethernet 知识，RoCE 流量只是示例类别。作用在这些队列上的拥塞控制机制——ECN、CNP、DCQCN 和 PFC——见 [[roce-congestion-control_zh|IV.K.05 RoCE 拥塞控制]]；多台交换机如何组成网络，见 [[data-center-fabric_zh|IV.J.02 数据中心 Fabric]]。
 
 ## 1. ASIC 与数据包路径
 
@@ -51,7 +51,7 @@ RoCEv2 报文的结构是 `Ethernet → IP → UDP → RoCEv2`，因此这些字
 | 转发查表（Forwarding Lookup） | 目的 MAC / IP、路由表、ECMP Hash | 下一跳、出口端口、转发动作 |
 | QoS 分类（QoS Classification） | DSCP、PCP、端口策略、分类规则 | 内部优先级、入口 Priority Group、出口 Traffic Class / Queue |
 
-例如：目的 IP → 路由表 → 出口 Port 8；同时 DSCP 26 → QoS 分类 → RoCE Priority → RoCE Queue。这些是逻辑关系，并不代表所有 ASIC 都严格按同一串行顺序执行。二层查表所用的 MAC 表怎样学习，见[[ethernet-switching-and-mac-tables_zh|以太网交换与 MAC 地址表]]；路由表怎样选出最长的匹配前缀，见[[routing-tables-and-route-selection_zh#5. 最长前缀匹配|路由表第 5 节]]。
+例如：目的 IP → 路由表 → 出口 Port 8；同时 DSCP 26 → QoS 分类 → RoCE Priority → RoCE Queue。这些是逻辑关系，并不代表所有 ASIC 都严格按同一串行顺序执行。二层查表所用的 MAC 表怎样学习，见[[ethernet-switching-and-mac-tables_zh|IV.B.06 以太网交换与 MAC 地址表]]；路由表怎样选出最长的匹配前缀，见[[routing-tables-and-route-selection_zh#5. 最长前缀匹配|IV.B.03 路由表第 5 节]]。
 
 ## 4. Switching Fabric
 
@@ -132,7 +132,7 @@ PCP / DSCP / 分类规则
 | CNP（拥塞通知） | 48 | 6 | 严格优先级队列 | 先于数据发送 |
 | 其他流量 | 其他值 | 默认类别 | 默认队列 | 普通、有损 |
 
-NVIDIA 网卡在 DSCP Trust 模式下的默认映射是 *Priority = DSCP ÷ 8*（整除），因此 26 → 3，48 → 6；交换机也必须配置成同样的映射。这些配置分别位于主机和交换机的哪里，见 [[roce-configuration-and-troubleshooting_zh#4. 必须一致的配置|RoCE 配置、部署验证与排障 §4]]。
+NVIDIA 网卡在 DSCP Trust 模式下的默认映射是 *Priority = DSCP ÷ 8*（整除），因此 26 → 3，48 → 6；交换机也必须配置成同样的映射。这些配置分别位于主机和交换机的哪里，见 [[roce-configuration-and-troubleshooting_zh#4. 必须一致的配置|IV.K.06 RoCE 配置、部署验证与排障 §4]]。
 
 ### 6.4 全路径一致性与隔离的边界
 
@@ -228,7 +228,7 @@ Total Buffer
 └───────────────────────────────┘
 ```
 
-Headroom 可以是专用空间，也可以是受保护的共享资源；关键是需要时确实可用，不能被普通业务耗尽。如何估算其大小，见 [[roce-congestion-control_zh#9. PFC：逐跳、按优先级的流控|RoCE 拥塞控制 §9]]。
+Headroom 可以是专用空间，也可以是受保护的共享资源；关键是需要时确实可用，不能被普通业务耗尽。如何估算其大小，见 [[roce-congestion-control_zh#9. PFC：逐跳、按优先级的流控|IV.K.05 RoCE 拥塞控制 §9]]。
 
 ## 8. 队头阻塞与 VOQ
 

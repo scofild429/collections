@@ -1,17 +1,17 @@
 ---
-title: "Ansible Modules"
+title: "III.A.05 Ansible Modules"
 permalink: infra/ansible/ansible_modules_en
 ---
 
-[[ansible-modules_zh|中文版]] · [[infrastructure/automation/ansible/index|Ansible]] · [[ansible-overview_en|Ansible Overview]]
+[[ansible-modules_zh|III.A.05 中文版]] · [[infrastructure/automation/ansible/index|III.A.00 Ansible]] · [[ansible-overview_en|III.A.01 Ansible Overview]]
 
 A module is the unit that does the work: install a package, render a file, restart a service. Every task calls exactly one. This note covers how modules are named, the built-in modules grouped by job, the dozen worth learning first, how to read a module's documentation with `ansible-doc`, and the ATTRIBUTES section that says which features a module supports. It follows panels F, G and H on page 2 of the poster and the attribute table in panel D.
 
-![Panels F–H of the poster: modules, high-value modules and ansible-doc](ansible_summary_a3_page2.svg)
+![III.A.07 Panels F–H of the poster: modules, high-value modules and ansible-doc](ansible_summary_a3_page2.svg)
 
 ## 1. What a module is
 
-A **module** performs a particular operation; Ansible runs it as part of a **task** ([[ansible-playbook-anatomy_en#3. The four-part model|part 2, the operation]]). Examples:
+A **module** performs a particular operation; Ansible runs it as part of a **task** ([[ansible-playbook-anatomy_en#3. The four-part model|III.A.04 part 2, the operation]]). Examples:
 
 | Module (FQCN) | Purpose | Source |
 |---|---|---|
@@ -22,7 +22,7 @@ A **module** performs a particular operation; Ansible runs it as part of a **tas
 | `community.general.ufw` | Manage UFW firewall rules | `community.general` collection |
 | `ansible.posix.firewalld` | Manage firewalld | `ansible.posix` collection |
 
-On the managed node a module compares the current state with the wanted state, changes only what differs and returns JSON ([[ansible-play-execution-and-results_en#6. Idempotency|idempotency]]).
+On the managed node a module compares the current state with the wanted state, changes only what differs and returns JSON ([[ansible-play-execution-and-results_en#6. Idempotency|III.A.06 idempotency]]).
 
 ## 2. Fully qualified collection names
 
@@ -41,7 +41,7 @@ ansible.builtin.apt
    └─────────────── namespace
 ```
 
-You might see the short name `apt:` instead of `ansible.builtin.apt:`. Both can work, but **FQCNs are preferred in reusable projects**, particularly when third-party collections could define similarly named modules. The FQCN is also the name you give to `ansible-doc`. How short names are resolved is in [[ansible-collections_en#4. Name resolution: FQCN or collections keyword|name resolution]].
+You might see the short name `apt:` instead of `ansible.builtin.apt:`. Both can work, but **FQCNs are preferred in reusable projects**, particularly when third-party collections could define similarly named modules. The FQCN is also the name you give to `ansible-doc`. How short names are resolved is in [[ansible-collections_en#4. Name resolution: FQCN or collections keyword|III.A.12 name resolution]].
 
 ## 3. The built-in modules by category
 
@@ -119,7 +119,7 @@ Never assume two modules share a parameter because its name looks familiar.
 
 ## 7. Attributes: what a module supports
 
-Attributes are **capabilities you read, not YAML you write** (part 4 of the [[ansible-playbook-anatomy_en#3. The four-part model|four-part model]]). Panel D shows them for `ansible.builtin.package`:
+Attributes are **capabilities you read, not YAML you write** (part 4 of the [[ansible-playbook-anatomy_en#3. The four-part model|III.A.04 four-part model]]). Panel D shows them for `ansible.builtin.package`:
 
 | Attribute in the docs | Support for `package` | How you use the feature (part 3) |
 |---|---|---|

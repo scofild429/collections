@@ -1,11 +1,11 @@
 ---
-title: "IPC Mechanisms and Signals"
+title: "V.A.03 IPC Mechanisms and Signals"
 permalink: notes/linux_handbook/linux_ipc_mechanisms_en
 ---
 
-[[linux-ipc-mechanisms_zh|中文版]] · [[programming/languages/c/index|C systems programming]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[linux-ipc-mechanisms_zh|V.A.03 中文版]] · [[programming/languages/c/index|V.A.00 C systems programming]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
-How separate processes on one Linux machine exchange data and notifications: pipes, FIFOs, message queues, shared memory with semaphores, and signals. Threads inside **one** process share memory directly and are covered in [[c-posix-threads_en|POSIX Threads]]; finding and stopping processes from the shell is in [[linux-processes-and-ports_en|Processes and Ports]].
+How separate processes on one Linux machine exchange data and notifications: pipes, FIFOs, message queues, shared memory with semaphores, and signals. Threads inside **one** process share memory directly and are covered in [[c-posix-threads_en|V.A.04 POSIX Threads]]; finding and stopping processes from the shell is in [[linux-processes-and-ports_en|VII.E.04 Processes and Ports]].
 
 ## 1. Concurrency concepts
 
@@ -20,13 +20,13 @@ How separate processes on one Linux machine exchange data and notifications: pip
 
 | Mechanism | Who can talk | Data | Notes |
 |---|---|---|---|
-| Pipe `pipe()` | Related processes (after `fork`) | Byte stream, one way | Simplest ([[#3. Pipes\|§3]]) |
-| FIFO `mkfifo` | Any local processes | Byte stream, one way | Has a filesystem name ([[#4. Named pipes (FIFO)\|§4]]) |
+| Pipe `pipe()` | Related processes (after `fork`) | Byte stream, one way | Simplest ([[#3. Pipes\|V.A.03 §3]]) |
+| FIFO `mkfifo` | Any local processes | Byte stream, one way | Has a filesystem name ([[#4. Named pipes (FIFO)\|V.A.03 §4]]) |
 | Unix domain socket | Any local processes | Stream or datagrams, two way | Most common modern choice; can pass file descriptors and check the peer's UID |
-| Message queue (SysV `msg*`, POSIX `mq_*`) | Any local processes | Discrete messages with type/priority | Persists in the kernel until removed ([[#5. System V message queues\|§5]]) |
-| Shared memory (SysV `shm*`, POSIX `shm_open` + `mmap`) | Any local processes | Shared bytes | Fastest; needs separate synchronization ([[#6. Shared memory and semaphores\|§6]]) |
-| Semaphore (SysV `sem*`, POSIX `sem_*`) | Any local processes | Counter | Synchronization only ([[#6. Shared memory and semaphores\|§6]]) |
-| Signal | Any local processes (permission permitting) | Signal number only | Notification, not data transfer ([[#7. Signals\|§7]]) |
+| Message queue (SysV `msg*`, POSIX `mq_*`) | Any local processes | Discrete messages with type/priority | Persists in the kernel until removed ([[#5. System V message queues\|V.A.03 §5]]) |
+| Shared memory (SysV `shm*`, POSIX `shm_open` + `mmap`) | Any local processes | Shared bytes | Fastest; needs separate synchronization ([[#6. Shared memory and semaphores\|V.A.03 §6]]) |
+| Semaphore (SysV `sem*`, POSIX `sem_*`) | Any local processes | Counter | Synchronization only ([[#6. Shared memory and semaphores\|V.A.03 §6]]) |
+| Signal | Any local processes (permission permitting) | Signal number only | Notification, not data transfer ([[#7. Signals\|V.A.03 §7]]) |
 
 ```mermaid
 flowchart TD
@@ -141,4 +141,4 @@ sigaction(SIGINT, &sa, NULL);
 
 - A handler may only call **async-signal-safe** functions (`write` yes; `printf`, `malloc` no). Setting a `volatile sig_atomic_t` flag and handling it in the main loop is the safe pattern.
 - `SIGKILL` and `SIGSTOP` can't be caught, blocked, or ignored.
-- Sending signals from the shell (`kill`, `pkill`) is in [[linux-processes-and-ports_en|Processes and Ports]].
+- Sending signals from the shell (`kill`, `pkill`) is in [[linux-processes-and-ports_en|VII.E.04 Processes and Ports]].

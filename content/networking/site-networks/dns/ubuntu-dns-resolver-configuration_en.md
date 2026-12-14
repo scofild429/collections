@@ -1,13 +1,13 @@
 ---
-title: "DNS Resolver Configuration on Ubuntu"
+title: "IV.H.02 DNS Resolver Configuration on Ubuntu"
 permalink: notes/linux_handbook/ubuntu_dns_resolver_configuration_en
 ---
 
-[[ubuntu-dns-resolver-configuration_zh|中文版]] · [[networking/site-networks/dns/index|DNS]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[ubuntu-dns-resolver-configuration_zh|IV.H.02 中文版]] · [[networking/site-networks/dns/index|IV.H.00 DNS]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
 <!-- Merged from Linux_DNS_Resolution.org (Org ID C28DE385-19F7-4B66-AB36-7A12DD2CF6DA). -->
 
-The file-by-file reference for name resolution on Ubuntu: the lookup path through NSS, mDNS and systemd-resolved, what each configuration file does, how to inspect and troubleshoot it, and how to change DNS servers permanently. What DNS is and where it fits next to routing is explained in [[dns-and-name-resolution_en|DNS and Name Resolution]]; routes, gateways and NAT are mapped in [[network-overview_en|Networking Overview]].
+The file-by-file reference for name resolution on Ubuntu: the lookup path through NSS, mDNS and systemd-resolved, what each configuration file does, how to inspect and troubleshoot it, and how to change DNS servers permanently. What DNS is and where it fits next to routing is explained in [[dns-and-name-resolution_en|IV.H.01 DNS and Name Resolution]]; routes, gateways and NAT are mapped in [[network-overview_en|IV.B.01 Networking Overview]].
 
 ## 1. How a lookup works
 

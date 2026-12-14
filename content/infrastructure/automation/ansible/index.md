@@ -1,41 +1,22 @@
 ---
-title: "Ansible"
+title: "III.A.00 Ansible"
 permalink: infra/ansible/index
+cssclasses: [reading-index]
 ---
 
-Ansible configures many machines from one control node. You describe the wanted state in YAML, and Ansible pushes small programs (modules) over SSH, runs them and collects the results. Nothing stays installed on the managed hosts, and a correct playbook can be run again safely.
+Ansible configures hosts from a control node. Describe the desired state in YAML. Ansible sends modules over SSH, runs them and collects results without leaving an agent on the host. A well-designed playbook can run again safely.
 
-These notes follow the two-page *Ansible Usage Summary* poster (panels A–Q, ansible-core 2.21), kept in this folder as [page 1](ansible_summary_a3_page1.svg) and [page 2](ansible_summary_a3_page2.svg), and as [[ansible_summary.pdf|a PDF]] for printing.
-
-中文：从 [[ansible-overview_zh|Ansible 总览]] 开始；每篇笔记顶部都有中文版链接。
-
-Start with [[ansible-overview_en|Ansible Overview]]: how one run works from control node to managed host, the five building blocks (module, task, role, collection, playbook), which note explains each panel of the poster, and a suggested reading order.
-
-## Describe the work
-
-Which hosts to manage, and what a playbook asks them to do.
-
-1. [[ansible-inventory-and-connections_en|Inventory and Connections]] — hosts and groups, host patterns, `group_vars` / `host_vars`, and how Ansible reaches each host.
-2. [[ansible-playbook-anatomy_en|Playbook Anatomy]] — playbook → play → block → task, which keyword is valid where, and the four kinds of lines in a task.
-3. [[ansible-modules_en|Modules]] — the built-in modules by job, FQCNs, reading `ansible-doc`, and module attributes.
-4. [[ansible-task-keywords-and-error-handling_en|Task Keywords and Error Handling]] — all 42 task keywords by purpose, plus `block` / `rescue` / `always`.
-5. [[ansible-variables-jinja2-and-vault_en|Variables, Jinja2 and Vault]] — where variables come from, which source wins, templating, and secrets.
-
-## Run it
-
-What happens when the playbook runs, and how to run it safely.
-
-1. [[ansible-play-execution-and-results_en|Play Execution and Results]] — order inside a play, handlers, strategies, result states, idempotency and check mode.
-2. [[ansible-configuration_en|Configuration]] — which `ansible.cfg` is loaded and which setting wins.
-3. [[ansible-command-line_en|Command Line]] — everyday `ansible-playbook` options, the other commands, and a safe routine for every change.
-
-## Reuse it
-
-Packaging work so other plays and projects can use it.
-
-1. [[ansible-roles_en|Roles]] — role layout, three ways to call a role, static import vs dynamic include.
-2. [[ansible-collections_en|Collections]] — what a collection contains, installing with `ansible-galaxy`, combining content across collections, and an HPC example.
-
-## Related
-
-Prepare [[ssh-key-mesh-for-ansible-and-hpc_en|SSH access for the controller]], then use [[helm-automation-with-ansible_en|Ansible to deploy a Helm release]].
+- **[[ansible-overview_en|III.A.01 Ansible Overview]]** — Follow one run from controller to managed host. Identify the five building blocks (module, task, role, collection and playbook) and find the notes for each poster panel. [[ansible-overview_zh|III.A.01 Ansible 总览]]
+- **[III.A.02 Ansible Usage Summary, page 1 (SVG)](ansible_summary_a3_page1.svg)** — Follow panels A–E from inventory to a playbook run. The two A3 pages cover ansible-core 2.21.
+- **[[ansible-inventory-and-connections_en|III.A.03 Inventory and Connections]]** — Prepare [[ssh-key-mesh-for-ansible-and-hpc_en|VI.D.03 SSH access for the controller]], then choose hosts and groups using patterns, `group_vars` and `host_vars`. Check how Ansible connects to each host.
+- **[[ansible-playbook-anatomy_en|III.A.04 Playbook Anatomy]]** — Read a playbook from play to block to task. Identify the four kinds of lines in a task and which keywords belong at each level.
+- **[[ansible-modules_en|III.A.05 Modules]]** — Choose a built-in module by job. Check its FQCN and attributes in `ansible-doc`.
+- **[[ansible-play-execution-and-results_en|III.A.06 Play Execution and Results]]** — Follow tasks and handlers through a play. Compare strategies and result states, then test idempotency in check mode.
+- **[III.A.07 Ansible Usage Summary, page 2 (SVG)](ansible_summary_a3_page2.svg)** — Use panels F–Q for modules, task controls, variables, Vault, configuration, roles, collections and the command line.
+- **[[ansible-task-keywords-and-error-handling_en|III.A.08 Task Keywords and Error Handling]]** — Look up all 42 task keywords by purpose. Handle errors with `block`, `rescue` and `always`.
+- **[[ansible-variables-jinja2-and-vault_en|III.A.09 Variables, Jinja2 and Vault]]** — Trace variable sources and precedence, render a template and protect secrets with Vault.
+- **[[ansible-configuration_en|III.A.10 Configuration]]** — Find the active `ansible.cfg` and determine which setting takes precedence.
+- **[[ansible-roles_en|III.A.11 Roles]]** — Inspect the role layout and compare three ways to call a role, including static imports and dynamic includes.
+- **[[ansible-collections_en|III.A.12 Collections]]** — Inspect a collection and install it with `ansible-galaxy`. Combine content from several collections in an HPC example.
+- **[[ansible-command-line_en|III.A.13 Command Line]]** — Review everyday `ansible-playbook` options and companion commands, then follow a safe routine for each change. Apply that routine when using [[helm-automation-with-ansible_en|III.D.09 Ansible to deploy a Helm release]].
+- **[[ansible_summary.pdf|III.A.14 Ansible Usage Summary (PDF)]]** — Print both A3 pages, panels A–Q, for use alongside a playbook.

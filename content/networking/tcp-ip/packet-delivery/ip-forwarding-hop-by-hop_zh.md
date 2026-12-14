@@ -1,12 +1,12 @@
 ---
-title: "IP 逐跳转发：路由器做什么"
+title: "IV.B.08 IP 逐跳转发：路由器做什么"
 unlisted: true
 permalink: network/ip_forwarding_hop_by_hop_zh
 ---
 
-[[ip-forwarding-hop-by-hop_en|English]] · [[networking/tcp-ip/packet-delivery/index|数据包转发]] · [[network-overview_zh|网络总览]]
+[[ip-forwarding-hop-by-hop_en|IV.B.08 English]] · [[networking/tcp-ip/packet-delivery/index|IV.B.00 数据包转发]] · [[network-overview_zh|IV.B.01 网络总览]]
 
-路由器主要工作在 L3（网络层）。本篇说明路由器怎样处理每个包、每一跳会改变哪些头部字段、TTL 有什么作用，以及“学习路由”与“转发数据包”有什么区别。主机怎样把包交给第一台路由器，见 [[packet-delivery_zh|数据包交付]]；互联网中网络之间的路由怎样学习，见 [[internet-routing-isps-as-and-bgp_zh|互联网路由：ISP、AS 与 BGP]]。
+路由器主要工作在 L3（网络层）。本篇说明路由器怎样处理每个包、每一跳会改变哪些头部字段、TTL 有什么作用，以及“学习路由”与“转发数据包”有什么区别。主机怎样把包交给第一台路由器，见 [[packet-delivery_zh|IV.B.07 数据包交付]]；互联网中网络之间的路由怎样学习，见 [[internet-routing-isps-as-and-bgp_zh|IV.C.03 互联网路由：ISP、AS 与 BGP]]。
 
 ## 1. 路由器怎样处理一个包
 
@@ -20,7 +20,7 @@ flowchart TD
     D --> E["按出口链路重新封装并发送"]
 ```
 
-这里的查找与主机一样使用最长前缀匹配，见[[routing-tables-and-route-selection_zh#5. 最长前缀匹配|路由表第 5 节]]。
+这里的查找与主机一样使用最长前缀匹配，见[[routing-tables-and-route-selection_zh#5. 最长前缀匹配|IV.B.03 路由表第 5 节]]。
 
 路由器不需要知道完整的最终路径，只需要知道“下一步交给谁”。例如到 `8.8.8.8` 的下一跳可能是运营商内部某个接口 `10.200.1.1`。这个私有下一跳地址只需在该内部链路中可达，不表示最终目标变成了私有地址。
 
@@ -34,7 +34,7 @@ Router A → Router B → Router C → 目标网络 → Server
 
 | 信息 | 普通路由转发时的情况 |
 |---|---|
-| 源 IP、目的 IP | 通常保持不变，表示端到端通信；NAT 等功能可能修改它们（[[nat-and-pat_zh\|NAT 与 PAT]]） |
+| 源 IP、目的 IP | 通常保持不变，表示端到端通信；NAT 等功能可能修改它们（[[nat-and-pat_zh\|IV.C.02 NAT 与 PAT]]） |
 | TCP / UDP 端口 | 通常保持不变；PAT 等功能可能修改它们 |
 | Ethernet 源 / 目的 MAC | 跨越路由器进入新的 Ethernet 链路时，重新封装为该链路的地址 |
 | IPv4 TTL | 转发时递减，耗尽则丢弃，避免包无休止地循环 |
@@ -44,7 +44,7 @@ Router A → Router B → Router C → 目标网络 → Server
 
 ## 3. TTL 与 ICMP 超时
 
-TTL（Time To Live）可以先理解为数据包剩余的跳数预算。它耗尽时通常会触发 ICMP（Internet Control Message Protocol）超时消息（Time Exceeded）；`traceroute` 一类工具利用这类反馈探测路径（见[[linux-network-troubleshooting_zh#4. 读结果时的注意事项|排障第 4 节]]）。
+TTL（Time To Live）可以先理解为数据包剩余的跳数预算。它耗尽时通常会触发 ICMP（Internet Control Message Protocol）超时消息（Time Exceeded）；`traceroute` 一类工具利用这类反馈探测路径（见[[linux-network-troubleshooting_zh#4. 读结果时的注意事项|IV.I.01 排障第 4 节]]）。
 
 ## 4. 学习路由与转发数据包：RIB 与 FIB
 

@@ -1,12 +1,12 @@
 ---
-title: "系统备份与恢复"
+title: "VII.B.02 系统备份与恢复"
 unlisted: true
 permalink: notes/linux_handbook/linux_system_backup_and_restore_zh
 ---
 
-[[linux-system-backup-and-restore_en|English]] · [[systems/linux/boot-recovery/index|启动与恢复]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[linux-system-backup-and-restore_en|VII.B.02 English]] · [[systems/linux/boot-recovery/index|VII.B.00 启动与恢复]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
-本篇介绍备份和恢复 Linux 系统的两种方法：用 `dd` 做精确的块级克隆，用 `rsync` 做灵活的文件级复制。识别相关分区见 [[linux-disks-and-bootable-usb_zh#1. 磁盘工具与设备名|磁盘 §1]]；让恢复后的系统重新启动，最后一步见 [[linux-grub-repair-and-boot-keys_zh|GRUB 修复]]。
+本篇介绍备份和恢复 Linux 系统的两种方法：用 `dd` 做精确的块级克隆，用 `rsync` 做灵活的文件级复制。识别相关分区见 [[linux-disks-and-bootable-usb_zh#1. 磁盘工具与设备名|VII.B.01 磁盘 §1]]；让恢复后的系统重新启动，最后一步见 [[linux-grub-repair-and-boot-keys_zh|VII.B.03 GRUB 修复]]。
 
 ## 1. 选择方法
 
@@ -63,4 +63,4 @@ sudo rsync -aAXHx --numeric-ids --dry-run /mnt/source/ /mnt/backup/LinuxBackup/
 ## 4. 让恢复后的系统能够启动
 
 1. 把 `/etc/fstab` 中的 UUID 更新为新分区的 UUID（见 `sudo blkid`）。
-2. 重装 GRUB：[[linux-grub-repair-and-boot-keys_zh#4. 从 Live U 盘修复（chroot）|GRUB 修复 §4]]。
+2. 重装 GRUB：[[linux-grub-repair-and-boot-keys_zh#4. 从 Live U 盘修复（chroot）|VII.B.03 GRUB 修复 §4]]。

@@ -1,11 +1,11 @@
 ---
-title: "Monte Carlo and Temporal-Difference Learning"
+title: "I.B.01 Monte Carlo and Temporal-Difference Learning"
 permalink: ai/reinforcement_learning/rl_monte_carlo_and_temporal_difference_en
 ---
 
-[[rl-monte-carlo-and-temporal-difference_zh|中文版]] · [[artificial-intelligence/reinforcement-learning/model-free-learning/index|Model-free learning]] · [[artificial-intelligence/reinforcement-learning/index|Reinforcement Learning]]
+[[rl-monte-carlo-and-temporal-difference_zh|I.B.01 中文版]] · [[artificial-intelligence/reinforcement-learning/model-free-learning/index|I.B.00 Model-free learning]] · [[artificial-intelligence/reinforcement-learning/index|I.A–B.– Reinforcement Learning]]
 
-Model-free methods estimate values from experience instead of from a model. Monte Carlo (MC) waits for complete returns; temporal-difference (TD) learning bootstraps from its current estimates. This note covers both, the family of action-value updates from Sarsa to Q-learning, and deep Q-learning (DQN). The Bellman equations these methods approximate are in [[rl-mdp-and-bellman-equations_en#4. Bellman expectation equations|Bellman expectation equations]].
+Model-free methods estimate values from experience instead of from a model. Monte Carlo (MC) waits for complete returns; temporal-difference (TD) learning bootstraps from its current estimates. This note covers both, the family of action-value updates from Sarsa to Q-learning, and deep Q-learning (DQN). The Bellman equations these methods approximate are in [[rl-mdp-and-bellman-equations_en#4. Bellman expectation equations|I.A.01 Bellman expectation equations]].
 
 ## 1. Monte Carlo estimation
 

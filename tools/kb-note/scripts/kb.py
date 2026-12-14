@@ -5,9 +5,11 @@ Subcommands
   map       domain/subject/topic tree with note titles (optionally H2 sections)
   find      rank notes and sections that already talk about some terms
   name      check that a proposed note name is free and valid
+  order     preview or apply reading codes from the hand-ordered indexes
   snapshot  record the vault state before editing (issues + content inventory)
   check     validate links, anchors, assets, translations and indexes. Use
-            --site DIR for built HTML or --baseline to compare a snapshot.
+            --style for writing conventions, --site DIR for built HTML
+            or --baseline to compare a snapshot.
 
 Only the Python standard library is used. The vault root defaults to $KB_ROOT
 or this repository's content directory. Resolution follows Quartz with
@@ -30,11 +32,18 @@ from collections import Counter, defaultdict
 from html.parser import HTMLParser
 from pathlib import Path
 
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+
+import edits
+import reading
+
 DEFAULT_ROOT = os.environ.get("KB_ROOT", str(Path(__file__).resolve().parents[3] / "content"))
 DEFAULT_SNAPSHOT = os.path.join(
     os.environ.get("XDG_CACHE_HOME", "~/.cache"), "kb-note", "snapshot.json"
 )
 DEFAULT_IGNORE = ["private", "templates", ".obsidian"]
+INBOX = "tmp"
 # Also recognize older names during import and before/after comparisons.
 LANG_RE = re.compile(r"^(?P<stem>.+)_(?P<lang>en|zh)$", re.I)
 NAME_RE = re.compile(r"^[^\W_][\w-]*$")
@@ -132,14 +141,14 @@ def strip_md_inline(text):
 
 
 class Link:
-    __slots__ = ("kind", "embed", "raw", "target", "anchor", "line", "start", "end")
+    __slots__ = ("kind", "embed", "raw", "target", "anchor", "line", "opening", "start", "end")
 
-    def __init__(self, kind, embed, raw, target, anchor, line, start):
+    def __init__(self, kind, embed, raw, target, anchor, line, opening, start):
         self.kind, self.embed, self.raw = kind, embed, raw
         self.target, self.anchor, self.line = target, anchor, line
         # Destination only, excluding the fragment and display label. Offsets
         # in masked prose still refer to the unmodified source line.
-        self.start, self.end = start, start + len(target)
+        self.opening, self.start, self.end = opening, start, start + len(target)
 
 
 class Doc:
@@ -185,7 +194,7 @@ class Doc:
                         val = val[1:-1]
                 elif len(val) >= 2 and val[0] == val[-1] == "'":
                     val = val[1:-1].replace("''", "'")
-                elif key in ("alias", "aliases") and val.startswith("[") and val.endswith("]"):
+                elif key in ("alias", "aliases", "cssclasses") and val.startswith("[") and val.endswith("]"):
                     val = [s.strip().strip("\"'") for s in val[1:-1].split(",") if s.strip()]
                 fm[key] = val if val else []
             elif key and re.match(r"^\s*-\s+", line):
@@ -273,7 +282,7 @@ class Doc:
                 return
             start = match.start(group) + match[group].find(raw) + len(raw) - len(raw.lstrip())
             self.links.append(Link(kind, embed, match[0], dest,
-                                   anchor.strip() if sep else None, ln, start))
+                                   anchor.strip() if sep else None, ln, match.start(), start))
 
         for m in WIKI_RE.finditer(masked):
             link("wiki", bool(m[1]), m, 2)
@@ -409,12 +418,17 @@ class Vault:
             if isinstance(permalink, str):
                 self.redirects[permalink].add(rel)
 
-    def _ignored(self, rel):
+    def _ignored(self, rel, *, source=False):
+        # The root inbox is input to note-merge, never a published topic.
+        if not source and (rel == INBOX or rel.startswith(INBOX + "/")):
+            return True
         parts = rel.split("/")
         if any(p.startswith(".") for p in parts):
             return True
         for pat in self.ignore:
             p = pat.strip("/")
+            if source and p == INBOX + "/**":
+                continue
             if any(ch in p for ch in "*?["):
                 import fnmatch
 
@@ -437,6 +451,8 @@ class Vault:
             t = t[2:]
         if t == "":
             return src, ""
+        if t == "/":
+            return "index.md", ""
         is_folder = t.endswith("/")
         t = t.strip("/")
         key = path_slug(t)
@@ -689,7 +705,68 @@ def run_checks(v):
                     continue
                 seen.add(tok)
                 add(Issue("WARN", "image-stale-name", rel, 0, "image text names '%s', which is not in the vault" % tok, tok))
+    if reading.enabled(v):
+        try:
+            for rel, text in reading.replacements(v).items():
+                doc = v.docs[rel]
+                line = next(i for i, (a, b) in enumerate(zip(doc.lines, text.split("\n")), 1) if a != b)
+                add(Issue("ERROR", "reading-code", rel, line,
+                          "stale or missing reading code, run kb.py order to preview"))
+        except ValueError as error:
+            add(Issue("ERROR", "reading-order", "index.md", 0, str(error)))
+    elif any(doc.name == "index" and ("reading_order" in doc.fm
+             or "reading-index" in doc.fm.get("cssclasses", [])) for doc in v.docs.values()):
+        add(Issue("ERROR", "reading-order", "index.md", 0,
+                  f"restore reading_order: {reading.SCHEME} in the home index"))
     return issues
+
+
+def style_checks(v):
+    """Editorial suggestions only. Never renumber headings or remove link targets."""
+    for rel, doc in v.docs.items():
+        if doc.name == "index":
+            if reading.enabled(v) and "reading-index" not in doc.fm.get("cssclasses", []):
+                yield Issue("WARN", "style-index", rel, 1,
+                            "add reading-index to cssclasses to hide the extra Quartz folder list")
+            continue
+        if not re.fullmatch(r"[^\W_]+(?:-[^\W_]+)*", doc.stem or doc.name):
+            yield Issue("WARN", "style-name", rel, 0,
+                        "separate words with hyphens, reserving underscores for _en or _zh")
+        # Skip a leading H1 for navigation checks, but flag a repeated display title.
+        first = next((i for i in range(doc.body_start, len(doc.lines)) if doc.lines[i].strip()), None)
+        if first is None:
+            yield Issue("WARN", "style-intro", rel, 0, "write a short introductory paragraph")
+            continue
+        if doc.lines[first].startswith("# "):
+            if strip_md_inline(doc.lines[first][2:]) == note_title(doc):
+                yield Issue("WARN", "style-title", rel, first + 1,
+                            "Quartz displays this title twice. Check inbound links before removing the H1")
+            first = next((i for i in range(first + 1, len(doc.lines)) if doc.lines[i].strip()), first)
+        nav = [link for link in doc.links if link.line == first + 1 and not link.embed]
+        topic = posixpath.join(posixpath.dirname(rel), "index.md")
+        if not any(v.resolve(link.target, rel)[0] == topic for link in nav):
+            yield Issue("WARN", "style-nav", rel, first + 1, "put the topic index link on the navigation line")
+        if doc.lang:
+            partner = doc.stem + ("_zh" if doc.lang == "EN" else "_en")
+            if not nav or nav[0].target != partner:
+                yield Issue("WARN", "style-switch", rel, first + 1, "put the language switch first")
+        intro = next((line.strip() for line in doc.lines[first + 1:] if line.strip()), "")
+        if not intro or re.match(r"^(?:#|[-*+] |\d+\. |\||>|```|~~~|!\[)", intro):
+            yield Issue("WARN", "style-intro", rel, first + 1,
+                        "introduce the question and its answer before the first section or example")
+        section = subsection = 0
+        for line, level, title, _ in doc.headings:
+            if level == 2:
+                section += 1
+                subsection = 0
+                # The standard pair checks already verify H2 numbering in both languages.
+                if not doc.lang and not title.startswith(f"{section}. "):
+                    yield Issue("WARN", "style-section", rel, line, f"expected ## {section}. Title")
+            elif level == 3:
+                subsection += 1
+                if not section or not title.startswith(f"{section}.{subsection} "):
+                    hint = f"expected ### {section}.{subsection} Title" if section else "add an H2 before this H3"
+                    yield Issue("WARN", "style-subsection", rel, line, hint)
 
 
 SVG_IGNORE_RE = re.compile(r"<!--\s*kb-ignore:(.*?)-->", re.S)
@@ -721,6 +798,8 @@ class PublishedPage(HTMLParser):
         super().__init__()
         self.ids = set()
         self.links = []
+        self.labels = []
+        self.anchor = None
         self.canonical = self.refresh = None
         self.article = False
         self.feed(path.read_text(encoding="utf-8"))
@@ -740,8 +819,18 @@ class PublishedPage(HTMLParser):
             target = a.get("href") or a.get("src") or a.get("data")
             if target and not EXTERNAL_RE.match(target):
                 self.links.append((target, self.getpos()[0], self.article))
+                if self.article and tag == "a" and a.get("role") != "anchor":
+                    self.anchor = (target, self.getpos()[0], [])
+
+    def handle_data(self, data):
+        if self.anchor is not None:
+            self.anchor[2].append(data)
 
     def handle_endtag(self, tag):
+        if tag == "a" and self.anchor is not None:
+            target, line, pieces = self.anchor
+            self.labels.append((target, line, "".join(pieces).strip()))
+            self.anchor = None
         if tag == "article":
             self.article = False
 
@@ -771,7 +860,13 @@ def check_site(v, directory):
             dest += ".html"
         return dest, urllib.parse.unquote(url.fragment)
 
-    checked = anchors = 0
+    expected_labels = {}
+    if reading.enabled(v):
+        try:
+            expected_labels = {outputs[rel]: code for rel, code in reading.codes(v).items() if rel in outputs}
+        except ValueError as error:
+            issues.append(Issue("ERROR", "site-order", "index.md", 0, str(error)))
+    checked = anchors = labeled = 0
     article_links = {}
     for rel, doc in v.docs.items():
         output = outputs[rel]
@@ -790,6 +885,25 @@ def check_site(v, directory):
                 if anchor not in pages[dest].ids:
                     issues.append(Issue("ERROR", "site-anchor", rel, line, href))
         article_links[output] = rendered
+        if expected_labels:
+            visible = Counter()
+            for href, line, label in pages[output].labels:
+                dest, _ = resolve(output, href)
+                if dest not in expected_labels:
+                    continue
+                visible[dest] += 1
+                code = expected_labels[dest]
+                if not label.startswith(code + " "):
+                    issues.append(Issue("ERROR", "site-label", rel, line,
+                                        f"expected {code} on the link to {href}, got {label!r}"))
+                else:
+                    labeled += 1
+            # A second link to the same page can disappear in a broken Markdown table.
+            required = Counter(outputs[dest] for link in doc.links if not link.embed and link.kind != "ref"
+                               if (dest := reading.destination(v, doc, link)) in outputs)
+            for dest, count in (required - visible).items():
+                issues.append(Issue("ERROR", "site-missing-label", rel, 0,
+                                    f"{count} missing article link(s) to {dest}"))
         for link in doc.links:
             dest, _ = v.resolve(link.target, rel)
             if (link.kind != "ref" and dest in outputs and dest != rel
@@ -822,6 +936,8 @@ def check_site(v, directory):
     print(f"Site: {len(pages)} pages, {checked} local links, {anchors} fragments, "
           f"{len(v.redirects)} redirects, {len(v.files) - len(v.docs)} assets, "
           f"{n_reached}/{len(outputs)} reachable from home")
+    if expected_labels:
+        print(f"Reading order: {labeled} rendered article links have the destination code.")
     return issues
 
 
@@ -961,7 +1077,7 @@ def loss_report(v, snap):
 def note_title(d):
     t = d.fm.get("title")
     if isinstance(t, str) and t:
-        return t
+        return reading.bare(t)
     h1 = [h for h in d.headings if h[1] == 1]
     return h1[0][2] if h1 else d.name
 
@@ -972,6 +1088,26 @@ def cmd_map(v, args):
         folders[posixpath.dirname(rel)].append(d)
     want = (args.folder or "").strip("/")
     print("Vault: %s   (%d notes, %d other files)" % (v.root, len(v.docs), len(v.files) - len(v.docs)))
+    if reading.enabled(v):
+        try:
+            for rel, code in reading.codes(v).items():
+                folder = posixpath.dirname(rel)
+                if want and folder != want and not folder.startswith(want + "/"):
+                    continue
+                doc = v.docs.get(rel)
+                if not doc:
+                    print(f"  {code}  {posixpath.basename(rel)} (attachment)")
+                elif doc.name == "index":
+                    print(f"\n{code}  {folder or '(root)'}/  {note_title(doc)}")
+                elif doc.lang != "ZH":
+                    print(f"  {code}  {doc.name:<48} {note_title(doc)}")
+                    if args.sections:
+                        for _, level, title, _ in doc.headings:
+                            if level == 2:
+                                print(f"      §{title}")
+        except ValueError as error:
+            sys.exit(f"kb map: {error}")
+        return
     for f in sorted(folders):
         if want and not (f == want or f.startswith(want + "/")):
             continue
@@ -1075,6 +1211,38 @@ def cmd_name(v, args):
     sys.exit(0 if ok else 1)
 
 
+def cmd_order(v, args):
+    """Recompute all labels from the indexes, check the tree, and only then write."""
+    if not reading.enabled(v):
+        sys.exit(f"kb order: set reading_order: {reading.SCHEME} in the home index first")
+    try:
+        updates = reading.replacements(v)
+        before, changes = {}, {}
+        for rel, text in updates.items():
+            path = v.root / rel
+            original = path.read_bytes()
+            if path.resolve() != path or original.decode().replace("\r\n", "\n") != v.docs[rel].text:
+                raise ValueError(f"File changed while planning: {path}")
+            before[rel] = original
+            changes[rel] = text.replace("\n", "\r\n" if b"\r\n" in original else "\n").encode()
+        with edits.stage(v, changes) as root:
+            errors = [issue.fmt() for issue in run_checks(Vault(root)) if issue.level == "ERROR"]
+            if errors:
+                raise ValueError("Validation failed:\n" + "\n".join(errors))
+        if not changes:
+            print("Reading order is current. No changes.")
+            return
+        for rel in changes:
+            print("REFRESH", rel)
+        if args.apply:
+            edits.apply(v.root, before, changes)
+            print(f"Refreshed reading codes in {len(changes)} files.")
+        else:
+            print(f"Preview passed. {len(changes)} files would change. Repeat with --apply to write.")
+    except (OSError, ValueError) as error:
+        sys.exit(f"kb order: {error}")
+
+
 def cmd_snapshot(v, args):
     out = Path(os.path.expanduser(args.out))
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -1086,6 +1254,8 @@ def cmd_snapshot(v, args):
 
 def cmd_check(v, args):
     issues = run_checks(v)
+    if args.style:
+        issues.extend(style_checks(v))
     if args.site:
         issues.extend(check_site(v, args.site))
     snap = None
@@ -1181,16 +1351,19 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("map", help="folder tree with notes")
     p.add_argument("--folder", help="only this folder (path from content root)")
-    p.add_argument("--sections", action="store_true", help="also list H2 sections and index groups")
+    p.add_argument("--sections", action="store_true", help="also list H2 sections")
     p = sub.add_parser("find", help="which notes already cover these terms")
     p.add_argument("terms", nargs="+")
     p.add_argument("--limit", type=int, default=12)
     p.add_argument("--zh", action="store_true", help="include ZH notes")
     p = sub.add_parser("name", help="check proposed note stems (no _en/_zh) or asset file names")
     p.add_argument("names", nargs="+")
+    p = sub.add_parser("order", help="preview reading codes for titles and all internal links")
+    p.add_argument("--apply", action="store_true", help="write the validated changes")
     p = sub.add_parser("snapshot", help="record state before editing")
     p.add_argument("--out", default=DEFAULT_SNAPSHOT)
     p = sub.add_parser("check", help="validate the vault")
+    p.add_argument("--style", action="store_true", help="also review navigation, introductions and section numbering")
     p.add_argument("--site", metavar="DIR", help="also check built HTML, section IDs, redirects and assets")
     p.add_argument("--baseline", nargs="?", const=DEFAULT_SNAPSHOT, default=None,
                    help="snapshot to compare with (default path if given without value)")
@@ -1199,7 +1372,8 @@ def main():
     p.add_argument("--max", type=int, default=60, help="max lines per group")
     args = ap.parse_args()
     v = Vault(args.root)
-    {"map": cmd_map, "find": cmd_find, "name": cmd_name, "snapshot": cmd_snapshot, "check": cmd_check}[args.cmd](v, args)
+    {"map": cmd_map, "find": cmd_find, "name": cmd_name, "order": cmd_order,
+     "snapshot": cmd_snapshot, "check": cmd_check}[args.cmd](v, args)
 
 
 if __name__ == "__main__":

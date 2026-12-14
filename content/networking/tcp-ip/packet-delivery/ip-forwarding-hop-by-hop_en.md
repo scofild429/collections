@@ -1,11 +1,11 @@
 ---
-title: "IP Forwarding Hop by Hop: What Routers Do"
+title: "IV.B.08 IP Forwarding Hop by Hop: What Routers Do"
 permalink: network/ip_forwarding_hop_by_hop_en
 ---
 
-[[ip-forwarding-hop-by-hop_zh|中文版]] · [[networking/tcp-ip/packet-delivery/index|Packet delivery]] · [[network-overview_en|Networking Overview]]
+[[ip-forwarding-hop-by-hop_zh|IV.B.08 中文版]] · [[networking/tcp-ip/packet-delivery/index|IV.B.00 Packet delivery]] · [[network-overview_en|IV.B.01 Networking Overview]]
 
-Routers work mainly at L3 (the network layer). This note explains what a router does with each packet, which header fields change at every hop, what TTL is for, and how learning routes differs from forwarding packets. How a host sends the packet to its first router is in [[packet-delivery_en|Packet Delivery]]; how routes between networks on the Internet are learned is in [[internet-routing-isps-as-and-bgp_en|Internet Routing: ISPs, AS and BGP]].
+Routers work mainly at L3 (the network layer). This note explains what a router does with each packet, which header fields change at every hop, what TTL is for, and how learning routes differs from forwarding packets. How a host sends the packet to its first router is in [[packet-delivery_en|IV.B.07 Packet Delivery]]; how routes between networks on the Internet are learned is in [[internet-routing-isps-as-and-bgp_en|IV.C.03 Internet Routing: ISPs, AS and BGP]].
 
 ## 1. What a router does with a packet
 
@@ -19,7 +19,7 @@ flowchart TD
     D --> E["Re-encapsulate for the outgoing link and send"]
 ```
 
-The lookup uses the same longest prefix match as a host; see [[routing-tables-and-route-selection_en#5. Longest prefix match|Routing Tables, section 5]].
+The lookup uses the same longest prefix match as a host; see [[routing-tables-and-route-selection_en#5. Longest prefix match|IV.B.03 Routing Tables, section 5]].
 
 A router does not need to know the complete path, only who gets the packet next. The next hop toward `8.8.8.8`, for example, might be an interface `10.200.1.1` inside the provider's network. That private next-hop address only needs to be reachable on that internal link; the final destination does not become a private address.
 
@@ -33,7 +33,7 @@ Each router makes its own next-hop decision; packets do not carry the complete p
 
 | Information | During ordinary routed forwarding |
 |---|---|
-| Source and destination IP | Normally unchanged, identifying the end-to-end communication; NAT and similar functions may change them ([[nat-and-pat_en\|NAT and PAT]]) |
+| Source and destination IP | Normally unchanged, identifying the end-to-end communication; NAT and similar functions may change them ([[nat-and-pat_en\|IV.C.02 NAT and PAT]]) |
 | TCP / UDP ports | Normally unchanged; PAT and similar functions may change them |
 | Ethernet source / destination MAC | Rewritten for each new Ethernet link the packet enters after a router |
 | IPv4 TTL | Decremented at each router; when it runs out, the packet is dropped, which prevents endless loops |
@@ -43,7 +43,7 @@ Not every Internet link is Ethernet; other links use their own encapsulation. IP
 
 ## 3. TTL and ICMP Time Exceeded
 
-Think of TTL (Time To Live) as the packet's remaining hop budget. When it runs out, an ICMP (Internet Control Message Protocol) Time Exceeded message is usually sent back; tools like `traceroute` use that feedback to discover the path (see [[linux-network-troubleshooting_en#4. Reading the results correctly|Troubleshooting, section 4]]).
+Think of TTL (Time To Live) as the packet's remaining hop budget. When it runs out, an ICMP (Internet Control Message Protocol) Time Exceeded message is usually sent back; tools like `traceroute` use that feedback to discover the path (see [[linux-network-troubleshooting_en#4. Reading the results correctly|IV.I.01 Troubleshooting, section 4]]).
 
 ## 4. Learning routes vs forwarding packets: RIB and FIB
 

@@ -1,15 +1,15 @@
 ---
-title: "FreeIPA Server Installation on Rocky Linux 10"
+title: "VI.E.03 FreeIPA Server Installation on Rocky Linux 10"
 aliases:
   - FreeIPA installation
 permalink: infra/ssh_freeipa_and_kubernetes/freeipa_server_installation_en
 ---
 
-[[freeipa-server-installation_zh|中文版]] · [[security/access/freeipa/index|FreeIPA]] · [[identity-and-pki-overview_en|Identity and PKI Overview]]
+[[freeipa-server-installation_zh|VI.E.03 中文版]] · [[security/access/freeipa/index|VI.E.00 FreeIPA]] · [[identity-and-pki-overview_en|VI.A.01 Identity and PKI Overview]]
 
-This note installs the **first** IdM server of our domain: external DNS, integrated self-signed root CA. It prepares the Rocky Linux 10 VM, opens the firewall, runs the installer with the values from the [[freeipa-overview-and-planning_en#5. Parameter sheet: settings and passwords|parameter sheet]], verifies the result and applies the day-1 settings. Section 8 covers the other installation scenarios (integrated DNS, externally signed CA, CA-less, HSM, encrypted DNS). Publishing the DNS records the installer generates is in [[freeipa-dns-records_en|DNS Records]]; further servers are in [[freeipa-replicas-and-topology_en|Replicas and Topology]].
+This note installs the **first** IdM server of our domain: external DNS, integrated self-signed root CA. It prepares the Rocky Linux 10 VM, opens the firewall, runs the installer with the values from the [[freeipa-overview-and-planning_en#5. Parameter sheet: settings and passwords|VI.E.01 parameter sheet]], verifies the result and applies the day-1 settings. Section 8 covers the other installation scenarios (integrated DNS, externally signed CA, CA-less, HSM, encrypted DNS). Publishing the DNS records the installer generates is in [[freeipa-dns-records_en|VI.E.02 DNS Records]]; further servers are in [[freeipa-replicas-and-topology_en|VI.E.04 Replicas and Topology]].
 
-![FreeIPA CA to Kubernetes workflow (A3). Band A phases 0–3 on the left show this note: decide the CA model, prepare the VM, install, verify](freeipa_ca_kubernetes_workflow_a3.svg)
+![VI.E.09 FreeIPA CA to Kubernetes workflow (A3). Band A phases 0–3 on the left show this note: decide the CA model, prepare the VM, install, verify](freeipa_ca_kubernetes_workflow_a3.svg)
 
 ## 1. Prepare the Rocky Linux 10 VM
 
@@ -42,7 +42,7 @@ sudo dnf -y update && sudo reboot                        # finish kernel updates
 
 ### 1.2 Base OS checklist
 
-Run these after the A and PTR records exist ([[freeipa-dns-records_en#3. Host records: A and PTR|DNS Records]]):
+Run these after the A and PTR records exist ([[freeipa-dns-records_en#3. Host records: A and PTR|VI.E.02 DNS Records]]):
 
 ```bash
 hostname                                  # ipa01.idm.example.com (never localhost)
@@ -85,7 +85,7 @@ rpm -q ipa-server 389-ds-base
 ipa-server-install --help | less        # options of the exact version installed
 ```
 
-`ca-certificates` is a trust store, not a CA: installing it creates no authority ([[pki-and-x509-certificates_en#7. Trust store versus CA server|trust store vs CA server]]).
+`ca-certificates` is a trust store, not a CA: installing it creates no authority ([[pki-and-x509-certificates_en#7. Trust store versus CA server|VI.A.04 trust store vs CA server]]).
 
 ## 2. Firewall
 
@@ -124,7 +124,7 @@ sudo firewall-cmd --zone=idm --list-all
 
 The simpler alternative opens IdM to everyone who reaches the interface: `sudo firewall-cmd --permanent --zone=public --add-service=freeipa-4 && sudo firewall-cmd --reload`.
 
-- **Pods:** Pod traffic usually leaves the cluster source-NATed to the node IP (CNI-dependent), so allow the **node** network, not the Pod CIDR ([[kubernetes-trust-freeipa-ca_en#6. Network path from a Pod to FreeIPA|network path from a Pod]]).
+- **Pods:** Pod traffic usually leaves the cluster source-NATed to the node IP (CNI-dependent), so allow the **node** network, not the Pod CIDR ([[kubernetes-trust-freeipa-ca_en#6. Network path from a Pod to FreeIPA|VI.F.01 network path from a Pod]]).
 - **Running servers:** reloading firewalld can briefly interrupt connections. On a production server make runtime changes, then `sudo firewall-cmd --runtime-to-permanent`.
 
 ### 2.3 Check from a client
@@ -140,7 +140,7 @@ During a replica installation `ipa-replica-conncheck` tests the server-to-server
 
 ## 3. Install the first server
 
-Prerequisites: section 1 done, A and PTR for `ipa01` published, firewall open, secrets generated ([[freeipa-overview-and-planning_en#5.2 Management accounts and passwords|parameter sheet 5.2]]).
+Prerequisites: section 1 done, A and PTR for `ipa01` published, firewall open, secrets generated ([[freeipa-overview-and-planning_en#5.2 Management accounts and passwords|VI.E.01 parameter sheet 5.2]]).
 
 ```bash
 # On ipa01
@@ -190,7 +190,7 @@ Interactive mode keeps both passwords out of shell history and the process list.
 Please add records in this file to your DNS system: /tmp/ipa.system.records.XXXXXXXX.db
 ```
 
-**The installation is not finished until those records are published** ([[freeipa-dns-records_en#5. System records: SRV, TXT and ipa-ca|DNS Records]]).
+**The installation is not finished until those records are published** ([[freeipa-dns-records_en#5. System records: SRV, TXT and ipa-ca|VI.E.02 DNS Records]]).
 
 What happens inside:
 
@@ -217,7 +217,7 @@ What happens inside:
 | Policies | HBAC rule `allow_systemd-user` (and `allow_all` unless `--no-hbac-allow`); global password policy; CA ACL `hosts_services_caIPAserviceCert` |
 | Special roles | `ipa01` is the **CA renewal server** and the **CRL publisher** |
 
-The root certificate is self-signed `CN=IDM.EXAMPLE.COM Root CA,O=IDM.EXAMPLE.COM`, RSA 3072, SHA256withRSA, valid 20 years. The server certificates it issued are valid about two years and renewed by certmonger 28 days before expiry. Everything about the CA is in [[freeipa-certificate-authority_en|Certificate Authority]].
+The root certificate is self-signed `CN=IDM.EXAMPLE.COM Root CA,O=IDM.EXAMPLE.COM`, RSA 3072, SHA256withRSA, valid 20 years. The server certificates it issued are valid about two years and renewed by certmonger 28 days before expiry. Everything about the CA is in [[freeipa-certificate-authority_en|VI.E.08 Certificate Authority]].
 
 ## 5. Verify
 
@@ -240,7 +240,7 @@ The subject and issuer of the CA certificate must be identical (a self-signed ro
 Root CA SHA-256 fingerprint: <AA:BB:CC:...>   (from openssl x509 ... -fingerprint -sha256)
 ```
 
-A stricter TLS test of the Web UI endpoint (name and chain) is shown in [[tls-handshake-and-verification_en#5.1 openssl s_client|TLS: openssl s_client]].
+A stricter TLS test of the Web UI endpoint (name and chain) is shown in [[tls-handshake-and-verification_en#5.1 openssl s_client|VI.B.01 TLS: openssl s_client]].
 
 ## 6. Day-1 settings
 
@@ -272,7 +272,7 @@ And on **each** server: `sudo systemctl enable --now ipa-healthcheck.timer` (dai
 > [!tip] Several values for one option
 > The `ipa` command does not split commas: `--users=alice,bob` looks for a user called "alice,bob". Repeat the option (`--users=alice --users=bob`) or let bash expand braces (`--users={alice,bob}`).
 
-Further hardening, each in its own note: restrict anonymous LDAP once no legacy client needs it ([[freeipa-ldap-and-kerberos_en|LDAP]]), require two-factor authentication for admins ([[freeipa-users-groups-and-policy_en|access policy]]), and add replicas with the CA role and backups **before** putting users on the system ([[freeipa-replicas-and-topology_en|replicas]], [[freeipa-operations_en|backups]]).
+Further hardening, each in its own note: restrict anonymous LDAP once no legacy client needs it ([[freeipa-ldap-and-kerberos_en|VI.E.07 LDAP]]), require two-factor authentication for admins ([[freeipa-users-groups-and-policy_en|VI.E.06 access policy]]), and add replicas with the CA role and backups **before** putting users on the system ([[freeipa-replicas-and-topology_en|VI.E.04 replicas]], [[freeipa-operations_en|VI.E.10 backups]]).
 
 ## 7. When the installation fails
 
@@ -288,7 +288,7 @@ A failed run leaves files behind, and the next attempt reports `IPA server is al
 sudo ipa-server-install --uninstall
 ```
 
-If repeated attempts fail, reinstall the OS: failed installations may have changed system files in ways uninstall cannot reverse. Common root causes (host name resolving to `127.x`, IPv6 disabled, wrong umask, proxy variables) are in [[freeipa-operations_en#8. Troubleshooting|Operations: troubleshooting]].
+If repeated attempts fail, reinstall the OS: failed installations may have changed system files in ways uninstall cannot reverse. Common root causes (host name resolving to `127.x`, IPv6 disabled, wrong umask, proxy variables) are in [[freeipa-operations_en#8. Troubleshooting|VI.E.10 Operations: troubleshooting]].
 
 ## 8. Other installation scenarios
 
@@ -329,13 +329,13 @@ Do you want to configure chrony with NTP server or pool address? [no]:
 Continue to configure the system with these values? [no]: yes
 ```
 
-Afterwards delegate the zone in its parent and publish the NTP source; both, plus the forwarder checks and DNSSEC options, are in [[freeipa-dns-records_en#9. Integrated DNS|DNS Records: integrated DNS]].
+Afterwards delegate the zone in its parent and publish the NTP source; both, plus the forwarder checks and DNSSEC options, are in [[freeipa-dns-records_en#9. Integrated DNS|VI.E.02 DNS Records: integrated DNS]].
 
 DNS-related installer options: `--forwarder` / `--auto-forwarders` / `--no-forwarders`, `--forward-policy=only` (never fall back to root servers), `--reverse-zone` / `--auto-reverse` / `--no-reverse`, `--zonemgr`, `--allow-zone-overlap` (the zone already resolves elsewhere, e.g. during a migration), `--no-dnssec-validation` (forwarders without DNSSEC), `--no-dns-sshfp`.
 
 ### 8.2 Unattended installation
 
-The minimum non-interactive options are `--realm`, `--ds-password`, `--admin-password` and `--unattended`. Passwords on the command line are visible in the process list while the installer runs, so do this only on a fresh, single-admin VM, or use the Ansible role with vault-encrypted passwords ([[freeipa-operations_en#7. Automating with Ansible|automation]]).
+The minimum non-interactive options are `--realm`, `--ds-password`, `--admin-password` and `--unattended`. Passwords on the command line are visible in the process list while the installer runs, so do this only on a fresh, single-admin VM, or use the Ansible role with vault-encrypted passwords ([[freeipa-operations_en#7. Automating with Ansible|VI.E.10 automation]]).
 
 ```bash
 umask 0022
@@ -350,7 +350,7 @@ unset DM_PW ADMIN_PW
 
 ### 8.3 Integrated CA signed by an external CA
 
-The IdM CA becomes a **subordinate CA** that still holds its own key and issues every IdM certificate. Its certificate must be renewed with the parent CA by hand before it expires ([[freeipa-certificate-authority_en#11. The CA certificate's own life cycle|CA life cycle]]).
+The IdM CA becomes a **subordinate CA** that still holds its own key and issues every IdM certificate. Its certificate must be renewed with the parent CA by hand before it expires ([[freeipa-certificate-authority_en#11. The CA certificate's own life cycle|VI.E.08 CA life cycle]]).
 
 ```bash
 # Step 1: generate the CSR

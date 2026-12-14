@@ -1,12 +1,12 @@
 ---
-title: "嵌入与语义相似度"
+title: "I.G.01 嵌入与语义相似度"
 unlisted: true
 permalink: ai/ai_engineering/embeddings_and_semantic_similarity_zh
 ---
 
-[[embeddings-and-semantic-similarity_en|English]] · [[artificial-intelligence/engineering/semantic-search/index|语义检索]] · [[ai-engineering-overview_zh|AI 工程总览]]
+[[embeddings-and-semantic-similarity_en|I.G.01 English]] · [[artificial-intelligence/engineering/semantic-search/index|I.G.00 语义检索]] · [[ai-engineering-overview_zh|I.F.01 AI 工程总览]]
 
-嵌入模型（embedding model）把文本映射成向量；比较向量，就能在措辞不必相同的情况下估计两段文本在语义上的相似程度。本篇介绍一个使用 Sentence Transformers 的本地示例、余弦相似度，以及这些笔记中用到的嵌入模型。在大量向量中搜索见 [[vector-search-and-vector-databases_zh|向量搜索与向量数据库]]，把向量存进数据库见 [[embeddings-in-sqlite_zh|在 SQLite 中存储嵌入]]。
+嵌入模型（embedding model）把文本映射成向量；比较向量，就能在措辞不必相同的情况下估计两段文本在语义上的相似程度。本篇介绍一个使用 Sentence Transformers 的本地示例、余弦相似度，以及这些笔记中用到的嵌入模型。在大量向量中搜索见 [[vector-search-and-vector-databases_zh|I.G.02 向量搜索与向量数据库]]，把向量存进数据库见 [[embeddings-in-sqlite_zh|I.G.03 在 SQLite 中存储嵌入]]。
 
 ## 1. 文本变成数值表示
 
@@ -46,8 +46,8 @@ $$
 | 示例 | 示例中给出的模型 | 显示的向量维度 |
 |---|---|---|
 | 本地直接比较句子（第 1 节） | `all-MiniLM-L6-v2` | 384 |
-| [[vector-search-and-vector-databases_zh#1. FAISS 电影推荐\|FAISS 电影推荐]] | `sentence-transformers/all-MiniLM-L6-v2` | 与本地示例属于同名模型系列 |
-| [[vector-search-and-vector-databases_zh#2. 带元数据过滤的 Milvus 搜索\|Milvus 默认嵌入函数]] | 注释中写明 `paraphrase-albert-small-v2` | 768 |
-| [[embeddings-in-sqlite_zh\|SQLite 持久化]] | OpenAI `text-embedding-3-small` | 没有明确记录 |
+| [[vector-search-and-vector-databases_zh#1. FAISS 电影推荐\|I.G.02 FAISS 电影推荐]] | `sentence-transformers/all-MiniLM-L6-v2` | 与本地示例属于同名模型系列 |
+| [[vector-search-and-vector-databases_zh#2. 带元数据过滤的 Milvus 搜索\|I.G.02 Milvus 默认嵌入函数]] | 注释中写明 `paraphrase-albert-small-v2` | 768 |
+| [[embeddings-in-sqlite_zh\|I.G.03 SQLite 持久化]] | OpenAI `text-embedding-3-small` | 没有明确记录 |
 
 这些是示例中记录的模型，并不代表各个库当前的默认值。

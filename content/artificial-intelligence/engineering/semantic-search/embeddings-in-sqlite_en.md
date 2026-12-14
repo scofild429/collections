@@ -1,11 +1,11 @@
 ---
-title: "Storing Embeddings in SQLite"
+title: "I.G.03 Storing Embeddings in SQLite"
 permalink: ai/ai_engineering/embeddings_in_sqlite_en
 ---
 
-[[embeddings-in-sqlite_zh|中文版]] · [[artificial-intelligence/engineering/semantic-search/index|Semantic search]] · [[ai-engineering-overview_en|AI Engineering Overview]]
+[[embeddings-in-sqlite_zh|I.G.03 中文版]] · [[artificial-intelligence/engineering/semantic-search/index|I.G.00 Semantic search]] · [[ai-engineering-overview_en|I.F.01 AI Engineering Overview]]
 
-Embeddings can be stored in an ordinary SQLite table as binary blobs, but the application then has to serialize them consistently and do the similarity search itself. This note walks through an example that vectorizes text with the OpenAI API and stores the vectors, explains why its recorded output is not a reliable round trip, and shows a consistent serialization. Cosine similarity is defined in [[embeddings-and-semantic-similarity_en#2. Cosine similarity|Embeddings and Semantic Similarity]].
+Embeddings can be stored in an ordinary SQLite table as binary blobs, but the application then has to serialize them consistently and do the similarity search itself. This note walks through an example that vectorizes text with the OpenAI API and stores the vectors, explains why its recorded output is not a reliable round trip, and shows a consistent serialization. Cosine similarity is defined in [[embeddings-and-semantic-similarity_en#2. Cosine similarity|I.G.01 Embeddings and Semantic Similarity]].
 
 ## 1. Vectorization and persistence workflow
 
@@ -68,4 +68,4 @@ Checked with NumPy 2.5.4 on 2026-12-11: the round trip returns the original valu
 - The food snippet is embedded once before the main loop and again inside it; the first result is unused.
 - Persistence is demonstrated, but a query-and-rank workflow over the reloaded vectors is not implemented.
 
-**Relationship to vector databases:** SQLite supplies only the storage here; the application would still need to compute the similarity search itself. FAISS and Milvus provide search operations directly ([[vector-search-and-vector-databases_en|Vector Search and Vector Databases]]).
+**Relationship to vector databases:** SQLite supplies only the storage here; the application would still need to compute the similarity search itself. FAISS and Milvus provide search operations directly ([[vector-search-and-vector-databases_en|I.G.02 Vector Search and Vector Databases]]).

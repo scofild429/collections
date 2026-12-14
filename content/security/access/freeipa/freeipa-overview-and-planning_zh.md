@@ -1,24 +1,24 @@
 ---
-title: "Rocky Linux 10 上的 FreeIPA：总览与规划"
+title: "VI.E.01 Rocky Linux 10 上的 FreeIPA：总览与规划"
 unlisted: true
 permalink: infra/ssh_freeipa_and_kubernetes/freeipa_overview_and_planning_zh
 ---
 
-[[freeipa-overview-and-planning_en|English]] · [[security/access/freeipa/index|FreeIPA]] · [[identity-and-pki-overview_zh|身份与 PKI 总览]]
+[[freeipa-overview-and-planning_en|VI.E.01 English]] · [[security/access/freeipa/index|VI.E.00 FreeIPA]] · [[identity-and-pki-overview_zh|VI.A.01 身份与 PKI 总览]]
 
 本篇是 FreeIPA 笔记的入口。它说明 FreeIPA 由哪些部分组成、Rocky Linux 10 提供什么版本、哪些决定在安装时就固定下来，以及**我们的**域如何布局，并把每个安装参数和每个管理密钥记录在一张参数表中。具体工作由其他 FreeIPA 笔记完成：
 
 | 笔记 | 内容 |
 |---|---|
 | 本篇 | 组件、版本、规划、我们的部署、参数表 |
-| [[freeipa-server-installation_zh\|服务器安装]] | 准备虚拟机、防火墙、安装并验证第一台服务器、第一天的设置、其他安装场景 |
-| [[freeipa-dns-records_zh\|DNS 记录]] | 正向/反向记录、外部 DNS 上的 SRV/TXT/`ipa-ca` 记录、集成 DNS |
-| [[freeipa-replicas-and-topology_zh\|副本与拓扑]] | 添加、连接和移除服务器 |
-| [[freeipa-client-enrollment_zh\|客户端注册]] | Kubernetes 节点、Rocky 与 Ubuntu 机器、automount |
-| [[freeipa-users-groups-and-policy_zh\|用户、组与访问策略]] | 用户、组、主机、密码策略、HBAC、sudo、RBAC、双因素、ID 范围 |
-| [[freeipa-ldap-and-kerberos_zh\|LDAP 与 Kerberos]] | 目录、绑定账户、Kerberos，以及两者在各种登录流程中如何协作 |
-| [[freeipa-certificate-authority_zh\|证书颁发机构]] | 集成的 Dogtag CA：信任、签发、配置文件、续期、ACME、恢复 |
-| [[freeipa-operations_zh\|运维]] | 服务、Web UI 访问、备份与恢复、监控、更新、Ansible、故障排查 |
+| [[freeipa-server-installation_zh\|VI.E.03 服务器安装]] | 准备虚拟机、防火墙、安装并验证第一台服务器、第一天的设置、其他安装场景 |
+| [[freeipa-dns-records_zh\|VI.E.02 DNS 记录]] | 正向/反向记录、外部 DNS 上的 SRV/TXT/`ipa-ca` 记录、集成 DNS |
+| [[freeipa-replicas-and-topology_zh\|VI.E.04 副本与拓扑]] | 添加、连接和移除服务器 |
+| [[freeipa-client-enrollment_zh\|VI.E.05 客户端注册]] | Kubernetes 节点、Rocky 与 Ubuntu 机器、automount |
+| [[freeipa-users-groups-and-policy_zh\|VI.E.06 用户、组与访问策略]] | 用户、组、主机、密码策略、HBAC、sudo、RBAC、双因素、ID 范围 |
+| [[freeipa-ldap-and-kerberos_zh\|VI.E.07 LDAP 与 Kerberos]] | 目录、绑定账户、Kerberos，以及两者在各种登录流程中如何协作 |
+| [[freeipa-certificate-authority_zh\|VI.E.08 证书颁发机构]] | 集成的 Dogtag CA：信任、签发、配置文件、续期、ACME、恢复 |
+| [[freeipa-operations_zh\|VI.E.10 运维]] | 服务、Web UI 访问、备份与恢复、监控、更新、Ansible、故障排查 |
 
 > [!warning] 仅为占位示例
 > FreeIPA 笔记中的所有名称、地址和密钥都是示例。这些笔记可能随 Quartz 站点发布：真实密码请保存在密码管理器或 Ansible Vault 中，这里只记录每个密码*存放在哪里*。
@@ -61,7 +61,7 @@ FreeIPA 不是单个守护进程，而是一组标准服务，它们共享**一�
 | certmonger | `certmonger` | 跟踪每张 IdM 证书并在到期前续期 | `/var/lib/certmonger/` |
 | Samba/winbind（可选） | `smb`、`winbind` | 仅在与 Active Directory 建立信任时需要 | — |
 
-389-ds 实例名就是把领域名中的点换成短横线。客户端一侧刻意保持精简：**SSSD**（身份、认证、缓存，以及 HBAC/sudo/automount 规则）、**certmonger**、Kerberos 配置（`/etc/krb5.conf`）、CA 证书包（`/etc/ipa/ca.crt`）和 `ipa` 命令行。LDAP 与 Kerberos 如何分工，见 [[freeipa-ldap-and-kerberos_zh|LDAP 与 Kerberos]]。FreeIPA 与 Active Directory、OpenLDAP、389 DS 相比如何，以及为什么身份系统不能只有 LDAP，见[[ldap-implementations_zh#4. FreeIPA 与完整的身份系统|LDAP 的实现第 4 节]]。
+389-ds 实例名就是把领域名中的点换成短横线。客户端一侧刻意保持精简：**SSSD**（身份、认证、缓存，以及 HBAC/sudo/automount 规则）、**certmonger**、Kerberos 配置（`/etc/krb5.conf`）、CA 证书包（`/etc/ipa/ca.crt`）和 `ipa` 命令行。LDAP 与 Kerberos 如何分工，见 [[freeipa-ldap-and-kerberos_zh|VI.E.07 LDAP 与 Kerberos]]。FreeIPA 与 Active Directory、OpenLDAP、389 DS 相比如何，以及为什么身份系统不能只有 LDAP，见[[ldap-implementations_zh#4. FreeIPA 与完整的身份系统|VI.G.04 LDAP 的实现第 4 节]]。
 
 ## 2. Rocky Linux 10 提供的版本
 
@@ -94,11 +94,11 @@ FreeIPA 不是单个守护进程，而是一组标准服务，它们共享**一�
 | 默认行为 | 对新安装的影响 |
 |---|---|
 | 随机序列号 v3（RSNv3） | 证书序列号随机；过期证书在过期 30 天后自动清理 |
-| 默认禁用 compat 树和 NIS 插件 | 读取 `cn=compat` 的旧式 LDAP 客户端需要 `ipa-compat-manage enable`（见 [[freeipa-ldap-and-kerberos_zh\|LDAP]]） |
+| 默认禁用 compat 树和 NIS 插件 | 读取 `cn=compat` 的旧式 LDAP 客户端需要 `ipa-compat-manage enable`（见 [[freeipa-ldap-and-kerberos_zh\|VI.E.07 LDAP]]） |
 | `ipa sysaccount-*` 命令 | 应用的 LDAP 绑定账户用命令行管理，无需手写 LDIF |
 | 加密 DNS（DNS over TLS） | 服务器、副本和客户端都有 `--dns-over-tls` 选项（仅限集成 DNS） |
 | `ipa-idrange-fix` | 找出不在已定义 ID 范围内的用户和组并给出修复建议 |
-| 完整的 32 位 UID/GID 空间 | 只有在禁用从属 ID 后才可用（见 [[freeipa-users-groups-and-policy_zh\|ID 范围]]） |
+| 完整的 32 位 UID/GID 空间 | 只有在禁用从属 ID 后才可用（见 [[freeipa-users-groups-and-policy_zh\|VI.E.06 ID 范围]]） |
 
 ## 3. 规划：无法撤销的决定
 
@@ -127,7 +127,7 @@ FreeIPA 不是单个守护进程，而是一组标准服务，它们共享**一�
 | ACME | `ipa-acme-manage enable` |
 | 加密 DNS | `ipa-dns-install --dns-over-tls …` |
 
-集成 DNS 与外部 DNS 的比较见 [[freeipa-dns-records_zh#2. 集成 DNS 还是外部 DNS|DNS 记录]]。我们使用**外部 DNS**。
+集成 DNS 与外部 DNS 的比较见 [[freeipa-dns-records_zh#2. 集成 DNS 还是外部 DNS|VI.E.02 DNS 记录]]。我们使用**外部 DNS**。
 
 ### 3.3 拓扑与容量
 
@@ -188,11 +188,11 @@ flowchart LR
 **搭建顺序**
 
 1. 填写参数表并保存好密钥（第 5 节）。
-2. 创建 `ipa01`，发布其 A 和 PTR 记录，打开防火墙（见[[freeipa-server-installation_zh|服务器安装]]、[[freeipa-dns-records_zh|DNS 记录]]）。
+2. 创建 `ipa01`，发布其 A 和 PTR 记录，打开防火墙（见[[freeipa-server-installation_zh|VI.E.03 服务器安装]]、[[freeipa-dns-records_zh|VI.E.02 DNS 记录]]）。
 3. 安装 `ipa01`，发布生成的记录，应用第一天的设置。
-4. 先添加 `ipa02`，再添加 `ipa03`，每加一台都重新发布记录（见[[freeipa-replicas-and-topology_zh|副本]]）。
-5. 在 `ipa03` 上设置备份（见[[freeipa-operations_zh|运维]]）。
-6. 注册 Kubernetes 节点和工作站（见[[freeipa-client-enrollment_zh|客户端注册]]）；通过 Web UI 或命令行管理。
+4. 先添加 `ipa02`，再添加 `ipa03`，每加一台都重新发布记录（见[[freeipa-replicas-and-topology_zh|VI.E.04 副本]]）。
+5. 在 `ipa03` 上设置备份（见[[freeipa-operations_zh|VI.E.10 运维]]）。
+6. 注册 Kubernetes 节点和工作站（见[[freeipa-client-enrollment_zh|VI.E.05 客户端注册]]）；通过 Web UI 或命令行管理。
 
 ## 5. 参数表：设置与密码
 
@@ -240,7 +240,7 @@ flowchart LR
 
 ### 5.3 对应的 Ansible 变量
 
-我们的 Ansible 仓库使用 [ansible-freeipa](https://github.com/freeipa/ansible-freeipa) 角色（见[[freeipa-operations_zh#7. 用 Ansible 自动化|自动化]]）。变量与上面的选项一一对应；两个密码存放在 `ansible-vault` 文件中：
+我们的 Ansible 仓库使用 [ansible-freeipa](https://github.com/freeipa/ansible-freeipa) 角色（见[[freeipa-operations_zh#7. 用 Ansible 自动化|VI.E.10 自动化]]）。变量与上面的选项一一对应；两个密码存放在 `ansible-vault` 文件中：
 
 ```yaml
 # group_vars/ipaserver.yml（非机密）

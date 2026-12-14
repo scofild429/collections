@@ -1,12 +1,12 @@
 ---
-title: "Milvus 实验：单机部署、诊断与冒烟测试"
+title: "I.H.01 Milvus 实验：单机部署、诊断与冒烟测试"
 unlisted: true
 permalink: ai/ai_engineering/milvus_labs_zh
 ---
 
-[[milvus-labs_en|English]] · [[artificial-intelligence/engineering/vector-databases/index|向量数据库实验]] · [[ai-engineering-overview_zh|AI 工程总览]]
+[[milvus-labs_en|I.H.01 English]] · [[artificial-intelligence/engineering/vector-databases/index|I.H.00 向量数据库实验]] · [[ai-engineering-overview_zh|I.F.01 AI 工程总览]]
 
-Milvus 向量数据库的动手实验：用 Docker Compose 运行 Milvus Standalone，探测正在运行的服务器，以及插入并搜索测试数据。在本地 Kubernetes 集群上运行 Milvus 见 [[k8s-milvus-on-kind-with-helm_zh|用 kind 和 Helm 在本地部署 Milvus]]；Milvus 与其他系统的比较见 [[vector-search-and-vector-databases_zh#4. 选择向量搜索系统|选择向量搜索系统]]。
+Milvus 向量数据库的动手实验：用 Docker Compose 运行 Milvus Standalone，探测正在运行的服务器，以及插入并搜索测试数据。在本地 Kubernetes 集群上运行 Milvus 见 [[k8s-milvus-on-kind-with-helm_zh|I.H.03 用 kind 和 Helm 在本地部署 Milvus]]；Milvus 与其他系统的比较见 [[vector-search-and-vector-databases_zh#4. 选择向量搜索系统|I.G.02 选择向量搜索系统]]。
 
 这些配置是学习用的示例。固定版本的 Milvus `2.5.0` 镜像保留下来作为背景；各组件的互操作性、就绪情况和资源需求都没有经过实际运行测试。每个配置放在各自的实验目录中。
 
@@ -176,4 +176,4 @@ for hits in search_res:
         print(f"ID: {hit['id']}, Score: {hit['distance']:.4f}, Color: {hit['entity'].get('color')}")
 ```
 
-连接处的注释指的是 kind 实验：在那里端口 `19530` 被转发到 Milvus 代理（[[k8s-milvus-on-kind-with-helm_zh#4. 连接、暂停与删除|连接、暂停与删除]]）；使用 Docker Compose 实验时，同一个 URI 直接访问发布出来的端口。
+连接处的注释指的是 kind 实验：在那里端口 `19530` 被转发到 Milvus 代理（[[k8s-milvus-on-kind-with-helm_zh#4. 连接、暂停与删除|I.H.03 连接、暂停与删除]]）；使用 Docker Compose 实验时，同一个 URI 直接访问发布出来的端口。

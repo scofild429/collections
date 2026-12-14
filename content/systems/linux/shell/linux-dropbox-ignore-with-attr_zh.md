@@ -1,14 +1,14 @@
 ---
-title: "用 attr 设置 Dropbox 忽略标记"
+title: "VII.E.05 用 attr 设置 Dropbox 忽略标记"
 unlisted: true
 permalink: notes/linux_handbook/linux_dropbox_ignore_with_attr_zh
 ---
 
-[[linux-dropbox-ignore-with-attr_en|English]] · [[systems/linux/shell/index|Linux 命令行]] · [[linux-handbook-overview_zh|Linux 手册]]
+[[linux-dropbox-ignore-with-attr_en|VII.E.05 English]] · [[systems/linux/shell/index|VII.E.00 Linux 命令行]] · [[linux-handbook-overview_zh|VII.A.01 Linux 手册]]
 
-怎样让 `node_modules` 这类文件夹留在本机，同时让 Dropbox 不再同步它。方法是给文件夹贴一个标签：一个名为 `com.dropbox.ignored` 的 Linux **扩展属性**。本篇介绍扩展属性、`attr` 工具、Dropbox 如何处理这个标签，以及它和选择性同步的区别。Dropbox 用来发现标签的 inotify 见 [[linux-inotify-watch-limit_zh|inotify：文件监视上限]]。
+怎样让 `node_modules` 这类文件夹留在本机，同时让 Dropbox 不再同步它。方法是给文件夹贴一个标签：一个名为 `com.dropbox.ignored` 的 Linux **扩展属性**。本篇介绍扩展属性、`attr` 工具、Dropbox 如何处理这个标签，以及它和选择性同步的区别。Dropbox 用来发现标签的 inotify 见 [[linux-inotify-watch-limit_zh|VII.A.04 inotify：文件监视上限]]。
 
-![Dropbox 忽略标记（英文）：① 文件携带的内容，② Dropbox 如何得知标记，③ 忽略与选择性同步的对比](dropbox_ignore_flag.svg)
+![VII.E.06 Dropbox 忽略标记（英文）：① 文件携带的内容，② Dropbox 如何得知标记，③ 忽略与选择性同步的对比](dropbox_ignore_flag.svg)
 
 ## 1. 扩展属性
 

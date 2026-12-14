@@ -1,15 +1,15 @@
 ---
-title: "TLS Handshake and Certificate Verification"
+title: "VI.B.01 TLS Handshake and Certificate Verification"
 aliases:
   - TLS
 permalink: infra/cryptography_and_certificates/tls_handshake_and_verification_en
 ---
 
-[[tls-handshake-and-verification_zh|中文版]] · [[security/cryptography/tls/index|TLS]] · [[identity-and-pki-overview_en|Identity and PKI Overview]]
+[[tls-handshake-and-verification_zh|VI.B.01 中文版]] · [[security/cryptography/tls/index|VI.B.00 TLS]] · [[identity-and-pki-overview_en|VI.A.01 Identity and PKI Overview]]
 
-TLS is where certificates meet a live connection. This note follows one HTTPS connection (a client reaching the FreeIPA Web UI at `ipa01.idm.example.com`) through the TLS 1.3 handshake, lists exactly what the client checks, compares one-way TLS with mutual TLS, and shows how to test and debug with `openssl s_client` and `curl`. It assumes [[cryptography-fundamentals_en|key agreement and signatures]] and [[pki-and-x509-certificates_en|certificates and path validation]].
+TLS is where certificates meet a live connection. This note follows one HTTPS connection (a client reaching the FreeIPA Web UI at `ipa01.idm.example.com`) through the TLS 1.3 handshake, lists exactly what the client checks, compares one-way TLS with mutual TLS, and shows how to test and debug with `openssl s_client` and `curl`. It assumes [[cryptography-fundamentals_en|VI.A.02 key agreement and signatures]] and [[pki-and-x509-certificates_en|VI.A.04 certificates and path validation]].
 
-![Panel ④ of the poster: the TLS 1.3 handshake](cryptography_ssh_workflow_a3.svg)
+![VI.A.03 Panel ④ of the poster: the TLS 1.3 handshake](cryptography_ssh_workflow_a3.svg)
 
 ## 1. What TLS gives you, and what it does not
 
@@ -19,7 +19,7 @@ TLS gives a connection three properties:
 - **Integrity:** other parties cannot silently modify it.
 - **Server authentication:** the endpoint really is the server named in the URL, not an impostor.
 
-**TLS is not application authorization.** A verified HTTPS or LDAPS connection only says *which server* you reached and that nobody can read or change the traffic. The server may still reject you: who the *user* is and what they may do is decided separately by passwords, Kerberos tickets or OIDC tokens ([[oauth2-oidc-and-jwt_en|OAuth 2.0 and OIDC]], [[freeipa-ldap-and-kerberos_en|LDAP and Kerberos]]). A successful TLS connection does not prove that the caller is a FreeIPA user, a member of a project or allowed to read storage.
+**TLS is not application authorization.** A verified HTTPS or LDAPS connection only says *which server* you reached and that nobody can read or change the traffic. The server may still reject you: who the *user* is and what they may do is decided separately by passwords, Kerberos tickets or OIDC tokens ([[oauth2-oidc-and-jwt_en|VI.H.01 OAuth 2.0 and OIDC]], [[freeipa-ldap-and-kerberos_en|VI.E.07 LDAP and Kerberos]]). A successful TLS connection does not prove that the caller is a FreeIPA user, a member of a project or allowed to read storage.
 
 ## 2. The TLS 1.3 handshake
 
@@ -39,7 +39,7 @@ Client: validate the chain to a trust anchor, check the host name in the SAN,
 ```
 
 - **The certificate private key only signs.** `CertificateVerify` is a signature over the handshake transcript (M₃ in the PKI diagram, steps ⑪ and ⑫). It proves that the server holds the private key matching the certificate, and it binds the ephemeral key exchange to that identity, which defeats a man in the middle. The transcript is new for every handshake, so the signature cannot be replayed.
-- **Session keys come from the ephemeral exchange**, not from the certificate key, which gives forward secrecy ([[cryptography-fundamentals_en#6.3 Interactive protocols use ephemeral key agreement instead|why]]).
+- **Session keys come from the ephemeral exchange**, not from the certificate key, which gives forward secrecy ([[cryptography-fundamentals_en#6.3 Interactive protocols use ephemeral key agreement instead|VI.A.02 why]]).
 - With OpenSSL 3.5 a client and server negotiate `TLSv1.3`, `TLS_AES_256_GCM_SHA384` and the hybrid post-quantum group **`X25519MLKEM768`** by default.
 - **The CA is not contacted.** The CA private key never leaves the CA, and one CA certificate in the client's trust store validates every leaf that CA has issued.
 
@@ -91,7 +91,7 @@ openssl s_client \
 | `-showcerts` | Prints every certificate the server sends, to check the presented chain |
 | `</dev/null` | Closes stdin so the command exits after the handshake |
 
-Without `-verify_hostname` and `-verify_return_error` a "successful" `s_client` run proves very little. For LDAP with StartTLS add `-starttls ldap` and connect to port 389. LDAPS, StartTLS and AD's SASL signing are compared in [[ldap-security_en#4. Encryption in transit|LDAP Security, section 4]].
+Without `-verify_hostname` and `-verify_return_error` a "successful" `s_client` run proves very little. For LDAP with StartTLS add `-starttls ldap` and connect to port 389. LDAPS, StartTLS and AD's SASL signing are compared in [[ldap-security_en#4. Encryption in transit|VI.G.10 LDAP Security, section 4]].
 
 ### 5.2 `curl`
 
@@ -130,7 +130,7 @@ Work up the stack and fix the lowest broken layer first:
 5. **Time:** expired / not yet valid. Check clocks and the certificate dates.
 6. **Authentication / authorization:** HTTP 401/403, LDAP bind failure. **TLS is already fine**; check credentials, tokens and group membership.
 
-The Kubernetes-specific layers (cached trust in running Pods, Pods that never start) are in [[kubernetes-trust-freeipa-ca_en#9. Troubleshooting|Kubernetes: Trusting the FreeIPA CA]].
+The Kubernetes-specific layers (cached trust in running Pods, Pods that never start) are in [[kubernetes-trust-freeipa-ca_en#9. Troubleshooting|VI.F.01 Kubernetes: Trusting the FreeIPA CA]].
 
 ## 7. Summary
 

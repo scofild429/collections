@@ -1,12 +1,12 @@
 ---
-title: "Kubernetes 上下文、命名空间与 Pod"
+title: "III.C.02 Kubernetes 上下文、命名空间与 Pod"
 unlisted: true
 permalink: notes/kubernetes_and_docker/k8s_contexts_namespaces_and_pods_zh
 ---
 
-[[k8s-contexts-namespaces-and-pods_en|English]] · [[infrastructure/containers/kubernetes/index|Kubernetes]] · [[kubernetes-and-docker-overview_zh|Kubernetes 与 Docker 总览]]
+[[k8s-contexts-namespaces-and-pods_en|III.C.02 English]] · [[infrastructure/containers/kubernetes/index|III.C.00 Kubernetes]] · [[kubernetes-and-docker-overview_zh|III.C.01 Kubernetes 与 Docker 总览]]
 
-本篇说明 `kubectl` 命令作用在哪里（集群、用户、命名空间），以及最小可部署单元 Pod 的日常命令。Pod 为什么卡住或不断重启，见 [[k8s-pod-lifecycle-and-probes_zh#1. Pod 阶段与排错|Pod 生命周期 §1]]。
+本篇说明 `kubectl` 命令作用在哪里（集群、用户、命名空间），以及最小可部署单元 Pod 的日常命令。Pod 为什么卡住或不断重启，见 [[k8s-pod-lifecycle-and-probes_zh#1. Pod 阶段与排错|III.C.06 Pod 生命周期 §1]]。
 
 ## 1. 上下文与命名空间
 
@@ -56,4 +56,4 @@ kubectl delete pod POD
 ```
 
 - 所请求的 shell 必须存在于镜像中。精简镜像可能根本没有 shell。
-- 被删除的 Pod 可能会由工作负载控制器重新创建（见 [[k8s-workloads-and-rollouts_zh|工作负载与滚动发布]]）。
+- 被删除的 Pod 可能会由工作负载控制器重新创建（见 [[k8s-workloads-and-rollouts_zh|III.C.05 工作负载与滚动发布]]）。

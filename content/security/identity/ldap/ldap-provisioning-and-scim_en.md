@@ -1,9 +1,9 @@
 ---
-title: "Provisioning and Sync with SCIM"
+title: "VI.G.27 Provisioning and Sync with SCIM"
 permalink: ldap/ldap_provisioning_and_scim_en
 ---
 
-[[ldap-provisioning-and-scim_zh|中文版]] · [[security/identity/ldap/index|LDAP]] · [[ldap-overview_en|LDAP Overview]]
+[[ldap-provisioning-and-scim_zh|VI.G.27 中文版]] · [[security/identity/ldap/index|VI.G.00 LDAP]] · [[ldap-overview_en|VI.G.01 LDAP Overview]]
 
 Accounts should flow from the HR system all the way to every SaaS application, so that joiners, movers and leavers are handled in one place. This note shows that flow, explains why LDAP and SCIM work in opposite directions, and gives example SCIM requests.
 
@@ -17,7 +17,7 @@ flowchart LR
   IDP -- "SCIM" --> SAAS["Each SaaS application"]
 ```
 
-Joining, changing roles and leaving are best driven by the HR system. An identity management tool, such as the open-source midPoint or the commercial SailPoint, reads the HR data and creates accounts, adjusts groups and disables accounts in the directory. On the cloud and SaaS side, the IdP pushes those changes onward with SCIM, so when an employee leaves, their SaaS accounts are disabled promptly as well. A sample day with a new joiner is in [[ldap-use-cases_en#1. One employee's day|Use Cases §1]].
+Joining, changing roles and leaving are best driven by the HR system. An identity management tool, such as the open-source midPoint or the commercial SailPoint, reads the HR data and creates accounts, adjusts groups and disables accounts in the directory. On the cloud and SaaS side, the IdP pushes those changes onward with SCIM, so when an employee leaves, their SaaS accounts are disabled promptly as well. A sample day with a new joiner is in [[ldap-use-cases_en#1. One employee's day|VI.G.21 Use Cases §1]].
 
 ## 2. Pull versus push
 
@@ -37,7 +37,7 @@ flowchart LR
 |---|---|---|
 | Who starts | The application that needs the data | The identity source |
 | Interface | The LDAP protocol | REST with JSON (RFC 7643, RFC 7644) |
-| When someone leaves | The next Bind fails, and a scheduled sync deactivates the local user ([[ldap-app-integration_en#5. Account lifecycle\|App Integration §5]]) | The IdP sends a PATCH that sets `active` to false (§3) |
+| When someone leaves | The next Bind fails, and a scheduled sync deactivates the local user ([[ldap-app-integration_en#5. Account lifecycle\|VI.G.17 App Integration §5]]) | The IdP sends a PATCH that sets `active` to false (§3) |
 
 ## 3. A SCIM request
 
@@ -56,7 +56,7 @@ Content-Type: application/scim+json
 }
 ```
 
-张 and 三 are the surname and given name of Zhang San, the employee in the [[ldap-sample-directory_en|example directory]].
+张 and 三 are the surname and given name of Zhang San, the employee in the [[ldap-sample-directory_en|VI.G.11 example directory]].
 
 When the employee leaves, the IdP sends a PATCH request that sets `active` to false. In SCIM 2.0 such a request looks like this, with the user's SCIM ID in the path:
 

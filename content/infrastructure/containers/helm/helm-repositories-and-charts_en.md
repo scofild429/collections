@@ -1,13 +1,13 @@
 ---
-title: "Helm Repositories and Charts"
+title: "III.D.04 Helm Repositories and Charts"
 permalink: infra/helm/helm_repositories_and_charts_en
 ---
 
-[[helm-repositories-and-charts_zh|中文版]] · [[infrastructure/containers/helm/index|Helm]] · [[helm-overview_en|Helm Overview]]
+[[helm-repositories-and-charts_zh|III.D.04 中文版]] · [[infrastructure/containers/helm/index|III.D.00 Helm]] · [[helm-overview_en|III.D.01 Helm Overview]]
 
 A chart is the package Helm installs; a repository is where charts and their versions are published. This note covers what a repository serves, what is inside a chart (using the real `jupyterhub` 4.4.3 chart), how to register a repository, and how to find and inspect a chart version before you use it. It covers steps ③ and ④ of the workflow poster. None of these commands touch the Kubernetes cluster.
 
-![Helm workflow poster: steps ③ and ④, register the repository and inspect a version](helm-workflow-a3.svg)
+![III.D.02 Helm workflow poster: steps ③ and ④, register the repository and inspect a version](helm-workflow-a3.svg)
 
 ## 1. Repositories
 
@@ -68,7 +68,7 @@ Other charts commonly contain more items:
 | `crds/` | CustomResourceDefinitions. Installed once on first install; **never upgraded or deleted by Helm** |
 | *Your* `config.yaml` | **Not part of the chart.** Your overrides, passed with `-f` |
 
-Helm renders templates with the **merged values** (chart defaults plus your overrides), validates them against the schema, applies the result through the Kubernetes API, and records the release and its revision history ([[helm-values-and-rendering_en|Values and Rendering]]).
+Helm renders templates with the **merged values** (chart defaults plus your overrides), validates them against the schema, applies the result through the Kubernetes API, and records the release and its revision history ([[helm-values-and-rendering_en|III.D.05 Values and Rendering]]).
 
 ## 3. Register and refresh a repository
 
@@ -125,7 +125,7 @@ helm show values jupyterhub/jupyterhub --version 4.4.3 > default-values.yaml # d
 helm show readme jupyterhub/jupyterhub --version 4.4.3                       # README
 ```
 
-Check the metadata and compatibility requirements before you deploy ([[helm-version-compatibility_en#5. Real chart metadata|real chart metadata]]). Use `default-values.yaml` as a **reference only**; your own file holds only your changes ([[helm-values-and-rendering_en#1. Write only your overrides|write only your overrides]]).
+Check the metadata and compatibility requirements before you deploy ([[helm-version-compatibility_en#5. Real chart metadata|III.D.03 real chart metadata]]). Use `default-values.yaml` as a **reference only**; your own file holds only your changes ([[helm-values-and-rendering_en#1. Write only your overrides|III.D.05 write only your overrides]]).
 
 To download and inspect the actual package:
 

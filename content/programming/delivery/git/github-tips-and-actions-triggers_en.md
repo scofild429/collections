@@ -1,11 +1,11 @@
 ---
-title: "GitHub Tips and Actions Triggers"
+title: "V.D.02 GitHub Tips and Actions Triggers"
 permalink: notes/linux_handbook/github_tips_and_actions_triggers_en
 ---
 
-[[github-tips-and-actions-triggers_zh|中文版]] · [[programming/delivery/git/index|Git]] · [[linux-handbook-overview_en|Linux Handbook]]
+[[github-tips-and-actions-triggers_zh|V.D.02 中文版]] · [[programming/delivery/git/index|V.D.00 Git]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
 
-Two small GitHub conveniences and the events that start a GitHub Actions workflow. Plain Git commands (commit, branch, undo) are in [[git-workflow-and-undo_en|Git Workflow and Undo]].
+Two small GitHub conveniences and the events that start a GitHub Actions workflow. Plain Git commands (commit, branch, undo) are in [[git-workflow-and-undo_en|V.D.01 Git Workflow and Undo]].
 
 ## 1. GitHub tips
 

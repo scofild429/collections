@@ -1,14 +1,14 @@
 ---
-title: "Helm Release 标识与存储"
+title: "III.D.06 Helm Release 标识与存储"
 unlisted: true
 permalink: infra/helm/helm_release_identity_and_storage_zh
 ---
 
-[[helm-release-identity-and-storage_en|English]] · [[infrastructure/containers/helm/index|Helm]] · [[helm-overview_zh|Helm 总览]]
+[[helm-release-identity-and-storage_en|III.D.06 English]] · [[infrastructure/containers/helm/index|III.D.00 Helm]] · [[helm-overview_zh|III.D.01 Helm 总览]]
 
 Release 是 chart 的一次安装，Helm 靠它的名字和命名空间再次找到它。本篇介绍什么标识一个 release、命名规则、Helm 用来保存整个 release 的 Secret，以及如何让同一个 chart 的多个 release 并存。对应工作流程海报的“Kubernetes cluster: what exists afterwards”面板。
 
-![Helm 工作流程海报（英文）：Kubernetes 集群面板，包括 Helm 管理的对象、release Secret 和集群级对象](helm-workflow-a3.svg)
+![III.D.02 Helm 工作流程海报（英文）：Kubernetes 集群面板，包括 Helm 管理的对象、release Secret 和集群级对象](helm-workflow-a3.svg)
 
 ## 1. 什么标识一个 release
 
@@ -52,8 +52,8 @@ sh.helm.release.v1.jhub-prod.v1     type: helm.sh/release.v1
 
 由此有四个后果：
 
-- **`helm rollback` 和 `helm get` 不需要仓库。**旧 chart 就在记录里（[[helm-history-rollback-and-uninstall_zh#4. 回滚|回滚]]）。
-- **你的 values 的保密程度取决于这个 Secret。**任何能读取 `jupyter-prod` 中 Secret 的人，都能读到你传入的每个值，包括密码和 OAuth 客户端密钥（Kubernetes Secret 的工作方式见 [[k8s-configmaps-secrets-and-downward-api_zh#3. Secret|Secret]]）。
+- **`helm rollback` 和 `helm get` 不需要仓库。**旧 chart 就在记录里（[[helm-history-rollback-and-uninstall_zh#4. 回滚|III.D.08 回滚]]）。
+- **你的 values 的保密程度取决于这个 Secret。**任何能读取 `jupyter-prod` 中 Secret 的人，都能读到你传入的每个值，包括密码和 OAuth 客户端密钥（Kubernetes Secret 的工作方式见 [[k8s-configmaps-secrets-and-downward-api_zh#3. Secret|III.C.12 Secret]]）。
 - **记录不能超过 Kubernetes 对象约 1 MiB 的上限。**只有非常大的 chart 才需要注意。
 - **存储后端可以更换**，用 `HELM_DRIVER`（默认 `secret`；可选 `configmap`、`sql` 和 `memory`）。同一个 release 的所有 Helm 用户必须使用同一种驱动。
 
@@ -120,4 +120,4 @@ helm upgrade --install jhub-dev jupyterhub/jupyterhub \
 - **外部访问。**`proxy-public` 默认是 `LoadBalancer` 类型的 Service，所以每个 release 都会申请自己的云负载均衡器或 IP（裸金属环境需要 MetalLB、NodePort 或 Ingress）。主机名和 TLS 证书也必须不同。
 - **容量。**节点容量、GPU 配额、存储类，以及用户调度用到的 PriorityClass。
 
-**不属于 release 的东西：**hub（KubeSpawner）在运行时为每个运行中的用户服务器创建 Pod `jupyter-<user>`，为每个家目录创建 PVC `claim-<user>`。它们不在清单中，所以 Helm 从不回滚它们，`helm uninstall` 也不会删除它们（[[helm-history-rollback-and-uninstall_zh#6. 卸载|卸载]]）。
+**不属于 release 的东西：**hub（KubeSpawner）在运行时为每个运行中的用户服务器创建 Pod `jupyter-<user>`，为每个家目录创建 PVC `claim-<user>`。它们不在清单中，所以 Helm 从不回滚它们，`helm uninstall` 也不会删除它们（[[helm-history-rollback-and-uninstall_zh#6. 卸载|III.D.08 卸载]]）。

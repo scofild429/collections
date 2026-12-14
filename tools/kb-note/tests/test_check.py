@@ -58,6 +58,31 @@ class CheckTests(unittest.TestCase):
         self.write(self.note, text + "See [[#Gone]] and [[unknown]].\n")
         self.assertEqual(self.codes(), {"broken-anchor", "broken-link"})
 
+    def test_style_review_is_optional_and_does_not_rewrite_headings(self):
+        body = (f"---\ntitle: Cache\n---\n\n# Cache\n\n[[{self.topic}/index|Memory]]\n\n"
+                "## Latency\n\n### 1.3 Examples\n\n![Plot](latency.png)\n")
+        self.write(self.note, body)
+        self.assertEqual(self.codes(), set())
+        suggestions = list(kb.style_checks(kb.Vault(self.root)))
+        self.assertEqual({i.code for i in suggestions},
+                         {"style-title", "style-intro", "style-section", "style-subsection"})
+        self.assertTrue(all(i.level == "WARN" for i in suggestions))
+        self.assertEqual((self.root / self.note).read_text(), body)
+        self.write(self.note, body.replace("# Cache\n\n", "")
+                   .replace("## Latency", "Measure the cost of a read.\n\n## 1. Latency")
+                   .replace("1.3", "1.1"))
+        self.assertFalse(list(kb.style_checks(kb.Vault(self.root))))
+
+    def test_style_review_checks_the_order_of_language_and_topic_links(self):
+        rel = self.topic + "/memory_notes_en.md"
+        self.write(rel, f"---\ntitle: Memory\n---\n\n[[{self.topic}/index|Memory]] · "
+                   "[[memory_notes_zh|中文版]]\n\nAn introduction.\n")
+        codes = {i.code for i in kb.style_checks(kb.Vault(self.root)) if i.file == rel}
+        self.assertEqual(codes, {"style-switch", "style-name"})
+        self.write(rel, "---\ntitle: Memory\n---\n\n[[memory_notes_zh|中文版]]\n\nAn introduction.\n")
+        codes = {i.code for i in kb.style_checks(kb.Vault(self.root)) if i.file == rel}
+        self.assertEqual(codes, {"style-nav", "style-name"})
+
     def test_snapshot_matches_each_asset_once_and_reports_replacements(self):
         snap = kb.make_snapshot(self.vault)
         moved = self.topic + "/different.png"

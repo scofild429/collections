@@ -14,6 +14,36 @@ article.reading-index .markdown-preview-view ul {
   }
 }
 
+// One line per Explorer entry, so the reading codes (IV, IV-B, IV-B-07) line up.
+// Titles are kept short (kb.py check --style); a longer one ends with an ellipsis.
+.explorer .explorer-content {
+  li > a {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 0.9rem;
+  }
+
+  .folder-container > div {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .folder-container .folder-button {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .folder-container .folder-title {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 0.9rem;
+  }
+}
+
 // put your custom CSS here!
 /* Full-width Reader Mode for Quartz v5.0.0 */
 

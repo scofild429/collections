@@ -32,6 +32,15 @@ def page_hash(doc):
     return hashlib.sha256(comparison(doc).encode("utf-8")).hexdigest()
 
 
+SECTION_NUMBER = re.compile(r"^(#{2,3})[ \t]+\d+(?:\.\d+)*\.?[ \t]+", re.M)
+ANCHOR_NUMBER = re.compile(r"(\[\[[^\]|#]*#|\]\([^)#]*#)\d+(?:\.\d+)*\.?(?:[ \t]+|%20|-)")
+
+
+def unnumbered(text):
+    """Imports number their sections; compare notes without those numbers."""
+    return ANCHOR_NUMBER.sub(r"\1", SECTION_NUMBER.sub(r"\1 ", text))
+
+
 def identity(doc, published=False):
     """Preserve words, code, indentation and links. Ignore only the page wrapper."""
     lines = comparison(doc).split("\n")[doc.body_start:]
@@ -51,6 +60,7 @@ def identity(doc, published=False):
         if (any(link.startswith(f"[[{topic}|") or link.endswith(f"]({topic}.md)") for link in nav)
                 and all(re.fullmatch(r"\[\[[^\]]+\]\]|\[[^\]]+\]\([^)]+\)", link) for link in nav)):
             body = rest.lstrip("\n")
+    body = unnumbered(body)
     # Keep arbitrary YAML, including multiline custom values, significant.
     metadata = [line for line in doc.lines[1:doc.body_start - 1] if line.strip()
                 and not line.startswith("title:")
@@ -97,6 +107,10 @@ def reviews(vault):
     return cache, raw, data
 
 
+# Notes written in another markup are rewritten by hand, then recorded.
+TEXT_NOTES = (".md", ".markdown", ".org", ".txt", ".rst", ".tex")
+
+
 def record(vault, mappings, apply, write_checked):
     """Remember only explicit comparisons verified by the editor after a merge."""
     cache, raw, entries = reviews(vault)
@@ -105,10 +119,15 @@ def record(vault, mappings, apply, write_checked):
     for source, rel in mappings:
         path = tray / source
         if (Path(source).is_absolute() or path.resolve() != path or not path.is_file()
-                or path.suffix.lower() not in (".md", ".markdown") or vault._ignored(source.lower(), source=True)
+                or path.suffix.lower() not in TEXT_NOTES or vault._ignored(source.lower(), source=True)
                 or rel not in vault.docs):
-            raise ValueError(f"Expected an inbox Markdown note and a published page: {source} -> {rel}")
-        if reason := hold_reason(kb.Doc(path.stem + ".md", path.read_text(encoding="utf-8-sig"))):
+            raise ValueError(f"Expected an inbox text note and a published page: {source} -> {rel}")
+        try:
+            text = path.read_text(encoding="utf-8-sig")
+        except UnicodeDecodeError:
+            raise ValueError(f"{path}: not valid UTF-8") from None
+        if (path.suffix.lower() in (".md", ".markdown")
+                and (reason := hold_reason(kb.Doc(path.stem + ".md", text)))):
             raise ValueError(f"{path}: {reason}")
         grouped[path][rel] = page_hash(vault.docs[rel])
     errors = [issue.fmt() for issue in kb.run_checks(vault) if issue.level == "ERROR"]
@@ -272,7 +291,7 @@ class Inventory:
                 if choices := self.candidates.get(path):
                     print("REVIEW", name, "->", ", ".join(choices))
                 else:
-                    print("NEW", name, "->", self.topic(path) or "place by subject")
+                    print("NEW", name, "->", self.topic(path) or "run --suggest to place it")
         if not summary:
             return
         if not self.hashes:

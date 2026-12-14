@@ -1,15 +1,18 @@
 ---
 name: kb-note
-description: Write or restyle Quartz notes using the collection's house style, including bilingual pairs, reading order, domain.topic.file codes on internal links, numbered sections and folder indexes. Use for /kb-note, requests to save a conversation as notes, improve existing notes or explain the note format. Route incoming files and content/tmp to note-merge.
+description: Write or restyle Quartz notes using the collection's house style, including bilingual pairs, reading order, I / I-A / I-A-01 reading codes on titles and internal links, numbered sections and folder indexes. Use for /kb-note, requests to save a conversation as notes, improve existing notes or explain the note format. Route incoming files and content/tmp to note-merge.
 ---
 
 # Write and restyle Quartz notes
 
-Use the `content` folder of this Quartz checkout (set `KB_ROOT` to override). Use lowercase
-`domain/subject/topic/` folders. Only indexes live above the third level. Quartz 5
-uses `markdownLinkResolution: shortest`, so every file name except `index.md` must
-be unique across the collection. Each third-level topic also has a unique name.
-The unpublished `content/tmp/` inbox is excluded from this structure.
+Use the `content` folder of this Quartz checkout (set `KB_ROOT` to override). Use
+exactly three lowercase levels: `domain/topic/file`. A domain is a broad, stable
+area, a topic is one subject inside it and each file covers one aspect of that
+topic. Only indexes live above the third level, and there is no fourth level: when
+a subject grows, split it into another topic of the same domain. Quartz 5 uses `markdownLinkResolution: shortest`,
+so every file name except `index.md` must be unique across the collection. Each
+topic folder also has a unique name. The unpublished `content/tmp/` inbox is
+excluded from this structure.
 
 Run `python3 <skill directory>/scripts/kb.py`, called `kb` below. Use `kb -h` for
 options. Choose the workflow from the user's request.
@@ -67,7 +70,7 @@ problems and flags content that may have disappeared.
 
 ```bash
 kb map                                  # ordered folders, notes and attachments
-kb map --folder systems/linux --sections  # one subject with H2 sections
+kb map --folder systems/linux-shell --sections  # one topic with H2 sections
 kb find inotify "file watcher" xattr    # which notes/sections already talk about this
 ```
 
@@ -75,12 +78,13 @@ Find the most specific existing home for the material.
 
 1. If a note already covers the question, extend the relevant section or add a new one.
 2. If the topic exists and the new aspect deserves its own page, add a note pair there.
-3. Otherwise, add a unique third-level topic under the closest domain and subject.
-   If a parent is also new, create its index and link it from the level above.
+3. Otherwise, add a unique topic folder under the closest domain. Add a domain
+   only for a new broad area. Create the index of each new folder and link it
+   from the level above.
 
 Each note should answer a question a reader would look up on its own. For explanations
 that already exist, write a sentence and link to the relevant section, for example
-`[[network-overview_en#3. One request, end to end|IV.B.01 one website request]]`.
+`[[network-overview_en#3. One request, end to end|IV-A-01 one website request]]`.
 
 Choose descriptive lowercase names following the topic's convention (`ceph-`, `linux-`,
 `k8s-`, `ubuntu-`, `hpc-`, `freeipa-` …) and confirm they are free.
@@ -95,7 +99,7 @@ Before writing, show a short table and ask for OK (skip only if the user said no
 
 | Topic | Action                          | File(s)                                          | Where        |
 | ----- | ------------------------------- | ------------------------------------------------ | ------------ |
-| …     | new note / extend / restructure | `domain/subject/topic/name_en.md` + `name_zh.md` | §3, new §5 … |
+| …     | new note / extend / restructure | `domain/topic/name_en.md` + `name_zh.md`         | §3, new §5 … |
 
 Also list: index.md and Overview notes to update, images to add or edit, notes whose
 links must change. Mention any existing content you plan to remove and why.
@@ -105,7 +109,13 @@ links must change. Mention any existing content you plan to remove and why.
 - Follow `references/style.md`. Use the frontmatter `title`, language and topic
   links, a short intro, numbered `## N.` sections and `### N.M` subsections. Quartz
   renders the title as an H1. Avoid repeating it at the top of the Markdown body.
+- Keep the title short enough for one line in the Explorer: 28 characters with
+  its code, such as `VII-E-05 Dropbox Ignore Flag`. Put the details in the
+  introduction and the index description.
 - Use tables for comparisons, Mermaid for flows and a language for fenced code blocks.
+- In theory notes, show where key formulas come from: a short derivation in labelled
+  steps beside the result, enough to follow the argument without a full proof
+  ([style](references/style.md#5-writing-english)).
 - Keep every fact, command, link and image when restructuring a note. Review the
   actual diff as well as running the checks in step 7.
 - After renaming a heading, fix inbound links in both languages.
@@ -125,19 +135,20 @@ example in the picture, not a vault file, add `<!-- kb-ignore: NAME -->` to the 
 
 - Follow [the index style](references/style.md#12-indexmd). Use one short introduction
   and one continuous list in each index. Each row has the form
-  `- **[[name_en|III.B.01 Title]]** — What the reader learns.`
+  `- **[[name_en|III-B-01 Title]]** — What the reader learns.`
   Place prerequisites before examples, then practice, troubleshooting and references
   where applicable. Put related links in the description they help explain.
 - The first bold link gives a direct child its place. Give each folder, standalone
   note, English note and attachment one row in the parent index. Place a Chinese
   entry point beside its English counterpart. Keep additional links out of the
   main sequence.
-- Use Roman numerals for domains in home-page order, consecutive letters for
-  topics within each domain and numbers starting at `01` in every topic. Both
-  languages share one file number. Subject folders show the topic range.
-  Prefix the title and all internal links with the destination code, including
-  switch links, references to the same page and attachments. Use `kb order`
-  to calculate the codes after placing the rows.
+- Codes follow the three levels: Roman numerals for domains in home-page order
+  (`III`), the domain plus a letter for topics (`III-B`) and the topic plus a
+  two-digit number for files (`III-B-01`). Both languages share one file number.
+  Prefix the title and all internal links with the destination code and a space,
+  including switch links, references to the same page and attachments. Links to
+  the home page carry no code. Use `kb order` to calculate the codes after
+  placing the rows.
 - If an overview maps these notes, update it in both languages. It may live in a
   neighboring topic, especially when it covers an entire handbook.
 - Every folder needs a short introductory paragraph and links to its direct children.
@@ -159,7 +170,10 @@ Repeat until it prints `RESULT: PASS`.
 
 - Review the style warnings for changed files, especially duplicated titles,
   missing introductions, navigation and subsection numbering. Preserve a linked
-  heading until the incoming links are updated.
+  heading until the incoming links are updated. After inserting or moving sections,
+  run `kb renumber NOTE_en.md NOTE_zh.md` and then `--apply`. It numbers `##`/`###`
+  by position and rewrites every link to a renamed heading. Fix the plain `§N`
+  references it lists by hand.
 - **NEW ERRORS** — fix all of them (broken links/anchors/images, missing pair, missing
   language line, `unlisted`, duplicate names).
 - **NEW WARNS** — fix them, or tell the user why one stays.
@@ -189,9 +203,11 @@ Keep it short:
 - Keep ordinary note edits in the published topic folders. Leave `quartz/`,
   `quartz.config.yaml`, `node_modules/` and `public/` alone during note editing.
   Do not list or link inbox files in the collection.
-- Use `[[name_en|III.B.01 Readable title]]` and `[[name_en#3. Heading text|III.B.01 Title §3]]`
-  with the displayed heading text. Escape the pipe in tables as `[[name_en\|III.B.01 Title]]`.
-  Give indexes their full path, as in `[[infrastructure/containers/helm/index|III.D.00 Helm]]`.
+- Use `[[name_en|III-B-01 Readable title]]` and `[[name_en#3. Heading text|III-B-01 Title §3]]`
+  with the displayed heading text. Escape the pipe in tables as `[[name_en\|III-B-01 Title]]`.
+  Give indexes their full path, as in `[[infrastructure/helm/index|III-D Helm]]`.
+- Write the code as plain text before the name. Square brackets such as `[III-B-01]`
+  end a Quartz wiki link label early and break the link.
 - EN notes link to EN notes, ZH notes to ZH notes; only the language line crosses over.
 - Commands must be copy-pasteable; placeholders in UPPERCASE (`PATH`, `HOST`).
 - Do not invent sources. Cite what was actually used.

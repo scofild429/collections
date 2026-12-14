@@ -9,9 +9,10 @@ import tempfile
 import unittest
 
 TOOLS = Path(__file__).resolve().parents[2]
-MERGE = TOOLS / "kb-merge.py"
+MERGE = TOOLS / "note-merge.py"
+FORMER = TOOLS / "kb-merge.py"
 KB = TOOLS / "kb-note" / "scripts" / "kb.py"
-TOPIC = "programming/languages/rust"
+TOPIC = "programming/rust"
 
 
 def inventory(root):
@@ -56,9 +57,9 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(list(self.root.iterdir()), [])
         self.command(*args, "--apply")
         self.assertEqual((self.folder / "ownership.md").read_text().count("Rust ownership"), 1)
-        self.assertIn("[[programming/languages/rust/index|Rust]]", (self.folder / "ownership.md").read_text())
+        self.assertIn("[[programming/rust/index|Rust]]", (self.folder / "ownership.md").read_text())
         self.assertIn("A worked example", (self.folder / "index.md").read_text())
-        self.assertEqual(len(inventory(self.root)), 5)
+        self.assertEqual(len(inventory(self.root)), 4)
         before = inventory(self.root)
         self.assertIn("No changes", self.command(*args, "--apply"))
         self.assertEqual(before, inventory(self.root))
@@ -140,11 +141,11 @@ class MergeTests(unittest.TestCase):
         self.write("two/Beta.md", "# Beta\n\n## Details\n\nSee [[Alpha]].")
         plan = self.write("plan.json", json.dumps([
             {"topic": TOPIC, "sources": ["one"], "related": ["python"]},
-            {"topic": "programming/languages/python", "sources": ["two"]},
+            {"topic": "programming/python", "sources": ["two"]},
         ]))
         self.command("--plan", plan, "--apply")
         self.assertIn("[[beta#Details|Beta]]", (self.folder / "alpha.md").read_text())
-        self.assertIn("[[programming/languages/python/index|Python]]", (self.folder / "index.md").read_text())
+        self.assertIn("[[programming/python/index|Python]]", (self.folder / "index.md").read_text())
         self.assertIn("No changes", self.command("--plan", plan, "--apply"))
 
     def test_collisions_abort_before_any_write(self):
@@ -155,7 +156,7 @@ class MergeTests(unittest.TestCase):
         self.write("Read Me.md", "New addition.")
         self.assertIn("Different content", self.apply(self.src, topic="rust", fails=True))
         self.assertEqual(before, inventory(self.root))
-        self.assertIn("duplicate-name", self.apply(first, topic="books/coding/reading", fails=True))
+        self.assertIn("duplicate-name", self.apply(first, topic="books/reading", fails=True))
         self.assertEqual(before, inventory(self.root))
 
     def test_normalization_collision(self):
@@ -176,11 +177,11 @@ class MergeTests(unittest.TestCase):
         target = self.write("book/Reference/List.md", "A reading list.")
         self.assertIn("missing", self.apply(source, target, fails=True))
         self.assertFalse(inventory(self.root))
-        self.write("book/Text.md", "[See](book/Reference/List.md). See [[programming/languages/rust/]].")
+        self.write("book/Text.md", "[See](book/Reference/List.md). See [[programming/rust/]].")
         self.apply(source, target)
         text = (self.folder / "text.md").read_text()
         self.assertIn("[See](list.md)", text)
-        self.assertIn("[[programming/languages/rust/index]]", text)
+        self.assertIn("[[programming/rust/index]]", text)
         missing = self.write("Other.md", "See [[wrong/folder/List]].")
         before = inventory(self.root)
         self.assertIn("missing", self.apply(missing, fails=True))
@@ -192,7 +193,7 @@ class MergeTests(unittest.TestCase):
         self.write("Intro.md", "See [[Same]].")
         plan = self.write("plan.json", json.dumps([
             {"topic": TOPIC, "sources": ["one", "Intro.md"], "prefix": "one"},
-            {"topic": "programming/languages/python", "sources": ["two"], "prefix": "two"},
+            {"topic": "programming/python", "sources": ["two"], "prefix": "two"},
         ]))
         self.assertIn("ambiguous", self.command("--plan", plan, "--apply", fails=True))
         self.assertFalse(inventory(self.root))
@@ -202,13 +203,13 @@ class MergeTests(unittest.TestCase):
 
     def test_invalid_depth_traversal_and_duplicate_topic(self):
         first = self.write("Base.md", "Hello.")
-        for invalid in ("too/shallow", "path/../../escape", "/a/b/c", "too/many/folder/levels", "a/private/b"):
+        for invalid in ("shallow", "path/../../escape", "/a/b", "too/many/levels", "a/private/b"):
             with self.subTest(invalid=invalid):
                 self.apply(first, topic=invalid, fails=True)
         self.apply(first)
         other = self.write("Other.md", "Other.")
-        self.assertIn("already exists", self.apply(other, topic="books/coding/rust", fails=True))
-        self.assertIn("duplicate-title", self.apply(other, "--title", "RUST", topic="books/coding/rs", fails=True))
+        self.assertIn("already exists", self.apply(other, topic="books/rust", fails=True))
+        self.assertIn("duplicate-title", self.apply(other, "--title", "RUST", topic="books/rs", fails=True))
 
     def test_hidden_files_links_and_unpublished_notes(self):
         self.write("private/Secret.md", "Private.")
@@ -216,7 +217,7 @@ class MergeTests(unittest.TestCase):
         self.write("Public.md", "Ordinary note.")
         (self.src / "linked.md").symlink_to(self.src / "private/Secret.md")
         self.apply(self.src)
-        self.assertEqual(len(inventory(self.root)), 5)
+        self.assertEqual(len(inventory(self.root)), 4)
         for key in ("draft: true", "password: abc", "unlisted: true", "publish: false",
                     '"draft": true # review', "private: yes", "published: 'false' # on hold"):
             item = self.write("No.md", f"---\n{key}\n---\nNote")
@@ -256,7 +257,7 @@ class MergeTests(unittest.TestCase):
         outside.mkdir()
         (self.root / "escape").symlink_to(outside, target_is_directory=True)
         item = self.write("Second.md", "Other content.")
-        self.apply(item, topic="escape/one/two", fails=True)
+        self.apply(item, topic="escape/one", fails=True)
         self.assertFalse(inventory(outside))
         (self.root / "escape").unlink()
         vault = merge.kb.Vault(self.root)
@@ -270,6 +271,16 @@ class MergeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "changed while planning"):
             merge.Plan(vault, [merge.Batch("rust", [item])])
         self.assertEqual(inventory(self.root), before)
+
+    def test_former_name_runs_and_imports_the_same_tool(self):
+        result = subprocess.run([sys.executable, "-B", str(FORMER), "--help"],
+                                capture_output=True, text=True, timeout=15)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("--topic", result.stdout)
+        spec = importlib.util.spec_from_file_location("former", FORMER)
+        former = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(former)
+        self.assertTrue(callable(former.main) and former.Plan and former.Batch)
 
 
 if __name__ == "__main__":

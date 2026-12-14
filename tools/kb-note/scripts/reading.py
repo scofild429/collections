@@ -6,7 +6,17 @@ import re
 
 SCHEME = "domain-topic-file"
 HOME = "index.md"
-PREFIX = re.compile(r"^(?:[IVXLCDM]+|–)\.(?:[A-Z]+(?:–[A-Z]+)?|–)\.(?:[0-9]{2,}|–)[ \t]+")
+# content/DOMAIN/TOPIC/FILE: exactly two folder levels, then the files of one
+# topic. This is the only supported layout; deeper folders are errors.
+DEPTH = 2
+# A code names a domain (IV), a topic (IV-B) or a file (IV-B-07).
+# Domains run from I to XXXIX. Words such as "CI-CD" or "C Language" are not codes.
+ROMAN = r"(?=[IVX])X{0,3}(?:IX|IV|V?I{0,3})"
+MAX_DOMAINS = 39
+NEW = rf"{ROMAN}-[A-Z]{{1,3}}(?:-[0-9]{{2,}})?"
+PREFIX = re.compile(rf"^{NEW}[ \t]+")
+# A bare Roman numeral is only a code on a domain title or a link to a domain.
+DOMAIN = re.compile(rf"^{ROMAN}[ \t]+")
 TITLE = re.compile(r"""^(['"]?title['"]?\s*:\s*['"]?)(.*)$""")
 ROW = "- **"
 
@@ -16,11 +26,23 @@ def enabled(vault):
     return home is not None and home.fm.get("reading_order") == SCHEME
 
 
-def bare(text):
+def bare(text, domain=False):
     """Only remove generated prefixes at the beginning of a title or a label."""
     while match := PREFIX.match(text):
         text = text[match.end():]
+    if domain and (match := DOMAIN.match(text)):
+        text = text[match.end():]
     return text
+
+
+def is_domain(rel):
+    """The index of a first-level folder, such as networking/index.md."""
+    return rel is not None and rel.count("/") == 1 and rel.endswith("/" + HOME)
+
+
+def _domain_target(target):
+    """Recognize a domain index from a link alone, for the comparison form."""
+    return bool(re.fullmatch(r"/?[^/#.]+/(?:index(?:\.md)?)?", target.strip()))
 
 
 def roman(n):
@@ -87,8 +109,8 @@ def _children(vault):
             if child not in expected[rel]:
                 raise ValueError(f"{rel}:{line}: {link.target!r} is not a direct child. "
                                  "Put cross-references after the main link.")
-            if rel.count("/") < 3 and not child.endswith("/index.md"):
-                raise ValueError(f"{rel}:{line}: put files inside a domain/subject/topic folder")
+            if rel.count("/") < DEPTH and not child.endswith("/index.md"):
+                raise ValueError(f"{rel}:{line}: put files inside a domain/topic folder")
             if child in seen:
                 raise ValueError(f"{rel}:{line}: repeated entry for {child}")
             seen.append(child)
@@ -103,36 +125,36 @@ def _children(vault):
 
 
 def codes(vault):
-    """Count topics across a domain, files within a topic, and a translation pair once."""
+    """Number domains (IV), topics within a domain (IV-B) and files within a topic
+    (IV-B-07). A translation shares the code of its English partner."""
     lists = _children(vault)
-    result = {HOME: "–.–.–"}
+    if len(lists[HOME]) > MAX_DOMAINS:
+        raise ValueError(f"Use at most {MAX_DOMAINS} domains; group related topics instead.")
+    result = {HOME: ""}
     for i, domain in enumerate(lists[HOME], 1):
         number = roman(i)
-        result[domain] = f"{number}.–.–"
-        n = 0
-        for subject in lists[domain]:
-            first = letter(n + 1)
-            last = letter(n + len(lists[subject]))
-            span = first if first == last else f"{first}–{last}"
-            result[subject] = f"{number}.{span}.–"
-            for topic in lists[subject]:
-                n += 1
-                prefix = f"{number}.{letter(n)}."
-                result[topic] = prefix + "00"
-                for j, rel in enumerate(lists[topic], 1):
-                    result[rel] = prefix + f"{j:02d}"
-                    if rel.endswith("_en.md"):
-                        result[rel[:-6] + "_zh.md"] = result[rel]
+        result[domain] = number
+        for j, topic in enumerate(lists[domain], 1):
+            prefix = f"{number}-{letter(j)}"
+            result[topic] = prefix
+            for k, rel in enumerate(lists[topic], 1):
+                result[rel] = f"{prefix}-{k:02d}"
+                if rel.endswith("_en.md"):
+                    result[rel[:-6] + "_zh.md"] = result[rel]
     if missing := set(vault.files) - set(result):
         raise ValueError("Missing reading positions: " + ", ".join(sorted(missing)))
     return result
 
 
-def _label(text, prefix):
-    return prefix + bare(text.lstrip())
+def prefix_of(code):
+    return code + " " if code else ""
 
 
-def _alias_edit(doc, link, prefix):
+def _label(text, prefix, domain=False):
+    return prefix + bare(text.lstrip(), domain)
+
+
+def _alias_edit(doc, link, prefix, domain=False):
     """Return a display-only replacement in the original line, including table pipes."""
     text = doc.lines[link.line - 1]
     left = link.opening
@@ -147,7 +169,7 @@ def _alias_edit(doc, link, prefix):
         if pipe == -1:
             return end, end, separator + prefix + default if prefix else ""
         start = pipe - 1 if text[pipe - 1] == "\\" else pipe
-        value = bare(text[pipe + 1:end].lstrip())
+        value = bare(text[pipe + 1:end].lstrip(), domain)
         # Preserve a size suffix on an Obsidian image, including a size-only embed.
         if link.embed and re.fullmatch(r"\d+(?:x\d+)?", value) and prefix:
             value = default + separator + value
@@ -160,7 +182,7 @@ def _alias_edit(doc, link, prefix):
         start = left + int(link.embed) + 1
         end = text.rfind("](", start, link.start)
         if end >= start:
-            return start, end, _label(text[start:end], prefix)
+            return start, end, _label(text[start:end], prefix, domain)
     if link.kind == "html":
         end = text.find(">", link.end)
         if end != -1 and link.embed:
@@ -168,7 +190,7 @@ def _alias_edit(doc, link, prefix):
             attr = "alt" if re.match("<img\\b", link.raw, re.I) else "title"
             match = re.search(r"\s" + attr + r"""\s*=\s*(["'])(.*?)\1""", text[left:end], re.I)
             if match:
-                return left + match.start(2), left + match.end(2), _label(match[2], prefix)
+                return left + match.start(2), left + match.end(2), _label(match[2], prefix, domain)
             # Use the same fallback in the comparison form so an imported
             # image without alt text can be recognized on the next scan.
             start = end - 1 if text[end - 1] == "/" else end
@@ -178,7 +200,7 @@ def _alias_edit(doc, link, prefix):
             if close:
                 start = end + 1
                 end = start + close.start()
-                return start, end, _label(text[start:end], prefix)
+                return start, end, _label(text[start:end], prefix, domain)
     raise ValueError(f"{doc.rel}:{link.line}: cannot label {link.raw!r} safely")
 
 
@@ -196,7 +218,7 @@ def _references(doc, refs, edits):
                 continue
             original = doc.lines[line - 1]
             title = original[match.start(2):match.end(2)]
-            label = _label(title, refs[key])
+            label = _label(title, *refs[key])
             if match[3] and label == title:
                 continue
             # Turn a shortcut or collapsed reference into a full reference so
@@ -213,10 +235,10 @@ def render(doc, vault=None, positions=None):
     """
     lines = doc.lines.copy()
     if doc.rel != HOME:
-        prefix = positions[doc.rel] + " " if positions else ""
+        prefix = prefix_of(positions[doc.rel]) if positions else ""
         for i in range(1, doc.body_start - 1):
             if match := TITLE.match(lines[i]):
-                lines[i] = match[1] + prefix + bare(match[2])
+                lines[i] = match[1] + prefix + bare(match[2], is_domain(doc.rel))
                 break
     edits = defaultdict(list)
     refs = {}
@@ -226,12 +248,15 @@ def render(doc, vault=None, positions=None):
             rel = destination(vault, doc, link)
             if rel not in positions:
                 raise ValueError(f"{doc.rel}:{link.line}: no reading position for {link.raw!r}")
-            prefix = positions[rel] + " "
+            prefix = prefix_of(positions[rel])
+            domain = is_domain(rel)
+        else:
+            domain = _domain_target(link.target)
         if link.kind == "ref":
             key = link.raw.split("]", 1)[0].split("[", 1)[1]
-            refs[key.strip().casefold()] = prefix
+            refs[key.strip().casefold()] = (prefix, domain)
         else:
-            edits[link.line].append(_alias_edit(doc, link, prefix))
+            edits[link.line].append(_alias_edit(doc, link, prefix, domain))
     if refs:
         _references(doc, refs, edits)
     for line, changes in edits.items():

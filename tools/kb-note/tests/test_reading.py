@@ -25,11 +25,11 @@ class ReadingTests(unittest.TestCase):
         self.tray.mkdir(parents=True)
         self.write("index.md", "---\ntitle: Notes\nreading_order: domain-topic-file\n"
                    "cssclasses: [reading-index]\n---\n\nChoose a domain.\n")
-        self.topic = "computing/systems/memory"
+        self.topic = "computing/memory"
         self.index = self.topic + "/index.md"
         self.en = self.topic + "/cache_en.md"
         self.zh = self.topic + "/cache_zh.md"
-        self.other = "tools/usage/shell/terminal.md"
+        self.other = "tools/shell/terminal.md"
         self.write("tmp/Cache_EN.md", "# Cache\n\nRead one line from memory.\n\n"
                    "## 1. Access\n\nSee [[#1. Access|this section]] or [[Terminal|the terminal]].\n"
                    "![Miss diagram](Miss.svg)\n")
@@ -42,13 +42,13 @@ class ReadingTests(unittest.TestCase):
         self.write("tmp/Shards.md", "# Shards\n\nCompare the partitions.\n")
         self.write("tmp/Terminal.md", "# Terminal\n\nOpen a local terminal.\n\n"
                    "Read [[Cache_EN#1. Access|cache access]], [the timing](Timing.md) or "
-                   "[[computing/systems/index|systems]].\n")
+                   "[[computing/index|computing]].\n")
         plan = [
             {"topic": self.topic, "sources": ["Cache_EN.md", "Cache_ZH.md", "Miss.svg", "Timing.md"],
              "related": ["storage"]},
-            {"topic": "computing/systems/storage", "sources": ["Blocks.md"]},
-            {"topic": "computing/data/arrays", "sources": ["Shards.md"]},
-            {"topic": "tools/usage/shell", "sources": ["Terminal.md"]},
+            {"topic": "computing/storage", "sources": ["Blocks.md"]},
+            {"topic": "computing/arrays", "sources": ["Shards.md"]},
+            {"topic": "tools/shell", "sources": ["Terminal.md"]},
         ]
         for job in plan:
             job["sources"] = [str(self.tray / name) for name in job["sources"]]
@@ -80,31 +80,35 @@ class ReadingTests(unittest.TestCase):
         v = kb.Vault(self.root)
         codes = reading.codes(v)
         self.assertEqual(set(codes), set(v.files))
-        self.assertEqual(codes["computing/index.md"], "I.–.–")
-        self.assertEqual(codes["computing/systems/index.md"], "I.A–B.–")
-        self.assertEqual(codes["computing/data/index.md"], "I.C.–")
-        self.assertEqual(codes[self.index], "I.A.00")
-        self.assertEqual(codes[self.en], "I.A.01")
-        self.assertEqual(codes[self.zh], "I.A.01")
-        self.assertEqual(codes[self.topic + "/miss.svg"], "I.A.02")
-        self.assertEqual(codes[self.topic + "/timing.md"], "I.A.03")
-        self.assertEqual(codes["computing/systems/storage/blocks.md"], "I.B.01")
-        self.assertEqual(codes[self.other], "II.A.01")
+        self.assertEqual(codes["index.md"], "")
+        self.assertEqual(codes["computing/index.md"], "I")
+        self.assertEqual(codes[self.index], "I-A")
+        self.assertEqual(codes["computing/arrays/index.md"], "I-C")
+        self.assertEqual(codes["tools/shell/index.md"], "II-A")
+        self.assertEqual(codes[self.en], "I-A-01")
+        self.assertEqual(codes[self.zh], "I-A-01")
+        self.assertEqual(codes[self.topic + "/miss.svg"], "I-A-02")
+        self.assertEqual(codes[self.topic + "/timing.md"], "I-A-03")
+        self.assertEqual(codes["computing/storage/blocks.md"], "I-B-01")
+        self.assertEqual(codes[self.other], "II-A-01")
         self.assertEqual(kb.note_title(v.docs[self.en]), "Cache")
-        self.assertIn("[[cache_zh|I.A.01 中文版]]", self.read(self.en))
-        self.assertIn("[[cache_en|I.A.01 English]]", self.read(self.zh))
-        self.assertIn("[[#1. 访问|I.A.01 本节]]", self.read(self.zh))
-        self.assertIn("[[cache_en#1. Access|I.A.01 cache access]]", self.read(self.other))
-        self.assertIn("[I.A.03 the timing](timing.md)", self.read(self.other))
-        self.assertIn("![I.A.02 示意图](miss.svg)", self.read(self.zh))
-        self.assertIn("**[I.A.02 miss.svg](miss.svg)**", self.read(self.index))
-        self.assertIn("Continue with [[computing/systems/storage/index|I.B.00 Storage]]", self.read(self.index))
+        self.assertIn("[[cache_zh|I-A-01 中文版]]", self.read(self.en))
+        self.assertIn("[[cache_en|I-A-01 English]]", self.read(self.zh))
+        self.assertIn("[[#1. 访问|I-A-01 本节]]", self.read(self.zh))
+        self.assertIn("[[cache_en#1. Access|I-A-01 cache access]]", self.read(self.other))
+        self.assertIn("[I-A-03 the timing](timing.md)", self.read(self.other))
+        self.assertIn("![I-A-02 示意图](miss.svg)", self.read(self.zh))
+        self.assertIn("**[I-A-02 miss.svg](miss.svg)**", self.read(self.index))
+        self.assertIn("Continue with [[computing/storage/index|I-B Storage]]", self.read(self.index))
+        self.assertIn("[[computing/index|I computing]]", self.read(self.other))
+        self.assertIn("**[[computing/index|I Computing]]**", self.read("index.md"))
+        self.assertIn('title: "I-A-01 Cache"', self.read(self.en))
         for doc in v.docs.values():
             if doc.name == "index":
                 self.assertIn("cssclasses: [reading-index]", doc.text)
                 self.assertFalse(doc.headings)
         self.assertIn("0 warnings", self.command(KB, "check", "--style", "--all"))
-        self.assertIn("I.A.02  miss.svg", self.command(KB, "map"))
+        self.assertIn("I-A-02  miss.svg", self.command(KB, "map"))
 
     def test_manual_reorder_and_idempotent_preview(self):
         rows = self.read(self.index).splitlines(keepends=True)
@@ -115,10 +119,10 @@ class ReadingTests(unittest.TestCase):
         self.assertIn("Preview passed", self.command(KB, "order"))
         self.assertEqual(before, self.state())
         self.command(KB, "order", "--apply")
-        self.assertIn("I.A.03 Cache", self.read(self.en))
-        self.assertIn("I.A.03 English", self.read(self.zh))
-        self.assertIn("I.A.03 cache access", self.read(self.other))
-        self.assertIn("I.A.01 the timing", self.read(self.other))
+        self.assertIn("I-A-03 Cache", self.read(self.en))
+        self.assertIn("I-A-03 English", self.read(self.zh))
+        self.assertIn("I-A-03 cache access", self.read(self.other))
+        self.assertIn("I-A-01 the timing", self.read(self.other))
         before = self.state()
         self.assertIn("No changes", self.command(KB, "order", "--apply"))
         self.assertIn("Already merged", self.command(MERGE, "--scan"))
@@ -133,21 +137,25 @@ class ReadingTests(unittest.TestCase):
         self.assertIn("REFRESH " + self.other, self.command(MERGE, *args))
         self.assertEqual(before, self.state())
         self.command(MERGE, *args, "--apply")
-        self.assertIn("I.A.02 Zoom", self.read(self.index))
-        self.assertIn("I.A.03 Access", self.read(self.index))
-        self.assertIn("I.A.04 Miss diagram", self.read(self.en))
-        self.assertIn("I.A.05 the timing", self.read(self.other))
-        self.assertIn("II.A.00 Shell", self.read(self.index))
+        self.assertIn("I-A-02 Zoom", self.read(self.index))
+        self.assertIn("I-A-03 Access", self.read(self.index))
+        self.assertIn("I-A-04 Miss diagram", self.read(self.en))
+        self.assertIn("I-A-05 the timing", self.read(self.other))
+        self.assertIn("II-A Shell", self.read(self.index))
         self.assertIn("Already merged", self.command(MERGE, "--scan"))
         self.assertEqual(new.read_text(), "# Zoom\n\nInspect the cache entries.\n")
 
-    def test_new_topic_extends_subject_and_shifts_later_subjects(self):
+    def test_new_topic_and_new_domain_take_the_next_codes(self):
         new = self.write("tmp/Threads.md", "# Threads\n\nRun two tasks together.\n")
-        self.command(MERGE, new, "--topic", "computing/systems/processes", "--apply")
-        self.assertIn("I.A–C.– Systems", self.read("computing/index.md"))
-        self.assertIn("I.A–C.– systems", self.read(self.other))
-        self.assertIn("I.C.00 Processes", self.read("computing/systems/index.md"))
-        self.assertIn("I.D.01 Shards", self.read("computing/data/arrays/shards.md"))
+        self.command(MERGE, new, "--topic", "computing/processes", "--apply")
+        self.assertIn("**[[computing/processes/index|I-D Processes]]**", self.read("computing/index.md"))
+        self.assertIn('title: "I-D-01 Threads"', self.read("computing/processes/threads.md"))
+        self.assertIn('title: "II-A-01 Terminal"', self.read(self.other))
+        art = self.write("tmp/Lines.md", "# Lines\n\nDraw a straight line.\n")
+        self.command(MERGE, art, "--topic", "art/drawing", "--apply")
+        self.assertIn("**[[art/index|III Art]]**", self.read("index.md"))
+        self.assertIn("**[[art/drawing/index|III-A Drawing]]**", self.read("art/index.md"))
+        self.assertIn('title: "III-A-01 Lines"', self.read("art/drawing/lines.md"))
         self.assertIn("No changes", self.command(KB, "order"))
 
     def test_directory_puts_attachments_beside_first_use_and_rescans_cleanly(self):
@@ -156,11 +164,11 @@ class ReadingTests(unittest.TestCase):
                    '<img src="Diagram.svg">\n\n[art]: Diagram.svg\n')
         self.write("tmp/lab/Verify.md", "# Verification\n\nCheck [art].\n\n[art]: Diagram.svg\n")
         self.command(MERGE, image.parent, "--topic", "memory", "--apply")
-        self.assertIn("I.A.04 Getting started", self.read(self.index))
-        self.assertIn("I.A.05 diagram.svg", self.read(self.index))
-        self.assertIn("I.A.06 Verification", self.read(self.index))
-        self.assertIn('alt="I.A.05 diagram.svg"', self.read(self.topic + "/start.md"))
-        self.assertIn("[I.A.05 art][art]", self.read(self.topic + "/verify.md"))
+        self.assertIn("I-A-04 Getting started", self.read(self.index))
+        self.assertIn("I-A-05 diagram.svg", self.read(self.index))
+        self.assertIn("I-A-06 Verification", self.read(self.index))
+        self.assertIn('alt="I-A-05 diagram.svg"', self.read(self.topic + "/start.md"))
+        self.assertIn("[I-A-05 art][art]", self.read(self.topic + "/verify.md"))
         self.assertIn("Already merged", self.command(MERGE, "--scan"))
         before = self.state()
         self.assertIn("Already merged", self.command(MERGE, "--apply"))
@@ -168,8 +176,8 @@ class ReadingTests(unittest.TestCase):
 
     def test_attachment_only_topic_has_a_numbered_entry(self):
         diagram = self.write("tmp/Drawing.svg", "<svg><title>Layout</title></svg>")
-        self.command(MERGE, diagram, "--topic", "computing/data/diagrams", "--apply")
-        self.assertIn("**[I.D.01 drawing.svg](drawing.svg)**", self.read("computing/data/diagrams/index.md"))
+        self.command(MERGE, diagram, "--topic", "computing/diagrams", "--apply")
+        self.assertIn("**[I-D-01 drawing.svg](drawing.svg)**", self.read("computing/diagrams/index.md"))
         self.assertIn("Already merged", self.command(MERGE, "--scan"))
 
     def test_ambiguous_malformed_or_broken_lists_never_write(self):
@@ -206,13 +214,13 @@ class ReadingTests(unittest.TestCase):
         self.write(self.other, original + "\n## 1. Section\n\n" + raw + code)
         self.command(KB, "order", "--apply")
         result = self.read(self.other)
-        for expected in [r"[[cache_en#1. Access\|I.A.01 test]]", r"[[timing\|I.A.03 timing]]",
-                         '[I.A.03 an `inline` label](<timing.md> "keep this")',
-                         "[[#1. Section|II.A.01 section]]",
-                         "[I.A.03 full][t], [I.A.03 t][t] and [I.A.03 t][t].",
-                         "[t]: timing.md", '<a href="timing.md" title="keep">I.A.03 test</a>',
-                         '<img src="miss.svg" alt="I.A.02 Miss">', "![[miss.svg|I.A.02 miss.svg|400x300]]",
-                         "[–.–.– home](/)", code]:
+        for expected in [r"[[cache_en#1. Access\|I-A-01 test]]", r"[[timing\|I-A-03 timing]]",
+                         '[I-A-03 an `inline` label](<timing.md> "keep this")',
+                         "[[#1. Section|II-A-01 section]]",
+                         "[I-A-03 full][t], [I-A-03 t][t] and [I-A-03 t][t].",
+                         "[t]: timing.md", '<a href="timing.md" title="keep">I-A-03 test</a>',
+                         '<img src="miss.svg" alt="I-A-02 Miss">', "![[miss.svg|I-A-02 miss.svg|400x300]]",
+                         "[home](/)", code]:
             self.assertIn(expected, result)
         self.assertIn("No changes", self.command(KB, "order", "--apply"))
 
@@ -226,7 +234,7 @@ class ReadingTests(unittest.TestCase):
         self.command(MERGE, "--record", "Review.md", self.en, "--apply")
         src = self.write("tmp/Overview.md", "# Overview\n\nStart with the three cases.\n")
         self.command(MERGE, src, "--topic", "memory", "--after", "@start", "--apply")
-        self.assertIn("I.A.01 Overview", self.read(self.index))
+        self.assertIn("I-A-01 Overview", self.read(self.index))
         self.assertIn("MERGED Review.md", self.command(MERGE, "--scan"))
         self.assertIn("No changes", self.command(MERGE, *args))
         self.write(self.en, self.read(self.en).replace("one line", "two lines"))
@@ -255,7 +263,7 @@ class ReadingTests(unittest.TestCase):
             target.write_text("".join(html) + "</article>")
         self.assertIn("RESULT: PASS", self.command(KB, "check", "--site", out))
         page = out / (self.other[:-3] + ".html")
-        page.write_text(page.read_text().replace("I.A.01 ", "I.A.99 "))
+        page.write_text(page.read_text().replace("I-A-01 ", "I-A-99 "))
         self.assertIn("site-label", self.command(KB, "check", "--site", out, fails=True))
         page.write_text("<article></article>")
         self.assertIn("site-missing-label", self.command(KB, "check", "--site", out, fails=True))
@@ -263,7 +271,14 @@ class ReadingTests(unittest.TestCase):
     def test_roman_and_letter_boundaries(self):
         self.assertEqual([reading.roman(i) for i in (4, 9, 14, 40)], ["IV", "IX", "XIV", "XL"])
         self.assertEqual([reading.letter(i) for i in (26, 27, 52, 53, 703)], ["Z", "AA", "AZ", "BA", "AAA"])
-        self.assertEqual(reading.bare("IV.AA.100 Lab"), "Lab")
+        self.assertEqual(reading.bare("IV.AA.100 Lab"), "IV.AA.100 Lab")
+        self.assertEqual(reading.bare("XIV-AA-100 IV-B Lab"), "Lab")
+        self.assertEqual(reading.bare("VII Operating systems", domain=True), "Operating systems")
+        self.assertEqual(reading.bare("VII Operating systems"), "VII Operating systems")
+        for text in ("CI-CD pipeline", "MD-5 hash", "Infrastructure"):
+            self.assertEqual(reading.bare(text, domain=True), text)
+        self.assertEqual(reading.bare("C Language", domain=True), "C Language")
+        self.assertEqual(reading.prefix_of(""), "")
 
 
 if __name__ == "__main__":

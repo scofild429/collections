@@ -10,7 +10,7 @@ import unittest
 TOOLS = Path(__file__).resolve().parents[2]
 MERGE = TOOLS / "note-merge.py"
 KB = TOOLS / "kb-note" / "scripts" / "kb.py"
-TOPIC = "programming/languages/rust"
+TOPIC = "programming/rust"
 
 
 def inventory(root):
@@ -56,7 +56,7 @@ class InboxTests(unittest.TestCase):
         self.write("Odd/DEPTH/Even/More/Data_ZH.md", "[[Broken link]]")
         self.write("Odd/RAW.PDF", "never published")
         result = self.command("check", "--all", tool=KB)
-        self.assertIn("5 notes, 5 files", result)
+        self.assertIn("4 notes, 4 files", result)
         self.assertNotIn("Broken link", result)
         self.assertNotIn("Data_ZH", self.command("map", tool=KB))
         self.assertNotIn("Odd", self.command("find", "Broken link", "--zh", tool=KB))
@@ -74,7 +74,7 @@ class InboxTests(unittest.TestCase):
         self.write("new/Plot.png", "graph bytes")
         self.write("Published.md", (self.topic / "first.md").read_text())
         before = inventory(self.root)
-        for args in (["--scan"], ["--apply"], ["--topic", "other/subject/new-topic", "--apply"]):
+        for args in (["--scan"], ["--apply"], ["--topic", "other/new-topic", "--apply"]):
             result = self.command(*args)
             self.assertIn("Already merged", result)
             self.assertIn("MERGED Another title.md -> " + TOPIC + "/first.md", result)
@@ -156,7 +156,7 @@ class InboxTests(unittest.TestCase):
         plan = self.base / "batches.json"
         plan.write_text(json.dumps([
             {"topic": TOPIC, "sources": ["content/tmp/one"], "related": ["python"]},
-            {"topic": "programming/languages/python", "sources": ["content/tmp/two"]},
+            {"topic": "programming/python", "sources": ["content/tmp/two"]},
         ]))
         self.command("--plan", plan, "--apply")
         before = inventory(self.root)
@@ -235,6 +235,17 @@ class InboxTests(unittest.TestCase):
         target.write_text(target.read_text().replace("借用变量的例子。", "只保留标题。"))
         self.assertIn("REVIEW Lab.md", self.command("--scan"))
         self.assertNotIn("Already merged", self.command("--scan"))
+
+    def test_rewritten_org_note_can_be_recorded(self):
+        self.write("Article.md", "# Bellman\n\nThe value of a state, derived step by step.")
+        self.command("--topic", TOPIC, "--apply")
+        self.write("RL.org", "* Bellman\nv(s) = r + gamma v(s')\n")
+        self.write("Plot.bin", "not a note")
+        page = TOPIC + "/article.md"
+        self.assertIn("NEW RL.org", self.command("--scan"))
+        self.command("--record", "Plot.bin", page, "--apply", fails=True)
+        self.command("--record", "RL.org", page, "--apply")
+        self.assertIn(f"MERGED RL.org -> {page}", self.command("--scan"))
 
     def test_review_mapping_rejects_missing_or_unpublished_files(self):
         self.write("Article.md", "Reference note.")

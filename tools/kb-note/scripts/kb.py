@@ -2,10 +2,11 @@
 """kb.py - helper for the kb-note skill (Quartz notes vault).
 
 Subcommands
-  map       domain/subject/topic tree with note titles (optionally H2 sections)
+  map       domain/topic tree with reading codes and titles (optionally H2 sections)
   find      rank notes and sections that already talk about some terms
   name      check that a proposed note name is free and valid
   order     preview or apply reading codes from the hand-ordered indexes
+  renumber  number sections by position and fix links to renamed headings
   snapshot  record the vault state before editing (issues + content inventory)
   check     validate links, anchors, assets, translations and indexes. Use
             --style for writing conventions, --site DIR for built HTML
@@ -47,7 +48,10 @@ INBOX = "tmp"
 # Also recognize older names during import and before/after comparisons.
 LANG_RE = re.compile(r"^(?P<stem>.+)_(?P<lang>en|zh)$", re.I)
 NAME_RE = re.compile(r"^[^\W_][\w-]*$")
-TOPIC_DEPTH = 3
+TOPIC_DEPTH = reading.DEPTH  # content/DOMAIN/TOPIC/file
+# The Explorer shows a title on one line (custom.scss: 0.9rem). These budgets (characters,
+# code included) fit the 320px sidebar for domain folders, topic folders and files.
+EXPLORER_BUDGET = {1: 30, 2: 28, 3: 28}
 
 # --------------------------------------------------------------------------
 # slugs (Quartz path slugs and github-slugger heading anchors)
@@ -510,7 +514,7 @@ def run_checks(v):
         index = posixpath.join(folder, "index.md")
         depth = len(Path(folder).parts)
         if depth > TOPIC_DEPTH:
-            add(Issue("ERROR", "too-deep", folder, 0, "use domain/subject/topic"))
+            add(Issue("ERROR", "too-deep", folder, 0, "use domain/topic: two folder levels, then files"))
         if depth == TOPIC_DEPTH:
             key = posixpath.basename(folder).casefold()
             if key in topic_owners:
@@ -533,7 +537,7 @@ def run_checks(v):
         if rel.lower() != rel:
             add(Issue("ERROR", "uppercase-path", rel, 0, "use lowercase folders and file names"))
         if posixpath.basename(rel) != "index.md" and rel.count("/") != TOPIC_DEPTH:
-            add(Issue("ERROR", "wrong-depth", rel, 0, "file belongs in domain/subject/topic"))
+            add(Issue("ERROR", "wrong-depth", rel, 0, "file belongs in a domain/topic folder"))
         if path_slug(rel).split("/")[-1] == "index" and posixpath.basename(rel) != "index.md":
             add(Issue("ERROR", "index-collision", rel, 0, "Quartz maps this name to the folder index"))
 
@@ -721,9 +725,28 @@ def run_checks(v):
     return issues
 
 
+def explorer_title(doc):
+    """(level, visible title) of a page listed in the Explorer, or None.
+
+    Folders appear under their index title. Chinese partners are unlisted."""
+    if doc.rel == reading.HOME or doc.lang == "ZH" or str(doc.fm.get("unlisted", "")).lower() == "true":
+        return None
+    title = doc.fm.get("title")
+    if not isinstance(title, str) or not title:
+        return None
+    level = doc.rel.count("/") + (0 if doc.name == "index" else 1)
+    return level, norm_ws(title)
+
+
 def style_checks(v):
     """Editorial suggestions only. Never renumber headings or remove link targets."""
     for rel, doc in v.docs.items():
+        shown = explorer_title(doc)
+        if shown and len(shown[1]) > EXPLORER_BUDGET.get(shown[0], EXPLORER_BUDGET[3]):
+            yield Issue("WARN", "style-explorer", rel, 1,
+                        "shorten the title to %d characters or fewer, code included, so the Explorer "
+                        "shows it on one line (now %d)" % (EXPLORER_BUDGET.get(shown[0], EXPLORER_BUDGET[3]),
+                                                           len(shown[1])))
         if doc.name == "index":
             if reading.enabled(v) and "reading-index" not in doc.fm.get("cssclasses", []):
                 yield Issue("WARN", "style-index", rel, 1,
@@ -893,6 +916,8 @@ def check_site(v, directory):
                     continue
                 visible[dest] += 1
                 code = expected_labels[dest]
+                if not code:
+                    continue
                 if not label.startswith(code + " "):
                     issues.append(Issue("ERROR", "site-label", rel, line,
                                         f"expected {code} on the link to {href}, got {label!r}"))
@@ -900,7 +925,8 @@ def check_site(v, directory):
                     labeled += 1
             # A second link to the same page can disappear in a broken Markdown table.
             required = Counter(outputs[dest] for link in doc.links if not link.embed and link.kind != "ref"
-                               if (dest := reading.destination(v, doc, link)) in outputs)
+                               if (dest := reading.destination(v, doc, link)) in outputs
+                               and expected_labels.get(outputs[dest]))
             for dest, count in (required - visible).items():
                 issues.append(Issue("ERROR", "site-missing-label", rel, 0,
                                     f"{count} missing article link(s) to {dest}"))
@@ -1077,7 +1103,7 @@ def loss_report(v, snap):
 def note_title(d):
     t = d.fm.get("title")
     if isinstance(t, str) and t:
-        return reading.bare(t)
+        return reading.bare(t, reading.is_domain(d.rel))
     h1 = [h for h in d.headings if h[1] == 1]
     return h1[0][2] if h1 else d.name
 
@@ -1098,7 +1124,7 @@ def cmd_map(v, args):
                 if not doc:
                     print(f"  {code}  {posixpath.basename(rel)} (attachment)")
                 elif doc.name == "index":
-                    print(f"\n{code}  {folder or '(root)'}/  {note_title(doc)}")
+                    print(f"\n{code or '(home)'}  {folder or '(root)'}/  {note_title(doc)}")
                 elif doc.lang != "ZH":
                     print(f"  {code}  {doc.name:<48} {note_title(doc)}")
                     if args.sections:
@@ -1243,6 +1269,62 @@ def cmd_order(v, args):
         sys.exit(f"kb order: {error}")
 
 
+def cmd_renumber(v, args):
+    """Number sections by position and rewrite every link to a renamed heading."""
+    import sections
+    rels = []
+    for name in args.files:
+        path = Path(os.path.expanduser(name))
+        try:
+            rel = path.resolve().relative_to(v.root).as_posix() if path.exists() else name.strip("/")
+        except ValueError:
+            sys.exit(f"kb renumber: not in the vault: {name}")
+        if rel not in v.docs:
+            sys.exit(f"kb renumber: not a note in the vault: {name}")
+        rels.append(rel)
+    try:
+        updates = sections.renumber(v, rels)
+        before, changes = {}, {}
+        for rel, text in updates.items():
+            path = v.root / rel
+            original = path.read_bytes()
+            if path.resolve() != path or original.decode().replace("\r\n", "\n") != v.docs[rel].text:
+                raise ValueError(f"File changed while planning: {path}")
+            before[rel] = original
+            changes[rel] = text.replace("\n", "\r\n" if b"\r\n" in original else "\n").encode()
+        with edits.stage(v, changes) as root:
+            errors = [issue.fmt() for issue in run_checks(Vault(root)) if issue.level == "ERROR"]
+            if errors:
+                raise ValueError("Validation failed:\n" + "\n".join(errors))
+        if not changes:
+            print("Sections are numbered. No changes.")
+            return
+        for rel in rels:
+            if rel in changes:
+                old = [h[2] for h in v.docs[rel].headings if h[1] in (2, 3)]
+                new = [h[2] for h in Doc(rel, updates[rel]).headings if h[1] in (2, 3)]
+                print("RENUMBER", rel)
+                for a, b in zip(old, new):
+                    if a != b:
+                        print(f"    {a}  ->  {b}")
+        for rel in changes:
+            if rel not in rels:
+                print("RELINK", rel)
+        # Plain-text references such as "§3.2" or "第 3 节" cannot be matched safely.
+        for rel in rels:
+            if rel in updates:
+                for ln, line in enumerate(updates[rel].split("\n"), 1):
+                    if re.search(r"§\s?\d|第\s?\d+(?:\.\d+)?\s?节", line):
+                        print(f"CHECK {rel}:{ln}: a plain-text section reference may need a new number")
+        if args.apply:
+            edits.apply(v.root, before, changes)
+            print(f"Updated {len(changes)} files.")
+        else:
+            print(f"Preview passed. {len(changes)} files would change. Repeat with --apply to write.")
+    except (OSError, ValueError) as error:
+        sys.exit(f"kb renumber: {error}")
+
+
 def cmd_snapshot(v, args):
     out = Path(os.path.expanduser(args.out))
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -1360,6 +1442,9 @@ def main():
     p.add_argument("names", nargs="+")
     p = sub.add_parser("order", help="preview reading codes for titles and all internal links")
     p.add_argument("--apply", action="store_true", help="write the validated changes")
+    p = sub.add_parser("renumber", help="number sections by position and fix links to renamed headings")
+    p.add_argument("files", nargs="+", help="notes to renumber (paths, or paths from the content root)")
+    p.add_argument("--apply", action="store_true", help="write the validated changes")
     p = sub.add_parser("snapshot", help="record state before editing")
     p.add_argument("--out", default=DEFAULT_SNAPSHOT)
     p = sub.add_parser("check", help="validate the vault")
@@ -1372,7 +1457,7 @@ def main():
     p.add_argument("--max", type=int, default=60, help="max lines per group")
     args = ap.parse_args()
     v = Vault(args.root)
-    {"map": cmd_map, "find": cmd_find, "name": cmd_name, "order": cmd_order,
+    {"map": cmd_map, "find": cmd_find, "name": cmd_name, "order": cmd_order, "renumber": cmd_renumber,
      "snapshot": cmd_snapshot, "check": cmd_check}[args.cmd](v, args)
 
 

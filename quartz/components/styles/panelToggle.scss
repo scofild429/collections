@@ -1,0 +1,135 @@
+@use "../../styles/variables.scss" as *;
+
+// The header row spans the content column: the left button sits at its left
+// edge, the right button at its right edge, and other header items (reader
+// mode) stay centered between them.
+.page-header > header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.panel-toggle {
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: none;
+  width: 22px;
+  height: 32px;
+  flex-shrink: 0;
+  color: var(--darkgray);
+
+  &:hover {
+    color: var(--tertiary);
+  }
+
+  & svg {
+    width: 22px;
+    height: 22px;
+    display: block;
+  }
+
+  &.left {
+    order: -1;
+    margin-right: auto;
+  }
+
+  &.right {
+    order: 1;
+    margin-left: auto;
+  }
+
+  & .open {
+    display: none;
+  }
+}
+
+:root[left-panel="hidden"] .panel-toggle.left,
+:root[right-panel="hidden"] .panel-toggle.right {
+  & .open {
+    display: inline;
+  }
+  & .close {
+    display: none;
+  }
+}
+
+// A button without a panel keeps its place, so the centre stays centred.
+:root[left-panel-empty] .panel-toggle.left,
+:root[right-panel-empty] .panel-toggle.right {
+  visibility: hidden;
+}
+
+// On phones the left panel is the top bar with search and the Explorer menu,
+// so it always stays.
+@media all and ($mobile) {
+  .panel-toggle.left {
+    visibility: hidden;
+  }
+}
+
+// A hidden panel stays laid out off-screen, so the graph and the Explorer keep
+// their size and are ready when shown again.
+:root[right-panel="hidden"] .page > #quartz-body > .sidebar.right {
+  position: fixed;
+  top: 0;
+  left: 100vw;
+  width: $sidePanelWidth;
+  grid-area: auto;
+  visibility: hidden;
+}
+
+@media not all and ($mobile) {
+  :root[left-panel="hidden"] .page > #quartz-body > .sidebar.left {
+    position: fixed;
+    top: 0;
+    right: 100vw;
+    width: $sidePanelWidth;
+    grid-area: auto;
+    visibility: hidden;
+
+    // The search dialog lives in this panel; its shortcut still opens it.
+    & .search-container {
+      visibility: visible;
+    }
+  }
+}
+
+// The content takes the columns of the hidden panels.
+@media all and ($tablet) {
+  :root[left-panel="hidden"] .page > #quartz-body {
+    grid-template-columns: auto;
+    grid-template-areas:
+      "grid-header"
+      "grid-center"
+      "grid-sidebar-right"
+      "grid-footer";
+  }
+}
+
+@media all and ($desktop) {
+  :root[left-panel="hidden"] .page > #quartz-body {
+    grid-template-columns: auto #{$sidePanelWidth};
+    grid-template-areas:
+      "grid-header grid-sidebar-right"
+      "grid-center grid-sidebar-right"
+      "grid-footer grid-sidebar-right";
+  }
+
+  :root[right-panel="hidden"] .page > #quartz-body {
+    grid-template-columns: #{$sidePanelWidth} auto;
+    grid-template-areas:
+      "grid-sidebar-left grid-header"
+      "grid-sidebar-left grid-center"
+      "grid-sidebar-left grid-footer";
+  }
+
+  :root[left-panel="hidden"][right-panel="hidden"] .page > #quartz-body {
+    grid-template-columns: auto;
+    grid-template-areas:
+      "grid-header"
+      "grid-center"
+      "grid-footer";
+  }
+}

@@ -12,13 +12,20 @@ Use only the sections the material needs.
 
 | Item        | Rule                                                                      | Example                                                                           |
 | ----------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Topic       | One home at `domain/subject/topic/`                                       | `systems/linux/shell/`                                                            |
+| Domain      | A broad, stable area directly under `content/`                            | `systems/`                                                                        |
+| Topic       | One home at `domain/topic/`, two folder levels in all                     | `systems/linux-shell/`                                                            |
 | Note pair   | One aspect per pair, in the same folder                                   | `linux-dropbox-ignore-with-attr_en.md` and `linux-dropbox-ignore-with-attr_zh.md` |
 | Name        | Lowercase, words joined by hyphens, underscore for the language suffix    | `ceph-overview_en.md`                                                             |
 | Uniqueness  | Only `index.md` repeats. Check new names with `kb name`.                  | `kb name ceph-client-access`                                                      |
-| Folder page | An `index.md` with a short introduction in every folder                   | `infrastructure/storage/ceph/index.md`                                            |
+| Folder page | An `index.md` with a short introduction in every folder                   | `infrastructure/ceph/index.md`                                                    |
 | Overview    | Reading order and explanations that connect several notes or topics       | `linux-handbook-overview_en.md`                                                   |
 | Images      | Use descriptive lowercase names and keep the original near its main topic | `dropbox_ignore_flag.svg`                                                         |
+
+Files live only at the third level, inside a topic folder. The domain is the most
+stable level, the topic narrower and each file covers one aspect of its topic. Two
+files never share a main subject: extend the existing file, or give the new aspect
+a focused title and link the two. To grow the collection, add files to a topic,
+add a topic to a domain or, for a new area, add a domain.
 
 An incoming standalone note can keep a single Markdown file without a language suffix.
 Write new bilingual material as pairs. Keep technical capitalization in titles and prose.
@@ -31,7 +38,7 @@ The English page shows its position at the start of the title.
 
 ```yaml
 ---
-title: "VII.E.05 Dropbox Ignore Flag with attr"
+title: "VII-E-05 Dropbox Ignore Flag"
 ---
 ```
 
@@ -40,10 +47,23 @@ explorer shows one entry for the pair.
 
 ```yaml
 ---
-title: "VII.E.05 用 attr 设置 Dropbox 忽略标记"
+title: "VII-E-05 Dropbox 忽略标记"
 unlisted: true
 ---
 ```
+
+The Explorer shows each title on one line, so keep titles short. Count the code
+and its space:
+
+| Explorer entry | Example                         | Most characters |
+| -------------- | ------------------------------- | --------------- |
+| Domain folder  | `VII Operating systems`         | 30              |
+| Topic folder   | `VII-E Linux shell`             | 28              |
+| Note or page   | `VII-E-05 Dropbox Ignore Flag`  | 28              |
+
+Name the main subject in the title and put the details in the introduction and
+the index description. `kb check --style` reports titles that are too long.
+Quartz cuts off a longer entry with an ellipsis.
 
 Keep existing metadata, including `org_id`, `craft_id` and `aliases`. A `permalink`
 on a moved page gives Quartz the former public URL to redirect. Preserve it when
@@ -53,18 +73,18 @@ The `kb order` command derives title prefixes from the [indexes](#12-indexmd).
 ## 3. Top of a note
 
 ```markdown
-[[linux-dropbox-ignore-with-attr_zh|VII.E.05 中文版]] · [[systems/linux/shell/index|VII.E.00 Linux shell]] · [[linux-handbook-overview_en|VII.A.01 Linux Handbook]]
+[[linux-dropbox-ignore-with-attr_zh|VII-E-05 中文版]] · [[systems/linux-shell/index|VII-E Linux shell]] · [[linux-handbook-overview_en|VII-A-01 Linux Handbook]]
 
 Keep a folder such as `node_modules` on this computer while Dropbox skips it.
-For file watcher limits, see [[linux-inotify-watch-limit_en|VII.A.04 inotify]].
+For file watcher limits, see [[linux-inotify-watch-limit_en|VII-A-04 inotify]].
 
-![VII.E.06 Dropbox ignore flag on Linux](dropbox_ignore_flag.svg)
+![VII-E-06 Dropbox ignore flag on Linux](dropbox_ignore_flag.svg)
 ```
 
 - Quartz uses `title` as the H1. Begin the body with navigation.
 - Link the partner, then the full path to the topic index. Add a link to the
   same-language overview when the reader would benefit from a broader map.
-- On the Chinese page use `[[name_en|VII.E.05 English]] · [[domain/subject/topic/index|VII.E.00 主题名称]]`.
+- On the Chinese page use `[[name_en|VII-E-05 English]] · [[domain/topic/index|VII-E 主题名称]]`.
 - A standalone imported note links to its topic index without a language switch.
 - Introduce the question and its answer in two to four sentences. Link to a
   prerequisite or a related topic when it helps. No heading above the introduction.
@@ -91,6 +111,14 @@ For file watcher limits, see [[linux-inotify-watch-limit_en|VII.A.04 inotify]].
 - Plain, short sentences; active voice; explain _why_ before _how_.
 - Bold the key term where it is defined: "a Linux **extended attribute**".
 - Exact numbers, versions, file paths and error messages.
+- **Formulas in theory notes.** Show where each key formula comes from, so a reader can
+  follow the argument without a textbook. Put the derivation in a `### N.M` subsection
+  beside the result (for example `### 4.1 How the equation follows from the definitions`).
+  Use a few labelled steps (`**Step 1: average over the first action.**`), each naming the
+  rule it applies: a definition, the law of total expectation, the Markov property, the
+  log-derivative trick. Aim for an overview, not a full proof: state the assumptions, link
+  the definitions used ([[…#4.2 Matrix form|I-A-01 …]]) and keep the caveats about
+  convergence or approximation. Write math in KaTeX: `$…$` inline, `$$` blocks for display.
 - **(personal)** marks facts about this machine, this cluster, or a dated incident:
   `**(personal)** On 2026-12-11, …`.
 - `⚠️` or `> [!warning]` for things that destroy data or are easy to get wrong.
@@ -107,9 +135,10 @@ For file watcher limits, see [[linux-inotify-watch-limit_en|VII.A.04 inotify]].
   in English.
 - Code blocks: identical code; translate only the comments.
 - `**（个人）**` for personal facts.
+- Derivation steps read `**第 1 步：对第一个动作求平均。**`; formulas are identical to EN.
 - Headings are translated; links to ZH notes use the ZH heading text in anchors:
-  `[[netplan-vlan-interface_zh#3. vlans 配置块|IV.F.05 Netplan 第 3 节]]`.
-- Translate image captions and identify English labels, e.g. `![VII.E.06 Dropbox 忽略标记（英文）](dropbox_ignore_flag.svg)`.
+  `[[netplan-vlan-interface_zh#3. vlans 配置块|IV-G-05 Netplan 第 3 节]]`.
+- Translate image captions and identify English labels, e.g. `![VII-E-06 Dropbox 忽略标记（英文）](dropbox_ignore_flag.svg)`.
 
 ## 7. Tables
 
@@ -139,18 +168,26 @@ architecture is easier to see than to read:
 
 ## 10. Links
 
-Use the destination's three-part code and a space at the start of every internal
-link label. This applies throughout the note, including the language switch,
-tables, captions, references and links to a section of the current file.
-Keep paths, anchors, external URLs and examples in code unchanged.
+Start every internal link label with the destination's code and a space, so the
+reader sees where the link leads: `IV` is a domain, `IV-B` a topic and `IV-B-07`
+the seventh file of that topic. This applies throughout the note, including the
+language switch, tables, captions, references and links to a section of the
+current file. Links to the home page carry no code. Keep paths, anchors, external
+URLs and examples in code unchanged.
 
-- Use `[[name_en|III.B.01 Readable title]]` or `[[name_en\|III.B.01 Readable title]]` in a table.
-- Use the actual destination heading in `[[name_en#3. Heading text|III.B.01 Title §3]]`.
-- Within that file, use `[[#4. Troubleshooting order|III.B.01 troubleshooting order]]`.
-- Give folder indexes full paths, such as `[[infrastructure/containers/helm/index|III.D.00 Helm]]`.
-- Use `[III.E.02 Ceph diagram](ceph_structure.svg)` for a direct link,
-  `![III.E.02 Ceph data path](ceph_structure.svg)` for an image and
-  `![[ceph_structure.pdf|III.E.03 Ceph diagram]]` for a PDF embed.
+The code is written as plain text before the name, as in `IV-B-07 Name`, not in
+square brackets. Quartz ends a wiki link label at a bracket, so `[IV-B-07]` would
+break the link. For the same reason, do not begin an ordinary label with text
+that looks like a code, such as `I-V curve`; write `the I-V curve`.
+
+- Use `[[name_en|III-B-01 Readable title]]` or `[[name_en\|III-B-01 Readable title]]` in a table.
+- Use the actual destination heading in `[[name_en#3. Heading text|III-B-01 Title §3]]`.
+- Within that file, use `[[#4. Troubleshooting order|III-B-01 troubleshooting order]]`.
+- Give folder indexes full paths, such as `[[infrastructure/helm/index|III-D Helm]]`
+  for a topic and `[[systems/index|VII Operating systems]]` for a domain.
+- Use `[III-E-02 Ceph diagram](ceph_structure.svg)` for a direct link,
+  `![III-E-02 Ceph data path](ceph_structure.svg)` for an image and
+  `![[ceph_structure.pdf|III-E-03 Ceph diagram]]` for a PDF embed.
 - Keep external links in ordinary Markdown, such as `[text](https://…)`.
 - EN notes link only to EN notes, ZH notes only to ZH notes (the language line is the only
   crossing).
@@ -178,18 +215,22 @@ of the appropriate entry. Omit separate headings, side lists and extra direction
 The indexes are the source of the reading order. The first bold link in each row
 assigns the place. Extra links point to that place from anywhere in the collection.
 
-| Destination | Example     | How it gets its position                                                                    |
-| ----------- | ----------- | ------------------------------------------------------------------------------------------- |
-| Home        | `–.–.–`     | Keep the home title plain. Use this code on links back to it.                               |
-| Domain      | `III.–.–`   | Use Roman numerals in the order of `content/index.md`.                                      |
-| Subject     | `III.B–D.–` | Show the range of topics in the subject. One topic uses a single letter as in `III.A.–`.    |
-| Topic index | `III.B.00`  | Assign letters across the domain, continuing from Z to AA. Restart at A in the next domain. |
-| File        | `III.B.01`  | Restart at 01 in each topic. An English and Chinese pair shares a position.                 |
+| Level           | Destination  | Example    | How it gets its position                                                      |
+| --------------- | ------------ | ---------- | ----------------------------------------------------------------------------- |
+| —               | Home         | (none)     | Keep the home title plain. Links back to it carry no code.                    |
+| I, II, III …    | Domain       | `III`      | Roman numerals in the order of `content/index.md`, at most XXXIX.             |
+| I-A, I-B …      | Topic        | `III-B`    | Letters in the order of the domain index, Z then AA. Restart at A per domain. |
+| I-A-01, I-A-02… | File         | `III-B-01` | Numbers from 01 in each topic. An English and Chinese pair shares a position. |
 
-At the top three folder levels, list every child index once. Inside a topic, list
-the English member of each pair, each standalone page and each attachment once as
-a primary entry. A Chinese starting point can sit beside its English counterpart.
-Place a diagram or printable file near the explanation that uses it.
+Read the codes from top to bottom: `III-B-01` comes before `III-B-02`, and every
+file of `III-B` before `III-C`. When a topic needs a fixed reading order, place
+its rows in that order and the numbers follow.
+
+The home page lists every domain once and a domain index lists every topic once.
+Inside a topic, list the English member of each pair, each standalone page and
+each attachment once as a primary entry. A Chinese starting point can sit beside
+its English counterpart. Place a diagram or printable file near the explanation
+that uses it.
 
 Keep `reading_order: domain-topic-file` on the home page and the `reading-index`
 class on every index. Quartz hides the automatic second list for this class.
@@ -197,14 +238,14 @@ The following excerpt shows the first two entries of a topic.
 
 ```markdown
 ---
-title: "VII.E.00 Linux shell"
+title: "VII-E Linux shell"
 cssclasses: [reading-index]
 ---
 
 Work with files, text and running processes in the terminal.
 
-- **[[linux-file-management_en|VII.E.01 Files, Links and Archives]]** — Find files and inspect disk usage. If a directory watcher runs out of resources, check [[linux-inotify-watch-limit_en|VII.A.04 the file watcher limit]].
-- **[[linux-text-processing_en|VII.E.02 Text Processing]]** — Search, sort and replace text across files.
+- **[[linux-file-management_en|VII-E-01 File Management]]** — Find files and inspect disk usage. If a directory watcher runs out of resources, check [[linux-inotify-watch-limit_en|VII-A-04 the file watcher limit]].
+- **[[linux-text-processing_en|VII-E-02 Text Processing]]** — Search, sort and replace text across files.
 ```
 
 Move entire rows to change the order. Preview with `kb order`, refresh with

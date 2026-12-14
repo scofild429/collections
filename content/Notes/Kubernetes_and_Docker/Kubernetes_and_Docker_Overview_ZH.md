@@ -74,7 +74,7 @@ flowchart LR
 
 **完整示例**
 
-15. [[K8s_Milvus_on_kind_with_Helm_ZH|用 kind 和 Helm 部署 Milvus]]：多节点本地集群和固定版本的 Helm chart。
+15. [[K8s_Milvus_on_kind_with_Helm_ZH|用 kind 和 Helm 部署 Milvus]]：多节点本地集群、固定版本的 Helm chart，以及连接、暂停和删除实验环境。
 
 Helm 本身，包括 chart、values、release 和升级，在 [[Helm_Overview_ZH|Helm 笔记]]中讲解，以 JupyterHub 为贯穿全篇的例子。
 

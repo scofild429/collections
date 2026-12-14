@@ -56,4 +56,4 @@ Handing settings and persistent data to containers.
 
 Everything above, put together on one machine.
 
-1. [[K8s_Milvus_on_kind_with_Helm_EN|Milvus on a Local kind Cluster with Helm]]: a multi-node kind cluster and a pinned Helm chart.
+1. [[K8s_Milvus_on_kind_with_Helm_EN|Milvus on a Local kind Cluster with Helm]]: a multi-node kind cluster (optionally reachable from another machine), a pinned Helm chart, and connecting, pausing and removing the lab.

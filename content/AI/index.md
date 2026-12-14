@@ -4,17 +4,17 @@ title: "AI"
 
 # AI
 
-How large language models are trained and aligned, the reinforcement learning behind that alignment, and how applications are built on top of LLMs with embeddings, vector search and agents. These are older single-file notes, without the English/Chinese note pairs used in the other folders.
+How large language models are built and trained, the reinforcement learning behind their post-training, and how applications are built on top of them with embeddings, vector search and agents. Each folder below has its own index, and every note links to its Chinese version at the top.
 
 ## Training language models
 
-From the tokenizer to alignment: how an LLM is built, and the reinforcement learning used to tune it.
+How an LLM is built, and the reinforcement learning used to tune it.
 
-1. [[LLM|LLM Training]]: BPE tokenizers, embedding and hidden width, position encodings, Flash Attention, the training objective, policy-gradient methods from VPG through TRPO and PPO to GRPO and DPO, on-policy distillation, and Tensor Cores with mixed precision.
-2. [[RL|RL]]: Markov decision processes, the Bellman equation, dynamic programming, Monte Carlo and temporal-difference methods, policy gradients and actor-critic, then RL for LLMs, GRPO, mixture of experts and multi-token training.
+1. [[AI/LLM_Training/index|LLM Training]]: tokenizers and embeddings, position encoding, FlashAttention, Tensor Cores, mixture of experts, multi-token prediction, and post-training with PPO, GRPO and DPO.
+2. [[AI/Reinforcement_Learning/index|Reinforcement Learning]]: Markov decision processes and Bellman equations, dynamic programming, Monte Carlo and temporal-difference learning, policy gradients and actor-critic.
 
 ## Building AI applications
 
-Using language models in software: prompts, embeddings, vector databases and agents.
+Using language models in software.
 
-1. [[TuringCollege|AI Engineering]]: prompting, embeddings and semantic similarity, vector search and recommendation, storing embeddings in SQLite, choosing and deploying a vector database, agents with tools and persistent conversation state, middleware, and LangGraph pauses and resumption.
+1. [[AI/AI_Engineering/index|AI Engineering]]: prompting, embeddings and vector search, Milvus and Qdrant labs, and LangChain and LangGraph agents with tools, state, middleware and interrupts.

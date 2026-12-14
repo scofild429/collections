@@ -73,7 +73,7 @@ flowchart LR
 
 **A complete example**
 
-15. [[K8s_Milvus_on_kind_with_Helm_EN|Milvus on kind with Helm]]: a multi-node local cluster and a pinned Helm chart.
+15. [[K8s_Milvus_on_kind_with_Helm_EN|Milvus on kind with Helm]]: a multi-node local cluster, a pinned Helm chart, and connecting, pausing and removing the lab.
 
 Helm itself, with charts, values, releases and upgrades, is covered in the [[Helm_Overview_EN|Helm notes]], with JupyterHub as the running example.
 

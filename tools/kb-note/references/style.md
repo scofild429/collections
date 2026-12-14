@@ -1,18 +1,22 @@
 # House style for the Quartz notes
 
-Taken from the ~190 existing note pairs in `~/Dropbox/quartz/content`. When this file and
-the existing notes disagree, follow the notes in the target folder.
+Use a neighboring note and its index to see how these conventions fit the subject.
+The collection includes more than 200 English and Chinese pairs.
 
 ## 1. Files and names
 
-| Item        | Rule                                                                                                 | Example                                                              |
-|-------------|------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------|
-| Note pair   | `Name_EN.md` + `Name_ZH.md`, same folder                                                             | `Linux_Dropbox_Ignore_with_attr_EN.md`                               |
-| Name        | Words joined by `_`, ASCII letters/digits, folder prefix where the folder uses one                   | `Ceph_`, `K8s_`, `Linux_`, `Ubuntu_`, `HPC_`, `FreeIPA_`, `Quantum_` |
-| Uniqueness  | Every file name is unique in the whole vault (Quartz resolves by bare name); only `index.md` repeats | check with `kb name`                                                 |
-| Folder page | `index.md` in every folder that holds notes                                                          | `Ceph/index.md`                                                      |
-| Hub note    | Larger folders have `Topic_Overview_EN/ZH`: big picture, map of the notes, reading order             | `Ceph_Overview_EN.md`                                                |
-| Images      | In the same folder as the notes that embed them; descriptive unique names; SVG preferred             | `Dropbox_Ignore_Flag.svg`                                            |
+| Item        | Rule                                                                      | Example                                                                           |
+| ----------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Topic       | One home at `domain/subject/topic/`                                       | `systems/linux/shell/`                                                            |
+| Note pair   | One aspect per pair, in the same folder                                   | `linux-dropbox-ignore-with-attr_en.md` and `linux-dropbox-ignore-with-attr_zh.md` |
+| Name        | Lowercase, words joined by hyphens, underscore for the language suffix    | `ceph-overview_en.md`                                                             |
+| Uniqueness  | Only `index.md` repeats. Check new names with `kb name`.                  | `kb name ceph-client-access`                                                      |
+| Folder page | An `index.md` with a short introduction in every folder                   | `infrastructure/storage/ceph/index.md`                                            |
+| Overview    | Reading order and explanations that connect several notes or topics       | `linux-handbook-overview_en.md`                                                   |
+| Images      | Use descriptive lowercase names and keep the original near its main topic | `dropbox_ignore_flag.svg`                                                         |
+
+An incoming standalone note can keep a single Markdown file without a language suffix.
+Write new bilingual material as pairs. Keep technical capitalization in titles and prose.
 
 ## 2. Frontmatter
 
@@ -33,29 +37,26 @@ unlisted: true
 ---
 ```
 
-Optional on EN notes only: `aliases:` (a YAML list of other names people search for). Use
-no other keys. Keep existing keys of notes you edit (some old notes have `org_id`, `craft_id`).
+Keep existing metadata, including `org_id`, `craft_id` and `aliases`. A `permalink`
+on a moved page gives Quartz the former public URL to redirect. Preserve it when
+editing the note. A fresh note needs only its title and, for Chinese, `unlisted: true`.
 
 ## 3. Top of a note
 
 ```markdown
-# Dropbox Ignore Flag with attr
+[[linux-dropbox-ignore-with-attr_zh|中文版]] · [[systems/linux/shell/index|Linux shell]] · [[linux-handbook-overview_en|Linux Handbook]]
 
-中文版：[[Linux_Dropbox_Ignore_with_attr_ZH]] · Overview: [[Linux_Handbook_Overview_EN|Linux Handbook]]
+Keep a folder such as `node_modules` on this computer while Dropbox skips it.
+For file watcher limits, see [[linux-inotify-watch-limit_en|inotify]].
 
-How to keep a folder such as `node_modules` on this computer while Dropbox stops syncing it. …
-This note explains …, … and …. inotify is covered in [[Linux_inotify_Watch_Limit_EN|inotify: File Watcher Limit]].
-
-![Dropbox ignore flag: ① what a file carries, ② how Dropbox learns about the flag, ③ ignore compared with selective sync](Dropbox_Ignore_Flag.svg)
+![Dropbox ignore flag on Linux](dropbox_ignore_flag.svg)
 ```
 
-- `# H1` = the frontmatter title.
-- **Language line** = the first line after the H1:
-  - EN: `中文版：[[Name_ZH]]`, then ` · Overview: [[Folder_Overview_EN|Folder]]` when the folder
-    has an Overview note, else ` · Index: [[Path/To/Folder/index|Folder]]`. Overview notes
-    themselves use `· Index: …` or nothing.
-  - ZH: `English version: [[Name_EN]]`, then ` · 总览：[[Folder_Overview_ZH|文件夹]]` or
-    ` · 索引：[[Path/To/Folder/index|文件夹]]`.
+- Quartz uses `title` as the H1. Begin the body with navigation.
+- Link the partner, then the full path to the topic index. Add a link to the
+  same-language overview when the reader would benefit from a broader map.
+- On the Chinese page use `[[name_en|English]] · [[domain/subject/topic/index|主题名称]]`.
+- A standalone imported note links to its topic index without a language switch.
 - **Intro**: 2–4 sentences. What problem or topic, what the sections cover, and links to the
   notes that own neighbouring topics. No heading above it.
 - Troubleshooting records may add a result callout right after the intro:
@@ -64,6 +65,7 @@ This note explains …, … and …. inotify is covered in [[Linux_inotify_Watch
   > [!summary] Result
   > On this Mac mini, `killall useractivityd sharingd` fixed it, no reboot.
   ```
+
 - An overall diagram goes after the intro (or after the callout).
 
 ## 4. Sections
@@ -77,7 +79,7 @@ This note explains …, … and …. inotify is covered in [[Linux_inotify_Watch
 
 ## 5. Writing (English)
 
-- Plain, short sentences; active voice; explain *why* before *how*.
+- Plain, short sentences; active voice; explain _why_ before _how_.
 - Bold the key term where it is defined: "a Linux **extended attribute**".
 - Exact numbers, versions, file paths and error messages.
 - **(personal)** marks facts about this machine, this cluster, or a dated incident:
@@ -97,7 +99,7 @@ This note explains …, … and …. inotify is covered in [[Linux_inotify_Watch
 - Code blocks: identical code; translate only the comments.
 - `**（个人）**` for personal facts.
 - Headings are translated; links to ZH notes use the ZH heading text in anchors:
-  `[[Netplan_VLAN_Interface_ZH#3. vlans 配置块|Netplan 第 3 节]]`.
+  `[[netplan-vlan-interface_zh#3. vlans 配置块|Netplan 第 3 节]]`.
 - Image captions translated; if the image text is English, say so: `![Dropbox 忽略标记（英文）：① …](Dropbox_Ignore_Flag.svg)`.
 
 ## 7. Tables
@@ -108,7 +110,7 @@ Keep cells short; put long explanations in prose below the table.
 
 ## 8. Mermaid
 
-Quartz renders ```` ```mermaid ```` blocks. Use one when a flow, sequence, hierarchy or
+Quartz renders ` ```mermaid ` blocks. Use one when a flow, sequence, hierarchy or
 architecture is easier to see than to read:
 
 - `flowchart TD` / `LR` for architecture and data paths; `sequenceDiagram` for protocols
@@ -128,11 +130,11 @@ architecture is easier to see than to read:
 
 ## 10. Links
 
-- Another note: `[[Name_EN|Readable title]]`; inside a table escape the pipe: `[[Name_EN\|Readable title]]`.
-- A section: `[[Name_EN#3. Heading text|Readable §3]]` — the heading text exactly as written, not a slug.
-- Same note: `[[#4. Troubleshooting order|troubleshooting order]]`.
-- Another folder's index: `[[Infra/helm/index|Helm]]` (a path, because `index` is not unique).
-- Image: `![caption with panels](File_Name.svg)`. PDF embed: `![[File_Name.pdf]]`.
+- Link to a note with `[[name_en|Readable title]]`. In a table use `[[name_en\|Readable title]]`.
+- Link to a section with `[[name_en#3. Heading text|Readable §3]]`. Use the visible heading text.
+- On the same page use `[[#4. Troubleshooting order|troubleshooting order]]`.
+- Folder indexes use full paths, e.g. `[[infrastructure/containers/helm/index|Helm]]`.
+- Use `![caption with panels](diagram.svg)` for images and `![[poster.pdf]]` for PDF embeds.
 - External: `[text](https://…)`.
 
 - EN notes link only to EN notes, ZH notes only to ZH notes (the language line is the only
@@ -151,34 +153,26 @@ architecture is easier to see than to read:
 
 ## 12. index.md
 
+Begin with a short description of the folder and who it helps. Give every direct
+child a descriptive link. Subject and domain pages can point to useful starting
+notes in addition to the child folders. The topic index lists each English or
+standalone note once in reading order. Group longer lists by task.
+
 ```markdown
 ---
-title: "Linux Handbook"
+title: "Linux shell"
 ---
 
-# Linux Handbook
+Work with files, text and running processes in the terminal.
 
-One paragraph: what this folder is about and who it is for. Start with
-[[Linux_Handbook_Overview_EN|Linux Handbook Overview]], which …. Every note below links to
-its Chinese version at the top.
-
-中文：从 [[Linux_Handbook_Overview_ZH|Linux 手册总览]] 开始；每篇笔记顶部都有中文版链接。
-
-## Group name
-
-One line saying what this group covers.
-
-1. [[Note_A_EN|Title A]]: what the reader finds there, in one line.
-2. [[Note_B_EN|Title B]]: ….
+1. [[linux-file-management_en|Files, Links and Archives]] — find files, inspect disk usage and create archives.
+2. [[linux-text-processing_en|Text Processing]] — search, sort and replace text across files.
 
 ## Related
 
-- [[Infra/helm/index|Helm]]: why it is related.
-- [[Other_Note_EN|Other note]]: why it is related.
+Check [[linux-inotify-watch-limit_en|the file watcher limit]] when monitoring a large directory.
 ```
 
-- Index pages are English and link EN notes; the `中文：` line points Chinese readers to the
-  ZH overview (only when an Overview note exists).
-- Groups follow the reader's tasks ("Install and boot", "Run it", "Reuse it"), not the
-  order notes were written.
-- Every EN note in the folder appears in exactly one group.
+A shared overview can provide a Chinese entry point, e.g.
+`[[linux-handbook-overview_zh|Linux 手册总览]]`. Use a short explanation for each
+cross-topic link so the reader knows when to follow it.

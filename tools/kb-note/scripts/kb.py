@@ -2,15 +2,15 @@
 """kb.py - helper for the kb-note skill (Quartz notes vault).
 
 Subcommands
-  map       folder tree with index titles and EN note titles (optionally H2 sections)
+  map       domain/subject/topic tree with note titles (optionally H2 sections)
   find      rank notes and sections that already talk about some terms
   name      check that a proposed note name is free and valid
   snapshot  record the vault state before editing (issues + content inventory)
-  check     validate links, anchors, images, EN/ZH pairs, indexes; with
-            --baseline also report new issues only and any content that was lost
+  check     validate links, anchors, assets, translations and indexes. Use
+            --site DIR for built HTML or --baseline to compare a snapshot.
 
 Only the Python standard library is used. The vault root defaults to $KB_ROOT
-or ~/Dropbox/quartz/content. Resolution follows Quartz with
+or this repository's content directory. Resolution follows Quartz with
 markdownLinkResolution: shortest (a bare name must match exactly one file name;
 anything with a "/" is a path from the content root).
 """
@@ -27,16 +27,18 @@ import sys
 import unicodedata
 import urllib.parse
 from collections import Counter, defaultdict
+from html.parser import HTMLParser
 from pathlib import Path
 
-DEFAULT_ROOT = os.environ.get("KB_ROOT", "~/Dropbox/quartz/content")
+DEFAULT_ROOT = os.environ.get("KB_ROOT", str(Path(__file__).resolve().parents[3] / "content"))
 DEFAULT_SNAPSHOT = os.path.join(
     os.environ.get("XDG_CACHE_HOME", "~/.cache"), "kb-note", "snapshot.json"
 )
 DEFAULT_IGNORE = ["private", "templates", ".obsidian"]
-LANG_RE = re.compile(r"^(?P<stem>.+)_(?P<lang>EN|ZH)$")
-IMAGE_EXT = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".avif", ".bmp"}
-NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_\-]*$")
+# Also recognize older names during import and before/after comparisons.
+LANG_RE = re.compile(r"^(?P<stem>.+)_(?P<lang>en|zh)$", re.I)
+NAME_RE = re.compile(r"^[^\W_][\w-]*$")
+TOPIC_DEPTH = 3
 
 # --------------------------------------------------------------------------
 # slugs (Quartz path slugs and github-slugger heading anchors)
@@ -73,9 +75,10 @@ def path_slug(fp):
     if ext.lower() in (".md", ".html"):
         ext = ""
     slug = _sluggify(without)
-    if slug.endswith("_index"):
-        slug = slug[: -len("_index")] + "index"
-    return slug + ext
+    parts = slug.split("/")
+    if parts[-1] == "_index" or (len(parts) >= 2 and parts[-1] == parts[-2]):
+        parts[-1] = "index"
+    return "/".join(parts) + ext
 
 
 def norm_ws(s):
@@ -88,10 +91,13 @@ def norm_ws(s):
 
 FENCE_RE = re.compile(r"^(\s{0,3})(`{3,}|~{3,})(.*)$")
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
-WIKI_RE = re.compile(r"(!?)\[\[([^\[\]\n]+?)\]\]")
+WIKI_RE = re.compile(r"(?<!\\)(!?)\[\[([^\[\]\n]+?)\]\]")
+MD_DEST = r"(<[^>\n]+>|(?:[^()\s\\]|\\.|\([^()\n]*\))+)"
 MDLINK_RE = re.compile(
-    r"(!?)\[(?:[^\[\]\\\n]|\\.|\[[^\[\]\n]*\])*\]\(\s*(<[^>\n]+>|[^)\s]+)(?:\s+[\"'][^\"'\n]*[\"'])?\s*\)"
+    r"(?<!\\)(!?)\[(?:[^\[\]\\\n]|\\.|\[[^\[\]\n]*\])*\]\(\s*" + MD_DEST
+    + r"""(?:\s+(?:"[^"\n]*"|'[^'\n]*'|\([^)\n]*\)))?\s*\)"""
 )
+MDREF_RE = re.compile(r"^ {0,3}\[(?!\^)[^\]\n]+\]:\s*" + MD_DEST)
 HTML_SRC_RE = re.compile(r"<(?:img|a|source|video|iframe)\b[^>]*?\s(?:src|href)=[\"']([^\"']+)[\"']", re.I)
 URL_RE = re.compile(r"https?://[^\s)<>\]\"'`|]+")
 BLOCK_ID_RE = re.compile(r"\s\^([A-Za-z0-9-]+)\s*$")
@@ -100,6 +106,16 @@ NUM_RE = re.compile(
     r"(?<![\w.])(?:\d{4}-\d{2}-\d{2}|\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+){1,3}|\d{3,})(?![\w])"
 )
 EXTERNAL_RE = re.compile(r"^(?:[a-zA-Z][a-zA-Z0-9+.\-]*:|//)")
+YAML_COMMENT_RE = re.compile(r'''"(?:\\.|[^"\\])*"|'(?:''|[^'])*'|(?P<comment>(?:^|\s)#.*)''')
+
+
+def yaml_value(raw):
+    """Strip a trailing YAML comment while respecting quotes in short values."""
+    for token in YAML_COMMENT_RE.finditer(raw):
+        if token["comment"]:
+            raw = raw[:token.start()]
+            break
+    return raw.strip()
 
 
 def strip_md_inline(text):
@@ -116,11 +132,14 @@ def strip_md_inline(text):
 
 
 class Link:
-    __slots__ = ("kind", "embed", "raw", "target", "anchor", "line")
+    __slots__ = ("kind", "embed", "raw", "target", "anchor", "line", "start", "end")
 
-    def __init__(self, kind, embed, raw, target, anchor, line):
+    def __init__(self, kind, embed, raw, target, anchor, line, start):
         self.kind, self.embed, self.raw = kind, embed, raw
         self.target, self.anchor, self.line = target, anchor, line
+        # Destination only, excluding the fragment and display label. Offsets
+        # in masked prose still refer to the unmodified source line.
+        self.start, self.end = start, start + len(target)
 
 
 class Doc:
@@ -132,7 +151,7 @@ class Doc:
         self.name = posixpath.basename(rel)[:-3]
         m = LANG_RE.match(self.name)
         self.stem = m.group("stem") if m else None
-        self.lang = m.group("lang") if m else None
+        self.lang = m.group("lang").upper() if m else None
         self.family = {"EN": "en", "ZH": "zh"}.get(self.lang, "en" if self.name == "index" else "other")
         self.fm, body_start = self._frontmatter(text)
         self.lines = text.split("\n")
@@ -150,24 +169,32 @@ class Doc:
         fm = {}
         if not text.startswith("---\n"):
             return fm, 0
-        end = text.find("\n---", 4)
-        if end < 0:
+        closing = re.search(r"^---[ \t]*$", text[4:], re.M)
+        if not closing:
             return fm, 0
-        block = text[4:end]
+        block = text[4:4 + closing.start()]
         key = None
         for line in block.split("\n"):
-            m = re.match(r"^([A-Za-z0-9_\-]+):\s*(.*)$", line)
+            m = re.match(r"""^(['"]?)([A-Za-z0-9_\-]+)\1\s*:\s*(.*)$""", line)
             if m:
-                key, val = m.group(1), m.group(2).strip()
-                if len(val) >= 2 and val[0] == val[-1] and val[0] in "\"'":
-                    val = val[1:-1]
+                key, val = m.group(2), yaml_value(m.group(3))
+                if len(val) >= 2 and val[0] == val[-1] == '"':
+                    try:
+                        val = json.loads(val)
+                    except json.JSONDecodeError:
+                        val = val[1:-1]
+                elif len(val) >= 2 and val[0] == val[-1] == "'":
+                    val = val[1:-1].replace("''", "'")
+                elif key in ("alias", "aliases") and val.startswith("[") and val.endswith("]"):
+                    val = [s.strip().strip("\"'") for s in val[1:-1].split(",") if s.strip()]
                 fm[key] = val if val else []
-            elif key and re.match(r"^\s+-\s+", line):
+            elif key and re.match(r"^\s*-\s+", line):
                 if not isinstance(fm.get(key), list):
                     fm[key] = []
-                item = re.sub(r"^\s+-\s+", "", line).strip().strip("\"'")
-                fm[key].append(item)
-        return fm, text[: end + 4].count("\n") + 1
+                item = yaml_value(re.sub(r"^\s*-\s+", "", line)).strip("\"'")
+                if item:
+                    fm[key].append(item)
+        return fm, block.count("\n") + 2
 
     def _parse(self):
         fence = None
@@ -219,7 +246,9 @@ class Doc:
             if hm and not line.startswith("    "):
                 raw = HEADING_RE.match(line).group(2)
                 text = strip_md_inline(raw)
-                base = heading_slug(text)
+                # Quartz's smart punctuation turns -- into an em dash except in code.
+                rendered = re.sub(r"`+[^`]+`+|-{2,}", lambda m: "—" if m[0][0] == "-" else m[0], raw)
+                base = heading_slug(strip_md_inline(rendered))
                 n = slug_count[base]
                 slug_count[base] += 1
                 self.headings.append((ln, len(hm.group(1)), text, base if n == 0 else "%s-%d" % (base, n)))
@@ -232,27 +261,28 @@ class Doc:
             self.code_blocks.append(cur)
 
     def _links(self, masked, ln):
-        for m in WIKI_RE.finditer(masked):
-            inner = m.group(2).replace("\\|", "|")
-            target = inner.split("|", 1)[0].rstrip("\\").strip()
-            anchor = None
-            if "#" in target:
-                target, anchor = target.split("#", 1)
-                target, anchor = target.strip(), anchor.strip()
-            self.links.append(Link("wiki", bool(m.group(1)), m.group(0), target, anchor, ln))
-        for m in MDLINK_RE.finditer(masked):
-            dest = m.group(2).strip("<>").strip()
+        def link(kind, embed, match, group):
+            raw = match[group]
+            if kind == "wiki":
+                raw = raw.split("|", 1)[0].rstrip("\\")
+            elif kind in ("md", "ref"):
+                raw = raw.strip("<>")
+            dest, sep, anchor = raw.partition("#")
+            dest = dest.strip()
             if EXTERNAL_RE.match(dest):
-                continue
-            anchor = None
-            if "#" in dest:
-                dest, anchor = dest.split("#", 1)
-            self.links.append(Link("md", bool(m.group(1)), m.group(0), dest, anchor, ln))
+                return
+            start = match.start(group) + match[group].find(raw) + len(raw) - len(raw.lstrip())
+            self.links.append(Link(kind, embed, match[0], dest,
+                                   anchor.strip() if sep else None, ln, start))
+
+        for m in WIKI_RE.finditer(masked):
+            link("wiki", bool(m[1]), m, 2)
+        for m in MDLINK_RE.finditer(masked):
+            link("md", bool(m[1]), m, 2)
+        for m in MDREF_RE.finditer(masked):
+            link("ref", False, m, 1)
         for m in HTML_SRC_RE.finditer(masked):
-            dest = m.group(1).strip()
-            if EXTERNAL_RE.match(dest) or dest.startswith("#"):
-                continue
-            self.links.append(Link("html", True, m.group(0), dest, None, ln))
+            link("html", not m[0].lower().startswith("<a "), m, 1)
 
     # content inventory used by snapshot / loss check
     def atoms(self):
@@ -365,6 +395,19 @@ class Vault:
             self.by_name[last].append(rel)
             self.by_name_ci[last.lower()].append(rel)
         self.folder_slugs = {path_slug(f): f for f in self.folders if f}
+        # A permalink is an extra redirect in Quartz 5. Keep these out of
+        # ordinary link resolution: a note should point at the current page.
+        self.redirects = defaultdict(set)
+        for rel, doc in self.docs.items():
+            aliases = doc.fm.get("aliases", doc.fm.get("alias", []))
+            if isinstance(aliases, str):
+                aliases = aliases.split(",")
+            for alias in aliases:
+                slug = path_slug(alias.strip().removesuffix(".md") + ".md").lower()
+                self.redirects[slug].add(rel)
+            permalink = doc.fm.get("permalink")
+            if isinstance(permalink, str):
+                self.redirects[permalink].add(rel)
 
     def _ignored(self, rel):
         parts = rel.split("/")
@@ -445,7 +488,46 @@ def run_checks(v):
     issues = []
     add = issues.append
     linked_from = defaultdict(set)  # target rel -> set of source rels
-    embedded = set()
+    topic_owners = {}
+    topic_titles = {}
+    for folder in sorted(v.folders):
+        index = posixpath.join(folder, "index.md")
+        depth = len(Path(folder).parts)
+        if depth > TOPIC_DEPTH:
+            add(Issue("ERROR", "too-deep", folder, 0, "use domain/subject/topic"))
+        if depth == TOPIC_DEPTH:
+            key = posixpath.basename(folder).casefold()
+            if key in topic_owners:
+                add(Issue("ERROR", "duplicate-topic", folder, 0, "topic also exists at " + topic_owners[key]))
+            topic_owners[key] = folder
+        if index not in v.docs:
+            add(Issue("ERROR", "no-index", index, 0, "every folder needs an index.md"))
+            continue
+        doc = v.docs[index]
+        if depth == TOPIC_DEPTH:
+            title = norm_ws(note_title(doc)).casefold()
+            if title in topic_titles:
+                add(Issue("ERROR", "duplicate-title", index, 1, "topic title also used in " + topic_titles[title]))
+            topic_titles[title] = index
+        first = next((s.strip() for _, s in doc.prose if s.strip() and not s.startswith("# ")), "")
+        if not first or re.match(r"^(?:#|[-*+] |\d+\. |\|)", first) or not WIKI_RE.sub("", first).strip():
+            add(Issue("ERROR", "no-intro", index, 0, "start the index with a short introduction"))
+
+    for rel in v.files:
+        if rel.lower() != rel:
+            add(Issue("ERROR", "uppercase-path", rel, 0, "use lowercase folders and file names"))
+        if posixpath.basename(rel) != "index.md" and rel.count("/") != TOPIC_DEPTH:
+            add(Issue("ERROR", "wrong-depth", rel, 0, "file belongs in domain/subject/topic"))
+        if path_slug(rel).split("/")[-1] == "index" and posixpath.basename(rel) != "index.md":
+            add(Issue("ERROR", "index-collision", rel, 0, "Quartz maps this name to the folder index"))
+
+    for slug, owners in sorted(v.redirects.items()):
+        if len(owners) > 1 or slug in v.by_slug:
+            add(Issue("ERROR", "redirect-conflict", min(owners), 0, "duplicate redirect or page: " + slug))
+        # Under 'shortest', even an alias in another folder can shadow a bare link.
+        bare = posixpath.basename(slug)
+        if bare != "index" and bare in v.by_name:
+            add(Issue("ERROR", "redirect-shadow", min(owners), 0, "redirect shadows the name " + bare))
 
     # duplicate file names (Quartz shortest resolution needs unique names)
     for name, rels in sorted(v.by_name.items()):
@@ -454,6 +536,9 @@ def run_checks(v):
                       "file name '%s' is used %d times: %s" % (name, len(rels), ", ".join(rels)), name))
 
     for rel, d in sorted(v.docs.items()):
+        title = d.fm.get("title")
+        if not title or isinstance(title, list):
+            add(Issue("ERROR", "no-title", rel, 1, "frontmatter has no title"))
         for l in d.links:
             if l.kind == "wiki" and l.target == "" and l.anchor is None:
                 continue
@@ -467,17 +552,15 @@ def run_checks(v):
                     add(Issue("ERROR", "broken-link", rel, l.line, "%s -> no file named '%s'" % (shown, l.target), l.target))
                 continue
             if note == "relative-only":
-                add(Issue("WARN", "relative-link", rel, l.line,
+                add(Issue("ERROR", "relative-link", rel, l.line,
                           "%s works only as a relative path; use the bare file name or a path from content/" % shown, l.target))
             if note == "ambiguous":
-                add(Issue("WARN", "ambiguous-link", rel, l.line,
+                add(Issue("ERROR", "ambiguous-link", rel, l.line,
                           "%s matches several files; Quartz resolves it from the content root" % shown, l.target))
             if not dest.endswith("/"):
                 linked_from[dest].add(rel)
-                if l.embed:
-                    embedded.add(dest)
             if l.anchor and dest in v.docs:
-                a = l.anchor.split("#")[-1].strip()
+                a = urllib.parse.unquote(l.anchor.split("#")[-1]).strip()
                 if not a:
                     continue
                 td = v.docs[dest]
@@ -497,22 +580,17 @@ def run_checks(v):
     for rel, d in sorted(v.docs.items()):
         if d.lang is None:
             continue
-        other = "ZH" if d.lang == "EN" else "EN"
+        other = "zh" if d.lang == "EN" else "en"
         partner = posixpath.join(posixpath.dirname(rel), "%s_%s.md" % (d.stem, other)).lstrip("/")
         if partner not in v.docs:
             add(Issue("ERROR", "missing-pair", rel, 0, "no %s version (%s)" % (other, partner)))
-        title = d.fm.get("title")
-        if not title or isinstance(title, list):
-            add(Issue("ERROR", "no-title", rel, 1, "frontmatter has no title"))
         if d.lang == "ZH" and str(d.fm.get("unlisted", "")).lower() != "true":
             add(Issue("ERROR", "zh-not-unlisted", rel, 1, "ZH note needs 'unlisted: true' in frontmatter"))
-        h1 = [h for h in d.headings if h[1] == 1]
-        if not h1:
-            add(Issue("WARN", "no-h1", rel, 0, "no '# Title' heading"))
-        elif title and isinstance(title, str) and norm_ws(h1[0][2]) != norm_ws(strip_md_inline(title)):
-            add(Issue("WARN", "h1-title", rel, h1[0][0], "H1 '%s' differs from title '%s'" % (h1[0][2], title)))
-        # language line: first non-empty line after the H1 links to the partner
-        start = h1[0][0] if h1 else d.body_start
+        # Quartz renders the frontmatter title. Accept a leading H1 in imported notes too.
+        start = d.body_start
+        if d.headings and d.headings[0][1] == 1 and not any(
+                line.strip() for line in d.lines[start:d.headings[0][0] - 1]):
+            start = d.headings[0][0]
         first = ""
         for line in d.lines[start:start + 6]:
             if line.strip():
@@ -521,7 +599,7 @@ def run_checks(v):
         partner_name = "%s_%s" % (d.stem, other)
         if not re.search(r"\[\[\s*%s\s*(\||\]|#)" % re.escape(partner_name), first):
             add(Issue("ERROR", "no-lang-link", rel, start + 1,
-                      "first line after the H1 must link to [[%s]]" % partner_name))
+                      "first line after the title must link to [[%s]]" % partner_name))
         # numbered H2 sections
         h2 = [h for h in d.headings if h[1] == 2]
         nums = []
@@ -537,8 +615,8 @@ def run_checks(v):
         for l in d.links:
             if l.embed:
                 continue
-            m = LANG_RE.match(posixpath.basename(l.target.strip()))
-            if m and m.group("lang") != d.lang and m.group("stem") != d.stem:
+            m = LANG_RE.match(posixpath.basename(l.target.strip()).removesuffix(".md"))
+            if m and m.group("lang").upper() != d.lang and m.group("stem") != d.stem:
                 add(Issue("WARN", "cross-lang-link", rel, l.line,
                           "%s note links to %s note %s" % (d.lang, m.group("lang"), l.raw[:80]), l.target))
 
@@ -546,7 +624,7 @@ def run_checks(v):
     for rel, d in sorted(v.docs.items()):
         if d.lang != "EN":
             continue
-        zrel = posixpath.join(posixpath.dirname(rel), d.stem + "_ZH.md").lstrip("/")
+        zrel = posixpath.join(posixpath.dirname(rel), d.stem + "_zh.md").lstrip("/")
         z = v.docs.get(zrel)
         if not z:
             continue
@@ -559,39 +637,44 @@ def run_checks(v):
         if ei != zi:
             diff = sorted((ei - zi) | (zi - ei))
             add(Issue("WARN", "pair-images", rel, 0, "EN and ZH embed different files: %s" % ", ".join(diff[:5]), ",".join(diff)))
-        et = {re.sub(r"_(EN|ZH)$", "_XX", posixpath.basename(l.target)) for l in d.links if not l.embed and l.target}
-        zt = {re.sub(r"_(EN|ZH)$", "_XX", posixpath.basename(l.target)) for l in z.links if not l.embed and l.target}
-        et.discard(d.stem + "_XX")
-        zt.discard(d.stem + "_XX")
+        def linked_notes(doc):
+            targets = set()
+            for link in doc.links:
+                if link.embed or not link.target:
+                    continue
+                dest, _ = v.resolve(link.target, doc.rel)
+                if dest and dest not in (rel, zrel):
+                    targets.add(re.sub(r"_(en|zh)\.md$", "", dest))
+            return targets
+
+        et, zt = linked_notes(d), linked_notes(z)
         only = sorted((et - zt) | (zt - et))
         if only:
             add(Issue("WARN", "pair-links", rel, 0, "EN and ZH link to different notes: %s" % ", ".join(only[:6]), ",".join(only)))
 
-    # indexes: every folder with notes has index.md, every EN note is listed
-    note_folders = {posixpath.dirname(r) for r, d in v.docs.items() if d.name != "index"}
-    for f in sorted(note_folders):
-        if f and posixpath.join(f, "index.md") not in v.docs:
-            add(Issue("WARN", "no-index", f, 0, "folder has notes but no index.md"))
-    index_targets = defaultdict(set)
-    for rel, d in v.docs.items():
-        if d.name == "index" or (d.stem and d.stem.endswith("Overview")):
-            for l in d.links:
-                dest, _ = v.resolve(l.target, rel)
-                if dest:
-                    index_targets[dest].add(rel)
+    # Checking every edge of the tree proves that a reader can reach every page
+    # from the home page. Chinese partners are reached via the language switch.
     for rel, d in sorted(v.docs.items()):
-        if d.lang == "EN" and not index_targets.get(rel):
-            add(Issue("WARN", "not-in-index", rel, 0, "not listed in any index.md or Overview note"))
-        if d.name != "index" and not d.lang and posixpath.dirname(rel):
-            add(Issue("INFO", "unpaired-note", rel, 0, "note without _EN/_ZH suffix (legacy)"))
+        if rel == "index.md":
+            continue
+        folder = posixpath.dirname(rel)
+        if d.name == "index":
+            folder = posixpath.dirname(folder)
+        parent = posixpath.join(folder, "index.md")
+        if d.lang != "ZH" and parent not in linked_from[rel]:
+            add(Issue("ERROR", "not-in-index", rel, 0, "missing link from " + parent))
+        if d.name != "index" and rel not in linked_from[parent]:
+            add(Issue("ERROR", "no-topic-link", rel, 0, "missing link to " + parent))
 
     # assets
-    names = set(v.by_name)
+    # A printed name on an original diagram can remain usable via a real
+    # Quartz alias, even after the companion article has moved.
+    names = set(v.by_name) | set(v.redirects)
     for rel in v.files:
         if rel.endswith(".md"):
             continue
         ext = posixpath.splitext(rel)[1].lower()
-        if ext in IMAGE_EXT | {".pdf"} and rel not in linked_from:
+        if rel not in linked_from:
             add(Issue("INFO", "unused-asset", rel, 0, "not linked or embedded by any note"))
         if ext == ".svg":
             try:
@@ -600,9 +683,9 @@ def run_checks(v):
                 continue
             texts = svg_text(svg)
             seen = set(n for c in SVG_IGNORE_RE.findall(svg) for n in re.split(r"[\s,]+", c) if n)
-            for tok in re.findall(r"[A-Za-z0-9][\w.\-]*?(?:_EN|_ZH|\.md|\.svg|\.pdf|\.png|\.jpe?g)\b", texts):
+            for tok in re.findall(r"[A-Za-z0-9][\w.\-]*?(?:_en|_zh|\.md|\.svg|\.pdf|\.png|\.jpe?g)\b", texts, re.I):
                 key = path_slug(tok)
-                if tok in seen or key in names or posixpath.basename(key) in names:
+                if tok in seen or key in names or key.lower() in v.redirects:
                     continue
                 seen.add(tok)
                 add(Issue("WARN", "image-stale-name", rel, 0, "image text names '%s', which is not in the vault" % tok, tok))
@@ -631,6 +714,117 @@ def svg_text(svg):
     return "".join(out)
 
 
+class PublishedPage(HTMLParser):
+    """Track real rendered IDs, including the ones changed by typography plugins."""
+
+    def __init__(self, path):
+        super().__init__()
+        self.ids = set()
+        self.links = []
+        self.canonical = self.refresh = None
+        self.article = False
+        self.feed(path.read_text(encoding="utf-8"))
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "article":
+            self.article = True
+        if a.get("id"):
+            self.ids.add(a["id"])
+        if tag == "link" and a.get("rel") == "canonical":
+            self.canonical = a.get("href")
+        if tag == "meta" and a.get("http-equiv", "").lower() == "refresh":
+            self.refresh = a.get("content", "").partition("url=")[2]
+        if tag in ("a", "img", "iframe", "video", "audio", "source", "embed", "object"):
+            target = a.get("href") or a.get("src") or a.get("data")
+            if target and not EXTERNAL_RE.match(target):
+                self.links.append((target, self.getpos()[0], self.article))
+
+    def handle_endtag(self, tag):
+        if tag == "article":
+            self.article = False
+
+
+def check_site(v, directory):
+    """Audit the generated static site locally, without following external URLs."""
+    root = Path(directory).expanduser()
+    if not root.is_dir():
+        sys.exit(f"kb: build directory not found: {root}")
+    files = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
+    outputs = {r: path_slug(r) + (".html" if r in v.docs else "") for r in v.files}
+    pages, issues = {}, []
+    for rel, output in outputs.items():
+        if output not in files:
+            issues.append(Issue("ERROR", "missing-output", rel, 0, output))
+        elif rel in v.docs:
+            pages[output] = PublishedPage(root / output)
+        elif (root / output).read_bytes() != (v.root / rel).read_bytes():
+            issues.append(Issue("ERROR", "asset-changed", rel, 0, output))
+
+    def resolve(page, target):
+        url = urllib.parse.urlsplit(urllib.parse.urljoin("/" + page, target))
+        dest = urllib.parse.unquote(url.path.lstrip("/"))
+        if not dest or dest.endswith("/"):
+            dest += "index"
+        if dest not in files:
+            dest += ".html"
+        return dest, urllib.parse.unquote(url.fragment)
+
+    checked = anchors = 0
+    article_links = {}
+    for rel, doc in v.docs.items():
+        output = outputs[rel]
+        if output not in pages:
+            continue
+        rendered = set()
+        for href, line, in_article in pages[output].links:
+            checked += 1
+            dest, anchor = resolve(output, href)
+            if in_article:
+                rendered.add(dest)
+            if dest not in files:
+                issues.append(Issue("ERROR", "site-link", rel, line, f"{href} -> {dest}"))
+            elif anchor and dest in pages:
+                anchors += 1
+                if anchor not in pages[dest].ids:
+                    issues.append(Issue("ERROR", "site-anchor", rel, line, href))
+        article_links[output] = rendered
+        for link in doc.links:
+            dest, _ = v.resolve(link.target, rel)
+            if (link.kind != "ref" and dest in outputs and dest != rel
+                    and outputs[dest] not in rendered):
+                issues.append(Issue("ERROR", "not-rendered", rel, link.line, link.raw))
+
+    # Sidebar links and generated backlinks can hide a missing index entry.
+    # Walk the rendered articles alone, starting from the actual home page.
+    reached = set()
+    todo = ["index.html"]
+    while todo:
+        page = todo.pop()
+        if page in reached:
+            continue
+        reached.add(page)
+        todo.extend(article_links.get(page, set()) - reached)
+    for rel, output in outputs.items():
+        if output in files and output not in reached:
+            issues.append(Issue("ERROR", "site-unreachable", rel, 0,
+                                "no path from the home page through article links"))
+
+    for slug, owners in v.redirects.items():
+        rel = min(owners)
+        output = slug + ".html"
+        page = PublishedPage(root / output) if output in files else None
+        if (not page or not page.canonical or page.canonical != page.refresh
+                or resolve(output, page.canonical)[0] != outputs[rel]):
+            issues.append(Issue("ERROR", "bad-redirect", rel, 0, output))
+    n_reached = len(set(outputs.values()) & reached & files)
+    print(f"Site: {len(pages)} pages, {checked} local links, {anchors} fragments, "
+          f"{len(v.redirects)} redirects, {len(v.files) - len(v.docs)} assets, "
+          f"{n_reached}/{len(outputs)} reachable from home")
+    return issues
+
+
 # --------------------------------------------------------------------------
 # snapshot / loss check
 # --------------------------------------------------------------------------
@@ -647,13 +841,10 @@ def make_snapshot(v):
             d = v.docs[rel]
             files[rel] = {"sha": sha(d.text), "family": d.family, "atoms": d.atoms()}
         else:
-            try:
-                st = (v.root / rel).stat()
-                files[rel] = {"size": st.st_size}
-            except OSError:
-                pass
+            data = (v.root / rel).read_bytes()
+            files[rel] = {"size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
     return {
-        "version": 1,
+        "version": 2,
         "root": str(v.root),
         "created": _dt.datetime.now().isoformat(timespec="seconds"),
         "issues": sorted({i.key for i in run_checks(v)}),
@@ -666,7 +857,30 @@ def loss_report(v, snap):
     old = snap["files"]
     cur_sha = {rel: sha(d.text) for rel, d in v.docs.items()}
     changed = [r for r, info in old.items() if "sha" in info and cur_sha.get(r) != info["sha"]]
-    removed_assets = [r for r, info in old.items() if "sha" not in info and r not in v.files]
+    removed_assets, changed_assets = [], []
+    renamed_assets = {}
+    assets_by_hash = defaultdict(list)
+    unchanged_assets = set()
+    for r in v.files:
+        if r in v.docs:
+            continue
+        digest = hashlib.sha256((v.root / r).read_bytes()).hexdigest()
+        # Reserve unchanged files first. A second copy cannot account for
+        # both its own original and an identical file that went missing.
+        if r in old and old[r].get("sha256", digest) == digest:
+            unchanged_assets.add(r)
+        else:
+            assets_by_hash[digest].append(r)
+    for r, info in old.items():
+        if "sha" in info or r in unchanged_assets:
+            continue
+        candidates = assets_by_hash.get(info.get("sha256"), [])
+        if candidates:
+            renamed_assets[r] = candidates.pop()
+        elif r in v.files:
+            changed_assets.append(r)
+        else:
+            removed_assets.append(r)
     new = [r for r in v.docs if r not in old]
     touched = set(r for r in changed if r in v.docs) | set(new)
     norm_all = {rel: norm_ws(d.text) for rel, d in v.docs.items()}
@@ -687,6 +901,13 @@ def loss_report(v, snap):
         for l in d.links:
             if l.embed and l.target:
                 cur_embeds.add(posixpath.basename(urllib.parse.unquote(l.target)))
+    # A case change to an attachment reference is safe only when the file
+    # survived the move. Never case-fold commands, flags, numbers or URLs.
+    case_renames = set()
+    for previous, current in renamed_assets.items():
+        was = posixpath.basename(previous)
+        if was.lower() == posixpath.basename(current):
+            case_renames.update((was, posixpath.splitext(was)[0]))
     lost, moved_headings, mermaid = {}, {}, {}
     for rel in sorted(changed):
         info = old[rel]
@@ -701,9 +922,11 @@ def loss_report(v, snap):
             for a in atoms.get(kind, []):
                 if a in sp:
                     continue
+                if kind == "icode" and a in case_renames and a.lower() in sp:
+                    continue
                 miss.append((kind, a))
         for e in atoms.get("embed", []):
-            if e not in cur_embeds:
+            if e not in cur_embeds and not (e in case_renames and e.lower() in cur_embeds):
                 miss.append(("image", e))
         if miss:
             lost[rel] = miss
@@ -721,6 +944,8 @@ def loss_report(v, snap):
         "changed": sorted(r for r in changed if r in v.docs),
         "removed": sorted(removed),
         "removed_assets": sorted(removed_assets),
+        "changed_assets": sorted(changed_assets),
+        "renamed_assets": renamed_assets,
         "new": sorted(new),
         "lost": lost,
         "headings_gone": moved_headings,
@@ -753,11 +978,11 @@ def cmd_map(v, args):
         docs = folders[f]
         idx = next((d for d in docs if d.name == "index"), None)
         en = sorted((d for d in docs if d.lang == "EN"), key=lambda d: d.name)
-        legacy = sorted((d for d in docs if d.lang is None and d.name != "index"), key=lambda d: d.name)
+        standalone = sorted((d for d in docs if d.lang is None and d.name != "index"), key=lambda d: d.name)
         head = "%s/" % f if f else "(root)"
         print("\n%s  index: %s  [%d EN notes%s]" % (
             head, ('"%s"' % note_title(idx)) if idx else "MISSING", len(en),
-            (", %d legacy" % len(legacy)) if legacy else ""))
+            (", %d standalone" % len(standalone)) if standalone else ""))
         if idx and args.sections:
             for h in idx.headings:
                 if h[1] == 2:
@@ -768,8 +993,8 @@ def cmd_map(v, args):
                 for h in d.headings:
                     if h[1] == 2:
                         print("      §%s" % h[2])
-        for d in legacy:
-            print("  %-48s %s (legacy, no _EN/_ZH)" % (d.name, note_title(d)))
+        for d in standalone:
+            print("  %-48s %s (standalone)" % (d.name, note_title(d)))
 
 
 def cmd_find(v, args):
@@ -810,9 +1035,14 @@ def cmd_find(v, args):
 
 
 def cmd_name(v, args):
-    """Note stems (checked as STEM_EN/STEM_ZH) or asset file names (with extension)."""
+    """Note stems (checked as stem_en/stem_zh) or asset file names (with extension)."""
     ok = True
+    redirects = {posixpath.basename(s): rels for s, rels in v.redirects.items()}
     for raw in args.names:
+        if raw.lower() != raw:
+            print("BAD   %s: use lowercase" % raw)
+            ok = False
+            continue
         ext = posixpath.splitext(raw)[1].lower()
         if ext and ext != ".md":
             if not NAME_RE.match(raw.replace(".", "_")):
@@ -820,27 +1050,28 @@ def cmd_name(v, args):
                 ok = False
                 continue
             key = path_slug(raw)
-            clash = sorted(set(v.by_name.get(key, []) + v.by_name_ci.get(key.lower(), [])))
+            clash = sorted(set(v.by_name_ci.get(key, [])) | set(redirects.get(key, [])))
             if clash:
                 print("TAKEN %s: %s" % (raw, ", ".join(clash)))
                 ok = False
             else:
                 print("FREE  %s" % raw)
             continue
-        stem = re.sub(r"(_EN|_ZH)?(\.md)?$", "", raw)
-        if not NAME_RE.match(stem):
-            print("BAD   %s: use letters, digits, '_' and '-' only" % stem)
+        stem = re.sub(r"(_en|_zh)?(\.md)?$", "", raw)
+        if not NAME_RE.fullmatch(stem) or stem == "index":
+            print("BAD   %s: use lowercase letters, digits, '_' and '-'. Reserve index for folders." % stem)
             ok = False
             continue
         clash = []
-        for sfx in ("_EN", "_ZH"):
+        for sfx in ("", "_en", "_zh"):
             key = path_slug(stem + sfx)
-            clash += v.by_name.get(key, []) + v.by_name_ci.get(key.lower(), [])
+            clash += v.by_name_ci.get(key, [])
+            clash.extend(redirects.get(key, []))
         if clash:
             print("TAKEN %s: %s" % (stem, ", ".join(sorted(set(clash)))))
             ok = False
         else:
-            print("FREE  %s  -> %s_EN.md / %s_ZH.md" % (stem, stem, stem))
+            print("FREE  %s  -> %s_en.md / %s_zh.md" % (stem, stem, stem))
     sys.exit(0 if ok else 1)
 
 
@@ -855,6 +1086,8 @@ def cmd_snapshot(v, args):
 
 def cmd_check(v, args):
     issues = run_checks(v)
+    if args.site:
+        issues.extend(check_site(v, args.site))
     snap = None
     if args.baseline:
         p = Path(os.path.expanduser(args.baseline))
@@ -903,8 +1136,15 @@ def cmd_check(v, args):
             print("    ~ %s" % r)
         for r in rep["removed"]:
             print("    - %s" % r)
+        for r, dest in sorted(rep["renamed_assets"].items()):
+            print("    = %s -> %s (identical asset)" % (r, dest))
+        for r in rep["changed_assets"]:
+            print("    ~ %s (asset changed, previous bytes missing)" % r)
+            lost_count += 1
         for r in rep["removed_assets"]:
             print("    - %s (asset)" % r)
+            if snap.get("version", 1) >= 2:
+                lost_count += 1
         if rep["lost"]:
             print("\nCONTENT LOST (present before, now in no note)")
             for rel, miss in rep["lost"].items():
@@ -946,11 +1186,12 @@ def main():
     p.add_argument("terms", nargs="+")
     p.add_argument("--limit", type=int, default=12)
     p.add_argument("--zh", action="store_true", help="include ZH notes")
-    p = sub.add_parser("name", help="check proposed note stems (no _EN/_ZH) or asset file names")
+    p = sub.add_parser("name", help="check proposed note stems (no _en/_zh) or asset file names")
     p.add_argument("names", nargs="+")
     p = sub.add_parser("snapshot", help="record state before editing")
     p.add_argument("--out", default=DEFAULT_SNAPSHOT)
     p = sub.add_parser("check", help="validate the vault")
+    p.add_argument("--site", metavar="DIR", help="also check built HTML, section IDs, redirects and assets")
     p.add_argument("--baseline", nargs="?", const=DEFAULT_SNAPSHOT, default=None,
                    help="snapshot to compare with (default path if given without value)")
     p.add_argument("--only", nargs="+", help="report issues only for these files")

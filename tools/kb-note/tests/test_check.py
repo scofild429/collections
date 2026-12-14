@@ -1,0 +1,108 @@
+"""Checks for local navigation, before/after inventories and Quartz output."""
+
+import contextlib
+import io
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import kb
+
+
+class CheckTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name) / "content"
+        self.site = Path(tmp.name) / "public"
+        self.topic = "computing/hpc/memory"
+        self.note = self.topic + "/cache.md"
+        self.asset = self.topic + "/latency.png"
+        self.index = self.topic + "/index.md"
+        for parent, child in (("", "computing"), ("computing", "computing/hpc"),
+                              ("computing/hpc", self.topic)):
+            self.write((parent + "/" if parent else "") + "index.md",
+                       f"---\ntitle: Index\n---\n\nChoose a subject.\n\n- [[{child}/index|Next]]\n")
+        self.write(self.index, "---\ntitle: Memory\n---\n\nRead about caches.\n\n- [[cache|Cache]]\n")
+        self.write(self.note, "---\ntitle: Cache\npermalink: old/former-cache\n---\n\n"
+                   f"[[{self.topic}/index|Memory]]\n\n## Latency\n\n![Plot](latency.png)\n")
+        self.write(self.asset, "original graph")
+        self.vault = kb.Vault(self.root)
+
+    def write(self, name, text, site=False):
+        path = (self.site if site else self.root) / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    def codes(self):
+        return {issue.code for issue in kb.run_checks(kb.Vault(self.root))}
+
+    def test_structure_and_navigation(self):
+        self.assertEqual(self.codes(), set())
+        self.write(self.index, "---\ntitle: Memory\n---\n\n- [[cache|Cache]]\n")
+        self.assertEqual(self.codes(), {"no-intro"})
+        self.write(self.index, "---\ntitle: Memory\n---\n\nRead about caches.\n")
+        self.write(self.note, "---\ntitle: Cache\n---\n\n![Plot](latency.png)\n")
+        self.assertEqual(self.codes(), {"not-in-index", "no-topic-link"})
+        self.write("computing/hpc/UPPER.md", "Too high.")
+        self.write(self.topic + "/extra/unnecessary.md", "Too deep.")
+        self.assertTrue({"uppercase-path", "wrong-depth", "too-deep", "no-index"} <= self.codes())
+
+    def test_check_does_not_confuse_examples_with_actual_links(self):
+        note = self.root / self.note
+        text = note.read_text() + "\n`[[unknown]]`\n\n```md\n[[unknown]]\n```\n"
+        self.write(self.note, text + "See [[#Latency]].\n")
+        self.assertEqual(self.codes(), set())
+        self.write(self.note, text + "See [[#Gone]] and [[unknown]].\n")
+        self.assertEqual(self.codes(), {"broken-anchor", "broken-link"})
+
+    def test_snapshot_matches_each_asset_once_and_reports_replacements(self):
+        snap = kb.make_snapshot(self.vault)
+        moved = self.topic + "/different.png"
+        (self.root / self.asset).rename(self.root / moved)
+        report = kb.loss_report(kb.Vault(self.root), snap)
+        self.assertEqual(report["renamed_assets"], {self.asset: moved})
+        self.assertFalse(report["removed_assets"])
+        self.write(self.asset, "original graph")
+        duplicate = kb.make_snapshot(kb.Vault(self.root))
+        (self.root / moved).unlink()
+        report = kb.loss_report(kb.Vault(self.root), duplicate)
+        self.assertEqual(report["removed_assets"], [moved])
+        self.write(self.asset, "changed bytes")
+        report = kb.loss_report(kb.Vault(self.root), snap)
+        self.assertEqual(report["changed_assets"], [self.asset])
+
+    def site_codes(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            return {issue.code for issue in kb.check_site(self.vault, self.site)}
+
+    def test_real_html_targets_ids_redirects_and_copied_assets(self):
+        for rel in self.vault.docs:
+            path = rel.removesuffix(".md") + ".html"
+            if rel == self.index:
+                body = '<a href="cache#latency">Cache</a>'
+            elif rel == self.note:
+                body = '<a href="./">Memory</a><h2 id="latency">Latency</h2><img src="latency.png">'
+            else:
+                child = self.vault.docs[rel].links[0].target.removesuffix("index")
+                body = f'<a href="/{child}">Next</a>'
+            self.write(path, f"<article>{body}</article>", site=True)
+        self.write(self.asset, "original graph", site=True)
+        url = "../" + self.note.removesuffix(".md")
+        self.write("old/former-cache.html", f'<link rel="canonical" href="{url}">'
+                   f'<meta http-equiv="refresh" content="0;url={url}">', site=True)
+        self.assertEqual(self.site_codes(), set())
+        self.write(self.topic + "/index.html", '<article><a href="cache#gone">Cache</a></article>', site=True)
+        self.assertEqual(self.site_codes(), {"site-anchor"})
+        self.write("old/former-cache.html", "<p>Not a redirect</p>", site=True)
+        self.write(self.asset, "changed", site=True)
+        self.write("index.html", '<nav><a href="/computing/">Sidebar</a></nav>'
+                   '<article><a href="/absent">Missing</a></article>', site=True)
+        self.assertEqual(self.site_codes(), {"site-anchor", "bad-redirect", "asset-changed",
+                                             "site-link", "not-rendered", "site-unreachable"})
+
+
+if __name__ == "__main__":
+    unittest.main()

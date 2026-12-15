@@ -6,22 +6,22 @@ permalink: infra/ssh_freeipa_and_kubernetes/freeipa_users_groups_and_policy_zh
 
 [[freeipa-users-groups-and-policy_en|VI-E-06 English]] · [[security/freeipa/index|VI-E FreeIPA]] · [[identity-and-pki-overview_zh|VI-A-01 身份与 PKI 总览]]
 
-本篇管理 IdM 中的身份（用户、组、主机）以及决定它们能做什么的策略：密码策略、基于主机的访问控制（HBAC）、sudo 规则、委派管理、双因素认证、ID 视图和 ID 范围。这里的一切都存放在 LDAP 中并复制到每台服务器；已注册的客户端通过 SSSD 获取它们（见[[freeipa-client-enrollment_zh|VI-E-05 客户端注册]]）。示例使用持有票据（`kinit alice-adm`）的 `ipa` 命令行；Web UI 提供同样的操作。
+这一篇讲怎样管理 IdM 里的账号（用户、组、机器），以及决定它们能做什么的规则：密码规则、每个人能登录哪些机器（基于主机的访问控制，**HBAC**）、sudo 规则、分派管理权限、双因素登录、ID 视图和 ID 范围。这里的一切都存在 LDAP 里，并复制到每台服务器；加入域的机器通过 SSSD 拿到它们（[[freeipa-client-enrollment_zh|VI-E-05 客户端注册]]）。例子用的是带着票据（`kinit alice-adm`）的 `ipa` 命令；网页界面也能做同样的事。
 
 > [!tip] 一个选项的多个值
-> `ipa` 不会按逗号拆分：`--users=alice,bob` 表示一个名叫 "alice,bob" 的用户。请重复该选项（`--users=alice --users=bob`）或使用 bash 花括号（`--users={alice,bob}`）。
+> `ipa` 不按逗号拆开：`--users=alice,bob` 的意思是一个叫“alice,bob”的用户。把选项重复写（`--users=alice --users=bob`），或者用 bash 的花括号（`--users={alice,bob}`）。
 
 ## 1. 对象，以及一次登录如何被裁决
 
-| 对象 | 是什么 | 谁使用 |
+| 对象 | 是什么 | 谁用它 |
 |---|---|---|
-| 用户 | 带 UID/GID、Kerberos 主体 `alice@IDM.EXAMPLE.COM`、可选 SSH 密钥和 OTP 令牌的账户 | 一切 |
-| 组 | POSIX 组（有 GID）、非 POSIX 组（仅用于授权）或外部组（存放 AD SID） | 文件权限、HBAC、sudo、应用 |
-| 主机 / 主机组 | 已注册的机器；主机组把它们归在一起 | HBAC、sudo、automount、CA ACL |
-| 服务 | 主机上某个服务的 Kerberos 主体（`HTTP/web01…`） | keytab、证书 |
-| HBAC 规则 | 谁可以通过哪些 PAM 服务登录哪些主机 | 每台客户端上的 SSSD |
-| sudo 规则 | 谁可以在哪些主机上以谁的身份运行哪些命令 | 每台客户端上的 SSSD + sudo |
-| 角色 | 委派的 IdM 管理权限 | IdM 框架 |
+| 用户 | 一个账号，带 UID/GID、Kerberos 名字 `alice@IDM.EXAMPLE.COM`，可以有 SSH 密钥和一次性验证码（OTP）令牌 | 所有东西 |
+| 组 | POSIX 组（有 GID）、非 POSIX 组（只用于权限）或外部组（装着 AD SID） | 文件权限、HBAC、sudo、应用 |
+| 主机 / 主机组 | 加入了域的机器；主机组把它们归到一起 | HBAC、sudo、automount、CA ACL |
+| 服务 | 一台机器上某个服务的 Kerberos 名字（`HTTP/web01…`） | keytab、证书 |
+| HBAC 规则 | 谁可以通过哪些 PAM 服务登录哪些机器 | 每台客户端上的 SSSD |
+| sudo 规则 | 谁可以在哪些机器上以谁的身份运行哪些命令 | 每台客户端上的 SSSD + sudo |
+| 角色 | 交给某个人的 IdM 管理权限 | IdM 自己 |
 
 ```mermaid
 flowchart LR
@@ -50,9 +50,9 @@ ipa stageuser-add bob --first=Bob --last=Jones && ipa stageuser-activate bob   #
 ipa user-find --in-groups=hpc-users --all
 ```
 
-- **暂存用户**（`cn=staged users`）可以由外部预置系统通过 LDAP 创建，之后再激活。
-- **保留的用户**保持其 UID 和历史，因此他们拥有的文件仍能对应到人。
-- 锁定计数器按服务器单独保存（见[[freeipa-replicas-and-topology_zh#1. 哪些会复制，哪些不会|VI-E-04 复制]]）。
+- **暂存用户**（stage users，`cn=staged users`）可以由外部的账号系统通过 LDAP 建好，以后再打开，就像新员工的账号在等他们上班的第一天。
+- **保留用户**（preserved users）留着自己的 UID 和历史，所以你仍然分得清哪些文件是谁的。
+- 锁定计数器在每台服务器上分开记（[[freeipa-replicas-and-topology_zh#1. 哪些会复制，哪些不会|VI-E-04 复制]]）。
 
 ## 3. 组
 
@@ -65,9 +65,9 @@ ipa group-add-member-manager hpc-users --users=carol      # carol 可以管理�
 ipa group-show hpc-users
 ```
 
-成员关系在 LDAP 中怎样存储（`member` 和 `memberOf`）、嵌套组以及组的一般类型，见[[ldap-users-and-groups_zh#2. 成员关系是引用|VI-G-16 LDAP 的用户与组第 2 至 5 节]]。
+成员关系在 LDAP 里怎样存（`member` 和 `memberOf`）、组里套组，以及组的一般种类，见[[ldap-users-and-groups_zh#2. 成员关系是引用|VI-G-15 LDAP 的用户与组第 2 至 5 节]]。
 
-**自动成员**（automember）按属性把新条目放入组：
+**自动成员**（automember）按新条目的属性把它们放进组：
 
 ```bash
 ipa automember-add --type=group hpc-users
@@ -77,7 +77,7 @@ ipa automember-add-condition --type=hostgroup compute --key=fqdn --inclusive-reg
 ipa automember-rebuild --type=hostgroup --hosts=node01.idm.example.com   # 应用到已有条目
 ```
 
-Kubernetes 节点主机组正是这样做的（见[[freeipa-client-enrollment_zh#3.3 IdM 对象（只需一次）|VI-E-05 客户端注册第 3.3 节]]）。
+Kubernetes 节点的主机组用的正是这个（[[freeipa-client-enrollment_zh#3.3 IdM 对象（只需一次）|VI-E-05 客户端注册第 3.3 节]]）。
 
 ## 4. 主机与主机组
 
@@ -99,17 +99,17 @@ ipa pwpolicy-add admins --priority=1 --minlength=16 --maxlife=180     # 针对�
 ipa pwpolicy-find
 ```
 
-- 用户属于多个带策略的组时，**优先级数字最小**的策略生效。
-- 额外的检查（`--maxrepeat`、`--maxsequence`、`--dictcheck`、`--usercheck`）使用 libpwquality。
-- 到期日期在设置密码时计算，所以要在创建用户之前设定策略。
-- 密码到期通知工具（`ipa-client-epn` 软件包、`ipa-epn.timer`）会在密码到期前给用户发邮件。
-- 策略由 LDAP 和 Kerberos 共同执行（见 [[freeipa-ldap-and-kerberos_zh|VI-E-07 LDAP 与 Kerberos]]）。
+- 用户在好几个带规则的组里时，**优先级数字最小**的那条规则算数。
+- 额外的检查（`--maxrepeat`、`--maxsequence`、`--dictcheck`、`--usercheck`）用的是 libpwquality。
+- 到期日是在设置密码时算出来的，所以要在建用户之前定好规则。
+- 密码到期提醒工具（`ipa-client-epn` 软件包、`ipa-epn.timer`）会在用户密码过期前给他们发邮件。
+- LDAP 和 Kerberos 一起执行这些规则（ [[freeipa-ldap-and-kerberos_zh|VI-E-07 LDAP 与 Kerberos]]）。
 
 ## 6. 基于主机的访问控制（HBAC）
 
-HBAC 决定**谁可以通过哪些服务登录哪些主机**（`sshd`、`login`、`sudo`、`su`、`gdm` …）。SSSD 在客户端上、在 PAM 的 *account* 步骤中评估这些规则。
+HBAC 决定**谁可以通过哪些服务登录哪些机器**（`sshd`、`login`、`sudo`、`su`、`gdm` …）。可以把它当成每台机器的宾客名单。SSSD 在客户端上、在 PAM 的 *account* 步骤里检查这些规则。
 
-我们的域安装时使用了 `--no-hbac-allow`，因此在有规则允许之前没有人能登录；`allow_admins` 规则在第一天就已创建（见[[freeipa-server-installation_zh#6. 第一天的设置|VI-E-03 服务器安装第 6 节]]）。不带该选项安装的域会有 `allow_all`，允许所有人登录所有地方：按第 4 步替换它。
+我们的域装的时候用了 `--no-hbac-allow`，所以在有规则允许之前，谁也登录不了；`allow_admins` 规则在第一天就建好了（[[freeipa-server-installation_zh#6. 第一天的设置|VI-E-03 服务器安装第 6 节]]）。不带这个选项装的域会有 `allow_all`，让所有人进所有地方：按第 4 步换掉它。
 
 ```bash
 # 1. 管理员可登录所有地方（第一天的规则）
@@ -131,12 +131,12 @@ ipa hbacrule-disable allow_all
 ```
 
 - 自定义服务：`ipa hbacsvc-add myapp`、`ipa hbacsvcgroup-add …`。
-- 保持 `allow_systemd-user` 启用：它让 `systemd --user` 会话能够启动。
-- 在客户端上，`sudo sssctl user-checks alice` 显示 SSSD 的视角，包括 HBAC 的裁决。
+- 让 `allow_systemd-user` 一直开着：有了它，`systemd --user` 会话才能启动。
+- 在客户端上，`sudo sssctl user-checks alice` 会显示 SSSD 看到了什么，包括 HBAC 的决定。
 
 ## 7. sudo 规则
 
-sudo 规则由 SSSD 传递给客户端。
+SSSD 把 sudo 规则送到客户端。
 
 ```bash
 ipa sudocmd-add /usr/bin/systemctl
@@ -152,12 +152,12 @@ ipa sudorule-add-user admins_all --groups=admins
 sudo -l
 ```
 
-- 只有当 **HBAC 也允许该用户在该主机上使用 `sudo` 服务**时，sudo 规则才生效。
-- 有效期窗口：`ipa sudorule-mod slurm_ops --setattr sudonotafter=20271231235959Z`。
+- 只有 **HBAC 也允许这个用户在这台机器上用 `sudo` 服务**时，sudo 规则才管用。
+- 带结束日期的规则：`ipa sudorule-mod slurm_ops --setattr sudonotafter=20271231235959Z`。
 
 ## 8. 委派管理（RBAC）
 
-链条是 *权限*（一条 LDAP ACI）→ *特权*（一组权限）→ *角色*（一组特权）。角色可以分配给用户、组、主机、主机组、服务或系统账户。
+这条链是 *权限*（permission，一条 LDAP 访问规则，ACI）→ *特权*（privilege，一组权限）→ *角色*（role，一组特权）。角色可以给用户、组、机器、主机组、服务或系统账号。这就像一个职位，配着一串钥匙。
 
 ```bash
 ipa role-find                                               # 内置角色：helpdesk、User Administrator 等
@@ -167,9 +167,9 @@ ipa privilege-find
 ipa permission-find --right=write --type=user
 ```
 
-- 自助服务规则（`ipa selfservice-*`）控制用户可以编辑自己条目中的哪些属性。
-- 委派规则（`ipa delegation-*`）让一个组的成员编辑另一个组成员的属性。
-- `admins` 组和 `ipaservers` 主机组的成员拥有（几乎）完全的控制权：两者都要保持精简。
+- 自助规则（`ipa selfservice-*`）控制用户能改自己的哪些资料。
+- 委派规则（`ipa delegation-*`）让一个组的成员改另一个组的资料。
+- 在 `admins` 组或 `ipaservers` 主机组里，就有（几乎）全部的控制权：两个都要保持很小。
 
 ## 9. 双因素、通行密钥与外部身份提供者
 
@@ -190,14 +190,14 @@ ipa idp-add keycloak --provider=keycloak --org=main --base-url=keycloak.example.
 ipa user-mod alice --user-auth-type=idp --idp=keycloak --idp-user-id=alice@example.com
 ```
 
-- 列出多种类型（`--user-auth-type=password --user-auth-type=otp`）时，用户可以任选其一。
-- 至少要求 `admins` 组使用 OTP；应急用的 `admin` 账户密码离线保存。
-- Rocky 10.2+ 可以在 GDM 登录界面上提供多种认证机制供选择（技术预览）。
-- 反方向的关系（Keycloak *从* IdM 联合用户）见 [[sso-and-keycloak_zh|VI-H-02 SSO 与 Keycloak]]。
+- 列出好几种类型（`--user-auth-type=password --user-auth-type=otp`）时，用户可以任选一种。
+- 至少要求 `admins` 组用一次性验证码；应急用的 `admin` 账号的密码离线保存。
+- Rocky 10.2+ 可以在 GDM 登录界面上给出几种登录方式供选择（技术预览）。
+- Keycloak 和 IdM 反过来怎样配合（Keycloak *从* IdM 拉用户），见 [[sso-and-keycloak_zh|VI-H-02 SSO 与 Keycloak]]。
 
 ## 10. ID 视图
 
-ID 视图为特定主机或主机组覆盖 POSIX 属性（UID、GID、shell、主目录、登录名），而不修改用户条目本身。适用于 UID 固定的旧系统。
+ID 视图在指定的机器或主机组上替换 POSIX 资料（UID、GID、shell、家目录、登录名），而不改用户条目本身。对 UID 固定的老系统很方便。
 
 ```bash
 ipa idview-add legacy-nfs
@@ -216,6 +216,6 @@ sudo ipa-idrange-fix                 # 找出不在任何范围内的用户/组�
 ipa subid-generate --owner=alice     # 用于无 root Podman 的从属 UID/GID
 ```
 
-- 我们的范围是 `1000000`–`1199999`（见[[freeipa-overview-and-planning_zh#5.1 安装程序设置（ipa-server-install 选项）|VI-E-01 参数表]]）。它不得与本地 UID、其他目录或共享存储上现有文件的属主重叠。
-- 服务器在第一次创建条目时获得它那一份范围（DNA 范围）。移除唯一拥有 DNA 范围的服务器之前，先在另一台服务器上创建一个测试用户。
-- UID 最大可到 2³²−2，但必须先执行 `ipa config-mod --addattr ipaconfigstring=SubID:Disable` 并删除从属 ID 范围：否则 32 位空间的上半部分保留给从属 ID。
+- 我们的范围是 `1000000`–`1199999`（[[freeipa-overview-and-planning_zh#5.1 安装程序设置（ipa-server-install 选项）|VI-E-01 参数表]]）。它不能和本地 UID、其他目录，或共享存储上已有文件的主人重叠。
+- 一台服务器在第一次建条目时拿到它那一份范围（DNA 范围）。要移除唯一一台有 DNA 范围的服务器之前，先在另一台服务器上建一个测试用户。
+- UID 最大可以到 2³²−2，但得先运行 `ipa config-mod --addattr ipaconfigstring=SubID:Disable` 并删掉从属 ID 范围：不然 32 位空间的上半部分是留给从属 ID 的。

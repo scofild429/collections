@@ -1,16 +1,16 @@
 ---
-title: "VI-G-25 Linux 接入 LDAP"
+title: "VI-G-24 Linux 接入 LDAP"
 unlisted: true
 permalink: ldap/ldap_linux_integration_zh
 ---
 
-[[ldap-linux-integration_en|VI-G-25 English]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_zh|VI-G-01 LDAP 总览]]
+[[ldap-linux-integration_en|VI-G-24 English]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_zh|VI-G-01 LDAP 总览]]
 
-Linux 服务器可以从服务 Windows 的同一个目录里拿到账号、组、sudo 规则和 SSH 公钥。本篇讲用户条目上 Linux 需要的属性、sudo 规则怎样存进目录、SSSD 做什么、怎样配置它，以及怎样检查是否生效。Unix 账号从 NIS 到 LDAP、再到 SSSD 的演进见[[ldap-history_zh#5. Unix 与 Linux 账号的演进|VI-G-03 历史 §5]]。
+Linux 服务器可以从 Windows 电脑用的同一个目录里拿到用户账号、组、sudo 规则和 SSH 密钥，这样每个人到哪里都只有一个账号。这一篇讲 Linux 需要用户条目里有什么、sudo 规则怎样存在目录里、**SSSD** 做什么、怎样设置它，以及怎样检查它是否管用。Unix 账号怎样从 NIS 走到 LDAP 和 SSSD，见[[ldap-history_zh#5. Unix 与 Linux 账号的演进|VI-G-03 历史 §5]]。
 
 ## 1. 用户条目上的 POSIX 属性
 
-同一个条目可以同时服务 Windows 和 Linux。给用户条目加上 `posixAccount`（RFC 2307）和 `ldapPublicKey` 两个类，Linux 就能从目录拿到登录所需的一切：
+同一个条目可以同时给 Windows 和 Linux 用。给用户条目加上 `posixAccount`（RFC 2307）和 `ldapPublicKey` 两个类，Linux 就拿到了让这个人登录所需的一切：
 
 ```text
 dn: uid=zhangsan,ou=People,dc=example,dc=com
@@ -27,17 +27,17 @@ loginShell: /bin/bash
 sshPublicKey: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKq… zhangsan@laptop
 ```
 
-| 属性 | 用途 |
+| 属性 | 用来做什么 |
 |---|---|
-| `uidNumber`、`gidNumber` | 数字形式的用户 ID 和主组 ID |
-| `homeDirectory`、`loginShell` | 家目录和登录 shell |
-| `sshPublicKey` | SSH 公钥，由 sshd 的 `AuthorizedKeysCommand` 配合 `sss_ssh_authorizedkeys` 读取 |
+| `uidNumber`、`gidNumber` | 用户的 ID 号和主组的 ID 号 |
+| `homeDirectory`、`loginShell` | 家目录，以及他们拿到的命令行程序（shell） |
+| `sshPublicKey` | SSH 公钥。SSH 服务器通过 `AuthorizedKeysCommand` 配合 `sss_ssh_authorizedkeys` 读取它 |
 
-给 Linux 用的组通常是带 `gidNumber` 的 `posixGroup` 条目（见[[ldap-users-and-groups_zh#4. 五种常见的组|VI-G-16 用户与组 §4]]）。
+给 Linux 用的组通常是带 `gidNumber` 的 `posixGroup` 条目（见[[ldap-users-and-groups_zh#4. 五种常见的组|VI-G-15 用户与组 §4]]）。
 
 ## 2. 目录里的 sudo 规则
 
-sudo 规则也可以放进目录，用 `sudoRole` 条目描述“谁能在哪些机器上运行什么命令”：
+sudo 规则（谁可以用管理员身份运行命令）也可以放在目录里。一个 `sudoRole` 条目写明谁可以在哪些机器上运行哪些命令：
 
 ```text
 dn: cn=ops-restart,ou=SUDOers,dc=example,dc=com
@@ -57,7 +57,7 @@ sudoCommand: /usr/bin/systemctl restart *
 
 ## 3. SSSD 的作用
 
-Linux 程序通过两套接口和账号打交道：NSS 负责“查”，比如把用户名变成 UID；PAM 负责“验”，比如 sshd 校验密码。SSSD 实现了这两套接口，后面连 LDAP、Kerberos 或 AD，并把结果缓存在本地，目录暂时连不上时也能登录。
+Linux 程序通过两扇门和账号打交道。**NSS** 负责查，比如把用户名变成用户 ID 号。**PAM** 负责验，比如 SSH 服务器检查密码。SSSD 站在这两扇门后面，去问 LDAP、Kerberos 或 AD，并在本地留一份答案的副本，所以目录连不上时人们照样能登录。
 
 ```mermaid
 flowchart LR
@@ -68,11 +68,11 @@ flowchart LR
   S --> B["LDAP、Kerberos 或 AD"]
 ```
 
-NSS、PAM 和 SSSD 怎样回答登录的每一步、缓存和离线登录怎样工作、登录被拒时查什么，以 FreeIPA 域为例在 [[linux-identity-sssd-nss-pam_zh|VI-I-01 Linux 身份：SSSD、NSS 与 PAM]] 中详细讲解。
+NSS、PAM 和 SSSD 怎样回答登录的每一步、本地副本和离线登录怎样工作、登录被拒时查什么，以 FreeIPA 域为例在 [[linux-identity-sssd-nss-pam_zh|VI-I-01 Linux 身份：SSSD、NSS 与 PAM]] 中详细讲解。
 
 ## 4. 配置 SSSD
 
-接 AD 时通常用 `realm join` 加入域，SSSD 会自动配置成 `id_provider = ad`；接 OpenLDAP 或 389 DS 时手写配置：
+接 AD 时，用 `realm join` 加入域，SSSD 会自己设置成 `id_provider = ad`。接 OpenLDAP 或 389 DS 时，手写设置：
 
 ```ini
 # /etc/sssd/sssd.conf，权限必须是 600
@@ -94,11 +94,11 @@ ldap_access_filter = (memberOf=cn=linux-users,ou=Groups,dc=example,dc=com)
 cache_credentials = true
 ```
 
-| 配置项 | 决定什么 |
+| 设置 | 决定什么 |
 |---|---|
-| `ldap_schema` | 组成员怎么存：`rfc2307` 用 `memberUid` 存用户名，`rfc2307bis` 用 `member` 存 DN |
-| `ldap_access_filter` | 谁能登录：这里只让 linux-users 组的人登录 |
-| `cache_credentials` | 目录连不上时，能否凭缓存继续登录 |
+| `ldap_schema` | 组成员怎么存：`rfc2307` 在 `memberUid` 里存用户名，`rfc2307bis` 在 `member` 里存条目的完整名字（DN） |
+| `ldap_access_filter` | 谁能登录：这里只有 linux-users 组的成员 |
+| `cache_credentials` | 目录连不上时，能不能靠本地副本继续登录 |
 
 ## 5. 检查是否生效
 

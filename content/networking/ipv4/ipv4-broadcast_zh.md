@@ -6,29 +6,29 @@ permalink: network/ipv4_broadcast_zh
 
 [[ipv4-broadcast_en|IV-B-03 English]] · [[networking/ipv4/index|IV-B IPv4 编址]] · [[network-overview_zh|IV-A-01 网络总览]]
 
-本篇说明广播用来做什么、二层广播与 IPv4 广播的区别、广播能传多远，以及哪些协议依赖广播。子网广播地址的计算见[[ipv4-subnetting-and-cidr_zh#5. 更多网络地址与广播地址的例子|IV-B-02 子网划分第 5 节]]。IPv6 没有广播，改用组播。
+**广播**（broadcast）是一条同时发给本地网络上所有设备的消息，就像办公室喇叭里的通知。这一篇讲广播用来做什么、硬件层（第 2 层）广播和 IPv4 广播有什么不同、广播能传多远，以及哪些协议靠它。子网广播地址的计算见[[ipv4-subnetting-and-cidr_zh#5. 更多网络地址与广播地址的例子|IV-B-02 子网划分第 5 节]]。IPv6 没有广播；它改用组播（发给一组人的消息）。
 
 ## 1. 广播解决什么问题
 
 | 交付方式 | 发给谁 |
 |---|---|
-| Unicast（单播） | 单个目的地址 |
-| Multicast（组播） | 某个接收组 |
-| Broadcast（广播） | 一个广播域内的所有接收者 |
+| Unicast（单播） | 一个目的地，像打一个电话 |
+| Multicast（组播） | 报了名的一组接收者，像一个邮件列表 |
+| Broadcast（广播） | **广播域**（广播能传到的范围）里的每一个人，像喇叭里的通知 |
 
-广播常用于“我还不知道具体应该找谁，先在本地询问”。
+广播通常用于“我还不知道该问谁，所以先问问附近的每一个人”。
 
-广播意味着向整个范围发送，**不保证所有设备都会收到、处理或回应**。协议、设备状态、隔离策略和防火墙都会影响结果。
+广播发给整个范围，但 **不保证每台设备都会收到、读它或回答**。协议、设备的状态、隔离设置和防火墙都会起作用。
 
 ## 2. 二层广播与 IPv4 广播
 
 | 类型 | 目的地址例子 | 含义 |
 |---|---|---|
-| Ethernet 广播，L2 | `ff:ff:ff:ff:ff:ff` | 向同一二层广播域发送帧，通常局限于同一 VLAN |
-| IPv4 子网定向广播，L3 | `192.168.1.255`，对应 `/24` | 向指定 IPv4 子网广播 |
-| IPv4 有限广播，L3 | `255.255.255.255` | 向本地链路广播，路由器不转发 |
+| Ethernet 广播，L2 | `ff:ff:ff:ff:ff:ff` | 发给整个本地网络的帧，通常只在一个 VLAN 里 |
+| IPv4 定向（子网）广播，L3 | `192.168.1.255`，对应 `/24` | 发给某一个 IPv4 子网的广播 |
+| IPv4 有限广播，L3 | `255.255.255.255` | 只在本地网络上的广播；路由器永远不转发它 |
 
-在 Linux 上，`ip -4 addr` 输出中 `brd` 后面就是接口的子网定向广播地址，见[[linux-network-troubleshooting_zh#2. 一个只读观察练习|IV-J-01 排障第 2 节]]。
+在 Linux 上，`ip -4 addr` 在 `brd` 后面显示一个接口的子网广播地址，见[[linux-network-troubleshooting_zh#2. 一个只读观察练习|IV-J-01 排障第 2 节]]。
 
 ## 3. 广播能传多远
 
@@ -44,24 +44,24 @@ flowchart LR
     R -.->|广播到此为止| X["其他网络、互联网"]
 ```
 
-- Ethernet 广播只在自己的 VLAN 内泛洪，见 [[vlans-and-inter-vlan-routing_zh#1. VLAN 是什么|IV-G-01 VLAN 第 1 节]]和[[ethernet-switching-and-mac-tables_zh#3. 转发与泛洪|IV-C-04 交换第 3 节]]。
-- 普通 IP 路由不会把一个 VLAN 的 Ethernet 广播原样转发到另一个 VLAN。
-- IPv4 子网定向广播在路由器上应默认禁止转发，除非明确配置允许；有限广播则永远不转发。
+- Ethernet 广播会被复制到每个端口，但只在它自己的 VLAN 里，见 [[vlans-and-inter-vlan-routing_zh#1. VLAN 是什么|IV-G-01 VLAN 第 1 节]]和[[ethernet-switching-and-mac-tables_zh#3. 转发与泛洪|IV-C-04 交换第 3 节]]。
+- 普通的 IP 路由不会把一个 VLAN 的 Ethernet 广播带进另一个 VLAN。
+- 默认情况下，路由器不应该转发 IPv4 子网广播，除非有人专门设置让它转发；有限广播则永远不转发。
 
-因此，广播不是“向整个互联网发送”。参见 [RFC 919](https://www.rfc-editor.org/rfc/rfc919) 和 [RFC 2644](https://www.rfc-editor.org/rfc/rfc2644)。
+所以，广播从来不是“发给整个互联网”。参见 [RFC 919](https://www.rfc-editor.org/rfc/rfc919) 和 [RFC 2644](https://www.rfc-editor.org/rfc/rfc2644)。
 
 ## 4. 依赖广播的协议
 
 | 协议 | 为什么要广播 | 广播类型 | 详见 |
 |---|---|---|---|
-| ARP | 主机知道下一跳的 IPv4 地址，但不知道它的 MAC | Ethernet 广播，不是 IPv4 包 | [[arp-and-neighbor-table_zh#3. ARP 的作用范围\|IV-C-03 ARP 第 3 节]] |
-| DHCP 发现 | 主机刚接入网络、还没有地址，需要先在本地寻找 DHCP 服务器 | 初始发现使用广播 | [[host-network-configuration-and-dhcp_zh#3. DHCP：自动领取配置\|IV-F-01 主机配置第 3 节]] |
+| ARP | 电脑知道下一台设备的 IPv4 地址，但不知道它的硬件（MAC）地址 | Ethernet 广播；不是 IPv4 包 | [[arp-and-neighbor-table_zh#3. ARP 的作用范围\|IV-C-03 ARP 第 3 节]] |
+| DHCP 发现 | 一台刚接入网络的电脑还没有地址，得先在附近找一台 DHCP 服务器 | 第一声“有人在吗？”以广播发出 | [[host-network-configuration-and-dhcp_zh#3. DHCP：自动领取配置\|IV-F-01 主机配置第 3 节]] |
 
-由于广播只在本地，DHCP 服务器位于其他子网时需要中继，见 [[host-network-configuration-and-dhcp_zh#4. DHCP 中继|IV-F-01 DHCP 中继]]。
+因为广播只留在本地，在另一个子网里的 DHCP 服务器需要一个中间人（**中继**，relay），见 [[host-network-configuration-and-dhcp_zh#4. DHCP 中继|IV-F-01 DHCP 中继]]。
 
 ## 5. 易错点
 
-| 容易误解的说法 | 应如何理解 |
+| 常见的误解 | 实际是怎样 |
 |---|---|
-| “广播会发到整个网络甚至互联网” | 广播局限于本地广播域；路由器默认不转发广播 |
-| “收到广播的设备都会回应” | 只有协议适用的设备才回应；策略和防火墙也可能抑制回应 |
+| “广播会传到整个网络，甚至互联网” | 广播只留在本地广播域里；路由器默认不转发广播 |
+| “每台收到广播的设备都会回答” | 只有这条消息要找的设备才回答；设置和防火墙也可能把它挡住 |

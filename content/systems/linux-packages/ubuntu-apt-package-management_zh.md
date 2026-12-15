@@ -6,7 +6,7 @@ permalink: notes/linux_handbook/ubuntu_apt_package_management_zh
 
 [[ubuntu-apt-package-management_en|VII-D-01 English]] · [[systems/linux-packages/index|VII-D 软件包管理]] · [[linux-handbook-overview_zh|VII-A-01 Linux 手册]]
 
-本篇介绍在 Ubuntu 上用 APT 安装、查看和删除软件，以及 APT 报告锁错误或安装中途中断时怎么办。驱动有自己的工具：[[ubuntu-nvidia-drivers_zh|VII-C-02 NVIDIA 驱动]]。Python 命令行应用用 [[ubuntu-pipx-python-applications_zh|VII-D-02 pipx]] 安装。
+在 Ubuntu 上，大多数软件以 **软件包**（package）的形式来自一个在线目录，**APT** 就是用来安装、更新和删除它们的工具。可以把它想成一个在终端里用的应用商店。这一篇讲日常命令，以及 APT 说被锁住、或者安装中途中断时该怎么办。显卡驱动有自己的工具，见[[ubuntu-nvidia-drivers_zh|VII-C-02 NVIDIA 驱动]]。Python 命令行程序最好用 [[ubuntu-pipx-python-applications_zh|VII-D-02 pipx]] 安装。
 
 ## 1. 日常命令
 
@@ -24,15 +24,19 @@ sudo apt purge PACKAGE                   # 同时删除系统配置文件
 sudo apt autoremove                      # 删除不再需要的依赖
 ```
 
+**依赖**（dependency）是一个程序运行时需要的其他软件包。APT 会帮你装好依赖，`autoremove` 会清掉不再有任何程序用的依赖。
+
 ## 2. 锁错误
 
-*“Could not get lock /var/lib/dpkg/lock-frontend”* 表示另一个软件包操作正在运行，常常是自动更新程序（`unattended-upgrades`）或“软件”应用。等它完成；**绝不要删除锁文件**。
+*“Could not get lock /var/lib/dpkg/lock-frontend”* （拿不到锁）表示另一个安装或更新正在进行，常常是自动更新程序（`unattended-upgrades`）或“软件”应用。等它做完。**绝不要删除锁文件**，因为两个安装同时进行可能会弄坏系统。
 
 ```bash
 sudo lsof /var/lib/dpkg/lock-frontend    # 谁持有这把锁
 ```
 
 ## 3. 中断的安装与损坏的依赖
+
+如果安装中途被打断，比如系统崩溃或者终端被关掉，有些软件包就会只装了一半。先按流程图判断，然后依次运行这两条命令：
 
 ```mermaid
 flowchart TD

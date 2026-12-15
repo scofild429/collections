@@ -6,7 +6,7 @@ permalink: notes/linux_handbook/linux_processes_and_ports_zh
 
 [[linux-processes-and-ports_en|VII-E-04 English]] · [[systems/linux-shell/index|VII-E Linux 命令行]] · [[linux-handbook-overview_zh|VII-A-01 Linux 手册]]
 
-本篇介绍查找正在运行的进程、查找占用某个网络端口的进程，以及礼貌地或强制地结束进程。`kill` 背后的信号见 [[linux-ipc-mechanisms_zh#7. 信号|V-A-03 进程间通信 §7]]；整体的 CPU 和内存用量见 [[linux-memory-and-system-monitoring_zh|VII-A-03 内存与监视]]。
+**进程**（process）就是正在运行的程序。这一篇讲怎么找到一个进程、怎么查出哪个进程占着某个网络端口，以及怎么结束一个进程：先客气地请它退出，不行再强制。`kill` 发出的信号见 [[linux-ipc-mechanisms_zh#7. 信号|V-A-03 进程间通信 §7]]；整体的 CPU 和内存用量见 [[linux-memory-and-system-monitoring_zh|VII-A-03 内存与监视]]。
 
 ## 1. 查找进程
 
@@ -17,17 +17,21 @@ ps aux | grep '[m]ongo'                  # 同上；[m] 使 grep 不会匹配到
 
 ## 2. 哪个进程占用了端口
 
+**端口**（port）就像电脑上一扇扇编了号的门，网络数据从这些门进来。比如网站服务器通常在 80 号端口等待连接。同一时间只有一个程序能占用一个端口，所以看到 “address already in use”（地址已被占用），通常就是另一个进程已经占了它。
+
 ```bash
 sudo ss -ltnp                            # 正在监听的 TCP 端口及其进程
 sudo ss -ltnp 'sport = :80'              # 只看 80 端口
 sudo lsof -i :80                         # 谁在使用 80 端口
 ```
 
-端口是什么、TCP 端口和 UDP 端口有何不同，见[[network-building-blocks_zh#4. 端口、TCP 与 UDP|IV-A-02 网络基本组成第 4 节]]。
+端口的更多细节，以及 TCP 端口和 UDP 端口有什么不同，见 [[network-building-blocks_zh#4. 端口、TCP 与 UDP|IV-A-02 网络基本组成第 4 节]]。
 
 ## 3. 结束进程
 
+每个进程都有一个编号，叫 **PID**（进程号）。上面的命令都会显示它。
+
 | 命令 | 信号 | 效果 |
 |---|---|---|
-| `kill PID` | SIGTERM | 礼貌地请求退出；程序可以做清理 |
-| `kill -9 PID` | SIGKILL | 强制结束；最后手段，不做清理 |
+| `kill PID` | SIGTERM | 请程序停下，它可以先保存、收拾好再退出 |
+| `kill -9 PID` | SIGKILL | 立刻结束，不给它收拾的机会；只在别无办法时用 |

@@ -5,11 +5,11 @@ permalink: ai/llm_training/llm_flashattention_and_online_softmax_en
 
 [[llm-flashattention-and-online-softmax_zh|I-B-06 中文版]] · [[artificial-intelligence/llm-training/index|I-B LLM training]] · [[llm-training-overview_en|I-B-01 LLM Training Overview]]
 
-Attention applies a softmax to each row of scores, and a naive implementation needs the whole row, and the whole attention matrix, in memory. This note shows how softmax can be computed block by block from small running summaries (online softmax), and how the same identity lets FlashAttention compute exact attention in tiles. The arithmetic precision of the matrix products is covered in [[llm-tensor-cores-and-mixed-precision_en|I-B-07 Tensor Cores and Mixed Precision]].
+Attention gives each token a row of scores, one for every other token. **Softmax** turns each row of scores into weights that are all positive and add up to 1. Done the simple way, that needs the whole row, and in fact the whole table of scores (the attention matrix), in memory at once. For long texts the table gets huge. This page shows how softmax can be worked out piece by piece, keeping only a couple of running numbers (**online softmax**), and how the same trick lets **FlashAttention** compute exactly the same attention in small tiles. How precise the underlying multiplications are is covered in [[llm-tensor-cores-and-mixed-precision_en|I-B-07 Tensor Cores and Mixed Precision]].
 
 ## 1. Stable softmax
 
-Ordinary softmax is $p_i=e^{x_i}/\sum_j e^{x_j}$. Exponentiating directly can overflow. Subtracting the maximum gives the mathematically equivalent stable form
+Ordinary softmax is $p_i=e^{x_i}/\sum_j e^{x_j}$. For large scores, $e^{x}$ gets too big for the computer to store (it **overflows**). Subtracting the largest score from every score first gives exactly the same answer, because the extra factor cancels out above and below the line, and keeps the numbers small:
 
 $$
 p_i=\frac{e^{x_i-m}}{\ell},\qquad m=\max_j x_j,\quad \ell=\sum_j e^{x_j-m}.
@@ -17,14 +17,14 @@ $$
 
 ## 2. Online softmax: merging block summaries
 
-For two blocks with summaries $(m_A,\ell_A)$ and $(m_B,\ell_B)$, merge them using
+Split a row into blocks. For each block, keep just two numbers: its largest score $m$ and its sum $\ell$ (from the formula above). Two blocks with summaries $(m_A,\ell_A)$ and $(m_B,\ell_B)$ can be merged into one summary. Each sum is re-scaled to the new, shared maximum:
 
 $$
 m=\max(m_A,m_B),\qquad
 \ell=e^{m_A-m}\ell_A+e^{m_B-m}\ell_B.
 $$
 
-A block of size one gives scalar online softmax; larger blocks give block online softmax. Applying the same recurrence independently along each row gives batched online softmax. This implementation combines those cases:
+With blocks of one score each, this is plain online softmax. With bigger blocks, it's block online softmax. Doing the same for every row at once gives the batched version. This code handles all three:
 
 ```python
 import torch
@@ -53,17 +53,17 @@ x = torch.tensor([-0.3, 0.2, 0.5, 0.7, 0.1, 0.8])
 assert torch.allclose(block_softmax(x), torch.softmax(x, dim=-1))
 ```
 
-The example was run with PyTorch 2.15.0 (CPU) on 2026-12-11; the assertion passes.
+I ran the example with PyTorch 2.15.0 (CPU) on 2026-12-11, and the check passes.
 
-The final line of the function revisits the logits: a normalization summary alone cannot emit all softmax probabilities. This example deliberately excludes `-inf` masks; production attention kernels must handle masked tiles and fully masked rows without evaluating the undefined expression `-inf - (-inf)`.
+The last line of the function goes over the scores a second time: the two summary numbers alone can't produce every weight. The example leaves out `-inf` scores on purpose (they're used to hide tokens a position mustn't see). Real attention code has to handle hidden tiles and rows where everything is hidden, without ever computing the meaningless `-inf - (-inf)`.
 
 ## 3. From softmax summaries to attention
 
-For attention, also maintain a weighted numerator:
+For attention, you need more than the weights: you need the weighted average of the **value** vectors $v_j$. So each block also keeps a running weighted sum, which is re-scaled in the same way when blocks merge:
 
 $$
 u_A=\sum_{j\in A}e^{x_j-m_A}v_j,\qquad
 u=e^{m_A-m}u_A+e^{m_B-m}u_B,\qquad o=u/\ell.
 $$
 
-This allows tiled computation of $\operatorname{softmax}(QK^T/\sqrt{d})V$ without storing the full attention matrix in high-bandwidth memory. [FlashAttention](https://arxiv.org/abs/2205.14135) uses this structure with hardware-aware tiling and recomputation in the backward pass. In mathematical terms it computes dense attention exactly, up to floating-point differences; it does not turn the quadratic arithmetic of dense attention into linear attention. The Python example demonstrates the normalization identity, not a fast GPU kernel.
+That way, $\operatorname{softmax}(QK^T/\sqrt{d})V$ can be computed tile by tile, without ever storing the full attention table in the GPU's main memory (high-bandwidth memory). [FlashAttention](https://arxiv.org/abs/2205.14135) builds on this. It sizes the tiles to fit the GPU's small, fast on-chip memory, and during training it recomputes some values instead of storing them. Mathematically it gives exactly the same attention, apart from tiny rounding differences. It doesn't reduce the amount of arithmetic, which still grows with the square of the text length. The Python example only shows the maths trick, not a fast GPU program.

@@ -5,13 +5,13 @@ permalink: infra/helm/helm_install_and_upgrade_en
 
 [[helm-install-and-upgrade_zh|III-D-07 中文版]] · [[infrastructure/helm/index|III-D Helm]] · [[helm-overview_en|III-D-01 Helm Overview]]
 
-`helm upgrade --install` is the one command for the first deployment and every later one. This note explains every argument of the command recommended by z2jh, the other flags worth knowing, exactly what Helm does inside the command (the install path, the upgrade path, steps ⓐ–ⓗ, success and failure), and how to verify the result. It covers steps ⑦ and ⑧ of the workflow poster.
+`helm upgrade --install` is the one command you need, both for the first installation and for every change after it. This page explains each part of the command that z2jh (Zero to JupyterHub) recommends, the other options worth knowing and exactly what Helm does when you run it: what happens on a first install, what happens on an upgrade (steps ⓐ–ⓗ), and how success and failure look. It ends with how to check the result. It covers steps ⑦ and ⑧ of the workflow poster.
 
 ![III-D-02 Helm workflow poster: step ⑦ helm upgrade --install with steps ⓐ–ⓗ, and step ⑧ verify](helm-workflow-a3.svg)
 
 ## 1. The command
 
-General syntax:
+The general form:
 
 ```bash
 helm upgrade --install RELEASE_NAME REPOSITORY_ALIAS/CHART_NAME \
@@ -20,7 +20,7 @@ helm upgrade --install RELEASE_NAME REPOSITORY_ALIAS/CHART_NAME \
   --values VALUES_FILE
 ```
 
-Example (the form recommended by the z2jh documentation):
+Example (the form the z2jh documentation recommends):
 
 ```bash
 helm upgrade --install --cleanup-on-fail \
@@ -37,16 +37,16 @@ The values file `config-prod.yaml` is shown in [[helm-values-and-rendering_en#1.
 
 | Argument | Example | Meaning and notes |
 |---|---|---|
-| `helm` | `helm` | The Helm CLI executable on your machine |
-| `upgrade` | `upgrade` | Sub-command: create a **new revision** of an existing release |
-| `--install` / `-i` | — | If no release with this name exists in the namespace, **install** it instead. This makes the same command work for the first deployment and every later one (idempotent automation). |
-| `--cleanup-on-fail` | — | If an **upgrade** fails, delete the resources *newly created by that upgrade*. It does not undo changes to existing resources (that is not a rollback), and it does **nothing on the install path**, because `helm install` has no such option. |
-| `RELEASE_NAME` (1st positional) | `jhub-prod` | Your identifier for this installation; reuse it in every later command ([[helm-release-identity-and-storage_en#1. What identifies a release\|III-D-06 release identity]]) |
-| `ALIAS/CHART` (2nd positional) | `jupyterhub/jupyterhub` | Chart reference: local repository alias plus the chart name from the repository. Could also be a local directory (`./jupyterhub`), a `.tgz`, a URL or an `oci://` reference. |
-| `--namespace` / `-n` | `jupyter-prod` | Release namespace: where the release Secrets live and where namespaced resources go (unless a template sets its own namespace). Without it, Helm uses the kube context's namespace. |
-| `--create-namespace` | — | On the install path only: create the namespace if it is missing. Helm does not manage the namespace afterwards, and `helm uninstall` does not delete it. |
-| `--version` | `4.4.3` | **Chart** version, or a semver constraint (`^4.4.0`, `~4.4`). Not the Helm version and not the application version. If omitted, the latest stable version is used, which is not reproducible, so always pin it. |
-| `--values` / `-f` | `config-prod.yaml` | Your overrides; repeatable ([[helm-values-and-rendering_en#2. Values precedence\|III-D-05 values precedence]]) |
+| `helm` | `helm` | The Helm program on your machine |
+| `upgrade` | `upgrade` | Create a **new revision** of an existing release |
+| `--install` / `-i` | — | If there's no release with this name in the namespace yet, **install** it instead. So the same command works the first time and every time after, and running it twice does no harm. |
+| `--cleanup-on-fail` | — | If an **upgrade** fails, delete the things *that upgrade newly created*. It doesn't undo changes to things that already existed (that would be a rollback), and it does **nothing on a first install**, because `helm install` has no such option. |
+| `RELEASE_NAME` (1st positional) | `jhub-prod` | The name you give this installation; use the same one in every later command ([[helm-release-identity-and-storage_en#1. What identifies a release\|III-D-06 release identity]]) |
+| `ALIAS/CHART` (2nd positional) | `jupyterhub/jupyterhub` | Which chart: your short name for the repository, then the chart's name in it. Could also be a local folder (`./jupyterhub`), a `.tgz` file, a URL or an `oci://` address. |
+| `--namespace` / `-n` | `jupyter-prod` | The release's namespace: where Helm keeps its records (as Secrets) and where the objects go (unless a template sets its own). Without it, Helm uses the namespace of your current kubectl context. |
+| `--create-namespace` | — | Only on a first install: create the namespace if it doesn't exist. Helm doesn't look after it afterwards, and `helm uninstall` doesn't delete it. |
+| `--version` | `4.4.3` | The **chart** version, or a version range (`^4.4.0`, `~4.4`). Not the Helm version, and not the app's version. Leave it out and you get the newest stable version, which can change from one day to the next, so always pin it. |
+| `--values` / `-f` | `config-prod.yaml` | Your own settings; you can give several ([[helm-values-and-rendering_en#2. Values precedence\|III-D-05 values precedence]]) |
 
 ## 3. Other arguments you should know
 
@@ -83,7 +83,7 @@ flowchart TD
     H --> FAIL["Failure: N failed; cleanup-on-fail or rollback-on-failure"]
 ```
 
-Steps ⓐ–ⓓ run locally on your workstation; ⓔ–ⓗ go through the kube-apiserver. An error in ⓐ–ⓓ stops the command before anything is written to the cluster.
+Steps ⓐ–ⓓ happen on your own computer; ⓔ–ⓗ go through the cluster's API server. An error in ⓐ–ⓓ stops the command before anything is written to the cluster.
 
 ```text
 1. Resolve the target
@@ -116,9 +116,9 @@ Steps ⓐ–ⓓ run locally on your workstation; ⓔ–ⓗ go through the kube-a
    or --rollback-on-failure uninstalls (install path) / rolls back (upgrade path)
 ```
 
-On failure, the objects already applied stay unless one of the two cleanup flags removes them. A failed first install therefore leaves its resources and a `failed` revision behind.
+If it fails, whatever was already created stays, unless one of the two clean-up options removes it. So a failed first install leaves its objects and a `failed` revision behind.
 
-`helm upgrade` *without* `--install` requires an existing release and fails with `has no deployed releases` / `not found` otherwise. `helm install` *without* `upgrade` fails if the name already exists. `helm upgrade --install` covers both cases, which is why it is the standard command for repeatable, automated deployments.
+`helm upgrade` *without* `--install` needs an existing release; otherwise it fails with `has no deployed releases` / `not found`. `helm install` on its own fails if the name already exists. `helm upgrade --install` handles both cases, which is why it's the standard command for deployments you want to repeat or automate.
 
 ## 5. Verify the installation
 
@@ -131,4 +131,4 @@ kubectl get events -n jupyter-prod --sort-by=.lastTimestamp
 kubectl get all -n jupyter-prod
 ```
 
-`kubectl get all` does **not** show every resource type. It covers pods, services and the workload controllers, but not PVCs, ConfigMaps, Secrets, Ingresses, NetworkPolicies, ServiceAccounts or RBAC objects. To see exactly what Helm manages, run `helm get manifest jhub-prod -n jupyter-prod` ([[helm-history-rollback-and-uninstall_en#3. Inspect values and manifests|III-D-08 inspect values and manifests]]).
+Despite its name, `kubectl get all` does **not** show everything. It lists pods, services and the controllers, but not PVCs, ConfigMaps, Secrets, Ingresses, NetworkPolicies, ServiceAccounts or permission (RBAC) objects. To see exactly what Helm manages, run `helm get manifest jhub-prod -n jupyter-prod` ([[helm-history-rollback-and-uninstall_en#3. Inspect values and manifests|III-D-08 inspect values and manifests]]).

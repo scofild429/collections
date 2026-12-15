@@ -5,11 +5,11 @@ permalink: notes/kubernetes_and_docker/k8s_configmaps_secrets_and_downward_api_e
 
 [[k8s-configmaps-secrets-and-downward-api_zh|III-C-12 中文版]] · [[infrastructure/kubernetes/index|III-C Kubernetes]] · [[kubernetes-and-docker-overview_en|III-C-01 Kubernetes and Docker Overview]]
 
-How to hand configuration to containers as environment variables or files: ConfigMaps for ordinary settings, Secrets for confidential ones, and the Downward API for the Pod's own metadata. Also what happens to a running Pod when the configuration changes. Other volume types are in [[k8s-volumes-and-persistent-storage_en|III-C-13 Volumes and Persistent Storage]].
+Programs need settings: a database address, a greeting, a password. Kubernetes lets you keep those settings outside the container image and hand them in when the container starts, either as **environment variables** (named values the program can read) or as files. This page covers **ConfigMaps** for ordinary settings, **Secrets** for private ones and the **Downward API**, which tells a Pod facts about itself, such as its own name. It also explains what happens to a running Pod when the settings change. Other volume types are in [[k8s-volumes-and-persistent-storage_en|III-C-13 Volumes and Persistent Storage]].
 
 ## 1. ConfigMaps
 
-ConfigMaps hold non-confidential configuration. This example injects two environment variables and mounts one HTML file through a directory volume.
+A ConfigMap holds settings that don't need to be kept secret. This example passes in two environment variables and places one HTML file into a folder inside the container (by **mounting** it as a volume).
 
 ```yaml
 apiVersion: v1
@@ -69,7 +69,7 @@ spec:
 
 ## 2. Mounting a single file with subPath
 
-The directory mount in §1 hides pre-existing files in the image at that directory. To mount just one file while keeping the other files, replace the container's `volumeMounts` with:
+Mounting onto a folder, as in §1, hides whatever files the image already had in that folder. To place just one file and keep the others, replace the container's `volumeMounts` with:
 
 ```yaml
 volumeMounts:
@@ -79,29 +79,29 @@ volumeMounts:
     readOnly: true
 ```
 
-A `subPath` mount does not receive updates (§4).
+The catch: a `subPath` mount never sees later changes (§4).
 
 ## 3. Secrets
 
-Secrets hold confidential data and can also be consumed through environment variables or volumes. They are distinct API objects: use `secretKeyRef` or a `secret` volume source.
+Secrets hold private data such as passwords and keys. Like ConfigMaps, they can be passed in as environment variables or files. They're a separate kind of object, though, so you refer to them with `secretKeyRef` or a `secret` volume.
 
-Base64 encoding is not encryption; configure suitable access control and encryption at rest. See [Secrets](https://kubernetes.io/docs/concepts/configuration/secret/). A TLS Secret is created in [[k8s-ingress_en#2. Prerequisites|III-C-11 Ingress §2]].
+Secrets are stored in **Base64**, which only disguises the text; anyone can turn it back. It's not encryption. So also limit who may read Secrets, and switch on encryption for the stored data. See [Secrets](https://kubernetes.io/docs/concepts/configuration/secret/). A TLS Secret is created in [[k8s-ingress_en#2. Prerequisites|III-C-11 Ingress §2]].
 
 ## 4. When a ConfigMap or Secret changes
 
 | Consumption method | Behavior after ConfigMap/Secret changes |
 |---|---|
-| Environment variables | Existing process values do not change; replace the Pod to pick up updates |
-| Normal volume projection | Updates propagate eventually; the application must reread or reload files |
-| `subPath` mount | Does not receive automatic projected updates |
+| Environment variables | The running program keeps the old values; replace the Pod to get the new ones |
+| Normal volume (files) | The files update after a short delay; the program has to read them again |
+| `subPath` mount | Never updates by itself |
 
 See [ConfigMap consumption and updates](https://kubernetes.io/docs/concepts/configuration/configmap/).
 
 ## 5. Downward API
 
-The Downward API exposes selected Pod metadata and resource fields as environment variables or mounted files. It is not a channel for collecting another container's live application metrics. See [Downward API](https://kubernetes.io/docs/concepts/workloads/pods/downward-api/).
+The Downward API gives a container some facts about its own Pod, such as its name, labels or memory limit, as environment variables or files. It can't be used to read live figures from another container's program. See [Downward API](https://kubernetes.io/docs/concepts/workloads/pods/downward-api/).
 
-Container fragment:
+Part of a container definition:
 
 ```yaml
 env:

@@ -5,7 +5,7 @@ permalink: ai/llm_training/llm_mixture_of_experts_en
 
 [[llm-mixture-of-experts_zh|I-B-04 中文版]] · [[artificial-intelligence/llm-training/index|I-B LLM training]] · [[llm-training-overview_en|I-B-01 LLM Training Overview]]
 
-A mixture-of-experts (MoE) layer replaces one feed-forward network with several expert subnetworks and a router that sends each token to a few of them. This note covers what routing and shared experts do, and two ways to keep the experts evenly loaded: an auxiliary balancing loss (Switch Transformers) and the auxiliary-loss-free bias of DeepSeek-V3.
+A normal Transformer block sends every token through the same feed-forward network. A **mixture-of-experts** (MoE) layer replaces that one network with many smaller ones, called **experts**, plus a **router** that sends each token to just a few of them. It's like a hospital reception desk sending each patient to the right specialists. The model can then hold far more knowledge without doing more work per token. This page covers what routing and shared experts do, and two ways to stop some experts getting all the work: an extra balancing penalty (Switch Transformers) and the penalty-free adjustment used in DeepSeek-V3.
 
 ```mermaid
 flowchart LR
@@ -18,18 +18,18 @@ flowchart LR
 
 ## 1. Routing and shared experts
 
-Mixture-of-experts routing selects expert subnetworks for each token. Shared experts can process every token; describing them as guaranteed "common-sense experts" assigns them a meaning that the architecture does not establish.
+The router gives each expert a score for the current token (its **affinity**) and picks the experts with the highest scores. Some designs also have **shared experts** that every token goes through. People sometimes call them "common-sense experts", but nothing in the design guarantees they learn anything like that.
 
 ## 2. Auxiliary balancing loss
 
-For Switch-style top-1 routing, a balancing loss is
+If the router keeps choosing the same few experts, the others sit idle and learn nothing. One fix is to add an extra term to the training **loss** (the number training tries to make small) that grows when the load is uneven. For Switch-style routing, where each token goes to just one expert (top-1), the balancing loss is
 
 $$
 L_{\rm aux}=\alpha N\sum_{i=1}^N f_iP_i,
 $$
 
-where $f_i$ is the fraction of tokens assigned to expert $i$ and $P_i$ is its average router probability. This encourages balanced usage; it does not guarantee identical specialization or an equal realized load. See [Switch Transformers](https://arxiv.org/abs/2101.03961).
+Here $f_i$ is the share of tokens sent to expert $i$, and $P_i$ is the average probability the router gives it. This nudges the router towards using all experts evenly. It doesn't guarantee that the experts specialize in the same way or that the load ends up exactly equal. See [Switch Transformers](https://arxiv.org/abs/2101.03961).
 
 ## 3. Auxiliary-loss-free balancing in DeepSeek-V3
 
-DeepSeek-V3 balances the load without an auxiliary loss by adjusting a per-expert bias that is used only for **selection**: overloaded experts receive a lower bias, underloaded experts a higher one. The bias is not simply a universal "before softmax" modification: the unmodified affinity scores determine the mixture weights of the selected experts. The report also describes a separate, sequence-wise balancing term. See [DeepSeek-V3](https://arxiv.org/html/2412.19437v2).
+DeepSeek-V3 balances the load without that extra loss. Instead, each expert gets a small adjustment (a **bias**) that's added to its score only when **choosing** experts. Experts that are too busy get a lower bias and idle ones a higher one. It isn't simply a change applied to every score before the softmax: once the experts are chosen, their original, unadjusted scores decide how much each one's output counts. The report also describes a separate balancing term that works over each sequence. See [DeepSeek-V3](https://arxiv.org/html/2412.19437v2).

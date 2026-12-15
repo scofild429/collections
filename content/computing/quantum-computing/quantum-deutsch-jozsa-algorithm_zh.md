@@ -6,20 +6,20 @@ permalink: notes/quantum_computation/quantum_deutsch_jozsa_algorithm_zh
 
 [[quantum-deutsch-jozsa-algorithm_en|II-B-07 English]] · [[computing/quantum-computing/index|II-B 量子计算]] · [[quantum-computation-overview_zh|II-B-01 量子计算]]
 
-这组笔记中的第一个算法：对一个满足承诺的函数，只查询一次预言机就判断它是常数函数还是平衡函数。它组合了 [[quantum-oracles-and-hadamard-transform_zh|II-B-06 预言机与 Hadamard 变换]] 中的相位预言机和 Hadamard 变换。
+这是这组笔记里第一个真正的算法。给你一个隐藏的函数，并告诉你它属于两类之一：“常数”或“平衡”。Deutsch–Jozsa 算法只向这个函数提问一次，就能告诉你它是哪一类。普通电脑为了确定答案，可能要问超过一半的所有可能输入。这个算法组合了 [[quantum-oracles-and-hadamard-transform_zh|II-B-06 预言机与 Hadamard 变换]] 中的相位预言机和 Hadamard 变换。
 
 ## 1. 问题与承诺
 
-给定对 $f:\{0,1\}^n\to\{0,1\}$（$n\geq1$）的预言机访问，判断 $f$ 是：
+你可以向 $f:\{0,1\}^n\to\{0,1\}$（$n\geq1$）的预言机提问。要弄清 $f$ 是：
 
-- **常数函数：** 对所有输入输出都相同。
-- **平衡函数：** 恰好一半输入输出 $0$，另一半输出 $1$。
+- **常数函数：** 不管输入什么，它都给出同一个答案。
+- **平衡函数：** 恰好一半的输入回答 $0$，另一半回答 $1$。
 
-算法假设这两种情况必有其一成立。
+有人向你保证（承诺）$f$ 一定是这两种之一。这个算法依赖这个承诺。
 
 ## 2. 线路与步骤
 
-使用 [[quantum-oracles-and-hadamard-transform_zh#1. 比特预言机与相位预言机|II-B-06 预言机 §1]] 中的相位预言机：
+使用 [[quantum-oracles-and-hadamard-transform_zh#1. 比特预言机与相位预言机|II-B-06 预言机 §1]] 中的相位预言机，整个线路很短：
 
 ```text
 n-qubit register: |0⟩^⊗n ──H^⊗n──U_f──H^⊗n──measure
@@ -35,17 +35,17 @@ flowchart LR
   M -->|"其他任何结果"| B["平衡函数"]
 ```
 
-1. 把寄存器初始化为 $|0\rangle^{\otimes n}$。
-2. 对每个量子比特施加 $H$。
-3. 施加一次 $U_f$。
-4. 再对每个量子比特施加 $H$。
-5. 在计算基中测量。全零结果表示常数函数；其他任何结果表示平衡函数。
+1. 把 $n$ 个量子比特都设为 $|0\rangle$，写作 $|0\rangle^{\otimes n}$。
+2. 对每个量子比特作用 $H$。
+3. 作用一次 $U_f$。
+4. 再对每个量子比特作用一次 $H$。
+5. 把每个量子比特当作 0 或 1 来测量。如果得到全是 0，$f$ 就是常数函数。其他任何结果都表示平衡函数。
 
-如果使用比特预言机，就额外用一个初始化为 $|1\rangle$ 的目标量子比特，并施加 $H$ 制备出 $|-\rangle$。这样调用一次 $O_f$ 就实现了所需的相位反冲（[[quantum-oracles-and-hadamard-transform_zh#2. 相位反冲|II-B-06 预言机 §2]]）。参见 [IBM Quantum Learning: The Deutsch–Jozsa Algorithm](https://quantum.cloud.ibm.com/learning/en/modules/computer-science/deutsch-jozsa)。
+如果用的是比特预言机，就再加一个额外的目标量子比特。把它设为 $|1\rangle$，再作用 $H$，它就变成了 $|-\rangle$。这样调用一次 $O_f$，就完成了你需要的相位反冲（[[quantum-oracles-and-hadamard-transform_zh#2. 相位反冲|II-B-06 预言机 §2]]）。参见 [IBM Quantum Learning: The Deutsch–Jozsa Algorithm](https://quantum.cloud.ibm.com/learning/en/modules/computer-science/deutsch-jozsa)。
 
 ## 3. 推导
 
-用 $0^n$ 表示全零比特串。寄存器依次经历的状态为
+为什么这样就行？一步一步跟着状态走。用 $0^n$ 表示 $n$ 个 0 组成的比特串。寄存器依次经过这些状态：
 
 $$
 |\psi_0\rangle=|0^n\rangle=|0\rangle^{\otimes n},
@@ -61,7 +61,7 @@ $$
 =\frac{1}{\sqrt{2^n}}\sum_{x\in\{0,1\}^n}(-1)^{f(x)}|x\rangle.
 $$
 
-经过第二次 Hadamard 变换（[[quantum-oracles-and-hadamard-transform_zh#4. n 量子比特寄存器上的 Hadamard 变换|II-B-06 预言机 §4]]）之后，
+所以第 3 步之后，每个输入 $x$ 都带着一个由 $f(x)$ 决定的正号或负号。第二次 Hadamard 变换（[[quantum-oracles-and-hadamard-transform_zh#4. n 量子比特寄存器上的 Hadamard 变换|II-B-06 预言机 §4]]）把所有这些符号混合在一起：
 
 $$
 \begin{aligned}
@@ -71,13 +71,13 @@ $$
 \end{aligned}
 $$
 
-其中
+其中 $C_k$ 是结果 $k$ 的振幅：
 
 $$
 C_k=\frac{1}{2^n}\sum_{x\in\{0,1\}^n}(-1)^{f(x)+k\cdot x}.
 $$
 
-因此测得全零串的概率为
+对于全零的结果，$k\cdot x$ 总是 0，所以只剩下来自 $f$ 的符号。测到全是 0 的概率是
 
 $$
 P(0^n)=|\langle0^n|\psi_3\rangle|^2
@@ -89,9 +89,9 @@ $$
 
 | $f$ | $\sum_x(-1)^{f(x)}$ 的各项 | $C_{0^n}$ | $P(0^n)$ |
 |---|---|---|---|
-| 常数函数 | 所有项符号相同 | $\pm1$ | $1$ |
-| 平衡函数 | 正项与负项相互抵消 | $0$ | $0$ |
+| 常数函数 | 所有项的符号都相同 | $\pm1$ | $1$ |
+| 平衡函数 | 正项和负项正好完全抵消 | $0$ | $0$ |
 
-因此，在承诺成立且操作理想的情况下，一次预言机查询就能确定地区分这两种情况。没有这个承诺时，这条测量规则并不能把任意函数归类为常数函数或平衡函数。
+所以，只要承诺成立、硬件完美，问一次就能百分之百地分清这两种情况。没有这个承诺，这条规则就不管用了：一个既不是常数也不是平衡的函数，没法用这种办法归类。
 
-下一个算法 Grover 搜索尚未编写（[[quantum-computation-overview_zh#3. 尚未编写：Grover 算法|II-B-01 总览 §3]]）。
+下一个算法 Grover 搜索还没有写（[[quantum-computation-overview_zh#3. 尚未编写：Grover 算法|II-B-01 总览 §3]]）。

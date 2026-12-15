@@ -6,7 +6,7 @@ permalink: notes/kubernetes_and_docker/k8s_init_and_sidecar_containers_zh
 
 [[k8s-init-and-sidecar-containers_en|III-C-07 English]] · [[infrastructure/kubernetes/index|III-C Kubernetes]] · [[kubernetes-and-docker-overview_zh|III-C-01 Kubernetes 与 Docker 总览]]
 
-本篇介绍在一个 Pod 中放多个容器的模式：先运行的 init 容器，以及与应用一起运行的辅助容器（边车、大使、适配器）。Pod 整体如何启动、停止和重启，见 [[k8s-pod-lifecycle-and-probes_zh|III-C-06 Pod 生命周期、重启与探针]]。
+一个 Pod 里可以放不止一个容器。这一篇讲几种常见的用法：**init 容器**，在你的应用启动之前运行并结束（比如等数据库起来）；以及在你的应用旁边一起运行的辅助容器（**边车**、**大使** 和 **适配器**）。Pod 整体怎样启动、停止和重启，见 [[k8s-pod-lifecycle-and-probes_zh|III-C-06 Pod 生命周期、重启与探针]]。
 
 ## 1. 启动顺序
 
@@ -19,7 +19,7 @@ flowchart LR
 
 ## 2. Init 容器
 
-普通的 init 容器按顺序运行，必须全部成功结束后，应用容器才会启动。
+普通的 init 容器一个接一个地运行，每一个都必须成功结束，应用容器才会启动。
 
 ```yaml
 apiVersion: v1
@@ -43,15 +43,15 @@ spec:
       image: nginx:alpine
 ```
 
-这里演示的是等待一个 HTTPS 端点，而不是检查集群的 Kubernetes API。请替换成真正的依赖检查。
+这个例子只是等一个网址能通过 HTTPS 回应；它并不检查集群自己的 Kubernetes API。请换成对你的应用真正依赖的东西的检查。
 
 ## 3. 边车、大使与适配器
 
 | 模式 | 作用 |
 |---|---|
-| 边车（sidecar） | 与主应用一起运行 |
-| 大使（ambassador） | 代表应用处理通信 |
-| 适配器（adapter） | 把数据或输出转换成另一种格式 |
+| 边车（sidecar） | 在主应用旁边运行并帮它的忙（比如把它的日志送出去） |
+| 大使（ambassador） | 代表应用和外面打交道，像个中间人 |
+| 适配器（adapter） | 把应用的数据或输出转换成另一种格式 |
 
 ```yaml
 apiVersion: v1
@@ -80,6 +80,6 @@ spec:
           done
 ```
 
-- 各容器共享 Pod 网络，所以 `localhost` 能访问到主容器。
-- 这个循环只记录可达性；它不能代替就绪探针或存活探针（[[k8s-pod-lifecycle-and-probes_zh#5. 健康探针|III-C-06 生命周期 §5]]）。
-- 传统边车写在 `containers` 中；**原生边车**写在 `initContainers` 中，并设置容器级 `restartPolicy: Always`，有专门的启动/关闭顺序。参见 [边车容器](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/)。
+- 一个 Pod 里的容器共用一个网络，所以 `localhost` 就能连到主容器。
+- 这个循环只记录应用有没有回应。它不能代替就绪探针或存活探针（[[k8s-pod-lifecycle-and-probes_zh#5. 健康探针|III-C-06 生命周期 §5]]）。
+- 传统的边车写在 `containers` 下。较新的 **原生边车**（native sidecar）写在 `initContainers` 下，并给这个容器设置 `restartPolicy: Always`。它们在应用之前启动，在应用之后停止。参见 [边车容器](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/)。

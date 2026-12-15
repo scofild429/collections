@@ -6,7 +6,7 @@ permalink: notes/linux_handbook/git_workflow_and_undo_zh
 
 [[git-workflow-and-undo_en|V-D-01 English]] · [[programming/git/index|V-D Git]] · [[linux-handbook-overview_zh|VII-A-01 Linux 手册]]
 
-命令行中的 Git：一次性设置、日常的 add/commit/push 循环、分支与合并和变基、储藏（stash），以及如何撤销几乎任何操作。最后一节把同样的操作对应到 Emacs 中 Magit 的按键。GitHub 相关技巧和 CI 触发条件见 [[github-tips-and-actions-triggers_zh|V-D-02 GitHub 技巧与 Actions 触发条件]]。
+**Git** 保存着一个项目所有文件的完整历史。每一次保存下来的快照叫一个 **提交**（commit），你可以回到其中任何一个。这一篇讲在终端里用 Git：一次性的设置、日常的“保存再上传”流程、在单独的分支上干活再把它们合回来、把改动先放到一边以后再用（stash），以及几乎什么都能撤销的办法。最后一节讲在 Magit（Emacs 里的 Git 界面）中怎么做同样的事。GitHub 专用的技巧和自动构建的触发条件见 [[github-tips-and-actions-triggers_zh|V-D-02 GitHub 技巧与 Actions 触发条件]]。
 
 ## 1. 设置
 
@@ -19,9 +19,11 @@ ssh-keygen -t ed25519 -C "EMAIL"          # 然后把 ~/.ssh/id_ed25519.pub 添�
 ssh -T git@github.com                      # 测试："Hi USER! You've successfully authenticated"
 ```
 
-SSH 密钥和 agent 的更多内容见 [[linux-ssh-client-and-server_zh#1. 密钥与免密登录|VI-D-02 SSH §1]]。
+有了 SSH 密钥，GitHub 不用密码就能认出你的电脑。SSH 密钥和 agent 的更多内容见 [[linux-ssh-client-and-server_zh#1. 密钥与免密登录|VI-D-02 SSH §1]]。
 
 ## 2. 日常工作流程
+
+一个改动要经过三个地方才能到 GitHub。你在 **工作区**（working tree，也就是你的文件夹）里改文件。`git add` 把你想要的改动放进 **暂存区**（index，staging area），就像往箱子里装东西。`git commit` 把箱子封好，作为一个快照存进你本地的历史。`git push` 把新的提交上传到服务器上那份共享的副本，也就是 **远程仓库**（remote）。
 
 ```mermaid
 flowchart LR
@@ -49,6 +51,8 @@ git diff HEAD                              # 自上次提交以来的所有改�
 
 ## 3. 分支、合并与变基
 
+**分支**（branch）是一条单独的工作线。你可以在分支上尝试东西而不碰 `main`，等做好了再把它合回来。
+
 ```bash
 git switch -c feature                      # 创建并切换
 git push -u origin feature
@@ -66,16 +70,18 @@ git switch other-branch                    # 若恰好只有一个远程有此�
 git switch --track origin/ui-mockup        # 显式写法
 ```
 
-| 合并方式 | 发生了什么 | 适用场景 |
+| 合并方式 | 会发生什么 | 什么时候用 |
 |---|---|---|
-| **快进合并** | 如果 `main` 没有前进，Git 只移动指针；不产生合并提交。 | `main` 上没有新提交 |
-| **合并提交** | 否则会创建一个合并提交（`--no-ff` 总是创建）。 | 两个分支都前进了；历史必须保持原样 |
-| **变基**（在 `feature` 上执行 `git rebase main`） | 把你的提交在 `main` 之上重放一遍，生成新的提交 ID。 | 你的分支还没有共享给别人 |
+| **快进合并**（fast-forward） | 如果你开分支之后 `main` 没变过，Git 只是把 `main` 往前挪到你的分支上，不会多出一个提交。 | `main` 上没有新提交 |
+| **合并提交** | 否则 Git 会做一个把两条线连起来的提交（`--no-ff` 总是会做一个）。 | 两个分支都有新提交，而你想让历史保持原样 |
+| **变基**（rebase，在 `feature` 上执行 `git rebase main`） | 把你的提交在最新的 `main` 上重新放一遍，就像你是从那里开始的。这些提交会得到新的 ID。 | 还没有别人拿到你的分支 |
 
-- 变基遇到冲突时：解决冲突，`git add`，`git rebase --continue`；或用 `git rebase --abort` 回到原状。不要对别人已经拉取的提交做变基。参见 [git-rebase](https://git-scm.com/docs/git-rebase)。
-- 只有当未提交的改动会产生冲突时，才需要在切换分支前提交或储藏。
+- 如果变基时遇到 **冲突**（两边改了同样的几行）：把文件改好，`git add` 它们，再运行 `git rebase --continue`。或者运行 `git rebase --abort`，回到开始之前的样子。不要对别人已经拉取过的提交做变基，否则他们手里的副本就对不上了。参见 [git-rebase](https://git-scm.com/docs/git-rebase)。
+- 只有当你还没保存的改动会和另一个分支冲突时，才需要在切换分支前先提交或储藏。
 
 ## 4. 储藏（stash）
+
+`stash` 把你没做完的改动先放到架子上，这样你就能带着干净的文件夹去干别的事，以后再把它们拿回来。
 
 ```bash
 git stash push -u -m "wip"                 # 保存改动，包括未跟踪文件（不包括被忽略的文件）
@@ -87,28 +93,30 @@ git stash pop                              # 重新应用并删除这条储藏�
 
 | 目的 | 命令 | 说明 |
 |---|---|---|
-| 丢弃某文件未暂存的修改 | `git restore -- FILE` | ⚠️ 修改会丢失 |
-| 取消暂存某文件 | `git restore --staged -- FILE` | 保留修改 |
-| 修正最后一次提交（说明/内容） | `git commit --amend` | 会改写该提交；若已推送：`git push --force-with-lease` |
-| 撤销已推送的提交 | `git revert COMMIT` | 新增一个相反的提交；对共享历史是安全的 |
-| 删除最后一次提交，改动保留在暂存区 | `git reset --soft HEAD~1` | |
-| 删除最后一次提交，改动保留为未暂存 | `git reset HEAD~1` | `--mixed` 是默认值 |
-| 删除最后一次提交及其改动 | `git reset --hard HEAD~1` | ⚠️ 丢弃已跟踪文件的改动；可能覆盖挡路的未跟踪文件 |
-| 找回“丢失”的提交 | `git reflog`，然后 `git branch rescued COMMIT` | |
-| 停止跟踪某文件但保留在磁盘上 | `git rm --cached -- FILE` | 然后把它加入 `.gitignore` 并提交 |
+| 扔掉一个文件里还没 add 的修改 | `git restore -- FILE` | ⚠️ 这些修改就没了 |
+| 把一个文件从暂存区拿出来 | `git restore --staged -- FILE` | 修改还在 |
+| 修正最后一次提交（说明或内容） | `git commit --amend` | 会替换掉那个提交。如果已经推送了：`git push --force-with-lease` |
+| 撤销一个已经推送的提交 | `git revert COMMIT` | 新加一个把它反过来的提交。别人也在用这段历史时，这样做是安全的 |
+| 删掉最后一次提交，改动留在暂存区 | `git reset --soft HEAD~1` | |
+| 删掉最后一次提交，改动留着但没 add | `git reset HEAD~1` | `--mixed` 是默认值 |
+| 删掉最后一次提交和它的改动 | `git reset --hard HEAD~1` | ⚠️ 扔掉已跟踪文件的改动，还可能覆盖挡在路上的未跟踪文件 |
+| 找回一个“丢了”的提交 | `git reflog`，然后 `git branch rescued COMMIT` | |
+| 让 Git 不再跟踪一个文件，但文件留着 | `git rm --cached -- FILE` | 然后把它加进 `.gitignore` 并提交 |
 
-- `git revert HEAD~1` 撤销的是 `HEAD` **之前**的那个提交，而不是 `HEAD` 本身。
-- reflog 只存在于本地，并且会过期（默认可达条目 90 天，不可达条目 30 天）。从未提交或储藏过的改动，Git 无法恢复。
+`HEAD` 指你最新的那个提交，`HEAD~1` 指它前面的那个。
+
+- `git revert HEAD~1` 撤销的是 `HEAD` **前面**的那个提交，而不是 `HEAD` 本身。
+- **reflog** 是 Git 自己记的一本日记，记着 `HEAD` 去过哪里。它只在你自己的电脑上，旧的记录会过期（默认情况下，还在某个分支上的记录 90 天，其他的 30 天）。从来没提交或储藏过的改动，Git 是找不回来的。
 
 ## 6. Magit（Emacs）
 
-Magit 默认把 `C-x g` 绑定到 `magit-status`（除非该按键已被占用）。
+Magit 是 Emacs 编辑器里的 Git 界面。默认情况下，`C-x g`（先按 Ctrl+X，再按 G）会打开 `magit-status`，除非这个键已经被别的功能占用了。
 
 | 按键 | 操作 |
 |---|---|
 | `C-x g` | 打开状态缓冲区 |
-| `s` / `S` | 暂存光标处的条目 / 全部暂存 |
-| `u` / `U` | 取消暂存条目 / 全部取消暂存 |
+| `s` / `S` | 把光标处的条目放进暂存区 / 全部放进 |
+| `u` / `U` | 把条目从暂存区拿出来 / 全部拿出来 |
 | `c c` | 提交（打开提交说明缓冲区） |
 | `C-c C-c` / `C-c C-k` | 完成 / 放弃提交说明 |
 | `P p` | 推送到 push-remote |

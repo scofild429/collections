@@ -5,16 +5,16 @@ permalink: notes/linux_handbook/linux_firewall_ufw_and_firewalld_en
 
 [[linux-firewall-ufw-and-firewalld_zh|IV-H-02 中文版]] · [[networking/firewalls/index|IV-H Firewalls]] · [[linux-handbook-overview_en|VII-A-01 Linux Handbook]]
 
-Opening and closing ports on a Linux host with UFW (Ubuntu's default) or firewalld (zone-based), why Docker-published ports slip past UFW, and the difference between stopping and disabling a service. What firewalls and DMZs do on a network is explained in [[firewalls-and-dmz_en|IV-H-01 Firewalls and DMZ]].
+This page shows how to open and close ports on a Linux machine with its built-in firewall: UFW (Ubuntu's default) or firewalld (which groups connections into **zones**). It also explains why ports opened by Docker slip past UFW, and the difference between stopping and disabling a service. What firewalls and DMZs do on a network is explained in [[firewalls-and-dmz_en|IV-H-01 Firewalls and DMZ]].
 
 ## 1. Pick one firewall manager
 
-Use **one** firewall manager; two managers writing rules at the same time conflict. Ubuntu ships **UFW** (installed, inactive by default).
+Use **one** firewall manager only; two tools writing rules at the same time get in each other's way. Ubuntu comes with **UFW** (installed, but switched off by default).
 
 | Manager | Model | Default on |
 |---|---|---|
-| UFW | Simple allow/deny rules | Ubuntu |
-| firewalld | Zones (interfaces belong to zones) | Fedora/RHEL |
+| UFW | Simple allow/block rules | Ubuntu |
+| firewalld | Zones (each network connection belongs to a zone) | Fedora/RHEL |
 
 ## 2. UFW
 
@@ -42,7 +42,7 @@ sudo firewall-cmd --list-all
 ## 4. Docker bypasses UFW
 
 > [!warning] Docker bypasses UFW
-> Ports published with `docker run -p 8080:80` are reachable from the network **even if UFW denies them**, because Docker inserts its own iptables rules ahead of UFW's. Publish to localhost only (`-p 127.0.0.1:8080:80`) or filter in the `DOCKER-USER` chain.
+> Ports opened with `docker run -p 8080:80` can be reached from the network **even if UFW blocks them**, because Docker puts its own firewall (iptables) rules in front of UFW's. Either open them to the machine itself only (`-p 127.0.0.1:8080:80`) or filter them in the `DOCKER-USER` chain.
 
 ```mermaid
 flowchart LR
@@ -51,12 +51,12 @@ flowchart LR
   DK -.->|"never reached for this port"| UFW["UFW rules"]
 ```
 
-Publishing ports is explained in [[docker-images-and-dockerfiles_en#3. Dockerfile instructions|III-B-01 Docker Images §3]].
+Opening (publishing) ports in Docker is explained in [[docker-images-and-dockerfiles_en#3. Dockerfile instructions|III-B-01 Docker Images §3]].
 
 ## 5. Stopping versus disabling a service
 
 | Command | Effect |
 |---|---|
 | `systemctl stop` | Stops it now |
-| `systemctl disable` | Only prevents starting at boot |
+| `systemctl disable` | Only stops it starting automatically at boot |
 | `systemctl disable --now` | Both |

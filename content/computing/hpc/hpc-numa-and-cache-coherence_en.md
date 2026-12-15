@@ -5,17 +5,17 @@ permalink: notes/hpc/hpc_numa_and_cache_coherence_en
 
 [[hpc-numa-and-cache-coherence_zh|II-A-05 中文版]] · [[computing/hpc/index|II-A HPC]] · [[hpc-overview_en|II-A-01 HPC Overview]]
 
-Where a core's data physically lives, why some memory is slower to reach than other memory, how caches stay consistent, and how to place threads and pages on Linux. The layers named here (socket, core, SMT) are defined in [[hpc-node-hardware-hierarchy_en|II-A-04 Node Hardware Hierarchy]]; why bandwidth matters so much is in [[hpc-peak-flops-and-roofline_en#4. Roofline: will the program reach the peak?|II-A-03 the roofline model]].
+In a big server, not all memory is equally close to every processor core. Some memory sits right next to a core and some sits by the other processor chip, and the far memory is slower to reach. This page explains where a core's data actually lives, how the cores' private copies of data stay in agreement, and how to keep work and data close together on Linux. The parts named here (socket, core, SMT) are explained in [[hpc-node-hardware-hierarchy_en|II-A-04 Node Hardware Hierarchy]]. Why memory speed matters so much is in [[hpc-peak-flops-and-roofline_en#4. Roofline: will the program reach the peak?|II-A-03 the roofline model]].
 
 ## 1. UMA: Uniform Memory Access
 
-Every core sees roughly the **same latency and bandwidth** to all of memory. Classic single-bus symmetric multiprocessors were UMA.
+In a **UMA** design, every core reaches every part of memory with roughly the **same delay (latency) and the same speed (bandwidth)**. Older multi-processor computers, where all processors shared one connection (bus) to memory, worked like this.
 
-Don't confuse UMA with "unified memory" (CPU and GPU sharing one memory pool, as in Apple silicon or CUDA Unified Memory): that is a different idea.
+Don't confuse UMA with "unified memory", where the processor and the graphics chip share one pool of memory (as in Apple silicon or CUDA Unified Memory). That's a different idea.
 
 ## 2. NUMA: Non-Uniform Memory Access
 
-Memory is split into **locality domains** (NUMA nodes). Access to the local node is faster than access to a remote one. See [Linux NUMA documentation](https://docs.kernel.org/mm/numa.html).
+In a **NUMA** design, memory is split into regions called **NUMA nodes**, each attached to its own group of cores. Reaching your own region (local memory) is faster than reaching another group's region (remote memory). It's like a library with branches: borrowing from your own branch is quick, and fetching a book from another branch takes longer. See [Linux NUMA documentation](https://docs.kernel.org/mm/numa.html).
 
 ```mermaid
 flowchart LR
@@ -28,26 +28,26 @@ flowchart LR
   C0 <-->|"socket interconnect (UPI / Infinity Fabric): remote access"| C1
 ```
 
-- In a typical two-socket server, each socket has its own memory controllers and DRAM. A remote access travels over the socket interconnect (Intel UPI, AMD Infinity Fabric). The hardware handles this; no software on the other CPU has to forward the data, and the line may even come from another core's cache instead of DRAM.
-- **One socket is not always one NUMA node.** Intel *Sub-NUMA Clustering* and AMD EPYC *NPS2/NPS4* split one socket into several nodes.
-- Conversely, **memory-only NUMA nodes** (no CPUs) appear for CXL-attached memory or HBM in flat mode.
+- In a typical server with two processor chips (two sockets), each chip has its own memory controllers and its own memory (DRAM). A remote access travels over the link between the chips (Intel UPI, AMD Infinity Fabric). The hardware does this by itself; no program on the other chip has to pass the data along. The data may even come from another core's cache instead of from memory.
+- **One socket isn't always one NUMA node.** Intel *Sub-NUMA Clustering* and AMD EPYC *NPS2/NPS4* split one chip into several nodes.
+- The other way round, some NUMA nodes have **memory but no cores**. These show up for memory attached through CXL, or for HBM (very fast stacked memory) in flat mode.
 
 ## 3. Cache coherence and false sharing
 
-Cache coherence keeps every core's view of a cache line consistent. In the common invalidation-based protocols (MESI and variants), a write **invalidates** other cores' copies; they re-fetch the line when they next read it.
+Each core keeps copies of recently used data in its own small, fast memory, its **cache**. The cache works in chunks called **cache lines**. If two cores hold a copy of the same line and one of them changes it, the other copy is out of date. **Cache coherence** is the hardware's way of keeping all copies in agreement. In the common designs (MESI and its variants), a write **cancels** (invalidates) the other cores' copies, and they fetch the line again the next time they read it.
 
-Two practical consequences:
+This has two practical results:
 
 | Consequence | Detail |
 |---|---|
-| **False sharing** | Coherence works on whole cache lines (typically 64 bytes). If two threads write *different* variables that sit in the same line, the line ping-pongs between their caches and performance collapses. Fix it by padding or aligning per-thread data to the line size. |
-| Coherence is **not synchronization** | It does not make a sequence of operations atomic or ordered; use atomics, locks, and the language's memory model for that (see [[c-posix-threads_en\|V-A-04 POSIX Threads]]). |
+| **False sharing** | Coherence works on whole cache lines, usually 64 bytes. If two threads write to *different* variables that happen to sit in the same line, the line bounces back and forth between their caches, and the program slows to a crawl. The fix is to space each thread's data out so it fills its own line (padding or alignment). |
+| Coherence is **not synchronization** | It doesn't make a series of steps happen as one unbroken step, or in a set order. For that, use atomic operations, locks and the rules of your programming language (see [[c-posix-threads_en\|V-A-04 POSIX Threads]]). |
 
 ## 4. Working with NUMA in practice
 
-1. **Keep threads near their data.** Under Linux's default policy a page is placed on the NUMA node of the thread that first writes it (**first touch**). So initialize data in parallel, with the same threads that later use it. See [Linux NUMA memory policy](https://docs.kernel.org/admin-guide/mm/numa_memory_policy.html).
-2. **Pin threads.** If threads migrate after first touch, their data becomes remote. Pinning without matching memory placement does not help either.
-3. **Inspect the real topology** instead of assuming it:
+1. **Keep threads near their data.** Linux hands out memory in pages. By default, it places a page in the NUMA node of the thread that writes to it first (**first touch**). So fill your data in parallel, using the same threads that will work on it later. See [Linux NUMA memory policy](https://docs.kernel.org/admin-guide/mm/numa_memory_policy.html).
+2. **Pin threads.** If Linux moves a thread to another core after first touch, its data is suddenly remote. Pinning (fixing each thread to a core) only helps when the memory is placed to match.
+3. **Look at the real layout** of the machine instead of guessing:
 
 ```bash
 lscpu                                # sockets, cores, threads, caches, NUMA nodes
@@ -56,7 +56,7 @@ numactl --hardware                   # nodes, their memory, and the distance mat
 numastat                             # per-node allocation hits/misses
 ```
 
-`numactl` and `numastat` come from the `numactl` package. To control placement:
+`numactl` and `numastat` come from the `numactl` package. To choose where a program runs and where its memory goes:
 
 ```bash
 numactl --cpunodebind=0 --membind=0 ./app    # run on node 0 using only node-0 memory
@@ -66,4 +66,4 @@ numactl --interleave=all ./app               # spread pages across nodes (for ba
 export OMP_PLACES=cores OMP_PROC_BIND=close
 ```
 
-See [`numactl(8)`](https://man7.org/linux/man-pages/man8/numactl.8.html). Pinning for a hybrid MPI + OpenMP job under Slurm is shown in [[hpc-openmp-and-mpi_en#2. Hybrid MPI + OpenMP on Slurm|II-A-06 OpenMP and MPI §2]].
+See [`numactl(8)`](https://man7.org/linux/man-pages/man8/numactl.8.html). How to pin a job that mixes MPI and OpenMP under Slurm is shown in [[hpc-openmp-and-mpi_en#2. Hybrid MPI + OpenMP on Slurm|II-A-06 OpenMP and MPI §2]].

@@ -7,7 +7,7 @@ permalink: infra/ssh_freeipa_and_kubernetes/ssh_host_and_user_keys_en
 
 [[ssh-host-and-user-keys_zh|VI-D-01 中文版]] · [[security/ssh/index|VI-D SSH]] · [[identity-and-pki-overview_en|VI-A-01 Identity and PKI Overview]]
 
-SSH authenticates **two different things with two different key pairs**: the server (host key) and the user (user key, password or Kerberos ticket). This note explains how an SSH session is established, how each side is trusted, how `known_hosts` and `authorized_keys` differ, the alternatives used in HPC (host-based authentication, Kerberos, SSH certificates), and how to troubleshoot. Distributing keys across a cluster with Ansible is in [[ssh-key-mesh-for-ansible-and-hpc_en|VI-D-03 SSH Key Mesh for Ansible and HPC]]; the primitives are in [[cryptography-fundamentals_en|VI-A-02 Cryptography Fundamentals]]. Everyday client and server setup on one machine (key login, host aliases, the agent, `sshd` hardening) is in [[linux-ssh-client-and-server_en|VI-D-02 SSH Client and Server]].
+SSH, the tool for logging in to another computer over the network, checks **two different things with two different key pairs**: that the server is the right one (its **host key**), and that you are who you say (your **user key**, a password or a Kerberos ticket). Think of it like meeting someone at a door: you check their badge, and they check yours. This page explains how an SSH connection gets set up, how each side comes to be trusted, how `known_hosts` and `authorized_keys` differ, the other options used on computing clusters (HPC) such as host-based login, Kerberos and SSH certificates, and how to fix problems. Distributing keys across a cluster with Ansible is in [[ssh-key-mesh-for-ansible-and-hpc_en|VI-D-03 SSH Key Mesh for Ansible and HPC]]; the primitives are in [[cryptography-fundamentals_en|VI-A-02 Cryptography Fundamentals]]. Everyday setup on one machine (key login, host nicknames, the agent, locking down `sshd`) is in [[linux-ssh-client-and-server_en|VI-D-02 SSH Client and Server]].
 
 ![VI-A-03 Panel ⑥ (SSH, two identities) and panel ⑨ (SSH certificates, troubleshooting) of the poster](cryptography_ssh_workflow_a3.svg)
 
@@ -31,18 +31,18 @@ SSH client                                                     SSH server
 ## 2. Session establishment, step by step
 
 1. **TCP** connection (port 22 by default).
-2. **Version exchange** (`SSH-2.0-OpenSSH_10.2…`) and `SSH_MSG_KEXINIT`. Each side lists its key-exchange, host-key, cipher and MAC algorithms; the first mutually supported entry wins. OpenSSH also advertises `kex-strict-*`, the "strict KEX" countermeasure against the Terrapin attack (CVE-2023-48795; OpenSSH ≥ 9.6).
-3. **Ephemeral key exchange.** OpenSSH 10.2 prefers **`mlkem768x25519-sha256`** (hybrid post-quantum), then `sntrup761x25519-sha512`, then `curve25519-sha256` (`ssh -G host | grep kexalgorithms` shows the order). The client sends its ephemeral share. The server replies with its share, **its host public key `K_S`** and a **signature over the exchange hash `H`**. `H` covers the version strings, both KEXINITs, `K_S`, both ephemeral shares and the shared secret. The first `H` becomes the **session identifier**.
-4. **Host authentication.** The client verifies the signature with `K_S` and checks that `K_S` is trusted *for the name it dialled* (`known_hosts`, `ssh_known_hosts`, an `@cert-authority` line, SSHFP, or IdM through SSSD). A mismatch aborts the connection (section 3).
-5. **`SSH_MSG_NEWKEYS`**: both sides derive symmetric keys from the shared secret and `H`. Default ciphers are ChaCha20-Poly1305 and AES-GCM. **Everything from here on is encrypted.**
-6. **User authentication** (`ssh-userauth`). For a public key, the client may first ask whether the key would be acceptable, then signs `session identifier ‖ user ‖ service ‖ key` with the user private key. The session identifier is unique, so the signature cannot be replayed into another session. Other methods: `password`, `keyboard-interactive` (OTP), `gssapi-with-mic` (Kerberos), `hostbased` (section 6).
-7. **Authorization and channels** (`ssh-connection`): the server checks the account (`authorized_keys` and its options, `AllowUsers`/`AllowGroups`, PAM account rules such as FreeIPA HBAC), then opens shell, exec or SFTP channels. Keys are renewed periodically (rekeying).
+2. **Swap versions** (`SSH-2.0-OpenSSH_10.2…`) and `SSH_MSG_KEXINIT`. Each side lists the methods it supports for key exchange, host keys, encryption and tamper checks (MAC); the first one both sides support wins. OpenSSH also announces `kex-strict-*`, the "strict KEX" fix for the Terrapin attack (CVE-2023-48795; OpenSSH ≥ 9.6).
+3. **One-time (ephemeral) key exchange.** OpenSSH 10.2 prefers **`mlkem768x25519-sha256`** (a hybrid designed to resist future quantum computers), then `sntrup761x25519-sha512`, then `curve25519-sha256` (`ssh -G host | grep kexalgorithms` shows the order). The client sends its one-time share. The server replies with its share, **its host public key `K_S`** and a **signature over the exchange summary `H`**. `H` covers the version strings, both KEXINITs, `K_S`, both one-time shares and the shared secret. The first `H` becomes the **session ID**.
+4. **Checking the server.** The client checks the signature with `K_S` and checks that `K_S` is trusted *for the name it connected to* (`known_hosts`, `ssh_known_hosts`, an `@cert-authority` line, SSHFP, or IdM through SSSD). If it doesn't match, the connection stops (section 3).
+5. **`SSH_MSG_NEWKEYS`**: both sides work out the shared encryption keys from the shared secret and `H`. The default ciphers are ChaCha20-Poly1305 and AES-GCM. **Everything from here on is encrypted.**
+6. **Checking the user** (`ssh-userauth`). With a public key, the client may first ask whether the key would be accepted, then signs `session identifier ‖ user ‖ service ‖ key` with the user's private key. The session ID is unique, so the signature can't be reused in another session. Other methods: `password`, `keyboard-interactive` (one-time codes), `gssapi-with-mic` (Kerberos), `hostbased` (section 6).
+7. **Permissions and channels** (`ssh-connection`): the server checks the account (`authorized_keys` and its options, `AllowUsers`/`AllowGroups`, PAM account rules such as FreeIPA HBAC), then opens shell, command or SFTP channels. Keys are replaced every so often (rekeying).
 
-Long-term host and user keys **only sign**. The ephemeral exchange produces the session keys, so stealing a host or user key later does not decrypt recorded sessions (forward secrecy).
+The long-lived host and user keys **only sign**. The one-time exchange produces the keys for the session, so stealing a host or user key later doesn't unlock recorded sessions (forward secrecy).
 
 ## 3. Host keys: authenticating the server
 
-Each server has one host key pair per algorithm, created at installation or first boot (`ssh-keygen -A` creates RSA, ECDSA and Ed25519; OpenSSH 10 no longer supports DSA).
+Each server has one host key pair per algorithm, made at install time or on first boot (`ssh-keygen -A` creates RSA, ECDSA and Ed25519; OpenSSH 10 no longer supports DSA).
 
 ```text
 /etc/ssh/ssh_host_ed25519_key       # private, root-only (some distributions use group ssh_keys)
@@ -51,7 +51,7 @@ Each server has one host key pair per algorithm, created at installation or firs
 /etc/ssh/ssh_host_rsa_key{,.pub}
 ```
 
-Where the client gets trusted host keys: `~/.ssh/known_hosts`, the system-wide `/etc/ssh/ssh_known_hosts`, `@cert-authority` lines (section 9), DNSSEC-signed **SSHFP** records (`VerifyHostKeyDNS yes`), and on FreeIPA clients the host keys stored in IdM (section 8).
+Where the client finds host keys it trusts: `~/.ssh/known_hosts`, the machine-wide `/etc/ssh/ssh_known_hosts`, `@cert-authority` lines (section 9), **SSHFP** records signed with DNSSEC (`VerifyHostKeyDNS yes`), and on FreeIPA clients the host keys stored in IdM (section 8).
 
 ```bash
 # On the server (or its console): the authoritative fingerprint
@@ -65,11 +65,11 @@ ssh-keygen -F node01
 ssh-keygen -R node01        # only after you have confirmed a legitimate host-key change
 ```
 
-- `ssh-keyscan` shows what *something* answering at that address presents, which could be an attacker. **Compare the fingerprint with an authoritative source** (the server console, provisioning output, a configuration-management record) before trusting it.
-- `StrictHostKeyChecking`: `yes` refuses unknown keys; `ask` (the default) prompts; `accept-new` accepts unknown keys silently (trust on first use) but still **refuses changed keys**; `no` turns protection off and should never be used.
-- **Cloned images:** nodes cloned from one disk image without regenerating host keys share one host key, so any of them (or anyone with the image) can impersonate the others. Regenerate on first boot: `rm /etc/ssh/ssh_host_*; ssh-keygen -A; systemctl restart sshd`.
-- `REMOTE HOST IDENTIFICATION HAS CHANGED` means a reinstall, a rotated key, a cloned image or an attack. Find out which through an independent channel, then `ssh-keygen -R` and add the verified new key.
-- `UpdateHostKeys` (on by default) lets an already trusted server announce *additional or rotated* host keys over the authenticated connection, which makes planned rotation smooth.
+- `ssh-keyscan` shows what *whatever* answers at that address presents, and that could be an attacker. **Compare the fingerprint with a source you trust** (the server's console, the install output, your configuration records) before trusting it.
+- `StrictHostKeyChecking`: `yes` refuses unknown keys; `ask` (the default) asks you; `accept-new` quietly accepts unknown keys (trust the first time you see it) but still **refuses keys that have changed**; `no` switches protection off and should never be used.
+- **Cloned images:** machines copied from one disk image without making new host keys all share one host key, so any of them (or anyone with the image) can pretend to be the others. Make new keys on first boot: `rm /etc/ssh/ssh_host_*; ssh-keygen -A; systemctl restart sshd`.
+- `REMOTE HOST IDENTIFICATION HAS CHANGED` means a reinstall, a replaced key, a cloned image or an attack. Find out which through a separate channel, then `ssh-keygen -R` and add the checked new key.
+- `UpdateHostKeys` (on by default) lets a server you already trust announce *extra or replacement* host keys over the checked connection, which makes planned key changes painless.
 
 ## 4. User keys: authenticating the user
 
@@ -86,9 +86,9 @@ ssh-copy-id -i ~/.ssh/id_ed25519.pub user@node01
 ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes user@node01
 ```
 
-`~/.ssh/authorized_keys` on the server lists the public keys allowed to log in **as that account**. The location can be changed, or replaced by `AuthorizedKeysCommand` (FreeIPA uses this, section 8) or by certificates (section 9). The private key is never transmitted.
+`~/.ssh/authorized_keys` on the server lists the public keys allowed to log in **as that account**, like a guest list on the door. You can move it, or replace it with `AuthorizedKeysCommand` (FreeIPA does this, section 8) or with certificates (section 9). The private key never leaves your machine.
 
-**`authorized_keys` options** restrict what a key may do. They are essential for automation keys:
+**`authorized_keys` options** limit what a key may do. They're a must for keys used by scripts:
 
 ```text
 from="10.0.0.0/24",no-agent-forwarding,no-X11-forwarding ssh-ed25519 AAAA… cluster@node02
@@ -96,35 +96,35 @@ restrict,command="/usr/local/bin/backup-only" ssh-ed25519 AAAA… backup@nas
 expiry-time="20270331" ssh-ed25519 AAAA… contractor@laptop
 ```
 
-`restrict` turns off all forwarding and PTY allocation, `from=` limits the source address, `command=` forces one command, and `expiry-time=` makes a plain key expire.
+`restrict` switches off all forwarding and terminal (PTY) allocation, `from=` limits where the connection may come from, `command=` forces one command, and `expiry-time=` gives a plain key an end date.
 
-**Passphrases and automation:**
+**Passphrases and scripts:**
 
-- Interactive and administrator keys (including the Ansible controller key) should have a passphrase and be used through `ssh-agent`, or live on a FIDO token.
-- Node-to-node cluster keys (MPI, job launchers) usually must work non-interactively, so they are often unencrypted. Compensate with strict permissions, `from=` restrictions, a dedicated unprivileged account and rotation.
-- **Agent forwarding (`-A`)** lets anyone with root on the remote host use your agent while you are connected. Prefer `ProxyJump` (`ssh -J bastion node01`), which needs no forwarding.
+- Keys that people use, and administrator keys (including the Ansible controller key), should have a passphrase and be used through `ssh-agent`, or live on a FIDO security key.
+- Cluster keys between nodes (MPI, job launchers) usually have to work with nobody at the keyboard, so they often have no passphrase. Make up for it with tight permissions, `from=` limits, a separate account with few rights, and regular replacement.
+- **Agent forwarding (`-A`)** lets anyone with root on the remote machine use your agent while you're connected. Use `ProxyJump` (`ssh -J bastion node01`) instead, which needs no forwarding.
 
 ## 5. `known_hosts` versus `authorized_keys`
 
 | Aspect | `known_hosts` | `authorized_keys` |
 |---|---|---|
-| Read by | SSH **client** (for host-based auth also the server) | SSH **server** |
-| Contains | Trusted **host** public keys, keyed by host name / IP | **User** public keys allowed for one account, plus options |
-| Question answered | "Am I talking to the right server?" | "May this key log in as this user, and with which restrictions?" |
+| Read by | SSH **client** (for host-based login also the server) | SSH **server** |
+| Holds | Trusted **host** public keys, listed by host name / IP | **User** public keys allowed into one account, plus options |
+| Question it answers | "Am I talking to the right server?" | "May this key log in as this user, and with what limits?" |
 | Private counterpart | That server's host private key | That user's private key |
-| Locations | `~/.ssh/known_hosts`, `/etc/ssh/ssh_known_hosts` | `~<user>/.ssh/authorized_keys` (configurable) |
+| Where it lives | `~/.ssh/known_hosts`, `/etc/ssh/ssh_known_hosts` | `~<user>/.ssh/authorized_keys` (can be changed) |
 | If wrong | `Host key verification failed` or the "CHANGED" warning | `Permission denied (publickey)` |
 
-A host key is not a login key and a user key is not a host identity: putting a host key in `authorized_keys` does not create host trust, and putting a user key in `known_hosts` does not authorize a login. **The exception is host-based authentication**, below.
+A host key isn't a login key and a user key isn't a server's ID: putting a host key in `authorized_keys` doesn't make anyone trust the host, and putting a user key in `known_hosts` doesn't let anyone log in. **The exception is host-based login**, below.
 
 ## 6. Alternatives common in HPC
 
 | Method | How it works | When to use |
 |---|---|---|
-| **Host-based authentication** | The client *machine* signs with **its host key** (through the setuid helper `ssh-keysign`). The server accepts users from hosts listed in `/etc/ssh/shosts.equiv` whose host keys are in its `/etc/ssh/ssh_known_hosts`. Needs `HostbasedAuthentication yes` on both sides and `EnableSSHKeysign yes` on the client | Passwordless intra-cluster SSH for **all** users without per-user keys. Trust is per machine: one compromised node can act as any user it hosts |
-| **Kerberos / GSSAPI** | Users authenticate with Kerberos tickets (`gssapi-with-mic`) | Sites with a Kerberos realm, such as a FreeIPA domain (section 8) |
-| **SSH certificates** | Section 9 | Large fleets and short-lived credentials |
-| **Per-user keys** | [[ssh-key-mesh-for-ansible-and-hpc_en\|VI-D-03 SSH key mesh]] | Few nodes, or explicit per-node identities required |
+| **Host-based login** | The client *machine* signs with **its host key** (through the helper `ssh-keysign`, which runs with extra rights). The server accepts users from machines listed in `/etc/ssh/shosts.equiv` whose host keys are in its `/etc/ssh/ssh_known_hosts`. Needs `HostbasedAuthentication yes` on both sides and `EnableSSHKeysign yes` on the client | SSH without passwords inside a cluster for **all** users, with no keys per user. Trust is per machine: one hacked node can act as any user on it |
+| **Kerberos / GSSAPI** | Users log in with Kerberos tickets (`gssapi-with-mic`) | Places with a Kerberos realm, such as a FreeIPA domain (section 8) |
+| **SSH certificates** | Section 9 | Many machines, and logins that only last a short time |
+| **Keys per user** | [[ssh-key-mesh-for-ansible-and-hpc_en\|VI-D-03 SSH key mesh]] | Few nodes, or when each node must have its own identity |
 
 ## 7. Troubleshooting
 
@@ -150,44 +150,44 @@ sudo restorecon -Rv ~user/.ssh      # SELinux: fix file labels
 
 | Symptom | Most likely cause | Fix |
 |---|---|---|
-| `Host key verification failed` | Host key unknown (with `BatchMode`/strict) or the name is not in `known_hosts` | Add the *verified* key for **that exact name / alias** |
-| `REMOTE HOST IDENTIFICATION HAS CHANGED` | Reinstall, rotated key, cloned image, or attack | Verify out of band, then `ssh-keygen -R`, then add the new key |
-| `Permission denied (publickey)` | Wrong key offered; key not in that **account's** `authorized_keys`; `from=` mismatch; **StrictModes** (home, `.ssh` or file group/world-writable); SELinux label; HBAC denial on FreeIPA hosts | `ssh -vvv` on the client, **`journalctl` on the server** (the client never says why), e.g. *bad ownership or modes for directory …* |
-| `Too many authentication failures` | The agent offered many keys before the right one (`MaxAuthTries`) | `-i key -o IdentitiesOnly=yes` |
-| `WARNING: UNPROTECTED PRIVATE KEY FILE!` | Private key readable by others | `chmod 600 ~/.ssh/id_*` (keep `.pub` at 644) |
-| `no matching host key type found` / `no matching key exchange method` | The peer supports only removed algorithms (`ssh-rsa` with SHA-1, DSA, old DH groups) | Upgrade the peer. Enabling a legacy algorithm should be a temporary, single-host exception |
-| `Connection refused` / timeout | sshd not running, wrong port, firewall, routing: before any key is checked | `systemctl status sshd`, `ss -tlnp`, firewall rules |
+| `Host key verification failed` | Unknown host key (with `BatchMode`/strict) or the name isn't in `known_hosts` | Add the *checked* key for **that exact name / nickname** |
+| `REMOTE HOST IDENTIFICATION HAS CHANGED` | Reinstall, replaced key, cloned image, or attack | Check through a separate channel, then `ssh-keygen -R`, then add the new key |
+| `Permission denied (publickey)` | Wrong key offered; key not in that **account's** `authorized_keys`; `from=` doesn't match; **StrictModes** (home, `.ssh` or the file can be written by the group or everyone); SELinux label; HBAC said no on FreeIPA machines | `ssh -vvv` on the client, **`journalctl` on the server** (the client never says why), for example *bad ownership or modes for directory …* |
+| `Too many authentication failures` | The agent tried lots of keys before the right one (`MaxAuthTries`) | `-i key -o IdentitiesOnly=yes` |
+| `WARNING: UNPROTECTED PRIVATE KEY FILE!` | Others can read the private key | `chmod 600 ~/.ssh/id_*` (keep `.pub` at 644) |
+| `no matching host key type found` / `no matching key exchange method` | The other side only supports methods that have been removed (`ssh-rsa` with SHA-1, DSA, old DH groups) | Upgrade the other side. Turning an old method back on should be a temporary exception for one machine |
+| `Connection refused` / timeout | sshd isn't running, wrong port, firewall, routing: before any key is even checked | `systemctl status sshd`, `ss -tlnp`, firewall rules |
 
-Security rules that prevent most of these problems:
+Safety rules that prevent most of these problems:
 
-- **Permissions:** `~/.ssh` `0700`; private keys `0600`; `authorized_keys` `0600` (or `0644`), owned by the user. The home directory and every parent must not be group- or world-writable (`StrictModes`). Inspect with `namei -l` before changing anything.
-- **Never disable host-key verification** to make automation work (`StrictHostKeyChecking=no`, `ANSIBLE_HOST_KEY_CHECKING=False`). Bootstrap trust properly instead ([[ssh-key-mesh-for-ansible-and-hpc_en#4. Phase 0: bootstrap trust|VI-D-03 phase 0]]).
-- **One key per identity and role**; rotate on schedule; remove immediately on compromise.
-- **Algorithms:** OpenSSH 10 has removed DSA; `ssh-rsa` (SHA-1) signatures are disabled by default, but RSA *keys* still work with `rsa-sha2-256/512`.
+- **Permissions:** `~/.ssh` `0700`; private keys `0600`; `authorized_keys` `0600` (or `0644`), owned by the user. The home folder and every folder above it must not be writable by the group or everyone (`StrictModes`). Look with `namei -l` before changing anything.
+- **Never switch off host-key checking** to make scripts work (`StrictHostKeyChecking=no`, `ANSIBLE_HOST_KEY_CHECKING=False`). Set up the first trust properly instead ([[ssh-key-mesh-for-ansible-and-hpc_en#4. Phase 0: bootstrap trust|VI-D-03 phase 0]]).
+- **One key per person or job**; replace keys on a schedule; remove one straight away if it leaks.
+- **Algorithms:** OpenSSH 10 has removed DSA; `ssh-rsa` (SHA-1) signatures are off by default, but RSA *keys* still work with `rsa-sha2-256/512`.
 
 ## 8. SSH in a FreeIPA domain
 
-On a host enrolled with `ipa-client-install` ([[freeipa-client-enrollment_en|VI-E-05 client enrolment]]), OpenSSH is wired to IdM:
+On a machine that joined the domain with `ipa-client-install` ([[freeipa-client-enrollment_en|VI-E-05 client enrolment]]), OpenSSH is hooked up to IdM:
 
-- **Host keys** of enrolled hosts are stored in IdM, and SSSD hands them to SSH clients, so users do not have to accept them on first use.
-- **User public keys** can be stored in IdM (`ipa user-mod alice --sshpubkey="$(cat ~/.ssh/id_ed25519.pub)"`) and are served to sshd by SSSD through `AuthorizedKeysCommand /usr/bin/sss_ssh_authorizedkeys`; no `authorized_keys` file needs editing.
+- **Host keys** of joined machines are stored in IdM, and SSSD hands them to SSH clients, so users don't have to accept them the first time.
+- **User public keys** can be stored in IdM (`ipa user-mod alice --sshpubkey="$(cat ~/.ssh/id_ed25519.pub)"`) and SSSD gives them to sshd through `AuthorizedKeysCommand /usr/bin/sss_ssh_authorizedkeys`; nobody has to edit an `authorized_keys` file.
 - **Kerberos single sign-on:** a user with a ticket (`kinit`) logs in with `gssapi-with-mic` and types no password.
-- **Access is still decided by HBAC rules** evaluated by SSSD during PAM account checks ([[freeipa-users-groups-and-policy_en|VI-E-06 access policy]]).
+- **Who gets in is still decided by HBAC rules**, which SSSD checks during PAM's account step ([[freeipa-users-groups-and-policy_en|VI-E-06 access policy]]).
 
 The complete login path (NSS, PAM, SSSD, Kerberos) is drawn step by step in [[linux-identity-sssd-nss-pam_en|VI-I-01 Linux Identity: SSSD, NSS and PAM]].
 
 ## 9. SSH certificates
 
-Plain OpenSSH key authentication needs no CA: keys are trusted one by one. OpenSSH also has **its own certificate format**, which is not X.509 (simpler: no chains, few extensions).
+Plain OpenSSH key login needs no CA: keys are trusted one at a time. OpenSSH also has **its own certificate format**, which isn't X.509 (it's simpler: no chains, few extras). Instead of adding every key to every guest list, you trust one signer, much like a hotel desk trusting any key card it issued.
 
 | Feature | X.509 PKI | Plain SSH key trust | OpenSSH certificates |
 |---|---|---|---|
 | Typical use | TLS, S/MIME, code signing | SSH, small scale | SSH at scale |
-| Identity | Subject/SAN in a CA-signed certificate | The key itself | **Principals** (user names / host names) in an SSH-CA-signed certificate |
-| Trust anchor | Installed root CAs | Each host key / user key individually | One SSH CA public key: `@cert-authority` in `known_hosts`; `TrustedUserCAKeys` in `sshd_config` |
+| Identity | Subject/SAN in a certificate signed by a CA | The key itself | **Principals** (user names / host names) in a certificate signed by an SSH CA |
+| What you trust | Installed root CAs | Each host key / user key on its own | One SSH CA public key: `@cert-authority` in `known_hosts`; `TrustedUserCAKeys` in `sshd_config` |
 | Chain | Root → intermediate(s) → leaf | None | None: one CA level |
-| Expiry | `notAfter` | None by default; `expiry-time=` option possible | Validity interval (`-V`), typically hours or days for users |
-| Revocation | CRL / OCSP | Remove the line | **KRL** (`RevokedKeys` in `sshd_config`) |
+| Expiry | `notAfter` | None by default; the `expiry-time=` option is possible | A valid-from/valid-until window (`-V`), usually hours or days for users |
+| Cancelling | CRL / OCSP | Remove the line | **KRL** (`RevokedKeys` in `sshd_config`) |
 
 ```bash
 # Two separate CAs (keep them offline / in an HSM in production)
@@ -208,9 +208,9 @@ ssh-keygen -s user_ca -I cluster-user-cert -n cluster -V +1d ~/.ssh/id_ed25519.p
 ssh-keygen -L -f ~/.ssh/id_ed25519-cert.pub     # inspect principals and validity
 ```
 
-A client with only the `@cert-authority` line can log in to a server that presents a host certificate, using a user certificate; the server logs `Accepted certificate ID "cluster-user-cert" … signed by ED25519 CA`.
+A client with only the `@cert-authority` line can log in to a server that shows a host certificate, using a user certificate; the server logs `Accepted certificate ID "cluster-user-cert" … signed by ED25519 CA`.
 
-SSH certificates remove the need to distribute every host and user key. They do **not** remove account-level authorization (principals must map to accounts), the need to protect the CA keys (a stolen user CA can mint logins for every principal), or revocation planning.
+SSH certificates save you from handing out every host and user key. They do **not** remove the need for account permissions (principals must match accounts), for guarding the CA keys (a stolen user CA can create logins for every principal), or for a plan to cancel certificates.
 
 ## 10. Summary
 

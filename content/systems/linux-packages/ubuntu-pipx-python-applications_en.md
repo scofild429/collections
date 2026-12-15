@@ -5,15 +5,17 @@ permalink: notes/linux_handbook/ubuntu_pipx_python_applications_en
 
 [[ubuntu-pipx-python-applications_zh|VII-D-02 中文版]] · [[systems/linux-packages/index|VII-D Package management]] · [[linux-handbook-overview_en|VII-A-01 Linux Handbook]]
 
-Installing Python command-line applications on Ubuntu 26.04 with `pipx`, using Ansible as the example. System packages come from APT ([[ubuntu-apt-package-management_en|VII-D-01 APT Package Management]]); using Ansible itself is in [[ansible-overview_en|III-A-01 Ansible Overview]], and preparing SSH keys for it in [[ssh-key-mesh-for-ansible-and-hpc_en|VI-D-03 SSH Key Mesh for Ansible and HPC]].
+Many handy command-line tools are written in Python. On Ubuntu 26.04, the clean way to install them is `pipx`, and this page walks through it with Ansible as the example. Ordinary system software comes from APT instead ([[ubuntu-apt-package-management_en|VII-D-01 APT Package Management]]). How to use Ansible is in [[ansible-overview_en|III-A-01 Ansible Overview]], and how to set up the SSH keys it needs is in [[ssh-key-mesh-for-ansible-and-hpc_en|VI-D-03 SSH Key Mesh for Ansible and HPC]].
 
 ## 1. What pipx is
 
-`pipx` installs **Python command-line applications** in separate Python virtual environments (venvs). It automatically:
+A Python program usually needs other Python packages, its **dependencies**. If every program shares one pile of packages, sooner or later two of them need different versions and one breaks. A **virtual environment** (venv) solves this: it's a private folder of packages for one program.
 
-1. Creates an isolated venv for each application.
-2. Installs the application and its Python dependencies there.
-3. Exposes its commands through `~/.local/bin` (on your `PATH`), so they work from any directory **without activating the venv**.
+`pipx` installs **Python command-line applications**, each in its own venv, and does the fiddly parts for you:
+
+1. It creates a separate venv for each application.
+2. It installs the application and its dependencies into that venv.
+3. It puts the application's commands in `~/.local/bin`, which is on your `PATH` (the list of folders the terminal searches for commands). So the commands work from any folder, **without switching into the venv first**.
 
 ```mermaid
 flowchart LR
@@ -25,9 +27,9 @@ flowchart LR
 | Installing | Use |
 |---|---|
 | An application, such as Ansible, Ruff or Poetry | `pipx` |
-| A library imported by your own Python project | `pip` inside that project's venv |
+| A library that your own Python project imports | `pip` inside that project's venv |
 
-**In short:** `pipx` = automatic per-application venv + globally accessible commands for your user account.
+**In short:** `pipx` gives each application its own venv automatically, and makes its commands available everywhere for your user account.
 
 ## 2. Install pipx (Ubuntu 26.04)
 
@@ -37,7 +39,7 @@ sudo apt install -y pipx
 pipx ensurepath
 ```
 
-**Close and reopen the terminal** so the updated `PATH` takes effect. Then verify:
+**Close the terminal and open a new one** so it picks up the new `PATH`. Then check that it works:
 
 ```bash
 pipx --version
@@ -49,9 +51,9 @@ pipx --version
 pipx install --include-deps ansible
 ```
 
-`--include-deps` also exposes commands provided by dependencies such as `ansible-core` (including `ansible` and `ansible-playbook`).
+The `ansible` package doesn't provide the main commands itself. They come from one of its dependencies, `ansible-core`. `--include-deps` makes those commands available too, including `ansible` and `ansible-playbook`.
 
-Check the installation:
+Check the install:
 
 ```bash
 ansible --version
@@ -59,21 +61,21 @@ ansible-playbook --version
 pipx list
 ```
 
-Optional: inspect where your shell finds Ansible:
+If you're curious where the `ansible` command actually lives:
 
 ```bash
 command -v ansible
 readlink -f "$(command -v ansible)"
 ```
 
-The first command typically shows `~/.local/bin/ansible`; the second resolves the link into pipx's isolated environment. **If the version commands work, Ansible is installed and callable.**
+The first command usually prints `~/.local/bin/ansible`. That's only a shortcut, and the second command follows it to the real file inside pipx's private venv. **If the version commands work, Ansible is installed and ready to use.**
 
 ## 4. Useful pipx commands
 
 | Command | Purpose |
 |---|---|
 | `pipx list` | Show installed applications |
-| `pipx upgrade ansible` | Upgrade Ansible |
-| `pipx upgrade-all` | Upgrade all pipx applications |
-| `pipx uninstall ansible` | Uninstall Ansible |
-| `pipx inject ansible PACKAGE` | Add a Python package to Ansible's venv |
+| `pipx upgrade ansible` | Update Ansible |
+| `pipx upgrade-all` | Update every pipx application |
+| `pipx uninstall ansible` | Remove Ansible |
+| `pipx inject ansible PACKAGE` | Add an extra Python package to Ansible's venv |

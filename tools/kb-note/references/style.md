@@ -108,6 +108,24 @@ For file watcher limits, see [[linux-inotify-watch-limit_en|VII-A-04 inotify]].
 
 ## 5. Writing (English)
 
+**Voice.** Write for a smart reader with no IT background, the way a colleague explains
+something to a friend. It should sound natural, not like an AI or a lecture.
+
+- Use "you" and contractions ("you'll", "doesn't"). Use "I" only for the author's own
+  checks ("I didn't run it again").
+- Open each note with full sentences: what it's about and why the reader should care. Don't
+  open with a fragment or with "This note explores…".
+- Explain every technical term in plain words where it first matters, and bold it there.
+  Add an everyday comparison when it helps ("a **blob** is raw bytes", "a vector is a point
+  on a map of meanings").
+- Keep sentences and paragraphs short. One idea per sentence; prefer verbs to noun stacks.
+- Use plain words: _use_ not _utilize_, _need_ not _require_, _so_ not _thus/hence_, _for
+  example_ not _e.g._, _through_ not _via_, _to_ not _in order to_; avoid _etc._
+- Avoid AI tells: _delve, crucial, robust, seamless, leverage, landscape, it's worth noting,
+  In summary, Let's, not only … but also_.
+- Avoid lecture tone: _we/one, note that, clearly, it follows that, obviously_.
+- Plain wording never changes the facts. Keep commands, numbers, error text and caveats exact.
+
 - Plain, short sentences; active voice; explain _why_ before _how_.
 - Bold the key term where it is defined: "a Linux **extended attribute**".
 - Exact numbers, versions, file paths and error messages.
@@ -127,6 +145,21 @@ For file watcher limits, see [[linux-inotify-watch-limit_en|VII-A-04 inotify]].
 
 ## 6. Writing (Chinese)
 
+**Voice.** The Chinese note says what the English note says, in the same plain voice: a
+reader with no IT background should follow it. It should read like Chinese written by a
+person, not like a translation, an AI or a textbook.
+
+- Translate the meaning, not the words. Keep every fact, step, caveat and everyday
+  comparison of the English (钥匙卡、护照办事处、节日手环……); add nothing the English lacks.
+- 用“你”，短句，一句一个意思。把长定语拆开：不写“由 SSSD 在本地缓存的用户信息”，
+  写“SSSD 会把用户信息在本机存一份”。
+- 少用翻译腔：_进行_、_对……进行_、_被_字句、_其_、_该_、_通过……来_、_基于_、_使得_、
+  _值得注意的是_、_综上所述_、_至关重要_、_无缝_。开头不写“本文/本篇介绍……”，
+  直接说读者遇到的问题和这篇能帮什么。
+- 术语第一次出现时加粗、附英文，再用一句大白话解释：
+  `**证书颁发机构**（certificate authority，CA）就像护照办事处……`。之后统一用同一个词。
+- 用常见词：_检查_ 而不是 _校验/验证_（签名验证除外）、_作废_ 而不是 _吊销_（第一次可写
+  “作废（吊销，revoke）”）、_加入域_ 而不是 _注册/纳管_、_本机存一份_ 解释 _缓存_。
 - Simplified Chinese, natural — not word-for-word. Same sections, order and numbering as EN.
 - Full-width punctuation in prose（，。：；（））; a space between Chinese and Latin words or
   inline code: `名为 \`com.dropbox.ignored\` 的 Linux **扩展属性**`.

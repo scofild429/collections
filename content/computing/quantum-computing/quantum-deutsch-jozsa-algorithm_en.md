@@ -5,20 +5,20 @@ permalink: notes/quantum_computation/quantum_deutsch_jozsa_algorithm_en
 
 [[quantum-deutsch-jozsa-algorithm_zh|II-B-07 中文版]] · [[computing/quantum-computing/index|II-B Quantum computing]] · [[quantum-computation-overview_en|II-B-01 Quantum Computation]]
 
-The first algorithm in these notes: decide whether a promised function is constant or balanced with a single oracle query. It combines the phase oracle and the Hadamard transform from [[quantum-oracles-and-hadamard-transform_en|II-B-06 Oracles and the Hadamard Transform]].
+This is the first real algorithm in these notes. You're given a hidden function and told it's one of two kinds, "constant" or "balanced". The Deutsch–Jozsa algorithm tells you which kind by asking the function just once. An ordinary computer may have to ask more than half of all possible inputs to be sure. The algorithm combines the phase oracle and the Hadamard transform from [[quantum-oracles-and-hadamard-transform_en|II-B-06 Oracles and the Hadamard Transform]].
 
 ## 1. Problem and promise
 
-Given oracle access to $f:\{0,1\}^n\to\{0,1\}$, with $n\geq1$, determine whether $f$ is:
+You can ask an oracle for $f:\{0,1\}^n\to\{0,1\}$, with $n\geq1$. Find out whether $f$ is:
 
-- **Constant:** the same output for every input.
-- **Balanced:** output $0$ for exactly half the inputs and $1$ for the other half.
+- **Constant:** it gives the same answer for every input.
+- **Balanced:** it answers $0$ for exactly half of the inputs and $1$ for the other half.
 
-The algorithm assumes that one of these two cases holds.
+You're promised that $f$ is one of these two. The algorithm relies on that promise.
 
 ## 2. Circuit and procedure
 
-Using the phase oracle from [[quantum-oracles-and-hadamard-transform_en#1. Bit oracle and phase oracle|II-B-06 Oracles §1]]:
+With the phase oracle from [[quantum-oracles-and-hadamard-transform_en#1. Bit oracle and phase oracle|II-B-06 Oracles §1]], the whole circuit is short:
 
 ```text
 n-qubit register: |0⟩^⊗n ──H^⊗n──U_f──H^⊗n──measure
@@ -34,17 +34,17 @@ flowchart LR
   M -->|"anything else"| B["balanced"]
 ```
 
-1. Initialize the register to $|0\rangle^{\otimes n}$.
+1. Set all $n$ qubits to $|0\rangle$, written $|0\rangle^{\otimes n}$.
 2. Apply $H$ to every qubit.
 3. Apply $U_f$ once.
 4. Apply $H$ to every qubit again.
-5. Measure in the computational basis. The all-zero result means constant; any other result means balanced.
+5. Measure each qubit as 0 or 1. If you get all zeros, $f$ is constant. Anything else means balanced.
 
-With a bit oracle, use one extra target qubit initialized to $|1\rangle$ and apply $H$ to prepare $|-\rangle$. One call to $O_f$ then implements the needed phase kickback ([[quantum-oracles-and-hadamard-transform_en#2. Phase kickback|II-B-06 Oracles §2]]). See [IBM Quantum Learning: The Deutsch–Jozsa Algorithm](https://quantum.cloud.ibm.com/learning/en/modules/computer-science/deutsch-jozsa).
+With a bit oracle instead, add one extra target qubit. Set it to $|1\rangle$ and apply $H$, which turns it into $|-\rangle$. One call to $O_f$ then does the phase kickback you need ([[quantum-oracles-and-hadamard-transform_en#2. Phase kickback|II-B-06 Oracles §2]]). See [IBM Quantum Learning: The Deutsch–Jozsa Algorithm](https://quantum.cloud.ibm.com/learning/en/modules/computer-science/deutsch-jozsa).
 
 ## 3. Derivation
 
-Write $0^n$ for the all-zero bit string. The successive register states are
+Why does this work? Follow the state step by step. Write $0^n$ for the string of $n$ zeros. The register goes through these states:
 
 $$
 |\psi_0\rangle=|0^n\rangle=|0\rangle^{\otimes n},
@@ -60,7 +60,7 @@ $$
 =\frac{1}{\sqrt{2^n}}\sum_{x\in\{0,1\}^n}(-1)^{f(x)}|x\rangle.
 $$
 
-After the second Hadamard transform ([[quantum-oracles-and-hadamard-transform_en#4. Hadamard on an n-qubit register|II-B-06 Oracles §4]]),
+So after step 3, each input $x$ carries a plus or minus sign that depends on $f(x)$. The second Hadamard transform ([[quantum-oracles-and-hadamard-transform_en#4. Hadamard on an n-qubit register|II-B-06 Oracles §4]]) mixes all these signs together:
 
 $$
 \begin{aligned}
@@ -70,13 +70,13 @@ $$
 \end{aligned}
 $$
 
-where
+Here $C_k$ is the amplitude of result $k$:
 
 $$
 C_k=\frac{1}{2^n}\sum_{x\in\{0,1\}^n}(-1)^{f(x)+k\cdot x}.
 $$
 
-The probability of measuring the all-zero string is therefore
+For the all-zero result, $k\cdot x$ is always 0, so only the signs from $f$ are left. The chance of measuring all zeros is
 
 $$
 P(0^n)=|\langle0^n|\psi_3\rangle|^2
@@ -89,8 +89,8 @@ $$
 | $f$ | Terms of $\sum_x(-1)^{f(x)}$ | $C_{0^n}$ | $P(0^n)$ |
 |---|---|---|---|
 | Constant | All terms have the same sign | $\pm1$ | $1$ |
-| Balanced | Positive and negative terms cancel | $0$ | $0$ |
+| Balanced | The plus and minus terms cancel out exactly | $0$ | $0$ |
 
-Thus, under the promise and with ideal operations, one oracle query distinguishes the two cases with certainty. Without the promise, this measurement rule does not classify arbitrary functions as constant or balanced.
+So, as long as the promise holds and the hardware is perfect, a single question tells the two cases apart with certainty. Without the promise, the rule doesn't work: a function that's neither constant nor balanced can't be sorted this way.
 
-The next algorithm, Grover's search, is not yet written ([[quantum-computation-overview_en#3. Not yet written: Grover's algorithm|II-B-01 Overview §3]]).
+The next algorithm, Grover's search, isn't written yet ([[quantum-computation-overview_en#3. Not yet written: Grover's algorithm|II-B-01 Overview §3]]).

@@ -5,50 +5,50 @@ permalink: ai/llm_training/llm_position_encoding_rope_and_yarn_en
 
 [[llm-position-encoding-rope-and-yarn_zh|I-B-03 中文版]] · [[artificial-intelligence/llm-training/index|I-B LLM training]] · [[llm-training-overview_en|I-B-01 LLM Training Overview]]
 
-Attention by itself does not know the order of tokens, so models add position information. This note covers why position signals are needed, the common methods and their limits, the mathematics of rotary position embedding (RoPE) with a reference implementation, and YaRN, which extends the context window of a RoPE model. Tokens and embeddings are covered in [[llm-tokenizers-and-embeddings_en|I-B-02 Tokenizers and Token Embeddings]].
+Word order matters: "dog bites man" isn't "man bites dog". But attention, on its own, treats the text like a bag of tokens with no order. So models add information about where each token sits. This page explains why that's needed, compares the common methods and their limits, works through the maths of **RoPE** (rotary position embedding) with a reference implementation, and covers **YaRN**, which lets a RoPE model handle longer texts than it was trained on (a longer **context window**). Tokens and embeddings are covered in [[llm-tokenizers-and-embeddings_en|I-B-02 Tokenizers and Token Embeddings]].
 
 ## 1. Why position information is needed
 
-In **unmasked bidirectional self-attention** without position-dependent signals, permuting the input tokens permutes the outputs in the same way. The position-wise feed-forward network preserves this permutation equivariance too. It describes how the outputs change when the inputs are permuted; it does not mean that all output vectors are equal.
+Take attention where every token can see every other token (**unmasked, bidirectional self-attention**) and give it no position signal. If you shuffle the input tokens, the outputs come out shuffled in exactly the same way, and nothing else changes. The feed-forward network, which handles each position on its own, keeps this property too (it's called **permutation equivariance**). It describes how the outputs move when the inputs are shuffled. It doesn't mean all the outputs are the same.
 
-Mind the conditions. A fixed causal mask restricts each position to its prefix, and an arbitrary permutation changes which tokens each position can see. So one cannot conclude that "an autoregressive model without explicit position encoding always makes the same prediction for the same set of words". A causal model without explicit position encoding can also learn position-dependent behavior; see the [NoPE study](https://arxiv.org/abs/2305.19466).
+The conditions matter here. A model that writes text one token at a time uses a **causal mask**: each position may only look at the tokens before it. Shuffling then changes which tokens each position can see. So you can't conclude that "a text-writing model without position encoding always predicts the same thing for the same set of words". Such a model can even learn to tell positions apart by itself; see the [NoPE study](https://arxiv.org/abs/2305.19466).
 
-Explicit position methods provide a signal of position or distance, but how well each method works, and how well it extrapolates, still has to be tested by experiment.
+Explicit position methods give the model a signal for position or distance. How well each one works, and how well it copes with texts longer than it was trained on (**extrapolation**), still has to be tested.
 
 ## 2. Common methods and their limits
 
 | Method | How position is injected | Caveat |
 |---|---|---|
-| Sinusoidal absolute PE | Adds fixed sine and cosine position vectors to the input representation | The formula can compute any position; that does not mean the model extrapolates reliably |
-| Learned absolute PE | Looks up a trainable position table | Positions beyond the table usually fail to index; the table can be extended and training continued, not necessarily from scratch |
-| Relative position methods | Add terms that depend on the relative distance inside attention | Many implementations; they cannot all be described as one kind of bias with one performance cost |
-| RoPE | Rotates pairs of query and key dimensions according to position | The dot product has a relative-position structure, but this does not guarantee unlimited context |
+| Sinusoidal absolute PE | Adds a fixed pattern of sine and cosine waves for each position to the input | The formula works for any position, but that doesn't mean the model copes well with positions it never saw |
+| Learned absolute PE | Looks up each position in a table that's learned during training | Positions past the end of the table usually can't be looked up at all. The table can be extended and training continued, not necessarily from scratch |
+| Relative position methods | Add terms inside attention that depend on how far apart two tokens are | There are many versions. They can't all be described as one kind of adjustment with one cost |
+| RoPE | Turns (rotates) pairs of numbers in the query and key by an angle that depends on position | The result depends on the distance between tokens, but that doesn't mean the model handles any text length |
 
-These methods are different design choices, not a linear history in which each one made the previous one obsolete. The original [Transformer](https://arxiv.org/abs/1706.03762) compared learned and sinusoidal position encodings and reported similar results.
+Attention compares a **query** (what this token is looking for) with a **key** (what each other token offers) using a **dot product**, a single number that's large when the two point the same way. These methods are different design choices, not a story where each one replaced the one before. The original [Transformer](https://arxiv.org/abs/1706.03762) paper tried both learned and sinusoidal position encodings and got similar results.
 
 ## 3. The mathematics of RoPE
 
-Let the rotated dimension $d$ be even and the base $b>1$. The angular frequency of the $i$-th pair of dimensions is
+RoPE splits a vector into pairs of numbers and turns each pair like a clock hand, by an angle that grows with the token's position. Each pair turns at its own speed. Let the number of rotated dimensions $d$ be even and the base $b>1$. The speed (angular frequency) of pair $i$ is
 
 $$
 \theta_i=b^{-2i/d},\qquad i=0,\ldots,d/2-1.
 $$
 
-At position $m$, this pair is rotated by $m\theta_i$ **radians**. What is usually rotated is the query and key of each attention head, possibly only some of the head dimensions, not the raw token embedding.
+At position $m$, this pair is turned by $m\theta_i$ **radians**. What gets turned is usually the query and key of each attention head, sometimes only part of them, not the token embedding itself.
 
-For the two-dimensional rotation matrix $R(\alpha)$,
+**Why only the distance matters.** Write $R(\alpha)$ for turning a pair by the angle $\alpha$. Turning back by $m\theta$ and forward by $n\theta$ is the same as turning by the difference, and a dot product doesn't change if you turn both sides together:
 
 $$
 (R(m\theta)q)^T(R(n\theta)k)=q^TR((n-m)\theta)k.
 $$
 
-So, for given unrotated $q$ and $k$, position enters the dot product through the relative offset, while the dot product still depends on the content. It is not a similarity "determined only by distance", and it is not guaranteed to decrease monotonically with distance. See [RoFormer](https://arxiv.org/abs/2104.09864).
+So, for a given $q$ and $k$ before turning, position only affects the dot product through the distance $n-m$ between the two tokens. The dot product still depends on the content as well. It isn't a score "set only by distance", and it doesn't have to shrink steadily as the distance grows. See [RoFormer](https://arxiv.org/abs/2104.09864).
 
-High-frequency pairs change phase quickly, low-frequency pairs slowly. The second hand and the hour hand of a clock are a useful picture of these multi-scale signals, but no pair can be strictly assigned to "local syntax" or "global semantics". Increasing $b$ lowers the frequencies for $i>0$, while the frequency for $i=0$ stays 1. This also does not guarantee that every new position falls back into the phase distribution familiar from training.
+Fast pairs turn quickly, slow pairs slowly, like the second hand and the hour hand of a clock. Together they mark position at several scales. But you can't say that one pair handles "nearby grammar" and another "overall meaning". Raising $b$ slows down every pair except the first ($i=0$), whose speed stays 1. That still doesn't guarantee that new, longer positions land on angles the model got used to during training.
 
 ## 4. A reference implementation of RoPE
 
-The following teaching implementation rotates one vector, with adjacent dimensions paired. Some models pair the dimensions split-half instead; when you switch conventions, the weight layout must match.
+This teaching version turns one vector, pairing neighbouring numbers (1st with 2nd, 3rd with 4th, and so on). Some models pair the first half with the second half instead. If you switch between the two, the model's weights have to be laid out to match.
 
 ```python
 import torch
@@ -68,19 +68,19 @@ def rope_vector(x, position, base=10000.0):
                         pairs[:, 0] * s + pairs[:, 1] * c), dim=-1).flatten()
 ```
 
-Checked with PyTorch 2.15.0 (CPU) on 2026-12-11: for random 8-dimensional $q$ and $k$, the dot product after rotating them to positions 3 and 7 equals the dot product for positions 10 and 14 (the same offset of 4), and position 0 leaves a vector unchanged.
+Checked with PyTorch 2.15.0 (CPU) on 2026-12-11: for random 8-number $q$ and $k$, turning them to positions 3 and 7 gives the same dot product as positions 10 and 14 (both 4 apart), and position 0 leaves a vector unchanged.
 
 ## 5. YaRN: blending frequencies and scaling attention
 
-Simply dividing all positions by the extension factor $s$ is equivalent to dividing all frequencies by $s$. That also changes the local position differences that the high frequencies carry. YaRN instead looks at how many full rotations each frequency completes within the original training length $L$: it keeps the high frequencies, scales the low frequencies, and blends between the two.
+Say you want a model trained on texts of length $L$ to handle texts $s$ times longer. The simple trick is to divide every position by $s$. That's the same as slowing every pair down by $s$, and it also blurs the small differences between nearby positions that the fast pairs carry. YaRN is smarter. It looks at how many full turns each pair makes within the original training length $L$. Pairs that turn many times (fast ones) are left alone, slow pairs are slowed down by $s$, and pairs in between get a blend of the two.
 
-For an original frequency $\theta_i$, the number of rotations is $L\theta_i/(2\pi)$. The index of the dimension pair that completes a given number of rotations $r$ is
+A pair with original speed $\theta_i$ makes $L\theta_i/(2\pi)$ full turns within length $L$. Solving that for $i$ gives the pair that makes exactly $r$ turns:
 
 $$
 i(r)=\frac{d\log(L/(2\pi r))}{2\log b}.
 $$
 
-Common settings use `beta_fast=32` and `beta_slow=1`. They are thresholds on the number of rotations; they cannot be used directly as thresholds on "wavelength divided by context length". The code below shows the common index-ramp form; for a real model, follow its configuration and the implementation of its variant. See the [YaRN paper](https://arxiv.org/html/2309.00071v2) and the [Transformers RoPE implementation](https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/modeling_rope_utils.py).
+Common settings are `beta_fast=32` and `beta_slow=1`. They're limits on the number of turns. You can't use them directly as limits on "wavelength divided by context length". The code below shows the usual form, a ramp over the pair index. For a real model, follow its own settings and the code for its exact variant. See the [YaRN paper](https://arxiv.org/html/2309.00071v2) and the [Transformers RoPE implementation](https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/modeling_rope_utils.py).
 
 ```python
 import math
@@ -104,6 +104,6 @@ def yarn_frequencies(dim, base=10000.0, length=4096, factor=8.0,
     return original * (1 - blend) + (original / factor) * blend
 ```
 
-Checked with PyTorch 2.15.0 (CPU) on 2026-12-11: with `dim=128` and the defaults, the first pair keeps its original frequency and the last pair's frequency is divided by the factor 8.
+Checked with PyTorch 2.15.0 (CPU) on 2026-12-11: with `dim=128` and the defaults, the first pair keeps its original speed and the last pair's speed is divided by the factor 8.
 
-YaRN also adjusts the attention temperature. A common magnitude factor is $m=1+0.1\log s$; if the rotated $Q$ and $K$ are both multiplied by $m$, the dot product is multiplied by $m^2$. The paper's temperature form $\operatorname{softmax}(QK^T/(t\sqrt d))$ corresponds to $m=\sqrt{1/t}$. This is an empirical design, not a theorem that exactly restores the short-context distribution; the quality and memory cost after extension still have to be evaluated.
+YaRN also adjusts the attention **temperature**, which controls how sharply attention focuses. A common scaling factor is $m=1+0.1\log s$. If the turned $Q$ and $K$ are both multiplied by $m$, the dot product is multiplied by $m^2$. The paper writes this as a temperature, $\operatorname{softmax}(QK^T/(t\sqrt d))$, which matches $m=\sqrt{1/t}$. This choice comes from experiments. It isn't a proof that attention behaves exactly as it did on short texts, so the quality and the memory cost after extending still have to be tested.

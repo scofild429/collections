@@ -1,16 +1,16 @@
 ---
-title: "VI-G-24 Kerberos 与 LDAP"
+title: "VI-G-23 Kerberos 与 LDAP"
 unlisted: true
 permalink: ldap/ldap_kerberos_zh
 ---
 
-[[ldap-kerberos_en|VI-G-24 English]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_zh|VI-G-01 LDAP 总览]]
+[[ldap-kerberos_en|VI-G-23 English]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_zh|VI-G-01 LDAP 总览]]
 
-Kerberos 和 LDAP 是一对搭档：一个发票据，一个存数据。本篇讲票据怎样代替密码、一台服务器怎样身兼两职、怎样用 Kerberos 票据绑定 LDAP、浏览器怎样经 SPNEGO 免密登录，以及 Kerberos 出问题时先查什么。
+**Kerberos** 和 LDAP 是一对搭档：Kerberos 发证明你是谁的票据，LDAP 存放关于人和组的信息。这一篇讲票据怎样代替密码、一台服务器怎样同时干两样活、怎样用 Kerberos 票据登录 LDAP、浏览器怎样不用密码就让你登录（靠 **SPNEGO**），以及 Kerberos 出问题时先查什么。
 
 ## 1. 用票据代替密码
 
-Kerberos 解决的是“只输一次密码”：登录时向 KDC（密钥分发中心）换一张票据授权票据（TGT），之后访问文件服务器、数据库、网站时，用它去换各服务的服务票据，密码不再出现在网络上。
+Kerberos 让你只输一次密码。登录时，你的电脑用密码向 **KDC**（Key Distribution Center，密钥分发中心）换一张 **票据授权票据**（ticket-granting ticket，TGT），有点像在音乐节入口换一个当天有效的手环。之后要访问文件服务器、数据库或网站，它再用 TGT 换一张只给那个服务用的票据。你的密码再也不会在网络上传。
 
 ```mermaid
 sequenceDiagram
@@ -29,7 +29,7 @@ sequenceDiagram
 
 ## 2. 一台服务器两个角色
 
-AD 的域控既是 LDAP 服务器也是 KDC：账号、由密码派生的密钥、服务主体名称（SPN）都存在目录里，KDC 从这里读。
+Active Directory（AD）的域控制器既是 LDAP 服务器，又是 KDC。账号、由密码生成的密钥，以及服务的名字（服务主体名称，SPN）都存在目录里，KDC 从那里读。
 
 ```mermaid
 flowchart LR
@@ -43,13 +43,13 @@ flowchart LR
 
 | 产品 | LDAP 和 KDC |
 |---|---|
-| AD | 一台域控同时提供两者 |
+| Active Directory | 一台域控制器两样都提供 |
 | FreeIPA | 同样的组合（见[[ldap-implementations_zh#4. FreeIPA 与完整的身份系统\|VI-G-04 实现 §4]]） |
-| 单独部署的 MIT Kerberos | 可以用 LDAP 做存储后端 |
+| 单独搭建的 MIT Kerberos | 可以用 LDAP 存它的数据 |
 
 ## 3. 用 Kerberos 绑定 LDAP
 
-拿到票据的客户端可以用 SASL GSSAPI 绑定 LDAP，不传密码（见[[ldap-security_zh#2. 认证与绑定方式|VI-G-10 安全 §2]]）。例如先拿票据，再用 `-Y GSSAPI` 加上平常的起点、过滤器和属性去搜索：
+已经有票据的电脑可以用 SASL GSSAPI 登录 LDAP（bind），不用发送密码（见[[ldap-security_zh#2. 认证与绑定方式|VI-G-10 安全 §2]]）。例如先拿一张票据，再用 `-Y GSSAPI` 加上平常的起点（base）、过滤器和属性去搜索：
 
 ```bash
 kinit zhangsan
@@ -58,7 +58,7 @@ ldapsearch -Y GSSAPI -H ldap://dc01.corp.example.com …
 
 ## 4. 浏览器免密登录 SPNEGO
 
-内网网站开启 SPNEGO（HTTP Negotiate）后，已登录域的电脑打开网页会自动用票据完成认证。Keycloak、Apache、IIS 都支持；Keycloak 的设置见[[ldap-identity-providers_zh#3. Keycloak 接 LDAP 的关键设置|VI-G-23 身份提供方 §3]]。
+公司内部的网站打开 SPNEGO（HTTP Negotiate）后，已经登录到域的电脑一打开网页，就会用票据证明你是谁，不会弹出密码框。Keycloak、Apache 和 IIS 都支持；Keycloak 的设置见[[ldap-identity-providers_zh#3. Keycloak 接 LDAP 的关键设置|VI-G-22 身份提供方 §3]]。
 
 ```mermaid
 sequenceDiagram
@@ -75,12 +75,12 @@ sequenceDiagram
 
 ## 5. 排错
 
-排错时先查三样：
+先查这三样：
 
-| 检查项 | 要求 |
+| 检查什么 | 要求 |
 |---|---|
-| 时钟 | 客户端和服务器时钟相差不能超过 5 分钟 |
-| DNS | 正向和反向解析都要对 |
-| SPN | 不能缺，也不能重复 |
+| 时钟 | 你的电脑和服务器的时钟相差不能超过 5 分钟 |
+| DNS | 查名字得到 IP，查 IP 又能得回名字；两边都要对 |
+| SPN | 服务名必须存在，而且不能注册两次 |
 
-为什么时钟和 DNS 如此重要，见[[freeipa-ldap-and-kerberos_zh#11.7 为什么 DNS 和时间很重要|VI-E-07 FreeIPA 的 LDAP 与 Kerberos 第 11.7 节]]。
+为什么时钟和 DNS 这么要紧，见[[freeipa-ldap-and-kerberos_zh#11.7 为什么 DNS 和时间很重要|VI-E-07 FreeIPA 的 LDAP 与 Kerberos 第 11.7 节]]。

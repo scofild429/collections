@@ -5,13 +5,15 @@ permalink: notes/hpc/hpc_storage_devices_hdd_ssd_nvme_en
 
 [[hpc-storage-devices-hdd-ssd-nvme_zh|II-A-07 中文版]] · [[computing/hpc/index|II-A HPC]] · [[hpc-overview_en|II-A-01 HPC Overview]]
 
-The single drives that every storage system is built from: how fast each kind is, and why NVMe beats SATA by more than its link speed. How many drives and servers are combined into one shared filesystem is in [[hpc-parallel-file-systems_en|II-A-08 Parallel File Systems]].
+Every storage system, however big, is built from single drives. This page compares how fast each kind of drive is, and explains why NVMe drives beat SATA drives by more than their faster connection alone would suggest. How many drives and servers are combined into one shared file system is in [[hpc-parallel-file-systems_en|II-A-08 Parallel File Systems]].
 
 ## 1. Medium versus interface
 
-**HDD/SSD is the storage medium; SATA/SAS/NVMe is the interface/protocol.** An SSD can be SATA, SAS, or NVMe.
+Two separate things are easy to mix up. **HDD and SSD describe what stores the data**: an HDD (hard disk drive) has spinning magnetic disks, and an SSD (solid-state drive) uses flash memory chips with no moving parts. **SATA, SAS and NVMe describe how the drive talks to the computer**: the connection and its rules. So an SSD can be a SATA, SAS or NVMe drive.
 
 ## 2. Device speeds
+
+Two numbers matter. **Throughput** is how much data per second the drive can read in one long stream. **Latency** is how long it takes to fetch one small piece from a random place. **IOPS** (input/output operations per second) counts how many such small reads or writes it can do per second.
 
 | Device | Sequential throughput | Random-access latency |
 |---|---|---|
@@ -20,26 +22,26 @@ The single drives that every storage system is built from: how fast each kind is
 | NVMe SSD, PCIe 4.0 ×4 | up to ~7 GB/s | ~10–100 µs |
 | NVMe SSD, PCIe 5.0 ×4 | up to ~14 GB/s | ~10–100 µs |
 
-These are order-of-magnitude figures; real numbers depend on the device, queue depth, and workload.
+These numbers are rough. Real ones depend on the drive, on how many requests are waiting at once (the queue depth) and on the work being done. (1 ms is a thousandth of a second; 1 µs is a millionth.)
 
 ## 3. Why NVMe is faster than SATA
 
-Beyond raw link speed:
+It's not just the faster connection:
 
 | Reason | Detail |
 |---|---|
-| **Queues** | SATA/AHCI has 1 command queue of 32 entries. NVMe allows up to ~64 K I/O queues of up to ~64 K entries each, typically one per CPU core, so cores submit I/O without sharing a lock. |
-| **Leaner protocol** | Fewer register accesses per command. See [why NVMe has lower latency](https://nvmexpress.org/faq-items/why-does-nvme-technology-have-lower-latency-than-sata-or-sas/). |
+| **Queues** | SATA (with its AHCI rules) has a single line of requests, 32 places long. NVMe allows up to ~64 K lines with up to ~64 K places each, usually one line per processor core. So the cores don't have to wait for each other to hand in requests. |
+| **Simpler rules** | Each request needs less back-and-forth with the drive. See [why NVMe has lower latency](https://nvmexpress.org/faq-items/why-does-nvme-technology-have-lower-latency-than-sata-or-sas/). |
 
-The drive transfers data by **DMA**, but it is still block storage: it is not load/store-addressable like RAM, and it still needs a driver and some CPU work.
+The drive copies data straight into memory by itself, without the processor's help (**DMA**, direct memory access). But it's still **block storage**: data is read and written in fixed-size blocks, not one number at a time like RAM. It also still needs a driver and some work from the processor.
 
 ## 4. NVMe over Fabrics
 
-**NVMe over Fabrics (NVMe-oF)** carries the same protocol over a network (RDMA over InfiniBand or [[rdma-roce-overview_en|IV-L-01 RoCE]], TCP, or Fibre Channel), so remote flash behaves almost like a local drive. See [NVM Express specifications](https://nvmexpress.org/specifications/).
+**NVMe over Fabrics (NVMe-oF)** sends the same NVMe requests over a network instead of a cable inside the computer. The network can be RDMA over InfiniBand or [[rdma-roce-overview_en|IV-L-01 RoCE]], TCP or Fibre Channel. A flash drive in another server then behaves almost like one inside your own. See [NVM Express specifications](https://nvmexpress.org/specifications/).
 
 ## 5. Rule of thumb
 
 | Medium | Gives | Use for |
 |---|---|---|
-| HDD | Cheap capacity | Archives, large sequential data |
-| SSD | Low latency and high IOPS | Metadata, small random I/O, scratch |
+| HDD | Lots of space for little money | Archives, big files read from start to end |
+| SSD | Fast answers and many operations per second | File lists and details (metadata), many small reads and writes, temporary working space (scratch) |

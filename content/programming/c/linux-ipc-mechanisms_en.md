@@ -5,28 +5,30 @@ permalink: notes/linux_handbook/linux_ipc_mechanisms_en
 
 [[linux-ipc-mechanisms_zh|V-A-03 中文版]] · [[programming/c/index|V-A C systems programming]] · [[linux-handbook-overview_en|VII-A-01 Linux Handbook]]
 
-How separate processes on one Linux machine exchange data and notifications: pipes, FIFOs, message queues, shared memory with semaphores, and signals. Threads inside **one** process share memory directly and are covered in [[c-posix-threads_en|V-A-04 POSIX Threads]]; finding and stopping processes from the shell is in [[linux-processes-and-ports_en|VII-E-04 Processes and Ports]].
+Each running program (process) on Linux has its own private memory, so two programs can't just read each other's data. **IPC** (inter-process communication) is the set of tools that lets them exchange data or tell each other that something happened. This page covers pipes, FIFOs, message queues, shared memory with semaphores, and signals. Threads inside **one** program share memory directly; they're covered in [[c-posix-threads_en|V-A-04 POSIX Threads]]. Finding and stopping processes from the terminal is in [[linux-processes-and-ports_en|VII-E-04 Processes and Ports]].
 
 ## 1. Concurrency concepts
 
 | Term | Meaning |
 |---|---|
-| **Concurrency** | Several tasks make progress during overlapping time periods. They may interleave on one core or run at the same time. |
-| **Parallelism** | Work literally executes at the same time, on several cores. |
-| **Synchronous vs asynchronous** | Whether a call returns with the result, or returns immediately and reports completion later. |
-| **Blocking vs non-blocking** | Whether a call waits when it can't proceed (e.g., no data yet). This is a property of the API/file descriptor, not of the number of threads. |
+| **Concurrency** | Several tasks are in progress during the same stretch of time. They may take turns on one core or really run at the same time. |
+| **Parallelism** | Work really does happen at the same moment, on several cores. |
+| **Synchronous vs asynchronous** | Synchronous: the call comes back with the result. Asynchronous: it comes back straight away and tells you later when the work is done. |
+| **Blocking vs non-blocking** | Blocking: the call waits when it can't go on yet (for example, no data has arrived). Non-blocking: it returns at once and says "not yet". This depends on how the call or file is set up, not on how many threads there are. |
 
 ## 2. Choosing an IPC mechanism
 
+**Related** processes are ones where one started the other (with `fork`). A **file descriptor** is the number a program uses to refer to an open file, pipe or connection.
+
 | Mechanism | Who can talk | Data | Notes |
 |---|---|---|---|
-| Pipe `pipe()` | Related processes (after `fork`) | Byte stream, one way | Simplest ([[#3. Pipes\|V-A-03 §3]]) |
-| FIFO `mkfifo` | Any local processes | Byte stream, one way | Has a filesystem name ([[#4. Named pipes (FIFO)\|V-A-03 §4]]) |
-| Unix domain socket | Any local processes | Stream or datagrams, two way | Most common modern choice; can pass file descriptors and check the peer's UID |
-| Message queue (SysV `msg*`, POSIX `mq_*`) | Any local processes | Discrete messages with type/priority | Persists in the kernel until removed ([[#5. System V message queues\|V-A-03 §5]]) |
-| Shared memory (SysV `shm*`, POSIX `shm_open` + `mmap`) | Any local processes | Shared bytes | Fastest; needs separate synchronization ([[#6. Shared memory and semaphores\|V-A-03 §6]]) |
-| Semaphore (SysV `sem*`, POSIX `sem_*`) | Any local processes | Counter | Synchronization only ([[#6. Shared memory and semaphores\|V-A-03 §6]]) |
-| Signal | Any local processes (permission permitting) | Signal number only | Notification, not data transfer ([[#7. Signals\|V-A-03 §7]]) |
+| Pipe `pipe()` | Related processes (after `fork`) | A stream of bytes, one way | The simplest ([[#3. Pipes\|V-A-03 §3]]) |
+| FIFO `mkfifo` | Any processes on the same machine | A stream of bytes, one way | Has a name in the file system ([[#4. Named pipes (FIFO)\|V-A-03 §4]]) |
+| Unix domain socket | Any processes on the same machine | A stream or separate packets, both ways | The most common choice today. Can pass open files and check who's on the other end |
+| Message queue (SysV `msg*`, POSIX `mq_*`) | Any processes on the same machine | Separate messages, each with a type or priority | Stays in the kernel until someone removes it ([[#5. System V message queues\|V-A-03 §5]]) |
+| Shared memory (SysV `shm*`, POSIX `shm_open` + `mmap`) | Any processes on the same machine | A block of memory both can see | The fastest. Needs a separate way to take turns ([[#6. Shared memory and semaphores\|V-A-03 §6]]) |
+| Semaphore (SysV `sem*`, POSIX `sem_*`) | Any processes on the same machine | A counter | Only for taking turns ([[#6. Shared memory and semaphores\|V-A-03 §6]]) |
+| Signal | Any processes on the same machine (if allowed) | Only a signal number | A nudge that something happened, not a way to send data ([[#7. Signals\|V-A-03 §7]]) |
 
 ```mermaid
 flowchart TD
@@ -42,14 +44,16 @@ flowchart TD
 
 ## 3. Pipes
 
+A **pipe** is a one-way channel: what one process writes into one end, the other reads from the other end, in the same order.
+
 ```c
 int fd[2];
 pipe(fd);              /* fd[0] = read end, fd[1] = write end */
 /* fork(); then each process closes the end it doesn't use. */
 ```
 
-- A writer blocks when the pipe buffer (64 KiB by default on Linux) is full, until someone reads.
-- The reader gets end-of-file only after **every** write end is closed — forgetting to close unused ends makes programs hang.
+- The pipe can only hold so much (64 KiB by default on Linux). When it's full, the writer waits until someone reads.
+- The reader only sees "end of file" once **every** write end has been closed. If you forget to close an end you don't use, the reader waits forever and the program hangs.
 
 ## 4. Named pipes (FIFO)
 
@@ -57,19 +61,21 @@ pipe(fd);              /* fd[0] = read end, fd[1] = write end */
 mkfifo ./myfifo
 ```
 
-One process opens it `O_WRONLY`, another `O_RDONLY`. By default each `open()` blocks until the other side opens too (`O_NONBLOCK` changes that). Like a pipe, it is a byte stream: message boundaries are not preserved.
+A **FIFO** (first in, first out), or named pipe, is a pipe with a name in the file system, so unrelated programs can find it. One process opens it for writing (`O_WRONLY`) and another for reading (`O_RDONLY`). By default, each `open()` waits until the other side has opened it too (`O_NONBLOCK` changes that). Like a pipe, it's one long stream of bytes, so it doesn't keep separate messages apart.
 
 ## 5. System V message queues
 
+A **message queue** is like a shared mailbox kept by the kernel. Each message is delivered whole, and readers can pick messages by type.
+
 | Function | Purpose |
 |---|---|
-| `ftok()` | Derive an IPC key from a path + id (collisions are possible) |
+| `ftok()` | Make a key (a number both programs agree on) from a file path and an ID. Two different inputs can give the same key |
 | `msgget()` | Create or open a queue |
 | `msgsnd()` | Send a message |
-| `msgrcv()` | Receive a message, optionally by type |
-| `msgctl()` | Control; `IPC_RMID` deletes the queue |
+| `msgrcv()` | Receive a message, optionally of one type only |
+| `msgctl()` | Manage the queue; `IPC_RMID` deletes it |
 
-- A message is a struct that **starts with a positive `long mtype`**, followed by the payload. The size argument `msgsz` counts only the payload, not `mtype`.
+- A message is a struct that **starts with a positive `long mtype`**, followed by the actual content. The size you pass, `msgsz`, counts only the content, not `mtype`.
 - `msgrcv`'s `msgtyp`:
 
   | `msgtyp` | Receives |
@@ -78,8 +84,8 @@ One process opens it `O_WRONLY`, another `O_RDONLY`. By default each `open()` bl
   | `> 0` | The first message of that type |
   | `< 0` | The first message with the lowest type ≤ \|msgtyp\| |
 
-- **One-way pattern:** the server sends type 100, the client receives type 100.
-- **Two-way pattern:** use two types, e.g. server → client = 100, client → server = 200; each side sends one type and receives the other (e.g. after `fork`, the parent sends while the child receives).
+- **One way:** the server sends type 100, and the client receives type 100.
+- **Both ways:** use two types, for example server → client = 100 and client → server = 200. Each side sends one type and receives the other. (For example, after `fork`, the parent sends while the child receives.)
 
 ```mermaid
 sequenceDiagram
@@ -94,22 +100,24 @@ sequenceDiagram
 
 ## 6. Shared memory and semaphores
 
-System V API:
+**Shared memory** is a block of memory that several processes can all see. It's the fastest way to share data, because nothing is copied. But nothing stops two processes from changing it at the same time. A **semaphore** is a counter that processes use to take turns: wait (count down) before using the shared data, signal (count up) when done.
+
+System V functions:
 
 | Function | Purpose |
 |---|---|
 | `shmget()` | Create or open a segment |
-| `shmat()` / `shmdt()` | Attach to / detach from this process's address space |
-| `shmctl()` | Control; `IPC_RMID` marks the segment for deletion |
-| `semget()` | Create or open a semaphore set |
-| `semop()` | Wait / signal (decrement / increment) |
-| `semctl()` | Initialize, query, or remove (`IPC_RMID`) |
+| `shmat()` / `shmdt()` | Connect the segment to this process's memory / disconnect it |
+| `shmctl()` | Manage the segment; `IPC_RMID` marks it for deletion |
+| `semget()` | Create or open a set of semaphores |
+| `semop()` | Wait / signal (count down / count up) |
+| `semctl()` | Set up, check or remove (`IPC_RMID`) |
 
-- A segment marked `IPC_RMID` is destroyed only after the **last** process detaches; `shmdt()` detaches only the caller. See [shmctl(2)](https://man7.org/linux/man-pages/man2/shmctl.2.html).
-- Shared memory gives no synchronization of its own — protect it with a semaphore or a process-shared mutex.
-- The POSIX equivalents (`shm_open` + `mmap`, `sem_open`) have a simpler, file-like API.
+- A segment marked `IPC_RMID` is only destroyed after the **last** process disconnects. `shmdt()` only disconnects the process that calls it. See [shmctl(2)](https://man7.org/linux/man-pages/man2/shmctl.2.html).
+- Shared memory has no built-in way to take turns. Protect it with a semaphore or a mutex that processes can share.
+- The POSIX versions (`shm_open` + `mmap`, `sem_open`) are simpler and work more like files.
 
-Inspect and clean up leftovers:
+These objects stay around after a program crashes. To see and clean up leftovers:
 
 ```bash
 ipcs -m                  # shared memory segments
@@ -120,14 +128,16 @@ ipcrm -m SHMID           # remove one segment by its ID
 
 ## 7. Signals
 
+A **signal** is a short notice sent to a process, such as "please stop" (`SIGTERM`) or "the user pressed Ctrl+C" (`SIGINT`). It carries no data, only its number. The process can react with a function of its own, a **handler**.
+
 | Function | Purpose |
 |---|---|
-| `sigaction()` | Install a handler — **use this** |
-| `signal()` | Older, less portable way to set a handler, `SIG_IGN`, or `SIG_DFL` |
+| `sigaction()` | Set up a handler. **Use this one** |
+| `signal()` | The older way to set a handler, `SIG_IGN` or `SIG_DFL`. It behaves differently on different systems |
 | `kill(pid, sig)` | Send a signal to a process |
 | `raise(sig)` | Send a signal to yourself |
-| `alarm(n)` | Deliver `SIGALRM` after n seconds; `alarm(0)` cancels |
-| `pause()` | Sleep until a signal arrives; returns only if a handler ran and returned |
+| `alarm(n)` | Get `SIGALRM` after n seconds; `alarm(0)` cancels it |
+| `pause()` | Sleep until a signal arrives. Only returns if a handler ran and finished |
 
 ```c
 static volatile sig_atomic_t stop = 0;
@@ -139,6 +149,6 @@ sigemptyset(&sa.sa_mask);
 sigaction(SIGINT, &sa, NULL);
 ```
 
-- A handler may only call **async-signal-safe** functions (`write` yes; `printf`, `malloc` no). Setting a `volatile sig_atomic_t` flag and handling it in the main loop is the safe pattern.
-- `SIGKILL` and `SIGSTOP` can't be caught, blocked, or ignored.
+- A signal can interrupt your program anywhere, even in the middle of `printf`. So a handler may only call functions marked **async-signal-safe** (`write` yes; `printf` and `malloc` no). The safe pattern is to set a `volatile sig_atomic_t` flag in the handler and deal with it in the main loop.
+- `SIGKILL` and `SIGSTOP` can't be caught, blocked or ignored.
 - Sending signals from the shell (`kill`, `pkill`) is in [[linux-processes-and-ports_en|VII-E-04 Processes and Ports]].

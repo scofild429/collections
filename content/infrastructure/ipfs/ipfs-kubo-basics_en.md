@@ -5,7 +5,7 @@ permalink: notes/linux_handbook/ipfs_kubo_basics_en
 
 [[ipfs-kubo-basics_zh|III-F-01 中文版]] · [[infrastructure/ipfs/index|III-F IPFS]] · [[linux-handbook-overview_en|VII-A-01 Linux Handbook]]
 
-Running a local IPFS node with Kubo (the reference IPFS implementation, formerly go-ipfs), adding and reading content by its CID, and publishing a stable IPNS name. See [Kubo CLI](https://docs.ipfs.tech/reference/kubo/cli/).
+**IPFS** is a way of sharing files where you ask for a file by *what it contains*, not by *where it's stored*. Every file gets an ID calculated from its content, its **CID**, so the same file has the same ID wherever it is. This page shows how to run IPFS on your own computer with **Kubo** (the main IPFS program, once called go-ipfs), add and read files by CID, and publish a fixed **IPNS name** that can point to new versions. See [Kubo CLI](https://docs.ipfs.tech/reference/kubo/cli/).
 
 ## 1. Set up and start the node
 
@@ -18,7 +18,7 @@ ipfs id                                  # your peer ID
 ipfs daemon                              # keep running in its own terminal
 ```
 
-Web UI while the daemon runs: `http://127.0.0.1:5001/webui`.
+While the daemon (the background program) runs, there's a web page for it at `http://127.0.0.1:5001/webui`.
 
 ## 2. Add, read and publish content
 
@@ -33,7 +33,7 @@ dir_cid=$(ipfs add -Qr ./public-directory)
 ipfs name publish "/ipfs/$dir_cid"       # point your IPNS name at it
 ```
 
-Publish only directories meant to be public.
+Only publish folders you're happy for anyone to see.
 
 ## 3. CID versus IPNS name
 
@@ -52,4 +52,4 @@ flowchart LR
 
 ## 4. Availability
 
-Adding a file doesn't upload it anywhere — it stays available only while some node (yours or a pinning service) keeps serving it.
+Adding a file doesn't upload it anywhere. Other people can only get it while some computer keeps offering it: your own node, or a **pinning service** you pay to keep it online.

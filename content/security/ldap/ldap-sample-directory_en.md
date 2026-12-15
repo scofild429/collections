@@ -5,11 +5,11 @@ permalink: ldap/ldap_sample_directory_en
 
 [[ldap-sample-directory_zh|VI-G-11 中文版]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_en|VI-G-01 LDAP Overview]]
 
-The examples in these notes use one small directory for a fictitious company. This note shows its tree, the LDIF of all 12 entries, what each kind of entry teaches, eight searches with their results, and how the search scope changes those results. <a href="ldap-guide.htm" data-router-ignore>VI-G-12 The original page</a> let you click the entries and run searches on this tree; here the results are written out.
+The examples in these notes all use one small directory for a made-up company. This page shows its tree, the LDIF of all 12 entries, what each kind of entry teaches you, eight searches with their results, and how the search depth (scope) changes those results.
 
 ## 1. The tree
 
-The tree shows where each entry is placed:
+The tree shows where each entry sits:
 
 ```mermaid
 flowchart LR
@@ -48,12 +48,12 @@ flowchart LR
 | `ou=Groups` | Organizational unit | Department groups and permission groups |
 | `cn=developers` | Group | The R&D group |
 | `cn=ops` | Group | The operations group |
-| `cn=engineering` | Group | The engineering department, which nests developers and ops |
+| `cn=engineering` | Group | The engineering department, which contains the developers and ops groups |
 | `cn=app-admins` | Group | The administrators of your application |
 | `ou=Services` | Organizational unit | Service accounts used by systems and applications |
 | `cn=svc-myapp` | Service account | The read-only account dedicated to the application |
 
-The data values are in Chinese, and they are the same in both language versions of these notes because several searches below match on them. Where each value is stored, and what it means:
+The data values are in Chinese, and they're the same in both language versions of these notes because several searches below match on them. Where each value is stored, and what it means:
 
 | Value | Attribute | Meaning |
 |---|---|---|
@@ -74,7 +74,7 @@ The data values are in Chinese, and they are the same in both language versions 
 
 ## 2. All entries in LDIF
 
-The Chinese values are shown as they are so that they stay readable. `ldapsearch` actually prints them in Base64, for example `cn:: 5byg5LiJ` ([[ldap-data-model_en#6. LDIF|VI-G-13 Data Model §6]]). The lines after the comment in a user or group entry are operational attributes ([[ldap-data-model_en#4. Operational attributes|VI-G-13 Data Model §4]]).
+The Chinese values are shown as they are so you can read them. `ldapsearch` actually prints them in Base64, for example `cn:: 5byg5LiJ` ([[ldap-data-model_en#6. LDIF|VI-G-12 Data Model §6]]). The lines after the comment in a user or group entry are system attributes the server keeps ([[ldap-data-model_en#4. Operational attributes|VI-G-12 Data Model §4]]).
 
 ```text
 dn: dc=example,dc=com
@@ -209,38 +209,38 @@ userPassword: {SSHA}… (access rules normally forbid reading it)
 
 ## 3. What each entry shows
 
-Every entry except the root has an RDN and a parent. For `uid=zhangsan,ou=People,dc=example,dc=com` the RDN is `uid=zhangsan` and the parent is `ou=People,dc=example,dc=com`. The root has no parent: it is itself the suffix of the whole tree.
+Every entry except the top one has an RDN (its own name part) and a parent. For `uid=zhangsan,ou=People,dc=example,dc=com` the RDN is `uid=zhangsan` and the parent is `ou=People,dc=example,dc=com`. The top entry has no parent: it's the suffix of the whole tree.
 
 | Kind | Entry | What it shows |
 |---|---|---|
-| Root (suffix) | `dc=example,dc=com` | The suffix of the whole tree, usually derived from the company's domain name: `example.com` becomes `dc=example,dc=com`. The Base DN in an application's configuration is usually this entry or an OU below it. |
-| Organizational unit | `ou=People`, `ou=Groups`, `ou=Services` | An OU is like a folder: it decides where an entry is placed. These three have 3, 4 and 1 direct children. An OU does not grant permissions; groups do. |
-| User | `uid=zhangsan` | At login the application finds this entry with `(uid=zhangsan)`, then binds with its DN and the password the user typed. |
-| Group | `cn=developers` | The direct members are stored in `member` as DNs. Membership is only a reference: the people's entries stay under `ou=People`. |
-| Service account | `cn=svc-myapp` | The application's read-only account. The application binds with it first, then searches for users and groups. Do not use an employee's personal account instead: if that person leaves, changes their password or gets locked out, the application can no longer log in. |
+| Root (suffix) | `dc=example,dc=com` | The top of the whole tree, usually made from the company's domain name: `example.com` becomes `dc=example,dc=com`. The Base DN in an application's settings is usually this entry or an OU below it. |
+| Organizational unit | `ou=People`, `ou=Groups`, `ou=Services` | An OU is like a folder: it decides where an entry sits. These three have 3, 4 and 1 entries directly inside. An OU doesn't give permissions; groups do. |
+| User | `uid=zhangsan` | At login the application finds this entry with `(uid=zhangsan)`, then logs in (binds) with its DN and the password the user typed. |
+| Group | `cn=developers` | The direct members are stored in `member` as DNs. Membership is only a pointer: the people's entries stay under `ou=People`. |
+| Service account | `cn=svc-myapp` | The application's read-only account. The application logs in with it first, then searches for users and groups. Don't use an employee's own account instead: if that person leaves, changes their password or gets locked out, the application can't log in any more. |
 
-Group membership of each user, directly and after expanding nested groups:
+Which groups each user is in, directly and after following groups inside groups:
 
-| User | Direct groups (`memberOf`) | All groups, counting nesting |
+| User | Direct groups (`memberOf`) | All groups, including through other groups |
 |---|---|---|
 | zhangsan | developers, app-admins | developers, app-admins, engineering (through developers) |
 | lisi | developers | developers, engineering (through developers) |
 | wangwu | ops | ops, engineering (through ops) |
 
-Members of each group, directly and after expanding nested groups:
+Who's in each group, directly and after following groups inside groups:
 
-| Group | Direct members (`member`, stored as DNs) | All users after expanding nesting |
+| Group | Direct members (`member`, stored as DNs) | All users, including through other groups |
 |---|---|---|
 | developers | `uid=zhangsan`, `uid=lisi` | zhangsan, lisi |
 | ops | `uid=wangwu` | wangwu |
 | engineering | `cn=developers`, `cn=ops` | zhangsan and lisi (through developers), wangwu (through ops) |
 | app-admins | `uid=zhangsan` | zhangsan |
 
-Why membership is a reference, and how to query it, is explained in [[ldap-users-and-groups_en|VI-G-16 Users and Groups]].
+Why membership is a pointer, and how to look it up, is explained in [[ldap-users-and-groups_en|VI-G-15 Users and Groups]].
 
 ## 4. Searches to try
 
-Every search below starts at `dc=example,dc=com` with scope `sub`. This is the equivalent `ldapsearch` command for the first one:
+Every search below starts at `dc=example,dc=com` with scope `sub`. This is the matching `ldapsearch` command for the first one:
 
 ```bash
 ldapsearch -x -H ldaps://ldap.example.com \
@@ -251,27 +251,27 @@ ldapsearch -x -H ldaps://ldap.example.com \
 
 | Search | Filter | Matches | What it shows |
 |---|---|---|---|
-| All users | `(objectClass=inetOrgPerson)` | zhangsan, lisi, wangwu | `objectClass` is the most common "type" condition. |
-| Find the user at login | `(&(objectClass=inetOrgPerson)(uid=zhangsan))` | zhangsan | This is how an application finds the user at login. The result must be exactly one entry. |
+| All users | `(objectClass=inetOrgPerson)` | zhangsan, lisi, wangwu | `objectClass` is the most common "what kind of entry" condition. |
+| Find the user at login | `(&(objectClass=inetOrgPerson)(uid=zhangsan))` | zhangsan | This is how an application finds the user at login. There must be exactly one result. |
 | R&D department | `(&(objectClass=inetOrgPerson)(departmentNumber=研发))` | zhangsan, lisi | `&` means "and": both conditions must hold. |
 | Leave out contractors | `(&(objectClass=inetOrgPerson)(!(employeeType=外包)))` | zhangsan, lisi | `!` means "not": people with `employeeType=外包` are left out. |
-| Surname Zhang | `(&(objectClass=inetOrgPerson)(cn=张*))` | zhangsan | `*` is a wildcard: `cn` starts with 张. |
+| Surname Zhang | `(&(objectClass=inetOrgPerson)(cn=张*))` | zhangsan | `*` stands for "anything": `cn` starts with 张. |
 | zhangsan's groups | `(&(objectClass=groupOfNames)(member=uid=zhangsan,ou=People,dc=example,dc=com))` | developers, app-admins | Searching the groups' `member` attribute finds someone's groups on any server. |
-| memberOf holds direct groups only | `(memberOf=cn=engineering,ou=Groups,dc=example,dc=com)` | developers, ops | The matches are two groups, not people: `memberOf` records only direct membership. |
-| Recursive membership (AD) | `(&(objectClass=inetOrgPerson)(memberOf:1.2.840.113556.1.4.1941:=cn=engineering,ou=Groups,dc=example,dc=com))` | zhangsan, lisi, wangwu | `1.2.840.113556.1.4.1941` is a recursive matching rule of AD's own, which the original page simulated on this data. All three people belong to engineering through its subgroups. |
+| memberOf holds direct groups only | `(memberOf=cn=engineering,ou=Groups,dc=example,dc=com)` | developers, ops | The matches are two groups, not people: `memberOf` only records direct membership. |
+| Membership through groups inside groups (AD) | `(&(objectClass=inetOrgPerson)(memberOf:1.2.840.113556.1.4.1941:=cn=engineering,ou=Groups,dc=example,dc=com))` | zhangsan, lisi, wangwu | `1.2.840.113556.1.4.1941` is AD's own rule for following groups all the way down. All three people belong to engineering through its smaller groups. |
 
-The filter syntax is explained in [[ldap-search-filters_en#1. Filter syntax|VI-G-15 Search Filters §1]].
+The filter syntax is explained in [[ldap-search-filters_en#1. Filter syntax|VI-G-14 Search Filters §1]].
 
 ## 5. How scope changes the result
 
-With the filter `(objectClass=*)`, which matches every entry, the scope alone decides what comes back:
+With the filter `(objectClass=*)`, which matches every entry, the scope alone decides what you get back:
 
 | Base | Scope `base` | Scope `one` | Scope `sub` |
 |---|---|---|---|
 | `ou=People,dc=example,dc=com` | `ou=People` only | The 3 users | `ou=People` and the 3 users |
 | `dc=example,dc=com` | The root only | `ou=People`, `ou=Groups`, `ou=Services` | All 12 entries |
 
-The diagram shows the second row. Scope `base` returns only the dark entry. Scope `one` returns only the three blue OUs, not the base itself. Scope `sub` returns the base and everything below it.
+The diagram shows the second row. Scope `base` gives only the dark entry. Scope `one` gives only the three blue OUs, not the starting entry itself. Scope `sub` gives the starting entry and everything below it.
 
 ```mermaid
 flowchart TB
@@ -286,4 +286,4 @@ flowchart TB
   classDef deep fill:#f3f5f9,color:#0b1f4b,stroke:#8a94a6
 ```
 
-When a search returns nothing, the scope is often the reason: `base` checks only the starting entry itself, and `one` looks only at its direct children, so deeper levels do not count. All the search parameters are explained in [[ldap-operations-and-search_en#3. Search parameters|VI-G-14 Operations and Search §3]].
+When a search finds nothing, the scope is often why: `base` only checks the starting entry itself, and `one` only looks at the entries directly inside it, so anything deeper doesn't count. All the search settings are explained in [[ldap-operations-and-search_en#3. Search parameters|VI-G-13 Operations and Search §3]].

@@ -5,13 +5,13 @@ permalink: infra/ansible/ansible_collections_en
 
 [[ansible-collections_zh|III-A-12 中文版]] · [[infrastructure/ansible/index|III-A Ansible]] · [[ansible-overview_en|III-A-01 Ansible Overview]]
 
-A collection is a named, versioned package of Ansible content: roles, modules and plugins under one `namespace.collection` name. This note covers what a collection contains, how its content is named, how Ansible resolves short names, how to install collections and roles with `ansible-galaxy`, how content from different collections combines, and a worked design for an HPC collection. It follows the collection half of panel O of the poster.
+A **collection** is a package of Ansible add-ons, such as roles, modules and plugins, shipped together under one name (`namespace.collection`) with a version number. It's how people share Ansible content, much like an app bundle. This page covers what a collection contains, how its contents are named, how Ansible works out short names, how to install collections and roles with `ansible-galaxy`, how pieces from different collections fit together, and an example design for an HPC collection. It follows the collection half of panel O of the poster.
 
 ![III-A-07 Panel O of the poster: roles, includes and collections](ansible_summary_a3_page2.svg)
 
 ## 1. What a collection is
 
-A **collection** packages Ansible content for installation, versioning, and reuse. It can include **roles, modules, filters, lookups, inventory plugins, playbooks, and other supported components**. `ansible-core` ships only `ansible.builtin`; everything else is installed from Galaxy or another source (section 5).
+A **collection** bundles Ansible content so it can be installed, versioned and reused. It can include **roles, modules, filters, lookups, inventory plugins, playbooks and other parts**. `ansible-core` only comes with `ansible.builtin`; everything else is installed from Galaxy (Ansible's public library) or somewhere else (section 5).
 
 Example collection name:
 
@@ -40,7 +40,7 @@ mylab-infrastructure/
 └── playbooks/
 ```
 
-After installation under a collection search path, the directory hierarchy is conventionally:
+Once installed in a folder where Ansible looks for collections, the layout is usually:
 
 ```text
 ansible_collections/
@@ -51,7 +51,7 @@ ansible_collections/
         └── ...
 ```
 
-The names `inspect_network` and `configure_rdma` are **hypothetical custom modules**, not modules guaranteed to exist in Ansible.
+`inspect_network` and `configure_rdma` are **made-up custom modules** for this example; they don't exist in Ansible.
 
 ## 2. Fully qualified names inside a collection
 
@@ -67,9 +67,9 @@ For roles and modules, these names follow the pattern `namespace.collection.item
 
 ## 3. Are collections mandatory?
 
-**No.** You can write a standalone role in a project's `roles/` directory ([[ansible-roles_en#2. Role directory layout|III-A-11 role layout]]). You can also load custom modules from configured local module paths such as a project's `library/` directory.
+**No.** You can write a role on its own in a project's `roles/` folder ([[ansible-roles_en#2. Role directory layout|III-A-11 role layout]]). You can also load your own modules from local folders, such as a project's `library/` folder.
 
-Collections become particularly useful when you want to **version, share, and distribute** related content consistently across projects or teams.
+Collections really pay off when you want to **give versions to, share and hand out** related content in the same way across projects or teams.
 
 ## 4. Name resolution: FQCN or collections keyword
 
@@ -82,9 +82,9 @@ Collections become particularly useful when you want to **version, share, and di
     port: "80"
 ```
 
-There is no ambiguity about where `ufw` comes from.
+There's no doubt about where `ufw` comes from.
 
-**Collection search list for short names:**
+**A list of collections to search for short names:**
 
 ```yaml
 ---
@@ -100,11 +100,11 @@ There is no ambiguity about where `ufw` comes from.
         port: "80"
 ```
 
-`collections:` affects **how Ansible resolves short names**. It does **not** install collections.
+`collections:` only changes **where Ansible looks up short names**. It does **not** install anything.
 
-A particularly important rule:
+One rule that catches people out:
 
-> A play's `collections:` search list is **not automatically inherited** by tasks within roles invoked by that play.
+> A play's `collections:` list is **not passed down** to the tasks inside roles that the play uses.
 
 A role can declare its own search list in `meta/main.yml` when appropriate:
 
@@ -115,11 +115,11 @@ collections:
   - ansible.posix
 ```
 
-Roles inside a collection automatically have their own collection in the search context. To avoid surprises, **prefer FQCNs for modules, roles, and plugins** in shared automation.
+Roles inside a collection automatically search their own collection. To avoid surprises, **use full names (FQCNs) for modules, roles and plugins** in anything you share.
 
 ## 5. Installing collections and roles
 
-The primary CLI is **`ansible-galaxy`**.
+The main command is **`ansible-galaxy`**.
 
 Install collections:
 
@@ -136,12 +136,12 @@ ansible-galaxy role install geerlingguy.nginx
 ansible-galaxy role list
 ```
 
-Be aware of the naming difference:
+Watch the difference in names:
 
-- `geerlingguy.nginx`: often a **traditional Galaxy role** name (`author.role`).
+- `geerlingguy.nginx`: usually an **old-style Galaxy role** (`author.role`).
 - `mylab.infrastructure.webserver`: a **role inside a collection** (`namespace.collection.role`).
 
-Declare dependencies in a requirements file, `requirements.yml`:
+List what your project needs in a requirements file, `requirements.yml`:
 
 ```yaml
 ---
@@ -167,9 +167,9 @@ Panel O's version installs three collections with `ansible-galaxy collection ins
 | `community.general` | `modprobe`, `timezone`, `nmcli`, `lvol` |
 | `kubernetes.core` | `k8s`, `k8s_info`, `helm` ([[helm-automation-with-ansible_en\|III-D-09 Helm automation]]) |
 
-For reproducibility, **pin and test versions** compatible with your Ansible Core release and target platforms. Collections can also declare other **collection dependencies** in their `galaxy.yml` metadata.
+To get the same result every time, **fix the versions and test them** with your Ansible Core version and your target systems. A collection can also list other collections it needs, in its `galaxy.yml` file.
 
-> **Dependency distinction:** Installing a collection does not necessarily install external Python packages, OS packages, vendor SDKs, or other prerequisites needed to execute its modules.
+> **Watch out:** installing a collection doesn't necessarily install the Python packages, system packages, vendor toolkits or anything else its modules need to run.
 
 ## 6. Combining content across collections
 
@@ -182,9 +182,9 @@ For reproducibility, **pin and test versions** compatible with your Ansible Core
 | Role in collection A → module in collection B | Yes | `mylab.hpc.rdma_setup` calls `ansible.builtin.apt` |
 | Role in collection A → role in collection B | Yes | `include_role` with the other role's FQCN |
 | Collection → collection dependency | Yes | Declare dependency in `galaxy.yml` |
-| Module → role | Not the normal supported pattern | Modules perform operations; orchestration belongs in tasks/roles/playbooks |
+| Module → role | Not the normal way | Modules do single jobs; coordinating jobs belongs in tasks, roles and playbooks |
 
-**A role can consume modules from multiple collections:**
+**A role can use modules from several collections:**
 
 ```yaml
 # roles/webserver/tasks/main.yml
@@ -201,9 +201,9 @@ For reproducibility, **pin and test versions** compatible with your Ansible Core
     proto: tcp
 ```
 
-The role need not belong to either module's collection. **The referenced collections still have to be available on the control node**, and the modules' host-side requirements must be satisfied.
+The role doesn't have to belong to either module's collection. **Those collections still have to be installed on the control machine**, and whatever the modules need on the managed machines has to be there too.
 
-**A role can invoke a role from another collection:**
+**A role can call a role from another collection:**
 
 ```yaml
 ---
@@ -212,7 +212,7 @@ The role need not belong to either module's collection. **The referenced collect
     name: anotherteam.monitoring.agent
 ```
 
-This cross-collection invocation requires `anotherteam.monitoring` to be installed or otherwise resolvable. The name is hypothetical.
+For this to work, `anotherteam.monitoring` has to be installed (or findable some other way). The name is made up.
 
 **A playbook can combine many collections:**
 
@@ -251,11 +251,11 @@ flowchart LR
     T --> S["ansible.builtin.service"]
 ```
 
-**Point:** A role can use modules and roles published by other namespaces, as long as those dependencies are installed and compatible.
+**The point:** a role can use modules and roles published by others, as long as they're installed and work with your versions.
 
 ## 7. Designing a collection: an HPC and RoCE example
 
-Suppose an HPC environment has Ubuntu compute nodes, RDMA-capable NICs (RNICs), and Ethernet switches supporting RoCE. You could **design** a collection called `mylab.hpc`:
+Say you run an HPC cluster: Ubuntu compute machines, network cards that support RDMA (fast direct memory transfers; such cards are called RNICs) and Ethernet switches that support RoCE (RDMA over Ethernet). You could **design** a collection called `mylab.hpc`:
 
 ```text
 mylab-hpc/
@@ -275,14 +275,14 @@ mylab-hpc/
         └── inspect_roce.py
 ```
 
-These role and custom module names are **illustrative**, not an existing published collection.
+These role and module names are **examples**; no such collection has been published.
 
-| Goal | Role | Possible Ansible building blocks |
+| Goal | Role | Ansible pieces it might use |
 |---|---|---|
-| Base setup | `mylab.hpc.node_base` | `apt`, `copy`, `service` |
-| RDMA software setup | `mylab.hpc.rdma_setup` | `apt`, `template`, custom inspection modules |
-| Network testing | `mylab.hpc.network_test` | `command`, registered results, assertions |
-| Switch configuration | `mylab.hpc.switch_config` | Vendor-supported collections, APIs, network modules |
+| Basic setup | `mylab.hpc.node_base` | `apt`, `copy`, `service` |
+| RDMA software setup | `mylab.hpc.rdma_setup` | `apt`, `template`, your own checking modules |
+| Network testing | `mylab.hpc.network_test` | `command`, saved results, assertions |
+| Switch settings | `mylab.hpc.switch_config` | The switch maker's collections, APIs, network modules |
 
 A playbook might be:
 
@@ -302,7 +302,7 @@ A playbook might be:
     - mylab.hpc.switch_config
 ```
 
-Conceptual workflow:
+How it fits together:
 
 ```mermaid
 flowchart TD
@@ -318,7 +318,7 @@ flowchart TD
     SC --> V["Vendor CLI, NETCONF, or API modules"]
 ```
 
-**Networking caution:** RoCE requires hardware and network-specific support. Configuring PFC, ECN, QoS, and switch buffers is vendor- and operating-system-dependent. A regular Linux package module does not configure switch ASICs. Use compatible vendor modules or supported interfaces; do not assume every Ethernet switch exposes the same automation API. The settings that must agree between hosts and switches are listed in [[roce-configuration-and-troubleshooting_en#4. Settings that must agree|IV-L-06 RoCE settings that must agree]].
+**A word of caution on networking:** RoCE needs support from the hardware and the network itself. How you set up PFC, ECN, QoS and switch buffers depends on the switch maker and its operating system. A normal Linux package module can't configure a switch's chips. Use modules or interfaces the switch maker supports, and don't assume every Ethernet switch can be automated the same way. The settings that must agree between hosts and switches are listed in [[roce-configuration-and-troubleshooting_en#4. Settings that must agree|IV-L-06 RoCE settings that must agree]].
 
 ## 8. References
 

@@ -5,45 +5,45 @@ permalink: infra/rdma_and_roce/roce_protocol_and_packet_format_en
 
 [[roce-protocol-and-packet-format_zh|IV-L-04 中文版]] · [[networking/rdma/index|IV-L RDMA over Ethernet]] · [[rdma-roce-overview_en|IV-L-01 RDMA and RoCE Overview]]
 
-This note explains how RDMA runs on Ethernet: why RoCE exists, what it reuses and what it adds, how RoCEv1 and RoCEv2 compare with InfiniBand and iWARP, and what a RoCEv2 packet contains, field by field. The RDMA operations themselves are explained in [[rdma-programming-model_en|IV-L-03 The RDMA Programming Model]]; what switches do with the packets is in [[ethernet-switch-internals_en|IV-K-01 Inside an Ethernet Switch]].
+This page explains how RDMA (letting a network card write straight into another computer's memory) runs on ordinary Ethernet. It covers why RoCE exists, what it borrows and what it adds, how RoCEv1 and RoCEv2 compare with InfiniBand and iWARP, and what's inside a RoCEv2 packet, field by field. The RDMA operations themselves are explained in [[rdma-programming-model_en|IV-L-03 The RDMA Programming Model]]; what switches do with the packets is in [[ethernet-switch-internals_en|IV-K-01 Inside an Ethernet Switch]].
 
 ## 1. Why RoCE exists
 
-InfiniBand was designed for HPC and RDMA from the start: low latency, high throughput, kernel bypass and low CPU overhead.
+InfiniBand was designed for supercomputing (HPC) and RDMA from the start: short delays, high speed, skipping the operating system's core (kernel bypass) and little work for the CPU.
 
 ```text
 Application → MPI / NCCL → RDMA verbs → InfiniBand transport → InfiniBand network and switches → remote host
 ```
 
-But InfiniBand is a separate network. Using it means deploying IB host channel adapters (HCAs), IB switches, an IB fabric and IB network management.
+But InfiniBand is a separate kind of network. Using it means installing InfiniBand network cards (host channel adapters, HCAs), InfiniBand switches, an InfiniBand network and InfiniBand management tools.
 
-Data centers, meanwhile, already run Ethernet NICs and switches, IP routing, VLANs, QoS, ECMP, leaf-spine topologies, monitoring and established operations. The natural question: **can we keep RDMA's high-performance communication model but run it on Ethernet?** RoCE's answer is to keep the RDMA upper layers and replace the network underneath:
+Data centers, meanwhile, already run Ethernet cards and switches, IP routing, VLANs, QoS, ECMP, leaf-spine layouts, monitoring and well-practiced ways of running it all. So the obvious question is: **can we keep RDMA's fast way of communicating but run it on Ethernet?** RoCE's answer is to keep the RDMA upper layers and swap out the network underneath:
 
 ```text
 InfiniBand:  RDMA → IB transport → IB network layer → IB link
 RoCE:        RDMA → IB transport semantics → RoCE adaptation → (UDP/IP →) Ethernet
 ```
 
-In one sentence: **InfiniBand designs a network for RDMA; RoCE adapts RDMA to an existing Ethernet network.** The two share the RDMA programming model, but their links, addressing, routing, flow control and operations differ.
+In one sentence: **InfiniBand builds a network for RDMA; RoCE fits RDMA onto an Ethernet network you already have.** It's like building a private railway versus putting a fast train on the existing tracks. The two share the same way of programming RDMA, but their links, addresses, routing, flow control and day-to-day running differ.
 
 ## 2. Reuse plus adaptation
 
 ### 2.1 Reused from RDMA and InfiniBand
 
-RoCE did not redesign the RDMA programming model. It keeps verbs, queue pairs, memory regions, completion queues, work requests, RDMA READ / WRITE, SEND / RECEIVE, atomics, and the transport protocol specified by the IBTA (InfiniBand Trade Association). NVIDIA's RoCE protocol stack keeps this "IBTA transport protocol" directly on top of UDP/IP (RoCEv2) or Ethernet (RoCEv1).
+RoCE didn't redesign how RDMA is programmed. It keeps verbs, queue pairs, memory regions, completion queues, work requests, RDMA READ / WRITE, SEND / RECEIVE, atomics, and the delivery rules (transport protocol) written by the IBTA (InfiniBand Trade Association). NVIDIA's RoCE software puts this "IBTA transport protocol" directly on top of UDP/IP (RoCEv2) or Ethernet (RoCEv1).
 
 ### 2.2 Reused from Ethernet and IP
 
-RoCE did not reinvent Ethernet frames, Ethernet switches, IP routing, VLANs, DSCP, PCP, QoS, ECN, PFC, buffers, queues, schedulers, ECMP or leaf-spine. These are existing data center mechanisms; RoCE **uses them to carry and protect RDMA traffic**.
+RoCE didn't reinvent Ethernet frames, Ethernet switches, IP routing, VLANs, DSCP, PCP, QoS, ECN, PFC, buffers, queues, schedulers, ECMP or leaf-spine. Data centers already have all of these; RoCE **uses them to carry and protect RDMA traffic**.
 
 ### 2.3 What RoCE actually adds
 
-1. **The RDMA transport on Ethernet** — the basic goal, already met by RoCEv1.
-2. **UDP/IP encapsulation (RoCEv2)** — which brings Layer 3 routing.
-3. **UDP destination port 4791** — identifies RoCEv2.
-4. **The UDP source port as flow entropy** — lets existing ECMP spread RoCE flows over paths.
-5. **IP ECN wired into RDMA congestion feedback** — switch ECN mark → receiver → CNP → sender.
-6. **Rate control at the endpoint** — for example DCQCN, executed by the RNIC.
+1. **RDMA delivery on Ethernet**: the basic goal, already met by RoCEv1.
+2. **Wrapping in UDP/IP (RoCEv2)**, which makes it routable (Layer 3).
+3. **UDP destination port 4791**, which marks a packet as RoCEv2.
+4. **The UDP sender port as a source of variety (entropy)**, so existing ECMP can spread RoCE flows over paths.
+5. **IP's ECN congestion mark linked to RDMA's "slow down" message**: switch ECN mark → receiver → CNP → sender.
+6. **Speed control at the sender**, for example DCQCN, done by the RDMA network card (RNIC).
 
 ```mermaid
 flowchart TB
@@ -80,57 +80,57 @@ flowchart TB
 | Layer | Technology | Origin | Role in RoCE |
 |---|---|---|---|
 | Application | NCCL, MPI, ... | HPC / AI | Starts the communication |
-| API | RDMA verbs | RDMA / IB | Posts RDMA operations |
-| RDMA state | QP / CQ / MR | RDMA / IB | Connections, memory and completions |
-| Transport | IB transport semantics | InfiniBand | Reliability, ordering, RDMA operations |
-| Adaptation | RoCE | RoCE | Moves the RDMA transport onto Ethernet |
-| Encapsulation | UDP / IP | Internet protocols | Layer 3 routing |
-| Identification | UDP port 4791 | RoCEv2 | Marks a packet as RoCEv2 |
-| Multipath | UDP source-port entropy + ECMP | RoCEv2 + IP | Uses several network paths |
+| Programming interface (API) | RDMA verbs | RDMA / IB | Hands over RDMA operations |
+| RDMA state | QP / CQ / MR | RDMA / IB | Connections, memory and "done" notices |
+| Delivery rules | InfiniBand transport rules | InfiniBand | Reliability, ordering, RDMA operations |
+| Adapter | RoCE | RoCE | Moves RDMA delivery onto Ethernet |
+| Wrapping | UDP / IP | Internet protocols | Routing (Layer 3) |
+| Label | UDP port 4791 | RoCEv2 | Marks a packet as RoCEv2 |
+| Several paths | UDP sender-port variety + ECMP | RoCEv2 + IP | Uses several network paths |
 | QoS | DSCP / PCP | IP / Ethernet | Puts RoCE traffic into its own priority |
-| Queues and buffers | Switch chip | Ethernet switches | Hold and schedule RoCE packets |
-| Congestion signal | ECN | IP | Marks congestion early |
-| RDMA feedback | CNP | RoCE congestion management | Brings the congestion news back to the sender |
-| Rate control | DCQCN and others | RoCE ecosystem | The RNIC slows down |
-| Emergency flow control | PFC | Ethernet (DCB) | Pauses a priority under severe congestion |
-| Topology | Leaf-spine | Data center design | Builds a large network |
+| Queues and buffers | Switch chip | Ethernet switches | Hold RoCE packets and decide when they go |
+| Congestion warning | ECN | IP | Marks congestion early |
+| RDMA feedback | CNP | RoCE congestion management | Brings the warning back to the sender |
+| Speed control | DCQCN and others | RoCE world | The RNIC slows down |
+| Emergency brake | PFC | Ethernet (DCB) | Pauses one priority when congestion is bad |
+| Layout | Leaf-spine | Data center design | Builds a large network |
 | Routing | ECMP | IP | Spreads traffic over the paths |
-| Destination | RNIC + DMA | RDMA | Accesses remote memory directly |
+| Destination | RNIC + DMA | RDMA | Reads and writes the other machine's memory directly |
 
-The design succeeded because it did not ask data centers to build a new kind of network. The Ethernet/IP infrastructure keeps doing forwarding, routing, multipath, QoS and congestion signaling, while the RNIC takes care of RDMA semantics, memory access, transport state, reliability and congestion reaction.
+The design worked because it didn't ask data centers to build a new kind of network. The Ethernet/IP network keeps doing forwarding, routing, multiple paths, QoS and congestion warnings, while the RNIC takes care of what RDMA operations mean, memory access, connection state, reliability and reacting to congestion.
 
 ## 3. InfiniBand, RoCEv1, RoCEv2 and iWARP
 
 | Technology | Protocol path | Network reach and infrastructure | Where reliability and flow control live |
 |---|---|---|---|
-| InfiniBand | RDMA → IB transport → IB network / link | Dedicated IB HCAs, switches, fabric and management | The transport services provide reliability; links use credit-based flow control |
-| RoCEv1 | RDMA → IB transport → Ethernet (EtherType `0x8915`) | Native RoCEv1 stays inside one Layer 2 domain | RDMA transport semantics; PFC can be deployed on the Ethernet side |
-| RoCEv2 | RDMA → IB transport → UDP/IP → Ethernet | Routable over IPv4/IPv6; suits Layer 3 leaf-spine | RC reliability in the RNIC; congestion control can use ECN / CNP / DCQCN |
-| iWARP | RDMAP → DDP → MPA → TCP → IP → Ethernet | Another way to run RDMA over IP and Ethernet | TCP provides reliability and congestion control, combined with RDMA offload |
+| InfiniBand | RDMA → IB transport → IB network / link | Its own InfiniBand cards, switches, network and management | The delivery rules provide reliability; each link only sends when the other end has room (credit-based flow control) |
+| RoCEv1 | RDMA → IB transport → Ethernet (EtherType `0x8915`) | Plain RoCEv1 stays inside one local network (Layer 2) | RDMA's delivery rules; PFC can be used on the Ethernet side |
+| RoCEv2 | RDMA → IB transport → UDP/IP → Ethernet | Routable over IPv4/IPv6; suits routed leaf-spine networks | RC reliability in the RNIC; congestion control can use ECN / CNP / DCQCN |
+| iWARP | RDMAP → DDP → MPA → TCP → IP → Ethernet | Another way to run RDMA over IP and Ethernet | TCP provides reliability and congestion control, with the card doing the RDMA work |
 
-iWARP shows that "RDMA over Ethernet" does not mean only RoCE. References: [NVIDIA: RoCEv2](https://networking-docs.nvidia.com/winofdocumentation/55052000/rocev2), [IETF RFC 5040: RDMA Protocol (RDMAP)](https://www.rfc-editor.org/info/rfc5040/).
+iWARP shows that "RDMA over Ethernet" doesn't only mean RoCE. References: [NVIDIA: RoCEv2](https://networking-docs.nvidia.com/winofdocumentation/55052000/rocev2), [IETF RFC 5040: RDMA Protocol (RDMAP)](https://www.rfc-editor.org/info/rfc5040/).
 
 ## 4. RoCEv1: RDMA on Layer 2
 
-RoCEv1 puts the IB transport directly into an Ethernet frame, identified by EtherType `0x8915`:
+RoCEv1 puts the InfiniBand delivery layer straight into an Ethernet frame, labeled with EtherType `0x8915`:
 
 ```text
 RDMA → IB transport → RoCEv1 → Ethernet
 ```
 
-Two servers on the same Ethernet switch can do RDMA this way. But RoCEv1 stays inside one Layer 2 broadcast domain, while modern data centers are routed Layer 3 fabrics:
+Two servers on the same Ethernet switch can do RDMA this way. But RoCEv1 can't leave one local network (one Layer 2 broadcast domain), while modern data centers are routed (Layer 3) networks:
 
 ```text
 Server → Leaf → Spine → Leaf → Server
 ```
 
-If RDMA can only live inside one Layer 2 domain, it cannot grow with the fabric. That is why RoCEv2 was created.
+If RDMA can only live inside one local network, it can't grow with the data center. That's why RoCEv2 was created.
 
 ## 5. RoCEv2: the packet, field by field
 
 ### 5.1 Layers in the packet
 
-RoCEv2 keeps the RDMA transport and wraps it in UDP and IP:
+RoCEv2 keeps the RDMA delivery layer and wraps it in UDP and IP, like putting a letter in an envelope the postal system already knows how to route:
 
 ```text
 ┌───────────────────────────────────────────────────────┐
@@ -151,27 +151,27 @@ RoCEv2 keeps the RDMA transport and wraps it in UDP and IP:
 └───────────────────────────────────────────────────────┘
 ```
 
-Because ordinary IP routers can forward it, RoCEv2 turns "Layer 2 RDMA" into **routable Layer 3 RDMA** that crosses IP routers and leaf-spine fabrics. Red Hat and NVIDIA both describe RoCEv2 as UDP over IPv4 or IPv6 with destination port 4791.
+Because ordinary IP routers can pass it on, RoCEv2 turns "RDMA inside one local network" into **routable RDMA** that crosses IP routers and leaf-spine networks. Red Hat and NVIDIA both describe RoCEv2 as UDP over IPv4 or IPv6 with destination port 4791.
 
 ### 5.2 Who uses which field
 
 | Field | Carries | Who uses it |
 |---|---|---|
-| Ethernet | Destination / source MAC of the next hop (learned through ARP) | Each switch port: Layer 2 forwarding |
-| VLAN tag | VLAN ID and PCP (802.1Q), if the port is tagged | Switch: VLAN membership, optionally Layer 2 priority |
-| IPv4 / IPv6 | Source / destination IP (these are the RoCEv2 GIDs); the ToS / Traffic Class byte with DSCP 26 and the ECN bits | Switches: routing, classification on DSCP, setting CE when the RoCE queue is deep |
-| UDP | Source port = flow entropy; destination port 4791 = RoCEv2 | Switches: ECMP hash. Receiving NIC: "this is RoCE" |
-| IB BTH (Base Transport Header) | Opcode (for example RDMA WRITE), destination QP, PSN (packet sequence number) | Receiving RNIC: which QP? in order? |
-| RETH (RDMA Extended Transport Header) | Remote virtual address, `rkey`, DMA length | Receiving RNIC: is this allowed? where to DMA? |
-| Payload | At most the RDMA path MTU per packet, e.g. 4096 B | DMA into the receiver's memory |
-| ICRC (Invariant CRC) | Checksum over the fields that do not change in transit | Receiving RNIC: end-to-end integrity |
-| FCS (Frame Check Sequence) | Ethernet checksum | Every hop: per-link integrity |
+| Ethernet | Destination / sender MAC for the next step (learned through ARP) | Each switch port: local (Layer 2) forwarding |
+| VLAN tag | VLAN ID and PCP (802.1Q), if the port uses tags | Switch: which VLAN, and optionally a local priority |
+| IPv4 / IPv6 | Sender / destination IP (these are the RoCEv2 GIDs); the ToS / Traffic Class byte with DSCP 26 and the ECN bits | Switches: routing, sorting by DSCP, setting CE when the RoCE queue gets long |
+| UDP | Sender port = variety for path picking; destination port 4791 = RoCEv2 | Switches: ECMP hash. Receiving card: "this is RoCE" |
+| IB BTH (Base Transport Header) | Operation (for example RDMA WRITE), destination QP, PSN (packet sequence number) | Receiving RNIC: which QP? in the right order? |
+| RETH (RDMA Extended Transport Header) | Remote memory address, `rkey`, DMA length | Receiving RNIC: is this allowed? where to write? |
+| Payload | At most the RDMA path MTU per packet, for example 4096 B | Written straight into the receiver's memory |
+| ICRC (Invariant CRC) | Checksum over the fields that don't change on the way | Receiving RNIC: nothing changed over the whole trip |
+| FCS (Frame Check Sequence) | Ethernet checksum | Every step: nothing broke on this link |
 
-This is a logical view that leaves out padding and some header fields. A large WRITE is split into several packets: only the first (or only) packet carries the RETH, the rest carry the BTH and payload. Other operations carry other extension headers. The ICRC skips fields that switches may legitimately change, such as the TTL and the ECN bits, so a switch can mark CE without breaking the end-to-end check.
+This is a simplified view that leaves out padding and some header fields. A large WRITE is cut into several packets: only the first (or only) packet carries the RETH, the rest carry the BTH and the data. Other operations carry other extra headers. The ICRC skips fields that switches are allowed to change, such as the TTL and the ECN bits, so a switch can mark CE without breaking the whole-trip check.
 
 ### 5.3 The ToS byte: DSCP and ECN together
 
-In IPv4 the ToS byte (in IPv6, Traffic Class) holds **DSCP in its upper 6 bits and ECN in its lower 2 bits**:
+In IPv4 the ToS byte (in IPv6, Traffic Class) holds **DSCP in its top 6 bits and ECN in its bottom 2 bits**:
 
 ```text
 ToS = DSCP × 4 + ECN
@@ -181,11 +181,11 @@ DSCP 26, ECN 10 (ECT(0), set by NIC) → ToS 106 (0x6A)
 DSCP 26, ECN 11 (CE, set by switch)  → ToS 107 (0x6B)
 ```
 
-Configuration tools often ask for the "RoCE ToS"; 104 means DSCP 26. The NIC sets the ECT bits when ECN is enabled, and a congested switch rewrites them to CE. How DSCP maps to a switch queue is in [[ethernet-switch-internals_en#6. QoS: classification, priorities and queues|IV-K-01 Inside an Ethernet Switch, §6]]; what a CE mark triggers is in [[roce-congestion-control_en|IV-L-05 RoCE Congestion Control]].
+Setup tools often ask for the "RoCE ToS"; 104 means DSCP 26. The card sets the ECT bits ("I can handle congestion marks") when ECN is on, and a jammed switch changes them to CE ("congestion experienced"). How DSCP maps to a switch queue is in [[ethernet-switch-internals_en#6. QoS: classification, priorities and queues|IV-K-01 Inside an Ethernet Switch, §6]]; what a CE mark triggers is in [[roce-congestion-control_en|IV-L-05 RoCE Congestion Control]].
 
 ### 5.4 Why UDP and not TCP
 
-RoCEv2 is not "RDMA over TCP". The RDMA transport already has its own reliability and ordering semantics, so RoCE does not need TCP's byte stream, acknowledgements or congestion window. UDP is a light, connectionless wrapper: IP provides routing, and the UDP ports identify the protocol and help spread traffic over paths. Think of UDP as **the shell that carries RoCE into the IP world, not RoCE's reliability layer**.
+RoCEv2 isn't "RDMA over TCP". RDMA's delivery layer already has its own rules for reliability and ordering, so RoCE doesn't need TCP's continuous stream, acknowledgements or sending limits. UDP is a light wrapper with no connection setup: IP handles routing, and the UDP ports name the protocol and help spread traffic over paths. Think of UDP as **the envelope that carries RoCE into the IP world, not the thing that makes RoCE reliable**.
 
 ### 5.5 Where reliability lives
 
@@ -193,31 +193,31 @@ RoCEv2 is not "RDMA over TCP". The RDMA transport already has its own reliabilit
 Application → RDMA transport (reliability, ordering) → UDP → IP
 ```
 
-**UDP being unreliable does not make everything carried over UDP unreliable.** For RC, the sequence numbers, acknowledgements, retransmission and error handling are implemented by the RDMA transport at the endpoints; NVIDIA describes RoCEv2 as running the IB transport protocol, with its own end-to-end reliable delivery, over UDP. UC and UD give weaker guarantees, so RC's reliability cannot be generalized to all RDMA traffic.
+**UDP being unreliable doesn't make everything carried over UDP unreliable.** For RC, the numbering, acknowledgements, resending and error handling are done by RDMA's delivery layer at the two ends; NVIDIA describes RoCEv2 as running InfiniBand's delivery rules, with their own reliable delivery from end to end, over UDP. It's like sending a registered letter: the envelope itself guarantees nothing, but the tracking does. UC and UD promise less, so RC's reliability doesn't apply to all RDMA traffic.
 
-Reliable does not mean "loss costs nothing" either. Retries, timeouts and recovery add latency, and once retries run out, the operation or the connection fails. How well a particular RNIC copes with loss and reordering depends on its implementation. This is why RoCE deployments try to control congestion before packets are lost; see [[roce-congestion-control_en|IV-L-05 RoCE Congestion Control]].
+Reliable doesn't mean "losing packets costs nothing" either. Retries, timeouts and recovery add delay, and once retries run out, the operation or the connection fails. How well a particular RNIC copes with lost or out-of-order packets depends on how it's built. That's why RoCE setups try to control congestion before packets get lost; see [[roce-congestion-control_en|IV-L-05 RoCE Congestion Control]].
 
 ## 6. UDP source port: entropy for ECMP
 
-Leaf-spine networks spread traffic with ECMP (Equal-Cost Multi-Path), usually by hashing the 5-tuple:
+Leaf-spine networks spread traffic with ECMP (Equal-Cost Multi-Path), usually by mixing five header fields (the **5-tuple**) into a number, a **hash**, that picks the path:
 
 ```text
 source IP + destination IP + source port + destination port + IP protocol
 ```
 
-All RoCEv2 packets have destination port 4791, so the **source port** carries an opaque flow identifier. Even when many RDMA flows run between the same two hosts, the network can map them to different paths — without parsing QPs or memory operations:
+All RoCEv2 packets have destination port 4791, so the **sender port** carries a flow label that means nothing in itself. Even when many RDMA flows run between the same two machines, the network can put them on different paths, without looking at QPs or memory operations:
 
 ```text
 IP + UDP headers → ECMP hash → choose a spine
 ```
 
-Packets of one ordered flow should keep the same hash input, to avoid reordering. How the source port is derived and how QPs map to flows is up to the device: do not assume the source port is the QP number, or that one QP automatically spreads over all ECMP paths. Reference: [NVIDIA: RoCEv2 flow identifier](https://networking-docs.nvidia.com/winofdocumentation/55052000/rocev2). How ECMP behaves in a fabric — collisions, hotspots, elephant flows — is in [[data-center-fabric_en|IV-K-02 Data Center Fabric]].
+Packets of one flow, which must stay in order, should keep the same hash input so they don't get mixed up. How the sender port is chosen and how QPs map to flows is up to the card: don't assume the sender port is the QP number, or that one QP automatically spreads over all ECMP paths. Reference: [NVIDIA: RoCEv2 flow identifier](https://networking-docs.nvidia.com/winofdocumentation/55052000/rocev2). How ECMP behaves in a real network (collisions, hotspots, elephant flows) is in [[data-center-fabric_en|IV-K-02 Data Center Fabric]].
 
-This reflects a central design idea of RoCE: **existing Ethernet/IP switches should not need to understand RDMA.**
+This shows a key idea behind RoCE: **existing Ethernet/IP switches shouldn't need to understand RDMA.**
 
 ## 7. What a switch sees and does not see
 
-A switch forwarding RoCEv2 reads the Ethernet, IP and UDP headers, DSCP and ECN. It normally does not need to understand RDMA WRITE versus READ, queue pairs, remote addresses, `rkey`s or memory regions — those live in the BTH / RETH that only RNICs interpret:
+A switch passing on RoCEv2 reads the Ethernet, IP and UDP headers, DSCP and ECN. It normally doesn't need to understand RDMA WRITE versus READ, queue pairs, memory addresses, `rkey`s or memory regions; those live in the BTH / RETH that only RNICs read, a bit like a postal worker reading the envelope but never the letter:
 
 ```text
                     RDMA knowledge
@@ -228,38 +228,38 @@ Sender RNIC ──────────────────────�
                  Ethernet / IP / UDP / QoS
 ```
 
-Some devices offer deeper protocol recognition or telemetry, but basic forwarding does not depend on it. This split is what lets RoCE use a standard data center network.
+Some devices can look deeper or report more statistics, but basic forwarding doesn't depend on it. This split is what lets RoCE use a standard data center network.
 
 ## 8. Addressing and MTU
 
 ### 8.1 GIDs: the RoCE address
 
-RDMA identifies ports by GIDs (Global Identifiers, 128 bits). On a RoCE port, the RDMA device keeps a **GID table** derived from the IP addresses of its Ethernet interface (netdev). An IPv4 address appears in IPv4-mapped form, such as `::ffff:10.0.0.1`, and every entry has a type, RoCE v1 or RoCE v2. A RoCEv2 GID is, in effect, the interface's IP address.
+RDMA names its ports by GIDs (Global Identifiers, 128 bits). On a RoCE port, the RDMA device keeps a **GID table** built from the IP addresses of its Ethernet connection (netdev). An IPv4 address shows up in a padded-out form, such as `::ffff:10.0.0.1`, and every entry has a type, RoCE v1 or RoCE v2. A RoCEv2 GID is really just the connection's IP address.
 
-- Applications that create QPs directly must choose a **GID index** whose type is RoCE v2 and whose address is the intended IP (and VLAN); perftest takes it as `-x`.
-- RDMA_CM chooses the GID from the IP address automatically.
-- No IP address on the interface, or the wrong VLAN, means no usable RoCEv2 GID.
+- Programs that create QPs directly must pick a **GID index** (a row in that table) whose type is RoCE v2 and whose address is the IP (and VLAN) they mean to use; perftest takes it as `-x`.
+- RDMA_CM picks the GID from the IP address by itself.
+- No IP address on the connection, or the wrong VLAN, means no usable RoCEv2 GID.
 
 ### 8.2 Two different MTUs
 
 | MTU | Possible values | Example |
 |---|---|---|
-| Ethernet MTU of the interface (netdev) | Any size the link supports | 9000 B (jumbo frames) |
+| Ethernet MTU of the connection (netdev) | Any size the link supports | 9000 B (jumbo frames) |
 | RDMA path MTU | 256, 512, 1024, 2048 or 4096 B | 4096 B |
 | Switch port MTU | Up to the switch's maximum | ≥ 9216 B |
 
-The RDMA path MTU is the largest RDMA payload per packet, and it must fit, together with all headers, into the Ethernet MTU: with a 9000-byte interface MTU the active RDMA MTU is 4096; with 1500 it is 1024. Every switch port on the path must accept the resulting frames. If an MTU is too small somewhere, small packets pass and large ones are dropped — RDMA stalls while ping still works. The two MTUs are different numbers and are not interchangeable.
+The **MTU** is the biggest packet allowed. The RDMA path MTU is the most RDMA data per packet, and it has to fit, along with all the headers, inside the Ethernet MTU: with a 9000-byte connection MTU the RDMA MTU in use is 4096; with 1500 it's 1024. Every switch port along the way must accept the resulting frames. If an MTU is too small somewhere, small packets get through and big ones are dropped, so RDMA stalls while ping still works. The two MTUs are different numbers, and you can't swap one for the other.
 
 ## 9. Common misconceptions
 
-| Misconception | Better understanding |
+| Common mistake | What's actually true |
 |---|---|
-| "RoCE is RDMA" | RDMA is the capability and the programming model; RoCE is one way of carrying it over a network |
-| "RoCEv2 is ordinary UDP socket traffic" | It uses UDP encapsulation, but the data path and the transport semantics run in the RNIC |
-| "UDP is unreliable, so RoCE is unreliable" | RC's reliability comes from the RDMA transport; the guarantee depends on the service type |
+| "RoCE is RDMA" | RDMA is the ability and the way of programming it; RoCE is one way of carrying it over a network |
+| "RoCEv2 is ordinary UDP socket traffic" | It's wrapped in UDP, but the data handling and the delivery rules run in the RNIC |
+| "UDP is unreliable, so RoCE is unreliable" | RC's reliability comes from RDMA's delivery layer; what's promised depends on the connection type |
 | "Switches must understand remote memory addresses" | Forwarding uses Ethernet / IP / UDP / QoS; memory permission checks happen in the RNIC |
-| "The Ethernet MTU and the RDMA MTU are the same number" | The RDMA path MTU (at most 4096) must fit inside the Ethernet MTU together with the headers |
+| "The Ethernet MTU and the RDMA MTU are the same number" | The RDMA path MTU (at most 4096) has to fit inside the Ethernet MTU along with the headers |
 
 ## 10. Summary
 
-> **RoCE did not design a new network. It keeps RDMA/InfiniBand's verbs, queue pairs, memory registration, READ/WRITE operations and transport semantics, and carries them in Ethernet frames — in RoCEv2 inside UDP/IP, with destination port 4791 and a source port that gives ECMP its entropy — so that they run on existing Ethernet/IP fabrics. Switches only need to understand Ethernet, IP and UDP; the RNIC handles everything RDMA-specific.**
+> **RoCE didn't design a new network. It keeps RDMA/InfiniBand's verbs, queue pairs, memory registration, READ/WRITE operations and delivery rules, and carries them in Ethernet frames (in RoCEv2 inside UDP/IP, with destination port 4791 and a sender port that gives ECMP its variety), so they run on the Ethernet/IP networks data centers already have. Switches only need to understand Ethernet, IP and UDP; the RNIC handles everything specific to RDMA.**

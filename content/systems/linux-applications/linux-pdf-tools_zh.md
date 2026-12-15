@@ -6,25 +6,25 @@ permalink: notes/linux_handbook/linux_pdf_tools_zh
 
 [[linux-pdf-tools_en|VII-G-01 English]] · [[systems/linux-applications/index|VII-G Linux 桌面应用]] · [[linux-handbook-overview_zh|VII-A-01 Linux 手册]]
 
-在 Ubuntu 上阅读、批注和重写 PDF 的程序：三款阅读/批注工具，我自己的 Okular 快捷键，以及用 Ghostscript 修复或压缩文件。
+这些是我在 Ubuntu 上用来阅读 PDF、在上面写批注和重写 PDF 的程序：三款阅读器、我自己设的 Okular 快捷键，以及用来修复损坏的 PDF 或把大文件变小的 Ghostscript。
 
 ## 1. 阅读与批注
 
 | 程序 | 安装 / 运行 | 适合 |
 |---|---|---|
-| **Okular** | `sudo apt install okular` | 功能丰富、支持批注的阅读器。默认的演示模式：`Ctrl+Shift+P`。参见 [Okular 手册](https://docs.kde.org/trunk_kf6/en/okular/okular/menuview.html)。 |
-| **Evince**（GNOME 文档查看器） | `evince file.pdf` | 简单、预装的阅读器 |
-| **Xournal++** | `sudo apt install xournalpp` | 手写和 PDF 批注。（旧的 `xournal` 仍有软件包，但已无人维护。） |
+| **Okular** | `sudo apt install okular` | 功能很多的阅读器，能写批注、做高亮。默认的演示模式：`Ctrl+Shift+P`。参见 [Okular 手册](https://docs.kde.org/trunk_kf6/en/okular/okular/menuview.html)。 |
+| **Evince**（GNOME 文档查看器） | `evince file.pdf` | Ubuntu 自带的简单阅读器 |
+| **Xournal++** | `sudo apt install xournalpp` | 在 PDF 上手写和画画。（旧的 `xournal` 还能装，但已经没人维护了。） |
 
 ## 2. Okular 快捷键（个人）
 
-**（个人）** 我自定义的 Okular 快捷键：
+**（个人）** 我在 Okular 里设的快捷键。`C-` 表示 Ctrl，`M-` 表示 Alt，`SPC` 表示空格键：
 
 | 按键 | 操作 |
 |---|---|
 | `F2` | 配置快捷键 |
 | `F7` | 演示模式 |
-| `C-g g` | 跳转到页 |
+| `C-g g` | 跳到某一页 |
 | `C-n` / `C-p` | 下一页 / 上一页 |
 | `M-n` / `M-p` | 向下 / 向上滚动 |
 | `C-b C-b 1` | 添加注释 |
@@ -33,7 +33,7 @@ permalink: notes/linux_handbook/linux_pdf_tools_zh
 
 ## 3. 用 Ghostscript 重写或压缩 PDF
 
-`-o` 隐含 `-dBATCH -dNOPAUSE`：
+**Ghostscript**（`gs`）读入一个 PDF，再重新写出一份新的。这常常能修好别的程序打不开的 PDF，还能通过降低图片质量让文件变小。`-o` 选项已经包含了 `-dBATCH -dNOPAUSE`，不用再另外加：
 
 ```bash
 gs -o out.pdf -sDEVICE=pdfwrite in.pdf                                    # 重写 / 修复
@@ -42,9 +42,9 @@ gs -o small.pdf -sDEVICE=pdfwrite -dPDFSETTINGS=/ebook -dQUIET in.pdf     # 压�
 
 | `-dPDFSETTINGS` | 图像分辨率 | 用途 |
 |---|---|---|
-| `/screen` | 72 dpi | 最小，仅供屏幕阅读 |
-| `/ebook` | 150 dpi | 分享时较好的折中 |
+| `/screen` | 72 dpi | 文件最小，只适合在屏幕上看 |
+| `/ebook` | 150 dpi | 分享时比较好的折中 |
 | `/printer` | 300 dpi | 打印 |
-| `/prepress` | 300 dpi，保留色彩 | 印刷生产；往往比输入文件**更大** |
+| `/prepress` | 300 dpi，颜色保持准确 | 专业印刷；往往比原文件**更大** |
 
-重写可能会丢失表单、批注或其他交互功能，而且它**不是**安全清洗工具。
+重写出来的文件可能会丢掉表单、批注和其他可交互的部分。而且它**不能**让一个来路不明的 PDF 变得可以放心打开。

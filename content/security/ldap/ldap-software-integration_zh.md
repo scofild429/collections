@@ -1,70 +1,70 @@
 ---
-title: "VI-G-26 常见软件怎样接 LDAP"
+title: "VI-G-25 常见软件怎样接 LDAP"
 unlisted: true
 permalink: ldap/ldap_software_integration_zh
 ---
 
-[[ldap-software-integration_en|VI-G-26 English]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_zh|VI-G-01 LDAP 总览]]
+[[ldap-software-integration_en|VI-G-25 English]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_zh|VI-G-01 LDAP 总览]]
 
-多数现成软件都能用 LDAP 登录，它们的设置页问的也总是那几样。本篇把常见配置项对应到 LDAP 概念，列出常见软件的接入方式，并给出 PostgreSQL、Apache httpd 和 Grafana 的配置示例。配置项背后的概念见[[ldap-app-integration_zh|VI-G-17 把应用接入 LDAP]]。
+大多数现成的软件都能拿 LDAP 来检查登录，它们的设置页问的也总是那几样东西。这一篇用 LDAP 的说法解释这些常见设置是什么意思，列出常见软件怎样接入，并给出 PostgreSQL、Apache httpd 和 Grafana 能用的设置。这些设置背后的概念见[[ldap-app-integration_zh|VI-G-16 把应用接入 LDAP]]。
 
 ## 1. LDAP 设置页的通用配置项
 
-GitLab、Jenkins、Grafana、Harbor 等系统的 LDAP 设置页字段名各不相同，含义都一样。占位符写法也不同，`{0}`、`%s`、`%u`、`{username}` 都有，以各自文档为准。
+GitLab、Jenkins、Grafana、Harbor 等软件给 LDAP 设置页上的栏位起的名字各不相同，但意思一样。“这里放用户名”的写法也不同：`{0}`、`%s`、`%u` 和 `{username}` 都有人用，所以要看各个产品的文档。
 
-| 配置项（常见叫法） | 含义 | OpenLDAP 示例 | AD 示例 |
+| 设置（常见叫法） | 意思 | OpenLDAP 例子 | AD 例子 |
 |---|---|---|---|
-| Server URL | 协议、地址、端口 | `ldaps://ldap.example.com:636` | `ldaps://dc01.corp.example.com:636` |
-| Bind DN / Manager DN | 服务账号 | `cn=svc-myapp,ou=Services,dc=example,dc=com` | `svc-myapp@corp.example.com` |
-| Bind password | 服务账号密码 | 放在密钥管理里 | 同左 |
-| User search base | 从哪里找用户 | `ou=People,dc=example,dc=com` | `OU=Staff,DC=corp,DC=example,DC=com` |
-| User search filter | 怎么用登录名找人 | `(uid={0})` | `(sAMAccountName={0})` |
-| Username attribute | 登录名属性 | `uid` | `sAMAccountName` 或 `userPrincipalName` |
-| Unique ID attribute | 永久 ID | `entryUUID` | `objectGUID` |
-| Group search base | 从哪里找组 | `ou=Groups,dc=example,dc=com` | `OU=Groups,DC=corp,DC=example,DC=com` |
-| Group membership | 怎么判断成员 | `(member={dn})` | 读 `memberOf`，或 `(member={dn})` |
-| StartTLS / CA certificate | 加密和证书信任 | 公司 CA 证书 | 公司 CA 证书 |
+| Server URL | 协议、地址和端口 | `ldaps://ldap.example.com:636` | `ldaps://dc01.corp.example.com:636` |
+| Bind DN / Manager DN | 应用自己的账号（服务账号） | `cn=svc-myapp,ou=Services,dc=example,dc=com` | `svc-myapp@corp.example.com` |
+| Bind password | 服务账号的密码 | 放在密码保险库（secrets manager）里 | 同左 |
+| User search base | 去哪里找用户 | `ou=People,dc=example,dc=com` | `OU=Staff,DC=corp,DC=example,DC=com` |
+| User search filter | 怎样用登录名找到人 | `(uid={0})` | `(sAMAccountName={0})` |
+| Username attribute | 哪个字段放登录名 | `uid` | `sAMAccountName` 或 `userPrincipalName` |
+| Unique ID attribute | 永远不变的 ID | `entryUUID` | `objectGUID` |
+| Group search base | 去哪里找组 | `ou=Groups,dc=example,dc=com` | `OU=Groups,DC=corp,DC=example,DC=com` |
+| Group membership | 怎样查谁在一个组里 | `(member={dn})` | 读 `memberOf`，或 `(member={dn})` |
+| StartTLS / CA certificate | 加密，以及信任哪个证书 | 公司 CA 证书 | 公司 CA 证书 |
 
 ## 2. 常见软件一览
 
-| 软件 | 接入方式 | 组和授权 | 备注 |
+| 软件 | 怎样接入 | 组和权限 | 备注 |
 |---|---|---|---|
-| GitLab | 原生支持，配置在 `gitlab.rb` | LDAP 组同步需要付费版 | 也支持 OIDC、SAML |
-| Jenkins | LDAP 插件 | 组可用于矩阵授权 | |
-| Grafana | 原生支持，配置在 `ldap.toml`（见 §5） | `group_mappings` 把组映射成组织角色 | 团队同步需要企业版 |
-| Harbor | 认证模式选 LDAP | LDAP 组可以绑定项目角色 | 也支持 OIDC |
-| Nexus Repository、SonarQube | 原生支持 | 映射或同步外部组 | |
-| Jira、Confluence | 用户目录选 LDAP，或经 Crowd | 同步组 | |
+| GitLab | 内置，在 `gitlab.rb` 里设置 | 同步 LDAP 组需要付费版 | 也支持 OIDC 和 SAML |
+| Jenkins | LDAP 插件 | 组可以用在它的权限表格里（矩阵授权） | |
+| Grafana | 内置，在 `ldap.toml` 里设置（§5） | `group_mappings` 把组变成组织角色 | 团队同步需要企业版 |
+| Harbor | 登录模式选 LDAP | LDAP 组可以分到项目角色 | 也支持 OIDC |
+| Nexus Repository、SonarQube | 内置 | 对应或同步外部的组 | |
+| Jira、Confluence | 用户目录选 LDAP，或者经过 Crowd | 同步组 | |
 | Nextcloud | user_ldap 应用 | LDAP 组 | |
-| HashiCorp Vault | LDAP 认证方法 | 组映射到策略 | LDAP 密钥引擎还能自动轮换服务账号密码 |
-| PostgreSQL | `pg_hba.conf` 的 `ldap` 方法（见 §3） | 不涉及，只校验密码 | 数据库里仍要有同名角色 |
-| MySQL、MongoDB | 企业版的 LDAP 插件 | 可以把组映射成角色 | 社区版可以借助 PAM |
-| Kubernetes | 不直接支持 | 经 Dex 或 Keycloak 的 OIDC 登录，再用 RBAC 绑定组（见[[ldap-identity-providers_zh#2. 常见的身份提供方\|VI-G-23 身份提供方 §2]]） | |
+| HashiCorp Vault | LDAP 登录方法 | 组对应到策略 | 它的 LDAP secrets engine 还能自己按计划更换服务账号的密码 |
+| PostgreSQL | `pg_hba.conf` 里的 `ldap` 方法（§3） | 不管这个，只检查密码 | 数据库里仍然要有一个同名的角色 |
+| MySQL、MongoDB | 付费（企业）版里的 LDAP 插件 | 组可以变成角色 | 免费（社区）版可以经过 PAM |
+| Kubernetes | 不直接支持 | 经 Dex 或 Keycloak 用 OIDC 登录，再用 RBAC 给组权限（[[ldap-identity-providers_zh#2. 常见的身份提供方\|VI-G-22 身份提供方 §2]]） | |
 | Apache httpd | `mod_authnz_ldap`（见 §4） | `Require ldap-group` | |
-| Nginx | 不直接支持 | 用 `auth_request` 转给外部认证服务 | 或用 oauth2-proxy 走 OIDC |
-| Postfix、Dovecot | LDAP 查表；passdb 和 userdb | | 邮件地址、别名、投递目标 |
-| FreeRADIUS | `rlm_ldap` 模块 | 按组下发 VLAN（见[[ldap-use-cases_zh#4. 经 RADIUS 的网络接入\|VI-G-21 用途 §4]]） | |
-| OpenVPN、pfSense | 插件或内置的 LDAP 认证 | 按组控制访问 | |
+| Nginx | 不直接支持 | 用 `auth_request` 把检查交给一个单独的登录服务 | 或者用 oauth2-proxy 走 OIDC |
+| Postfix、Dovecot | LDAP 查找表；passdb 和 userdb | | 邮件地址、别名、投递到哪里 |
+| FreeRADIUS | `rlm_ldap` 模块 | 按组把人分进不同的网段（VLAN，见[[ldap-use-cases_zh#4. 经 RADIUS 的网络接入\|VI-G-20 用途 §4]]） | |
+| OpenVPN、pfSense | 插件或内置的 LDAP 登录 | 按组控制访问 | |
 
 ## 3. PostgreSQL
 
-`pg_hba.conf` 里的一行，先搜索再绑定：
+`pg_hba.conf` 里用先搜索再绑定（先找到用户，再检查密码）的一行：
 
 ```text
 host  all  all  10.0.0.0/8  ldap ldapserver=ldap.example.com ldapscheme=ldaps ldapbasedn="ou=People,dc=example,dc=com" ldapsearchattribute=uid ldapbinddn="cn=svc-pg,ou=Services,dc=example,dc=com" ldapbindpasswd="********"
 ```
 
-| 选项 | 含义 |
+| 选项 | 意思 |
 |---|---|
-| `ldapserver`、`ldapscheme=ldaps` | 服务器，走 TLS；`ldapscheme=ldaps` 需要 PostgreSQL 11 及以上 |
-| `ldapbasedn`、`ldapsearchattribute` | 在哪里搜，用哪个属性当登录名 |
+| `ldapserver`、`ldapscheme=ldaps` | 服务器，走 TLS；`ldapscheme=ldaps` 需要 PostgreSQL 11 或更新 |
+| `ldapbasedn`、`ldapsearchattribute` | 在哪里搜，哪个字段放登录名 |
 | `ldapbinddn`、`ldapbindpasswd` | 搜索时用的服务账号 |
 
-PostgreSQL 只用 LDAP 校验密码，用户能做什么仍由数据库里的同名角色和授权决定。
+PostgreSQL 只拿 LDAP 检查密码。用户能做什么，仍然由数据库里那个同名角色和它的权限决定。
 
 ## 4. Apache httpd
 
-只允许 developers 组访问 `/internal`：
+只让 developers 组进 `/internal`：
 
 ```apache
 <Location /internal>
@@ -78,21 +78,21 @@ PostgreSQL 只用 LDAP 校验密码，用户能做什么仍由数据库里的同
 </Location>
 ```
 
-`AuthLDAPURL` 本身就是一个 LDAP URL，由这几部分组成：
+`AuthLDAPURL` 本身就是一个网址形式的 LDAP 地址（URL），由这几部分组成：
 
 | 部分 | 这里的值 |
 |---|---|
 | 地址 | `ldaps://ldap.example.com` |
 | Base DN | `ou=People,dc=example,dc=com` |
-| 用哪个属性当用户名 | `uid` |
-| 范围 | `sub` |
+| 哪个字段当用户名 | `uid` |
+| 搜多深（scope） | `sub` |
 | 过滤器 | `(objectClass=inetOrgPerson)` |
 
-服务器级别还要用 `LDAPTrustedGlobalCert` 指定公司 CA。
+在整台服务器的设置里，还要让 `LDAPTrustedGlobalCert` 指向公司的证书颁发机构（CA）。
 
 ## 5. Grafana
 
-`ldap.toml`，用 `memberOf` 映射角色：
+`ldap.toml`，按 `memberOf` 给角色：
 
 ```toml
 [[servers]]
@@ -120,4 +120,4 @@ group_dn = "*"
 org_role = "Viewer"
 ```
 
-目录没有 `memberOf` 时，改用 `group_search_filter` 和 `group_search_base_dns` 在组里反查（见[[ldap-users-and-groups_zh#3. 查一个人在哪些组|VI-G-16 用户与组 §3]]）。
+如果目录里没有 `memberOf`，就改用 `group_search_filter` 和 `group_search_base_dns` 去搜组（[[ldap-users-and-groups_zh#3. 查一个人在哪些组|VI-G-15 用户与组 §3]]）。

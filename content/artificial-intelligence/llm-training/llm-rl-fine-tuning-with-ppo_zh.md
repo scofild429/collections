@@ -6,13 +6,13 @@ permalink: ai/llm_training/llm_rl_fine_tuning_with_ppo_zh
 
 [[llm-rl-fine-tuning-with-ppo_en|I-B-08 English]] · [[artificial-intelligence/llm-training/index|I-B LLM 训练]] · [[llm-training-overview_zh|I-B-01 LLM 训练总览]]
 
-把生成的每个 token 当作一个动作、用奖励给回答打分，就可以用强化学习微调语言模型。本篇建立这种视角，介绍优势估计（GAE）和 critic 的目标、从普通策略梯度经 TRPO 到 PPO 的演进、一轮完整的 PPO 采样与更新，以及计算损失的 PyTorch 函数。一般的强化学习背景见 [[rl-policy-gradient-and-actor-critic_zh|I-A-04 策略梯度与 Actor-Critic]]；[[llm-grpo_zh|I-B-09 GRPO]] 去掉了 critic，[[llm-dpo_zh|I-B-10 DPO]] 则不经强化学习、直接从偏好对中学习。
+**强化学习**（reinforcement learning，RL）靠尝试和奖励来教：试一下，拿一个分数，多做拿高分的事。它可以用来改进语言模型。模型写出的每个 token 算一个 **动作**（action），写完的回答得到一个分数（**奖励**，reward）。这一篇先建立这种看问题的方式，然后讲怎样估计哪些 token 起了作用（优势和 GAE），预测分数的 critic 从什么中学习，方法是怎样从基本的策略梯度经过 TRPO 发展到 **PPO**（Proximal Policy Optimization，近端策略优化）的，完整的一轮 PPO，以及它的损失的 PyTorch 代码。一般的强化学习背景见 [[rl-policy-gradient-and-actor-critic_zh|I-A-04 策略梯度与 Actor-Critic]]；[[llm-grpo_zh|I-B-09 GRPO]] 去掉了 critic，[[llm-dpo_zh|I-B-10 DPO]] 则不用强化学习，直接从偏好对中学习。
 
 ## 1. 把 token 当作动作
 
-对于 prompt $x$ 和回答 token $y_0,\ldots,y_{T-1}$，状态是 $s_t=(x,y_{<t})$，动作是 $a_t=y_t$，下一个状态是在末尾追加这个 token。终止可以由 EOS 触发；人为设置的生成长度上限需要明确约定是终止还是截断。
+对于 prompt $x$ 和回答 token $y_0,\ldots,y_{T-1}$，**状态** $s_t=(x,y_{<t})$ 是 prompt 加上到目前为止的回答，**动作** $a_t=y_t$ 是下一个 token，下一个状态就是在后面添上这个 token。回答可以用一个特殊的结束 token（EOS）结尾。如果你在一个长度上限处把回答切断，就得明确决定：这算真正的结束，还是一次截断。
 
-当初始分布和状态转移都与 $\theta$ 无关时，轨迹 $\tau=(s_0,a_0,\ldots,s_{T-1},a_{T-1},s_T)$ 的概率为
+模型，也就是 **策略**（policy），是 $\pi_\theta$，$\theta$ 代表它的权重。假设起始 prompt 以及状态如何随动作变化，都和 $\theta$ 无关。那么一次完整的运行（一条 **轨迹**，trajectory）$\tau=(s_0,a_0,\ldots,s_{T-1},a_{T-1},s_T)$ 的概率是
 
 $$
 P_\theta(\tau)=\rho_0(s_0)\prod_{t=0}^{T-1}\pi_\theta(a_t\mid s_t)p(s_{t+1}\mid s_t,a_t),
@@ -25,90 +25,90 @@ J(\theta)=\mathbb E_{\tau\sim\pi_\theta}[R(\tau)],\qquad
 \nabla_\theta\log P_\theta(\tau)=\sum_{t=0}^{T-1}\nabla_\theta\log\pi_\theta(a_t\mid s_t).
 $$
 
-这里 $T$ 是轨迹中的动作个数，不是可选动作的个数。因此，对于与参数无关的轨迹奖励，$\nabla_\theta\mathbb E[R(\tau)]=\mathbb E[R(\tau)\nabla_\theta\log P_\theta(\tau)]$；每一步的推导见 [[rl-policy-gradient-and-actor-critic_zh#3.1 从目标函数到估计量|I-A-04 推导]]。如果某个奖励项显式依赖 $\theta$，它的导数需要单独处理。对于有限长度的语言模型回答，$\gamma=1$ 是常见约定，而不是普遍规则。
+$J(\theta)$ 是平均奖励，也就是要尽量增大的那个量。这里 $T$ 是这条轨迹里的动作个数，不是可选动作的个数。取对数再求梯度时，和 $\theta$ 无关的项都掉了，所以只剩下策略自己的概率。因此只要奖励本身和 $\theta$ 无关，就有 $\nabla_\theta\mathbb E[R(\tau)]=\mathbb E[R(\tau)\nabla_\theta\log P_\theta(\tau)]$；每一步的推导见 [[rl-policy-gradient-and-actor-critic_zh#3.1 从目标函数到估计量|I-A-04 推导]]。如果奖励中有一部分直接依赖 $\theta$，它的导数得单独处理。对语言模型的回答来说，回答总会结束，所以折扣 $\gamma=1$（不打折扣）很常见，但不是规定。
 
 ## 2. 优势估计与 GAE
 
-价值 $V$、动作价值 $Q$ 和优势 $A=Q-V$ 的定义见 [[rl-mdp-and-bellman-equations_zh#3. 价值函数与优势|I-A-01 价值函数与优势]]。下文中 $r_{t+1}$ 是紧随动作 $a_t$ 的奖励；有些文献把同一个奖励写作 $r_t$。
+**优势**（advantage）回答的是“从这里看，这个 token 比平常更好还是更差？”。价值 $V$、动作价值 $Q$ 和优势 $A=Q-V$ 的定义见 [[rl-mdp-and-bellman-equations_zh#3. 价值函数与优势|I-A-01 价值函数与优势]]。下文中 $r_{t+1}$ 是动作 $a_t$ 之后来的奖励；有些书把同一个奖励写作 $r_t$。
 
-对于终止前的 $n$ 步，终止状态的价值 $V=0$：
+一种估计方法是：把 $n$ 步里实际拿到的奖励加起来，之后的部分全用 critic 的估计 $V$。回答结束后取 $V=0$，$n$ 步估计就是
 
 $$
 \hat A_t^{(n)}=\sum_{k=0}^{n-1}\gamma^k r_{t+k+1}+\gamma^nV_{\rm old}(s_{t+n})-V_{\rm old}(s_t)
 =\sum_{k=0}^{n-1}\gamma^k\delta_{t+k},
 $$
 
-其中 $\delta_t=r_{t+1}+\gamma V_{\rm old}(s_{t+1})-V_{\rm old}(s_t)$。这个估计沿中间步骤累加的是**奖励**，只在末尾自举一次；中间项并不是一连串价值估计之和。对于长度为 $T$ 的采样轨迹，广义优势估计（GAE）为
+其中 $\delta_t=r_{t+1}+\gamma V_{\rm old}(s_{t+1})-V_{\rm old}(s_t)$ 是一步的“意外”：实际发生的减去预期的。这个估计沿途加起来的是真实的 **奖励**，只在最后用一次估计（**自举**，bootstrapping）。中间的各步并不是一串价值估计之和。$n$ 短，估计稳定，但可能有偏差；$n$ 长，估计没有偏差，但噪声大。**广义优势估计**（generalized advantage estimation，GAE）把所有的 $n$ 混合起来，权重每一步按 $\lambda$ 缩小。对于一次长度为 $T$ 的运行（rollout）：
 
 $$
 \hat A_t^{\rm GAE}=\sum_{l=0}^{T-t-1}(\gamma\lambda)^l\delta_{t+l},
 \qquad \hat G_t=\hat A_t^{\rm GAE}+V_{\rm old}(s_t).
 $$
 
-在真正的终止状态，自举值取零；在非终止的截断处，使用合适的续接价值估计。无穷项的加权 $n$ 步表达式使用权重 $(1-\lambda)\lambda^{n-1}$；有限项的混合需要最后的剩余权重，而不只是截断的几何级数。GAE 本身并不要求学习得到的奖励模型：奖励也可以来自规则或验证器。参见 [GAE](https://arxiv.org/html/1506.02438v6)。
+回答真正结束时，最后的价值取零；只是被切断时，用 critic 的估计。无穷多个 $n$ 步估计混合时，权重是 $(1-\lambda)\lambda^{n-1}$。对于会结束的运行，剩下的权重必须全部给最后一个估计；不能直接把级数截掉。GAE 不需要训练出来的奖励模型：奖励也可以来自固定规则或自动检查程序。参见 [GAE](https://arxiv.org/html/1506.02438v6)。
 
 ## 3. Critic 的目标
 
-**critic** 预测回报。它的回归使用第 2 节中冻结的目标 $\hat G_t$：
+**critic** 预测 **回报**（return），也就是之后还会拿到的总奖励。它的学习方式，是让自己的预测更接近第 2 节的目标 $\hat G_t$，这个目标保持固定：
 
 $$
 L_V(\psi)=\mathbb E_t[(V_\psi(s_t)-\operatorname{stopgrad}(\hat G_t))^2].
 $$
 
-在这次更新中，目标必须保持固定。如果不断开梯度而写成 $(V_\psi-(\hat A+V_\psi))^2$，两边就是同一个可微的 $V_\psi$：价值预测被抵消，梯度是错误的。
+在这次更新中，目标必须保持固定（“stopgrad” 的意思是训练不会改变它）。如果你不固定它，写成 $(V_\psi-(\hat A+V_\psi))^2$，同一个可训练的 $V_\psi$ 就出现在两边，预测被抵消了，梯度就是错的。
 
 ## 4. 从 VPG 到 TRPO 再到 PPO
 
 ### 4.1 普通策略梯度（VPG）
 
-对于不打折扣的有限回合，基于优势的估计量为
+基本方法按每个 token 的优势成比例地提高它的概率。对于会结束、不打折扣的回合，梯度的估计是
 
 $$
 \hat g=\sum_{t=0}^{T-1}\nabla_\theta\log\pi_\theta(a_t\mid s_t)\hat A_t.
 $$
 
-VPG 最大化的是这个以固定优势加权的采样对数概率目标。对于折扣的起始状态目标，相应的轨迹表达式还要乘上外层的 $\gamma^t$ 因子（[[rl-policy-gradient-and-actor-critic_zh#3. REINFORCE 与对数导数技巧|I-A-04 REINFORCE]]）。依赖状态的基线可以降低方差而不使精确的策略梯度产生偏差；近似的优势估计则可能引入偏差。在 actor 更新中，优势被当作固定目标。步长和估计噪声会影响稳定性。
+VPG 让这个按固定优势加权的对数概率之和尽量大。打折扣时，公式前面还要多乘一个 $\gamma^t$ 因子（[[rl-policy-gradient-and-actor-critic_zh#3. REINFORCE 与对数导数技巧|I-A-04 REINFORCE]]）。减去一个只取决于状态的 **基线**（baseline），能让估计的噪声更小，而平均来说并不会让它出错。本身就是估计出来的优势，可能会让它略有偏差。更新策略（**actor**）时，优势保持固定。每一步迈多大、估计有多吵，决定了训练能不能保持稳定。
 
 ### 4.2 TRPO
 
-用 $\pi_{\rm old}$ 采集的数据，定义比率 $\rho_t(\theta)=\pi_\theta(a_t\mid s_t)/\pi_{\rm old}(a_t\mid s_t)$。TRPO 在平均 KL 约束下优化一个局部的重要性比率替代目标：
+VPG 的问题是，一大步就可能把策略毁掉。**TRPO** 限制每次更新能挪多远。数据是由旧策略 $\pi_{\rm old}$ 产生的。**比率** $\rho_t(\theta)=\pi_\theta(a_t\mid s_t)/\pi_{\rm old}(a_t\mid s_t)$ 说明新策略让每个 token 的可能性变大还是变小了多少。TRPO 用这些比率搭一个替代的目标（**替代目标**，surrogate）并让它尽量大，同时让平均 KL 散度（衡量两个策略有多不一样）保持在一个上限 $\delta$ 以下：
 
 $$
 \max_\theta\;\mathbb E_{t\sim\pi_{\rm old}}[\rho_t(\theta)\hat A_t],
 \qquad\text{subject to }\mathbb E_t[D_{KL}(\pi_{\rm old}(\cdot\mid s_t)\|\pi_\theta(\cdot\mid s_t))]\le\delta.
 $$
 
-这里使用的是旧策略采到的状态，以及近似的优化过程。动作比率并不能把旧的状态分布精确地变换成新的状态分布，实际使用的平均 KL 约束也不是无条件的单调改进保证。实际的 TRPO 只是近似它在理论上的信赖域更新，单靠动作比率也不能证明可以任意复用旧数据。参见 [TRPO](https://arxiv.org/abs/1502.05477)。
+它用的是旧策略走过的状态，而且优化只是近似的。比率修正了选哪些 token，但没有精确修正你最终会走到哪些状态。所以平均 KL 的上限并不能保证每次更新都让情况变好。真实的 TRPO 只是近似它的理论，光有比率也不能保证你可以随意多次重复使用旧数据。参见 [TRPO](https://arxiv.org/abs/1502.05477)。
 
 ### 4.3 PPO
 
-PPO 的裁剪（clipped）策略目标为
+PPO 用更简单的办法得到类似的效果。它不设硬性上限，而是把比率 **裁剪**（clip）掉，这样把比率推过 $1\pm\epsilon$ 就得不到任何好处：
 
 $$
 L^{\rm CLIP}=\mathbb E_t[\min(\rho_t\hat A_t,\operatorname{clip}(\rho_t,1-\epsilon,1+\epsilon)\hat A_t)].
 $$
 
-**actor** 最小化 $\mathcal L_{actor}=-L^{\rm CLIP}$。完整的损失再加上第 3 节中加权的 critic 损失，并可选地加上负的熵奖励项。裁剪限制的是替代目标的激励；它**不是**对每个概率比率或 KL 散度的硬性约束，也不保证单调改进。$\epsilon$ 是需要调节的超参数。PPO 是广泛使用的方法，但不是 LLM 对齐的唯一标准。参见 [PPO](https://arxiv.org/abs/1707.06347)。
+**actor** 最小化 $\mathcal L_{actor}=-L^{\rm CLIP}$。完整的损失再加上第 3 节的 critic 损失（乘一个权重），还可以选择加一个保留一些随机性的奖励（**熵** 奖励，entropy，从损失里减掉）。裁剪只是去掉了继续往前推的 *动力*。它 **不是** 对每个比率或 KL 散度的硬性上限，也不保证稳定地变好。$\epsilon$ 是一个要你调的设置（**超参数**，hyperparameter）。PPO 用得很广，但它不是对齐语言模型的唯一标准方法。参见 [PPO](https://arxiv.org/abs/1707.06347)。
 
 ## 5. 一轮 PPO 采样与更新
 
-要区分以下几个模型和概念：
+一轮里有好几个容易搞混的模型和概念。要把它们分清楚：
 
 | 组成部分 | 作用 |
 |---|---|
-| 当前 actor | 正在优化的策略 |
-| 旧策略 | 生成这批采样的策略；保存它的 token 对数概率 |
-| 参考策略 | 通常是用于正则化的固定锚点，与旧策略不同 |
-| 奖励来源 | 学习得到的奖励模型、验证器或基于规则的评分 |
-| Critic | 从每个前缀出发的、经过塑形的未来期望回报，而不只是下一个 token 的奖励 |
+| 当前 actor | 正在训练的策略 |
+| 旧策略 | 写出这批回答（这次 **采样**，rollout）的策略。把它给每个 token 的对数概率存下来 |
+| 参考策略 | 通常是一个冻结的锚点，让模型不要离它太远。它和旧策略不是一回事 |
+| 奖励来源 | 训练出来的奖励模型、自动检查程序，或者按规则打的分 |
+| Critic | 预测从每个前缀起之后还会拿到的（塑形后的）总奖励，而不只是下一个 token 的奖励 |
 
-对于采样动作的对数概率 $\ell_t^{\rm old}$ 和 $\ell_t^{\rm ref}$，采样阶段塑形奖励的一种约定是
+奖励通常会加上一个偏离参考策略的惩罚来重新塑形。设 $\ell_t^{\rm old}$ 和 $\ell_t^{\rm ref}$ 分别是被选中的 token 在旧策略和参考策略下的对数概率，采样时一种常见的做法是
 
 $$
 \tilde r_{t+1}=r_{t+1}-\beta(\ell_t^{\rm old}-\ell_t^{\rm ref}).
 $$
 
-采样得到的对数比率可能为负；它在旧策略动作上的期望，就是该状态下的 $D_{KL}(\pi_{\rm old}\|\pi_{\rm ref})$。标量的结果评分放在回答最后一个有效 token 上，而不是放在每个 token 上。
+对单个 token 来说，这个对数比率可能是负的。在旧策略的选择上取平均，它就等于这个状态下的 KL 散度 $D_{KL}(\pi_{\rm old}\|\pi_{\rm ref})$。给整个回答的那一个分数，加在回答最后一个真实的 token 上，而不是每个 token 上。
 
 ```mermaid
 flowchart TD
@@ -127,11 +127,11 @@ flowchart TD
     Update --> Rollout
 ```
 
-采样时不计算梯度，先算好并保存固定的优势和回报目标，然后在每次小批量更新时重新计算当前策略的对数概率和价值。在多个 PPO epoch 之间，旧的对数概率保持不变。每次更新前清空梯度。参考策略的对数概率、优势和目标都要断开梯度。
+工作顺序：写回答时不记录梯度。把优势和回报目标算一次并存起来。然后对每个更新用的小批次（**小批量**，minibatch），重新计算当前策略的对数概率和价值。在把数据过好几遍的所有 PPO 轮次（**epoch**）里，旧的对数概率都保持不变。每次更新前清空梯度。确保参考策略的对数概率、优势和目标都保持固定（断开梯度）。
 
 ## 6. PyTorch 损失函数工具
 
-这些函数实现的是数值计算部分，**不是完整的训练器**。它们假设张量都是有限值、一行之内不会重置回合，并且回答掩码采用右侧填充、每个序列至少有一个有效 token。`bootstrap` 在真正的终止处为零，在截断处可以非零。任何价值或 logits 都不能透过模型的因果掩码读取未来的回答 token。
+这些函数负责数值计算的部分，**不是一个完整的训练程序**。它们假设：没有无穷大或缺失的数，每行一个回答，回答在右端填充，每个回答至少有一个真实的 token（用一个 **掩码**，mask，标出来）。`bootstrap` 在回答真正结束的地方为零，在被切断的地方可以不为零。模型的因果掩码必须保证，没有任何价值或分数能偷看回答后面的 token。
 
 ```python
 import torch
@@ -184,6 +184,6 @@ def ppo_loss(new_logps, old_logps, advantages, new_values, returns,
     return actor + value_weight * critic, actor, critic
 ```
 
-回答掩码要与**右移一位**的下一个 token 目标对齐。单独的 `log_softmax` 形状仍是 `[B,L,V]`；`gather` 取出被采样的动作，并去掉词表维度。如果 EOS 属于回答，就把它当作有效 token。这个例子对所有有效 token 做全局平均，所以较长的回答权重更大；按每个回答分别平均是另一种选择。
+回答掩码要和 **右移一位** 的目标对齐，因为位置 $j$ 的分数预测的是 token $j+1$。单独的 `log_softmax` 形状仍是 `[B,L,V]`，词表里每个词都有一个概率。`gather` 挑出实际被选中的那个 token，并去掉词表这个维度。如果 EOS 是回答的一部分，就把它算作真实的 token。这个例子把整个批次里所有真实的 token 放在一起平均，所以越长的回答分量越重。先在每个回答内部平均，是另一种同样可行的选择。
 
-2026-12-11 用 PyTorch 2.15.0（CPU）在一个右侧填充的小批量上验证过：`gae_returns` 与手算的 GAE 一致，`action_log_probs` 返回形状 `[batch, sequence_length - 1]`，`ppo_loss` 能在对齐后的张量上运行。
+2026-12-11 用 PyTorch 2.15.0（CPU）在一个右端填充的小批次上检查过：`gae_returns` 与手算的 GAE 一致，`action_log_probs` 返回形状 `[batch, sequence_length - 1]`，`ppo_loss` 能在对齐好的张量上运行。

@@ -6,20 +6,20 @@ permalink: ldap/ldap_protocol_zh
 
 [[ldap-protocol_en|VI-G-06 English]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_zh|VI-G-01 LDAP 总览]]
 
-在网线上，LDAP 是一串带编号的二进制消息，一条连接可以同时跑多个请求。本篇逐字节拆开一次真实的绑定请求，说明消息编号怎样让请求交错进行，讲连接状态、StartTLS 和断开通知，列出常见的控制和扩展操作，并给出端口。各个操作本身见 [[ldap-operations-and-search_zh|VI-G-14 操作与搜索]]。
+在网络上，LDAP 是一串带编号的二进制消息，一个连接可以同时带好几个请求。这一篇拆开一次真实的登录请求（一次 **bind**），说明消息编号怎样让请求交错进行，解释连接状态、StartTLS 和“我要断开你了”的通知，列出常见的控制和扩展操作，并给出端口。各个操作本身见 [[ldap-operations-and-search_zh|VI-G-13 操作与搜索]]。
 
 ## 1. 逐字节看一次绑定请求
 
-LDAP 消息用 ASN.1 定义、用 BER 编码，这是从 X.500 继承来的（见[[ldap-history_zh#2. X.500 与它留下的数据模型|VI-G-03 历史 §2]]）。每个字段都是“类型、长度、值”三段，这叫 BER 编码。下面是一次简单绑定请求，共 46 字节；粗体是每个字段的类型和长度，“层级”表示嵌套关系。
+LDAP 消息用一种叫 ASN.1 的写法描述，再用 BER 变成字节，两者都是从 X.500 继承来的（[[ldap-history_zh#2. X.500 与它留下的数据模型|VI-G-03 历史 §2]]）。每个 BER 字段都有三部分：类型、长度、值，就像一个贴了标签、写明自己多大的盒子。下面是一个完整的简单绑定请求，46 字节；每个字段的类型和长度字节用粗体标出，层级表示哪个盒子装在哪个盒子里。
 
-| 字节 | 层级 | 含义 |
+| 字节 | 层级 | 意思 |
 |---|---|---|
 | **30 2c** | 0 | LDAPMessage：一个 SEQUENCE，后面还有 44 字节 |
-| **02 01** 01 | 1 | messageID = 1。客户端给每个请求编号，响应带回同一个编号 |
+| **02 01** 01 | 1 | messageID = 1。程序给每个请求编号，回复带着同一个编号 |
 | **60 27** | 1 | BindRequest：[APPLICATION 0]，后面还有 39 字节 |
 | **02 01** 03 | 2 | version = 3 |
 | **04 1a** 63 6e 3d 61 64 6d 69 6e 2c 64 63 3d 65 78 61 6d 70 6c 65 2c 64 63 3d 63 6f 6d | 2 | name：26 字节的字符串 `cn=admin,dc=example,dc=com` |
-| **80 06** 73 65 63 72 65 74 | 2 | simple 认证：[0]，6 字节，就是密码 `secret` 本身。**没有 TLS 时，网络上谁都能看到。** |
+| **80 06** 73 65 63 72 65 74 | 2 | simple 认证：[0]，6 字节，就是密码 `secret` 本身。**没有 TLS 时，网络上谁都能读到它。** |
 
 ```mermaid
 flowchart LR
@@ -31,9 +31,9 @@ flowchart LR
   style PW fill:#cc0e57,color:#ffffff,stroke:#cc0e57
 ```
 
-服务器的回复是 `30 0c 02 01 01 61 07 0a 01 00 04 00 04 00`：messageID 1，BindResponse，resultCode 0，也就是成功。逐个字段看：
+服务器回复 `30 0c 02 01 01 61 07 0a 01 00 04 00 04 00`：messageID 1，BindResponse，resultCode 0，也就是成功。一个字段一个字段地看：
 
-| 字节 | 含义 |
+| 字节 | 意思 |
 |---|---|
 | **30 0c** | LDAPMessage，后面还有 12 字节 |
 | **02 01** 01 | messageID = 1，和请求对上 |
@@ -42,13 +42,13 @@ flowchart LR
 | **04 00** | matchedDN：空 |
 | **04 00** | diagnosticMessage：空 |
 
-其他结果码的含义见 [[ldap-operations-and-search_zh#5. 结果码|VI-G-14 操作与搜索 §5]]；用 TLS 保护密码见 [[ldap-security_zh#4. 传输加密|VI-G-10 安全 §4]]。
+其他结果码是什么意思，见 [[ldap-operations-and-search_zh#5. 结果码|VI-G-13 操作与搜索 §5]]；用 TLS 保护密码见 [[ldap-security_zh#4. 传输加密|VI-G-10 安全 §4]]。
 
 ## 2. 一条连接上的编号消息
 
-每条消息都带一个 messageID，客户端不必等上一个请求结束就能发下一个，服务器的响应用同一个编号对回去。一次 Search 的结果是一串消息：每个命中的条目一条 SearchResultEntry，最后一条 SearchResultDone 带回结果码。
+因为每条消息都带一个 messageID，程序不用等一个请求做完再发下一个；服务器的回复靠同一个编号对上号，就像外卖柜台的取餐号。一次 Search 的回答是一串消息：每个匹配的条目一条 SearchResultEntry，最后一条 SearchResultDone 带着结果码。
 
-同一条连接上交错进行的两个搜索：
+一个连接上交错进行的两个搜索：
 
 ```mermaid
 sequenceDiagram
@@ -73,38 +73,38 @@ sequenceDiagram
 
 ## 3. 连接状态、StartTLS 与断开通知
 
-- **连接是有状态的。** Bind 成功后，这条连接上的后续操作都以该身份执行，再次 Bind 就换了身份。这一点对连接池很重要（见[[ldap-app-integration_zh#6. 连接与运维|VI-G-17 接入应用 §6]]）。
-- **StartTLS** 能把明文连接升级为加密连接。
-- **断开通知。** 服务器要异常关闭连接时，会先发一条“断开通知”。
+- **连接记得你是谁。**Bind 成功后，这个连接上之后的一切都以这个身份进行；再 Bind 一次就换成另一个身份。连接从连接池里反复拿来用时，这一点很要紧（[[ldap-app-integration_zh#6. 连接与运维|VI-G-16 接入应用 §6]]）。
+- **StartTLS** 把一个没加密的连接变成加密的。
+- **断开通知。**服务器不得不意外关闭一个连接时，会先发一条“断开通知”（notice of disconnection）。
 
 ## 4. 控制与扩展操作
 
-扩展靠两种机制，都用 OID 标识；服务器在 RootDSE 的 `supportedControl` 和 `supportedExtension` 里公开自己支持哪些（读 RootDSE 的方法见[[ldap-exploring-a-directory_zh#3. 读 RootDSE|VI-G-19 动手探索 §3]]）：
+附加功能有两种，都用 OID 命名。服务器在 RootDSE 的 `supportedControl` 和 `supportedExtension` 属性里列出它支持哪些（怎么读：[[ldap-exploring-a-directory_zh#3. 读 RootDSE|VI-G-18 动手探索 §3]]）：
 
-- **控制：** 附加在已有操作上，带一个“是否关键”的标志。服务器不认识关键控制时必须拒绝整个操作，不认识非关键控制可以忽略。
-- **扩展操作：** 定义全新的请求和响应，例如 StartTLS、Who am I。
+- **控制**（control）挂在一个已有的操作上，带一个“关键”（critical）标志。服务器不认识一个关键控制时，必须拒绝整个操作；不认识的非关键控制可以不理。
+- **扩展操作**（extended operation）定义全新的请求和回复，比如 StartTLS 和 Who am I。
 
 常见的控制和扩展操作：
 
-| 名称 | OID | 用途 |
+| 名称 | OID | 用来做什么 |
 |---|---|---|
-| 分页（RFC 2696） | `1.2.840.113556.1.4.319` | 分批取回大量结果 |
-| 服务器端排序（RFC 2891） | `1.2.840.113556.1.4.473` | 让服务器排好序再返回 |
-| ManageDsaIT（RFC 3296） | `2.16.840.1.113730.3.4.2` | 把引用条目当普通条目修改 |
-| 代理授权（RFC 4370） | `2.16.840.1.113730.3.4.18` | 以另一个用户的身份执行操作 |
-| 内容同步（RFC 4533） | `1.3.6.1.4.1.4203.1.9.1.1` | OpenLDAP 的 syncrepl 复制 |
-| StartTLS，扩展操作 | `1.3.6.1.4.1.1466.20037` | 升级为加密连接 |
-| Password Modify，扩展操作（RFC 3062） | `1.3.6.1.4.1.4203.1.11.1` | 修改密码 |
-| Who am I，扩展操作（RFC 4532） | `1.3.6.1.4.1.4203.1.11.3` | 查询当前身份 |
+| 分页（RFC 2696） | `1.2.840.113556.1.4.319` | 分批取回很大的结果 |
+| 服务器端排序（RFC 2891） | `1.2.840.113556.1.4.473` | 让服务器排好序再发回来 |
+| ManageDsaIT（RFC 3296） | `2.16.840.1.113730.3.4.2` | 像改普通条目一样改“去别处找”（引用）条目 |
+| 代理授权（RFC 4370） | `2.16.840.1.113730.3.4.18` | 以另一个用户的身份做一个操作 |
+| 内容同步（RFC 4533） | `1.3.6.1.4.1.4203.1.9.1.1` | OpenLDAP 在服务器之间用 syncrepl 复制 |
+| StartTLS，扩展操作 | `1.3.6.1.4.1.1466.20037` | 升级成加密连接 |
+| Password Modify，扩展操作（RFC 3062） | `1.3.6.1.4.1.4203.1.11.1` | 改密码 |
+| Who am I，扩展操作（RFC 4532） | `1.3.6.1.4.1.4203.1.11.3` | 问当前的身份 |
 
-OID 的前缀透露了出处，各前缀的归属见 [[ldap-schema-and-oids_zh#4. OID 前缀里的历史|VI-G-07 Schema §4]]。分页控制在微软名下，是因为这份规范主要由微软的工程师撰写。
+OID 的开头说明了它从哪里来；各个开头列在 [[ldap-schema-and-oids_zh#4. OID 前缀里的历史|VI-G-07 Schema §4]]。分页控制挂在微软的编号下，是因为它的规范大部分是微软工程师写的。
 
 ## 5. 端口
 
 | 端口 | 用途 |
 |---|---|
-| 389 | LDAP。默认明文，可以用 StartTLS 升级成加密连接 |
-| 636 | LDAPS，连接一建立就是 TLS |
-| 3268、3269 | 仅 AD：全局编录（Global Catalog），一次搜遍整个林；前者明文，后者 TLS（见[[ldap-distribution-and-replication_zh#3. AD 的分区与全局编录\|VI-G-09 分布 §3]]） |
+| 389 | LDAP。默认不加密；可以用 StartTLS 切换成加密 |
+| 636 | LDAPS：从连接打开的那一刻起就加密（TLS） |
+| 3268、3269 | 只有 AD：全局编录（Global Catalog），一次搜遍整个林；3268 不加密，3269 用 TLS（[[ldap-distribution-and-replication_zh#3. AD 的分区与全局编录\|VI-G-09 分布 §3]]） |
 
-LDAPS 和 StartTLS 怎么选、怎样校验证书，见 [[ldap-security_zh#4. 传输加密|VI-G-10 安全 §4]]。
+LDAPS 和 StartTLS 怎么选、怎样检查证书，见 [[ldap-security_zh#4. 传输加密|VI-G-10 安全 §4]]。

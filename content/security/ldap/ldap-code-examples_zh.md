@@ -1,23 +1,23 @@
 ---
-title: "VI-G-18 LDAP 登录代码"
+title: "VI-G-17 LDAP 登录代码"
 unlisted: true
 permalink: ldap/ldap_code_examples_zh
 ---
 
-[[ldap-code-examples_en|VI-G-18 English]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_zh|VI-G-01 LDAP 总览]]
+[[ldap-code-examples_en|VI-G-17 English]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_zh|VI-G-01 LDAP 总览]]
 
-同一段逻辑的三种写法：服务账号查人，用户密码 Bind，再查组。每段程序都按[[ldap-app-integration_zh#2. 先搜索再绑定的登录流程|VI-G-17 接入应用 §2]]的登录流程写成，对应 OpenLDAP 风格的[[ldap-sample-directory_zh|VI-G-11 示例目录]]。换成 AD 时，把 `uid` 换成 `sAMAccountName`，`entryUUID` 换成 `objectGUID`，查组可以直接读 `memberOf`。
+同一套登录逻辑，用三种编程语言写：用应用自己的账号（**服务账号**，service account）查到用户，以这个用户的身份登录来检查密码（**bind**），再查他们所在的组。每段程序都按[[ldap-app-integration_zh#2. 先搜索再绑定的登录流程|VI-G-16 接入应用 §2]]的登录流程来写，适用于 OpenLDAP 风格的[[ldap-sample-directory_zh|VI-G-11 示例目录]]。用 Active Directory（AD）时，把 `uid` 换成 `sAMAccountName`，`entryUUID` 换成 `objectGUID`；这样就可以直接从 `memberOf` 读出组。
 
 登录流程的每一步在代码里的位置：
 
 | 步骤 | Python | Java（Spring Security） | Go |
 |---|---|---|---|
-| ① 拒绝空密码 | `if not username or not password` | 由认证管理器内部完成 | `if username == "" \|\| password == ""` |
+| ① 拒绝空密码 | `if not username or not password` | 在认证管理器里面完成 | `if username == "" \|\| password == ""` |
 | ② 用服务账号 Bind | `service_conn()` | `contextSource()` | `conn.Bind(svcDN, svcPW)` |
-| ③ 搜到恰好 1 个用户 | `svc.search(USER_BASE, …)`，配合 `escape_filter_chars` | `setUserSearchFilter`，`{0}` 会自动转义 | `conn.Search(…)`，配合 `ldap.EscapeFilter` |
+| ③ 找到恰好一个用户 | `svc.search(USER_BASE, …)`，配合 `escape_filter_chars` | `setUserSearchFilter`，`{0}` 会自动转义 | `conn.Search(…)`，配合 `ldap.EscapeFilter` |
 | ④ 以用户身份 Bind | 在新连接上 `user_conn.bind()` | 由 `LdapBindAuthenticationManagerFactory` 完成 | `conn.Bind(e.DN, password)`，之后换回服务账号 |
 | ⑤ 查组 | `svc.search(GROUP_BASE, …)` | `DefaultLdapAuthoritiesPopulator`，过滤器 `(member={0})` | 在 `groupBase` 下 `conn.Search(…)` |
-| ⑥ 组映射成角色 | `ROLE_MAP` | `setGroupRoleAttribute("cn")` | 把组名返回给调用方 |
+| ⑥ 把组对应成角色 | `ROLE_MAP` | `setGroupRoleAttribute("cn")` | 把组名交还给调用它的程序 |
 
 ## 1. Python 与 ldap3
 
@@ -83,7 +83,7 @@ def login(username, password):
     }
 ```
 
-查用户时最多要 2 条（`size_limit=2`）：这足以区分“恰好 1 条”和“多于 1 条”。
+查用户时最多要两条（`size_limit=2`）：这就够分清“恰好一条”和“不止一条”了。
 
 ## 2. Java 与 Spring Security
 
@@ -245,5 +245,5 @@ func Login(username, password string) (*User, error) {
 
 写自动化测试时：
 
-- **Java：** 用 UnboundID LDAP SDK 的内存目录服务器，Spring Boot 的嵌入式 LDAP 也基于它。
-- **其他语言：** 用 Testcontainers 起一个 OpenLDAP 容器，导入 LDIF 当测试数据（见[[ldap-data-model_zh#6. LDIF|VI-G-13 数据模型 §6]]）。
+- **Java：**用 UnboundID LDAP SDK 自带的内存目录服务器。Spring Boot 内置的测试 LDAP 就是基于它的。
+- **其他语言：**用 Testcontainers 起一个 OpenLDAP 容器，把 LDIF 文件导入当测试数据（见[[ldap-data-model_zh#6. LDIF|VI-G-12 数据模型 §6]]）。

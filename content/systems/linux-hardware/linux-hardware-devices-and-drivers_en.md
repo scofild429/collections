@@ -5,7 +5,7 @@ permalink: notes/linux_handbook/linux_hardware_devices_and_drivers_en
 
 [[linux-hardware-devices-and-drivers_zh|VII-C-01 中文版]] · [[systems/linux-hardware/index|VII-C Hardware drivers]] · [[linux-handbook-overview_en|VII-A-01 Linux Handbook]]
 
-How to see which devices sit on the PCIe bus and which kernel driver each one uses, and what that shows for the NPU in this laptop. Installing the NVIDIA GPU driver is in [[ubuntu-nvidia-drivers_en|VII-C-02 NVIDIA Drivers]]; checking a network interface's link is in [[linux-network-troubleshooting_en#1. Commands by layer|IV-J-01 Network Troubleshooting §1]].
+Most add-on hardware inside a computer, such as the graphics card, network card or AI chip, plugs into a connection called **PCIe**. This page shows how to list those devices and see which **driver** (the program that lets Linux use the device) each one has. It then checks the NPU, the AI chip in this laptop. To install the NVIDIA graphics driver, see [[ubuntu-nvidia-drivers_en|VII-C-02 NVIDIA Drivers]]. To check whether a network card has a working connection, see [[linux-network-troubleshooting_en#1. Commands by layer|IV-J-01 Network Troubleshooting §1]].
 
 ## 1. List PCIe devices and their drivers
 
@@ -14,19 +14,19 @@ lspci -nnk                               # every PCIe function, with IDs and dri
 lspci -nnk -s 00:0b.0                    # one device, by its bus address
 ```
 
-Reading one entry:
+How to read one entry:
 
 | Part of the output | Meaning |
 |---|---|
-| `00:0b.0` | Bus address of the device |
-| `Processing accelerators [1200]` | Device class and its numeric code |
-| `[8086:b03e]` | Vendor ID : device ID (`8086` = Intel); search for this pair to find the right driver |
-| `Kernel driver in use:` | The driver bound to the device right now; if this line is missing, no driver has claimed it |
+| `00:0b.0` | The device's address on the PCIe bus |
+| `Processing accelerators [1200]` | The kind of device, with its number code |
+| `[8086:b03e]` | Maker ID : device ID (`8086` is Intel). Search for this pair to find the right driver |
+| `Kernel driver in use:` | The driver using the device right now. If this line is missing, no driver has taken it |
 | `Kernel modules:` | Drivers that *could* handle the device |
 
 ## 2. The NPU in this machine
 
-My machine has an NPU. To do: install the driver and test whether the device is available.
+My machine has an **NPU** (neural processing unit), a chip built to run AI models with little power. To do: install its driver and test whether programs can use it.
 
 Checked on 2026-12-04:
 
@@ -36,6 +36,8 @@ Checked on 2026-12-04:
 	Kernel driver in use: intel_vpu
 	Kernel modules: intel_vpu
 ```
+
+An application reaches the NPU through several layers, and each one has to work:
 
 ```mermaid
 flowchart LR
@@ -48,6 +50,6 @@ flowchart LR
 | Layer | Check | Status on 2026-12-04 |
 |---|---|---|
 | Kernel driver | `lspci -nnk -s 00:0b.0` | ✅ `intel_vpu` in use |
-| Device node | `ls -l /dev/accel/` | ✅ `accel0`, owned by `root:render` |
-| Access as my user | `id -nG` lists `render` | ✅ |
-| User-space driver for applications | Intel's [linux-npu-driver](https://github.com/intel/linux-npu-driver) | ⏳ Still to install and test with an application |
+| Device file | `ls -l /dev/accel/` | ✅ `accel0`, owned by `root:render` |
+| My user may use it | `id -nG` lists `render` | ✅ |
+| Driver that applications talk to | Intel's [linux-npu-driver](https://github.com/intel/linux-npu-driver) | ⏳ Still to install and test with an application |

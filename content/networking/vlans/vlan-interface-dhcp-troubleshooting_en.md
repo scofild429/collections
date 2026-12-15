@@ -5,11 +5,11 @@ permalink: vlan/vlan_interface_dhcp_troubleshooting_en
 
 [[vlan-interface-dhcp-troubleshooting_zh|IV-G-06 中文版]] · [[networking/vlans/index|IV-G VLANs]]
 
-A new VLAN interface that stays without an address can fail at several layers: the switch may not deliver the VLAN, DHCP may not answer, or the address may arrive but not work. This note is the method, bottom-up: read the state, check that tagged frames arrive, watch and decode the DHCP exchange, find and check the server, isolate the path with a static IP, and capture evidence before any reboot. The examples come from [[vlan3032-case-report_en|IV-G-02 the VLAN 3032 case]]; the protocol itself is in [[dhcp-exchange-relay-and-scopes_en|IV-F-02 DHCP: Exchange, Relay and Scope Selection]]; all commands on one page are in the [[vlan-networking-cheat-sheet_en|IV-G-07 Cheat Sheet]]. The general layer-by-layer commands for any Linux host, and the order for narrowing down other faults, are in [[linux-network-troubleshooting_en|IV-J-01 Linux Network Inspection and Troubleshooting]].
+You've added a new VLAN connection, and it just won't get an address. The fault can be at several layers: the switch may not deliver the VLAN, DHCP may not answer, or the address may arrive but not work. This page is a method for finding out which, working from the bottom up: read the state, check that labelled (tagged) frames arrive, watch and decode the DHCP conversation, find and check the server, test the path with a fixed address, and collect evidence before any reboot. The examples come from [[vlan3032-case-report_en|IV-G-02 the VLAN 3032 case]]; the protocol itself is in [[dhcp-exchange-relay-and-scopes_en|IV-F-02 DHCP: Exchange, Relay and Scope Selection]]; all commands on one page are in the [[vlan-networking-cheat-sheet_en|IV-G-07 Cheat Sheet]]. The general layer-by-layer commands for any Linux machine, and the order for hunting down other faults, are in [[linux-network-troubleshooting_en|IV-J-01 Linux Network Inspection and Troubleshooting]].
 
 ## 1. Troubleshooting flow
 
-**Debug bottom-up:** link → tagged frames arriving → DHCP exchange → static-IP test → application.
+**Work from the bottom up:** link → tagged frames arriving → DHCP conversation → fixed-IP test → program.
 
 ```mermaid
 flowchart TD
@@ -30,11 +30,11 @@ flowchart TD
 | Step | Section |
 |---|---|
 | Read the state | [[#2. Read the interface state\|IV-G-06 2]] |
-| Tagged frames on the parent | [[#3. Check that tagged frames arrive\|IV-G-06 3]] |
-| DHCP exchange | [[#4. Watch the DHCP exchange\|IV-G-06 4]] |
-| Static test | [[#7. Static IP isolation test\|IV-G-06 7]] |
+| Tagged frames on the real network card (parent) | [[#3. Check that tagged frames arrive\|IV-G-06 3]] |
+| DHCP conversation | [[#4. Watch the DHCP exchange\|IV-G-06 4]] |
+| Fixed-IP test | [[#7. Static IP isolation test\|IV-G-06 7]] |
 | Evidence and gentle reset | [[#9. Before you reboot\|IV-G-06 9]] |
-| Verify a working interface | [[netplan-vlan-interface_en#9. Verify the result\|IV-G-05 Netplan, section 9]] |
+| Check a working connection | [[netplan-vlan-interface_en#9. Verify the result\|IV-G-05 Netplan, section 9]] |
 
 ## 2. Read the interface state
 
@@ -45,12 +45,12 @@ $ networkctl status vlan3032
 
 | Part | Meaning |
 |---|---|
-| `degraded` | Operational state: the link is up, but it has only addresses valid on the local link (the IPv6 `fe80::…`). No usable IPv4 |
+| `degraded` | Running state: the link is up, but it only has an address that works on the local cable (the IPv6 `fe80::…`). No usable IPv4 |
 | `configuring` | Setup state: systemd-networkd hasn't finished. Here it's waiting for a DHCP answer |
 
-Good news: netplan accepted the config and the interface exists. Bad news: no DHCP answer. Next, work up the layers: **are VLAN frames arriving at all → is DHCP answering → does the path work with a static IP**.
+Good news: netplan accepted the settings and the connection exists. Bad news: DHCP hasn't answered. Next, work up the layers: **are VLAN frames arriving at all → is DHCP answering → does the path work with a fixed IP**.
 
-The log can show the DHCP client's attempts:
+The log can show the computer's DHCP attempts:
 
 ```bash
 journalctl -u systemd-networkd -b --no-pager | grep -i vlan3032 | tail -20
@@ -58,7 +58,7 @@ journalctl -u systemd-networkd -b --no-pager | grep -i vlan3032 | tail -20
 
 ## 3. Check that tagged frames arrive
 
-The most important test. Capture **on the parent**, with link-level headers (`-e`), only frames tagged 3032:
+This is the most important test. Capture traffic **on the parent**, showing the frame headers (`-e`), and only frames tagged 3032:
 
 ```bash
 sudo tcpdump -i enp1s0f0np0 -e -n -c 20 vlan 3032
@@ -66,8 +66,8 @@ sudo tcpdump -i enp1s0f0np0 -e -n -c 20 vlan 3032
 
 | Result | Meaning |
 |---|---|
-| Incoming tagged frames from **other** MAC addresses | ✅ The switch delivers the VLAN to this port. Look at DHCP next |
-| Only your own outgoing frames, or nothing | ❌ The switch port, or a trunk in between, doesn't carry the VLAN |
+| Tagged frames coming in from **other** MAC addresses | ✅ The switch delivers the VLAN to this port. Look at DHCP next |
+| Only your own outgoing frames, or nothing | ❌ The switch port, or a trunk on the way, doesn't carry the VLAN |
 
 **Example from the VLAN 3032 case:**
 
@@ -78,9 +78,9 @@ sudo tcpdump -i enp1s0f0np0 -e -n -c 20 vlan 3032
 0 packets dropped by kernel
 ```
 
-This is an **ARP request from another machine** (`10.107.32.82`) asking for the MAC of some host in VLAN 3032. node01 can see it because it is a broadcast in VLAN 3032.
+This is an **ARP request from another machine** (`10.107.32.82`) asking for the MAC of some computer in VLAN 3032. node01 can see it because it's a broadcast in VLAN 3032.
 
-> **Misreading worth remembering:** `10.107.32.82` is **not** node01's new IP. node01 had no IPv4 on `vlan3032` at that moment (`degraded`). `tell 10.107.32.82` names the *sender* of the question. With `-e`, the first MAC on each line is the source. Compare it with `ip link show enp1s0f0np0` to tell incoming from outgoing.
+> **An easy mistake:** `10.107.32.82` is **not** node01's new IP. node01 had no IPv4 on `vlan3032` at that moment (`degraded`). `tell 10.107.32.82` names the *sender* of the question. With `-e`, the first MAC on each line is the sender. Compare it with `ip link show enp1s0f0np0` to tell incoming from outgoing.
 
 ## 4. Watch the DHCP exchange
 
@@ -114,34 +114,34 @@ sudo networkctl reconfigure vlan3032                  # terminal 2: trigger a ne
 
 | Field | Meaning |
 |---|---|
-| `0.0.0.0.68 > 255.255.255.255.67` | Source "I have no IP yet" (client port 68) → broadcast "to everyone in this VLAN" (server port 67) |
-| `Request from 7c:c2:55:42:72:98` | BOOTP request from node01's MAC. `vlan3032` inherits it from `enp1s0f0np0` |
-| `xid 0xfb147111` | Transaction ID. Replies carry the same xid |
-| **`secs 64`** | **Seconds since the client started trying: 64 s without an answer** |
-| `Flags [none]` | Broadcast flag not set: the client accepts a reply sent as unicast to its MAC |
+| `0.0.0.0.68 > 255.255.255.255.67` | Sender "I have no IP yet" (client port 68) → broadcast "to everyone in this VLAN" (server port 67) |
+| `Request from 7c:c2:55:42:72:98` | A BOOTP request (DHCP's older name) from node01's MAC. `vlan3032` borrows it from `enp1s0f0np0` |
+| `xid 0xfb147111` | Conversation ID. Replies carry the same xid |
+| **`secs 64`** | **Seconds since the computer started trying: 64 s without an answer** |
+| `Flags [none]` | Broadcast flag not set: the computer accepts a reply sent straight to its MAC |
 | `DHCP-Message (53): Discover` | The first step of the DHCP exchange (DORA, see [[dhcp-exchange-relay-and-scopes_en#2. The DORA exchange\|IV-F-02 DHCP, section 2]]) |
 | `Client-ID (61): ether 7c:c2:…` | The result of `dhcp-identifier: mac` |
-| `Parameter-Request (55)` | What the client **asks** the server for: mask, gateway, DNS, hostname, domain, MTU, NTP, … The client doesn't supply these itself |
-| `MSZ (57): 1472` | Largest DHCP message the client accepts |
-| `SLP-NA (80)` | Option 80 is **Rapid Commit** today (RFC 4039); tcpdump prints an old name for it |
-| `Hostname (12): "node01"` | The client tells the server its hostname |
+| `Parameter-Request (55)` | What the computer **asks** the server for: mask, gateway, DNS, hostname, domain, MTU, time server (NTP), … The computer doesn't supply these itself |
+| `MSZ (57): 1472` | The largest DHCP message the computer accepts |
+| `SLP-NA (80)` | Option 80 is **Rapid Commit** nowadays (RFC 4039); tcpdump prints an old name for it |
+| `Hostname (12): "node01"` | The computer tells the server its name |
 
-In the case, only a **Discover** was ever seen, never an **Offer**. The request leaves correctly, tagged 3032, but nobody answers.
+In this case, only a **Discover** was ever seen, never an **Offer**. The request goes out correctly, tagged 3032, but nobody answers.
 
 ### 4.3 tcpdump sees packets before the host firewall
 
-tcpdump captures incoming packets *before* the host firewall (netfilter: ufw, nftables). So "no Offer in tcpdump" means the Offer **never arrived** at the interface. A host firewall dropping it would still show it in tcpdump.
+tcpdump sees incoming packets *before* the machine's own firewall does (netfilter: ufw, nftables). So "no Offer in tcpdump" means the Offer **never arrived** at the connection. If the firewall were dropping it, tcpdump would still show it.
 
 ## 5. Find the DHCP server
 
-The client never names a DHCP server (see [[dhcp-exchange-relay-and-scopes_en#4. How a client reaches the right server and pool|IV-F-02 DHCP, section 4]]). To find out who serves the VLAN today, look at a node that already has a DHCP lease there:
+The computer never names a DHCP server (see [[dhcp-exchange-relay-and-scopes_en#4. How a client reaches the right server and pool|IV-F-02 DHCP, section 4]]). To find out who serves the VLAN today, look at a machine that already has a DHCP lease there:
 
 ```bash
 sudo cat /run/systemd/netif/leases/*     # on the other node
 # ADDRESS=10.107.32.xx   NETMASK=…   SERVER_ADDRESS=…   ROUTER=…   DNS=…
 ```
 
-`SERVER_ADDRESS` is the server that answered. A working lease on another node tells you that a scope for the subnet exists and that some path from the VLAN to the server exists (server inside the VLAN, or a relay on the gateway). It does not prove that *new* clients are served: see [[dhcp-exchange-relay-and-scopes_en#3. Renewals do not prove that new clients are served|IV-F-02 DHCP, section 3]].
+`SERVER_ADDRESS` is the server that answered. A working lease on another machine tells you that the server has a scope for the subnet, and that there's some path from the VLAN to the server (the server is inside the VLAN, or there's a relay on the gateway). It doesn't prove that *new* computers get answers: see [[dhcp-exchange-relay-and-scopes_en#3. Renewals do not prove that new clients are served|IV-F-02 DHCP, section 3]].
 
 ## 6. Check the DHCP server
 
@@ -150,18 +150,18 @@ With access to the server, this is what to look at:
 | Where | What to look at |
 |---|---|
 | Which software | Linux: `sudo ss -ulnp \| grep ':67'`, `systemctl list-units \| grep -iE 'dhcp\|kea\|dnsmasq'`. Windows: Server Manager → Tools → DHCP |
-| The scope for `10.107.32.x` | Free pool, or reservations only? MAC filter (Windows: Filters → Allow)? |
+| The scope for `10.107.32.x` | Is there a free range, or reservations only? A MAC filter (Windows: Filters → Allow)? |
 | The log, for `7c:c2:55:42:72:98` | Windows: `C:\Windows\System32\dhcp\DhcpSrvLog-<Day>.log`. Linux: `journalctl -u DHCP_SERVICE` |
 
 | Log says | Meaning |
 |---|---|
-| "unknown client", "ignored", "no permitted pool", "filtered" | Reservation or allow-listing needed (syntax in [[dhcp-exchange-relay-and-scopes_en#6. Reservations\|IV-F-02 DHCP, section 6]]) |
-| "no free leases", "pool exhausted" | Pool is full |
-| Nothing about this MAC | The request never reached the server: check the relay and UDP 67/68 between relay and server |
+| "unknown client", "ignored", "no permitted pool", "filtered" | A reservation or allow-list entry is needed (syntax in [[dhcp-exchange-relay-and-scopes_en#6. Reservations\|IV-F-02 DHCP, section 6]]) |
+| "no free leases", "pool exhausted" | The range is full |
+| Nothing about this MAC | The request never reached the server: check the relay, and UDP 67/68 between the relay and the server |
 
 ## 7. Static IP isolation test
 
-To separate "the VLAN path is broken" from "DHCP is broken", give the interface a temporary address by hand. `FREE` is a last octet in `10.107.32.x` that no host uses, `PREFIX` is network A's prefix length (for example `24`), and `SERVER1_IP` is server 1's address in network A:
+To tell "the VLAN path is broken" apart from "DHCP is broken", give the connection a temporary address by hand. `FREE` is a last number in `10.107.32.x` that no machine uses, `PREFIX` is network A's prefix length (for example `24`), and `SERVER1_IP` is server 1's address in network A:
 
 ```bash
 sudo arping -D -I vlan3032 -c 3 10.107.32.FREE          # duplicate check: no reply = free
@@ -172,27 +172,27 @@ sudo ip addr del 10.107.32.FREE/PREFIX dev vlan3032     # remove after the test
 
 | Ping result | Meaning |
 |---|---|
-| ✅ Works | The VLAN carries traffic in both directions and the direct Layer-2 path works. Only addressing is left: DHCP, or a static address (see [[netplan-vlan-interface_en#10. Addressing, DHCP or static\|IV-G-05 Netplan, section 10]]) |
-| ❌ Fails | Wrong VLAN or subnet, or the switch blocks non-DHCP addresses (see [[netplan-vlan-interface_en#10.3 DHCP snooping and IP Source Guard\|IV-G-05 Netplan, section 10.3]]) |
+| ✅ Works | The VLAN carries traffic both ways and the direct path through the switches works. Only the address is left to sort out: DHCP, or a fixed address (see [[netplan-vlan-interface_en#10. Addressing, DHCP or static\|IV-G-05 Netplan, section 10]]) |
+| ❌ Fails | Wrong VLAN or subnet, or the switch blocks addresses that didn't come from DHCP (see [[netplan-vlan-interface_en#10.3 DHCP snooping and IP Source Guard\|IV-G-05 Netplan, section 10.3]]) |
 
-This one test separates "path broken" from "DHCP broken" in one step.
+This single test tells "path broken" apart from "DHCP broken".
 
 ## 8. Probe the DHCP server from the client
 
-Three tests check from the client alone whether the server only answers reserved clients:
+Three tests check, from the computer alone, whether the server only answers computers with a reservation:
 
-1. **Does the server answer any new client?**
+1. **Does the server answer a computer it's never seen?**
    ```bash
    sudo apt install nmap
    sudo nmap --script broadcast-dhcp-discover -e vlan3032
    ```
-   This sends one DHCP Discover with a fake client MAC (by default `DE:AD:C0:DE:CA:FE`; `--script-args broadcast-dhcp-discover.mac=random` for a random one) and prints any Offer. An Offer means a free pool exists for unknown clients. No Offer means new clients aren't served, or don't reach the server.
-2. **Is it the client ID?** Temporarily set `dhcp-identifier: duid`. `vlan3032` shares its MAC with the main interface, so the server sees the same client ID in two networks, and some servers handle that badly.
-3. **Is DHCP active in this VLAN at all?** Leave `sudo tcpdump -i vlan3032 -n port 67 or port 68` running. Do Offers or ACKs for *other* MACs appear?
+   This sends one DHCP Discover with a made-up MAC (by default `DE:AD:C0:DE:CA:FE`; `--script-args broadcast-dhcp-discover.mac=random` for a random one) and prints any Offer. An Offer means there's a free range for unknown computers. No Offer means new computers aren't served, or their requests don't reach the server.
+2. **Is it the client ID?** Temporarily set `dhcp-identifier: duid`. `vlan3032` shares its MAC with the main connection, so the server sees the same client ID in two networks, and some servers don't cope with that well.
+3. **Is DHCP working in this VLAN at all?** Leave `sudo tcpdump -i vlan3032 -n port 67 or port 68` running. Do Offers or ACKs for *other* MACs show up?
 
 ## 9. Before you reboot
 
-A reboot that fixes something doesn't tell you *why*, and the evidence disappears with the problem. To find the real cause, collect evidence *first*, then reset one layer at a time.
+A reboot that fixes something doesn't tell you *why*, and the evidence disappears along with the problem. To find the real cause, collect the evidence *first*, then reset one layer at a time.
 
 ### 9.1 Capture the state
 
@@ -206,28 +206,28 @@ ps aux | grep -i [d]hclient                     # a competing DHCP client?
 
 ### 9.2 Look for the Offer on the parent
 
-The Offer might arrive untagged or with a different tag, and then it would never reach `vlan3032`. Capture on the *parent*, with tags:
+The Offer might arrive without a tag, or with a different one, and then it would never reach `vlan3032`. Capture on the *parent*, showing tags:
 
 ```bash
 sudo tcpdump -i enp1s0f0np0 -e -n '(port 67 or port 68) or (vlan and (port 67 or port 68))'
 ```
 
-(The double expression is deliberate. After the keyword `vlan`, tcpdump shifts its offsets for the rest of the filter, so tagged and untagged packets need separate sub-expressions.)
+(The doubled filter is on purpose. After the word `vlan`, tcpdump reads the rest of the filter 4 bytes further along, so tagged and untagged packets need separate parts.)
 
-Then run the client-side probes from [[#8. Probe the DHCP server from the client|IV-G-06 section 8]] (nmap discover, `duid`, passive tcpdump).
+Then run the tests from the computer's side in [[#8. Probe the DHCP server from the client|IV-G-06 section 8]] (nmap discover, `duid`, passive tcpdump).
 
 ### 9.3 Reset gently, one layer at a time
 
-Test after each reset. The first one that helps tells you where the bad state was:
+Test after each reset. The first one that helps tells you where the problem was:
 
 | Reset | Command | Clears |
 |---|---|---|
-| a. New DHCP attempt | `sudo networkctl reconfigure vlan3032` | networkd's config and DHCP state for this link |
-| b. Recreate the VLAN | `sudo ip link delete vlan3032 && sudo netplan apply` | The kernel VLAN device + networkd state |
-| c. Bounce the parent link | `sudo ip link set enp1s0f0np0 down && sudo ip link set enp1s0f0np0 up` | Switch-port state (link flap). ⚠️ **Only from a console (IPMI/BMC), never over SSH through this NIC** |
+| a. New DHCP attempt | `sudo networkctl reconfigure vlan3032` | networkd's settings and DHCP state for this connection |
+| b. Recreate the VLAN | `sudo ip link delete vlan3032 && sudo netplan apply` | The VLAN device in Linux + networkd's state |
+| c. Switch the parent off and on | `sudo ip link set enp1s0f0np0 down && sudo ip link set enp1s0f0np0 up` | The switch port's state (a brief link drop). ⚠️ **Only from a console (IPMI/BMC), never over SSH through this network card**, or you'll cut yourself off |
 | d. Reboot | `sudo reboot` | Everything |
 
-The full clean restart of one interface without a reboot (step b, with leftovers removed first):
+A full clean restart of one connection without a reboot (step b, with leftovers removed first):
 
 ```bash
 sudo ip addr flush dev vlan3032      # remove leftover (e.g. static test) addresses
@@ -239,4 +239,4 @@ sleep 15; networkctl status vlan3032
 
 ### 9.4 Ask the DHCP admin
 
-If you can, ask the DHCP admin for log lines about the client's MAC (here `7c:c2:55:42:72:98`) at the time of the failure. What the log lines mean is in [[#6. Check the DHCP server|IV-G-06 section 6]].
+If you can, ask the DHCP admin for log lines about the computer's MAC (here `7c:c2:55:42:72:98`) at the time it failed. What the log lines mean is in [[#6. Check the DHCP server|IV-G-06 section 6]].

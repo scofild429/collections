@@ -5,15 +5,15 @@ permalink: infra/helm/helm_values_and_rendering_en
 
 [[helm-values-and-rendering_zh|III-D-05 中文版]] · [[infrastructure/helm/index|III-D Helm]] · [[helm-overview_en|III-D-01 Helm Overview]]
 
-Values are the configuration Helm feeds into a chart's templates: the chart's defaults plus your overrides. This note covers how to write your values file, which source wins when the same key is set twice, the flags that control values on upgrade, schema validation, and how to render or validate the result before anything is installed. It covers steps ⑤ and ⑥ of the workflow poster.
+A chart is a set of fill-in-the-blanks templates. **Values** are what Helm fills the blanks with: the chart's own defaults plus the settings you change (your **overrides**). This page covers how to write your values file, which one wins when the same setting is given twice, the options that control values on upgrade, the automatic checks on values, and how to preview or check the result before anything is installed. It covers steps ⑤ and ⑥ of the workflow poster.
 
 ![III-D-02 Helm workflow poster: step ⑤ write only your overrides, step ⑥ render and dry-run](helm-workflow-a3.svg)
 
 ## 1. Write only your overrides
 
-Keep only *your changes* in a separate file. Do not copy the whole defaults file (`helm show values …`) into your config: if you do, you freeze today's defaults, and future chart upgrades can no longer change them for you.
+Put only *your changes* in a separate file. Don't copy the whole defaults file (`helm show values …`) into it. If you do, you lock in today's defaults, and future chart versions can no longer improve them for you.
 
-Example `config-prod.yaml` (illustrative; validated against the 4.4.3 schema):
+Example `config-prod.yaml` (an example, checked against the 4.4.3 schema):
 
 ```yaml
 # config-prod.yaml: only the values you want to change
@@ -28,16 +28,16 @@ singleuser:
     capacity: 10Gi
 ```
 
-Keep **all** configuration in version-controlled files and pass the same files every time (section 5 shows why).
+Keep **all** your settings in files under version control (Git), and pass the same files every time (section 5 shows why).
 
 ## 2. Values precedence
 
-From lowest to highest:
+When the same setting comes from several places, the later one in this list wins:
 
-1. The chart's `values.yaml` (and sub-chart defaults).
-2. On upgrade, the previous revision's values, **only** if no `-f`/`--set` is given at all, or if `--reuse-values` / `--reset-then-reuse-values` is given.
-3. `-f file1.yaml -f file2.yaml …`, left to right; the right-most file wins.
-4. `--set`, `--set-string`, `--set-json`, `--set-file`, `--set-literal`, left to right.
+1. The chart's `values.yaml` (and the defaults of any sub-charts).
+2. On upgrade, the previous revision's values, but **only** if you give no `-f`/`--set` at all, or you give `--reuse-values` / `--reset-then-reuse-values`.
+3. `-f file1.yaml -f file2.yaml …`, read left to right; the last file wins.
+4. `--set`, `--set-string`, `--set-json`, `--set-file`, `--set-literal`, read left to right.
 
 ```mermaid
 flowchart BT
@@ -48,33 +48,33 @@ flowchart BT
 
 | Flag | Meaning |
 |---|---|
-| `--values` / `-f FILE` | YAML file (or URL) with your overrides. You can repeat it; the right-most file wins on conflicting keys. |
-| `--set k=v`, `--set-string`, `--set-file`, `--set-json`, `--set-literal` | Override single values on the command line. They take precedence over **all** `-f` files, and the right-most one wins. Prefer files for anything you want to keep. |
+| `--values` / `-f FILE` | A YAML file (or URL) with your settings. You can give several; when they disagree, the last one wins. |
+| `--set k=v`, `--set-string`, `--set-file`, `--set-json`, `--set-literal` | Change single settings on the command line. They beat **all** `-f` files, and the last one wins. Use files for anything you want to keep. |
 
 ## 3. Values flags on upgrade
 
-On **upgrade**, if you pass any `-f` or `--set`, the user values of the previous revision are **discarded** unless you add one of these. If you pass none, the previous values are reused.
+On **upgrade**, if you give any `-f` or `--set`, the settings you used last time are **thrown away**, unless you add one of these options. If you give none at all, last time's settings are used again.
 
 | Flag | Default | Meaning |
 |---|---|---|
-| `--reuse-values` | off | Start from the previous revision's values, then apply the new `-f`/`--set`. It also reuses the **old chart's defaults**, so it is risky across chart-version upgrades. |
-| `--reset-then-reuse-values` | off | Use the **new** chart's defaults, then the previous user values, then the new overrides. This is the safer form of "keep what I had". |
-| `--reset-values` | off | Discard the previous user values and use only the chart defaults plus what you pass now. |
+| `--reuse-values` | off | Start from last time's values, then apply the new `-f`/`--set`. It also keeps the **old chart's defaults**, which is risky when you move to a new chart version. |
+| `--reset-then-reuse-values` | off | Use the **new** chart's defaults, then your settings from last time, then the new ones. The safer way to say "keep what I had". |
+| `--reset-values` | off | Forget your settings from last time; use only the chart defaults plus what you give now. |
 
 ## 4. Schema validation
 
-The merged result is validated against `values.schema.json`. A wrong key or type stops the command before anything reaches the cluster. For example, with `hub.db.type: nonsense`:
+A **schema** is a list of rules for what the values may look like. The combined values are checked against the chart's `values.schema.json`. A misspelled setting or the wrong kind of value stops the command before anything reaches the cluster. For example, with `hub.db.type: nonsense`:
 `value must be one of 'sqlite-pvc', 'sqlite-memory', 'mysql', 'postgres', 'other'`.
 
-Supported keys, defaults and the schema change between chart versions, so re-validate your values whenever you change the chart version.
+The allowed settings, the defaults and the schema change between chart versions, so check your values again whenever you change the chart version.
 
 ## 5. A classic mistake
 
-> Revision 1 was installed with `-f config-prod.yaml --set singleuser.memory.limit=8G`. Revision 2 runs `helm upgrade … -f config-prod.yaml` without the `--set`. The 8G limit silently disappears, because supplying `-f` means "use exactly these values". Keep **all** configuration in version-controlled files and pass the same files every time.
+> Revision 1 was installed with `-f config-prod.yaml --set singleuser.memory.limit=8G`. Revision 2 runs `helm upgrade … -f config-prod.yaml` without the `--set`. The 8G limit quietly disappears, because giving `-f` means "use exactly these values". Keep **all** your settings in version-controlled files and pass the same files every time.
 
 ## 6. Render offline with helm template
 
-Fully offline rendering (no cluster contact):
+**Rendering** means filling in the templates to produce the final Kubernetes files. You can do it fully offline, without contacting the cluster:
 
 ```bash
 helm template jhub-prod jupyterhub/jupyterhub \
@@ -84,17 +84,17 @@ helm template jhub-prod jupyterhub/jupyterhub \
   > rendered-prod.yaml
 ```
 
-`helm template` performs the real merge, schema validation and `kubeVersion` check, and prints every manifest. It runs **client-side only**, though:
+`helm template` really combines the values, checks them against the schema and checks `kubeVersion`, then prints every file. But it only runs **on your computer**, so:
 
-- template `lookup` calls return nothing;
-- `.Capabilities` uses built-in defaults (override them with `--kube-version` and `--api-versions`);
-- the API server never sees the objects.
+- template `lookup` calls (which read from the cluster) return nothing;
+- `.Capabilities` (what the cluster supports) uses built-in guesses; set them with `--kube-version` and `--api-versions`;
+- the cluster's API server never checks the objects.
 
 Helm 4's `helm template` has no `--validate` flag.
 
 ## 7. Validate on the server with a dry run
 
-Server-side validation without changing anything:
+To have the cluster check everything without changing anything:
 
 ```bash
 helm upgrade --install jhub-prod jupyterhub/jupyterhub \
@@ -102,12 +102,12 @@ helm upgrade --install jhub-prod jupyterhub/jupyterhub \
   --dry-run=server
 ```
 
-The API server validates every object (admission, schemas), but nothing is persisted.
+The API server checks every object against all its rules, but nothing is saved.
 
 | Flag | Default | Meaning |
 |---|---|---|
-| `--dry-run=client\|server` | `none` | Simulate without persisting. `server` validates against the API server. Output includes Secrets; add `--hide-secret` to hide them. |
+| `--dry-run=client\|server` | `none` | Pretend, without saving anything. `server` has the API server check it. The output shows Secrets; add `--hide-secret` to hide them. |
 
-`--dry-run=client` on `helm upgrade --install` still has to read the release history from the cluster. Without a reachable cluster it fails with `kubernetes cluster unreachable` (verified). For fully offline work, use `helm template`.
+`--dry-run=client` on `helm upgrade --install` still has to read the release history from the cluster. Without a cluster to talk to, it fails with `kubernetes cluster unreachable` (I tested this). For fully offline work, use `helm template`.
 
-Neither method guarantees success at runtime. Images can fail to pull, PVCs can fail to bind, quotas can be exceeded, and so on.
+Neither check guarantees it will work for real. Images can fail to download, PVCs can fail to find storage, quotas can be exceeded, and so on.

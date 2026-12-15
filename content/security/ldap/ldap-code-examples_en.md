@@ -1,11 +1,11 @@
 ---
-title: "VI-G-18 LDAP Login Code"
+title: "VI-G-17 LDAP Login Code"
 permalink: ldap/ldap_code_examples_en
 ---
 
-[[ldap-code-examples_zh|VI-G-18 中文版]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_en|VI-G-01 LDAP Overview]]
+[[ldap-code-examples_zh|VI-G-17 中文版]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_en|VI-G-01 LDAP Overview]]
 
-The same logic written three ways: look up the user with the service account, bind with the user's password, then look up the groups. Each program follows the login flow in [[ldap-app-integration_en#2. The search-then-bind login flow|VI-G-17 App Integration §2]] and fits the OpenLDAP-style [[ldap-sample-directory_en|VI-G-11 example directory]]. For Active Directory (AD), replace `uid` with `sAMAccountName` and `entryUUID` with `objectGUID`; the groups can then be read straight from `memberOf`.
+The same login logic written in three programming languages: look up the user with the application's own account (the **service account**), check the user's password by logging in as them (a **bind**), then look up their groups. Each program follows the login flow in [[ldap-app-integration_en#2. The search-then-bind login flow|VI-G-16 App Integration §2]] and fits the OpenLDAP-style [[ldap-sample-directory_en|VI-G-11 example directory]]. For Active Directory (AD), use `sAMAccountName` instead of `uid` and `objectGUID` instead of `entryUUID`; you can then read the groups straight from `memberOf`.
 
 Where each step of the login flow happens in the code:
 
@@ -82,7 +82,7 @@ def login(username, password):
     }
 ```
 
-The user search asks for at most two entries (`size_limit=2`): that is enough to tell "exactly one" from "more than one".
+The user search asks for at most two entries (`size_limit=2`): that's enough to tell "exactly one" from "more than one".
 
 ## 2. Java with Spring Security
 
@@ -244,5 +244,5 @@ func Login(username, password string) (*User, error) {
 
 For automated tests:
 
-- **Java:** use the in-memory directory server of the UnboundID LDAP SDK. Spring Boot's embedded LDAP is built on it.
-- **Other languages:** start an OpenLDAP container with Testcontainers and import LDIF files as test data ([[ldap-data-model_en#6. LDIF|VI-G-13 Data Model §6]]).
+- **Java:** use the in-memory directory server that comes with the UnboundID LDAP SDK. Spring Boot's built-in test LDAP is based on it.
+- **Other languages:** start an OpenLDAP container with Testcontainers and load LDIF files as test data ([[ldap-data-model_en#6. LDIF|VI-G-12 Data Model §6]]).

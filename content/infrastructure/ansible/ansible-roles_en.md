@@ -5,13 +5,13 @@ permalink: infra/ansible/ansible_roles_en
 
 [[ansible-roles_zh|III-A-11 中文版]] · [[infrastructure/ansible/index|III-A Ansible]] · [[ansible-overview_en|III-A-01 Ansible Overview]]
 
-A role packages a multi-step configuration (tasks plus the variables, handlers, templates and files they need) so many plays and projects can reuse it. This note covers the role directory layout, the three ways to call a role from a play, the difference between static imports and dynamic includes, a complete example role, and roles that use other roles. It follows the role half of panel O of the poster; packaging roles into collections is in [[ansible-collections_en|III-A-12 Collections]].
+A **role** is a ready-made bundle for one job, such as "set up a web server": the tasks plus the variables, handlers, templates and files they need. Like a recipe you can reuse in any meal, a role can be used by many plays and projects. This page covers how a role's folders are laid out, the three ways to use a role in a play, how importing differs from including, a complete example role and roles that use other roles. It follows the role half of panel O of the poster; packaging roles into collections is in [[ansible-collections_en|III-A-12 Collections]].
 
 ![III-A-07 Panel O of the poster: roles, includes and collections](ansible_summary_a3_page2.svg)
 
 ## 1. What a role is
 
-A **role** groups tasks with variables, handlers, templates, static files, and metadata to solve a larger configuration problem. A module performs one operation; a role orchestrates many tasks. For example, a `webserver` role might:
+A **role** groups tasks with variables, handlers, templates, plain files and some information about itself, to handle a bigger setup job. A module does one thing; a role coordinates many tasks. For example, a `webserver` role might:
 
 1. Install Nginx.
 2. Generate configuration files.
@@ -46,21 +46,21 @@ project/
 
 | Role directory | Typical use |
 |---|---|
-| `tasks/` | Ordered tasks executed by the role; `tasks/main.yml` is the entry point |
-| `handlers/` | Tasks triggered by `notify`, such as restarting a service |
-| `defaults/` | Low-precedence defaults intended for customization (easy to override) |
-| `vars/` | Role variables; generally higher precedence than defaults (values that should not change) |
+| `tasks/` | The role's tasks, in order; it starts with `tasks/main.yml` |
+| `handlers/` | Tasks called by `notify`, such as restarting a service |
+| `defaults/` | Default values meant to be changed by users (the weakest, easy to replace) |
+| `vars/` | The role's own variables; usually beat defaults (values that shouldn't change) |
 | `templates/` | Jinja2 templates (`.j2`) for the `template` module |
-| `files/` | Static files used by tasks such as `copy` and `script` |
-| `meta/` | Role metadata, dependencies, and optional collection search configuration |
+| `files/` | Plain files used by tasks such as `copy` and `script` |
+| `meta/` | Information about the role, what it depends on and where to look up collections |
 
-Include only the directories needed. `defaults/main.yml` supplies easily overridden defaults; `vars/main.yml` has higher precedence. These are not interchangeable places for user configuration ([[ansible-variables-jinja2-and-vault_en#2. Variable precedence|III-A-09 levels 1 and 5]]). Scaffold a new role with `ansible-galaxy role init hpc_node`. See [Ansible roles](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_reuse_roles.html).
+Only create the folders you need. `defaults/main.yml` holds defaults that are easy to replace; `vars/main.yml` is stronger. So they're not two places for the same thing ([[ansible-variables-jinja2-and-vault_en#2. Variable precedence|III-A-09 levels 1 and 5]]). Create the folders for a new role with `ansible-galaxy role init hpc_node`. See [Ansible roles](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_reuse_roles.html).
 
 ## 3. Three ways to use a role
 
-These are alternative plays. Each assumes an existing local `webserver` role and an inventory group named `webservers`. Replace `webserver` with an installed role FQCN when using collection content.
+These are three different plays, pick one. Each assumes you have a `webserver` role in your project and an inventory group called `webservers`. If the role comes from a collection, use its full name (FQCN) instead of `webserver`.
 
-**Play-level `roles`.** Play-level roles run before the play's ordinary `tasks:` ([[ansible-play-execution-and-results_en#1. Order inside one play|III-A-06 order inside one play]]).
+**`roles` on the play.** Roles listed here run before the play's ordinary `tasks:` ([[ansible-play-execution-and-results_en#1. Order inside one play|III-A-06 order inside one play]]).
 
 ```yaml
 - name: Configure web servers
@@ -71,7 +71,7 @@ These are alternative plays. Each assumes an existing local `webserver` role and
         webserver_port: 8080
 ```
 
-**Dynamic `include_role`.** The role is included when execution reaches this task. Conditions and loops on the include control whether/how it is included; options intended for its child tasks may need `apply`.
+**`include_role`, decided while running.** The role is pulled in when the run reaches this task. Conditions and loops on it decide whether, and how often, it's pulled in. Settings meant for the role's own tasks may need `apply`.
 
 ```yaml
 - name: Include a role at a chosen point
@@ -86,7 +86,7 @@ These are alternative plays. Each assumes an existing local `webserver` role and
 
 See [`include_role`](https://docs.ansible.com/ansible/latest/collections/ansible/builtin/include_role_module.html).
 
-**Static `import_role`.** The role's tasks are expanded during playbook parsing and execute at this position in the task list. Conditions and tags on an import are applied to the imported tasks; imports and includes therefore behave differently.
+**`import_role`, decided in advance.** The role's tasks are copied in when Ansible first reads the playbook, and run at this spot in the task list. Conditions and tags on an import are copied onto every task it brings in, which is why imports and includes behave differently.
 
 ```yaml
 - name: Import a role at a chosen point
@@ -107,10 +107,10 @@ The same rules apply to tasks (`import_tasks` / `include_tasks`) and roles (`imp
 
 | | `import_*` (static) | `include_*` (dynamic) |
 |---|---|---|
-| Resolved | When the playbook is parsed | When the run reaches the task |
-| `when`, `tags` | Copied onto every imported task | Apply to the include itself |
+| Worked out | When Ansible first reads the playbook | When the run reaches the task |
+| `when`, `tags` | Copied onto every imported task | Apply only to the include itself |
 | `loop` | Not possible | Possible |
-| `--list-tasks` | Shows the tasks | Cannot see inside |
+| `--list-tasks` | Shows the tasks | Can't see inside |
 
 ## 5. Example: a webserver role
 
@@ -174,9 +174,9 @@ webserver_port: 80
     - webserver
 ```
 
-**Prerequisites for this illustrative role:** provide a valid `templates/nginx.conf.j2` file, install the `community.general` collection, and ensure the managed host has UFW if you use that task. Installing/configuring UFW is a separate concern; opening a port does not by itself enable the firewall.
+**What this example role needs:** a working `templates/nginx.conf.j2` file, the `community.general` collection installed, and UFW on the managed machine if you keep that task. Installing and setting up UFW is a separate job; opening a port doesn't switch the firewall on.
 
-**What changed?** The playbook now references one reusable role, while the role manages the individual module calls.
+**What changed?** The playbook now just names one reusable role, and the role takes care of the individual steps.
 
 ## 6. Roles that reuse other roles
 
@@ -190,9 +190,9 @@ Inside a role's tasks:
 
 Two common approaches:
 
-- **`ansible.builtin.import_role`**: static import, processed when Ansible parses the playbook.
-- **`ansible.builtin.include_role`**: dynamic inclusion, processed during execution.
+- **`ansible.builtin.import_role`**: copied in when Ansible first reads the playbook.
+- **`ansible.builtin.include_role`**: pulled in while the playbook runs.
 
-Roles can also declare dependencies in `meta/main.yml`; dependencies run before the role that needs them. These mechanisms have different execution and variable-handling details; choose them deliberately. Calling a role from another collection is covered in [[ansible-collections_en#6. Combining content across collections|III-A-12 combining collections]].
+A role can also list other roles it needs in `meta/main.yml`; those run first. Each of these ways runs things at different times and treats variables a bit differently, so choose on purpose. Calling a role from another collection is covered in [[ansible-collections_en#6. Combining content across collections|III-A-12 combining collections]].
 
 See [Ansible — Reusing roles](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_reuse_roles.html).

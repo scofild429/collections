@@ -6,25 +6,25 @@ permalink: ai/ai_engineering/langgraph_interrupts_zh
 
 [[langgraph-interrupts_en|I-F-03 English]] · [[artificial-intelligence/ai-agents/index|I-F AI 智能体]] · [[ai-engineering-overview_zh|I-C-01 AI 工程总览]]
 
-LangGraph 图可以在运行中途暂停，等待人或其他系统的输入，然后从保存的检查点继续。本篇比较三种暂停方式，说明恢复时会重新运行什么，并给出一个经过测试的审批示例。检查点和线程 ID 的介绍见 [[langchain-agents-tools-and-state_zh#4. 检查点与交互循环|I-F-01 LangChain 智能体、工具与状态]]。
+**LangGraph** 把一个智能体的工作描述成一张 **图**（graph）：一组步骤（**节点**，node），用箭头连起来，表示下一步运行什么。图可以在运行到一半时停下来，等一个人或另一个系统（比如等人批准一个操作），然后凭着保存下来的状态，从停下的地方接着跑。这一篇比较三种暂停方式，讲清楚恢复时会重新运行什么，并给出一个测试过的审批步骤示例。检查点（checkpointer）和线程 ID 的介绍见 [[langchain-agents-tools-and-state_zh#4. 检查点与交互循环|I-F-01 LangChain 智能体、工具与状态]]。
 
 ## 1. 三种暂停方式
 
 | 机制 | 触发方式 | 恢复方式 | 用途 |
 |---|---|---|---|
-| 静态断点 | 在选定节点上设置 `interrupt_before` / `interrupt_after` | 用 `None` 和同一个线程配置再次 invoke 或 stream | 调试与检查 |
-| 动态中断 | 在节点内调用 `interrupt(payload)` | 用同一个线程传入 `Command(resume=value)` | 请求审批、修正或其他外部输入 |
-| 旧式 `NodeInterrupt` | 条件满足时在节点内抛出 | 过去的做法是先更新状态以消除触发条件，再继续 | 旧代码；新工作请用 `interrupt()` |
+| 静态断点 | 在选定的节点上设置 `interrupt_before` / `interrupt_after` | 用 `None` 和同样的线程设置再调用一次 | 调试，查看状态 |
+| 动态中断 | 在节点里调用 `interrupt(payload)` | 用同一个线程传入 `Command(resume=value)` | 请人批准、修改，或者要其他外部输入 |
+| 旧式 `NodeInterrupt` | 某个条件成立时在节点里抛出 | 过去的做法：先改状态，让条件不再成立，再继续 | 只用于旧代码；新写的东西都用 `interrupt()` |
 
-`NodeInterrupt` 在 LangGraph v1 中已被弃用；新的人工输入流程请使用 `interrupt()`（[LangGraph v1 迁移指南](https://docs.langchain.com/oss/python/migrate/langgraph-v1)）。
+`NodeInterrupt` 在 LangGraph v1 里已经弃用（正在被淘汰）。需要人来输入时，请用 `interrupt()`（[LangGraph v1 迁移指南](https://docs.langchain.com/oss/python/migrate/langgraph-v1)）。
 
-- 静态断点本身不会提供自定义的审批问题；需要由应用状态或用户界面提供这些上下文。
-- 在旧式的条件型 `NodeInterrupt` 模式中，状态不变就恢复，可能会再次触发同一个中断。过去的做法是用 `graph.update_state`（或 SDK 中相应的线程状态操作）消除触发条件，再重新 stream。
-- 同步和异步的图执行遵循同样的区别。
+- 静态断点自己没法提问，比如问“批准这个吗？”。得由你的应用状态或界面告诉那个人，他要决定的是什么。
+- 用旧式 `NodeInterrupt` 时，不改状态就恢复，可能又停在同一个地方。过去人们用 `graph.update_state`（或 SDK 里对应的调用）先改状态，再继续。
+- 不管图是正常运行还是异步运行，这些都一样。
 
 ## 2. 恢复时会重新运行什么
 
-两种可恢复的模式都需要检查点和线程标识。
+这两种暂停再恢复的方式，都需要一个检查点（用来保存状态）和一个线程 ID（用来说明要恢复哪一次运行）。
 
 ```mermaid
 sequenceDiagram
@@ -41,7 +41,7 @@ sequenceDiagram
   G-->>App: 最终状态
 ```
 
-动态中断恢复时，节点会从头重新开始：`interrupt()` 之前的代码会再运行一次。所以中断之前的副作用要做成幂等的，或者把它们移到审批之后。恢复并不一定需要更新状态：通过 `Command(resume=...)` 传入的值会成为 `interrupt()` 的返回值。参见 [LangGraph 中断](https://docs.langchain.com/oss/python/langgraph/interrupts)。
+动态中断恢复时，节点会从头开始：`interrupt()` 之前的代码会再跑一遍。所以中断之前任何会改变外部世界的操作（发邮件、写数据库），都必须做两次也没问题，或者干脆挪到批准之后。恢复时不一定要改状态：你在 `Command(resume=...)` 里传进去的值，就直接成为 `interrupt()` 的返回值。参见 [LangGraph 中断](https://docs.langchain.com/oss/python/langgraph/interrupts)。
 
 ## 3. 示例：审批步骤
 
@@ -71,4 +71,4 @@ result = graph.invoke(Command(resume=True), config=config)
 print(result["approved"])
 ```
 
-2026-12-11 用 LangGraph 1.3.2 验证过：第一次 `invoke` 返回的状态中有一个 `__interrupt__` 条目，里面是那个问题；用 `Command(resume=True)` 恢复后，脚本打印 `True`。
+2026-12-11 用 LangGraph 1.3.2 检查过：第一次 `invoke` 返回的状态里有一个 `__interrupt__` 条目，里面装着那个问题。用 `Command(resume=True)` 恢复后，脚本打印 `True`。

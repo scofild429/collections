@@ -5,7 +5,7 @@ permalink: infra/ansible/ansible_playbook_anatomy_en
 
 [[ansible-playbook-anatomy_zh|III-A-04 中文版]] · [[infrastructure/ansible/index|III-A Ansible]] · [[ansible-overview_en|III-A-01 Ansible Overview]]
 
-A playbook is a YAML file, but not every line in it is the same kind of thing. This note shows what contains what (playbook → play → block → task), which keyword is allowed at which level, and the **four-part model** that classifies every line of a task as metadata, operation, execution or capability. It follows panels C and D of the poster. What happens when the playbook runs is in [[ansible-play-execution-and-results_en|III-A-06 Play Execution and Results]].
+A **playbook** is a YAML file that tells Ansible what to do, step by step. Not every line in it plays the same role, though. This page shows what sits inside what (playbook → play → block → task), which keywords are allowed at which level, and a **four-part model** that sorts every line of a task into one of four kinds: a label, the work itself, how it runs, or what the module can do. It follows panels C and D of the poster. What happens when the playbook runs is in [[ansible-play-execution-and-results_en|III-A-06 Play Execution and Results]].
 
 ![III-A-02 Panels C and D of the poster: playbook anatomy and the four-part model](ansible_summary_a3_page1.svg)
 
@@ -28,15 +28,15 @@ flowchart TD
 | Level | What it is |
 |---|---|
 | **Playbook** (`site.yml`) | A YAML list of plays, run from top to bottom |
-| **Play** | Maps a set of hosts to an ordered list of work, e.g. `- name: Prepare HPC workers` |
-| Play keywords | *Where* and *how*: `hosts`, `become`, `gather_facts`, `vars`, `vars_files`, `serial`, `strategy`, `environment`, `tags`. They become defaults for everything inside the play |
-| `pre_tasks:` | Tasks that must run before the roles |
-| `roles:` | Each role = packaged tasks + handlers + templates + files + default variables ([[ansible-roles_en\|III-A-11 Roles]]) |
+| **Play** | Says which machines get which list of work, for example `- name: Prepare HPC workers` |
+| Play keywords | *Where* and *how*: `hosts`, `become`, `gather_facts`, `vars`, `vars_files`, `serial`, `strategy`, `environment`, `tags`. They become the defaults for everything in the play |
+| `pre_tasks:` | Tasks that have to run before the roles |
+| `roles:` | Each role = a bundle of tasks + handlers + templates + files + default variables ([[ansible-roles_en\|III-A-11 Roles]]) |
 | `tasks:` | The main list, run in order on every host of the play |
-| **Block** (optional) | `block:` groups tasks so they share `when`, `become`, `tags`; `rescue:` runs only if the block fails, `always:` runs in every case ([[ansible-task-keywords-and-error-handling_en#2. Error handling with block, rescue and always\|III-A-08 error handling]]) |
-| **Task** | Exactly one module call; tasks run strictly in order |
+| **Block** (optional) | `block:` groups tasks so they share `when`, `become`, `tags`; `rescue:` only runs if the block fails, `always:` runs every time ([[ansible-task-keywords-and-error-handling_en#2. Error handling with block, rescue and always\|III-A-08 error handling]]) |
+| **Task** | Calls exactly one module; tasks run strictly in order |
 | `post_tasks:` | Tasks that run after the main list |
-| `handlers:` | Tasks that run only when notified by a **changed** task, once, at the next flush |
+| `handlers:` | Tasks that only run when a task that **changed** something notifies them; once, at the next flush point |
 
 The task drawn in panel C, with its handler:
 
@@ -62,22 +62,22 @@ The task drawn in panel C, with its handler:
 | **Block only** | `block`, `rescue`, `always` |
 | **Task only** | the module itself, `args`, `loop`, `loop_control`, `until`, `retries`, `delay`, `register`, `changed_when`, `failed_when`, `async`, `poll` |
 | **Play, block, task** | `name`, `become`, `vars`, `tags`, `environment`, `check_mode`, `diff`, `no_log`, `ignore_errors`, `any_errors_fatal`, `run_once`, `throttle`, `timeout`, `connection`, `remote_user`, `module_defaults` |
-| **Not on a play** | `when`, `delegate_to`: valid on roles, blocks and tasks |
+| **Not on a play** | `when`, `delegate_to`: allowed on roles, blocks and tasks |
 
-A value set on a play, role or block is the **default** for every task inside it; the task's own value wins. `when` and `tags` on a block or role are applied to each task inside. What each task keyword does is listed in [[ansible-task-keywords-and-error-handling_en#1. Task keywords by purpose|III-A-08 task keywords]].
+A value set on a play, role or block is the **default** for every task inside it; a value on the task itself wins. `when` and `tags` on a block or role are copied onto each task inside. What each task keyword does is listed in [[ansible-task-keywords-and-error-handling_en#1. Task keywords by purpose|III-A-08 task keywords]].
 
 ## 3. The four-part model
 
-Classify every line you write by the question it answers:
+Sort every line you write by the question it answers:
 
 | Part | Question it answers | What you write in YAML | Where it lives |
 |---|---|---|---|
-| **1 Metadata** | What is this play or task called? | `name:` | A keyword that only labels. It appears in the output; `notify` and `--start-at-task` match on it |
-| **2 Operation** | What should be done, and with which inputs? | `ansible.builtin.package:` with `name`, `state`, `use` | The **module** and its **parameters**, indented under the module |
-| **3 Execution** | On which hosts, when, how, as whom, and what happens with the result? | `hosts`, `become`, `when`, `loop`, `register`, `notify`, `tags`, `check_mode`, `diff` | Play, block and task **keywords**, at the same indent as the module name |
-| **4 Capabilities** | Does the chosen module support the feature I want to use? | Nothing. You read `check_mode`, `diff_mode`, `async`, `platform` … | Module docs: `ansible-doc MODULE`, section **ATTRIBUTES** ([[ansible-modules_en#7. Attributes: what a module supports\|III-A-05 attributes]]) |
+| **1 Metadata** (label) | What's this play or task called? | `name:` | A keyword that's only a label. It shows in the output; `notify` and `--start-at-task` look for it |
+| **2 Operation** (the work) | What should be done, with which inputs? | `ansible.builtin.package:` with `name`, `state`, `use` | The **module** and its **parameters**, indented under the module |
+| **3 Execution** (how it runs) | On which machines, when, how, as which user, and what happens to the result? | `hosts`, `become`, `when`, `loop`, `register`, `notify`, `tags`, `check_mode`, `diff` | Play, block and task **keywords**, lined up with the module name |
+| **4 Capabilities** (what's possible) | Does this module support the feature I want? | Nothing. You read `check_mode`, `diff_mode`, `async`, `platform` … | Module docs: `ansible-doc MODULE`, section **ATTRIBUTES** ([[ansible-modules_en#7. Attributes: what a module supports\|III-A-05 attributes]]) |
 
-The four parts are a way to classify, not four YAML blocks. The real structure is the containment in section 1.
+The four parts are a way of sorting lines in your head, not four sections in the file. The file's real structure is what's shown in section 1.
 
 ## 4. One task, colour-coded
 
@@ -92,7 +92,7 @@ The four parts are a way to classify, not four YAML blocks. The real structure i
   tags: [packages]                             # 3 keyword: select with --tags packages
 ```
 
-An **operation** is a module plus its parameter values. `state:` usually picks the outcome: `present` / `absent` / `latest` for packages, `directory` / `link` / `absent` for files, `started` / `stopped` / `restarted` for services. The module name is an FQCN (`ansible.builtin.package` = namespace . collection . module; see [[ansible-modules_en#2. Fully qualified collection names|III-A-05 FQCN]]).
+An **operation** is a module plus the values of its parameters. `state:` usually says how things should end up: `present` / `absent` / `latest` for packages, `directory` / `link` / `absent` for files, `started` / `stopped` / `restarted` for services. The module name is an FQCN (`ansible.builtin.package` = namespace . collection . module; see [[ansible-modules_en#2. Fully qualified collection names|III-A-05 FQCN]]).
 
 ## 5. A worked example
 
@@ -118,12 +118,12 @@ Run it with:
 ansible-playbook -i inventory.ini install.yml
 ```
 
-Interpretation:
+How to read it:
 
 - `- name: Ensure Nginx is installed` is the **task name** (part 1).
-- `ansible.builtin.apt` is the **module** selected by that task (part 2).
-- `name`, `state`, and `update_cache` are **module arguments** (part 2).
-- `become: true` is a **play setting** enabling privilege escalation, typically `sudo` (part 3, inherited by the task).
+- `ansible.builtin.apt` is the **module** the task uses (part 2).
+- `name`, `state` and `update_cache` are the module's **settings** (part 2).
+- `become: true` is a **play setting** that runs things as root, usually with `sudo` (part 3, passed down to the task).
 
 ## 6. Easily confused pairs
 
@@ -131,12 +131,12 @@ Interpretation:
 |---|---|
 | `name:` on a task / `name:` under `package:` | a label (1) / the package name (2) |
 | `check_mode: true` on a task / `check_mode` in the docs | a keyword (3) / an attribute (4) |
-| `register` / `set_fact` | a keyword that saves a task result / a module that creates variables |
+| `register` / `set_fact` | a keyword that saves a task's result / a module that creates variables |
 | `when` / `assert` | a keyword that skips a task / a module that fails when its test is false |
 | `until` + `retries` / `wait_for` | keywords that repeat a task / a module that waits for a port or file |
-| `tags:` / `--tags` | marks tasks in YAML / selects the marked tasks on the command line |
-| `notify:` / `handlers:` | names a handler / where that handler is declared |
+| `tags:` / `--tags` | labels tasks in YAML / picks the labelled tasks on the command line |
+| `notify:` / `handlers:` | names a handler / where that handler is written |
 
-**Indentation decides:** parameters sit *under* the module, keywords line up *with* it.
+**Indentation tells you which is which:** parameters sit *under* the module, keywords line up *with* it.
 
 See [Ansible — Working with playbooks](https://docs.ansible.com/ansible/latest/playbook_guide/index.html).

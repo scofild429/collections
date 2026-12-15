@@ -1,49 +1,49 @@
 ---
-title: "VI-G-20 上线检查清单"
+title: "VI-G-19 上线检查清单"
 unlisted: true
 permalink: ldap/ldap_go_live_checklist_zh
 ---
 
-[[ldap-go-live-checklist_en|VI-G-20 English]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_zh|VI-G-01 LDAP 总览]]
+[[ldap-go-live-checklist_en|VI-G-19 English]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_zh|VI-G-01 LDAP 总览]]
 
-LDAP 集成上线前，逐条核对这些坑。它们分成三类：认证、目录数据和运维。每一行写明会出什么问题、怎样避免，并链接到详细说明所在的章节。三张表的编号连续，评审时可以直接说“第几条”。
+一个用 LDAP 登录的应用上线之前，把这些坑一个个过一遍。它们分成三组：登录、目录数据和日常运行。每一行写明会出什么问题、怎样避免，并链接到完整解释所在的章节。三张表的编号是连着的，评审时可以直接说第几条。
 
 ## 1. 认证相关
 
 | # | 坑 | 会出什么问题 | 怎么做 | 细节 |
 |---|---|---|---|---|
-| 1 | 空密码能登录 | 未认证绑定被服务器当成成功 | Bind 之前拒绝空密码 | [[ldap-security_zh#3. 空密码陷阱\|VI-G-10 安全 §3]] |
-| 2 | 过滤器注入 | 用户名不转义，通配符和括号会改写查询 | 用库的转义函数，并要求结果恰好 1 条 | [[ldap-search-filters_zh#4. 过滤器注入\|VI-G-15 搜索过滤器 §4]] |
-| 3 | 明文传密码 | 在 389 端口上直接简单绑定，密码明文过网 | 用 LDAPS 或 StartTLS | [[ldap-security_zh#4. 传输加密\|VI-G-10 安全 §4]] |
-| 4 | 不校验证书 | 等于没加密，中间人可以冒充 LDAP 服务器收集密码。Python ldap3 默认就不校验 | 显式打开证书校验 | [[ldap-security_zh#4. 传输加密\|VI-G-10 安全 §4]] |
-| 5 | 错误提示太细 | 分开提示“用户不存在”和“密码错误”，等于公开谁在公司 | 对外统一提示，细节写日志，日志里不能有密码 | [[ldap-operations-and-search_zh#6. AD 的错误细节\|VI-G-14 操作与搜索 §6]] |
+| 1 | 空密码能登录 | 服务器把不带密码的登录（未认证绑定）当成成功 | Bind 之前就拒绝空密码 | [[ldap-security_zh#3. 空密码陷阱\|VI-G-10 安全 §3]] |
+| 2 | 过滤器注入 | 特殊字符没有被处理掉（转义）时，用户名里输入的通配符和括号会改变查询 | 用库的转义函数，并要求恰好一个结果 | [[ldap-search-filters_zh#4. 过滤器注入\|VI-G-14 搜索过滤器 §4]] |
+| 3 | 密码明着传 | 直接在 389 端口上简单绑定，密码不加密就在网络上传 | 用 LDAPS 或 StartTLS | [[ldap-security_zh#4. 传输加密\|VI-G-10 安全 §4]] |
+| 4 | 不检查证书 | 和不加密一样：中间的人可以冒充 LDAP 服务器收集密码。Python 的 ldap3 默认不检查 | 自己把检查打开 | [[ldap-security_zh#4. 传输加密\|VI-G-10 安全 §4]] |
+| 5 | 错误信息说得太多 | “没有这个用户”和“密码错误”说得不一样，就暴露了谁在这家公司工作 | 给用户看同一条信息；细节写进日志，日志里永远不要有密码 | [[ldap-operations-and-search_zh#6. AD 的错误细节\|VI-G-13 操作与搜索 §6]] |
 
 ## 2. 目录数据相关
 
 | # | 坑 | 会出什么问题 | 怎么做 | 细节 |
 |---|---|---|---|---|
-| 6 | 拿 DN 或用户名当主键 | 改名、调部门后变成“新用户”，或者和别人的历史数据串在一起 | 用 `entryUUID` 或 `objectGUID` | [[ldap-users-and-groups_zh#7. 用户的永久 ID\|VI-G-16 用户与组 §7]] |
-| 7 | 只查直接组 | 公司在用嵌套组时，权限会算少 | 先确认，再决定要不要递归 | [[ldap-users-and-groups_zh#5. 嵌套组\|VI-G-16 用户与组 §5]] |
-| 8 | 忘了 AD 的主要组 | Domain Users 不出现在 `memberOf` 里，按它授权会落空 | 不要拿 Domain Users 做授权 | [[ldap-users-and-groups_zh#6. AD 的主要组陷阱\|VI-G-16 用户与组 §6]] |
-| 9 | 结果不全 | 超过 500 或 1000 条会被截断 | 全量读取用分页 | [[ldap-operations-and-search_zh#4. 返回上限与分页\|VI-G-14 操作与搜索 §4]] |
-| 10 | 用字符串比较 DN | 大小写、空格、转义写法不同，就被判成两个人 | 先规范化，或者改比永久 ID | [[ldap-data-model_zh#5. DN 的几条规矩\|VI-G-13 数据模型 §5]] |
-| 11 | 当成单值处理 | `mail`、`memberOf` 等都可能有多个值 | 把每个属性都按列表处理 | [[ldap-data-model_zh#2. 属性\|VI-G-13 数据模型 §2]] |
-| 12 | 特殊格式 | 不是纯文本的值被读错（见下表） | 逐种格式显式解码 | 见下表 |
+| 6 | 用 DN 或用户名当记录的主键 | 改名或调到别的部门后，这个人成了“新用户”，或者和别人的历史混在一起 | 用 `entryUUID` 或 `objectGUID` | [[ldap-users-and-groups_zh#7. 用户的永久 ID\|VI-G-15 用户与组 §7]] |
+| 7 | 只查直接所在的组 | 公司把组放进组里时，人们拿到的权限比该有的少 | 先弄清楚，再决定要不要顺着组一路往下查 | [[ldap-users-and-groups_zh#5. 嵌套组\|VI-G-15 用户与组 §5]] |
+| 8 | 忘了 AD 的主要组 | Domain Users 不出现在 `memberOf` 里，所以通过它给的权限永远不生效 | 别通过 Domain Users 给权限 | [[ldap-users-and-groups_zh#6. AD 的主要组陷阱\|VI-G-15 用户与组 §6]] |
+| 9 | 结果被截短 | 超过 500 或 1000 条的部分被截掉 | 需要全部时分页读 | [[ldap-operations-and-search_zh#4. 返回上限与分页\|VI-G-13 操作与搜索 §4]] |
+| 10 | 把 DN 当普通文字比较 | 大小写、空格或转义写法不同，让一个人看起来像两个人 | 先整理成标准形式，或者改比永久 ID | [[ldap-data-model_zh#5. DN 的几条规矩\|VI-G-12 数据模型 §5]] |
+| 11 | 当成只有一个值 | `mail`、`memberOf` 和许多别的属性都可以有好几个值 | 把每个属性都当成列表 | [[ldap-data-model_zh#2. 属性\|VI-G-12 数据模型 §2]] |
+| 12 | 特殊格式 | 不是纯文本的值被读错（见下表） | 每种格式都专门解码 | 见下表 |
 
-第 12 条说的特殊格式：
+第 12 条背后的特殊格式：
 
 | 格式 | 出现在哪里 | 细节 |
 |---|---|---|
-| 二进制 | `objectGUID`、`objectSid` | [[ldap-users-and-groups_zh#7. 用户的永久 ID\|VI-G-16 用户与组 §7]] |
+| 二进制 | `objectGUID`、`objectSid` | [[ldap-users-and-groups_zh#7. 用户的永久 ID\|VI-G-15 用户与组 §7]] |
 | GeneralizedTime，如 `20261209083000.0Z` | AD 的两种时间格式之一 | |
-| 从 1601 年起算的 100 纳秒计数 | AD 的另一种时间格式，如 `pwdLastSet`、`accountExpires` | [[ldap-users-and-groups_zh#8. 账号状态\|VI-G-16 用户与组 §8]] |
-| Base64 | LDIF 里的非 ASCII 值 | [[ldap-data-model_zh#6. LDIF\|VI-G-13 数据模型 §6]] |
+| 从 1601 年起数的 100 纳秒步数 | AD 的另一种时间格式，`pwdLastSet` 和 `accountExpires` 用它 | [[ldap-users-and-groups_zh#8. 账号状态\|VI-G-15 用户与组 §8]] |
+| Base64 | LDIF 里含有普通英文以外字符（非 ASCII）的值 | [[ldap-data-model_zh#6. LDIF\|VI-G-12 数据模型 §6]] |
 
 ## 3. 运维相关
 
 | # | 坑 | 会出什么问题 | 怎么做 | 细节 |
 |---|---|---|---|---|
-| 13 | 不设超时 | LDAP 一卡，登录接口跟着全部挂住 | 设置连接超时和操作超时 | [[ldap-app-integration_zh#6. 连接与运维\|VI-G-17 接入应用 §6]] |
-| 14 | 登录接口不限流 | 被人撞库时，真实员工的账号被锁住 | 按 IP 和用户名限流 | [[ldap-app-integration_zh#6. 连接与运维\|VI-G-17 接入应用 §6]] |
-| 15 | 离职员工的会话还活着 | 账号禁用后，已有的会话仍然有效 | 会话有效期加定时同步 | [[ldap-app-integration_zh#5. 账号生命周期\|VI-G-17 接入应用 §5]] |
-| 16 | 拿个人账号当服务账号 | 人一走，应用就登录不了 | 申请专用账号，约定密码轮换流程 | [[ldap-app-integration_zh#2. 先搜索再绑定的登录流程\|VI-G-17 接入应用 §2]] |
+| 13 | 没有时间上限 | LDAP 一卡住，登录页就跟着挂住 | 给连接和每个操作都设时间上限 | [[ldap-app-integration_zh#6. 连接与运维\|VI-G-16 接入应用 §6]] |
+| 14 | 不限制登录次数 | 攻击者成批试偷来的密码（撞库，credential stuffing）时，真正员工的账号被锁住 | 按 IP 地址和按用户名限制尝试次数 | [[ldap-app-integration_zh#6. 连接与运维\|VI-G-16 接入应用 §6]] |
+| 15 | 离职的人还登录着 | 停用账号并不会结束已有的会话 | 限制会话能持续多久，并定时同步 | [[ldap-app-integration_zh#5. 账号生命周期\|VI-G-16 接入应用 §5]] |
+| 16 | 拿某个人自己的账号当服务账号 | 这个人一离职，应用就登录不了了 | 申请一个专用账号，并约定它的密码怎样更换 | [[ldap-app-integration_zh#2. 先搜索再绑定的登录流程\|VI-G-16 接入应用 §2]] |

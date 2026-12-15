@@ -5,24 +5,24 @@ permalink: infra/ansible/ansible_modules_en
 
 [[ansible-modules_zh|III-A-05 中文版]] · [[infrastructure/ansible/index|III-A Ansible]] · [[ansible-overview_en|III-A-01 Ansible Overview]]
 
-A module is the unit that does the work: install a package, render a file, restart a service. Every task calls exactly one. This note covers how modules are named, the built-in modules grouped by job, the dozen worth learning first, how to read a module's documentation with `ansible-doc`, and the ATTRIBUTES section that says which features a module supports. It follows panels F, G and H on page 2 of the poster and the attribute table in panel D.
+A **module** is the piece that does the actual work: install a package, write a file from a template, restart a service. Think of modules as the tools in Ansible's toolbox; every task picks exactly one. This page covers how modules are named, the built-in ones grouped by job, the dozen worth learning first, how to read a module's help with `ansible-doc` and the ATTRIBUTES section that says what a module can and can't do. It follows panels F, G and H on page 2 of the poster and the attribute table in panel D.
 
 ![III-A-07 Panels F–H of the poster: modules, high-value modules and ansible-doc](ansible_summary_a3_page2.svg)
 
 ## 1. What a module is
 
-A **module** performs a particular operation; Ansible runs it as part of a **task** ([[ansible-playbook-anatomy_en#3. The four-part model|III-A-04 part 2, the operation]]). Examples:
+A **module** does one particular job; Ansible runs it as part of a **task** ([[ansible-playbook-anatomy_en#3. The four-part model|III-A-04 part 2, the operation]]). Examples:
 
 | Module (FQCN) | Purpose | Source |
 |---|---|---|
 | `ansible.builtin.apt` | Install or remove packages on Debian/Ubuntu | Built in with `ansible-core` |
-| `ansible.builtin.copy` | Copy content/files to managed nodes | Built in with `ansible-core` |
-| `ansible.builtin.template` | Render Jinja2 templates | Built in with `ansible-core` |
+| `ansible.builtin.copy` | Copy files or text to the managed machines | Built in with `ansible-core` |
+| `ansible.builtin.template` | Fill in Jinja2 templates and write the result | Built in with `ansible-core` |
 | `ansible.builtin.service` | Manage services | Built in with `ansible-core` |
 | `community.general.ufw` | Manage UFW firewall rules | `community.general` collection |
 | `ansible.posix.firewalld` | Manage firewalld | `ansible.posix` collection |
 
-On the managed node a module compares the current state with the wanted state, changes only what differs and returns JSON ([[ansible-play-execution-and-results_en#6. Idempotency|III-A-06 idempotency]]).
+On the managed machine, a module compares how things are with how they should be, changes only what's different and reports back in JSON ([[ansible-play-execution-and-results_en#6. Idempotency|III-A-06 idempotency]]).
 
 ## 2. Fully qualified collection names
 
@@ -41,11 +41,11 @@ ansible.builtin.apt
    └─────────────── namespace
 ```
 
-You might see the short name `apt:` instead of `ansible.builtin.apt:`. Both can work, but **FQCNs are preferred in reusable projects**, particularly when third-party collections could define similarly named modules. The FQCN is also the name you give to `ansible-doc`. How short names are resolved is in [[ansible-collections_en#4. Name resolution: FQCN or collections keyword|III-A-12 name resolution]].
+You might see the short name `apt:` instead of `ansible.builtin.apt:`. Both can work, but **use the full name (FQCN) in projects you'll reuse**, especially when collections from other people might have modules with similar names. The FQCN is also the name you give to `ansible-doc`. How Ansible works out what a short name means is in [[ansible-collections_en#4. Name resolution: FQCN or collections keyword|III-A-12 name resolution]].
 
 ## 3. The built-in modules by category
 
-Panel F groups the 70 modules of `ansible.builtin` (shown without the `ansible.builtin.` prefix). **Bold** = learn first; `*` = deprecated.
+Panel F groups the 70 modules of `ansible.builtin` (shown without the `ansible.builtin.` prefix). **Bold** = learn these first; `*` = on its way out (deprecated).
 
 | Category | Count | Modules |
 |---|---:|---|
@@ -57,11 +57,11 @@ Panel F groups the 70 modules of `ansible.builtin` (shown without the `ansible.b
 | Composition | 5 | import_playbook, import_tasks, include_tasks, import_role, include_role |
 | Web and APIs | 1 | **uri** |
 
-Count yours: `ansible-doc -t module -l | grep -c '^ansible\.builtin\.'`
+Count the ones you have: `ansible-doc -t module -l | grep -c '^ansible\.builtin\.'`
 
 ## 4. High-value modules
 
-Panel G: the goal, the module, and the parameters you will set most often.
+Panel G: what you want to do, the module for it and the parameters you'll set most often.
 
 | Goal | Module | Key parameters |
 |---|---|---|
@@ -88,7 +88,7 @@ Panel G: the goal, the module, and the parameters you will set most often.
 
 ## 5. command or shell
 
-Prefer `command`. Use `shell` only for pipes, redirects or globbing. Neither is idempotent on its own: add `creates:` / `removes:` or `changed_when:`. A dedicated module is almost always the better choice.
+Use `command` by default. Only use `shell` when you need shell features: pipes (`|`), redirects (`>`) or wildcards (`*`). Neither one knows whether its work is already done, so each run reports a change; add `creates:` / `removes:` or `changed_when:`. A module made for the job is almost always the better choice.
 
 ## 6. Reading module docs with ansible-doc
 
@@ -96,40 +96,40 @@ Panel H:
 
 | Command | Shows |
 |---|---|
-| `ansible-doc -t module -l` | every installed module |
+| `ansible-doc -t module -l` | every module you have installed |
 | `ansible-doc ansible.builtin.package` | the full page; `/` searches, `q` quits |
-| `ansible-doc -s FQCN` | parameters as a YAML snippet |
-| `ansible-doc -j FQCN` | the same documentation as JSON |
+| `ansible-doc -s FQCN` | the parameters as a ready-to-paste YAML snippet |
+| `ansible-doc -j FQCN` | the same help as JSON |
 | `ansible-doc -t keyword register` | a playbook keyword, not a module |
-| `ansible-doc -t lookup -l` | other plugin types: `lookup`, `filter`, `test` … |
+| `ansible-doc -t lookup -l` | other kinds of plugin: `lookup`, `filter`, `test` … |
 
-The sections of a module page, and the question each answers:
+The sections of a module's page, and the question each answers:
 
 | Section | Question |
 |---|---|
 | SYNOPSIS | What does the module do? |
-| REQUIREMENTS | What must already exist on the controller or the target? |
-| PARAMETERS (OPTIONS) | Which inputs? Per parameter read `type`, `required`, `default`, `choices`, `aliases`, `elements` |
-| ATTRIBUTES | Which capabilities (part 4)? Check mode, diff, async, platform |
-| NOTES | Which caveats? Version and platform limits |
+| REQUIREMENTS | What has to be installed already, on the control machine or the target? |
+| PARAMETERS (OPTIONS) | Which inputs? For each, read `type`, `required`, `default`, `choices`, `aliases`, `elements` |
+| ATTRIBUTES | What can it do (part 4)? Check mode, diff, async, platform |
+| NOTES | What to watch out for? Version and platform limits |
 | EXAMPLES | What does working YAML look like? |
 | RETURN VALUES | Which fields can I read after `register`? |
 
-Never assume two modules share a parameter because its name looks familiar.
+Never assume two modules handle a parameter the same way just because the name looks familiar.
 
 ## 7. Attributes: what a module supports
 
-Attributes are **capabilities you read, not YAML you write** (part 4 of the [[ansible-playbook-anatomy_en#3. The four-part model|III-A-04 four-part model]]). Panel D shows them for `ansible.builtin.package`:
+Attributes are **things you read about a module, not YAML you write** (part 4 of the [[ansible-playbook-anatomy_en#3. The four-part model|III-A-04 four-part model]]). Panel D shows them for `ansible.builtin.package`:
 
 | Attribute in the docs | Support for `package` | How you use the feature (part 3) |
 |---|---|---|
-| `check_mode` | N/A: decided by the backend (`apt`, `dnf` … support it) | CLI `--check`, or task keyword `check_mode: true` |
-| `diff_mode` | N/A: decided by the backend | CLI `--diff`, or task keyword `diff: true` |
+| `check_mode` | N/A: depends on the package tool underneath (`apt`, `dnf` … support it) | `--check` on the command line, or the task keyword `check_mode: true` |
+| `diff_mode` | N/A: depends on the package tool underneath | `--diff` on the command line, or the task keyword `diff: true` |
 | `async` | full | task keywords `async:` and `poll:` |
-| `action` | full: a controller-side action plugin exists | automatic, nothing to write |
-| `bypass_host_loop` | none: it runs once per host, as usual | not the same thing as `run_once` |
-| `platform` | all, limited by the package manager found | target the right hosts: inventory groups, `when` on facts |
+| `action` | full: part of it runs on the control machine | happens by itself, nothing to write |
+| `bypass_host_loop` | none: it runs once per machine, as usual | not the same thing as `run_once` |
+| `platform` | all, as far as the package tool it finds allows | aim at the right machines: inventory groups, `when` on facts |
 
-Support levels: **full** supported · **partial** supported with limits · **none** unsupported · **N/A** no simple yes or no: read the description.
+Support levels: **full** yes · **partial** yes, with limits · **none** no · **N/A** no simple yes or no; read the description.
 
 See [Ansible — Module index](https://docs.ansible.com/ansible/latest/collections/index_module.html).

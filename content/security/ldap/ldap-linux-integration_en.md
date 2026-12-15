@@ -1,15 +1,15 @@
 ---
-title: "VI-G-25 Linux and LDAP"
+title: "VI-G-24 Linux and LDAP"
 permalink: ldap/ldap_linux_integration_en
 ---
 
-[[ldap-linux-integration_zh|VI-G-25 中文版]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_en|VI-G-01 LDAP Overview]]
+[[ldap-linux-integration_zh|VI-G-24 中文版]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_en|VI-G-01 LDAP Overview]]
 
-A Linux server can take its accounts, groups, sudo rules and SSH keys from the same directory that serves Windows. This note shows the attributes a user entry needs for Linux, how sudo rules are stored in the directory, what SSSD does, how to configure it, and how to check that it works. How Unix accounts moved from NIS to LDAP and SSSD is told in [[ldap-history_en#5. Unix and Linux accounts from NIS to SSSD|VI-G-03 History §5]].
+A Linux server can get its user accounts, groups, sudo rules and SSH keys from the same directory that Windows computers use, so people have one account everywhere. This page shows what a user entry needs for Linux, how sudo rules are stored in the directory, what **SSSD** does, how to set it up, and how to check that it works. How Unix accounts moved from NIS to LDAP and SSSD is told in [[ldap-history_en#5. Unix and Linux accounts from NIS to SSSD|VI-G-03 History §5]].
 
 ## 1. POSIX attributes on the user entry
 
-The same entry can serve Windows and Linux at once. Add the classes `posixAccount` (RFC 2307) and `ldapPublicKey` to the user entry, and Linux gets everything it needs for a login:
+The same entry can serve Windows and Linux at once. Add the classes `posixAccount` (RFC 2307) and `ldapPublicKey` to the user entry, and Linux gets everything it needs to let the person log in:
 
 ```text
 dn: uid=zhangsan,ou=People,dc=example,dc=com
@@ -28,15 +28,15 @@ sshPublicKey: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKq… zhangsan@laptop
 
 | Attribute | Used for |
 |---|---|
-| `uidNumber`, `gidNumber` | The numeric user ID and primary group ID |
-| `homeDirectory`, `loginShell` | The home directory and the shell |
-| `sshPublicKey` | The SSH public key. sshd reads it through `AuthorizedKeysCommand` together with `sss_ssh_authorizedkeys` |
+| `uidNumber`, `gidNumber` | The user's ID number and main group ID number |
+| `homeDirectory`, `loginShell` | The home folder and the command-line program they get (shell) |
+| `sshPublicKey` | The SSH public key. The SSH server reads it through `AuthorizedKeysCommand` together with `sss_ssh_authorizedkeys` |
 
-Groups for Linux are usually `posixGroup` entries with a `gidNumber` ([[ldap-users-and-groups_en#4. Five kinds of group|VI-G-16 Users and Groups §4]]).
+Groups for Linux are usually `posixGroup` entries with a `gidNumber` ([[ldap-users-and-groups_en#4. Five kinds of group|VI-G-15 Users and Groups §4]]).
 
 ## 2. sudo rules in the directory
 
-sudo rules can live in the directory too. A `sudoRole` entry describes who may run which commands on which machines:
+sudo rules (who may run commands as administrator) can live in the directory too. A `sudoRole` entry says who may run which commands on which machines:
 
 ```text
 dn: cn=ops-restart,ou=SUDOers,dc=example,dc=com
@@ -56,7 +56,7 @@ sudoCommand: /usr/bin/systemctl restart *
 
 ## 3. What SSSD does
 
-Linux programs deal with accounts through two interfaces. NSS handles lookups, such as turning a user name into a UID. PAM handles verification, such as sshd checking a password. SSSD implements both interfaces, connects to LDAP, Kerberos or AD behind them, and caches the results locally, so users can still log in while the directory is unreachable.
+Linux programs deal with accounts through two doors. **NSS** handles lookups, such as turning a user name into a user ID number. **PAM** handles checks, such as the SSH server checking a password. SSSD sits behind both doors, talks to LDAP, Kerberos or AD, and keeps a local copy of the answers, so people can still log in while the directory can't be reached.
 
 ```mermaid
 flowchart LR
@@ -67,11 +67,11 @@ flowchart LR
   S --> B["LDAP, Kerberos or AD"]
 ```
 
-How NSS, PAM and SSSD answer each step of a login, how the cache and offline logins work, and what to check when a login is refused are explained for a FreeIPA domain in [[linux-identity-sssd-nss-pam_en|VI-I-01 Linux Identity: SSSD, NSS and PAM]].
+How NSS, PAM and SSSD answer each step of a login, how the local copy and offline logins work, and what to check when a login is refused are explained for a FreeIPA domain in [[linux-identity-sssd-nss-pam_en|VI-I-01 Linux Identity: SSSD, NSS and PAM]].
 
 ## 4. Configuring SSSD
 
-For AD, join the domain with `realm join`, and SSSD is configured with `id_provider = ad` automatically. For OpenLDAP or 389 DS, write the configuration by hand:
+For AD, join the domain with `realm join`, and SSSD gets set up with `id_provider = ad` by itself. For OpenLDAP or 389 DS, write the settings by hand:
 
 ```ini
 # /etc/sssd/sssd.conf, which must have permissions 600
@@ -95,9 +95,9 @@ cache_credentials = true
 
 | Setting | What it decides |
 |---|---|
-| `ldap_schema` | How group members are stored: `rfc2307` keeps user names in `memberUid`, `rfc2307bis` keeps DNs in `member` |
+| `ldap_schema` | How group members are stored: `rfc2307` keeps user names in `memberUid`, `rfc2307bis` keeps full entry names (DNs) in `member` |
 | `ldap_access_filter` | Who may log in: here only members of the linux-users group |
-| `cache_credentials` | Whether logins keep working from the cache while the directory is unreachable |
+| `cache_credentials` | Whether logins keep working from the local copy while the directory can't be reached |
 
 ## 5. Checking that it works
 

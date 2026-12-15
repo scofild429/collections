@@ -5,7 +5,7 @@ permalink: infra/ansible/ansible_play_execution_and_results_en
 
 [[ansible-play-execution-and-results_zh|III-A-06 中文版]] · [[infrastructure/ansible/index|III-A Ansible]] · [[ansible-overview_en|III-A-01 Ansible Overview]]
 
-What the engine does when you run a playbook: the order of the sections inside one play, when handlers run, how hosts are processed in parallel, the path one task takes on one host, and what the result states in the PLAY RECAP mean. It follows panel E of the poster. The structure being executed is described in [[ansible-playbook-anatomy_en|III-A-04 Playbook Anatomy]].
+This page explains what Ansible does when you run a playbook. It covers the order of the sections inside one play, when handlers run, how many machines are worked on at once, what happens to one task on one machine and what the results in the final PLAY RECAP mean. It follows panel E of the poster. The structure being executed is described in [[ansible-playbook-anatomy_en|III-A-04 Playbook Anatomy]].
 
 ![III-A-02 Panel E of the poster: a run, step by step](ansible_summary_a3_page1.svg)
 
@@ -27,27 +27,29 @@ The usual successful sequence is:
 5. Handlers notified by roles/tasks.
 6. `post_tasks`, then their notified handlers.
 
-Conditions, tags, failures, and duplicate-role rules affect what actually runs. This is a play structure, not a guarantee that every host completes every role before any host starts ordinary tasks: `serial` batches and the [execution strategy](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_strategies.html) matter (section 3). Because play-level `roles:` run before `tasks:`, use `include_role` or `import_role` inside `tasks:` when a role must run at a particular point ([[ansible-roles_en#3. Three ways to use a role|III-A-11 three ways to use a role]]). See [role execution order](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_reuse_roles.html#using-roles-at-the-play-level).
+Conditions, tags, failures and the rules for roles listed twice all affect what actually runs. This is the layout of a play. It doesn't promise that every machine finishes every role before any machine starts the ordinary tasks: `serial` batches and the [execution strategy](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_strategies.html) matter too (section 3). Because `roles:` at play level run before `tasks:`, use `include_role` or `import_role` inside `tasks:` when a role has to run at a particular point ([[ansible-roles_en#3. Three ways to use a role|III-A-11 three ways to use a role]]). See [role execution order](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_reuse_roles.html#using-roles-at-the-play-level).
 
 ## 2. Handlers
 
-- Handlers run at the **flush points** shown above, in the order they are **defined** (not the order they were notified), **once each**, however many tasks notified them.
+A **handler** is a task that only runs when something else asks for it (**notifies** it), typically "restart the service after its config file changed".
+
+- Handlers run at the points marked above (**flush points**), in the order they're **written** (not the order they were notified), and **only once each**, however many tasks notified them.
 - Only a task that reports **changed** notifies its handler.
-- Flush early with `ansible.builtin.meta: flush_handlers`.
-- If a host fails, its pending handlers do not run unless `force_handlers: true` ([[ansible-task-keywords-and-error-handling_en#3. Other failure controls|III-A-08 failure controls]]).
+- To run them earlier, use `ansible.builtin.meta: flush_handlers`.
+- If a machine fails, its waiting handlers don't run unless `force_handlers: true` ([[ansible-task-keywords-and-error-handling_en#3. Other failure controls|III-A-08 failure controls]]).
 
 ## 3. Strategy, serial and throttling
 
 | Setting | Effect |
 |---|---|
-| default `strategy: linear` | A task finishes on **all** hosts (5 forks at a time) before the next task starts |
-| `strategy: free` | Each host runs ahead at its own pace |
-| `serial: 2` | Runs the **whole play** on 2 hosts at a time (rolling update) |
-| `throttle` | Caps how many hosts run one task at once |
-| `run_once` | Runs a task on a single host for the whole batch |
-| forks (`-f 20`, `ansible.cfg`) | How many hosts are contacted in parallel |
+| default `strategy: linear` | A task finishes on **all** machines (5 at a time) before the next task starts |
+| `strategy: free` | Each machine goes ahead at its own speed |
+| `serial: 2` | Runs the **whole play** on 2 machines at a time (a rolling update) |
+| `throttle` | Limits how many machines run one task at the same time |
+| `run_once` | Runs a task on just one machine for the whole batch |
+| forks (`-f 20`, `ansible.cfg`) | How many machines Ansible talks to at the same time |
 
-A host that fails a task **leaves the play**; the other hosts carry on.
+A machine that fails a task **drops out of the play**; the others carry on.
 
 ## 4. One task on one host
 
@@ -72,11 +74,11 @@ The result states are also the PLAY RECAP counters:
 
 | State | Meaning |
 |---|---|
-| **ok** | Succeeded; the host was already in the wanted state |
-| **changed** | Succeeded and modified the host; this is what triggers `notify` |
-| **skipped** | Not run: `when` was false, or the module lacks check-mode support |
-| **failed** | Error; the host is dropped from the rest of the play |
-| **unreachable** | No connection: SSH, authentication or Python problem |
+| **ok** | Worked; the machine was already as wanted |
+| **changed** | Worked and changed the machine; this is what triggers `notify` |
+| **skipped** | Not run: `when` was false, or the module can't do a practice run (check mode) |
+| **failed** | Error; the machine is dropped from the rest of the play |
+| **unreachable** | Couldn't connect: a problem with SSH, logging in or Python |
 | **rescued** | A failure that a `rescue:` section caught |
 | **ignored** | A failure allowed by `ignore_errors: true` |
 
@@ -87,10 +89,10 @@ worker01 : ok=5  changed=2  unreachable=0  failed=0
 
 ## 6. Idempotency
 
-You describe the **wanted state**, and modules change only what differs, so a playbook is safe to run again. A healthy second run reports `changed=0`.
+**Idempotent** means doing it twice has the same effect as doing it once, like pressing a lift button that's already lit. You describe **how things should end up**, and modules only change what's different, so a playbook is safe to run again. A healthy second run reports `changed=0`.
 
-Modules are commonly designed to be idempotent: if the host already matches the requested state, repeated runs generally do not make unnecessary changes. This is a design goal, not a guarantee for every module or every command (`command` and `shell` always report changed unless you add `creates:`, `removes:` or `changed_when:`; see [[ansible-modules_en#5. command or shell|III-A-05 command or shell]]).
+Most modules are built this way: if the machine already looks the way you asked, running again changes nothing. That's a design goal, though, not a promise for every module or command (`command` and `shell` always report changed unless you add `creates:`, `removes:` or `changed_when:`; see [[ansible-modules_en#5. command or shell|III-A-05 command or shell]]).
 
 ## 7. Check mode and diff
 
-Check mode (`--check`) walks the same path, but modules only **predict**. Tasks whose module lacks check-mode support are skipped, and later tasks may depend on changes that were never made, so it is a **preview, not a proof**. `--diff` adds before and after text and can expose secrets. Whether a module supports check mode and diff is listed in its [[ansible-modules_en#7. Attributes: what a module supports|III-A-05 attributes]].
+Check mode (`--check`) goes through the same steps, but modules only **predict** what they would do. Tasks whose module can't predict are skipped, and later tasks may depend on changes that were never made. So it's a **preview, not a proof**. `--diff` adds the before and after text, which can reveal secrets. Whether a module supports check mode and diff is listed in its [[ansible-modules_en#7. Attributes: what a module supports|III-A-05 attributes]].

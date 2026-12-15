@@ -1,11 +1,11 @@
 ---
-title: "VI-G-27 SCIM Provisioning"
+title: "VI-G-26 SCIM Provisioning"
 permalink: ldap/ldap_provisioning_and_scim_en
 ---
 
-[[ldap-provisioning-and-scim_zh|VI-G-27 中文版]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_en|VI-G-01 LDAP Overview]]
+[[ldap-provisioning-and-scim_zh|VI-G-26 中文版]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_en|VI-G-01 LDAP Overview]]
 
-Accounts should flow from the HR system all the way to every SaaS application, so that joiners, movers and leavers are handled in one place. This note shows that flow, explains why LDAP and SCIM work in opposite directions, and gives example SCIM requests.
+When someone joins, changes jobs or leaves, their accounts should be created, changed or switched off everywhere at once, starting from the HR system and reaching every online service (SaaS) the company uses. This page shows that flow, explains why LDAP and **SCIM** work in opposite directions, and gives example SCIM requests.
 
 ## 1. From HR to every SaaS
 
@@ -17,11 +17,11 @@ flowchart LR
   IDP -- "SCIM" --> SAAS["Each SaaS application"]
 ```
 
-Joining, changing roles and leaving are best driven by the HR system. An identity management tool, such as the open-source midPoint or the commercial SailPoint, reads the HR data and creates accounts, adjusts groups and disables accounts in the directory. On the cloud and SaaS side, the IdP pushes those changes onward with SCIM, so when an employee leaves, their SaaS accounts are disabled promptly as well. A sample day with a new joiner is in [[ldap-use-cases_en#1. One employee's day|VI-G-21 Use Cases §1]].
+Joining, changing roles and leaving work best when the HR system drives them. An identity management tool, such as the open-source midPoint or the commercial SailPoint, reads the HR data and creates accounts, adjusts groups and switches off accounts in the directory. On the cloud side, the login service (the identity provider, **IdP**) passes those changes on with SCIM, so when an employee leaves, their online accounts are switched off quickly too. A sample day with a new joiner is in [[ldap-use-cases_en#1. One employee's day|VI-G-20 Use Cases §1]].
 
 ## 2. Pull versus push
 
-LDAP and SCIM work in opposite directions. With LDAP, the consumer comes and *pulls* the data. SCIM is a REST interface through which the identity source *pushes* changes to the other side.
+LDAP and SCIM work in opposite directions. With LDAP, the application comes and *pulls* the data, like checking a noticeboard. SCIM is a web interface (REST) through which the identity source *pushes* changes to the other side, like sending a letter.
 
 ```mermaid
 flowchart LR
@@ -35,9 +35,9 @@ flowchart LR
 
 | | LDAP | SCIM 2.0 |
 |---|---|---|
-| Who starts | The application that needs the data | The identity source |
+| Who starts it | The application that needs the data | The identity source |
 | Interface | The LDAP protocol | REST with JSON (RFC 7643, RFC 7644) |
-| When someone leaves | The next Bind fails, and a scheduled sync deactivates the local user ([[ldap-app-integration_en#5. Account lifecycle\|VI-G-17 App Integration §5]]) | The IdP sends a PATCH that sets `active` to false (§3) |
+| When someone leaves | Their next login check (Bind) fails, and a scheduled sync switches off the local user ([[ldap-app-integration_en#5. Account lifecycle\|VI-G-16 App Integration §5]]) | The IdP sends a PATCH that sets `active` to false (§3) |
 
 ## 3. A SCIM request
 

@@ -6,31 +6,31 @@ permalink: ai/ai_engineering/vector_search_and_vector_databases_zh
 
 [[vector-search-and-vector-databases_en|I-D-02 English]] · [[artificial-intelligence/semantic-search/index|I-D 语义检索]] · [[ai-engineering-overview_zh|I-C-01 AI 工程总览]]
 
-向量搜索按照存储条目的嵌入与查询嵌入的接近程度对条目排序。本篇讲解两个示例：一个 FAISS 电影推荐，一个带元数据过滤的 Milvus 集合；然后比较这些笔记中用到的几种存储方式，并列出常见向量搜索系统之间的区别。嵌入本身见 [[embeddings-and-semantic-similarity_zh|I-D-01 嵌入与语义相似度]]；自己运行 Milvus 和 Qdrant 见 [[milvus-labs_zh|I-E-01 Milvus 实验]] 和 [[qdrant-distributed-labs_zh|I-E-02 Qdrant 分布式实验]]。要在向量搜索之外加入精确的关键词匹配，见 [[hybrid-search-bm25-and-rrf_zh|I-D-03 混合检索]]。
+**向量搜索**（vector search）找出意思和一个问题最接近的那些存储条目。每个条目和问题都被变成向量（嵌入），再按条目的向量离问题的向量有多近来排序。这一篇走一遍两个例子：一个用 FAISS 做的电影推荐，以及一个还能按主题这类标签过滤的 Milvus 数据库。然后比较这些笔记存向量的几种方式，并列出常见的向量搜索系统有什么不同。嵌入本身见 [[embeddings-and-semantic-similarity_zh|I-D-01 嵌入与语义相似度]]。自己运行 Milvus 和 Qdrant 见 [[milvus-labs_zh|I-E-01 Milvus 实验]] 和 [[qdrant-distributed-labs_zh|I-E-02 Qdrant 分布式实验]]。要给向量搜索加上精确的关键词匹配，见 [[hybrid-search-bm25-and-rrf_zh|I-D-03 混合检索]]。
 
 ## 1. FAISS 电影推荐
 
-推荐示例把 `HuggingFaceEmbeddings` 与 LangChain community 中的 `FAISS` 向量存储封装结合起来。流程如下：
+**FAISS** 是一个快速找出最接近的向量的库。这个例子通过 LangChain 的 `FAISS` 封装来用它，由 `HuggingFaceEmbeddings` 把文字变成向量。步骤如下：
 
-1. 定义十部电影的片名和简介。
-2. 用 `FAISS.from_texts(texts=descriptions, embedding=model)` 对简介做嵌入。
-3. 用 `similarity_search(query, k=2)` 搜索。
-4. 把每个返回文档的 `page_content` 与原始简介比对，找回对应的片名。
+1. 写下十部电影的片名，以及每部的一句简介。
+2. 用 `FAISS.from_texts(texts=descriptions, embedding=model)` 把简介变成向量并存起来。
+3. 用 `similarity_search(query, k=2)` 找出最接近的两个。
+4. 在原来的简介列表里找到每个结果的 `page_content`，从而拿回电影的片名。
 
-片单包括 **Inception、The Matrix、Interstellar、The Dark Knight、Forrest Gump、Gladiator、The Shawshank Redemption、Titanic、Avatar 和 The Lord of the Rings**。它们的简介分别涉及梦境、模拟现实、太空旅行、道德冲突、个人经历、复仇、监狱与希望、爱情、外星世界和奇幻冒险。
+这些电影是 **Inception、The Matrix、Interstellar、The Dark Knight、Forrest Gump、Gladiator、The Shawshank Redemption、Titanic、Avatar 和 The Lord of the Rings**。它们的简介分别讲梦境、模拟出来的现实、太空旅行、道德冲突、一个人的一生、复仇、监狱与希望、爱情、外星世界和奇幻冒险。
 
-对于查询 `I want to see a romatic story`（“我想看一个浪漫的故事”；拼写错误来自原始查询），保存的输出打印出 **The Shawshank Redemption** 和 **Titanic**。
+对于问题 `I want to see a romatic story`（“我想看一个浪漫的故事”；拼写错误是原来就有的），保存下来的输出打印出 **The Shawshank Redemption** 和 **Titanic**。
 
 > [!note] 如何解读保存的结果
-> 打印循环按原片单的顺序输出，所以显示顺序并不代表搜索排名。这个输出也说明语义检索可能不完美：返回的候选不一定符合用户想要的类型。
+> 结果是按原来片单的顺序打印的，所以你看不出哪个排第一。这个输出也说明，按意思搜索并不完美：结果不一定符合用户心里想的那种电影。
 
-语义匹配不完美，并不能证明使用了近似最近邻搜索：FAISS 也支持精确索引。
+匹配得不好，并不能证明 FAISS 走了捷径。它可以近似地搜索（快，但可能漏掉真正最接近的那个），也可以精确地搜索；不管哪种，都是向量决定什么算“接近”。
 
-这个示例把片名和简介放在两个平行的列表中。把片名存进文档的元数据，可以让对应关系更明确，也不必再靠文本相等来找回片名。
+这个例子把片名和简介放在两个一一对应的列表里。把每个片名和它的简介存在一起（作为 **元数据**，metadata），对应关系就明确了，你也就不用再靠比对文字来找片名。
 
 ## 2. 带元数据过滤的 Milvus 搜索
 
-Milvus 示例在同样的“嵌入再搜索”模式上，加入了服务端的集合（collection）和结构化元数据。
+**Milvus** 是一个专门为向量打造的数据库。这个例子走的是同样的套路（先把文字变成向量，再搜索），但把数据存在 Milvus 服务器上的一个 **集合**（collection，大致相当于一张表）里，并给每条记录加上标签。
 
 | 设置 | 示例中的值 |
 |---|---|
@@ -42,48 +42,48 @@ Milvus 示例在同样的“嵌入再搜索”模式上，加入了服务端的�
 | 搜索结果上限 | 2 |
 | 返回字段 | `text`、`subject` |
 
-代码会在 `demo_collection` 已存在时先删除它，再重新创建。这让示例可以重复运行，代价是替换掉集合中原有的数据。
+如果 `demo_collection` 已经存在，代码会先删掉它再重新创建。这样例子每次运行结果都一样，但集合里原有的数据会丢掉。
 
-第一批数据是三段关于 AI 的创立和艾伦·图灵的历史文本。文档用 `encode_documents` 做嵌入；查询 "Who is Alan Turing?"（图灵是谁？）用 `encode_queries` 做嵌入。保存的结果返回：
+第一批数据是三段历史文字，讲 AI 是怎么开始的，以及艾伦·图灵。文档用 `encode_documents` 变成向量，问题 "Who is Alan Turing?"（图灵是谁？）用 `encode_queries` 变成向量。保存下来的结果是：
 
 - 图灵的出生地和成长经历，记录的 `distance` 约为 **0.5860**。
 - 图灵早期的 AI 研究，记录的 `distance` 约为 **0.5118**。
 
-第二批加入三段生物学文本，分别关于药物设计、分子性质预测和 DDR1。查询 "tell me AI related information"（告诉我与 AI 有关的信息）使用了这个过滤条件：
+第二批加入三段生物学文字，分别讲药物设计、预测分子的性质，以及 DDR1（一种蛋白质）。问题 "tell me AI related information"（告诉我与 AI 有关的信息）带着这个过滤条件，所以只允许生物学文字：
 
 ```python
 filter="subject == 'biology'"
 ```
 
-记录的结果包含分子性质和药物设计两段文本，记录值约为 **0.2703** 和 **0.1643**。过滤条件排除了历史文档。
+保存下来的结果是讲分子性质和药物设计的两段文字，记录的值约为 **0.2703** 和 **0.1643**。历史文字被过滤掉了，尽管它们讲的也是 AI。
 
-**关键关系：**向量相似度按语义给候选排序；元数据过滤决定哪些候选有资格参与排序。代码没有显式选择距离度量，所以不能仅凭字段名 `distance` 去跨系统解读分数的含义。
+**两者怎么配合：** 向量相似度按意思给候选排序，元数据过滤则一开始就决定哪些候选能参加。代码没有说用哪种距离度量，所以不要因为字段名都叫 `distance`，就拿不同系统的值来比较。
 
-示例中还有一段被注释掉的 Hugging Face 镜像配置，用于模型下载失败的情况；以及一段被注释掉的、用随机查询向量搜索的占位代码。随机向量可以测试搜索接口，但不包含文本查询的语义。
+这个例子还有两段被关掉（注释掉）的额外代码：一个设置，在正常下载失败时从 Hugging Face 镜像下载模型；以及一个用随机向量去搜索的测试。用随机向量检查搜索能不能跑起来是可以的，但它本身没有意义，所以结果也没有意义。
 
 ## 3. 比较这些笔记中的存储方式
 
 | 方式 | 演示的能力 | 示例的特点 |
 |---|---|---|
-| 直接使用 Sentence Transformer | 两两比较向量 | 不需要向量存储 |
-| FAISS 封装 | 在电影简介上做 top-k 搜索 | 简短的推荐流程 |
-| Milvus | 插入和搜索带元数据的记录 | 集合 schema 和按主题过滤 |
-| SQLite | 保存并重新读取嵌入的字节 | 手动序列化；数据库内没有相似度搜索（[[embeddings-in-sqlite_zh\|I-D-04 在 SQLite 中存储嵌入]]） |
+| 直接使用 Sentence Transformer | 一次比较两个向量 | 不需要存储 |
+| FAISS 封装 | 在电影简介里找出最接近的几个 | 一个简短的推荐程序 |
+| Milvus | 存储和搜索带标签的记录 | 定好的记录结构，以及按主题过滤 |
+| SQLite | 把向量当字节存起来再读回来 | 字节要你自己转换；数据库不能按相似度搜索（[[embeddings-in-sqlite_zh\|I-D-04 在 SQLite 中存储嵌入]]） |
 
 ## 4. 选择向量搜索系统
 
-“能否用于生产”并不是一个库是或否的属性。是否合适取决于工作负载、持久化、可用性、运维支持以及部署方式。
+“能不能用于生产”并不是一个库非是即否的属性。一个系统合不合适，取决于工作量多大、数据是否必须在重启后保留、你能接受多长的停机时间、谁来维护它，以及它是怎么部署的。
 
 | 系统 | 形态与持久化 | 元数据与扩展 | 实际限定 |
 |---|---|---|---|
-| FAISS | 相似度搜索库；索引可以序列化 | ID 和向量索引；文档和元数据由应用自己管理 | 有 CPU 和 GPU 实现；可以作为生产系统的一部分，但不是完整的数据库服务器 |
-| Chroma 本地模式 | 嵌入式；临时或持久化客户端 | 文档、向量、元数据、过滤 | 适合本地应用；是否持久化取决于所选客户端 |
-| Chroma 服务端 / 分布式 | 客户端-服务器模式和分布式模式 | 元数据与可扩展的服务部署 | Chroma 并不总是单节点；存在分布式架构和 Chroma Cloud |
-| Milvus Lite | 通过 PyMilvus 访问的本地数据库文件 | 向量增删改查和元数据过滤；较小规模的部署 | 并不只是没有元数据的向量引擎 |
-| Milvus Standalone | 单实例服务器加上必需的依赖组件 | 向量和标量数据；规模受限于单个实例 | 在容量和可用性满足要求时可以承担生产负载 |
-| Milvus Distributed | 分布在集群中的多个服务 | 服务端组件可水平扩展 | GPU 支持需要兼容的构建、索引和配置，不是开启“集群”模式就行 |
-| Qdrant | 单机或分布式数据库服务器；Python 客户端还提供本地模式 | payload 过滤、分片、副本 | 增加节点（peer）本身不会建立所需的副本，也不会重新平衡已有分片 |
+| FAISS | 你程序里的一个搜索库；它的索引可以存成文件 | 只有 ID 和向量；文档和标签由你的程序自己保管 | 能在 CPU 或 GPU 上跑；可以是真实系统的一部分，但它不是数据库服务器 |
+| Chroma 本地模式 | 在你的程序里运行；数据只放在内存里，或者存到磁盘上 | 文档、向量、标签、过滤 | 适合单机上的应用；数据是否保存，取决于你选的客户端 |
+| Chroma 服务端 / 分布式 | 单独的服务器，或者分散在好几台机器上 | 标签，以及一个能扩展的服务 | Chroma 并不总是单机；有分布式的设计和 Chroma Cloud |
+| Milvus Lite | 通过 PyMilvus 使用的一个本地数据库文件 | 增、查、改、删向量；按标签过滤；小规模部署 | 不只是一个向量引擎：它也能处理标签 |
+| Milvus Standalone | 一台服务器，加上它依赖的服务 | 向量和普通的值；受限于一台机器的能力 | 只要一台机器的容量够、你能接受它的停机时间，就能承担真实的工作 |
+| Milvus Distributed | 分散在一个集群里的好几个服务 | 通过加机器来扩展 | 用 GPU 需要支持 GPU 的版本、索引和设置，不是开个“集群”模式就行 |
+| Qdrant | 一个数据库服务器，单机或分散在好几台机器上；Python 客户端还有本地模式 | 按存储的标签（payload）过滤，把数据分成几块（**分片**），保留副本（**复制**） | 加机器本身不会建立副本，也不会把已有的分片挪过去 |
 
 来源：[FAISS](https://github.com/facebookresearch/faiss)、[Chroma 架构](https://docs.trychroma.com/reference/architecture/overview)、[Milvus 部署选项](https://milvus.io/docs/install-overview.md)、[Milvus Lite](https://milvus.io/docs/milvus_lite.md)、[Milvus GPU 安装](https://milvus.io/docs/install_cluster-helm-gpu.md)、[Qdrant 分布式部署](https://qdrant.tech/documentation/scaling/distributed_deployment/)。
 
-**PyMilvus 是客户端 SDK**，不是一种部署模式。在 `MilvusClient` 中传入本地文件名会选择 Milvus Lite；传入服务器 URI 则连接正在运行的服务器。Lite 和嵌入相关附加组件的安装要求，以所选版本的说明为准。
+**PyMilvus 是你用来和 Milvus 打交道的 Python 库**，不是一种运行 Milvus 的方式。给 `MilvusClient` 一个本地文件名，你得到的就是 Milvus Lite；给它一个服务器地址，它就连接一个正在运行的服务器。用 Lite 和额外的嵌入功能需要装什么，要查你所选版本的说明。

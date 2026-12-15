@@ -5,38 +5,38 @@ permalink: network/packet_delivery_en
 
 [[packet-delivery_zh|IV-C-05 中文版]] · [[networking/packet-delivery/index|IV-C Packet delivery]] · [[network-overview_en|IV-A-01 Networking Overview]]
 
-This note puts the routing table, the neighbor table and the switch's MAC table together and follows one packet from the application to the wire: once to a host on the same subnet, once to the first hop toward a remote destination. Each table has its own note; what happens after the first router is in [[ip-forwarding-hop-by-hop_en|IV-C-06 IP Forwarding Hop by Hop]]. Examples use the computer `192.168.1.100/24`, the local peer `192.168.1.20/24` and the gateway `192.168.1.1`.
+Sending one packet takes three lookups, in three different tables: the computer's route list (**routing table**), its list of neighbors' hardware addresses (**neighbor table**) and the switch's list of which device is behind which socket (**MAC table**). This page puts them together and follows one packet from the program to the wire: once to a computer on the same local network, and once to the first step toward a faraway destination. Each table has its own note; what happens after the first router is in [[ip-forwarding-hop-by-hop_en|IV-C-06 IP Forwarding Hop by Hop]]. Examples use the computer `192.168.1.100/24`, the local peer `192.168.1.20/24` and the gateway `192.168.1.1`.
 
 ## 1. Three questions, three tables
 
-To send an ordinary IPv4 unicast packet, a host or router answers three questions in turn, each from a different table:
+To send an ordinary IPv4 packet to one destination, a computer or router answers three questions in turn, each from a different table:
 
 | Question | Table | What it maps | Where it lives | Detail |
 |---|---|---|---|---|
-| Which Layer 3 path? Which interface and next hop? | Routing table | Destination IP prefix → interface / next hop | Hosts, routers | [[routing-tables-and-route-selection_en\|IV-C-01 Routing Tables]] |
-| Which Layer 2 address should the frame go to? | ARP / neighbor table | Next-hop IP → MAC | Hosts, routers | [[arp-and-neighbor-table_en\|IV-C-03 ARP]] |
-| Which switch port should the frame leave on? | MAC address table | VLAN + MAC → port | Switches | [[ethernet-switching-and-mac-tables_en\|IV-C-04 Ethernet Switching]] |
+| Which way (Layer 3)? Which connection and which next device? | Routing table | Destination IP range → connection / next hop | Computers, routers | [[routing-tables-and-route-selection_en\|IV-C-01 Routing Tables]] |
+| Which hardware address (Layer 2) should the frame go to? | ARP / neighbor table | Next-hop IP → MAC | Computers, routers | [[arp-and-neighbor-table_en\|IV-C-03 ARP]] |
+| Which switch socket (port) should the frame leave from? | MAC address table | VLAN + MAC → port | Switches | [[ethernet-switching-and-mac-tables_en\|IV-C-04 Ethernet Switching]] |
 
 ## 2. Delivering to a host on the same subnet
 
-Suppose the computer `192.168.1.100/24` and the peer `192.168.1.20/24` are in the same working VLAN, with ordinary connected routes:
+Say the computer `192.168.1.100/24` and its neighbor `192.168.1.20/24` are in the same working VLAN, with the usual connected routes:
 
-1. An application wants to reach `192.168.1.20`.
-2. The route lookup matches `192.168.1.0/24` and decides on direct delivery.
-3. The computer checks its neighbor table; without a usable entry, it uses ARP to get the MAC of `.20`.
-4. It builds the frame: destination IP `192.168.1.20`, destination MAC the peer's MAC.
-5. The switch forwards by destination MAC; the peer receives the frame and passes the data up its stack to the application.
+1. A program wants to reach `192.168.1.20`.
+2. The route lookup fits `192.168.1.0/24`, so the computer delivers directly.
+3. The computer checks its neighbor table; if there's no usable entry, it uses ARP to get the MAC of `.20`.
+4. It builds the frame: destination IP `192.168.1.20`, destination MAC the neighbor's MAC.
+5. The switch passes the frame on by destination MAC; the neighbor receives it and hands the data up to the program.
 
-No router is normally involved. Even if the frame passes through a LAN port of the home "router box", only the box's built-in switch may take part.
+Normally no router is involved. Even if the frame goes through a socket of the home "router box", only the switch built into the box takes part.
 
 ## 3. The first hop to a remote destination
 
-The same computer wants to reach `8.8.8.8`, which matches the default route:
+The same computer wants to reach `8.8.8.8`, which only fits the default route:
 
-1. The routing table selects `via 192.168.1.1`.
-2. The computer looks up the MAC of the gateway `192.168.1.1`, sending an ARP request if needed.
+1. The routing table picks `via 192.168.1.1`.
+2. The computer looks up the MAC of the gateway `192.168.1.1`, sending an ARP request if it needs to.
 3. It puts the packet into a frame addressed to the gateway's MAC.
-4. The switch or wireless access point delivers the frame to the gateway, which routes the packet onward.
+4. The switch or Wi-Fi access point delivers the frame to the gateway, which sends the packet on its way.
 
 The addresses on the first hop:
 
@@ -47,7 +47,7 @@ Ethernet Source MAC:   the computer's interface MAC
 Ethernet Dest MAC:     the default gateway's interface MAC
 ```
 
-**The IP address names the end-to-end destination; the MAC address names only the next hop on the current Layer 2 link.** Sending via the gateway does not change the destination IP to `192.168.1.1`. In short:
+**The IP address names the final destination; the MAC address names only the next device on the current local network.** It's like a letter: the address on the letter stays the same all the way, while each van only knows its next depot. Sending through the gateway doesn't change the destination IP to `192.168.1.1`. In short:
 
 ```text
 MAC → who receives it on this hop
@@ -71,7 +71,7 @@ flowchart TD
     H --> J[NIC transmits and the local network delivers]
 ```
 
-The chart leaves out error branches such as no matching route, failed ARP or a policy drop. It shows the normal order: **choose the route, then find the local next hop's MAC, then send the frame.** If the destination is a name rather than an IP, DNS comes first; see [[dns-and-name-resolution_en#1. Name resolution and routing are separate|IV-I-01 DNS, section 1]].
+The chart leaves out what happens when things go wrong, such as no route fitting, ARP getting no answer or a firewall dropping the packet. It shows the normal order: **choose the route, then find the next hop's MAC, then send the frame.** If the destination is a name rather than an IP address, the DNS lookup comes first; see [[dns-and-name-resolution_en#1. Name resolution and routing are separate|IV-I-01 DNS, section 1]].
 
 ## 5. Check yourself
 
@@ -82,12 +82,12 @@ The chart leaves out error branches such as no matching route, failed ARP or a p
 
 Answers:
 
-1. The MAC of `192.168.1.20`; the packet is delivered to it directly.
+1. The MAC of `192.168.1.20`; the packet goes to it directly.
 2. The MAC of the gateway `192.168.1.1`; the destination IP stays `8.8.8.8`.
 
 ### 5.2 Common misconceptions
 
-| Misconception | Better understanding |
+| Common mistake | What's actually true |
 |---|---|
-| "Hosts in the same IP subnet can always talk directly" | They also need a connected Layer 2 network, a working link and a policy that allows it |
-| "Sending via the gateway changes the destination IP to the gateway" | Only the destination MAC is the gateway's; the destination IP stays the final server |
+| "Computers in the same IP subnet can always talk directly" | They also need to be on the same connected local network, with a working link and rules that allow it |
+| "Sending through the gateway changes the destination IP to the gateway" | Only the destination MAC is the gateway's; the destination IP stays the final server |

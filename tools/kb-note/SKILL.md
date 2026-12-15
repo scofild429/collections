@@ -106,6 +106,10 @@ links must change. Mention any existing content you plan to remove and why.
 
 ### 5. Write the English note, then the Chinese note
 
+- Write English in the [voice](references/style.md#5-writing-english) of the style
+  guide: plain words a reader with no IT background can follow, "you" and
+  contractions, each term explained where it first matters, no AI or lecture tone.
+  Plain wording never changes the facts.
 - Follow `references/style.md`. Use the frontmatter `title`, language and topic
   links, a short intro, numbered `## N.` sections and `### N.M` subsections. Quartz
   renders the title as an H1. Avoid repeating it at the top of the Markdown body.
@@ -121,7 +125,9 @@ links must change. Mention any existing content you plan to remove and why.
 - After renaming a heading, fix inbound links in both languages.
 - For a bilingual pair, write `name_zh.md` as a faithful translation with the same section order, images
   and code. Translate comments, use `_zh` targets and Chinese heading text in links,
-  and set `unlisted: true` in the Chinese frontmatter.
+  and set `unlisted: true` in the Chinese frontmatter. Write it in the plain Chinese
+  [voice](references/style.md#6-writing-chinese): the same facts, explanations and
+  comparisons as the English, in short natural sentences with 你, without translation-ese.
 
 **Images.** Copy new images into the note's folder with a unique, descriptive name (check
 with `kb name`); prefer SVG. Embed each image in the note that explains it, and refer to its

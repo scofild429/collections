@@ -5,35 +5,35 @@ permalink: network/internet_routing_isps_as_and_bgp_en
 
 [[internet-routing-isps-as-and-bgp_zh|IV-D-03 中文版]] · [[networking/internet-access/index|IV-D Internet access]] · [[network-overview_en|IV-A-01 Networking Overview]]
 
-Once a packet leaves the home or company edge, it enters a provider's network and, usually, several other independently run networks. This note explains what happens inside the ISP, what autonomous systems and ASNs are, how BGP makes the world's networks reachable from each other, and why the Internet routes by prefix. How each router forwards a packet is in [[ip-forwarding-hop-by-hop_en|IV-C-06 IP Forwarding Hop by Hop]]; where public addresses come from is in [[public-ip-allocation_en|IV-D-01 Public IP Allocation]].
+No one runs the whole Internet. It's tens of thousands of separate networks, run by providers, companies and universities, that have agreed to pass each other's traffic. Once a packet leaves your home or office, it enters your provider's network and usually several others. This page explains what happens inside the Internet provider (ISP), what autonomous systems and their numbers (ASNs) are, how BGP lets all these networks find each other, and why the Internet routes by blocks of addresses (prefixes). How each router forwards a packet is in [[ip-forwarding-hop-by-hop_en|IV-C-06 IP Forwarding Hop by Hop]]; where public addresses come from is in [[public-ip-allocation_en|IV-D-01 Public IP Allocation]].
 
 ## 1. Inside the ISP
 
-The edge router hands the packet to the provider's network:
+Your router hands the packet to the provider's network:
 
 ```mermaid
 flowchart LR
     H["Home router"] --> A["ISP access router"] --> B["ISP backbone"] --> O["Other networks"] --> D["Destination data center"]
 ```
 
-An ISP runs many routers. They too forward hop by hop by destination address and forwarding table, and may eventually hand the packet to another provider, a cloud provider or a content provider.
+A provider runs many routers. They too pass the packet on one step at a time, by destination address and forwarding table, and may hand it to another provider, a cloud company or a content company (such as a video service).
 
 ## 2. Autonomous systems and ASNs
 
-No single organization controls the Internet; it is made of a large number of independently run networks connected to each other.
+No single organization controls the Internet; it's made of a huge number of separately run networks joined together.
 
 | Term | Meaning |
 |---|---|
-| AS (Autonomous System) | A set of networks under one administration with one routing policy. It may belong to an ISP, a cloud provider, a university, a large enterprise or a content provider |
-| ASN (Autonomous System Number) | Identifies an AS; BGP uses it to tell networks apart |
+| AS (Autonomous System) | A set of networks run by one organization with one set of routing rules. It may belong to an Internet provider, a cloud company, a university, a large company or a content company |
+| ASN (Autonomous System Number) | The number that identifies an AS; BGP uses it to tell networks apart |
 
-One organization can run several ASes; home users normally use their ISP's connection and do not run an AS themselves.
+One organization can run several ASes; home users just use their provider's connection and don't run an AS themselves.
 
 ## 3. BGP exchanges reachability
 
-BGP (Border Gateway Protocol) exchanges the reachability and path attributes of IP prefixes between autonomous systems; it can also distribute such routing information within an AS.
+BGP (Border Gateway Protocol) is how autonomous systems tell each other which blocks of IP addresses they can reach, and by which path. It can also share that information inside one AS.
 
-Conceptually, a network tells its neighbors: "these IP prefixes can be reached through me." The other networks choose paths according to their own policy and then build the routes used for forwarding. BGP does not guarantee that the chosen path is the shortest in geographic distance or latency. See [RFC 4271](https://www.rfc-editor.org/rfc/rfc4271).
+In effect, a network tells its neighbors: "you can reach these address blocks through me." The other networks pick paths according to their own rules (often business deals as much as distance) and then build the routes used for passing packets on. BGP doesn't promise that the chosen path is the shortest in distance or the quickest. See [RFC 4271](https://www.rfc-editor.org/rfc/rfc4271).
 
 ```mermaid
 flowchart LR
@@ -41,19 +41,19 @@ flowchart LR
     Y -->|"passes the route on, per its policy"| Z["ISP of the home user"]
 ```
 
-BGP learns routes; it is not a stop that packets pass through, and it is not consulted on the fly for each request. The difference between learning routes and forwarding packets is in [[ip-forwarding-hop-by-hop_en#4. Learning routes vs forwarding packets: RIB and FIB|IV-C-06 IP Forwarding, section 4]]. ISPs can also use other routing mechanisms internally, and not every router does the same BGP work.
+BGP is for learning routes. Packets don't pass "through" BGP, and it isn't asked anything for each request. The difference between learning routes and passing packets on is in [[ip-forwarding-hop-by-hop_en#4. Learning routes vs forwarding packets: RIB and FIB|IV-C-06 IP Forwarding, section 4]]. Providers can also use other routing methods inside their own network, and not every router does the same BGP work.
 
 ## 4. Why the Internet routes by prefix
 
-A router does not need a separate route for every address in a network. A single route for `8.8.8.0/24` can stand for the whole block instead of listing `8.8.8.1`, `8.8.8.2` and so on. This only illustrates prefix notation; it does not show live Internet routes.
+A router doesn't need a separate route for every address in a network. A single route for `8.8.8.0/24` can stand for the whole block instead of listing `8.8.8.1`, `8.8.8.2` and so on, just as a post sorter only needs to know the country, not every street. This only shows how prefixes are written; it isn't a real Internet route.
 
-That is the value of network addresses and prefixes ([[ipv4-subnetting-and-cidr_en#3. Network, host and broadcast addresses|IV-B-02 Subnetting, section 3]]): they organize huge numbers of destination addresses into manageable routing ranges. A host's connected `/24` route and the prefix routes of the Internet share the same basic idea and the same longest prefix match ([[routing-tables-and-route-selection_en#5. Longest prefix match|IV-C-01 Routing Tables, section 5]]).
+That's what network addresses and prefixes are good for ([[ipv4-subnetting-and-cidr_en#3. Network, host and broadcast addresses|IV-B-02 Subnetting, section 3]]): they group huge numbers of addresses into a manageable number of routes. Your computer's local `/24` route and the Internet's routes work on the same basic idea, with the same "most specific match wins" rule ([[routing-tables-and-route-selection_en#5. Longest prefix match|IV-C-01 Routing Tables, section 5]]).
 
 ## 5. Common misconceptions
 
-| Misconception | Better understanding |
+| Common mistake | What's actually true |
 |---|---|
-| "BGP is a stop every packet passes through" | BGP learns routes; packets are forwarded hop by hop using forwarding tables |
-| "BGP always picks the shortest or fastest path" | BGP chooses by policy and path attributes, with no guarantee on distance or latency |
+| "BGP is a stop every packet passes through" | BGP learns routes; packets are passed on step by step using forwarding tables |
+| "BGP always picks the shortest or fastest path" | BGP chooses by each network's rules and path details, with no promise about distance or speed |
 | "Internet routers remember every IP address" | Routes are organized by prefix; one route stands for a whole block of addresses |
-| "Someone controls the whole Internet" | It is many independently run ASes that exchange reachability with each other |
+| "Someone controls the whole Internet" | It's many separately run ASes telling each other what they can reach |

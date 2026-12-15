@@ -5,11 +5,11 @@ permalink: vlan/vlan_tagging_and_switch_ports_en
 
 [[vlan-tagging-and-switch-ports_zh|IV-G-03 中文版]] · [[networking/vlans/index|IV-G VLANs]]
 
-A VLAN is a separate Layer-2 network that shares switch hardware with other VLANs. This note explains where the 802.1Q tag sits, how a switch forwards frames per VLAN, why direct traffic needs the same VLAN *and* the same subnet, how the tag can differ from port to port, and what a switch configures versus what it learns. How a Linux host joins a VLAN is in [[netplan-vlan-interface_en|IV-G-05 Netplan VLAN Interface]]; how to test whether two hosts share a VLAN is in [[connecting-two-subnets_en#2. Test whether two subnets share Layer 2|IV-G-04 Connecting Two Subnets, section 2]]. The general concepts, what a VLAN is, how it differs from a subnet and how traffic is routed between VLANs, are in [[vlans-and-inter-vlan-routing_en|IV-G-01 VLANs and Inter-VLAN Routing]].
+A VLAN is a separate local network (Layer 2) that shares switch hardware with other VLANs. When a frame travels between switches, a small label, the **802.1Q tag**, says which VLAN it belongs to. This page explains where that tag sits, how a switch keeps each VLAN's frames apart, why direct traffic needs the same VLAN *and* the same subnet, how the tag can differ from cable to cable, and what a switch is told versus what it works out for itself. How a Linux host joins a VLAN is in [[netplan-vlan-interface_en|IV-G-05 Netplan VLAN Interface]]; how to test whether two hosts share a VLAN is in [[connecting-two-subnets_en#2. Test whether two subnets share Layer 2|IV-G-04 Connecting Two Subnets, section 2]]. The general ideas (what a VLAN is, how it differs from a subnet and how traffic is routed between VLANs) are in [[vlans-and-inter-vlan-routing_en|IV-G-01 VLANs and Inter-VLAN Routing]].
 
 ## 1. The tag is in the Ethernet frame
 
-**The tag is in the Ethernet frame, not in the IP packet.** IEEE 802.1Q inserts 4 bytes after the source MAC:
+**The tag is in the Ethernet frame, not in the IP packet.** The IEEE 802.1Q standard slips 4 bytes in after the sender's MAC:
 
 ```text
 Untagged:  | Dst MAC (6) | Src MAC (6) | EtherType (2) | IP packet ...                         | FCS (4) |
@@ -19,18 +19,18 @@ Tagged:    | Dst MAC (6) | Src MAC (6) | 0x8100 (2) | PCP 3b · DEI 1b · VID 12
 
 | Field | Size | Meaning |
 |---|---|---|
-| TPID `0x8100` | 16 bits | Marks the frame as 802.1Q-tagged |
+| TPID `0x8100` | 16 bits | Says "this frame has an 802.1Q tag" |
 | **PCP** | 3 bits | Priority (QoS) |
-| **DEI** | 1 bit | Marks frames that may be dropped first under congestion |
-| **VID** | 12 bits | The VLAN ID: 1 to 4094 (0 and 4095 are reserved). 3032 fits |
+| **DEI** | 1 bit | Marks frames that may be dropped first when there's a traffic jam |
+| **VID** | 12 bits | The VLAN number: 1 to 4094 (0 and 4095 are reserved). 3032 fits |
 
-- The **switch** reads the tag and the MACs. **Hosts and routers** read the IPs.
-- `tcpdump -e` shows the tag, e.g. `ethertype 802.1Q (0x8100) … vlan 3032, p 0, ethertype ARP`.
-- The IP packet rides *inside* the frame. VLAN and IP subnet are linked only by convention: one subnet per VLAN.
+- The **switch** reads the tag and the MACs. **Computers and routers** read the IP addresses.
+- `tcpdump -e` shows the tag, for example `ethertype 802.1Q (0x8100) … vlan 3032, p 0, ethertype ARP`.
+- The IP packet travels *inside* the frame. VLAN and IP subnet are only linked by habit: one subnet per VLAN.
 
 ## 2. How a switch forwards inside a VLAN
 
-**Inside a switch**, everything is kept separately per VLAN:
+**Inside a switch**, everything is kept separate for each VLAN:
 
 ```text
 MAC address table
@@ -42,33 +42,33 @@ VLAN   MAC                 Port
 
 For each incoming frame the switch:
 
-1. Determines the VLAN. On an **access port** it's the port's VLAN. On a **trunk** it's the tag, or the **native VLAN** if the frame is untagged.
-2. Looks up the destination MAC **only in that VLAN's table**, and forwards only to member ports of that VLAN.
-3. Floods broadcasts (ARP, DHCP Discover) **only within that VLAN**.
+1. Works out the VLAN. On an **access port** (a socket for one ordinary device) it's the port's own VLAN. On a **trunk** (a cable carrying several VLANs, usually between switches) it's the tag, or the **native VLAN** if the frame has no tag.
+2. Looks up the destination MAC **only in that VLAN's table**, and sends the frame only to ports in that VLAN.
+3. Copies broadcasts (ARP, DHCP Discover) **only within that VLAN**.
 
 Steps 2 and 3 are the ordinary learning, forwarding and flooding rules of [[ethernet-switching-and-mac-tables_en|IV-C-04 Ethernet Switching]], applied to one VLAN at a time.
 
-A VLAN therefore behaves like a **separate switch sharing the same hardware**. It can stretch across many switches, as long as the trunks between them carry its ID. **Different VLANs never see each other at Layer 2, on any switch.** They meet only at a router, often an SVI on a Layer 3 switch (see [[vlans-and-inter-vlan-routing_en#3. Routing between VLANs: L3 switches and SVIs|IV-G-01 VLANs and Inter-VLAN Routing, section 3]]).
+So a VLAN behaves like a **separate switch sharing the same hardware**. It can stretch across many switches, as long as the trunks between them carry its number. **Different VLANs never see each other's frames, on any switch.** They only meet at a router, often an SVI on a Layer 3 switch (see [[vlans-and-inter-vlan-routing_en#3. Routing between VLANs: L3 switches and SVIs|IV-G-01 VLANs and Inter-VLAN Routing, section 3]]).
 
 | Communication | Path | Firewall involved? |
 |---|---|---|
-| Same VLAN, same subnet | Directly through the switches | ❌ No |
+| Same VLAN, same subnet | Straight through the switches | ❌ No |
 | Different VLANs | Through the router (gateway) | ✅ Possibly |
 
 ## 3. Direct traffic needs the same VLAN and the same subnet
 
-**Direct communication needs two conditions at once:**
+**Talking directly needs two things at once:**
 
 | Layer | Condition | Who decides |
 |---|---|---|
-| L3 (IP) | Both IPs are in the same subnet | The host: "on-link → no gateway, send directly" (see [[multi-homed-route-selection_en#2. Longest prefix match\|IV-C-02 Route Selection, section 2]]) |
+| L3 (IP) | Both IP addresses are in the same subnet | The computer: "it's local → no gateway, send directly" (see [[multi-homed-route-selection_en#2. Longest prefix match\|IV-C-02 Route Selection, section 2]]) |
 | L2 (VLAN) | Both ports are in the same VLAN | The switch: "same VLAN → deliver the frame" |
 
-Same subnet but different VLANs means silence: an ARP request never reaches the other host. That was the `arping` failure at the very start of [[vlan3032-case-report_en#5.1 Diagnosis, steps 1 and 2|IV-G-02 the VLAN 3032 case]].
+Same subnet but different VLANs means silence: an ARP request never reaches the other computer. That was the `arping` failure at the very start of [[vlan3032-case-report_en#5.1 Diagnosis, steps 1 and 2|IV-G-02 the VLAN 3032 case]].
 
 ## 4. Each port carries the VLAN its own way
 
-**"Same VLAN" doesn't mean "same tag on every cable".** What two hosts share is VLAN **membership**. Each port carries the VLAN its own way, and the switches add and remove tags:
+**"Same VLAN" doesn't mean "the same tag on every cable".** What two computers share is **membership** of the VLAN. Each port carries the VLAN its own way, and the switches add and remove tags as needed:
 
 ```mermaid
 flowchart LR
@@ -77,28 +77,28 @@ flowchart LR
     SW1 -- "access port in VLAN 3032 (untagged)" --- S1["server 1"]
 ```
 
-*(Illustrative. Server 1's port type was not checked.)*
+*(An illustration. Server 1's port type wasn't checked.)*
 
 ## 5. Port membership is configured, not discovered
 
-**How does the switch know the VLANs?** It doesn't discover them. **The admin configures each port statically**:
+**How does the switch know the VLANs?** It doesn't find them out. **The admin sets each port up by hand**:
 
 | Port type | Configuration | Incoming frames are assigned to |
 |---|---|---|
-| Access | "this port is in VLAN 3032" | VLAN 3032 (frames arrive untagged) |
-| Trunk | "allowed: 30, 3032; native: 30" | The tag's VLAN, or the native VLAN if untagged |
+| Access | "this port is in VLAN 3032" | VLAN 3032 (frames arrive without a tag) |
+| Trunk | "allowed: 30, 3032; native: 30" | The tag's VLAN, or the native VLAN if there's no tag |
 
-A trunk with a native VLAN is how one cable can carry one network untagged and another VLAN tagged at the same time, as node01's port does in [[vlan3032-case-report_en#5.3 Isolating the fault, steps 7 to 10|IV-G-02 the case, step 7]].
+A trunk with a native VLAN is how one cable can carry one network without tags and another VLAN with tags at the same time, as node01's port does in [[vlan3032-case-report_en#5.3 Isolating the fault, steps 7 to 10|IV-G-02 the case, step 7]].
 
 ## 6. How switches learn MAC addresses
 
-What the switch **learns** automatically is MAC addresses, by the rule in [[ethernet-switching-and-mac-tables_en#1. Learning: source MAC to port|IV-C-04 Ethernet Switching, section 1]]. Across two switches and a trunk, the first contact between node01 and server 1 goes like this:
+What the switch **does** work out for itself is MAC addresses, by the rule in [[ethernet-switching-and-mac-tables_en#1. Learning: source MAC to port|IV-C-04 Ethernet Switching, section 1]]. Across two switches and a trunk, the first contact between node01 and server 1 goes like this:
 
 1. node01 doesn't know server 1's MAC, so it sends an ARP broadcast out of `vlan3032`, tagged 3032.
-2. Switch 2 floods it to its VLAN 3032 ports, including the uplink, and learns "node01's MAC: VLAN 3032, behind this port".
-3. Switch 1 receives it on the trunk, floods it to its VLAN 3032 ports (removing the tag on access ports), and learns node01's MAC behind the uplink.
+2. Switch 2 copies it to all its VLAN 3032 ports, including the cable to switch 1 (the **uplink**), and notes "node01's MAC: VLAN 3032, behind this port".
+3. Switch 1 receives it on the trunk, copies it to its VLAN 3032 ports (taking the tag off on access ports), and notes node01's MAC behind the uplink.
 4. Server 1 replies. The switches now know both MACs, so the reply goes only toward node01.
-5. From then on, frames go port-to-port with no flooding.
+5. From then on, frames go straight from port to port, without copying.
 
 ```mermaid
 sequenceDiagram
@@ -119,7 +119,7 @@ sequenceDiagram
 
 ## 7. Dynamic VLAN mechanisms
 
-Dynamic mechanisms exist, but in data-center and server networks VLAN membership is almost always static:
+Automatic methods exist, but in data-center and server networks VLAN membership is almost always set by hand:
 
-- **802.1X** with dynamic VLAN assignment: the switch puts a device into a VLAN after it authenticates.
-- **VTP** (Cisco) and **MVRP/GVRP**: these spread VLAN definitions between switches.
+- **802.1X** with automatic VLAN choice: the switch puts a device into a VLAN after it logs in.
+- **VTP** (Cisco) and **MVRP/GVRP**: these share VLAN definitions between switches.

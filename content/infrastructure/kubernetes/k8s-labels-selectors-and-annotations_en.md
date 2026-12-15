@@ -5,11 +5,11 @@ permalink: notes/kubernetes_and_docker/k8s_labels_selectors_and_annotations_en
 
 [[k8s-labels-selectors-and-annotations_zh|III-C-03 中文版]] · [[infrastructure/kubernetes/index|III-C Kubernetes]] · [[kubernetes-and-docker-overview_en|III-C-01 Kubernetes and Docker Overview]]
 
-Labels are how Kubernetes objects find each other: a Deployment finds its Pods, a Service finds its endpoints, a Pod finds suitable nodes. This note covers labels, the two selector styles and their operators, and annotations. Selecting **nodes** for a Pod is in [[k8s-scheduling-and-node-placement_en|III-C-08 Scheduling and Node Placement]].
+**Labels** are short name tags, like `app: web`, that you stick on Kubernetes objects. They're how objects find each other: a Deployment finds its Pods, a Service finds the Pods to send traffic to, and a Pod finds suitable machines (nodes). A **selector** is the search rule that picks objects by their labels. This page covers labels, the two styles of selector and their operators, and **annotations**, which are notes attached to objects. Selecting **nodes** for a Pod is in [[k8s-scheduling-and-node-placement_en|III-C-08 Scheduling and Node Placement]].
 
 ## 1. Labels
 
-Labels are key-value metadata used to group and select Kubernetes objects. They can be attached to Nodes, Pods, Services, and other objects; they are not limited to Pods. Containers are not independently selectable API objects.
+A label is a key and a value (`app: web`) used to group and pick out objects. You can put labels on Nodes, Pods, Services and other objects, not just Pods. Individual containers can't be picked by label, because Kubernetes doesn't treat them as separate objects.
 
 ```bash
 kubectl label node my-second-cluster-worker env=prod
@@ -22,13 +22,13 @@ kubectl get pods -l 'app=nginx,environment notin (development)'
 
 | Selector style | Used by |
 |---|---|
-| Simple equality-based map | Services, ReplicationControllers |
+| A simple list of labels that must match exactly | Services, ReplicationControllers |
 | `matchLabels` and/or `matchExpressions` | ReplicaSets, Deployments |
-| Generated automatically | Jobs (CronJobs create Jobs) |
+| Created for you | Jobs (CronJobs create Jobs) |
 
-Supported selector fields depend on the API resource.
+Which selector fields you can use depends on the kind of object.
 
-Deployment selector fragment, placed under `spec`:
+Part of a Deployment's selector, placed under `spec`:
 
 ```yaml
 selector:
@@ -44,26 +44,26 @@ selector:
       operator: DoesNotExist
 ```
 
-All requirements in this selector must match, and the Pod template labels must satisfy it. See [labels and selectors](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/).
+Every rule in this selector must match. The labels in the Deployment's Pod template must also fit the selector, or Kubernetes rejects it. See [labels and selectors](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/).
 
 ## 3. Selector operators
 
 | Operator | Takes `values`? | Matches |
 |---|---|---|
-| `In` | Yes | Label value belongs to the set |
-| `NotIn` | Yes | Label value is outside the set, **or the key is absent** |
-| `Exists` | No | Label key exists |
-| `DoesNotExist` | No | Label key is absent |
+| `In` | Yes | The label's value is one of the listed values |
+| `NotIn` | Yes | The label's value isn't in the list, **or the label is missing altogether** |
+| `Exists` | No | The label is there (any value) |
+| `DoesNotExist` | No | The label isn't there |
 
 Node affinity adds `Gt` and `Lt` ([[k8s-scheduling-and-node-placement_en#5. Node affinity|III-C-08 Scheduling §5]]).
 
 ## 4. Annotations
 
-Annotations store descriptive or tool-specific metadata.
+Annotations hold extra information about an object, such as a description or settings for some tool. Unlike labels, they aren't used to select anything.
 
 | Where | Applies to |
 |---|---|
 | `metadata.annotations` | The object itself |
-| `spec.template.metadata.annotations` | Pods created by a workload |
+| `spec.template.metadata.annotations` | The Pods a Deployment (or similar) creates |
 
-Changing a Deployment's Pod template triggers a rollout; changing only its top-level metadata does not ([[k8s-workloads-and-rollouts_en#2. When a Deployment creates a revision|III-C-05 Workloads §2]]).
+Changing anything in a Deployment's Pod template, annotations included, replaces its Pods with new ones (a **rollout**). Changing only the Deployment's own labels and annotations doesn't ([[k8s-workloads-and-rollouts_en#2. When a Deployment creates a revision|III-C-05 Workloads §2]]).

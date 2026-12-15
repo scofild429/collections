@@ -8,22 +8,22 @@ permalink: infra/ssh_freeipa_and_kubernetes/freeipa_users_groups_and_policy_en
 
 [[freeipa-users-groups-and-policy_zh|VI-E-06 中文版]] · [[security/freeipa/index|VI-E FreeIPA]] · [[identity-and-pki-overview_en|VI-A-01 Identity and PKI Overview]]
 
-This note manages the identities in IdM (users, groups, hosts) and the policies that decide what they may do: password policy, host-based access control (HBAC), sudo rules, delegated administration, two-factor authentication, ID views and ID ranges. Everything here is stored in LDAP and replicates to every server; enrolled clients receive it through SSSD ([[freeipa-client-enrollment_en|VI-E-05 Client Enrollment]]). The examples use the `ipa` CLI with a ticket (`kinit alice-adm`); the Web UI offers the same operations.
+This page is about managing the accounts in IdM (users, groups, machines) and the rules that decide what they may do: password rules, which machines each person may log in to (host-based access control, **HBAC**), sudo rules, handing out admin rights, two-factor login, ID views and ID ranges. Everything here is stored in LDAP and copied to every server; machines that joined the domain get it through SSSD ([[freeipa-client-enrollment_en|VI-E-05 Client Enrollment]]). The examples use the `ipa` command with a ticket (`kinit alice-adm`); the web page can do the same things.
 
 > [!tip] Several values for one option
-> `ipa` does not split commas: `--users=alice,bob` means one user called "alice,bob". Repeat the option (`--users=alice --users=bob`) or use bash braces (`--users={alice,bob}`).
+> `ipa` doesn't split on commas: `--users=alice,bob` means one user called "alice,bob". Repeat the option (`--users=alice --users=bob`) or use bash braces (`--users={alice,bob}`).
 
 ## 1. The objects and how a login is decided
 
 | Object | What it is | Used by |
 |---|---|---|
-| User | Account with UID/GID, Kerberos principal `alice@IDM.EXAMPLE.COM`, optional SSH keys and OTP tokens | Everything |
-| Group | POSIX (has a GID), non-POSIX (authorisation only) or external (holds AD SIDs) | File permissions, HBAC, sudo, applications |
-| Host / host group | An enrolled machine; host groups collect them | HBAC, sudo, automount, CA ACLs |
-| Service | A Kerberos principal of a service on a host (`HTTP/web01…`) | Keytabs, certificates |
-| HBAC rule | Who may log in to which hosts through which PAM services | SSSD on each client |
-| Sudo rule | Who may run which commands as whom on which hosts | SSSD + sudo on each client |
-| Role | Delegated IdM administration rights | The IdM framework |
+| User | An account with UID/GID, Kerberos name `alice@IDM.EXAMPLE.COM`, optional SSH keys and one-time-code (OTP) tokens | Everything |
+| Group | POSIX (has a GID), non-POSIX (only for permissions) or external (holds AD SIDs) | File permissions, HBAC, sudo, applications |
+| Host / host group | A machine that joined the domain; host groups collect them | HBAC, sudo, automount, CA ACLs |
+| Service | The Kerberos name of a service on a machine (`HTTP/web01…`) | Keytabs, certificates |
+| HBAC rule | Who may log in to which machines through which PAM services | SSSD on each client |
+| Sudo rule | Who may run which commands as whom on which machines | SSSD + sudo on each client |
+| Role | IdM admin rights handed to someone | IdM itself |
 
 ```mermaid
 flowchart LR
@@ -52,9 +52,9 @@ ipa stageuser-add bob --first=Bob --last=Jones && ipa stageuser-activate bob   #
 ipa user-find --in-groups=hpc-users --all
 ```
 
-- **Stage users** (`cn=staged users`) can be created by an external provisioning system through LDAP and activated later.
-- **Preserved users** keep their UID and history, so files they own stay attributable.
-- Lockout counters are kept per server ([[freeipa-replicas-and-topology_en#1. What replicates and what does not|VI-E-04 replication]]).
+- **Stage users** (`cn=staged users`) can be created by an outside account system through LDAP and switched on later, like a new hire's account waiting for their first day.
+- **Preserved users** keep their UID and history, so you can still tell whose files are whose.
+- Lockout counters are kept on each server separately ([[freeipa-replicas-and-topology_en#1. What replicates and what does not|VI-E-04 replication]]).
 
 ## 3. Groups
 
@@ -67,9 +67,9 @@ ipa group-add-member-manager hpc-users --users=carol      # carol may manage the
 ipa group-show hpc-users
 ```
 
-How membership is stored in LDAP (`member` and `memberOf`), nested groups and the kinds of group in general are in [[ldap-users-and-groups_en#2. Membership is a reference|VI-G-16 LDAP Users and Groups, sections 2 to 5]].
+How membership is stored in LDAP (`member` and `memberOf`), groups inside groups and the kinds of group in general are in [[ldap-users-and-groups_en#2. Membership is a reference|VI-G-15 LDAP Users and Groups, sections 2 to 5]].
 
-**Automatic membership** (automember) puts new entries into groups by attribute:
+**Automatic membership** (automember) puts new entries into groups based on their attributes:
 
 ```bash
 ipa automember-add --type=group hpc-users
@@ -101,17 +101,17 @@ ipa pwpolicy-add admins --priority=1 --minlength=16 --maxlife=180     # stricter
 ipa pwpolicy-find
 ```
 
-- When a user is in several groups with policies, the **lowest priority number** wins.
+- When a user is in several groups with rules, the **lowest priority number** wins.
 - Extra checks (`--maxrepeat`, `--maxsequence`, `--dictcheck`, `--usercheck`) use libpwquality.
-- An expiry date is computed when a password is set, so set the policy before creating users.
-- The Expiring Password Notification tool (`ipa-client-epn` package, `ipa-epn.timer`) emails users before their passwords expire.
-- The policy is enforced by LDAP and Kerberos together ([[freeipa-ldap-and-kerberos_en|VI-E-07 LDAP and Kerberos]]).
+- The expiry date is worked out when a password is set, so set the rules before creating users.
+- The Expiring Password Notification tool (`ipa-client-epn` package, `ipa-epn.timer`) emails users before their passwords run out.
+- LDAP and Kerberos enforce the rules together ([[freeipa-ldap-and-kerberos_en|VI-E-07 LDAP and Kerberos]]).
 
 ## 6. Host-based access control (HBAC)
 
-HBAC decides **who may log in to which hosts through which services** (`sshd`, `login`, `sudo`, `su`, `gdm` …). SSSD evaluates the rules on the client, in the PAM *account* step.
+HBAC decides **who may log in to which machines through which services** (`sshd`, `login`, `sudo`, `su`, `gdm` …). Think of it as the guest list for each machine. SSSD checks the rules on the client, in PAM's *account* step.
 
-Our domain was installed with `--no-hbac-allow`, so nobody may log in until a rule allows it; the `allow_admins` rule was created on day 1 ([[freeipa-server-installation_en#6. Day-1 settings|VI-E-03 Server Installation §6]]). A domain installed without that option has `allow_all`, which lets everyone in everywhere: replace it as in step 4.
+Our domain was installed with `--no-hbac-allow`, so nobody can log in until a rule allows it; the `allow_admins` rule was created on day 1 ([[freeipa-server-installation_en#6. Day-1 settings|VI-E-03 Server Installation §6]]). A domain installed without that option has `allow_all`, which lets everyone in everywhere: replace it as in step 4.
 
 ```bash
 # 1. Admins everywhere (day-1 rule)
@@ -133,12 +133,12 @@ ipa hbacrule-disable allow_all
 ```
 
 - Custom services: `ipa hbacsvc-add myapp`, `ipa hbacsvcgroup-add …`.
-- Keep `allow_systemd-user` enabled: it lets `systemd --user` sessions start.
-- On a client, `sudo sssctl user-checks alice` shows SSSD's view, including the HBAC decision.
+- Keep `allow_systemd-user` switched on: it lets `systemd --user` sessions start.
+- On a client, `sudo sssctl user-checks alice` shows what SSSD sees, including the HBAC decision.
 
 ## 7. Sudo rules
 
-Sudo rules are delivered to clients by SSSD.
+SSSD delivers sudo rules to the clients.
 
 ```bash
 ipa sudocmd-add /usr/bin/systemctl
@@ -154,12 +154,12 @@ ipa sudorule-add-user admins_all --groups=admins
 sudo -l
 ```
 
-- A sudo rule only takes effect if **HBAC also allows the `sudo` service** for that user and host.
-- Validity windows: `ipa sudorule-mod slurm_ops --setattr sudonotafter=20271231235959Z`.
+- A sudo rule only works if **HBAC also allows the `sudo` service** for that user and machine.
+- Rules with an end date: `ipa sudorule-mod slurm_ops --setattr sudonotafter=20271231235959Z`.
 
 ## 8. Delegating administration (RBAC)
 
-The chain is *permission* (an LDAP ACI) → *privilege* (a set of permissions) → *role* (a set of privileges). Roles are assigned to users, groups, hosts, host groups, services or system accounts.
+The chain is *permission* (an LDAP access rule, ACI) → *privilege* (a bundle of permissions) → *role* (a bundle of privileges). Roles are given to users, groups, machines, host groups, services or system accounts. It's like a job title that comes with a set of keys.
 
 ```bash
 ipa role-find                                               # built-in roles: helpdesk, User Administrator, …
@@ -169,9 +169,9 @@ ipa privilege-find
 ipa permission-find --right=write --type=user
 ```
 
-- Self-service rules (`ipa selfservice-*`) control which attributes users may edit on their own entries.
-- Delegation rules (`ipa delegation-*`) let members of one group edit attributes of another.
-- Membership of the `admins` group and of the `ipaservers` host group grants (near-)full control: keep both small.
+- Self-service rules (`ipa selfservice-*`) control which of their own details users may change.
+- Delegation rules (`ipa delegation-*`) let members of one group change details of another.
+- Being in the `admins` group or the `ipaservers` host group gives (almost) full control: keep both small.
 
 ## 9. Two-factor, passkeys and external identity providers
 
@@ -192,14 +192,14 @@ ipa idp-add keycloak --provider=keycloak --org=main --base-url=keycloak.example.
 ipa user-mod alice --user-auth-type=idp --idp=keycloak --idp-user-id=alice@example.com
 ```
 
-- Listing several types (`--user-auth-type=password --user-auth-type=otp`) lets the user choose either.
-- Require OTP for the `admins` group at least; keep the break-glass `admin` account's password offline.
-- Rocky 10.2+ can offer a choice of mechanisms on the GDM login screen (Technology Preview).
-- How Keycloak relates to IdM in the opposite direction (Keycloak federating users *from* IdM) is in [[sso-and-keycloak_en|VI-H-02 SSO and Keycloak]].
+- Listing several types (`--user-auth-type=password --user-auth-type=otp`) lets the user pick either.
+- At least require one-time codes for the `admins` group; keep the password of the emergency `admin` account offline.
+- Rocky 10.2+ can offer a choice of login methods on the GDM login screen (Technology Preview).
+- How Keycloak and IdM work the other way round (Keycloak pulling users *from* IdM) is in [[sso-and-keycloak_en|VI-H-02 SSO and Keycloak]].
 
 ## 10. ID views
 
-ID views override POSIX attributes (UID, GID, shell, home directory, login name) for specific hosts or host groups without changing the user entry. Useful for legacy systems with fixed UIDs.
+ID views replace POSIX details (UID, GID, shell, home folder, login name) on specific machines or host groups without changing the user entry. Handy for old systems with fixed UIDs.
 
 ```bash
 ipa idview-add legacy-nfs
@@ -218,6 +218,6 @@ sudo ipa-idrange-fix                 # finds users/groups outside every range an
 ipa subid-generate --owner=alice     # subordinate UIDs/GIDs for rootless Podman
 ```
 
-- Our range is `1000000`–`1199999` ([[freeipa-overview-and-planning_en#5.1 Installer settings (ipa-server-install options)|VI-E-01 parameter sheet]]). It must not overlap local UIDs, other directories or existing file owners on shared storage.
-- A server receives its share of the range (DNA range) when it first creates an entry. Before removing the only server with a DNA range, create a test user on another server.
-- UIDs up to 2³²−2 are possible, but only after `ipa config-mod --addattr ipaconfigstring=SubID:Disable` and removing the subordinate-ID range: otherwise the upper half of the 32-bit space is reserved for subordinate IDs.
+- Our range is `1000000`–`1199999` ([[freeipa-overview-and-planning_en#5.1 Installer settings (ipa-server-install options)|VI-E-01 parameter sheet]]). It must not overlap local UIDs, other directories or the owners of existing files on shared storage.
+- A server gets its share of the range (DNA range) when it first creates an entry. Before removing the only server with a DNA range, create a test user on another server.
+- UIDs up to 2³²−2 are possible, but only after `ipa config-mod --addattr ipaconfigstring=SubID:Disable` and removing the subordinate-ID range: otherwise the upper half of the 32-bit space is kept for subordinate IDs.

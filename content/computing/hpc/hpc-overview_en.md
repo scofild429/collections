@@ -10,7 +10,7 @@ permalink: notes/hpc/hpc_overview_en
 
 [[hpc-overview_zh|II-A-01 中文版]] · [[computing/hpc/index|II-A HPC]]
 
-How fast an HPC system really runs depends on three things: how many floating-point operations the cores can issue (**compute**), whether memory can feed them fast enough (**memory**), and whether data can be read and written at scale (**storage**). This overview maps each limit to the note that explains it and gives a reading order. The notes describe general architecture, not any particular HPC center.
+**HPC** (high-performance computing) means using many powerful computers together to solve big calculations, such as weather forecasts, physics simulations or training AI models. Such a system is called a **cluster**, and each computer in it is a **node**. How fast a cluster really runs depends on three things. **Compute**: how many calculations the processor cores can do per second. **Memory**: whether memory can hand them data fast enough. **Storage**: whether thousands of programs can read and write files at the same time. This page links each of these limits to the note that explains it and suggests an order to read them in. The notes describe how such systems work in general, not any particular computing center.
 
 ## 1. Three limits on speed
 
@@ -21,16 +21,18 @@ flowchart LR
   CO -->|"FLOP/s"| AP["Application speed"]
 ```
 
-The slowest stage sets the speed. Most programs are limited by memory bandwidth, not by arithmetic ([[hpc-peak-flops-and-roofline_en#4. Roofline: will the program reach the peak?|II-A-03 roofline model]]).
+Data flows from left to right, and the slowest stage sets the speed, like the narrowest part of a pipe. Most programs are held back by how fast memory can deliver data (its **bandwidth**), not by how fast the cores can calculate ([[hpc-peak-flops-and-roofline_en#4. Roofline: will the program reach the peak?|II-A-03 roofline model]]). A **FLOP** is one calculation on a decimal number (a floating-point operation), so FLOP/s measures calculating speed.
 
 | Limit | Question | Explained in |
 |---|---|---|
-| Compute | How many FLOPs can the cores issue per second? | [[hpc-peak-flops-and-roofline_en\|II-A-03 Peak FLOP/s and Roofline]], [[hpc-floating-point-precision_en\|II-A-02 Floating-Point Precision]] |
-| Memory | Can memory deliver the operands fast enough, and from where? | [[hpc-node-hardware-hierarchy_en\|II-A-04 Node Hardware Hierarchy]], [[hpc-numa-and-cache-coherence_en\|II-A-05 NUMA and Cache Coherence]] |
+| Compute | How many calculations (FLOPs) can the cores do per second? | [[hpc-peak-flops-and-roofline_en\|II-A-03 Peak FLOP/s and Roofline]], [[hpc-floating-point-precision_en\|II-A-02 Floating-Point Precision]] |
+| Memory | Can memory deliver the numbers fast enough, and from how far away? | [[hpc-node-hardware-hierarchy_en\|II-A-04 Node Hardware Hierarchy]], [[hpc-numa-and-cache-coherence_en\|II-A-05 NUMA and Cache Coherence]] |
 | Storage | Can thousands of processes read and write at once? | [[hpc-storage-devices-hdd-ssd-nvme_en\|II-A-07 Storage Devices]], [[hpc-parallel-file-systems_en\|II-A-08 Parallel File Systems]] |
-| Spreading the work | How do threads and processes share the machine? | [[hpc-openmp-and-mpi_en\|II-A-06 OpenMP and MPI]] |
+| Spreading the work | How do many programs, or many parts of one program, share the machines? | [[hpc-openmp-and-mpi_en\|II-A-06 OpenMP and MPI]] |
 
 ## 2. Reading order
+
+Read them in this order if you're new to the topic:
 
 1. [[hpc-floating-point-precision_en|II-A-02 Floating-Point Precision]]: FP64, FP32, FP16 and BF16, and how lower precision fails.
 2. [[hpc-peak-flops-and-roofline_en|II-A-03 Peak FLOP/s and Roofline]]: SIMD, FMA, a worked peak calculation, and why bandwidth usually wins.
@@ -41,6 +43,8 @@ The slowest stage sets the speed. Most programs are limited by memory bandwidth,
 7. [[hpc-parallel-file-systems_en|II-A-08 Parallel File Systems]]: Lustre, Storage Scale, BeeGFS and CephFS compared.
 
 ## 3. Where each term is explained
+
+If you meet an unfamiliar term, look it up here and follow the link to its explanation.
 
 | Term | Note and section |
 |---|---|

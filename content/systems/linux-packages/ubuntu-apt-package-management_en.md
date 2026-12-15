@@ -5,7 +5,7 @@ permalink: notes/linux_handbook/ubuntu_apt_package_management_en
 
 [[ubuntu-apt-package-management_zh|VII-D-01 中文版]] · [[systems/linux-packages/index|VII-D Package management]] · [[linux-handbook-overview_en|VII-A-01 Linux Handbook]]
 
-Installing, inspecting and removing software with APT on Ubuntu, and what to do when APT reports a lock error or a half-finished installation. Drivers have their own tool: [[ubuntu-nvidia-drivers_en|VII-C-02 NVIDIA Drivers]]. Python command-line applications are installed with [[ubuntu-pipx-python-applications_en|VII-D-02 pipx]].
+On Ubuntu, most software comes as **packages** from an online catalog, and **APT** is the tool that installs, updates and removes them. Think of it as an app store you use from the terminal. This page covers the everyday commands and what to do when APT says it's locked or an install was left half done. Graphics drivers have their own tool, see [[ubuntu-nvidia-drivers_en|VII-C-02 NVIDIA Drivers]]. Python command-line programs are better installed with [[ubuntu-pipx-python-applications_en|VII-D-02 pipx]].
 
 ## 1. Everyday commands
 
@@ -23,15 +23,19 @@ sudo apt purge PACKAGE                   # also delete system config files
 sudo apt autoremove                      # remove no-longer-needed dependencies
 ```
 
+A **dependency** is another package that a program needs in order to run. APT installs dependencies for you, and `autoremove` cleans up the ones nothing uses any more.
+
 ## 2. Lock errors
 
-*"Could not get lock /var/lib/dpkg/lock-frontend"* means another package operation is running, often the automatic updater (`unattended-upgrades`) or the Software app. Wait for it; **never delete the lock files**.
+*"Could not get lock /var/lib/dpkg/lock-frontend"* means another install or update is already running. Often it's the automatic updater (`unattended-upgrades`) or the Software app. Wait for it to finish. **Never delete the lock files**, because two installs running at once can damage the system.
 
 ```bash
 sudo lsof /var/lib/dpkg/lock-frontend    # who holds the lock
 ```
 
 ## 3. Interrupted installs and broken dependencies
+
+If an install was stopped halfway, for example by a crash or a closed terminal, some packages are left half set up. Follow the chart, then run the two commands in order:
 
 ```mermaid
 flowchart TD

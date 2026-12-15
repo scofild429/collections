@@ -5,15 +5,17 @@ permalink: notes/linux_handbook/linux_grub_repair_and_boot_keys_en
 
 [[linux-grub-repair-and-boot-keys_zh|VII-B-03 中文版]] · [[systems/linux-boot/index|VII-B Boot and recovery]] · [[linux-handbook-overview_en|VII-A-01 Linux Handbook]]
 
-What to do when Linux no longer boots: get in once from the `grub>` prompt, reinstall GRUB from the running system, or repair it from a live USB. Also the keys that open the boot menu and firmware setup on common laptops. Writing the live USB is in [[linux-disks-and-bootable-usb_en#2. Create a bootable USB stick|VII-B-01 Disks §2]].
+When you switch on a Linux computer, a small program called **GRUB** (the boot loader) runs first and starts Linux. If GRUB breaks, Linux won't start. This page shows three ways back in: start Linux once by hand from the `grub>` prompt, reinstall GRUB from the running system, or repair it from a live USB stick. It also lists the keys that open the boot menu and the firmware settings on common laptops. How to make the live USB stick is in [[linux-disks-and-bootable-usb_en#2. Create a bootable USB stick|VII-B-01 Disks §2]].
 
 ## 1. Which repair do you need?
 
-First find out how the machine boots:
+Computers start up in one of two ways: the modern **UEFI** or the older **legacy BIOS**. The repair commands differ, so check which one yours uses:
 
 ```bash
 [ -d /sys/firmware/efi ] && echo UEFI || echo "Legacy BIOS"
 ```
+
+Then follow the chart:
 
 ```mermaid
 flowchart TD
@@ -25,7 +27,7 @@ flowchart TD
 
 ## 2. Boot once from the grub prompt
 
-Find the partition that contains `/boot/grub`, then load the normal menu. Replace `N` with the partition number:
+If you see a bare `grub>` prompt, GRUB started but couldn't find its menu. Find the partition that holds `/boot/grub`, then load the normal menu. Replace `N` with the partition number:
 
 ```text
 grub> ls                                  # list disks and partitions
@@ -36,9 +38,9 @@ grub> insmod normal
 grub> normal
 ```
 
-If `/boot` is a separate partition, the path inside it is `/grub`, not `/boot/grub`.
+If `/boot` is its own partition, the path inside it is `/grub`, not `/boot/grub`.
 
-If the menu files are broken, boot the kernel directly. GRUB's `(hd0,gptN)` and Linux's `/dev/nvme0n1pN` are two names for the same partition:
+If the menu files themselves are broken, start Linux directly. GRUB calls the partition `(hd0,gptN)` and Linux calls the same partition `/dev/nvme0n1pN`:
 
 ```text
 grub> set root=(hd0,gptN)
@@ -47,7 +49,7 @@ grub> initrd /boot/initrd.img
 grub> boot
 ```
 
-This only gets you in once. Then make the repair permanent with §3.
+This only gets you in once. To fix it for good, continue with §3.
 
 ## 3. Reinstall GRUB from the running system
 
@@ -62,13 +64,13 @@ sudo update-grub
 efibootmgr -v                             # check the firmware's boot entries
 ```
 
-- BIOS boot from a **GPT** disk needs a tiny (1 MiB) partition of type *BIOS boot* for GRUB.
-- **Secure Boot**: on a system booted with Secure Boot, Ubuntu's `grub-install` installs the signed shim + GRUB by default (packages `shim-signed`, `grub-efi-amd64-signed`). Don't force an unsigned installation (`--no-uefi-secure-boot`): the firmware would refuse to boot it.
-- **Boot-Repair** is an optional third-party GUI that automates this; it isn't required. See the [GRUB installation manual](https://www.gnu.org/software/grub/manual/grub/html_node/Installing-GRUB-using-grub_002dinstall.html).
+- Starting with legacy BIOS from a **GPT** disk needs a tiny (1 MiB) partition of the type *BIOS boot* for GRUB.
+- **Secure Boot** only starts software with a trusted signature. On a computer that started with Secure Boot, Ubuntu's `grub-install` installs the signed versions (packages `shim-signed`, `grub-efi-amd64-signed`) by default. Don't force an unsigned install with `--no-uefi-secure-boot`, because the computer would refuse to start it.
+- **Boot-Repair** is an optional graphical tool from a third party that does all this for you. You don't need it. See the [GRUB installation manual](https://www.gnu.org/software/grub/manual/grub/html_node/Installing-GRUB-using-grub_002dinstall.html).
 
 ## 4. Repair from a live USB (chroot)
 
-When the installed system doesn't boot at all, boot a live USB, then enter the installed system:
+If the installed system doesn't start at all, start the computer from a live USB stick instead. Then use `chroot` to step inside the installed system, as if you had started it, and repair it from there:
 
 ```bash
 sudo mount /dev/ROOT_PARTITION /mnt
@@ -82,7 +84,9 @@ exit
 
 ## 5. Boot menu and firmware setup keys
 
-**(personal)** My machine (ThinkPad): **F12** during power-on shows the boot menu.
+The **boot menu** lets you choose what to start from, such as a USB stick. The **firmware setup** (often still called the BIOS) holds the computer's low-level settings.
+
+**(personal)** My machine (ThinkPad): press **F12** while it's switching on to get the boot menu.
 
 Common keys on other brands (they vary by model):
 
@@ -95,4 +99,4 @@ Common keys on other brands (they vary by model):
 | Acer | F12 | F2 |
 | MSI | F11 | Del |
 
-From a running Linux system you can reboot straight into firmware setup: `systemctl reboot --firmware-setup`.
+From a running Linux system, you can restart straight into the firmware setup: `systemctl reboot --firmware-setup`.

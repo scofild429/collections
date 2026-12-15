@@ -5,7 +5,7 @@ permalink: notes/linux_handbook/c_gcc_and_libraries_en
 
 [[c-gcc-and-libraries_zh|V-A-01 中文版]] · [[programming/c/index|V-A C systems programming]] · [[linux-handbook-overview_en|VII-A-01 Linux Handbook]]
 
-Compiling and linking C with GCC, building static (`.a`) and shared (`.so`) libraries, where the dynamic loader finds shared libraries at run time, and loading a library on demand with `dlopen`. Automating these commands is in [[c-makefiles_en|V-A-02 Makefiles]].
+To turn C code into a program, GCC first **compiles** each source file into machine code, then **links** the pieces together into one program. This page covers both steps, how to make reusable **libraries** (bundles of ready-made code) in two kinds, static (`.a`) and shared (`.so`), how Linux finds shared libraries when a program starts, and how a program can load a library later, while it runs, with `dlopen`. To run these commands automatically, see [[c-makefiles_en|V-A-02 Makefiles]].
 
 ## 1. GCC basics
 
@@ -22,7 +22,7 @@ gcc -I ./include main.c -L ./lib -lmylib -o app  # headers in ./include, libmyli
 | `-L DIR` | A library directory |
 | `-lNAME` | Links `libNAME.so` or `libNAME.a` |
 
-Put `-l` options **after** the sources/objects that use them; the linker resolves left to right.
+Put `-l` options **after** the source and object files that use them. The linker works from left to right, so it only picks what's needed from a library if it already knows it's needed.
 
 ## 2. Static libraries (.a)
 
@@ -33,9 +33,9 @@ nm libtest.a                             # 3. inspect its symbols
 gcc main.c -I ./include -L ./lib -ltest -o app   # 4. link into a program
 ```
 
-- The linker copies the needed object files **into** the executable: no runtime dependency, but every library update means relinking, and each program carries its own copy.
-- If both `libtest.so` and `libtest.a` exist, `-ltest` prefers the `.so`. Force the static one with `-l:libtest.a`.
-- Linking one `.a` doesn't make the whole program static (that's `-static`).
+- The linker copies the parts it needs **into** the program file. The program then runs without the library, but every library update means linking the program again, and each program carries its own copy.
+- If both `libtest.so` and `libtest.a` exist, `-ltest` picks the `.so`. To force the static one, use `-l:libtest.a`.
+- Linking one `.a` doesn't make the whole program static. For that, use `-static`.
 
 ## 3. Shared libraries (.so)
 
@@ -56,12 +56,14 @@ flowchart LR
   S -->|"symlink"| R["libmymath.so.1.0.0<br/>(real file)"]
 ```
 
-- The **soname** (`libmymath.so.1`) is recorded in the program; bump the major number only for incompatible changes. Check with `readelf -d`.
-- `$ORIGIN` means "the directory of the executable"; single quotes stop the shell from expanding it.
+A shared library is a separate file that the program loads each time it starts, so several programs can share one copy and pick up updates without relinking. **PIC** (position-independent code, `-fPIC`) lets it work wherever in memory it's loaded.
+
+- The **soname** (`libmymath.so.1`) is the name recorded in the program. Only raise the first number (the major version) when a change would break programs built against the old version. Check it with `readelf -d`.
+- `$ORIGIN` means "the folder the program is in". The single quotes stop the shell from replacing it with something else.
 
 ## 4. Where the dynamic loader looks
 
-In order (see `man ld.so`):
+When a program starts, the **dynamic loader** (`ld.so`) finds its shared libraries. It looks in these places, in this order (see `man ld.so`):
 
 1. `DT_RPATH` in the binary (legacy; ignored when `DT_RUNPATH` exists)
 2. `LD_LIBRARY_PATH`
@@ -73,13 +75,13 @@ So the options are:
 
 | Scope | How |
 |---|---|
-| Per shell | `export LD_LIBRARY_PATH="$PWD/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"`: quick for testing; avoid setting it globally |
+| Per shell | `export LD_LIBRARY_PATH="$PWD/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"`: quick for testing, but don't set it for the whole system |
 | System-wide | Add the directory to a file in `/etc/ld.so.conf.d/`, then `sudo ldconfig` |
 | In the binary | `-Wl,-rpath,/absolute/dir` or `-Wl,-rpath,'$ORIGIN'` |
 
 See [GCC link options](https://gcc.gnu.org/onlinedocs/gcc/Link-Options.html).
 
-**Go / cgo:** pass linker flags with `#cgo LDFLAGS: -L… -l…` in the source or `CGO_LDFLAGS`; an rpath can be set the same way. See [cgo](https://go.dev/cmd/cgo/).
+**Go / cgo:** when Go code calls C, pass the linker options with `#cgo LDFLAGS: -L… -l…` in the source, or with `CGO_LDFLAGS`. You can set an rpath the same way. See [cgo](https://go.dev/cmd/cgo/).
 
 ## 5. Load a library at runtime with dlopen
 
@@ -102,6 +104,6 @@ int main(void) {
 }
 ```
 
-- Used for plugins and optional features.
-- On glibc 2.34+ these functions are in libc; older systems need `-ldl`.
-- For C++ libraries, export the symbols with `extern "C"` so the names aren't mangled.
+- This is how plugins and optional features are usually loaded.
+- On glibc 2.34 and later, these functions are part of the main C library. Older systems need `-ldl`.
+- For C++ libraries, mark the functions with `extern "C"`. Otherwise C++ changes their names internally ("name mangling") and `dlsym` can't find them.

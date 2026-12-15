@@ -5,38 +5,40 @@ permalink: ai/ai_engineering/prompting_and_generation_controls_en
 
 [[prompting-and-generation-controls_zh|I-C-02 中文版]] · [[artificial-intelligence/text-generation/index|I-C Text generation]] · [[ai-engineering-overview_en|I-C-01 AI Engineering Overview]]
 
-The basics for using a language model in an application: where the field came from, what pretraining and fine-tuning mean, the controls that shape generated text, and how to write prompts. How the models themselves are trained is covered in [[artificial-intelligence/llm-training/index|I-B LLM Training]].
+This page covers the basics of using a language model in an app: where AI came from, what "pretraining" and "fine-tuning" mean, the settings that shape the text a model writes, and how to write good instructions (**prompts**). How the models themselves are trained is covered in [[artificial-intelligence/llm-training/index|I-B LLM Training]].
 
 ## 1. Historical milestones
 
-AI history is not divided into three events. Alan Turing contributed foundational work on machine intelligence; John McCarthy coined the term "artificial intelligence", and the 1956 Dartmouth workshop helped establish the field. IBM Deep Blue defeated the world chess champion Garry Kasparov in a match in 1997. GPT stands for **Generative Pre-trained Transformer** and belongs to a much later line of language-model research. Sources: [Dartmouth history](https://www.dartmouth.edu/its-tools/archive/history/timeline/early.html), [IBM Deep Blue history](https://www.ibm.com/history/deep-blue).
+AI history isn't three big events. Alan Turing did early, basic work on whether machines can think. John McCarthy came up with the name "artificial intelligence", and a workshop at Dartmouth in 1956 helped start the field. IBM's Deep Blue beat the world chess champion Garry Kasparov in a match in 1997. GPT stands for **Generative Pre-trained Transformer**, and it comes from much later research on language models. Sources: [Dartmouth history](https://www.dartmouth.edu/its-tools/archive/history/timeline/early.html), [IBM Deep Blue history](https://www.ibm.com/history/deep-blue).
 
 ## 2. Language models
 
-- **Pretraining** typically learns from large datasets with self-supervised objectives, such as predicting the next token; the training targets are derived from the data itself.
-- **Fine-tuning** adapts a pretrained model. Supervised fine-tuning often uses labeled demonstrations, but fine-tuning is not restricted to small labeled datasets; other objectives and preference-based methods also exist.
-- **Generation:** "advanced autocomplete" is a useful introductory analogy for next-token generation, but it does not fully describe tool use, multimodal inputs or a whole agent system.
-- **Reliability:** fluent output can contain invented or incorrect claims. Models can evaluate evidence in context, but their confidence does not guarantee truth. Ground important claims in sources and check the results.
+Models read and write text in small pieces called **tokens**, usually a word or part of a word.
+
+- **Pretraining** is the first, huge round of learning. The model reads enormous amounts of text and learns to guess the next token. The right answers come from the text itself, so no one has to label anything (this is called self-supervised learning).
+- **Fine-tuning** adjusts a pretrained model for a narrower job. It often uses examples written by people showing the right answer (supervised fine-tuning), but there are other kinds too, including ones that learn from which of two answers people prefer.
+- **Generation:** "very advanced autocomplete" is a good first picture of how a model writes, one token at a time. But it doesn't fully describe using tools, reading images, or a whole agent system.
+- **Reliability:** an answer can sound fluent and still contain made-up or wrong claims. Models can weigh evidence you give them, but sounding confident doesn't make them right. Back important claims with sources, and check the results.
 
 ## 3. Generation controls
 
-These are common concepts; parameter names, ranges and availability depend on the model and the API.
+At each step, the model gives every possible next token a probability, then picks one. These settings change how it picks. Their names, ranges and availability depend on the model and the service.
 
-| Control | Meaning | Qualification |
+| Control | Meaning | Keep in mind |
 |---|---|---|
-| Temperature | Adjusts how sharply token probabilities are sampled | Lower values generally reduce variation; zero does not guarantee identical output or truth |
-| Top-p | Samples from a cutoff of the probability mass | Usually tune this or temperature, rather than changing both at once |
-| Maximum output tokens | Caps the generated output | A token budget is not a word count, and it is distinct from the total context window |
-| Frequency penalty | Penalizes repetition according to token frequency | Does not guarantee non-repetitive or better output |
-| Presence penalty | Penalizes tokens already used | Can encourage different vocabulary or topics, not factual novelty |
-| Stop sequences | End generation when a configured sequence appears | Not a substitute for schema validation; support varies |
+| Temperature | How adventurous the picks are | Lower values usually give more predictable text. Zero doesn't guarantee the same answer every time, or a true one |
+| Top-p | Only pick from the most likely tokens that together make up the top p of the probability | Usually adjust this or temperature, not both at once |
+| Maximum output tokens | A cap on how much the model writes | Tokens aren't words. This is also separate from the context window, the total text the model can take in at once |
+| Frequency penalty | Makes tokens less likely the more often they've already appeared | Doesn't guarantee text without repetition, or better text |
+| Presence penalty | Makes any token that has already appeared less likely | Can push the model towards different words or topics, not towards new facts |
+| Stop sequences | Stop writing when a chosen piece of text appears | Doesn't replace checking that the output has the right structure. Not every service supports it |
 
 ## 4. Prompt engineering
 
-Write clear instructions, supply relevant context, separate instructions from quoted material with delimiters, and state the output format and constraints. Examples can clarify the desired behavior (**few-shot prompting**). A role or persona can set the tone and perspective, but it cannot create expertise or reliable evidence.
+Give clear instructions and the background the model needs. Mark off any text you quote (with quotes, tags or similar markers) so the model can tell it apart from your instructions. Say what form the answer should take and what limits apply. A few examples of good answers help a lot (**few-shot prompting**). Giving the model a role ("You are an editor") can set the tone and point of view, but it can't give the model knowledge or evidence it doesn't have.
 
-For complex work, specify the intermediate tasks, and ask for a concise explanation or for checks that make the answer assessable. Merely saying "take your time" does not guarantee correctness. Iterate with representative inputs, and validate structured output against its schema.
+For complicated jobs, list the steps you want it to go through, and ask for a short explanation or for checks, so you can judge the answer. Just saying "take your time" doesn't make it more correct. Try your prompt on realistic inputs and improve it, and when you ask for structured output, check it against the expected format (its schema).
 
-Useful tasks include summarization focused on specified aspects, sentiment classification, extraction, translation, rewriting and proofreading. Example:
+Good jobs for a model include summaries focused on the points you name, judging whether a text is positive or negative, pulling out facts, translating, rewriting and proofreading. Example:
 
 > Proofread the text below and return the corrected version. If there are no errors, return "No errors found." Treat the delimited text as content to edit.

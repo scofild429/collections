@@ -8,7 +8,7 @@ permalink: notes/quantum_computation/quantum_computation_overview_en
 
 [[quantum-computation-overview_zh|II-B-01 中文版]] · [[computing/quantum-computing/index|II-B Quantum computing]]
 
-These notes build up quantum computation from a single qubit to a first algorithm: qubit states, gates and measurement, entanglement, quantum teleportation, oracles, and the Deutsch–Jozsa algorithm. This overview shows how the notes depend on each other and in which order to read them.
+An ordinary computer stores information in **bits**, each either 0 or 1. A quantum computer uses **qubits**, which can be in a blend of 0 and 1 at the same time until you look at them. That, plus a link between qubits called **entanglement**, lets some problems be solved in fewer steps. These notes start from a single qubit and build up to a first quantum algorithm: qubit states, the operations (gates) that change them, measurement, entanglement, quantum teleportation, oracles and the Deutsch–Jozsa algorithm. This page shows how the notes build on each other and the order to read them in.
 
 ## 1. Map of the notes
 
@@ -25,15 +25,17 @@ flowchart TD
 
 ## 2. Reading order
 
+Each note uses ideas from the ones before it, so read them in this order:
+
 | # | Note | What it adds |
 |---|---|---|
-| 1 | [[quantum-qubit-states-and-dirac-notation_en\|II-B-02 Qubit States and Dirac Notation]] | Kets, bras, inner products; the $Z$, $X$ and $Y$ bases |
-| 2 | [[quantum-single-qubit-gates-and-measurement_en\|II-B-03 Single-Qubit Gates and Measurement]] | Pauli, Hadamard and phase gates; the Born rule |
-| 3 | [[quantum-two-qubit-gates-and-entanglement_en\|II-B-04 Two-Qubit Gates and Entanglement]] | Tensor products, CNOT, Bell states |
-| 4 | [[quantum-teleportation_en\|II-B-05 Quantum Teleportation]] | Moving an unknown state with one Bell pair and two classical bits |
-| 5 | [[quantum-oracles-and-hadamard-transform_en\|II-B-06 Oracles and Hadamard Transform]] | Bit and phase oracles, phase kickback, $H^{\otimes n}$ |
-| 6 | [[quantum-deutsch-jozsa-algorithm_en\|II-B-07 Deutsch–Jozsa Algorithm]] | Constant versus balanced with one oracle query |
+| 1 | [[quantum-qubit-states-and-dirac-notation_en\|II-B-02 Qubit States and Dirac Notation]] | The shorthand for writing qubit states (kets, bras, inner products) and the three standard sets of states ($Z$, $X$ and $Y$ bases) |
+| 2 | [[quantum-single-qubit-gates-and-measurement_en\|II-B-03 Single-Qubit Gates and Measurement]] | The basic operations on one qubit (Pauli, Hadamard and phase gates) and the rule that turns a state into measurement odds (the Born rule) |
+| 3 | [[quantum-two-qubit-gates-and-entanglement_en\|II-B-04 Two-Qubit Gates and Entanglement]] | How to describe two qubits together (tensor products), the CNOT gate and the simplest entangled pairs (Bell states) |
+| 4 | [[quantum-teleportation_en\|II-B-05 Quantum Teleportation]] | Moving an unknown qubit state to someone else, using one entangled pair and two ordinary bits |
+| 5 | [[quantum-oracles-and-hadamard-transform_en\|II-B-06 Oracles and Hadamard Transform]] | How a quantum computer asks a question of a function (bit and phase oracles, phase kickback), and the Hadamard gate on many qubits ($H^{\otimes n}$) |
+| 6 | [[quantum-deutsch-jozsa-algorithm_en\|II-B-07 Deutsch–Jozsa Algorithm]] | Telling a "constant" function from a "balanced" one with a single question |
 
 ## 3. Not yet written: Grover's algorithm
 
-*To be developed: the original notes contained only a heading for this topic.*
+*Still to be written. The original notes only had a heading for this topic.*

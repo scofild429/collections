@@ -6,7 +6,7 @@ permalink: vlan/netplan_vlan_interface_zh
 
 [[netplan-vlan-interface_en|IV-G-05 English]] · [[networking/vlans/index|IV-G VLAN]]
 
-在 Ubuntu 上，**netplan** 用 YAML 描述网络，底层由 **systemd-networkd** 实际完成配置。本篇说明怎样安全地添加一个带标签的 VLAN 接口（父接口 `enp1s0f0np0` 上的 `vlan3032`）：查找并备份文件、编写 `vlans:` 配置块、不重启即应用、验证结果，以及在 DHCP 与静态地址之间做选择。802.1Q 标签是什么见 [[vlan-tagging-and-switch-ports_zh|IV-G-03 VLAN 标签与交换机端口]]；接口拿不到地址时怎么办见[[vlan-interface-dhcp-troubleshooting_zh|IV-G-06 排查 VLAN 接口]]。
+在 Ubuntu 上，你在 **netplan** 文件里描述网络设置，文件用 YAML（一种简单的、靠缩进的文本格式）写成，底下真正干活的是 **systemd-networkd**。这一篇讲怎样安全地加一个 VLAN 接口（`vlan3032`，架在真正的网卡 `enp1s0f0np0` 上）：找到并备份文件、写 `vlans:` 配置块、不重启就生效、检查是否成功，以及在 DHCP 和固定地址之间做选择。802.1Q 标签是什么，见 [[vlan-tagging-and-switch-ports_zh|IV-G-03 VLAN 标签与交换机端口]]；接口拿不到地址时怎么办，见[[vlan-interface-dhcp-troubleshooting_zh|IV-G-06 排查 VLAN 接口]]。
 
 ## 1. 查找并备份配置
 
@@ -16,14 +16,14 @@ sudo cat /etc/netplan/*.yaml        # 读取需要 root 权限
 sudo netplan get                    # netplan 实际使用的合并后配置
 ```
 
-需要知道的几点：
+要知道的几件事：
 
 | 主题 | 规则 |
 |---|---|
-| 多个文件 | **按字母顺序合并。** 同一设置出现两次时，后面的文件生效：`90-…` 覆盖 `50-…` |
-| `50-cloud-init.yaml` | 如果文件注明由 cloud-init 生成，你的修改可能在启动时被覆盖。把新增内容放进单独的文件，例如 `/etc/netplan/90-vlan.yaml`，或者关闭 cloud-init 的网络管理（创建 `/etc/cloud/cloud.cfg.d/99-disable-network-config.cfg`，内容为 `network: {config: disabled}`） |
-| 权限 | 文件对其他用户可读时 netplan 会警告。用 `sudo chmod 600 /etc/netplan/*.yaml` 修正 |
-| 备份 | **放在 `/etc/netplan/` 之外。** netplan 会应用该目录中的每个 `*.yaml` 文件，留在那里的副本也会被应用 |
+| 好几个文件 | **按字母顺序合在一起。**同一个设置出现两次时，后面的文件说了算：`90-…` 盖过 `50-…` |
+| `50-cloud-init.yaml` | 如果文件里写着它是 cloud-init（云和服务器镜像上的一个初始化工具）生成的，你的修改可能在开机时被覆盖。把你要加的内容放进单独的文件，比如 `/etc/netplan/90-vlan.yaml`，或者关掉 cloud-init 对网络的管理（`/etc/cloud/cloud.cfg.d/99-disable-network-config.cfg`，内容是 `network: {config: disabled}`） |
+| 权限 | 如果别的用户能读这些文件，netplan 会警告。用 `sudo chmod 600 /etc/netplan/*.yaml` 改好 |
+| 备份 | **放在 `/etc/netplan/` 外面。**netplan 会应用那个文件夹里的每个 `*.yaml` 文件，所以留在那里的副本也会被应用 |
 
 ```bash
 sudo cp /etc/netplan/FILE.yaml /root/FILE.yaml.bak
@@ -31,19 +31,19 @@ sudo cp /etc/netplan/FILE.yaml /root/FILE.yaml.bak
 
 ## 2. 没有 netplan 的系统
 
-**没有 `/etc/netplan/`？** 那么这台机器用的是别的工具：
+**没有 `/etc/netplan/` 文件夹？**那这台机器用的是别的东西：
 
-| 系统 | 配置所在位置 | 查看方式 |
+| 系统 | 设置放在哪里 | 怎么看 |
 |---|---|---|
-| RHEL / Rocky / Alma / Fedora | NetworkManager：`/etc/NetworkManager/system-connections/`（旧版：`/etc/sysconfig/network-scripts/ifcfg-*`） | `nmcli connection show` |
+| RHEL / Rocky / Alma / Fedora | NetworkManager：`/etc/NetworkManager/system-connections/`（较老的系统：`/etc/sysconfig/network-scripts/ifcfg-*`） | `nmcli connection show` |
 | 不用 netplan 的 Debian | `/etc/network/interfaces`、`/etc/network/interfaces.d/` | `cat /etc/network/interfaces` |
-| 纯 systemd-networkd | `/etc/systemd/network/*.network`、`*.netdev` | `networkctl status` |
+| 只用 systemd-networkd | `/etc/systemd/network/*.network`、`*.netdev` | `networkctl status` |
 
-查看机器的操作系统和网络管理工具：`cat /etc/os-release`、`nmcli connection show`、`networkctl`。
+要看一台机器用的是哪个 Linux 版本和哪个网络工具：`cat /etc/os-release`、`nmcli connection show`、`networkctl`。
 
 ## 3. vlans 配置块
 
-VLAN 3032 案例中加到某个 netplan 文件里的配置块：
+VLAN 3032 案例里加到某个 netplan 文件中的配置块：
 
 ```yaml
   vlans:
@@ -61,22 +61,22 @@ VLAN 3032 案例中加到某个 netplan 文件里的配置块：
       optional: true
 ```
 
-**每一行的作用：**
+**每一行做什么：**
 
-| 键 | 含义 | 为什么需要 |
+| 键 | 意思 | 为什么要有它 |
 |---|---|---|
-| `vlan3032:` | 新接口的名称 | 名称任意；`vlan<ID>` 便于阅读 |
-| `id: 3032` | 写入标签的 802.1Q VLAN ID | 必须与交换机上网络 A 的 VLAN 一致 |
-| `link: enp1s0f0np0` | 承载带标签帧的父接口 | VLAN 接口是虚拟的，需要一个真实的父接口 |
-| `dhcp4: true` | 通过 DHCP 获取 IPv4 地址 | 客户端不需要其他任何信息（见 [[dhcp-exchange-relay-and-scopes_zh#4. 客户端如何找到正确的服务器和地址池\|IV-F-02 DHCP 第 4 节]]） |
-| `dhcp-identifier: mac` | 以 MAC 作为 DHCP 客户端 ID 发送（systemd-networkd 默认用 DUID） | 按 MAC 保留或记录的服务器（例如 Windows DHCP）能认出该客户端 |
-| `use-routes: false` | 忽略 DHCP 在此网络上提供的网关和路由 | **防止出现第二条默认路由。** 子网路由仍会创建（见[[multi-homed-route-selection_zh#1. 直连路由自动出现\|IV-C-02 路由选择第 1 节]]） |
-| `use-dns: false` | 忽略 DHCP 在此网络上提供的 DNS 服务器 | 保持系统 DNS 不变 |
-| `optional: true` | 启动时不等待此接口（`systemd-networkd-wait-online`） | 缺少该 VLAN 不会拖慢或阻塞启动 |
+| `vlan3032:` | 新接口的名字 | 叫什么都行；`vlan<ID>` 读起来方便 |
+| `id: 3032` | 放进 802.1Q 标签里的 VLAN 编号 | 必须和交换机上网络 A 的 VLAN 一致 |
+| `link: enp1s0f0np0` | 承载带标签帧的那块真正的网卡（**父接口**） | VLAN 接口是虚拟的，底下需要一个真的 |
+| `dhcp4: true` | 通过 DHCP 拿一个 IPv4 地址 | 电脑不需要别的任何东西（见 [[dhcp-exchange-relay-and-scopes_zh#4. 客户端如何找到正确的服务器和地址池\|IV-F-02 DHCP 第 4 节]]） |
+| `dhcp-identifier: mac` | 把 MAC 地址当作 DHCP 客户端 ID 发出去（systemd-networkd 平常发的是另一种 ID，叫 DUID） | 按 MAC 保留或记录地址的服务器（比如 Windows DHCP）就能认出这台电脑 |
+| `use-routes: false` | 不理会 DHCP 在这个网络上给的网关和路由 | **防止冒出第二条默认路由。**子网路由照样会建（见[[multi-homed-route-selection_zh#1. 直连路由自动出现\|IV-C-02 路由选择第 1 节]]） |
+| `use-dns: false` | 不理会 DHCP 在这里给的 DNS 服务器 | 系统的 DNS 保持原样 |
+| `optional: true` | 开机时不等这个接口（`systemd-networkd-wait-online`） | 少了这个 VLAN 也不会拖慢或卡住开机 |
 
 ## 4. 配置块放在哪里
 
-**位置很重要。** `vlans:` 与 `ethernets:` 同级，在 `network:` 下缩进两个空格。父接口必须在 `ethernets:` 下定义，即使它本身没有 IP：
+**放在哪里很重要。**在 YAML 里，缩进就是意思。`vlans:` 和 `ethernets:` 在同一层，在 `network:` 下面缩进两个空格。父接口必须列在 `ethernets:` 下面，即使它自己没有 IP 地址：
 
 ```yaml
 network:
@@ -96,7 +96,7 @@ network:
 
 ## 5. DNS 设置是可选的
 
-被复制配置的那个节点还有一个 `nameservers:` 配置块。以下是根据对话重建的，不是逐字拷贝：
+这些设置抄来的那台机器还有一个 `nameservers:` 配置块。下面是根据排障过程拼出来的，不是原样照抄：
 
 ```yaml
       nameservers:
@@ -104,11 +104,11 @@ network:
         search: [ceph.example.com]
 ```
 
-那个节点用 `use-dns: false` 忽略 DHCP 提供的 DNS，再显式设置这些服务器。**`nameservers` 是可选的**，对物理接口和 VLAN 接口都是如此。DNS 是系统级的，所以 node01 仍通过主接口的 DNS 解析名称。只有在需要网络 A 的 DNS 服务器或搜索域时才添加它。
+那台机器用 `use-dns: false` 不理会 DHCP 给的 DNS，然后自己指定这些服务器。**`nameservers` 是可选的**，对真实接口和 VLAN 接口都一样。DNS 是整个系统共用的，所以 node01 仍然通过主接口的 DNS 查名字。只有需要网络 A 的 DNS 服务器或搜索域时才加它。
 
 ## 6. ethernets 与 vlans 对比
 
-**语法相同，多两个键。**
+**设置一样，多两个键。**
 
 | 设置 | `ethernets:` | `vlans:` |
 |---|---|---|
@@ -123,14 +123,14 @@ network:
 
 | 特性 | 结果 |
 |---|---|
-| **依附于父接口** | 父接口断开（网线、端口被禁用）时，VLAN 接口也随之断开 |
-| **一个父接口，多个 VLAN** | `vlan3032`、`vlan3040`……都可以用 `link: enp1s0f0np0`。父接口也可以是 bond |
-| 默认**与父接口 MAC 相同** | 这对 DHCP 很重要：服务器看到的是父接口的 MAC（见[[vlan-interface-dhcp-troubleshooting_zh#4.2 解读 Discover 报文\|IV-G-06 排查第 4.2 节]]） |
-| **MTU ≤ 父接口的 MTU** | VLAN 上设 `mtu: 9000`，父接口至少要 9000 |
+| **绑在父接口上** | 父接口断了（网线被拔、交换机端口被关），VLAN 接口也跟着断 |
+| **一个父接口，好几个 VLAN** | `vlan3032`、`vlan3040`……都可以用 `link: enp1s0f0np0`。父接口也可以是一个 bond（几块网卡当一块用） |
+| 默认 **和父接口 MAC 相同** | 这对 DHCP 很重要：服务器看到的是父接口的 MAC（见[[vlan-interface-dhcp-troubleshooting_zh#4.2 解读 Discover 报文\|IV-G-06 排查第 4.2 节]]） |
+| **包的大小（MTU）不能比父接口大** | VLAN 上设 `mtu: 9000`，父接口至少要 9000 |
 
 ## 8. 无需重启即可应用
 
-**保存 YAML 不会改变任何东西。** netplan 是一个翻译器，只有在你运行它或开机时才读取 YAML：
+**光保存 YAML 文件什么也不会改变。**netplan 是个翻译器：只有你运行它，或者开机时，它才会读 YAML：
 
 ```mermaid
 flowchart LR
@@ -138,7 +138,7 @@ flowchart LR
     G -- "netplan apply / try，或开机时" --> D["systemd-networkd<br/>配置接口"]
 ```
 
-工作流程：
+步骤：
 
 ```bash
 sudo netplan generate                 # 语法检查：没有输出即正常
@@ -146,11 +146,11 @@ sudo netplan try                      # 应用配置；120 秒内按回车保留
                                       # 否则自动回滚（通过 SSH 操作也安全）
 ```
 
-`sudo netplan apply` 直接应用，没有回滚计时。
+`sudo netplan apply` 马上生效，没有 `try` 用来在你连不上时撤销改动的那个安全计时器。
 
-- **不需要 `ip link set vlan3032 up`。** netplan 会创建接口、启用它并启动 DHCP。`ip link …` 命令只是临时的内核改动，重启后丢失。
-- **原则上不需要重启。** `netplan apply`（或 `try`）在运行时就能完成一切。接口重新配置时 SSH 可能短暂卡顿。主接口上的 `critical: true` 有助于保住它的地址。残留状态可能是例外：见[[vlan3032-case-report_zh#5.4 解决（第 11 至 13 步）|IV-G-02 案例第 12 步]]和[[vlan-interface-dhcp-troubleshooting_zh#9.3 逐层温和重置|IV-G-06 干净重启]]。
-- **编辑后立刻运行 `generate` 和 `try`。** 错误会一直潜伏到下一次应用。如果那次应用是几周后的一次重启，服务器可能启动后没有网络。
+- **不需要 `ip link set vlan3032 up`。**netplan 会建好接口、打开它并启动 DHCP。`ip link …` 命令只是临时改动，重启后就没了。
+- **原则上不需要重启。**`netplan apply`（或 `try`）在机器运行时就能把一切做完。接口重新设置时，SSH 会话可能卡一下。主接口上的 `critical: true` 有助于它保住地址。之前几次尝试留下的残余状态可能是例外：见[[vlan3032-case-report_zh#5.4 解决（第 11 至 13 步）|IV-G-02 案例第 12 步]]和[[vlan-interface-dhcp-troubleshooting_zh#9.3 逐层温和重置|IV-G-06 干净重启]]。
+- **改完马上运行 `generate` 和 `try`。**否则错误会一直藏着，直到下一次应用。如果那是几周后的一次重启，服务器可能起来后就没有网络。
 
 ## 9. 验证结果
 
@@ -166,7 +166,7 @@ ip route get SERVER1_IP                         # SERVER1_IP = server 1 在网�
 ping -c 3 SERVER1_IP
 ```
 
-怎样解读 `ip route get` 见[[multi-homed-route-selection_zh#3. 用 ip route get 询问内核|IV-C-02 路由选择第 3 节]]。如果状态是 `degraded (configuring)`，请继续看[[vlan-interface-dhcp-troubleshooting_zh#2. 读取接口状态|IV-G-06 排查第 2 节]]。
+`ip route get` 怎么读，见[[multi-homed-route-selection_zh#3. 用 ip route get 询问内核|IV-C-02 路由选择第 3 节]]。如果状态显示的是 `degraded (configuring)`，接着看[[vlan-interface-dhcp-troubleshooting_zh#2. 读取接口状态|IV-G-06 排查第 2 节]]。
 
 ## 10. 地址分配，DHCP 还是静态
 
@@ -176,17 +176,17 @@ ping -c 3 SERVER1_IP
 
 | | A. DHCP（动态，或带保留） | B. netplan 中的静态 IP |
 |---|---|---|
-| 工作方式 | 由 DHCP 分配地址；保留（reservation）把 MAC 绑定到始终相同的 IP（见 [[dhcp-exchange-relay-and-scopes_zh#6. 保留地址\|IV-F-02 DHCP 第 6 节]]） | 地址写在 netplan 里，完全不用 DHCP |
-| 谁来配置 | DHCP 管理员，在中央服务器上 | 你自己，在 node01 上 |
-| 不碰 DHCP 服务器也能用 | 仅当服务器为未知客户端服务时（事实证明它会） | ✅ 总是可以 |
-| 所有 IP 集中管理 | ✅ | ❌ 必须自己登记（IPAM、IP 清单、DNS） |
-| IP 冲突风险 | 低：DHCP 知道这个地址 | 较高，若未登记或落在 DHCP 地址池内 |
-| 以后更换 IP | 在 DHCP 服务器上改 | 在主机上编辑 netplan |
+| 怎么运作 | DHCP 发地址；保留（reservation）把一个 MAC 绑定到永远相同的 IP（见 [[dhcp-exchange-relay-and-scopes_zh#6. 保留地址\|IV-F-02 DHCP 第 6 节]]） | 地址写在 netplan 里，完全不用 DHCP |
+| 谁来设置 | DHCP 管理员，在中央服务器上 | 你自己，在 node01 上 |
+| 不碰 DHCP 服务器也能用 | 只有服务器肯回答它不认识的电脑时才行（结果这台是肯的） | ✅ 总是可以 |
+| 所有 IP 在一个地方管 | ✅ | ❌ 你得自己记下来（IP 管理工具、IP 清单、DNS） |
+| 两台机器拿到同一个 IP 的风险 | 低：DHCP 知道这个地址被占了 | 较高，如果没记下来，或者落在 DHCP 范围里 |
+| 以后换 IP | 在 DHCP 服务器上改 | 在机器上改 netplan |
 | VLAN 3032 案例的最终状态 | ✅ **正在使用**（重启后的动态租约） | ✅ 测试期间可用 |
 
 ### 10.2 静态配置块
 
-**方式 B，静态配置块**（没有 `dhcp4`，并且刻意不设网关）：
+**方式 B，静态配置块**（没有 `dhcp4`，也故意不设网关）：
 
 ```yaml
   vlans:
@@ -198,8 +198,8 @@ ping -c 3 SERVER1_IP
       optional: true
 ```
 
-（`<prefix>` 与网络 A 相同，例如 `/24`。）Linux 会自动创建到 `10.107.32.0/<prefix>` 的直连路由，其他流量继续走主接口。选择一个**位于 DHCP 地址池之外**的 IP，向网络 A 的管理者申请，并做好登记。
+（`<prefix>` 与网络 A 相同，例如 `/24`。）Linux 会自己建好通往 `10.107.32.0/<prefix>` 的直连路由。其他一切照旧走主接口。挑一个 **在 DHCP 范围之外** 的 IP，向管理网络 A 的人申请，并记下来。
 
 ### 10.3 DHCP Snooping 与 IP Source Guard
 
-> **当心 DHCP Snooping + IP Source Guard / Dynamic ARP Inspection。** 有些可网管交换机只放行由 DHCP 分配的 IP，静态 IP 会被悄悄拦截。如果 VLAN 正常而一个正确的静态 IP 却不通，就要怀疑这一点。在我们的网络中静态测试成功了，说明那里没有启用它，或者至少这个端口没有启用。
+> **当心 DHCP Snooping + IP Source Guard / Dynamic ARP Inspection。**这些是交换机的安全功能。开了它们之后，有些可网管交换机只放行 DHCP 发出去的 IP 地址，固定 IP 就会被悄悄挡住。如果 VLAN 没问题，一个正确的固定 IP 却不通，就怀疑这一点。在这个网络里，固定地址测试成功了，所以那里没开这个功能，或者至少这个端口没开。

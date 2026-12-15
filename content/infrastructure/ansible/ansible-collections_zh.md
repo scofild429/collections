@@ -6,13 +6,13 @@ permalink: infra/ansible/ansible_collections_zh
 
 [[ansible-collections_en|III-A-12 English]] · [[infrastructure/ansible/index|III-A Ansible]] · [[ansible-overview_zh|III-A-01 Ansible 总览]]
 
-集合（collection）是一个有名字、有版本的 Ansible 内容包：角色、模块和插件都在同一个 `namespace.collection` 名字之下。本篇介绍集合包含什么、其内容如何命名、Ansible 如何解析短名称、如何用 `ansible-galaxy` 安装集合和角色、不同集合的内容如何组合，以及一个 HPC 集合的设计示例。对应海报面板 O 中关于集合的一半。
+**集合**（collection）是一包 Ansible 附加内容，比如角色、模块和插件，用一个名字（`namespace.collection`）和一个版本号一起发布。大家就是这样分享 Ansible 内容的，很像一个应用合集。这一篇讲集合里装着什么、里面的东西怎样命名、Ansible 怎样弄清短名字指的是什么、怎样用 `ansible-galaxy` 安装集合和角色、不同集合的东西怎样拼在一起，以及一个 HPC 集合的设计示例。对应海报面板 O 中关于集合的一半。
 
 ![III-A-07 海报面板 O：角色、include 与集合（英文）](ansible_summary_a3_page2.svg)
 
 ## 1. 什么是集合
 
-**集合**把 Ansible 内容打包，便于安装、版本管理和复用。它可以包含**角色、模块、过滤器、lookup、清单插件、playbook 以及其他受支持的组件**。`ansible-core` 只自带 `ansible.builtin`；其他内容都要从 Galaxy 或其他来源安装（第 5 节）。
+**集合** 把 Ansible 内容打成一包，方便安装、标版本和重复使用。它可以包含 **角色、模块、过滤器、lookup、清单插件、playbook 和其他部件**。`ansible-core` 只自带 `ansible.builtin`；其他一切都要从 Galaxy（Ansible 的公共仓库）或别的地方安装（第 5 节）。
 
 集合名示例：
 
@@ -20,7 +20,7 @@ permalink: infra/ansible/ansible_collections_zh
 mylab.infrastructure
 ```
 
-集合的源码树可以是这样：
+一个集合的源码树可能长这样：
 
 ```text
 mylab-infrastructure/
@@ -41,7 +41,7 @@ mylab-infrastructure/
 └── playbooks/
 ```
 
-安装到集合搜索路径下之后，目录层级按惯例是：
+装进 Ansible 找集合的文件夹之后，布局通常是：
 
 ```text
 ansible_collections/
@@ -52,7 +52,7 @@ ansible_collections/
         └── ...
 ```
 
-`inspect_network` 和 `configure_rdma` 是**假设的自定义模块**，并不是 Ansible 中一定存在的模块。
+`inspect_network` 和 `configure_rdma` 是为这个例子 **编出来的自定义模块**；Ansible 里并没有它们。
 
 ## 2. 集合内的完全限定名
 
@@ -64,13 +64,13 @@ ansible_collections/
 | 自定义网络检查模块 | `mylab.infrastructure.inspect_network` |
 | 自定义 RDMA 模块 | `mylab.infrastructure.configure_rdma` |
 
-角色和模块的名字都遵循 `namespace.collection.item` 的模式（模块的形式见 [[ansible-modules_zh#2. 完全限定集合名（FQCN）|III-A-05 FQCN]]）。
+对角色和模块来说，这些名字都遵循 `namespace.collection.item` 的模式（模块的写法见 [[ansible-modules_zh#2. 完全限定集合名（FQCN）|III-A-05 FQCN]]）。
 
 ## 3. 集合是必需的吗？
 
-**不是。**你可以在项目的 `roles/` 目录中编写独立角色（[[ansible-roles_zh#2. 角色目录结构|III-A-11 角色目录结构]]）。也可以从配置好的本地模块路径（例如项目的 `library/` 目录）加载自定义模块。
+**不是。**你可以在项目的 `roles/` 文件夹里单独写一个角色（[[ansible-roles_zh#2. 角色目录结构|III-A-11 角色目录结构]]）。也可以从本地文件夹加载你自己的模块，比如项目的 `library/` 文件夹。
 
-当你想在多个项目或团队之间一致地**版本化、共享和分发**相关内容时，集合才特别有用。
+当你想在多个项目或团队之间，用同样的方式给相关内容 **标版本、分享和分发** 时，集合才真正划算。
 
 ## 4. 名称解析：FQCN 还是 collections 关键字
 
@@ -83,9 +83,9 @@ ansible_collections/
     port: "80"
 ```
 
-`ufw` 来自哪里毫无歧义。
+`ufw` 来自哪里，一点疑问都没有。
 
-**为短名称设置集合搜索列表：**
+**一份用来找短名字的集合列表：**
 
 ```yaml
 ---
@@ -101,13 +101,13 @@ ansible_collections/
         port: "80"
 ```
 
-`collections:` 影响的是 **Ansible 如何解析短名称**，它**不会**安装集合。
+`collections:` 只改变 **Ansible 去哪里找短名字**。它 **不会** 安装任何东西。
 
-一条特别重要的规则：
+一条容易让人栽跟头的规则：
 
-> play 的 `collections:` 搜索列表**不会自动继承**给该 play 所调用角色中的任务。
+> play 的 `collections:` 列表 **不会传下去** 给这个 play 所用角色里的任务。
 
-需要时，角色可以在 `meta/main.yml` 中声明自己的搜索列表：
+需要时，角色可以在 `meta/main.yml` 里声明自己的搜索列表：
 
 ```yaml
 ---
@@ -116,11 +116,11 @@ collections:
   - ansible.posix
 ```
 
-集合内的角色会自动把自己所在的集合放进搜索范围。为避免意外，在共享的自动化内容中**模块、角色和插件都优先使用 FQCN**。
+集合里的角色会自动在自己的集合里找。为了不出意外，在你要分享的任何东西里，**模块、角色和插件都用全名（FQCN）**。
 
 ## 5. 安装集合与角色
 
-主要的命令行工具是 **`ansible-galaxy`**。
+主要的命令是 **`ansible-galaxy`**。
 
 安装集合：
 
@@ -137,12 +137,12 @@ ansible-galaxy role install geerlingguy.nginx
 ansible-galaxy role list
 ```
 
-注意命名上的区别：
+注意名字上的区别：
 
-- `geerlingguy.nginx`：通常是**传统 Galaxy 角色**的名字（`author.role`）。
-- `mylab.infrastructure.webserver`：**集合中的角色**（`namespace.collection.role`）。
+- `geerlingguy.nginx`：通常是一个 **老式的 Galaxy 角色**（`author.role`）。
+- `mylab.infrastructure.webserver`：**集合里的一个角色**（`namespace.collection.role`）。
 
-在依赖文件 `requirements.yml` 中声明依赖：
+在依赖文件 `requirements.yml` 里列出你的项目需要什么：
 
 ```yaml
 ---
@@ -160,7 +160,7 @@ roles:
 ansible-galaxy install -r requirements.yml
 ```
 
-面板 O 的版本用 `ansible-galaxy collection install -r requirements.yml` 安装三个集合，覆盖了大部分 HPC 和 Kubernetes 工作：
+面板 O 的版本用 `ansible-galaxy collection install -r requirements.yml` 安装三个集合。它们覆盖了大部分 HPC 和 Kubernetes 工作：
 
 | 集合 | 常用模块 |
 |---|---|
@@ -168,9 +168,9 @@ ansible-galaxy install -r requirements.yml
 | `community.general` | `modprobe`、`timezone`、`nmcli`、`lvol` |
 | `kubernetes.core` | `k8s`、`k8s_info`、`helm`（[[helm-automation-with-ansible_zh\|III-D-09 Helm 自动化]]） |
 
-为了可重现，**固定并测试版本**，确保与你的 Ansible Core 版本和目标平台兼容。集合还可以在其 `galaxy.yml` 元数据中声明对其他**集合的依赖**。
+想每次得到同样的结果，就 **固定版本并测试它们**，确保和你的 Ansible Core 版本以及目标系统配得上。一个集合也可以在它的 `galaxy.yml` 文件里列出它需要的其他集合。
 
-> **依赖的区别：**安装集合并不一定会安装运行其模块所需的外部 Python 包、操作系统软件包、厂商 SDK 或其他前提条件。
+> **注意：**安装一个集合，并不一定会把它的模块运行时需要的 Python 包、系统软件包、厂商工具包或其他东西也装上。
 
 ## 6. 跨集合组合内容
 
@@ -183,7 +183,7 @@ ansible-galaxy install -r requirements.yml
 | 集合 A 中的角色 → 集合 B 中的模块 | 是 | `mylab.hpc.rdma_setup` 调用 `ansible.builtin.apt` |
 | 集合 A 中的角色 → 集合 B 中的角色 | 是 | 用对方角色的 FQCN 做 `include_role` |
 | 集合 → 集合依赖 | 是 | 在 `galaxy.yml` 中声明依赖 |
-| 模块 → 角色 | 不是常规支持的模式 | 模块执行操作；编排属于任务、角色和 playbook |
+| 模块 → 角色 | 不是常规用法 | 模块做单件事；把多件事组织起来是任务、角色和 playbook 的活 |
 
 **一个角色可以使用多个集合中的模块：**
 
@@ -202,7 +202,7 @@ ansible-galaxy install -r requirements.yml
     proto: tcp
 ```
 
-角色不必属于任何一个模块所在的集合。**但被引用的集合仍然必须在控制节点上可用**，模块在主机端的要求也必须满足。
+角色不必属于任何一个模块所在的集合。**那些集合仍然必须装在控制机上**，模块在受管机器上需要的东西也必须在。
 
 **一个角色可以调用另一个集合中的角色：**
 
@@ -213,7 +213,7 @@ ansible-galaxy install -r requirements.yml
     name: anotherteam.monitoring.agent
 ```
 
-这种跨集合调用要求 `anotherteam.monitoring` 已安装或可以被解析。这个名字是假设的。
+要让这一招管用，`anotherteam.monitoring` 必须已经装好（或者能用别的办法找到）。这个名字是编的。
 
 **一个 playbook 可以组合许多集合：**
 
@@ -252,11 +252,11 @@ flowchart LR
     T --> S["ansible.builtin.service"]
 ```
 
-**要点：**只要依赖已安装且兼容，一个角色就可以使用其他命名空间发布的模块和角色。
+**要点：**一个角色可以使用别人发布的模块和角色，只要它们装好了，并且和你的版本配得上。
 
 ## 7. 设计一个集合：HPC 与 RoCE 示例
 
-假设一个 HPC 环境有 Ubuntu 计算节点、支持 RDMA 的网卡（RNIC），以及支持 RoCE 的以太网交换机。你可以**设计**一个名为 `mylab.hpc` 的集合：
+假设你在运行一个 HPC 集群：Ubuntu 计算机器、支持 RDMA（快速的直接内存传输）的网卡（这种网卡叫 RNIC），以及支持 RoCE（以太网上的 RDMA）的以太网交换机。你可以 **设计** 一个叫 `mylab.hpc` 的集合：
 
 ```text
 mylab-hpc/
@@ -276,16 +276,16 @@ mylab-hpc/
         └── inspect_roce.py
 ```
 
-这些角色和自定义模块名只是**示意**，并不是已发布的集合。
+这些角色和模块名只是 **例子**；并没有发布过这样的集合。
 
-| 目标 | 角色 | 可能用到的 Ansible 构件 |
+| 目标 | 角色 | 可能用到的 Ansible 部件 |
 |---|---|---|
 | 基础设置 | `mylab.hpc.node_base` | `apt`、`copy`、`service` |
-| RDMA 软件设置 | `mylab.hpc.rdma_setup` | `apt`、`template`、自定义检查模块 |
-| 网络测试 | `mylab.hpc.network_test` | `command`、register 的结果、断言 |
-| 交换机配置 | `mylab.hpc.switch_config` | 厂商支持的集合、API、网络模块 |
+| RDMA 软件设置 | `mylab.hpc.rdma_setup` | `apt`、`template`、你自己写的检查模块 |
+| 网络测试 | `mylab.hpc.network_test` | `command`、保存下来的结果、断言 |
+| 交换机设置 | `mylab.hpc.switch_config` | 交换机厂商的集合、API、网络模块 |
 
-Playbook 可以是：
+playbook 可以是：
 
 ```yaml
 ---
@@ -303,7 +303,7 @@ Playbook 可以是：
     - mylab.hpc.switch_config
 ```
 
-概念上的流程：
+它们怎样拼在一起：
 
 ```mermaid
 flowchart TD
@@ -319,7 +319,7 @@ flowchart TD
     SC --> V["厂商 CLI、NETCONF 或 API 模块"]
 ```
 
-**网络方面的提醒：**RoCE 需要硬件和网络的专门支持。PFC、ECN、QoS 和交换机缓冲区的配置取决于厂商和操作系统。普通的 Linux 软件包模块无法配置交换机 ASIC。请使用兼容的厂商模块或受支持的接口；不要假设每台以太网交换机都提供相同的自动化 API。主机和交换机之间必须一致的配置列在 [[roce-configuration-and-troubleshooting_zh#4. 必须一致的配置|IV-L-06 RoCE 必须一致的配置]]中。
+**关于网络的一句提醒：**RoCE 需要硬件和网络本身的支持。PFC、ECN、QoS 和交换机缓冲区怎样设置，取决于交换机厂商和它的操作系统。普通的 Linux 软件包模块没法配置交换机的芯片。请用交换机厂商支持的模块或接口，不要以为每台以太网交换机都能用同样的方式自动化。主机和交换机之间必须一致的设置列在 [[roce-configuration-and-troubleshooting_zh#4. 必须一致的配置|IV-L-06 RoCE 必须一致的配置]]中。
 
 ## 8. 参考资料
 

@@ -5,31 +5,31 @@ permalink: ai/ai_engineering/vector_search_and_vector_databases_en
 
 [[vector-search-and-vector-databases_zh|I-D-02 中文版]] · [[artificial-intelligence/semantic-search/index|I-D Semantic search]] · [[ai-engineering-overview_en|I-C-01 AI Engineering Overview]]
 
-Vector search ranks stored items by how close their embeddings are to the embedding of a query. This note walks through two examples, a FAISS movie recommender and a Milvus collection with metadata filtering, compares the storage approaches used in these notes, and lists what distinguishes the common vector search systems. Embeddings themselves are covered in [[embeddings-and-semantic-similarity_en|I-D-01 Embeddings and Semantic Similarity]]; running Milvus and Qdrant yourself in [[milvus-labs_en|I-E-01 Milvus Labs]] and [[qdrant-distributed-labs_en|I-E-02 Qdrant Distributed Labs]]. To add exact keyword matching to vector search, see [[hybrid-search-bm25-and-rrf_en|I-D-03 Hybrid Search]].
+**Vector search** finds the stored items whose meaning is closest to a question. Each item and the question are turned into vectors (embeddings), and the items are ranked by how close their vectors are to the question's. This page walks through two examples: a movie recommender built with FAISS, and a Milvus database that can also filter by labels such as subject. It then compares the ways these notes store vectors and lists how the common vector search systems differ. Embeddings themselves are covered in [[embeddings-and-semantic-similarity_en|I-D-01 Embeddings and Semantic Similarity]]. Running Milvus and Qdrant yourself is covered in [[milvus-labs_en|I-E-01 Milvus Labs]] and [[qdrant-distributed-labs_en|I-E-02 Qdrant Distributed Labs]]. To add exact keyword matching to vector search, see [[hybrid-search-bm25-and-rrf_en|I-D-03 Hybrid Search]].
 
 ## 1. FAISS movie recommendation
 
-The recommendation example combines `HuggingFaceEmbeddings` with the LangChain community `FAISS` vector-store wrapper. Its workflow:
+**FAISS** is a library for finding the closest vectors quickly. This example uses it through LangChain's `FAISS` wrapper, with `HuggingFaceEmbeddings` turning text into vectors. The steps:
 
-1. Define ten movie titles and their descriptions.
-2. Embed the descriptions with `FAISS.from_texts(texts=descriptions, embedding=model)`.
-3. Search with `similarity_search(query, k=2)`.
-4. Match each returned document's `page_content` to the original description to recover its movie title.
+1. Write down ten movie titles and a short description of each.
+2. Turn the descriptions into vectors and store them with `FAISS.from_texts(texts=descriptions, embedding=model)`.
+3. Ask for the two closest matches with `similarity_search(query, k=2)`.
+4. Find each result's `page_content` in the original list of descriptions to get the movie title back.
 
-The catalog contains **Inception, The Matrix, Interstellar, The Dark Knight, Forrest Gump, Gladiator, The Shawshank Redemption, Titanic, Avatar and The Lord of the Rings**. Their descriptions cover dreams, simulated reality, space travel, moral conflict, personal history, revenge, prison and hope, romance, an alien world, and a fantasy quest.
+The movies are **Inception, The Matrix, Interstellar, The Dark Knight, Forrest Gump, Gladiator, The Shawshank Redemption, Titanic, Avatar and The Lord of the Rings**. Their descriptions cover dreams, a simulated reality, space travel, moral conflict, one man's life story, revenge, prison and hope, romance, an alien world and a fantasy quest.
 
-For the query `I want to see a romatic story` (the typo is in the original query), the saved output prints **The Shawshank Redemption** and **Titanic**.
+For the question `I want to see a romatic story` (the typo was in the original), the saved output prints **The Shawshank Redemption** and **Titanic**.
 
 > [!note] Interpreting the saved results
-> The printing loop follows the original catalog order, so the displayed order does not show the search ranking. The output also shows that semantic retrieval can be imperfect: a returned candidate need not match the genre the user intended.
+> The results are printed in the order of the original movie list, so you can't tell which one ranked first. The output also shows that search by meaning isn't perfect: a result doesn't always match the kind of movie the user had in mind.
 
-An imperfect semantic match does not prove that approximate nearest-neighbor search was used: FAISS also supports exact indexes.
+A poor match doesn't prove that FAISS took a shortcut. It can search approximately (fast, but it may miss the true closest match) or exactly, and either way the vectors decide what counts as "close".
 
-The example keeps titles and descriptions in parallel lists. Storing the movie titles in the document metadata would make the relationship explicit and remove the need to recover titles through text equality.
+The example keeps titles and descriptions in two separate lists that line up. Storing each title alongside its description (as **metadata**) would make the link explicit, so you wouldn't need to find titles by matching text.
 
 ## 2. Milvus search with metadata filtering
 
-The Milvus example adds a server-backed collection and structured metadata to the same embed-and-search pattern.
+**Milvus** is a database built for vectors. The example follows the same pattern (turn text into vectors, then search), but stores the data on a Milvus server in a **collection** (roughly, a table) and adds labels to each record.
 
 | Setting | Value in the example |
 |---|---|
@@ -41,48 +41,48 @@ The Milvus example adds a server-backed collection and structured metadata to th
 | Search result limit | 2 |
 | Returned fields | `text`, `subject` |
 
-The code drops `demo_collection` if it already exists, then recreates it. This makes the example repeatable, at the cost of replacing the collection's existing data.
+If `demo_collection` already exists, the code deletes it and creates it again. That way the example gives the same result every time, but any data already in the collection is lost.
 
-The first batch contains three history texts about the founding of AI and Alan Turing. Documents are embedded with `encode_documents`; the query "Who is Alan Turing?" is embedded with `encode_queries`. The saved results return:
+The first batch holds three history texts about how AI started and about Alan Turing. The documents are turned into vectors with `encode_documents`, and the question "Who is Alan Turing?" with `encode_queries`. The saved results are:
 
-- Turing's birthplace and upbringing, with a reported `distance` of approximately **0.5860**.
-- Turing's early AI research, with a reported `distance` of approximately **0.5118**.
+- Turing's birthplace and childhood, with a reported `distance` of about **0.5860**.
+- Turing's early AI research, with a reported `distance` of about **0.5118**.
 
-The second batch adds three biology texts about drug design, molecular-property prediction and DDR1. The query "tell me AI related information" applies this filter:
+The second batch adds three biology texts about drug design, predicting the properties of molecules and DDR1 (a protein). The question "tell me AI related information" comes with this filter, so only biology texts are allowed:
 
 ```python
 filter="subject == 'biology'"
 ```
 
-The recorded results contain the molecular-property and drug-design texts, with reported values of approximately **0.2703** and **0.1643**. The filter excludes the history documents.
+The saved results are the molecule-property and drug-design texts, with reported values of about **0.2703** and **0.1643**. The history texts are left out by the filter, even though they're about AI.
 
-**Key relationship:** vector similarity ranks the candidates by meaning; metadata filters restrict which candidates are eligible. The code does not choose a distance metric explicitly, so the field name `distance` alone should not be used to interpret scores across systems.
+**How the two fit together:** vector similarity ranks the candidates by meaning, and metadata filters decide which candidates are allowed in the first place. The code doesn't say which distance measure to use, so don't compare `distance` values between systems just because the field has the same name.
 
-The example also contains a commented-out Hugging Face mirror configuration for model-download failures, and a commented-out placeholder that searches with a random query vector. Random vectors can exercise a search interface, but they do not encode the meaning of a text query.
+The example also has two switched-off (commented-out) extras: a setting that downloads the model from a Hugging Face mirror if the normal download fails, and a test that searches with a random vector. A random vector is fine for checking that search runs at all, but it doesn't mean anything, so the results don't either.
 
 ## 3. Comparing the storage approaches in these notes
 
 | Approach | Demonstrated capability | Notable feature of the example |
 |---|---|---|
-| Direct Sentence Transformer | Pairwise vector comparison | No vector store needed |
-| FAISS wrapper | Top-k search over movie descriptions | Short recommendation pipeline |
-| Milvus | Insert and search records with metadata | Collection schema and subject filtering |
-| SQLite | Save and reload embedding bytes | Manual serialization; no similarity search in the database ([[embeddings-in-sqlite_en\|I-D-04 Storing Embeddings in SQLite]]) |
+| Direct Sentence Transformer | Compare two vectors at a time | No storage needed |
+| FAISS wrapper | Find the top matches among movie descriptions | A short recommendation program |
+| Milvus | Store and search records with labels | A defined record layout and filtering by subject |
+| SQLite | Save and reload vectors as bytes | You convert the bytes yourself; the database can't search by similarity ([[embeddings-in-sqlite_en\|I-D-04 Storing Embeddings in SQLite]]) |
 
 ## 4. Choosing a vector search system
 
-"Production use" is not a yes-or-no feature of a library. Suitability depends on the workload, persistence, availability, operational support and how the system is deployed.
+"Ready for production" isn't a yes-or-no property of a library. Whether a system fits depends on the amount of work, whether data must survive restarts, how much downtime you can accept, who looks after it and how it's set up.
 
 | System | Form and persistence | Metadata and scaling | Practical qualification |
 |---|---|---|---|
-| FAISS | Similarity-search library; indexes can be serialized | IDs and vector indexes; the application manages documents and metadata | CPU and GPU implementations; can be part of production systems, but is not a full database server |
-| Chroma local | Embedded; ephemeral or persistent client | Documents, vectors, metadata, filters | Useful for local applications; persistence depends on the client chosen |
-| Chroma server / distributed | Client-server and distributed modes | Metadata and scalable service deployment | Chroma is not always single-node; a distributed architecture and Chroma Cloud exist |
-| Milvus Lite | Local database file accessed through PyMilvus | Vector CRUD and metadata filtering; smaller deployments | Not merely a vector engine without metadata |
-| Milvus Standalone | Single-instance server plus required dependencies | Vector and scalar data; scale limited by one instance | Can serve production workloads with adequate capacity and availability requirements |
-| Milvus Distributed | Multiple services across a cluster | Horizontal scaling of the server components | GPU support requires a compatible build, index and configuration, not merely "cluster" mode |
-| Qdrant | Standalone or distributed database server; the Python client also offers a local mode | Payload filtering, sharding, replication | Adding peers does not by itself set up the desired replication or rebalance existing shards |
+| FAISS | A search library inside your program; its indexes can be saved to a file | IDs and vectors only; your program keeps the documents and labels | Runs on CPU or GPU; can be part of a real system, but it isn't a database server |
+| Chroma local | Runs inside your program; data kept in memory only or saved to disk | Documents, vectors, labels, filters | Handy for apps on one machine; whether data is saved depends on the client you pick |
+| Chroma server / distributed | A separate server, or spread over several machines | Labels, and a service that can grow | Chroma isn't always one machine; there's a distributed design and Chroma Cloud |
+| Milvus Lite | A local database file used through PyMilvus | Add, read, change and delete vectors; filter by labels; small setups | More than just a vector engine: it handles labels too |
+| Milvus Standalone | One server, plus the services it depends on | Vectors and ordinary values; limited by what one machine can do | Fine for real workloads if one machine has enough capacity and you can accept its downtime |
+| Milvus Distributed | Several services spread over a cluster | Grows by adding more machines | Using GPUs needs a GPU-enabled build, index and settings, not just "cluster" mode |
+| Qdrant | A database server, alone or spread over several machines; the Python client also has a local mode | Filters on stored labels (payload), splitting data into pieces (**shards**), keeping copies (**replication**) | Adding machines doesn't by itself set up copies or move existing shards onto them |
 
 Sources: [FAISS](https://github.com/facebookresearch/faiss), [Chroma architecture](https://docs.trychroma.com/reference/architecture/overview), [Milvus deployment options](https://milvus.io/docs/install-overview.md), [Milvus Lite](https://milvus.io/docs/milvus_lite.md), [Milvus GPU installation](https://milvus.io/docs/install_cluster-helm-gpu.md), [Qdrant distributed deployment](https://qdrant.tech/documentation/scaling/distributed_deployment/).
 
-**PyMilvus is a client SDK**, not a deployment mode. A local file name in `MilvusClient` selects Milvus Lite; a server URI connects to a running server. Check the installation requirements of the chosen release for Lite and for the embedding extras.
+**PyMilvus is the Python library you use to talk to Milvus**, not a way of running Milvus. Give `MilvusClient` a local file name and you get Milvus Lite; give it a server address and it connects to a running server. Check what your chosen release needs installed for Lite and for the extra embedding features.

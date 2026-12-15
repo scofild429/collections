@@ -6,11 +6,11 @@ permalink: ldap/ldap_sample_directory_zh
 
 [[ldap-sample-directory_en|VI-G-11 English]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_zh|VI-G-01 LDAP 总览]]
 
-这组笔记里的例子都用同一个虚构公司的小目录。本篇给出它的目录树、全部 12 个条目的 LDIF、每类条目说明什么、八个搜索及其结果，以及 scope 怎样改变搜索结果。<a href="ldap-guide.htm" data-router-ignore>VI-G-12 原页面</a>可以点选条目、在这棵树上执行搜索；这里把那些结果直接写了出来。
+这组笔记里的例子，用的都是同一家虚构公司的一个小目录。这一篇给出它的目录树、全部 12 个条目的 LDIF、每类条目能教你什么、八个搜索和它们的结果，以及搜索深度（scope）怎样改变这些结果。
 
 ## 1. 目录树
 
-树线表示条目放在哪：
+这棵树显示每个条目放在哪里：
 
 ```mermaid
 flowchart LR
@@ -27,7 +27,7 @@ flowchart LR
   SVC --> APP["cn=svc-myapp"]
 ```
 
-组成员关系是叠在树上的另一套连线：每个箭头是组的 `member` 属性里的一个值。
+组成员关系是叠在树上的第二套连线：每个箭头是一个组的 `member` 属性里的一个值。
 
 ```mermaid
 flowchart LR
@@ -42,19 +42,19 @@ flowchart LR
 | 条目 | 类型 | 是什么 |
 |---|---|---|
 | `dc=example,dc=com` | 树根（后缀） | 公司本身，Example 公司 |
-| `ou=People` | 组织单元 OU | 全体员工账号 |
+| `ou=People` | 组织单元（OU） | 全体员工的账号 |
 | `uid=zhangsan` | 用户 | 张三，研发部后端工程师，正式员工 |
 | `uid=lisi` | 用户 | 李四，研发部前端工程师，正式员工，有两个邮箱 |
 | `uid=wangwu` | 用户 | 王五，运维部 SRE，外包 |
-| `ou=Groups` | 组织单元 OU | 部门组和权限组 |
+| `ou=Groups` | 组织单元（OU） | 部门组和权限组 |
 | `cn=developers` | 组 | 研发组 |
 | `cn=ops` | 组 | 运维组 |
-| `cn=engineering` | 组 | 工程部，嵌套了 developers 和 ops |
+| `cn=engineering` | 组 | 工程部，里面套着 developers 和 ops 两个组 |
 | `cn=app-admins` | 组 | 你的应用的管理员 |
-| `ou=Services` | 组织单元 OU | 系统和应用用的服务账号 |
+| `ou=Services` | 组织单元（OU） | 系统和应用用的服务账号 |
 | `cn=svc-myapp` | 服务账号 | 应用专用的只读账号 |
 
-示例数据里的值是中文，两种语言版本完全相同，因为下面有几个搜索按这些值匹配。每个值存放在哪个属性里，以及它的英文含义：
+数据里的值是中文，两种语言版本的笔记里完全一样，因为下面有几个搜索就是按它们匹配的。每个值存在哪个属性里，以及它的英文意思：
 
 | 值 | 属性 | 英文含义 |
 |---|---|---|
@@ -75,7 +75,7 @@ flowchart LR
 
 ## 2. 全部条目的 LDIF
 
-为便于阅读，中文值直接显示；`ldapsearch` 实际会输出 Base64，例如 `cn:: 5byg5LiJ`（见[[ldap-data-model_zh#6. LDIF|VI-G-13 数据模型 §6]]）。用户和组条目里注释行之后的是操作属性（见[[ldap-data-model_zh#4. 操作属性|VI-G-13 数据模型 §4]]）。
+中文值照原样显示，方便你读。`ldapsearch` 实际上会把它们打印成 Base64，比如 `cn:: 5byg5LiJ`（[[ldap-data-model_zh#6. LDIF|VI-G-12 数据模型 §6]]）。用户和组条目里注释之后的那几行，是服务器维护的系统属性（[[ldap-data-model_zh#4. 操作属性|VI-G-12 数据模型 §4]]）。
 
 ```text
 dn: dc=example,dc=com
@@ -210,38 +210,38 @@ userPassword: {SSHA}…（ACL 一般不允许读取）
 
 ## 3. 每个条目说明什么
 
-除树根外，每个条目都有 RDN 和父条目。比如 `uid=zhangsan,ou=People,dc=example,dc=com` 的 RDN 是 `uid=zhangsan`，父条目是 `ou=People,dc=example,dc=com`。树根没有父条目，它本身就是整棵树的后缀。
+除了最顶上的那个，每个条目都有一个 RDN（它自己那段名字）和一个父条目。比如 `uid=zhangsan,ou=People,dc=example,dc=com` 的 RDN 是 `uid=zhangsan`，父条目是 `ou=People,dc=example,dc=com`。最顶上的条目没有父条目：它就是整棵树的后缀。
 
 | 类型 | 条目 | 说明什么 |
 |---|---|---|
-| 树根（后缀） | `dc=example,dc=com` | 整棵树的后缀，通常由公司域名得来：`example.com` 变成 `dc=example,dc=com`。应用配置里的 Base DN 一般是它，或它下面的某个 OU |
-| 组织单元 OU | `ou=People`、`ou=Groups`、`ou=Services` | OU 像文件夹，决定条目放在哪。这三个 OU 分别有 3、4、1 个直接子条目。OU 不代表权限，授权要看组 |
-| 用户 | `uid=zhangsan` | 登录时，应用用 `(uid=zhangsan)` 搜到这个条目，再用它的 DN 加上用户输入的密码做 Bind |
-| 组 | `cn=developers` | 直接成员存在 `member` 里，存的是 DN。成员关系只是引用：这些人的条目仍然在 `ou=People` 下面 |
-| 服务账号 | `cn=svc-myapp` | 应用专用的只读账号：应用先用它 Bind，再去搜索用户和组。不要拿员工个人账号代替：人离职、改密码或账号被锁，应用就跟着无法登录 |
+| 树根（后缀） | `dc=example,dc=com` | 整棵树的顶端，通常由公司的域名得来：`example.com` 变成 `dc=example,dc=com`。应用设置里的 Base DN 通常就是这个条目，或者它下面的某个 OU。 |
+| 组织单元（OU） | `ou=People`、`ou=Groups`、`ou=Services` | OU 像文件夹：它决定条目放在哪里。这三个 OU 里直接放着 3、4、1 个条目。OU 不给权限，组才给。 |
+| 用户 | `uid=zhangsan` | 登录时，应用用 `(uid=zhangsan)` 找到这个条目，再用它的 DN 和用户输入的密码登录（bind）。 |
+| 组 | `cn=developers` | 直接成员以 DN 的形式存在 `member` 里。成员关系只是一个指针：这些人的条目仍然待在 `ou=People` 下面。 |
+| 服务账号 | `cn=svc-myapp` | 应用的只读账号。应用先用它登录，再去搜索用户和组。不要拿员工自己的账号代替：这个人一离职、改密码或被锁定，应用就登录不了了。 |
 
-每个人所在的组，直接的和算上嵌套的：
+每个用户在哪些组里，直接的，以及把组里套的组也算上之后的：
 
-| 用户 | 直接所在的组（`memberOf`） | 算上嵌套后的全部组 |
+| 用户 | 直接所在的组（`memberOf`） | 全部的组，包括经由其他组的 |
 |---|---|---|
 | zhangsan | developers、app-admins | developers、app-admins、engineering（经由 developers） |
 | lisi | developers | developers、engineering（经由 developers） |
 | wangwu | ops | ops、engineering（经由 ops） |
 
-每个组的成员，直接的和展开嵌套后的：
+每个组里有谁，直接的，以及把组里套的组也算上之后的：
 
-| 组 | 直接成员（`member`，存的是 DN） | 展开嵌套后的全部用户 |
+| 组 | 直接成员（`member`，存的是 DN） | 全部用户，包括经由其他组的 |
 |---|---|---|
 | developers | `uid=zhangsan`、`uid=lisi` | zhangsan、lisi |
 | ops | `uid=wangwu` | wangwu |
 | engineering | `cn=developers`、`cn=ops` | zhangsan 和 lisi（经由 developers）、wangwu（经由 ops） |
 | app-admins | `uid=zhangsan` | zhangsan |
 
-成员关系为什么是引用、怎样查询，见[[ldap-users-and-groups_zh|VI-G-16 用户与组]]。
+成员关系为什么是一个指针，以及怎样查它，见[[ldap-users-and-groups_zh|VI-G-15 用户与组]]。
 
 ## 4. 可以试的搜索
 
-下面的搜索都从 `dc=example,dc=com` 开始，scope 为 `sub`。第一个搜索对应的 `ldapsearch` 命令：
+下面每个搜索都从 `dc=example,dc=com` 开始，scope 为 `sub`。第一个搜索对应的 `ldapsearch` 命令是：
 
 ```bash
 ldapsearch -x -H ldaps://ldap.example.com \
@@ -250,29 +250,29 @@ ldapsearch -x -H ldaps://ldap.example.com \
   "(objectClass=inetOrgPerson)" cn mail
 ```
 
-| 搜索 | 过滤器 | 命中 | 说明 |
+| 搜索 | 过滤器 | 命中 | 说明什么 |
 |---|---|---|---|
-| 所有用户 | `(objectClass=inetOrgPerson)` | zhangsan、lisi、wangwu | `objectClass` 是最常用的“类型”条件 |
-| 登录时找人 | `(&(objectClass=inetOrgPerson)(uid=zhangsan))` | zhangsan | 应用登录时就是这样找用户的，结果必须恰好 1 条 |
-| 研发部 | `(&(objectClass=inetOrgPerson)(departmentNumber=研发))` | zhangsan、lisi | `&` 表示“并且”，两个条件都要满足 |
-| 排除外包 | `(&(objectClass=inetOrgPerson)(!(employeeType=外包)))` | zhangsan、lisi | `!` 表示“非”，把 `employeeType=外包` 的人排除掉 |
-| 姓张 | `(&(objectClass=inetOrgPerson)(cn=张*))` | zhangsan | `*` 是通配符：`cn` 以“张”开头 |
-| 张三在哪些组 | `(&(objectClass=groupOfNames)(member=uid=zhangsan,ou=People,dc=example,dc=com))` | developers、app-admins | 在组上反查 `member`：任何服务器都支持的“查某人所在组”的方法 |
-| memberOf 只含直接组 | `(memberOf=cn=engineering,ou=Groups,dc=example,dc=com)` | developers、ops | 命中的是两个组，而不是人：`memberOf` 只记录直接所属的组 |
-| 递归成员（AD） | `(&(objectClass=inetOrgPerson)(memberOf:1.2.840.113556.1.4.1941:=cn=engineering,ou=Groups,dc=example,dc=com))` | zhangsan、lisi、wangwu | `1.2.840.113556.1.4.1941` 是 AD 专有的递归匹配规则，原页面在这份数据上模拟了它：三个人都经由子组属于 engineering |
+| 所有用户 | `(objectClass=inetOrgPerson)` | zhangsan、lisi、wangwu | `objectClass` 是最常用的“这是哪类条目”条件。 |
+| 登录时找人 | `(&(objectClass=inetOrgPerson)(uid=zhangsan))` | zhangsan | 应用在登录时就是这样找用户的。结果必须恰好一条。 |
+| 研发部 | `(&(objectClass=inetOrgPerson)(departmentNumber=研发))` | zhangsan、lisi | `&` 表示“并且”：两个条件都要成立。 |
+| 排除外包 | `(&(objectClass=inetOrgPerson)(!(employeeType=外包)))` | zhangsan、lisi | `!` 表示“不是”：`employeeType=外包` 的人被排除。 |
+| 姓张 | `(&(objectClass=inetOrgPerson)(cn=张*))` | zhangsan | `*` 代表“任何内容”：`cn` 以“张”开头。 |
+| 张三在哪些组 | `(&(objectClass=groupOfNames)(member=uid=zhangsan,ou=People,dc=example,dc=com))` | developers、app-admins | 在任何服务器上，搜索组的 `member` 属性都能找到一个人所在的组。 |
+| memberOf 只含直接所属的组 | `(memberOf=cn=engineering,ou=Groups,dc=example,dc=com)` | developers、ops | 命中的是两个组，不是人：`memberOf` 只记录直接成员关系。 |
+| 经由组里套的组的成员关系（AD） | `(&(objectClass=inetOrgPerson)(memberOf:1.2.840.113556.1.4.1941:=cn=engineering,ou=Groups,dc=example,dc=com))` | zhangsan、lisi、wangwu | `1.2.840.113556.1.4.1941` 是 AD 自己的规则，用来把组一路追到底。三个人都经由 engineering 下面的小组属于它。 |
 
-过滤器语法见[[ldap-search-filters_zh#1. 过滤器语法|VI-G-15 搜索过滤器 §1]]。
+过滤器的写法见[[ldap-search-filters_zh#1. 过滤器语法|VI-G-14 搜索过滤器 §1]]。
 
 ## 5. scope 怎样改变结果
 
-用匹配所有条目的过滤器 `(objectClass=*)`，返回什么完全由 scope 决定：
+用能匹配每个条目的过滤器 `(objectClass=*)`，返回什么就只由 scope 决定：
 
 | 起点 base | scope 为 `base` | scope 为 `one` | scope 为 `sub` |
 |---|---|---|---|
 | `ou=People,dc=example,dc=com` | 只有 `ou=People` | 3 个用户 | `ou=People` 和 3 个用户 |
 | `dc=example,dc=com` | 只有树根 | `ou=People`、`ou=Groups`、`ou=Services` | 全部 12 个条目 |
 
-下图是第二行的情形：`base` 只返回深色的起点；`one` 只返回三个蓝色的 OU，不含起点本身；`sub` 返回起点和它下面的全部条目。
+下图画的是第二行。scope `base` 只给出深色的那个条目。scope `one` 只给出三个蓝色的 OU，不包括起点本身。scope `sub` 给出起点和它下面的一切。
 
 ```mermaid
 flowchart TB
@@ -287,4 +287,4 @@ flowchart TB
   classDef deep fill:#f3f5f9,color:#0b1f4b,stroke:#8a94a6
 ```
 
-搜索没有结果时，常常是 scope 的原因：`base` 只检查起点这一个条目，`one` 只看起点的直接子条目，更深的层级不算。全部搜索参数见[[ldap-operations-and-search_zh#3. 搜索参数|VI-G-14 操作与搜索 §3]]。
+一个搜索什么都没找到时，原因常常是 scope：`base` 只检查起点这一个条目，`one` 只看直接放在它里面的条目，所以更深的都不算。全部搜索设置的讲解见[[ldap-operations-and-search_zh#3. 搜索参数|VI-G-13 操作与搜索 §3]]。

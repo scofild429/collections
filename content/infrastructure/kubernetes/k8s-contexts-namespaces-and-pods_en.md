@@ -5,7 +5,7 @@ permalink: notes/kubernetes_and_docker/k8s_contexts_namespaces_and_pods_en
 
 [[k8s-contexts-namespaces-and-pods_zh|III-C-02 中文版]] · [[infrastructure/kubernetes/index|III-C Kubernetes]] · [[kubernetes-and-docker-overview_en|III-C-01 Kubernetes and Docker Overview]]
 
-Where a `kubectl` command acts (cluster, user, namespace) and the everyday commands for the smallest deployable unit, the Pod. Why a Pod is stuck or restarting is explained in [[k8s-pod-lifecycle-and-probes_en#1. Pod phases and debugging|III-C-06 Pod Lifecycle §1]].
+`kubectl` is the command you use to control Kubernetes. This page explains how it knows *where* to act (which cluster, as which user, in which namespace) and lists the everyday commands for **Pods**, the smallest thing Kubernetes runs. Why a Pod is stuck or restarting is explained in [[k8s-pod-lifecycle-and-probes_en#1. Pod phases and debugging|III-C-06 Pod Lifecycle §1]].
 
 ## 1. Contexts and namespaces
 
@@ -17,7 +17,7 @@ flowchart LR
   CTX --> NS["Default namespace"]
 ```
 
-A kubeconfig context groups a cluster reference, a user reference, and a default namespace. Changing its namespace does not change its cluster or credentials. Namespaces must exist before you create namespaced resources in them.
+A **context** in your kubeconfig file bundles three things: which cluster, which user and which namespace to use by default. A **namespace** is like a folder inside the cluster that keeps one team's or app's objects apart from another's. Changing a context's namespace doesn't change its cluster or login. A namespace has to exist before you can create things in it.
 
 ```bash
 kubectl config current-context
@@ -29,7 +29,7 @@ kubectl get pods --all-namespaces
 
 ## 2. Pod commands
 
-A Pod is the smallest deployable unit. Its containers share networking and can share mounted volumes. In the commands below, `POD` and `CONTAINER` stand for a Pod name and a container name.
+A Pod is the smallest unit Kubernetes runs: one or more containers that always run together on the same machine. They share one network address and can share folders (volumes). In the commands below, replace `POD` and `CONTAINER` with a Pod name and a container name.
 
 | Task | Command |
 |---|---|
@@ -54,5 +54,5 @@ kubectl exec -it POD -c CONTAINER -- /bin/sh
 kubectl delete pod POD
 ```
 
-- The requested shell must exist in the image. Minimal images may have no shell.
-- A workload controller may replace a deleted Pod ([[k8s-workloads-and-rollouts_en|III-C-05 Workloads and Rollouts]]).
+- The shell you ask for has to exist in the image. Very small images may not have one at all.
+- If a controller manages the Pod (a Deployment, for example), it may simply start a new one after you delete it ([[k8s-workloads-and-rollouts_en|III-C-05 Workloads and Rollouts]]).

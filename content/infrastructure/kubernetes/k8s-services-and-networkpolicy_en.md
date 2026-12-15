@@ -5,18 +5,18 @@ permalink: notes/kubernetes_and_docker/k8s_services_and_networkpolicy_en
 
 [[k8s-services-and-networkpolicy_zh|III-C-10 中文版]] · [[infrastructure/kubernetes/index|III-C Kubernetes]] · [[kubernetes-and-docker-overview_en|III-C-01 Kubernetes and Docker Overview]]
 
-How a Service gives a changing set of Pods one stable address, what the three port fields mean, and how NetworkPolicy restricts traffic between Pods. HTTP routing from outside the cluster is in [[k8s-ingress_en|III-C-11 Ingress]]; generating Services from the command line is in [[k8s-imperative-kubectl-commands_en|III-C-04 Imperative kubectl]].
+Pods come and go, and each new one gets a new address. A **Service** solves this: it gives a changing group of Pods one fixed address, like a company switchboard number that reaches whoever is on duty. This page explains Services, what the three port fields mean and how a **NetworkPolicy** limits which Pods may talk to which. HTTP routing from outside the cluster is in [[k8s-ingress_en|III-C-11 Ingress]]; generating Services from the command line is in [[k8s-imperative-kubectl-commands_en|III-C-04 Imperative kubectl]].
 
 ## 1. Services
 
-A Service provides a stable abstraction over endpoints, often Pods selected by [[k8s-labels-selectors-and-annotations_en#2. Selectors|III-C-03 label selector]]. Most Services have a stable virtual IP and DNS name; headless Services (`clusterIP: None`) and `ExternalName` are exceptions. Traffic distribution depends on the implementation and policies; it is not necessarily perfectly even. See [Services](https://kubernetes.io/docs/concepts/services-networking/service/).
+A Service stands in front of a set of destinations, usually the Pods picked by a [[k8s-labels-selectors-and-annotations_en#2. Selectors|III-C-03 label selector]]. Most Services get a fixed internal IP address and a DNS name. The exceptions are headless Services (`clusterIP: None`) and `ExternalName`. How traffic is shared between the Pods depends on the setup; it isn't always perfectly even. See [Services](https://kubernetes.io/docs/concepts/services-networking/service/).
 
 | Type | Purpose |
 |---|---|
-| `ClusterIP` | Default; exposes a cluster-internal virtual IP |
-| `NodePort` | Exposes a port on nodes, usually in the range 30000–32767 |
-| `LoadBalancer` | Requests a load balancer from a supporting implementation |
-| `ExternalName` | Returns a DNS alias; does not proxy traffic or allocate a virtual IP |
+| `ClusterIP` | The default; an address reachable only inside the cluster |
+| `NodePort` | Opens a port on the machines, usually between 30000 and 32767 |
+| `LoadBalancer` | Asks the cloud or another provider for a load balancer in front |
+| `ExternalName` | Just a DNS nickname for an outside name; it doesn't pass traffic on or get its own address |
 
 ## 2. port, targetPort and containerPort
 
@@ -29,23 +29,23 @@ flowchart LR
 
 | Field | Meaning |
 |---|---|
-| `port` | The Service's listening port |
-| `targetPort` | The backend port traffic is sent to (a number or a named container port) |
-| `containerPort` | Documents a port in the Pod spec and can name it; it does not start a listener or publish a host port |
+| `port` | The port the Service listens on |
+| `targetPort` | The port on the Pod that traffic is sent to (a number, or the name of a container port) |
+| `containerPort` | Notes a port in the Pod definition and can give it a name; it doesn't make anything listen or open a port on the machine |
 
-These numbers do not all need to match. A worked example with different numbers is in [[k8s-imperative-kubectl-commands_en#2. Generate and apply a Deployment and Service|III-C-04 Imperative kubectl §2]].
+The three numbers don't have to be the same. A worked example with different numbers is in [[k8s-imperative-kubectl-commands_en#2. Generate and apply a Deployment and Service|III-C-04 Imperative kubectl §2]].
 
 ## 3. NetworkPolicy
 
-A NetworkPolicy selects Pods in its namespace and defines allowed ingress and/or egress.
+A NetworkPolicy is a firewall rule for Pods. It picks Pods in its namespace and says which incoming (**ingress**) and outgoing (**egress**) traffic is allowed.
 
-- Enforcement requires a compatible network plugin.
-- Without policies isolating a Pod in a given direction, traffic in that direction is allowed by default.
-- Applicable allow rules are additive.
+- It only works if the cluster's network plugin supports it; otherwise it's silently ignored.
+- If no policy covers a Pod in a direction, all traffic in that direction is allowed.
+- When several policies apply, everything any of them allows is allowed.
 
 See [NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/).
 
-Example: deny inbound traffic to all Pods in the current namespace unless another policy allows it.
+Example: block all incoming traffic to every Pod in the current namespace, unless another policy allows it.
 
 ```yaml
 apiVersion: networking.k8s.io/v1

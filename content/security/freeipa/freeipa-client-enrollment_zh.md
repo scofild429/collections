@@ -6,22 +6,22 @@ permalink: infra/ssh_freeipa_and_kubernetes/freeipa_client_enrollment_zh
 
 [[freeipa-client-enrollment_en|VI-E-05 English]] · [[security/freeipa/index|VI-E FreeIPA]] · [[identity-and-pki-overview_zh|VI-A-01 身份与 PKI 总览]]
 
-注册把一台 Linux 主机变成 IdM 客户端：它获得一个 Kerberos 身份，信任 IdM CA，并通过 SSSD 解析和认证 IdM 用户。本篇注册 Rocky Linux 10 主机、Kubernetes 节点和一台个人 Ubuntu 工作站，并介绍 automount 和重新注册。谁可以登录到哪里，由[[freeipa-users-groups-and-policy_zh|VI-E-06 用户、组与访问策略]]中的策略决定；登录时 SSSD 内部发生了什么，见 [[linux-identity-sssd-nss-pam_zh|VI-I-01 Linux 身份：SSSD、NSS 与 PAM]]。
+**注册**（enrolment）就是让一台 Linux 机器加入 IdM 域，很像一台笔记本加入公司网络。加入以后，这台机器有了自己的 Kerberos 身份，信任 IdM CA，并且能通过 SSSD 查找 IdM 用户、让他们登录。这一篇注册 Rocky Linux 10 机器、Kubernetes 节点和一台个人 Ubuntu 工作站，并讲自动挂载和重新注册。谁可以登录到哪里，由[[freeipa-users-groups-and-policy_zh|VI-E-06 用户、组与访问策略]]里的规则决定；登录时 SSSD 内部发生了什么，见 [[linux-identity-sssd-nss-pam_zh|VI-I-01 Linux 身份：SSSD、NSS 与 PAM]]。
 
 ## 1. 注册做了什么
 
 `ipa-client-install`：
 
-- 创建**主机条目**及其 keytab `/etc/krb5.keytab`（`host/<fqdn>@IDM.EXAMPLE.COM`）；
+- 创建**主机条目**和它的 keytab `/etc/krb5.keytab`（`host/<fqdn>@IDM.EXAMPLE.COM`），也就是这台机器自己的密码文件；
 - 写入 `/etc/sssd/sssd.conf`、`/etc/krb5.conf`、`/etc/ipa/ca.crt`、`/etc/ipa/default.conf` 和 `/etc/openldap/ldap.conf`；
-- 把 IdM 根 CA 加入系统信任库；
-- 配置 NSS 和 PAM（Rocky 上是 authselect 的 `sssd` 配置文件，Ubuntu 上是 `pam-auth-update`）；
-- 配置 OpenSSH（GSSAPI、来自 IdM 的用户 SSH 密钥、在 IdM 中发布主机密钥；见 [[ssh-host-and-user-keys_zh#8. FreeIPA 域中的 SSH|VI-D-01 FreeIPA 域中的 SSH]]）；
-- 配置 chrony，除非使用 `-N`。
+- 把 IdM 根 CA 加进系统的信任名单；
+- 设置 NSS 和 PAM（Rocky 上是 authselect 的 `sssd` 配置文件，Ubuntu 上是 `pam-auth-update`）；
+- 设置 OpenSSH（GSSAPI、从 IdM 取用户的 SSH 密钥、把主机密钥发布到 IdM；见 [[ssh-host-and-user-keys_zh#8. FreeIPA 域中的 SSH|VI-D-01 FreeIPA 域中的 SSH]]）；
+- 设置 chrony（时间同步），除非你加了 `-N`。
 
-**前提：** **静态 FQDN** 主机名；A 和 PTR 记录；SRV 记录可以解析（见 [[freeipa-dns-records_zh|VI-E-02 DNS 记录]]）；时间已同步；能出站访问 IdM 端口（见[[freeipa-server-installation_zh#2.1 端口|VI-E-03 端口]]）。
+**你需要：**一个**固定的完整主机名（FQDN）**；A 和 PTR 记录；这台机器能查到的 SRV 记录（[[freeipa-dns-records_zh|VI-E-02 DNS 记录]]）；时钟同步；这台机器能连到 IdM 的端口（[[freeipa-server-installation_zh#2.1 端口|VI-E-03 端口]]）。
 
-Red Hat 在 RHEL 10 的 *Installing Identity Management* 手册中公布受支持的客户端矩阵。Ubuntu 等其他发行版工作良好，但不受 Red Hat 支持。
+Red Hat 在 RHEL 10 的 *Installing Identity Management* 手册里列出它支持哪些客户端系统。Ubuntu 等其他系统用起来很好，但 Red Hat 不提供支持。
 
 ## 2. Rocky Linux 客户端
 
@@ -31,7 +31,7 @@ sudo dnf -y install ipa-client
 sudo ipa-client-install --mkhomedir
 ```
 
-非交互式，使用在服务器端创建的一次性密码：
+不用手动输入任何东西，改用在服务器上生成的一次性密码：
 
 ```bash
 # 管理工作站
@@ -44,22 +44,22 @@ sudo ipa-client-install --unattended --mkhomedir --password='ONE-TIME-PASSWORD' 
   --domain=idm.example.com --server=ipa01.idm.example.com --realm=IDM.EXAMPLE.COM
 ```
 
-`host-add` 要求 A 记录已存在，否则加 `--force`。主机注册后，一次性密码即失效。
+`host-add` 要求 A 记录已经存在，否则加 `--force`。机器注册成功后，一次性密码就失效了。
 
 | 选项 | 用途 |
 |---|---|
-| `--principal=… --password=…` | 用有权限用户的凭据注册，而不是一次性密码 |
-| `--enable-dns-updates` | 客户端自己更新 A/PTR 记录（GSS-TSIG；仅限集成 DNS） |
-| `--mkhomedir` | 首次登录时创建主目录（`oddjob-mkhomedir`） |
-| `--server` | 把客户端固定到指定服务器并禁用 DNS 发现：避免使用（见[[freeipa-replicas-and-topology_zh#5. 客户端如何得知新服务器\|VI-E-04 原因]]） |
-| `--ntp-server`、`-N` | 时间配置 |
-| `--force-join` | 覆盖已有主机条目重新注册 |
-| `--keytab=/etc/krb5.keytab` | 用已有的主机 keytab 非交互地重新注册 |
-| `--automount-location=default` | 注册时配置 automount（否则用 `ipa-client-automount`，见第 5 节） |
+| `--principal=… --password=…` | 用一个有权限的用户的名字和密码注册，而不是用一次性密码 |
+| `--enable-dns-updates` | 客户端自己更新 A/PTR 记录（GSS-TSIG；只适用于集成 DNS） |
+| `--mkhomedir` | 第一次登录时创建主目录（`oddjob-mkhomedir`） |
+| `--server` | 把客户端绑在固定的服务器上，并关掉通过 DNS 找服务器：别用（[[freeipa-replicas-and-topology_zh#5. 客户端如何得知新服务器\|VI-E-04 原因]]） |
+| `--ntp-server`、`-N` | 时间设置 |
+| `--force-join` | 覆盖已有的主机条目，重新注册 |
+| `--keytab=/etc/krb5.keytab` | 用已有的主机 keytab 重新注册，不用手动输入任何东西 |
+| `--automount-location=default` | 注册时顺便设置自动挂载（否则用 `ipa-client-automount`，见第 5 节） |
 
-- 自动发现在客户端自己的域及其上级域中查找 `_ldap._tcp` SRV 记录；不在 IdM DNS 域内的主机需要 `--domain`。
+- 自动找服务器，就是在客户端自己的域和它上面的各级域里搜 `_ldap._tcp` SRV 记录；不在 IdM DNS 域里的机器需要加 `--domain`。
 - 日志：`/var/log/ipaclient-install.log`。
-- 安装程序会把 `/etc/openldap/ldap.conf` 和 `/etc/sssd/sssd.conf` 中原有的设置注释掉而不是删除；之后要清理它们。
+- 安装程序会把 `/etc/openldap/ldap.conf` 和 `/etc/sssd/sssd.conf` 里原有的设置注释掉，而不是删掉；之后记得清理。
 
 **测试：**
 
@@ -73,8 +73,8 @@ sudo sssctl user-checks alice  # SSSD 对 alice 的了解，以及 HBAC 是否�
 authselect current             # 必须选中 'sssd' 配置文件
 ```
 
-- 在没有 IPv6 的客户端上，在 `/etc/sssd/sssd.conf` 的 `[domain/idm.example.com]` 段中加入 `lookup_family_order = ipv4_only`。
-- Rocky 10 的 SSSD 不再支持枚举：不带名字的 `getent passwd` 只列出本地用户。请按名字查询用户。
+- 在没有 IPv6 的客户端上，往 `/etc/sssd/sssd.conf` 的 `[domain/idm.example.com]` 段里加上 `lookup_family_order = ipv4_only`。
+- Rocky 10 的 SSSD 不能再列出所有用户了：不带名字的 `getent passwd` 只显示本地用户。按名字查用户。
 
 ## 3. Kubernetes 节点
 
@@ -82,16 +82,16 @@ authselect current             # 必须选中 'sssd' 配置文件
 
 | 能带来 | 不能做 |
 |---|---|
-| 用 IdM 账户 SSH 登录节点，由 HBAC 和 sudo 规则控制 | 让 Pod 成为 IdM 客户端：容器看不到宿主机的 SSSD |
-| 每个节点的信任库中都有 IdM 根 CA（例如用于使用 IdM 证书的镜像仓库） | 向 Kubernetes API 认证用户（那是经由 Keycloak 的 OIDC：见[[identity-across-kubernetes-hpc-cephfs_zh\|VI-I-03 跨系统身份]]） |
-| 节点上数字 ID 对应一致的用户名和组名（CephFS 挂载、`hostPath`） | 改变 kubelet 或容器运行时 |
+| 用 IdM 账户 SSH 登录节点，由 HBAC 和 sudo 规则控制 | 把 Pod 变成 IdM 客户端：容器看不到这台机器的 SSSD |
+| 每个节点的信任名单里都有 IdM 根 CA（比如给使用 IdM 证书的镜像仓库用） | 让用户登录 Kubernetes API（那是经由 Keycloak 的 OIDC：[[identity-across-kubernetes-hpc-cephfs_zh\|VI-I-03 跨系统身份]]） |
+| 每个节点上，同一个 ID 号对应同样的用户名和组名（CephFS 挂载、`hostPath`） | 改动 kubelet 或容器运行时 |
 
 ### 3.2 Kubespray 与主机名
 
-Kubespray 把操作系统主机名设为清单中的名字（`override_system_hostname: true`），并以 `--hostname-override` 运行 kubelet，其值为 `kube_override_hostname`（默认是清单中的名字）。
+Kubespray 把操作系统的主机名设成清单里的名字（`override_system_hostname: true`），并让 kubelet 带着 `--hostname-override` 运行，值为 `kube_override_hostname`（默认是清单里的名字）。
 
-- 最好：清单中使用 FQDN（`k8s-w01.idm.example.com`）。
-- 清单中使用短名时：注册前设置 `override_system_hostname: false`，这样之后运行 Kubespray 不会把 FQDN 主机名改回去。由于 `kube_override_hostname`，Kubernetes 节点名不会改变。前后对比 `kubectl get nodes`。
+- 最好：清单里用完整名字（FQDN）（`k8s-w01.idm.example.com`）。
+- 清单里用短名字时：注册前设置 `override_system_hostname: false`，这样以后再跑 Kubespray 不会把完整主机名改回去。因为有 `kube_override_hostname`，Kubernetes 的节点名不会变。前后各看一次 `kubectl get nodes` 对比。
 
 ### 3.3 IdM 对象（只需一次）
 
@@ -115,7 +115,7 @@ ipa sudorule-add-user k8s_admins_sudo --groups=k8s-admins
 ipa sudorule-add-host k8s_admins_sudo --hostgroups=k8s-nodes
 ```
 
-名字与正则表达式匹配的新节点会自动加入 `k8s-nodes` 并继承这些规则。
+名字符合这个模式的新节点会自动加入 `k8s-nodes`，并得到它的规则。
 
 ### 3.4 方式 A：用 Ansible 一次注册所有节点
 
@@ -157,7 +157,7 @@ ansible-playbook -i inventory/idm-clients.yml enroll-idm-clients.yml --ask-vault
   --limit k8s-w03.idm.example.com          # 之后加入的新节点
 ```
 
-这个清单中有意不包含 `ipaservers` 组：没有它，角色会通过 DNS 发现服务器，节点也就保留了基于 SRV 的故障切换。
+这个清单里故意没有 `ipaservers` 组：没有它，角色就通过 DNS 找服务器，某台服务器坏了时，节点仍能借助 SRV 记录换到另一台。
 
 ### 3.5 方式 B：手工注册单个节点
 
@@ -184,14 +184,14 @@ ssh bob@k8s-w01.idm.example.com                # 从 bob 的工作站登录；�
 
 ### 3.7 需要 IdM 的 Pod
 
-绝不要把 Pod 注册为主机，也绝不要把主机 keytab 挂载进 Pod。每种需求都有各自的机制：
+绝不要把 Pod 当成机器注册，也绝不要把机器的 keytab 放进 Pod。每种需求都有自己的办法：
 
-| 需求 | 做法 |
+| 需求 | 怎么做 |
 |---|---|
-| 信任 IdM 的 TLS（LDAPS、HTTPS） | 用 ConfigMap 提供已验证的 `ca.crt`：见 [[kubernetes-trust-freeipa-ca_zh\|VI-F-01 Kubernetes：信任 FreeIPA CA]] |
-| 解析 `*.idm.example.com`，访问服务器 | CoreDNS 转发和 NetworkPolicy 出站规则：见[[kubernetes-trust-freeipa-ca_zh#6. 从 Pod 到 FreeIPA 的网络路径\|VI-F-01 从 Pod 出发的网络路径]] |
-| 查询用户、校验密码（JupyterHub、Keycloak） | 使用系统账户的 LDAPS：见[[freeipa-ldap-and-kerberos_zh#5. 应用绑定账户\|VI-E-07 绑定账户]] |
-| 以用户的 UID/GID 运行 | 由 spawner 根据 IdM 设置 `runAsUser`/`runAsGroup`：见[[identity-across-kubernetes-hpc-cephfs_zh\|VI-I-03 跨系统身份]] |
+| 信任 IdM 的 TLS（LDAPS、HTTPS） | 用 ConfigMap 提供检查过的 `ca.crt`： [[kubernetes-trust-freeipa-ca_zh\|VI-F-01 Kubernetes：信任 FreeIPA CA]] |
+| 查得到 `*.idm.example.com`，连得上服务器 | CoreDNS 转发和 NetworkPolicy 出站规则：[[kubernetes-trust-freeipa-ca_zh#6. 从 Pod 到 FreeIPA 的网络路径\|VI-F-01 从 Pod 出发的网络路径]] |
+| 查用户、检查密码（JupyterHub、Keycloak） | 用一个系统账户走 LDAPS：[[freeipa-ldap-and-kerberos_zh#5. 应用绑定账户\|VI-E-07 绑定账户]] |
+| 以用户的 UID/GID 运行 | 由 spawner 按 IdM 里的信息设置 `runAsUser`/`runAsGroup`：[[identity-across-kubernetes-hpc-cephfs_zh\|VI-I-03 跨系统身份]] |
 
 ## 4. 个人 Ubuntu 工作站（Ubuntu 26.04 LTS）
 
@@ -208,9 +208,9 @@ sudo ipa-client-install --domain=idm.example.com --realm=IDM.EXAMPLE.COM --mkhom
 #   Password for alice-adm@IDM.EXAMPLE.COM: ...
 ```
 
-在 Ubuntu 上，`--mkhomedir` 会运行 `pam-auth-update --enable mkhomedir`。如果 DNS 来自 systemd-resolved，`resolvectl status` 会显示由哪个链路（局域网、VPN）应答 `idm.example.com`。
+在 Ubuntu 上，`--mkhomedir` 会运行 `pam-auth-update --enable mkhomedir`。如果 DNS 来自 systemd-resolved，`resolvectl status` 会显示是哪个连接（局域网、VPN）在回答 `idm.example.com`。
 
-允许自己登录这台工作站（没有 `allow_all` 规则）：
+允许你自己登录这台工作站（这里没有 `allow_all` 规则）：
 
 ```bash
 ipa hbacrule-add ws01_owner --servicecat=all
@@ -219,7 +219,7 @@ ipa hbacrule-add-host ws01_owner --hosts=ws01.idm.example.com
 ipa hbactest --user=alice --host=ws01.idm.example.com --service=sshd
 ```
 
-检查并使用：
+检查一下，然后用起来：
 
 ```bash
 id alice                                   # 来自 1000000 范围的 IdM UID
@@ -227,9 +227,9 @@ kinit alice-adm && klist                   # Kerberos 票据
 ssh alice-adm@ipa01.idm.example.com        # 不提示密码：Kerberos 单点登录
 ```
 
-- 如果你的**本地**用户名与 IdM 用户名相同，本地账户优先（`files` 排在 `sss` 之前）。要么继续使用本地账户并在需要时运行 `kinit alice@IDM.EXAMPLE.COM`，要么在 GDM 登录界面以 IdM 用户登录（“未列出？”）。
-- 在线登录一次后，SSSD 会缓存凭据，所以离开网络也能用 IdM 账户登录。
-- Firefox 的 snap 版可能忽略系统信任库；如果 Web UI 显示警告，在 Firefox 中导入根 CA。
+- 如果你的**本地**用户名和 IdM 用户名一样，本地账户优先（`files` 排在 `sss` 前面）。要么继续用本地账户，需要时运行 `kinit alice@IDM.EXAMPLE.COM`；要么在 GDM 登录界面以 IdM 用户登录（“未列出？”）。
+- 联网时登录过一次后，SSSD 会留一份你的登录信息，所以离开网络也能用 IdM 账户登录。
+- snap 版的 Firefox 可能不理会系统的信任名单；如果 IdM 网页显示警告，就在 Firefox 里导入根 CA。
 
 ### 4.2 方式 B：不注册，只用 Kerberos 和 Web UI
 
@@ -248,7 +248,7 @@ kinit alice@IDM.EXAMPLE.COM
 ssh -o GSSAPIAuthentication=yes alice@node01.idm.example.com
 ```
 
-`tee` 命令会替换 `/etc/krb5.conf`；如果该文件已经配置了其他领域，就不要用这个方式。要使用 Web UI，按[[freeipa-certificate-authority_zh#5. 建立对 IdM CA 的初始信任|VI-E-08 证书颁发机构第 5 节]]信任 IdM CA（复制、比对指纹、安装）。
+`tee` 命令会替换掉 `/etc/krb5.conf`；如果这个文件已经设置了别的领域（realm），就别用这个办法。要用网页，按[[freeipa-certificate-authority_zh#5. 建立对 IdM CA 的初始信任|VI-E-08 证书颁发机构第 5 节]]信任 IdM CA（复制、比对指纹、安装）。
 
 ## 5. Automount（NFS 主目录）
 
@@ -267,7 +267,7 @@ ipa host-del node01.idm.example.com --updatedns           # 在管理工作站�
 sudo ipa-client-install --keytab=/etc/krb5.keytab --unattended   # 用已有 keytab 重新注册
 ```
 
-**重命名客户端：** 记录它的服务、证书和主机组（`ipa host-show`、`ipa service-find --man-by-hosts=…`），卸载，改名，重新注册，然后重新创建服务、证书和成员关系。使用外部 DNS 时，还要更新它的 A 和 PTR 记录。
+**给客户端改名：**先记下它的服务、证书和主机组（`ipa host-show`、`ipa service-find --man-by-hosts=…`），卸载，改名，重新注册，再把服务、证书和成员关系重新建起来。用外部 DNS 时，还要更新它的 A 和 PTR 记录。
 
 ## 7. 参考资料
 

@@ -5,7 +5,7 @@ permalink: notes/quantum_computation/quantum_teleportation_en
 
 [[quantum-teleportation_zh|II-B-05 中文版]] · [[computing/quantum-computing/index|II-B Quantum computing]] · [[quantum-computation-overview_en|II-B-01 Quantum Computation]]
 
-Alice moves an unknown qubit state to Bob using one shared Bell pair and two classical bits. The protocol uses the Bell states and CNOT from [[quantum-two-qubit-gates-and-entanglement_en|II-B-04 Two-Qubit Gates and Entanglement]] and the Pauli corrections from [[quantum-single-qubit-gates-and-measurement_en#1. Pauli gates|II-B-03 Single-Qubit Gates §1]].
+Alice has a qubit in a state she doesn't know, and she wants Bob to end up with that exact state. She can't just look at it, because measuring would destroy it. **Quantum teleportation** solves this. Alice and Bob share one entangled pair (a Bell pair) in advance, and Alice sends Bob two ordinary bits, for example by phone. Nothing travels faster than light, and no matter moves; only the state moves. The steps use the Bell states and CNOT from [[quantum-two-qubit-gates-and-entanglement_en|II-B-04 Two-Qubit Gates and Entanglement]] and the Pauli fixes from [[quantum-single-qubit-gates-and-measurement_en#1. Pauli gates|II-B-03 Single-Qubit Gates §1]].
 
 ```mermaid
 sequenceDiagram
@@ -20,13 +20,13 @@ sequenceDiagram
 
 ## 1. Setup
 
-Alice holds a qubit $S$ in the unknown state
+Alice has a qubit $S$ in an unknown state:
 
 $$
 |\psi\rangle_S=\alpha|0\rangle_S+\beta|1\rangle_S.
 $$
 
-Alice and Bob also share $|\varphi^{00}\rangle_{AB}$: Alice holds $A$, and Bob holds $B$. In qubit order $S,A,B$, the joint state is
+Alice and Bob also share the Bell pair $|\varphi^{00}\rangle_{AB}$. Alice has qubit $A$ and Bob has qubit $B$. Taking the qubits in the order $S,A,B$, the state of all three is
 
 $$
 \begin{aligned}
@@ -47,7 +47,7 @@ $$
 
 ## 2. Expansion in Alice's Bell basis
 
-Regrouping the same state in the Bell basis of $S,A$ gives
+Nothing has happened yet; this is the same state, just written a different way. Grouping Alice's two qubits $S,A$ by Bell state gives
 
 $$
 \begin{aligned}
@@ -60,15 +60,15 @@ $$
 \end{aligned}
 $$
 
-The prefactor is $1/2$ because the Bell states are already normalized. Each Bell outcome has probability $1/4$.
+Look at Bob's part in each line: it's already $|\psi\rangle$, or $|\psi\rangle$ with a known gate applied. The number in front is $1/2$ because the Bell states already have size 1. Each of the four Bell results has a chance of $1/4$.
 
 ## 3. Measurement and correction
 
-1. Alice measures $S,A$ in the Bell basis, obtaining the label $(i,j)$.
-2. Alice sends the two classical bits $i,j$ to Bob.
-3. Bob applies $Z^iX^j$ to recover $|\psi\rangle$.
+1. Alice measures $S,A$ in the Bell basis and gets a result $(i,j)$.
+2. Alice sends the two ordinary bits $i,j$ to Bob.
+3. Bob applies $Z^iX^j$ and gets $|\psi\rangle$ back.
 
-Operator products act from right to left: Bob applies $X^j$ first, then $Z^i$.
+Gates written next to each other act from right to left, so Bob applies $X^j$ first, then $Z^i$. (A gate to the power 0 means "do nothing".)
 
 | Alice's outcome $(i,j)$ | Bob's state before correction | Bob's correction |
 | --- | --- | --- |
@@ -77,7 +77,7 @@ Operator products act from right to left: Bob applies $X^j$ first, then $Z^i$.
 | $(1,0)$ | $Z\lvert\psi\rangle$ | $Z$ |
 | $(1,1)$ | $XZ\lvert\psi\rangle$ | $ZX$ |
 
-Alice implements the Bell measurement by applying $\operatorname{CNOT}_{S\to A}$, then $H$ on $S$, then measuring both qubits in the computational basis. The outcomes on $S$ and $A$ are $i$ and $j$, respectively.
+To do the Bell measurement, Alice applies $\operatorname{CNOT}_{S\to A}$, then $H$ on $S$, then measures both qubits as ordinary 0/1 bits. $S$ gives $i$ and $A$ gives $j$.
 
 ## 4. Circuit
 
@@ -88,4 +88,4 @@ A: ──────⊕─────measure Z → j
 B: ──────────────────────────X^j──Z^i── |ψ⟩
 ```
 
-Here $A,B$ start in a shared Bell state; Bob's gates depend on the received classical bits. Teleportation consumes that entanglement and does not leave Alice with a copy of the unknown state. See [IBM Quantum Learning: Quantum teleportation](https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/entanglement-in-action/quantum-teleportation) for a circuit-based derivation.
+$A$ and $B$ start as a shared Bell pair, and Bob's gates depend on the two bits he receives. Teleportation uses up the entanglement, and Alice doesn't keep a copy of the state. (Quantum physics forbids copying an unknown state.) See [IBM Quantum Learning: Quantum teleportation](https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/entanglement-in-action/quantum-teleportation) for a circuit-based derivation.

@@ -5,7 +5,7 @@ permalink: notes/kubernetes_and_docker/k8s_init_and_sidecar_containers_en
 
 [[k8s-init-and-sidecar-containers_zh|III-C-07 中文版]] · [[infrastructure/kubernetes/index|III-C Kubernetes]] · [[kubernetes-and-docker-overview_en|III-C-01 Kubernetes and Docker Overview]]
 
-Patterns for putting more than one container in a Pod: init containers that run first, and helpers (sidecars, ambassadors, adapters) that run alongside the application. How the Pod as a whole starts, stops and restarts is in [[k8s-pod-lifecycle-and-probes_en|III-C-06 Pod Lifecycle, Restarts and Probes]].
+A Pod can hold more than one container. This page covers the common ways to use that: **init containers**, which run and finish before your app starts (for example, to wait until a database is up), and helper containers that run next to your app (**sidecars**, **ambassadors** and **adapters**). How the Pod as a whole starts, stops and restarts is in [[k8s-pod-lifecycle-and-probes_en|III-C-06 Pod Lifecycle, Restarts and Probes]].
 
 ## 1. Startup order
 
@@ -18,7 +18,7 @@ flowchart LR
 
 ## 2. Init containers
 
-Regular init containers run sequentially and must finish successfully before application containers start.
+Ordinary init containers run one after another, and each must finish successfully before the app containers start.
 
 ```yaml
 apiVersion: v1
@@ -42,15 +42,15 @@ spec:
       image: nginx:alpine
 ```
 
-This demonstrates waiting for an HTTPS endpoint, not checking the cluster's Kubernetes API. Replace it with the actual dependency check.
+This example just waits until a web address answers over HTTPS; it doesn't check the cluster's own Kubernetes API. Replace it with a check for whatever your app actually depends on.
 
 ## 3. Sidecars, ambassadors and adapters
 
 | Pattern | Role |
 |---|---|
-| Sidecar | Runs alongside the main application |
-| Ambassador | Handles communication on the application's behalf |
-| Adapter | Transforms data or output into another format |
+| Sidecar | Runs next to the main app and helps it (for example, ships its logs) |
+| Ambassador | Talks to the outside world on the app's behalf, like a go-between |
+| Adapter | Converts the app's data or output into another format |
 
 ```yaml
 apiVersion: v1
@@ -79,6 +79,6 @@ spec:
           done
 ```
 
-- Containers share the Pod network, so `localhost` reaches the main container.
-- This loop logs reachability; it does not replace readiness or liveness probes ([[k8s-pod-lifecycle-and-probes_en#5. Health probes|III-C-06 Lifecycle §5]]).
-- Traditional sidecars use `containers`; **native sidecars** use `initContainers` with container-level `restartPolicy: Always` and have specialized startup/shutdown ordering. See [sidecar containers](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/).
+- Containers in a Pod share one network, so `localhost` reaches the main container.
+- This loop only logs whether the app answers. It doesn't replace readiness or liveness probes ([[k8s-pod-lifecycle-and-probes_en#5. Health probes|III-C-06 Lifecycle §5]]).
+- Traditional sidecars are listed under `containers`. Newer **native sidecars** are listed under `initContainers` with `restartPolicy: Always` on the container. They start before the app and stop after it. See [sidecar containers](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/).

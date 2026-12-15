@@ -5,7 +5,7 @@ permalink: notes/linux_handbook/linux_file_management_en
 
 [[linux-file-management_zh|VII-E-01 中文版]] · [[systems/linux-shell/index|VII-E Linux shell]] · [[linux-handbook-overview_en|VII-A-01 Linux Handbook]]
 
-Finding files and measuring disk usage, symbolic versus hard links, and packing directories into `tar` archives. Searching *inside* files is in [[linux-text-processing_en|VII-E-02 Text Processing]].
+This page covers everyday file jobs in the terminal: finding files, seeing what fills up the disk, making links (shortcuts) to files, and packing folders into `tar` archives. To search for text *inside* files, see [[linux-text-processing_en|VII-E-02 Text Processing]].
 
 ## 1. Find files and check disk usage
 
@@ -22,12 +22,14 @@ xdg-open .                               # open in the default file manager / ap
 
 ## 2. Symbolic and hard links
 
+Linux has two kinds of links. A **symbolic link** (symlink) is like a shortcut on Windows: a tiny file that points to another file's location. A **hard link** is a second name for the very same file. Behind every name is an **inode**, the record where Linux keeps the file's data and details, and a hard link is just one more name for that inode.
+
 | | Symbolic link (`ln -s`) | Hard link (`ln`) |
 |---|---|---|
-| What it is | A small file containing a **path** | A second **name** for the same inode |
-| Across filesystems | Yes | No |
-| To directories | Yes | No (forbidden) |
-| If the target is deleted | Dangling (broken) | Data stays until the last name is removed |
+| What it is | A small file that holds a **path** | A second **name** for the same inode |
+| Can point to another disk or partition | Yes | No |
+| Can point to a folder | Yes | No (not allowed) |
+| If the original is deleted | The link is broken | The data stays until the last name is removed |
 
 ```bash
 ln -s /absolute/path/to/target linkname  # absolute symlink
@@ -37,21 +39,23 @@ ls -li                                   # inode number and link count
 readlink -f linkname                     # final resolved path
 ```
 
-- An **absolute** symlink still works if you move the link, but breaks if the target moves.
-- A **relative** symlink is resolved from the link's own directory, so it survives moving a whole directory tree together.
-- A directory's link count is usually 2 + its number of subdirectories (its name in the parent, its own `.`, and each child's `..`). Btrfs and very large ext4 directories report differently.
+- An **absolute** symlink holds the full path. It keeps working if you move the link, but breaks if you move the target.
+- A **relative** symlink holds a path starting from the link's own folder. If you move the whole folder tree together, it keeps working.
+- A folder's link count is usually 2 plus the number of folders inside it: one for its name in the parent folder, one for its own `.` entry and one for each subfolder's `..` entry. Btrfs and very large ext4 folders show different numbers.
 
-Shared libraries use symlink chains for their version names: [[c-gcc-and-libraries_en#3. Shared libraries (.so)|V-A-01 GCC and Libraries §3]].
+Shared libraries use chains of symlinks for their version names: [[c-gcc-and-libraries_en#3. Shared libraries (.so)|V-A-01 GCC and Libraries §3]].
 
 ## 3. Archives with tar
+
+`tar` packs many files and folders into one archive file and can compress it, much like a zip file.
 
 | Option | Meaning |
 |---|---|
 | `-c` / `-x` / `-t` | Create / extract / list |
-| `-f FILE` | Archive file name (put it last in a group: `-czf`) |
-| `-v` | Verbose |
-| `-z` / `-j` / `-J` / `--zstd` | gzip / bzip2 / xz / zstd |
-| `-a` | Choose compression from the file suffix |
+| `-f FILE` | Archive file name (put it last when you combine options: `-czf`) |
+| `-v` | Show each file as it's processed |
+| `-z` / `-j` / `-J` / `--zstd` | gzip / bzip2 / xz / zstd compression |
+| `-a` | Pick the compression from the file name ending |
 | `-C DIR` | Change to DIR first |
 
 ```bash

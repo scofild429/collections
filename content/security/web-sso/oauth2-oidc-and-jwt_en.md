@@ -9,27 +9,27 @@ permalink: infra/web_and_cross_system_identity/oauth2_oidc_and_jwt_en
 
 [[oauth2-oidc-and-jwt_zh|VI-H-01 中文版]] · [[security/web-sso/index|VI-H Web single sign-on]] · [[identity-and-pki-overview_en|VI-A-01 Identity and PKI Overview]]
 
-How a web application lets a central identity provider log the user in, and how it, and the APIs behind it, can trust the result. This note covers the protocols: OAuth 2.0 (delegated authorisation), OpenID Connect (authentication on top of it) and JWT (the token format). The identity provider in the examples is Keycloak; Keycloak itself and single sign-on are in [[sso-and-keycloak_en|VI-H-02 SSO and Keycloak]], and the Linux side of identity is in [[linux-identity-sssd-nss-pam_en|VI-I-01 Linux Identity]].
+When you click "Log in with your university account", a web application hands the login to a central login service (an **identity provider**) and then has to trust the answer it gets back. This page explains how that works, and how the APIs behind the application can trust it too. It covers three standards: **OAuth 2.0** (letting an app act for you with limited rights), **OpenID Connect** (a "who logged in" layer on top of it) and **JWT** (the format of the tokens they pass around). The identity provider in the examples is Keycloak; Keycloak itself and single sign-on are in [[sso-and-keycloak_en|VI-H-02 SSO and Keycloak]], and the Linux side of identity is in [[linux-identity-sssd-nss-pam_en|VI-I-01 Linux Identity]].
 
 ![VI-I-02 Unified identity workflow (A3). Band A, the web path, is the subject of this note: steps A1–A15 are the login of section 4, A16–A18 the API call, A25–A27 refresh and logout. The table at the bottom right lists every token and its lifetime](identity_workflow_a3.svg)
 
-Example (it matches the image): Keycloak at `https://auth.example.org`, realm `hpc`; web application `portal` at `https://portal.example.org`; API `hpc-api`; user `alice`. Defaults refer to Keycloak 26.x; Keycloak 17 and later serve paths without the old `/auth` prefix.
+Example (it matches the image): Keycloak at `https://auth.example.org`, realm `hpc`; web application `portal` at `https://portal.example.org`; API `hpc-api`; user `alice`. Defaults are those of Keycloak 26.x; Keycloak 17 and later serve paths without the old `/auth` prefix.
 
 ## 1. Identity and access: the vocabulary
 
 | Concept | Abbreviation | Question | Example |
 |---|---|---|---|
-| Identification | — | Who do you claim to be? | The username alice |
-| Authentication | AuthN | How do you prove it? | Password, passkey, Kerberos ticket, MFA |
-| Authorisation | AuthZ | What may you do? | Access a project, use GPUs, submit jobs |
-| Identity management | IdM | How are identities and their life cycle managed? | Create, disable, delete users; assign groups |
-| Accounting / auditing | — | What did you do, when, from where? | Login events, token issuance logs, sudo logs, Slurm accounting |
+| Identification | — | Who do you say you are? | The user name alice |
+| Authentication | AuthN | How do you prove it? | Password, passkey, Kerberos ticket, multi-factor login |
+| Authorisation | AuthZ | What may you do? | Open a project, use GPUs, submit jobs |
+| Identity management | IdM | How are accounts looked after from start to finish? | Create, switch off, delete users; put them in groups |
+| Accounting / auditing | — | What did you do, when, from where? | Login events, records of tokens handed out, sudo logs, Slurm accounting |
 
-**Authentication does not grant access to everything.** It establishes who someone is; the system that owns a resource still decides, with least privilege, what they may do there.
+**Logging in doesn't open every door.** It proves who someone is; the system that owns a resource still decides, giving no more than needed, what they may do there.
 
-**Centralised authentication.** When every application keeps its own user database and password hashes, accounts are duplicated, password changes do not propagate, MFA is implemented again and again, passwords are reused, and offboarding forgets some systems. Instead, applications **delegate authentication to a trusted identity provider (IdP)**: they never check passwords themselves, they verify a **signed authentication result** from the IdP and then decide on their own what the user may do.
+**One central login.** When every application keeps its own list of users and scrambled passwords, accounts get duplicated, password changes don't spread, multi-factor login gets built again and again, people reuse passwords, and some systems get forgotten when someone leaves. Instead, applications **hand the login to a trusted identity provider (IdP)**: they never check passwords themselves, they check a **signed "this person logged in" note** from the IdP and then decide for themselves what the user may do.
 
-In browser protocols (OIDC, SAML) the user's browser carries redirects between application and IdP (the **front channel**), and the application may also call the IdP directly over TLS (the **back channel**).
+In browser protocols (OIDC, SAML) the user's browser carries redirects back and forth between the application and the IdP (the **front channel**), and the application may also call the IdP directly over TLS (the **back channel**).
 
 ```mermaid
 flowchart TD
@@ -43,22 +43,22 @@ flowchart TD
     I -->|signed result, existing SSO session reused| B
 ```
 
-Where OAuth, OIDC, SAML, Keycloak, FreeIPA, SSSD and the rest each fit is mapped in [[identity-and-pki-overview_en|VI-A-01 the overview]]; how the same protocols divide the work around an LDAP directory, together with Kerberos, RADIUS and SCIM, is in [[ldap-identity-ecosystem_en#2. Which protocol does what|VI-G-22 LDAP in the Identity Ecosystem, section 2]].
+Where OAuth, OIDC, SAML, Keycloak, FreeIPA, SSSD and the rest each fit is mapped in [[identity-and-pki-overview_en|VI-A-01 the overview]]; how the same protocols divide the work around an LDAP directory, together with Kerberos, RADIUS and SCIM, is in [[ldap-identity-ecosystem_en#2. Which protocol does what|VI-G-21 LDAP in the Identity Ecosystem, section 2]].
 
 ## 2. OAuth 2.0: delegated authorisation
 
-OAuth 2.0 (RFC 6749, bearer token usage in RFC 6750) lets a **client** obtain limited access to an HTTP service, on behalf of a resource owner or on its own behalf, without ever receiving the resource owner's password. Current security guidance is RFC 9700 (OAuth 2.0 Security Best Current Practice, 2025); OAuth 2.1, still an IETF draft, folds it into the core.
+OAuth 2.0 (RFC 6749, bearer token use in RFC 6750) lets an app (the **client**) get limited access to a web service, for a person or for itself, without ever getting the person's password. Think of a hotel key card: the front desk gives you a card that opens only your room, only until checkout, and you never get the master key. The current security advice is RFC 9700 (OAuth 2.0 Security Best Current Practice, 2025); OAuth 2.1, still an IETF draft, builds it into the core.
 
-Example: a photo editor reads files from your cloud storage. You log in and consent at the authorisation server; the editor receives an **access token** and calls the storage API with it. It never sees your storage password.
+Example: a photo editor reads files from your cloud storage. You log in and say yes at the authorisation server; the editor gets an **access token** and calls the storage API with it. It never sees your storage password.
 
 ### 2.1 Four roles and the authorisation code grant
 
 | Role | Responsibility |
 |---|---|
-| Resource owner | Can grant access to a protected resource; a person: the end user |
-| Client | The application requesting access |
-| Authorisation server | Authenticates the resource owner, obtains consent, issues access tokens (and optionally refresh tokens) |
-| Resource server | Hosts the resources, validates access tokens, enforces access decisions |
+| Resource owner | Can give access to a protected resource; a person: the end user |
+| Client | The application asking for access |
+| Authorisation server | Logs the resource owner in, asks for their OK, hands out access tokens (and optionally refresh tokens) |
+| Resource server | Holds the resources, checks access tokens, enforces who gets in |
 
 ```mermaid
 sequenceDiagram
@@ -82,20 +82,20 @@ sequenceDiagram
 
 | Type | Examples | Authenticates to the token endpoint with |
 |---|---|---|
-| Confidential | Server-side web apps, backend services | Client secret (`client_secret_basic` / `client_secret_post`), signed JWT (`private_key_jwt`) or mutual TLS |
-| Public | Single-page apps, native and mobile apps, CLI tools | Nothing: it cannot keep a secret, so PKCE is mandatory and tokens should be short-lived or sender-constrained |
+| Confidential | Web apps that run on a server, backend services | Client secret (`client_secret_basic` / `client_secret_post`), signed JWT (`private_key_jwt`) or mutual TLS |
+| Public | Single-page apps, phone and desktop apps, command-line tools | Nothing: it can't keep a secret, so PKCE is required and tokens should be short-lived or tied to the sender |
 
 ### 2.3 Grant types
 
 | Grant | Use | Status |
 |---|---|---|
-| Authorisation code + PKCE | Any client acting for a user in a browser or native app | Recommended for every user-facing client (RFC 9700) |
-| Client credentials | Service-to-service, no user | The token represents the client (a Keycloak "service account") |
-| Device authorisation (RFC 8628) | CLIs and devices without a usable browser, e.g. HPC login shells | The user approves on a second device by entering a code |
-| Refresh token | New access tokens without user interaction | Rotation or sender-constraining recommended, especially for public clients |
-| Token exchange (RFC 8693) | A service swaps one token for another (delegation, new audience) | Keycloak supports it; enable and restrict it per client |
-| Implicit | Tokens in the URL fragment | **Deprecated, do not use** |
-| Resource owner password credentials | The client collects the password | **Deprecated**: exposes the password, bypasses MFA and SSO |
+| Authorisation code + PKCE | Any client acting for a user in a browser or app | Recommended for every client that users touch (RFC 9700) |
+| Client credentials | Service to service, no user | The token stands for the client (a Keycloak "service account") |
+| Device authorisation (RFC 8628) | Command-line tools and devices without a usable browser, for example HPC login shells | The user says yes on a second device by typing in a code |
+| Refresh token | New access tokens without bothering the user | Replacing it each time (rotation) or tying it to the sender is recommended, especially for public clients |
+| Token exchange (RFC 8693) | A service swaps one token for another (acting for someone, new audience) | Keycloak supports it; switch it on and limit it per client |
+| Implicit | Tokens in the URL fragment | **Outdated, don't use** |
+| Resource owner password credentials | The client collects the password | **Outdated**: exposes the password, skips multi-factor login and SSO |
 
 ### 2.4 Access tokens and scopes
 
@@ -105,15 +105,15 @@ Host: storage.example.org
 Authorization: Bearer <access_token>
 ```
 
-- **Scope:** a space-separated list the client asks for (`files.read`). The server may grant fewer; the resource server enforces them.
-- **Format:** a JWT (profile in RFC 9068) or an opaque string the resource server checks by introspection (RFC 7662). OAuth does not prescribe one; Keycloak issues JWTs.
-- **Bearer semantics:** whoever holds the token can use it. Send it only over TLS, never in a URL, and keep it short-lived. Sender-constrained tokens, DPoP (RFC 9449) and mutual-TLS-bound tokens (RFC 8705), bind it to a key held by the client; recent Keycloak supports both.
+- **Scope:** a list of permissions, separated by spaces, that the client asks for (`files.read`). The server may give fewer; the resource server enforces them.
+- **Format:** a JWT (profile in RFC 9068) or a meaningless string the resource server checks by asking the server (introspection, RFC 7662). OAuth doesn't say which; Keycloak issues JWTs.
+- **Bearer tokens:** whoever holds the token can use it, like cash. Only send it over TLS, never in a URL, and keep it short-lived. Tokens tied to the sender, DPoP (RFC 9449) and tokens bound to mutual TLS (RFC 8705), link it to a key the client holds; recent Keycloak supports both.
 
-**An access token is not proof of login.** Its audience is the API, not the client, and a token issued to another client could be substituted. Using one as a login result is a known anti-pattern; this is the gap OIDC fills.
+**An access token isn't proof that someone logged in.** It's meant for the API, not the client, and a token issued to another client could be slipped in instead. Using one as a login result is a well-known mistake; this is the gap OIDC fills.
 
 ## 3. OpenID Connect: authentication on top of OAuth
 
-OpenID Connect Core 1.0 (OpenID Foundation 2014, errata 2023; also ISO/IEC 26131:2024) adds an identity layer: the client learns *that* the user authenticated, *when* and *how*, and gets standard identity claims.
+OpenID Connect Core 1.0 (OpenID Foundation 2014, corrections 2023; also ISO/IEC 26131:2024) adds a "who are you" layer: the client learns *that* the user logged in, *when* and *how*, and gets standard details about them (claims).
 
 ```text
 +--------------------------------------------------------------+
@@ -129,14 +129,14 @@ OpenID Connect Core 1.0 (OpenID Foundation 2014, errata 2023; also ISO/IEC 26131
 
 | Function | OAuth 2.0 | OIDC |
 |---|---|---|
-| Delegated access to resources | Yes | Yes |
-| Standard authentication result | Not defined | **ID token** (always a JWT) |
-| Standard identity attributes | Not defined | Standard claims, UserInfo endpoint |
+| Access to resources on someone's behalf | Yes | Yes |
+| Standard login result | Not defined | **ID token** (always a JWT) |
+| Standard user details | Not defined | Standard claims, UserInfo endpoint |
 | Discovery metadata | RFC 8414 | `/.well-known/openid-configuration` |
 | Logout | Only token revocation (RFC 7009) | RP-initiated, front-channel and back-channel logout |
 | Web single sign-on | Not enough on its own | The usual basis |
 
-The `openid` scope turns an authorisation request into an authentication request:
+The `openid` scope turns a request for access into a request to log in:
 
 | Scope | Requests |
 |---|---|
@@ -146,21 +146,21 @@ The `openid` scope turns an authorisation request into an authentication request
 | `address`, `phone` | Postal address, phone number |
 | `offline_access` | A refresh token that outlives the SSO session (a Keycloak "offline token") |
 
-What is actually returned depends on the server. In Keycloak, scopes are **client scopes**: default ones (`profile`, `email`, `roles`, `web-origins`, `acr`, `basic`) are always added, optional ones only on request. OIDC defines three flows (authorisation code, implicit, hybrid); for new deployments use only the **authorisation code flow with PKCE**.
+What actually comes back depends on the server. In Keycloak, scopes are **client scopes**: default ones (`profile`, `email`, `roles`, `web-origins`, `acr`, `basic`) are always added, optional ones only when asked for. OIDC defines three flows (authorisation code, implicit, hybrid); for anything new use only the **authorisation code flow with PKCE**.
 
 ### 3.1 Three tokens, not interchangeable
 
 | Token | Meant for | Format | Purpose |
 |---|---|---|---|
 | ID token | The client (`aud` = its `client_id`) | Always a signed JWT, optionally encrypted | Tells the application who logged in and how |
-| Access token | The resource server / API | Opaque or JWT (Keycloak: JWT) | Carries the granted access |
-| Refresh token | Only the issuer's token endpoint | Opaque to the client (Keycloak: a JWT signed with a realm HMAC key) | Gets new tokens |
+| Access token | The resource server / API | Meaningless string or JWT (Keycloak: JWT) | Carries the access that was given |
+| Refresh token | Only the issuer's token endpoint | Meaningless to the client (Keycloak: a JWT signed with a realm HMAC key) | Gets new tokens |
 
-Do not use an ID token for API calls (Kubernetes OIDC authentication is a deliberate, documented exception with its own audience: [[identity-across-kubernetes-hpc-cephfs_en#6. Kubernetes API access with Keycloak|VI-I-03 Kubernetes API]]). Send a refresh token only to the server that issued it, and store it like a password.
+Don't use an ID token for API calls (Kubernetes OIDC login is a deliberate, documented exception with its own audience: [[identity-across-kubernetes-hpc-cephfs_en#6. Kubernetes API access with Keycloak|VI-I-03 Kubernetes API]]). Only send a refresh token to the server that issued it, and keep it as carefully as a password.
 
 ## 4. The authorisation code flow with PKCE, step by step
 
-`portal` is a **confidential** client that authenticates with a client secret. The step numbers A1–A15 refer to band A of the image.
+`portal` is a **confidential** client that proves who it is with a client secret. The step numbers A1–A15 refer to band A of the image.
 
 ```mermaid
 sequenceDiagram
@@ -199,7 +199,7 @@ sequenceDiagram
 
 ### 4.1 Start: state, nonce and PKCE (A1–A4)
 
-With no local session, the application creates three single-use secrets and keeps them server-side (or in a short-lived encrypted cookie):
+With no local session, the application makes three one-time secrets and keeps them on the server (or in a short-lived encrypted cookie):
 
 ```text
 state          = unpredictable random value     (ties the callback to this browser and request)
@@ -208,7 +208,7 @@ code_verifier  = 43–128 random characters [A-Z a-z 0-9 - . _ ~]
 code_challenge = BASE64URL( SHA-256( ASCII(code_verifier) ) )   (method S256)
 ```
 
-It answers `302 Found` with a `Location` pointing at the authorisation endpoint (shown decoded and on several lines; on the wire it is one URL-encoded line):
+It answers `302 Found` with a `Location` pointing at the authorisation endpoint (shown decoded and on several lines; what's actually sent is one URL-encoded line):
 
 ```text
 https://auth.example.org/realms/hpc/protocol/openid-connect/auth
@@ -227,19 +227,19 @@ https://auth.example.org/realms/hpc/protocol/openid-connect/auth
 | `client_id` | The application registered in the realm |
 | `response_type=code` | Ask for an authorisation code |
 | `scope` | Must contain `openid` |
-| `redirect_uri` | Must match a registered redirect URI exactly (avoid wildcards in Keycloak's "Valid redirect URIs") |
-| `state` | Ties the callback to the request and browser; defeats CSRF and login injection |
-| `nonce` | Copied into the ID token; binds it to this request, prevents replay |
-| `code_challenge` | Derived from the secret verifier; binds the later exchange to this client instance |
-| `code_challenge_method=S256` | SHA-256; never `plain`. Keycloak can enforce PKCE per client ("PKCE method") |
-| Optional `prompt`, `max_age`, `login_hint`, `acr_values` | Force or suppress interaction, demand a recent login, pre-fill the username, ask for a stronger method (step-up) |
-| Optional `kc_idp_hint` | Keycloak: go straight to a brokered external IdP |
+| `redirect_uri` | Must exactly match a registered redirect address (avoid wildcards in Keycloak's "Valid redirect URIs") |
+| `state` | Ties the answer to this request and browser; stops forged requests (CSRF) and slipped-in logins |
+| `nonce` | Copied into the ID token; ties it to this request, stops it being reused |
+| `code_challenge` | Made from the secret verifier; ties the later exchange to this copy of the client |
+| `code_challenge_method=S256` | SHA-256; never `plain`. Keycloak can require PKCE per client ("PKCE method") |
+| Optional `prompt`, `max_age`, `login_hint`, `acr_values` | Force or skip asking the user, require a recent login, fill in the user name, ask for a stronger method (step-up) |
+| Optional `kc_idp_hint` | Keycloak: go straight to a particular outside login provider |
 
-Read endpoint URLs from the discovery document rather than hard-coding them ([[sso-and-keycloak_en#6. Endpoints|VI-H-02 Keycloak endpoints]]).
+Read the endpoint addresses from the discovery document instead of writing them into the code ([[sso-and-keycloak_en#6. Endpoints|VI-H-02 Keycloak endpoints]]).
 
 ### 4.2 Keycloak authenticates the user (A5–A8)
 
-The realm's *browser* flow decides: a valid SSO cookie means the session is reused; otherwise the user enters a password and, depending on the flow, an OTP or passkey. Keycloak checks the password against its own database, against FreeIPA through LDAP federation (an LDAP bind), accepts a Kerberos ticket (SPNEGO), or delegates to another IdP (brokering). It then creates or reuses its SSO session, referenced by cookies that only `auth.example.org` can see. **The application never receives the password.**
+The realm's *browser* flow decides: a valid SSO cookie means the session is reused; otherwise the user types a password and, depending on the flow, a one-time code or passkey. Keycloak checks the password against its own database or against FreeIPA through LDAP (by logging in to LDAP as the user), accepts a Kerberos ticket (SPNEGO), or hands off to another IdP (brokering). It then creates or reuses its SSO session, tracked by cookies that only `auth.example.org` can see. **The application never gets the password.**
 
 ### 4.3 The code comes back (A9–A10)
 
@@ -250,13 +250,13 @@ https://portal.example.org/callback?state=<random_state>
     &code=<authorization_code>
 ```
 
-- The code is short-lived (Keycloak "Client login timeout", 1 minute) and **single use**; presented twice, it is refused and tokens already issued from it are revoked.
-- `iss` (RFC 9207) lets a client that trusts several issuers detect mix-up attacks.
-- On failure or cancellation the callback carries `error` (`access_denied`, `login_required`) and `state` instead of `code`.
+- The code lasts a very short time (Keycloak "Client login timeout", 1 minute) and **works once**; shown twice, it's refused and any tokens already issued from it are cancelled.
+- `iss` (RFC 9207) lets a client that trusts several issuers spot attacks that mix them up.
+- If the login fails or is cancelled, the answer carries `error` (`access_denied`, `login_required`) and `state` instead of `code`.
 
 ### 4.4 Exchange the code for tokens (A11–A13)
 
-The backend checks `state` and `iss`, then calls the token endpoint directly over TLS, authenticating as a confidential client:
+The backend checks `state` and `iss`, then calls the token endpoint directly over TLS, proving who it is as a confidential client:
 
 ```http
 POST /realms/hpc/protocol/openid-connect/token HTTP/1.1
@@ -270,7 +270,7 @@ grant_type=authorization_code
 &code_verifier=<original_verifier>
 ```
 
-Keycloak checks that the client is genuine; that the code is unused, unexpired and issued to this client; that `redirect_uri` is the same as before; and that `BASE64URL(SHA-256(code_verifier))` equals the stored challenge. PKCE means an intercepted or injected code is useless without the verifier. A public client sends only `client_id` and relies on PKCE.
+Keycloak checks that the client is genuine; that the code is unused, hasn't run out and was issued to this client; that `redirect_uri` is the same as before; and that `BASE64URL(SHA-256(code_verifier))` equals the stored challenge. Thanks to PKCE, a code that's stolen or slipped in is useless without the verifier. A public client only sends `client_id` and relies on PKCE.
 
 ```json
 {
@@ -285,31 +285,31 @@ Keycloak checks that the client is genuine; that the code is unused, unexpired a
 }
 ```
 
-`expires_in` 300 s is Keycloak's default access token lifespan; `refresh_expires_in` follows the SSO session idle timeout (30 minutes). All lifetimes: [[sso-and-keycloak_en#3. Session and token lifetimes|VI-H-02 lifetimes]].
+`expires_in` 300 s is how long Keycloak's access tokens last by default; `refresh_expires_in` follows the SSO session idle timeout (30 minutes). All lifetimes: [[sso-and-keycloak_en#3. Session and token lifetimes|VI-H-02 lifetimes]].
 
 ### 4.5 Validate the ID token and open a local session (A14–A15)
 
 Before trusting the ID token (OIDC Core §3.1.3.7):
 
-1. If encrypted, decrypt it.
-2. `iss` equals the issuer from discovery exactly (`https://auth.example.org/realms/hpc`).
-3. `aud` contains the `client_id`; with several audiences, `azp` is present and equals the `client_id`.
-4. The signature verifies with the JWKS key named by `kid`, using an algorithm from an allow-list (section 6).
-5. `exp` is in the future, `iat` recent (allow a little clock skew).
+1. If it's encrypted, decrypt it.
+2. `iss` exactly equals the issuer from discovery (`https://auth.example.org/realms/hpc`).
+3. `aud` contains the `client_id`; with several audiences, `azp` is there and equals the `client_id`.
+4. The signature checks out with the JWKS key named by `kid`, using an algorithm from an approved list (section 6).
+5. `exp` is in the future, `iat` is recent (allow for clocks being a little off).
 6. `nonce` equals the stored value.
-7. If `max_age` or `acr_values` were requested, check `auth_time` and `acr`.
+7. If `max_age` or `acr_values` were asked for, check `auth_time` and `acr`.
 
-The application then identifies the user by **`(iss, sub)`** ([[sso-and-keycloak_en#7. Application user records|VI-H-02 why]]), creates a **new** session ID (against session fixation), keeps the tokens server-side and gives the browser only a random ID:
+The application then knows the user by **`(iss, sub)`** ([[sso-and-keycloak_en#7. Application user records|VI-H-02 why]]), creates a **new** session ID (so an attacker can't plant one in advance, session fixation), keeps the tokens on the server and only gives the browser a random ID:
 
 ```http
 Set-Cookie: __Host-portal_session=<random_id>; Path=/; Secure; HttpOnly; SameSite=Lax
 ```
 
-`SameSite=Lax` rather than `Strict` is needed for cookies that must survive the top-level redirect back from the IdP (such as the pre-login state cookie); the `__Host-` prefix stops subdomains from overwriting the cookie.
+`SameSite=Lax` rather than `Strict` is needed for cookies that must survive the full-page redirect back from the IdP (such as the state cookie set before login); the `__Host-` prefix stops subdomains from overwriting the cookie.
 
 ### 4.6 Calling APIs and UserInfo (A16–A18)
 
-The backend sends `Authorization: Bearer <access_token>`; the API validates the token itself (section 6) and authorises by scopes, roles and its own rules: `401` for an invalid or expired token, `403` for missing scope or role. In Keycloak an API appears in `aud` only through an *Audience* mapper or a dedicated client scope; by default `aud` often holds only `account`. `GET …/protocol/openid-connect/userinfo` with the access token returns current claims; its `sub` must equal the ID token's.
+The backend sends `Authorization: Bearer <access_token>`; the API checks the token itself (section 6) and decides by scopes, roles and its own rules: `401` for a bad or expired token, `403` for a missing scope or role. In Keycloak an API only shows up in `aud` through an *Audience* mapper or a client scope made for it; by default `aud` often only holds `account`. `GET …/protocol/openid-connect/userinfo` with the access token returns the current claims; its `sub` must equal the ID token's.
 
 ### 4.7 Refreshing (A25)
 
@@ -322,28 +322,28 @@ Authorization: Basic <base64(client_id:client_secret)>
 grant_type=refresh_token&refresh_token=<refresh_token>
 ```
 
-A normal Keycloak refresh token works only while the SSO session lives, and each refresh extends the idle timer. Rotation with reuse detection ("Revoke Refresh Token") is off by default. `offline_access` tokens survive the SSO session. Tokens can be revoked at the revocation endpoint (RFC 7009).
+A normal Keycloak refresh token only works while the SSO session is alive, and each refresh resets the idle timer. Replacing it on every use and catching reuse ("Revoke Refresh Token") is off by default. `offline_access` tokens outlive the SSO session. Tokens can be cancelled at the revocation endpoint (RFC 7009).
 
 ### 4.8 Logout (A26–A27)
 
 | Mechanism | Effect |
 |---|---|
-| Local logout | The application ends its own session; the SSO session and other applications are untouched |
-| RP-initiated logout | Redirect to `…/logout?id_token_hint=<id_token>&post_logout_redirect_uri=<uri>`; Keycloak ends the SSO session (without a hint it asks the user to confirm) |
-| Back-channel logout | Keycloak POSTs a signed `logout_token` (`sid`, `sub`) to each client's registered URL; **recommended** for server-side applications |
-| Front-channel logout | Hidden iframes load each client's logout URL; unreliable when browsers block third-party cookies |
+| Local logout | The application ends its own session; the SSO session and other applications aren't touched |
+| Logout started by the application (RP-initiated) | Redirect to `…/logout?id_token_hint=<id_token>&post_logout_redirect_uri=<uri>`; Keycloak ends the SSO session (without a hint it asks the user to confirm) |
+| Back-channel logout | Keycloak POSTs a signed `logout_token` (`sid`, `sub`) to each client's registered address; **recommended** for applications that run on a server |
+| Front-channel logout | Hidden iframes load each client's logout address; unreliable when browsers block third-party cookies |
 
-Self-contained access tokens already issued stay valid until `exp`, unless APIs use introspection.
+Access tokens that carry everything inside them stay valid until `exp` once issued, unless APIs ask Keycloak each time (introspection).
 
 ### 4.9 Other kinds of client
 
-- **Single-page apps** are public clients; the recommended pattern is a Backend-for-Frontend: a small server part runs the flow as a confidential client and keeps tokens out of JavaScript.
-- **Native and CLI apps** use the code flow with PKCE and a loopback or claimed-HTTPS redirect (RFC 8252), or the **device grant**. On an HPC login node a CLI POSTs to `…/protocol/openid-connect/auth/device`, shows the user a `verification_uri` and `user_code`, and polls the token endpoint with `grant_type=urn:ietf:params:oauth:grant-type:device_code` until the user approves in a browser.
-- **Services** without a user use client credentials; the token represents the client's service account.
+- **Single-page apps** are public clients; the recommended pattern is a Backend-for-Frontend: a small server part runs the flow as a confidential client and keeps tokens away from JavaScript.
+- **Desktop and command-line apps** use the code flow with PKCE and a redirect to the local machine or to a claimed HTTPS address (RFC 8252), or the **device grant**. On an HPC login node a command-line tool POSTs to `…/protocol/openid-connect/auth/device`, shows the user a `verification_uri` and `user_code`, and keeps asking the token endpoint with `grant_type=urn:ietf:params:oauth:grant-type:device_code` until the user says yes in a browser.
+- **Services** with no user use client credentials; the token stands for the client's service account.
 
 ## 5. JWT: the token format
 
-A JWT (RFC 7519) is a compact set of claims. It is either a **JWS** (signed or MAC-protected; three parts) or a **JWE** (encrypted; five parts). Signed:
+A JWT (RFC 7519, often said "jot") is a compact set of statements (claims), like a signed note. It's either a **JWS** (signed or protected with a MAC; three parts) or a **JWE** (encrypted; five parts). Signed:
 
 ```text
 BASE64URL(Header) . BASE64URL(Payload) . BASE64URL(Signature)
@@ -354,7 +354,7 @@ Signature = Sign( private_key, ASCII( BASE64URL(Header) + "." + BASE64URL(Payloa
 { "alg": "RS256", "typ": "JWT", "kid": "<key id>" }
 ```
 
-Header and payload are only **encoded, not encrypted**: anyone holding the token can read them. Never put passwords, secrets or needless personal data in claims, and do not log tokens. The signature lets anyone with the public key check that header and payload came from the key owner unchanged ([[cryptography-fundamentals_en|VI-A-02 digital signatures]]).
+Header and payload are only **written in a different form (encoded), not encrypted**: anyone holding the token can read them, like a postcard. Never put passwords, secrets or personal data you don't need into claims, and don't log tokens. The signature lets anyone with the public key check that header and payload came from the key owner and weren't changed ([[cryptography-fundamentals_en|VI-A-02 digital signatures]]).
 
 ID token issued to `portal` (`iat` = 2026-11-25 14:00:00 UTC):
 
@@ -391,21 +391,21 @@ Access token from the same login, with Keycloak's role and group structure:
 
 | Claim | Meaning |
 |---|---|
-| `iss` | Issuer; must match the expected URL exactly |
-| `sub` | Subject; unique within the issuer, never reassigned |
-| `aud` | Intended recipient(s): the `client_id` (ID token) or the API (access token); string or array |
-| `exp` / `iat` / `nbf` | Expiry / issued at / not before |
-| `jti` | Unique token ID (replay detection, revocation lists) |
-| `auth_time` | When the user really authenticated (earlier than `iat` with SSO) |
-| `nonce` | Echo of the request's nonce (ID token) |
+| `iss` | Issuer; must exactly match the expected address |
+| `sub` | Subject; unique within the issuer, never given to anyone else |
+| `aud` | Who it's meant for: the `client_id` (ID token) or the API (access token); a string or a list |
+| `exp` / `iat` / `nbf` | Runs out at / issued at / not valid before |
+| `jti` | Unique token ID (spotting reuse, cancel lists) |
+| `auth_time` | When the user actually logged in (earlier than `iat` with SSO) |
+| `nonce` | The request's nonce sent back (ID token) |
 | `azp` | Authorised party: the client the token was issued to |
 | `sid` | SSO session ID; used by back-channel logout |
-| `acr` / `amr` | Authentication strength / methods used |
-| `at_hash` | Hash of the access token, binding it to the ID token (required only in some flows) |
-| `scope` | Granted scopes (access token) |
-| `typ` (claim) | Keycloak token kind: `ID`, `Bearer`, `Refresh`, `Offline`; APIs reject anything but `Bearer` |
-| `preferred_username` | May change and is not guaranteed unique: **never a primary key** |
-| `email`, `email_verified` | Address and whether the IdP verified it |
+| `acr` / `amr` | How strong the login was / which methods were used |
+| `at_hash` | Hash of the access token, tying it to the ID token (only needed in some flows) |
+| `scope` | Scopes that were given (access token) |
+| `typ` (claim) | Keycloak token kind: `ID`, `Bearer`, `Refresh`, `Offline`; APIs refuse anything but `Bearer` |
+| `preferred_username` | Can change and isn't guaranteed unique: **never use it as the main key** |
+| `email`, `email_verified` | Address and whether the IdP checked it |
 | `realm_access.roles`, `resource_access.<client>.roles` | Keycloak realm and client roles |
 | `groups` | Only with a *Group Membership* mapper (full paths like `/researchers` if "Full group path" is on) |
 
@@ -423,18 +423,18 @@ flowchart LR
     D -->|no| R[Reject]
 ```
 
-Keycloak signs with the realm's active asymmetric key (RS256 by default; ES256, PS256 and others can be configured). Validators find the JWKS through `jwks_uri` in discovery and pick the key by `kid`. During key rotation old and new keys are published together, so a validator refetches the JWKS (rate-limited) on an unknown `kid`. This JWKS is **not** TLS trust: the CA bundle that lets the client reach `auth.example.org` over HTTPS ([[tls-handshake-and-verification_en|VI-B-01 TLS]]) and the signing keys in the JWKS are separate trust anchors.
+Keycloak signs with the realm's active public-key-pair key (RS256 by default; ES256, PS256 and others can be set up). Checkers find the JWKS (the published list of public keys) through `jwks_uri` in discovery and pick the key by `kid`. When keys are being replaced, old and new keys are published together, so a checker fetches the JWKS again (not too often) when it meets an unknown `kid`. This JWKS has **nothing to do with** TLS trust: the CA bundle that lets the client reach `auth.example.org` over HTTPS ([[tls-handshake-and-verification_en|VI-B-01 TLS]]) and the signing keys in the JWKS are two separate things you trust.
 
-A resource server validates every token in this order (RFC 8725, JWT best practices):
+A resource server checks every token in this order (RFC 8725, JWT best practices):
 
-1. Accept only algorithms on an explicit allow-list. Never `alg: none`; never HMAC (HS256) for keys meant to be asymmetric (algorithm confusion).
-2. Pick the key by `kid` from the trusted JWKS and verify the signature.
-3. Check `iss`, `aud` (the API's own identifier), `exp`/`nbf` with small skew, and the token type.
-4. Only then authorise: scopes, roles, groups, resource rules.
+1. Only accept algorithms on an approved list. Never `alg: none`; never HMAC (HS256) for keys meant to be public/private pairs (algorithm confusion).
+2. Pick the key by `kid` from the trusted JWKS and check the signature.
+3. Check `iss`, `aud` (the API's own name), `exp`/`nbf` allowing for a little clock difference, and the token type.
+4. Only then decide what's allowed: scopes, roles, groups, resource rules.
 
-**Decoding a JWT is not authentication.** Change `student` to `admin` in the payload and the signature no longer matches, but only a receiver that verifies will notice.
+**Reading a JWT isn't the same as checking it.** Change `student` to `admin` in the payload and the signature no longer matches, but only a receiver that checks will notice.
 
-Local validation with cached keys avoids a call to Keycloak per request, at a price: **revocation is not immediate**. A logged-out or disabled user's access token stays valid until `exp`. Short lifetimes, introspection (`active: false` for revoked tokens) or opaque tokens close the gap; the whole picture of revocation latency is in [[identity-across-kubernetes-hpc-cephfs_en#9. Deprovisioning and revocation latency|VI-I-03 deprovisioning]].
+Checking tokens locally with saved keys saves a call to Keycloak for every request, at a price: **cancelling isn't instant**. A logged-out or switched-off user's access token stays valid until `exp`. Short lifetimes, introspection (`active: false` for cancelled tokens) or meaningless-string tokens close the gap; the full picture of how long it takes to take access away is in [[identity-across-kubernetes-hpc-cephfs_en#9. Deprovisioning and revocation latency|VI-I-03 deprovisioning]].
 
 ## 7. References
 

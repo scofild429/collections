@@ -6,20 +6,20 @@ permalink: network/arp_and_neighbor_table_zh
 
 [[arp-and-neighbor-table_en|IV-C-03 English]] · [[networking/packet-delivery/index|IV-C 数据包转发]] · [[network-overview_zh|IV-A-01 网络总览]]
 
-路由表选出下一跳之后，主机还要知道这个下一跳的 MAC 地址，才能发送 Ethernet 帧。本篇说明 ARP 怎样找到它、ARP 能作用多远，以及怎样在 Linux 上读邻居表。选择下一跳见 [[routing-tables-and-route-selection_zh|IV-C-01 路由表与路由选择]]；完整的发送顺序见 [[packet-delivery_zh|IV-C-05 数据包交付]]。IPv6 用邻居发现协议（NDP）代替 ARP，本篇以 IPv4 为准。
+电脑选好了下一个要交给的设备（**下一跳**，next hop）之后，还得知道这个设备的硬件地址，也就是它的 **MAC 地址**，才能把数据送上线路。这就像知道一位同事的名字，却不知道他坐在哪张桌子。**ARP** 就是电脑用来问的办法。这一篇讲 ARP 怎样找到这个地址、ARP 能管多远，以及怎样在 Linux 上读已知邻居的清单（**邻居表**，neighbor table）。选择下一跳见 [[routing-tables-and-route-selection_zh|IV-C-01 路由表与路由选择]]；完整的发送顺序见 [[packet-delivery_zh|IV-C-05 数据包交付]]。IPv6 用邻居发现协议（NDP）代替 ARP，本篇以 IPv4 为准。
 
 ## 1. 确定下一跳后，还需要 MAC
 
-Ethernet 真正发送帧时需要目的 MAC 地址，仅知道 IP 还不够。在常见 IPv4 Ethernet 网络上，系统先查路由，再查询 Neighbor Table（邻居表，IPv4 中常称 ARP 表），找到**本地下一跳的 IP → MAC 映射**。
+Ethernet 要发一个帧，需要目的 MAC 地址；光知道 IP 地址不够。在常见的 IPv4 网络上，电脑先查路由，再到它的邻居表（IPv4 里常叫 ARP 表）里找 **下一跳的 IP → MAC 对应关系**。
 
-| 选中的路由 | 需要谁的 MAC |
+| 选中的路由 | 需要哪个下一跳的 MAC |
 |---|---|
-| 直连（On-Link）路由 | 目标主机本身 |
-| 经网关 | 网关，而不是远端目标 |
+| 目标就在本地网络上（直连路由） | 目标电脑本身 |
+| 要经过网关 | 网关，而不是远处的目标 |
 
 ## 2. ARP 交换过程
 
-若缓存没有可用记录，就发送 ARP（Address Resolution Protocol，地址解析协议）请求；若已有可用记录，通常不必为每个包重新广播。
+如果电脑手里还没有一条能用的记录，它就发一个 ARP（Address Resolution Protocol，地址解析协议）请求：“谁有这个 IP 地址？”一旦有了记录，它就不会每发一个包都再问一遍。
 
 ```mermaid
 sequenceDiagram
@@ -33,11 +33,11 @@ sequenceDiagram
 
 ## 3. ARP 的作用范围
 
-- ARP Request 通常用二层广播（目的 MAC `ff:ff:ff:ff:ff:ff`），交换机把它扩散到同一 VLAN 的其他转发端口。
-- 正常情况下只有拥有该 IP 的设备回答，代理 ARP 等特殊配置下也可能由其他设备代答。
-- ARP Reply 通常单播回复请求者。
-- **ARP Request 直接封装在 Ethernet 帧中，不是发往子网广播地址（例如 `192.168.1.255`）的 IPv4 包。** 两种广播的区别见[[ipv4-broadcast_zh#2. 二层广播与 IPv4 广播|IV-B-03 IPv4 广播第 2 节]]。
-- ARP 的作用范围是本地二层网络，**不是跨互联网查询远程服务器的 MAC**。
+- ARP 请求通常是发给整个本地网络的广播（目的 MAC `ff:ff:ff:ff:ff:ff`），交换机把它复制到同一个 VLAN 里所有其他端口。
+- 正常情况下只有拥有这个 IP 地址的设备回答；不过在代理 ARP 这类特殊设置下，也可能由别的设备替它回答。
+- ARP 回答通常直接发回给提问的那一方。
+- **ARP 请求直接装在 Ethernet 帧里传送；它不是发往子网广播地址（比如 `192.168.1.255`）的 IPv4 包。** 两种广播的对比见[[ipv4-broadcast_zh#2. 二层广播与 IPv4 广播|IV-B-03 IPv4 广播第 2 节]]。
+- ARP 只在本地网络里起作用：**它从不跨越互联网去查一台远方服务器的 MAC。**
 
 ## 4. 读懂邻居表
 
@@ -51,21 +51,21 @@ ip neigh
 192.168.1.1 dev wlan0 lladdr 02:00:00:00:00:01 REACHABLE
 ```
 
-`lladdr` 后面是二层地址。
+`lladdr` 后面的值就是硬件（MAC）地址。
 
 | 状态 | 含义 |
 |---|---|
-| `REACHABLE` | 映射最近得到过确认 |
-| `STALE` | 缓存需要重新确认，不等于已经断网 |
-| `INCOMPLETE` 或 `FAILED` | 邻居解析尚未完成或失败 |
+| `REACHABLE` | 这个对应关系最近确认过 |
+| `STALE` | 这条记录下次用到时要再确认一下；不等于网络断了 |
+| `INCOMPLETE` 或 `FAILED` | ARP 的问题还没得到回答，或者根本没人回答 |
 
-没有近期通信时，邻居表也可能没有你期待的条目。
+如果最近没有通信，你期待的那条记录可能根本就不在表里。
 
 ## 5. 易错点
 
-| 容易误解的说法 | 应如何理解 |
+| 常见的误解 | 实际是怎样 |
 |---|---|
-| “ARP 查询远程网站的 MAC” | ARP 查询的是本地下一跳；远程访问时通常查询网关 MAC |
-| “ARP 广播就是向子网广播地址发 IP 包” | ARP 直接使用二层广播帧，不封装为 IPv4 包 |
-| “STALE 表示邻居不可达” | 它只表示这条记录需要重新确认 |
-| “每发一个包都要先广播 ARP” | 已有可用缓存时会直接使用 |
+| “ARP 去查远方网站的 MAC” | ARP 找的是本地网络上的下一跳；对远方的目标，通常就是网关 |
+| “ARP 广播就是发往子网广播地址的 IP 包” | ARP 用的是本地网络的广播帧，不装在 IPv4 里 |
+| “STALE 表示邻居连不上” | 它只表示这条记录要再确认一下 |
+| “电脑每发一个包之前都要广播一次 ARP” | 存着的记录还有效时，会直接拿来用 |

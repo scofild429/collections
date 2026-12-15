@@ -7,9 +7,9 @@ permalink: infra/ssh_freeipa_and_kubernetes/ssh_key_mesh_for_ansible_and_hpc_en
 
 [[ssh-key-mesh-for-ansible-and-hpc_zh|VI-D-03 中文版]] · [[security/ssh/index|VI-D SSH]] · [[identity-and-pki-overview_en|VI-A-01 Identity and PKI Overview]]
 
-A small cluster often needs two kinds of SSH trust: the Ansible controller logs in to every node as an administrator, and a cluster account logs in from every node to every other node (MPI, job launchers). This note designs that key architecture, counts the key pairs, shows how to bootstrap trust without ever disabling host-key checking, and gives a tested, idempotent Ansible playbook. The SSH mechanics (host keys, user keys, `known_hosts`, `authorized_keys`) are in [[ssh-host-and-user-keys_en|VI-D-01 SSH: Host Keys, User Keys and SSH Certificates]]; setting up key login by hand for a single machine is in [[linux-ssh-client-and-server_en#1. Keys and passwordless login|VI-D-02 SSH Client and Server, section 1]].
+A small computing cluster usually needs two kinds of SSH trust. The Ansible controller (the machine that runs setup scripts) logs in to every node as an administrator, and a shared cluster account logs in from every node to every other node, which programs like MPI and job launchers need. This page plans out those keys, counts how many key pairs you end up with, shows how to set up the first trust safely without ever switching off the "is this really the right server?" check (host-key checking), and gives a tested Ansible playbook that's safe to run again and again (**idempotent**). The SSH mechanics (host keys, user keys, `known_hosts`, `authorized_keys`) are in [[ssh-host-and-user-keys_en|VI-D-01 SSH: Host Keys, User Keys and SSH Certificates]]; setting up key login by hand for a single machine is in [[linux-ssh-client-and-server_en#1. Keys and passwordless login|VI-D-02 SSH Client and Server, section 1]].
 
-In a FreeIPA domain much of this comes for free: enrolled hosts get each other's host keys from IdM, and IdM users can log in with Kerberos tickets ([[ssh-host-and-user-keys_en#8. SSH in a FreeIPA domain|VI-D-01 SSH in a FreeIPA domain]]). The mesh below is for clusters, or local service accounts, that are not managed by IdM.
+In a FreeIPA domain much of this comes for free: machines that have joined get each other's host keys from IdM, and IdM users can log in with Kerberos tickets ([[ssh-host-and-user-keys_en#8. SSH in a FreeIPA domain|VI-D-01 SSH in a FreeIPA domain]]). The mesh below is for clusters, or local service accounts, that IdM doesn't manage.
 
 ![VI-A-03 Panels ⑦ (key architecture) and ⑧ (Ansible phases) of the poster](cryptography_ssh_workflow_a3.svg)
 
@@ -17,11 +17,11 @@ In a FreeIPA domain much of this comes for free: enrolled hosts get each other's
 
 | Role | Private key held by | Public key installed in | Purpose |
 |---|---|---|---|
-| **C**: controller admin user key | The administrator account on the controller (passphrase + agent) | The admin account's `authorized_keys` on every node | Ansible and administration, controller → node |
-| **U1–U3**: cluster-user key of each node | The cluster account on that node only | The cluster account's `authorized_keys` on the **other** nodes | Node ↔ node SSH (MPI, job launch) |
-| **H1–H3**: host key of each node | `sshd` on that node (root only) | `known_hosts` of every client that connects to the node: the controller, the other nodes, administrators' laptops | Prove each node's server identity |
+| **C**: controller admin user key | The administrator account on the controller (passphrase + agent) | The admin account's `authorized_keys` on every node | Ansible and admin work, controller → node |
+| **U1–U3**: cluster-user key of each node | The cluster account on that node only | The cluster account's `authorized_keys` on the **other** nodes | Node ↔ node SSH (MPI, starting jobs) |
+| **H1–H3**: host key of each node | `sshd` on that node (only root can read it) | `known_hosts` of every machine that connects to the node: the controller, the other nodes, administrators' laptops | Prove each node is really that node |
 
-The controller needs its own host key only if it runs `sshd` (most Linux machines do), and more user keys only for additional independent identities.
+The controller only needs its own host key if it runs `sshd` (most Linux machines do), and only needs more user keys if you want more separate identities.
 
 ## 2. How many key pairs?
 
@@ -38,7 +38,7 @@ Node03:      cluster-user key pair U3  +  host key pair(s) H3
 | Realistic default install (`ssh-keygen -A` → RSA + ECDSA + Ed25519 per node) | 1 + 3 + 3×3 = **13** |
 | … and the controller also runs sshd | 13 + 3 = **16** |
 
-For trust you only need to distribute **one** host-key type per node (Ed25519 below), as long as clients prefer that type. OpenSSH's default host-key algorithm order puts Ed25519 first (`ssh -G` shows it).
+For trust you only need to hand out **one** host-key type per node (Ed25519 below), as long as the connecting side prefers that type. OpenSSH's default order puts Ed25519 first (`ssh -G` shows it).
 
 ```text
              Controller (C)
@@ -60,21 +60,21 @@ For trust you only need to distribute **one** host-key type per node (Ed25519 be
 | Node02 | U1, U3 | C | H1, H3 |
 | Node03 | U1, U2 | C | H1, H2 |
 
-U and H stand for **public** keys only. Details that matter:
+U and H only mean **public** keys here. Details that matter:
 
-- **Every alias needs an entry.** `known_hosts` is matched against the name actually typed. If jobs connect to `node01`, `node01.cluster.local`, `10.0.0.11` or an interconnect name such as `node01-ib`, all must appear: `node01,node01.cluster.local,10.0.0.11 ssh-ed25519 AAAA…`.
-- **Host trust is machine-wide, so put it in `/etc/ssh/ssh_known_hosts`.** Every account on the node (cluster user, admins, services) then trusts the peers, and nobody's personal file needs editing.
-- **Self-connections:** some launchers SSH to their own host name. If yours does, add the node's own U to its own `authorized_keys` and its own H to its own known hosts.
-- If the administrator and cluster accounts are deliberately the same, their entries coexist; separating the roles limits the damage if one key leaks.
+- **Every nickname needs an entry.** `known_hosts` is matched against the name actually typed. If jobs connect to `node01`, `node01.cluster.local`, `10.0.0.11` or a fast-network name such as `node01-ib`, all of them must be listed: `node01,node01.cluster.local,10.0.0.11 ssh-ed25519 AAAA…`.
+- **Host trust applies to the whole machine, so put it in `/etc/ssh/ssh_known_hosts`.** Every account on the node (cluster user, admins, services) then trusts the other nodes, and nobody's personal file needs editing.
+- **Connecting to yourself:** some job launchers SSH to their own host name. If yours does, add the node's own U to its own `authorized_keys` and its own H to its own known hosts.
+- If the administrator and cluster accounts are deliberately the same, their entries sit side by side; keeping the roles apart limits the damage if one key leaks.
 
 ## 4. Phase 0: bootstrap trust
 
 Ansible's `host_key_checking` is **on by default and must stay on**. Before the playbook can run:
 
-1. **H1–H3 are trusted on the controller.** Get each fingerprint from an **authoritative channel** (provisioning or cloud-init log, the out-of-band console, or a host key you pre-generated and injected), compare it with `ssh-keyscan … | ssh-keygen -lf -`, and only then add it to the controller's `known_hosts`.
-2. **C is authorized on each node's admin account**, injected at provisioning (kickstart, cloud-init `ssh_authorized_keys`) or with a one-time `ssh-copy-id` over a password login whose host key you verified in step 1.
+1. **H1–H3 are trusted on the controller.** Get each fingerprint (a short summary of the key) from a **source you can trust** (the install or cloud-init log, the separate management console, or a host key you made in advance and put on the machine yourself), compare it with `ssh-keyscan … | ssh-keygen -lf -`, and only then add it to the controller's `known_hosts`.
+2. **C is allowed into each node's admin account**, put there when the machine is installed (kickstart, cloud-init `ssh_authorized_keys`) or with a one-time `ssh-copy-id` over a password login whose host key you checked in step 1.
 
-From then on **every Ansible connection is mutually authenticated**: the node proved H*i* and the controller proved C. Reading `/etc/ssh/ssh_host_ed25519_key.pub` *through Ansible* is therefore an **authenticated** way to collect host keys, safer than letting nodes `ssh-keyscan` each other (which is unauthenticated). That is why phase B below collects identities over Ansible.
+From then on **both sides of every Ansible connection have proved who they are**: the node proved H*i* and the controller proved C. So reading `/etc/ssh/ssh_host_ed25519_key.pub` *through Ansible* is a **trustworthy** way to collect host keys, safer than letting nodes `ssh-keyscan` each other (which anyone in the middle could fake). That's why phase B below collects identities over Ansible.
 
 ## 5. Phases A–D: collect identities first, install trust second
 
@@ -102,7 +102,7 @@ Phase D  Verify
          (controller → node admin login is proven by Ansible having connected at all)
 ```
 
-Publishing (B4) **does not install trust**. Keeping discovery, validation and configuration apart means a bad identity stops the run at B3 or B5, before any node trusts it.
+Publishing (B4) **doesn't install trust** yet. Keeping "collect", "check" and "install" as separate steps means a bad identity stops the run at B3 or B5, before any node trusts it.
 
 ## 6. Reference playbook
 
@@ -279,7 +279,7 @@ ansible-playbook -i inventory.ini ssh_mesh.yml                  # apply A–D
 ansible-playbook -i inventory.ini ssh_mesh.yml --tags phase_c   # re-apply trust only (B runs too: it is tagged phase_c)
 ```
 
-Tested on three simulated nodes: phases A–C succeeded, four further runs reported `changed=0` (idempotent), a deliberately **duplicated host key** was stopped at B5, and D2 failed when `ANSIBLE_HOST_KEY_CHECKING=False` was set. The resulting block on node01:
+Tested on three simulated nodes: phases A–C worked, four more runs reported `changed=0` (nothing to change, so it's safe to re-run), a **host key copied on purpose to two nodes** was caught at B5, and D2 failed when `ANSIBLE_HOST_KEY_CHECKING=False` was set. The resulting block on node01:
 
 ```text
 # BEGIN ANSIBLE MANAGED BLOCK: ssh mesh host keys
@@ -292,21 +292,21 @@ node03,10.0.0.13 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPJcX01r…
 
 Each of these broke an earlier draft of the playbook:
 
-1. **Play-level `vars:` override inventory and `host_vars`.** Defaults placed in the play silently ignored per-host overrides. Defaults belong in `group_vars/` (or role `defaults/`).
-2. **`--skip-tags` skips a task if *any* of its tags is skipped.** A2 registers `mesh_account`, which later phases need, so it is tagged `always`.
-3. **The `difference` filter returns its result in random order** (it goes through a Python `set`). Building `mesh_peers` with it rewrote the `known_hosts` block in a different order on every run and reported `changed`. `reject('equalto', …)` keeps inventory order.
+1. **`vars:` set in the play beat the inventory and `host_vars`.** Defaults placed in the play quietly ignored settings for individual hosts. Defaults belong in `group_vars/` (or role `defaults/`).
+2. **`--skip-tags` skips a task if *any* of its tags is skipped.** A2 saves `mesh_account`, which later phases need, so it's tagged `always`.
+3. **The `difference` filter returns its result in random order** (it goes through a Python `set`). Building `mesh_peers` with it rewrote the `known_hosts` block in a different order on every run and reported `changed`. `reject('equalto', …)` keeps the inventory order.
 
 ## 8. UID/GID and shared home directories
 
-- **Consistent UID/GID** on every node matters for shared file systems (NFS, Lustre, GPFS, CephFS) and for job identity. It does **not** authorize SSH logins. In a FreeIPA domain IdM assigns these numbers ([[freeipa-users-groups-and-policy_en|VI-E-06 users and groups]]).
-- **If home directories are shared** (NFS `/home`), `~cluster/.ssh/` is **one** directory for all nodes:
-  - Per-node key generation would race on the same `id_ed25519`, so independent per-node user keys are impossible. B5 fails on duplicated user keys, which is the intended warning.
-  - The usual design is then **one** cluster-user key pair, generated once, whose public key is in the shared `authorized_keys`. Alternatively use host-based authentication ([[ssh-host-and-user-keys_en#6. Alternatives common in HPC|VI-D-01 alternatives]]).
-  - Host keys stay per node either way, because `/etc/ssh` is local; keep host trust in the local `/etc/ssh/ssh_known_hosts`.
+- **The same user and group ID numbers (UID/GID)** on every node matter for shared file systems (NFS, Lustre, GPFS, CephFS) and for knowing whose job is whose. They do **not** let anyone log in over SSH. In a FreeIPA domain IdM hands out these numbers ([[freeipa-users-groups-and-policy_en|VI-E-06 users and groups]]).
+- **If home folders are shared** (NFS `/home`), `~cluster/.ssh/` is **one** folder for all nodes:
+  - Every node making its own key would fight over the same `id_ed25519`, so separate user keys per node are impossible. B5 fails on duplicate user keys, which is the warning you want.
+  - The usual design is then **one** cluster-user key pair, made once, whose public key is in the shared `authorized_keys`. Or use host-based login ([[ssh-host-and-user-keys_en#6. Alternatives common in HPC|VI-D-01 alternatives]]).
+  - Host keys stay separate per node either way, because `/etc/ssh` is local; keep host trust in the local `/etc/ssh/ssh_known_hosts`.
 
 ## 9. Verifying and troubleshooting
 
-D1 is the real test: the cluster user logs in from each node to each peer with `BatchMode=yes` and `StrictHostKeyChecking=yes`, so any missing key or alias fails immediately instead of prompting. For failing logins use the symptom table in [[ssh-host-and-user-keys_en#7. Troubleshooting|VI-D-01 SSH troubleshooting]]; the most common mesh problems are a missing alias in the managed `known_hosts` block, a `from=` network that does not match the interface actually used, and wrong permissions on the cluster user's home directory.
+D1 is the real test: the cluster user logs in from each node to each other node with `BatchMode=yes` and `StrictHostKeyChecking=yes`, so any missing key or nickname fails straight away instead of asking a question. For failing logins use the symptom table in [[ssh-host-and-user-keys_en#7. Troubleshooting|VI-D-01 SSH troubleshooting]]; the most common mesh problems are a nickname missing from the managed `known_hosts` block, a `from=` network that doesn't match the network connection actually used, and wrong permissions on the cluster user's home folder.
 
 ## 10. Summary
 

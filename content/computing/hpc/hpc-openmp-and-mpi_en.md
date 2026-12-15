@@ -5,24 +5,26 @@ permalink: notes/hpc/hpc_openmp_and_mpi_en
 
 [[hpc-openmp-and-mpi_zh|II-A-06 中文版]] · [[computing/hpc/index|II-A HPC]] · [[hpc-overview_en|II-A-01 HPC Overview]]
 
-The common ways to spread one computation over many cores, inside a node and across nodes, and a hybrid MPI + OpenMP job on Slurm. Placing threads next to their memory is explained in [[hpc-numa-and-cache-coherence_en#4. Working with NUMA in practice|II-A-05 NUMA §4]].
+A big calculation finishes sooner when many processor cores work on it at once. This page compares the common ways to split the work: across the cores of one computer (node), and across many nodes. It ends with an example job that mixes both, run with the Slurm job scheduler. How to keep each worker close to its memory is explained in [[hpc-numa-and-cache-coherence_en#4. Working with NUMA in practice|II-A-05 NUMA §4]].
 
 ## 1. Choosing a model
 
+Two words come up again and again. A **thread** is a worker inside one program; all threads of a program share the same memory. A **process** is a whole running program with its own private memory; processes have to send each other messages to share data. In MPI, each process is called a **rank**.
+
 | Model | Typical use | Notes |
 |---|---|---|
-| **OpenMP** | Threads sharing memory inside one node | Compiler directives (`#pragma omp parallel for`). Also supports tasks and GPU offload (`target`). |
-| **MPI** | Separate processes exchanging messages, across nodes | Also works inside one node. Includes collective operations, one-sided communication, and shared-memory windows. |
-| **Hybrid MPI + OpenMP** | MPI between processes (often one per socket or NUMA node), OpenMP threads inside each | Fewer, larger MPI ranks; needs careful placement and a sufficient MPI thread level (§3). |
-| **CUDA / HIP / SYCL** | GPU kernels | Usually combined with MPI across nodes. |
+| **OpenMP** | Threads that share memory inside one node | You add hints to the code (`#pragma omp parallel for`) and the compiler splits the work. It can also hand work to a GPU (`target`). |
+| **MPI** | Separate processes that send each other messages, across nodes | Also works inside one node. It includes operations that involve all processes at once, one-sided messages and shared-memory areas. |
+| **Hybrid MPI + OpenMP** | MPI between processes (often one per processor chip or memory region), OpenMP threads inside each | Fewer, bigger MPI ranks. Needs careful placement and the right MPI thread level (§3). |
+| **CUDA / HIP / SYCL** | Programs that run on GPUs | Usually combined with MPI to spread over nodes. |
 
-"OpenMP = shared memory, MPI = distributed memory" is a good starting rule, not a hard restriction. See [OpenMP scope](https://www.openmp.org/spec-html/5.2/openmpse1.html) and [MPI background](https://www.mpi-forum.org/docs/mpi-4.1/mpi41-report/node13.htm).
+"OpenMP is for shared memory, MPI is for separate memories" is a good rule to start with, not a strict limit. See [OpenMP scope](https://www.openmp.org/spec-html/5.2/openmpse1.html) and [MPI background](https://www.mpi-forum.org/docs/mpi-4.1/mpi41-report/node13.htm).
 
-Writing threads by hand instead, with the pthread functions and their locks, is in [[c-posix-threads_en|V-A-04 POSIX Threads (pthreads)]].
+To write threads by hand instead, with the pthread functions and their locks, see [[c-posix-threads_en|V-A-04 POSIX Threads (pthreads)]].
 
 ## 2. Hybrid MPI + OpenMP on Slurm
 
-Example: 4 MPI ranks per node, 8 OpenMP threads each, every thread pinned to its own core.
+Example: 4 MPI ranks per node with 8 OpenMP threads each. Every thread is **pinned** to its own core, which means it always runs there and never moves.
 
 ```mermaid
 flowchart LR
@@ -49,10 +51,10 @@ srun --cpus-per-task=$SLURM_CPUS_PER_TASK --cpu-bind=cores ./app
 
 ## 3. MPI thread level
 
-In the code, initialize MPI with the thread level you need, and check what the library actually provides. For example, when only the main thread makes MPI calls:
+When threads and MPI are mixed, MPI has to know how the threads will use it. In the code, start MPI with the thread level you need, then check what the MPI library actually gives you. For example, when only the main thread sends MPI messages:
 
 ```c
 MPI_Init_thread(&argc, &argv, MPI_THREAD_FUNNELED, &provided);
 ```
 
-Then check `provided`.
+Then check `provided`. If it's lower than what you asked for, the library can't safely support your threads.

@@ -5,11 +5,11 @@ permalink: network/ip_forwarding_hop_by_hop_en
 
 [[ip-forwarding-hop-by-hop_zh|IV-C-06 中文版]] · [[networking/packet-delivery/index|IV-C Packet delivery]] · [[network-overview_en|IV-A-01 Networking Overview]]
 
-Routers work mainly at L3 (the network layer). This note explains what a router does with each packet, which header fields change at every hop, what TTL is for, and how learning routes differs from forwarding packets. How a host sends the packet to its first router is in [[packet-delivery_en|IV-C-05 Packet Delivery]]; how routes between networks on the Internet are learned is in [[internet-routing-isps-as-and-bgp_en|IV-D-03 Internet Routing: ISPs, AS and BGP]].
+A **router** joins different networks together and passes packets from one to the next, like a sorting office passing letters along. Routers work at Layer 3 (the network layer, where IP addresses live). This page explains what a router does with each packet, which parts of the packet's label (**header**) change at each step (**hop**), what TTL is for and how learning routes differs from actually passing packets on. How a host sends the packet to its first router is in [[packet-delivery_en|IV-C-05 Packet Delivery]]; how routes between networks on the Internet are learned is in [[internet-routing-isps-as-and-bgp_en|IV-D-03 Internet Routing: ISPs, AS and BGP]].
 
 ## 1. What a router does with a packet
 
-When a router receives a frame addressed to one of its interfaces, it extracts the IP packet, looks up the destination IP and picks the next hop and egress interface:
+When a router receives a frame addressed to one of its connections, it takes out the IP packet, looks up the destination IP address and picks the next hop and which connection to send it out of:
 
 ```mermaid
 flowchart TD
@@ -19,52 +19,52 @@ flowchart TD
     D --> E["Re-encapsulate for the outgoing link and send"]
 ```
 
-The lookup uses the same longest prefix match as a host; see [[routing-tables-and-route-selection_en#5. Longest prefix match|IV-C-01 Routing Tables, section 5]].
+The lookup uses the same "most specific match wins" rule (longest prefix match) as an ordinary computer; see [[routing-tables-and-route-selection_en#5. Longest prefix match|IV-C-01 Routing Tables, section 5]].
 
-A router does not need to know the complete path, only who gets the packet next. The next hop toward `8.8.8.8`, for example, might be an interface `10.200.1.1` inside the provider's network. That private next-hop address only needs to be reachable on that internal link; the final destination does not become a private address.
+A router doesn't need to know the whole route, only who gets the packet next, just as a sorting office only needs to know which van to put a letter on. The next hop toward `8.8.8.8`, for example, might be a connection `10.200.1.1` inside the provider's network. That private next-hop address only has to be reachable on that internal link; the final destination doesn't become a private address.
 
 ```text
 Router A → Router B → Router C → destination network → server
 ```
 
-Each router makes its own next-hop decision; packets do not carry the complete path of devices.
+Each router decides the next hop for itself; packets don't carry a list of all the devices on the way.
 
 ## 2. What changes at each router
 
 | Information | During ordinary routed forwarding |
 |---|---|
-| Source and destination IP | Normally unchanged, identifying the end-to-end communication; NAT and similar functions may change them ([[nat-and-pat_en\|IV-D-02 NAT and PAT]]) |
-| TCP / UDP ports | Normally unchanged; PAT and similar functions may change them |
-| Ethernet source / destination MAC | Rewritten for each new Ethernet link the packet enters after a router |
-| IPv4 TTL | Decremented at each router; when it runs out, the packet is dropped, which prevents endless loops |
-| IPv4 header checksum | Updated, because TTL and other header fields change |
+| Sender and destination IP | Normally unchanged: they identify the two ends of the conversation; NAT and similar features may change them ([[nat-and-pat_en\|IV-D-02 NAT and PAT]]) |
+| TCP / UDP ports | Normally unchanged; PAT and similar features may change them |
+| Ethernet sender / destination MAC | Rewritten for each new Ethernet link the packet enters after a router (a fresh envelope at each sorting office) |
+| IPv4 TTL | Each router takes one off; when it reaches zero, the packet is thrown away, so packets can't go round in circles forever |
+| IPv4 header checksum | Recalculated, because the TTL and other header fields change |
 
-Not every Internet link is Ethernet; other links use their own encapsulation. IPv4 forwarding and TTL rules are in [RFC 1812](https://www.rfc-editor.org/rfc/rfc1812).
+Not every Internet link is Ethernet; other kinds of link wrap the data in their own way. IPv4 forwarding and TTL rules are in [RFC 1812](https://www.rfc-editor.org/rfc/rfc1812).
 
 ## 3. TTL and ICMP Time Exceeded
 
-Think of TTL (Time To Live) as the packet's remaining hop budget. When it runs out, an ICMP (Internet Control Message Protocol) Time Exceeded message is usually sent back; tools like `traceroute` use that feedback to discover the path (see [[linux-network-troubleshooting_en#4. Reading the results correctly|IV-J-01 Troubleshooting, section 4]]).
+Think of TTL (Time To Live) as how many more routers the packet is allowed to pass. When it runs out, the router usually sends back an ICMP (Internet Control Message Protocol) "Time Exceeded" message. Tools like `traceroute` use those messages to map out the path (see [[linux-network-troubleshooting_en#4. Reading the results correctly|IV-J-01 Troubleshooting, section 4]]).
 
 ## 4. Learning routes vs forwarding packets: RIB and FIB
 
-More advanced material uses two terms:
+You'll see two terms in more advanced material:
 
-- **RIB (Routing Information Base)**: the routing information that has been learned and selected.
-- **FIB (Forwarding Information Base)**: the information the actual forwarding lookups use.
+- **RIB (Routing Information Base)**: all the routes the router has learned and chosen, like a road atlas.
+- **FIB (Forwarding Information Base)**: the quick-lookup table actually used for each packet, like a cheat sheet taped to the sorting desk.
 
-Keep the two processes apart:
+Keep the two jobs apart:
 
 ```text
 Learning paths: BGP and other routing protocols exchange information → routes are selected → forwarding tables are installed
 Sending data:   an ordinary IP packet arrives → the existing forwarding table is consulted → it goes to the next hop
 ```
 
-Usable paths are learned through routing protocols or configured, and packets are then forwarded according to them; a routing protocol does not run again for every packet.
+Routes are learned in advance (through routing protocols) or set by hand, and packets are then passed on according to them; the routing protocol doesn't run again for every packet.
 
 ## 5. Common misconceptions
 
-| Misconception | Better understanding |
+| Common mistake | What's actually true |
 |---|---|
-| "Routers always change the source IP" | Ordinary routing keeps source and destination IPs; NAT is a separate translation function |
-| "A router knows the whole path to the destination" | It only chooses the next hop; each router decides for itself |
-| "A routing protocol runs for every packet" | Routes are learned beforehand; each packet only consults the forwarding table |
+| "Routers always change the sender IP" | Ordinary routing keeps sender and destination IPs; NAT is a separate feature that swaps addresses |
+| "A router knows the whole path to the destination" | It only picks the next hop; each router decides for itself |
+| "A routing protocol runs for every packet" | Routes are learned beforehand; each packet only needs a lookup in the forwarding table |

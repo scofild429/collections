@@ -8,19 +8,19 @@ permalink: notes/linux_handbook/linux_handbook_overview_en
 
 [[linux-handbook-overview_zh|VII-A-01 中文版]] · [[systems/linux-administration/index|VII-A Linux administration]] · [[systems/index|VII Operating systems]]
 
-My personal reference for **Ubuntu with the GNOME desktop**: installing and repairing the system, the desktop, administration, the shell, servers, C development, Git and everyday applications. This overview states the machine and the conventions all handbook notes use, maps the notes, and lists problems by symptom.
+This is my personal handbook for **Ubuntu with the GNOME desktop**. It covers installing and repairing the system, the desktop, looking after the system, working in the terminal, running servers, writing C programs, Git and everyday apps. This page describes my machine and the conventions every handbook page follows. It then gives a map of the pages and a list of problems, so you can jump straight to the fix.
 
 ## 1. This machine and conventions
 
-This machine runs **Ubuntu 26.04 LTS, GNOME 50, Wayland**. Most commands also work on Debian; package names, paths, and defaults can differ on other releases.
+This machine runs **Ubuntu 26.04 LTS, GNOME 50, Wayland**. Most commands also work on Debian. On other versions, package names, file locations and default settings can be different.
 
 | Marker | Meaning |
 |---|---|
-| `UPPERCASE` words, `sdX`, `example.com`, `user` | **Placeholders**: replace them |
-| ⚠️ | Commands that **destroy data** or lock you out if pointed at the wrong target |
-| **(personal)** | My own bindings or setup, not system defaults |
+| `UPPERCASE` words, `sdX`, `example.com`, `user` | **Placeholders**: put your own value in their place |
+| ⚠️ | Commands that **erase data**, or lock you out, if you point them at the wrong thing |
+| **(personal)** | My own shortcuts or setup, not what the system does by default |
 
-Ubuntu 26.04's GNOME has **no Xorg session**, only Wayland. X11-only tools (`xinput`, `setxkbmap`, `xscreensaver`) are collected in [[linux-legacy-x11-tips_en|VII-F-05 Legacy X11 Tips]].
+On Ubuntu 26.04, GNOME **only runs on Wayland**, the newer display system. The older X11 session (Xorg) is gone. Tools that only work with X11 (`xinput`, `setxkbmap`, `xscreensaver`) are collected in [[linux-legacy-x11-tips_en|VII-F-05 Legacy X11 Tips]].
 
 ## 2. Map of the handbook
 
@@ -35,6 +35,8 @@ flowchart LR
   G --> H["Applications"]
 ```
 
+The handbook runs from setting up the computer to using apps on it. Each group below lists its pages:
+
 | Group | Notes |
 |---|---|
 | Install and boot | [[linux-disks-and-bootable-usb_en\|VII-B-01 Disks and Bootable USB]], [[linux-system-backup-and-restore_en\|VII-B-02 Backup and Restore]], [[linux-grub-repair-and-boot-keys_en\|VII-B-03 GRUB Repair and Boot Keys]] |
@@ -48,30 +50,32 @@ flowchart LR
 
 ## 3. Troubleshooting by symptom
 
+Find what you're seeing in the left column, then follow the link to the fix.
+
 | Symptom | Go to |
 |---|---|
-| System doesn't boot | [[linux-grub-repair-and-boot-keys_en#1. Which repair do you need?\|VII-B-03 GRUB Repair §1]] |
+| The computer doesn't start | [[linux-grub-repair-and-boot-keys_en#1. Which repair do you need?\|VII-B-03 GRUB Repair §1]] |
 | Keyboard layout resets to English after login | [[gnome-keyboard-and-touchpad_en#2. Lock the keyboard layout to German\|VII-F-01 Keyboard §2]] |
-| Touchpad right-click doesn't work | [[gnome-keyboard-and-touchpad_en#4. Touchpad\|VII-F-01 Touchpad]] (`click-method`) |
+| Right-click on the touchpad doesn't work | [[gnome-keyboard-and-touchpad_en#4. Touchpad\|VII-F-01 Touchpad]] (`click-method`) |
 | Blurry text or wrong keys in Emacs/Electron apps | [[gnome-wayland-app-fixes_en#1. Symptom and cause\|VII-F-04 Wayland App Fixes §1]] |
 | Pinyin stops working in an Electron app on Wayland | [[gnome-wayland-app-fixes_en#3. Electron and Chromium apps\|VII-F-04 Wayland App Fixes §3]] |
 | "System limit for number of file watchers reached" | [[linux-inotify-watch-limit_en\|VII-A-04 inotify Limit]] |
-| A file watcher (e.g. `quartz build --serve`) in Dropbox rebuilds again and again | [[linux-dropbox-ignore-with-attr_en#4. How Dropbox notices the flag\|VII-E-05 Dropbox Ignore §4]] |
+| A tool that watches files (for example `quartz build --serve`) keeps rebuilding inside a Dropbox folder | [[linux-dropbox-ignore-with-attr_en#4. How Dropbox notices the flag\|VII-E-05 Dropbox Ignore §4]] |
 | "Could not get lock /var/lib/dpkg/lock-frontend" | [[ubuntu-apt-package-management_en#2. Lock errors\|VII-D-01 APT §2]] |
-| NVIDIA driver doesn't load with Secure Boot on | [[ubuntu-nvidia-drivers_en#2. Secure Boot and MOK enrollment\|VII-C-02 NVIDIA §2]] |
+| The NVIDIA driver doesn't load when Secure Boot is on | [[ubuntu-nvidia-drivers_en#2. Secure Boot and MOK enrollment\|VII-C-02 NVIDIA §2]] |
 | `sudo` warns "unable to resolve host" | [[linux-hostname-and-users_en#1. Hostname\|VII-A-02 Hostname §1]] |
-| A Docker port is reachable although UFW denies it | [[linux-firewall-ufw-and-firewalld_en#4. Docker bypasses UFW\|IV-H-02 Firewall §4]] |
-| `getent` and `dig` give different answers | [[ubuntu-dns-resolver-configuration_en#4. Inspect and troubleshoot\|IV-I-02 DNS §4]] |
-| SSH key login fails silently | [[linux-ssh-client-and-server_en#1. Keys and passwordless login\|VI-D-02 SSH §1]] |
+| A Docker port can be reached even though the UFW firewall blocks it | [[linux-firewall-ufw-and-firewalld_en#4. Docker bypasses UFW\|IV-H-02 Firewall §4]] |
+| `getent` and `dig` give different addresses for the same name | [[ubuntu-dns-resolver-configuration_en#4. Inspect and troubleshoot\|IV-I-02 DNS §4]] |
+| Logging in with an SSH key fails without saying why | [[linux-ssh-client-and-server_en#1. Keys and passwordless login\|VI-D-02 SSH §1]] |
 | A port is already in use | [[linux-processes-and-ports_en#2. Which process uses a port\|VII-E-04 Processes §2]] |
-| Laptop stays on when the lid closes with an external monitor | [[ubuntu-lid-close-suspend-external-monitor_en#1. Problem\|VII-F-06 Lid Close §1]] |
+| The laptop stays on when you close the lid with an external monitor plugged in | [[ubuntu-lid-close-suspend-external-monitor_en#1. Problem\|VII-F-06 Lid Close §1]] |
 | No network connection | [[linux-network-troubleshooting_en#3. Narrowing down a fault\|IV-J-01 Network Troubleshooting §3]] |
 
 ## 4. Not yet written
 
-Planned in my notes of 2026-10-16: an Emacs configuration for Markdown that
+Planned in my notes of 2026-10-16: an Emacs setup for Markdown files that
 
 1. shows each code block with its programming language,
-2. executes a source block with `C-c C-c`,
+2. runs a code block when you press `C-c C-c`,
 3. uses the markdown-babel package,
-4. adds `bash` to `sh` (so `bash` blocks run like shell blocks).
+4. adds `bash` to `sh` (so `bash` blocks run the same way as shell blocks).

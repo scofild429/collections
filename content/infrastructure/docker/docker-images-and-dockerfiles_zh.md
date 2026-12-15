@@ -6,7 +6,7 @@ permalink: notes/kubernetes_and_docker/docker_images_and_dockerfiles_zh
 
 [[docker-images-and-dockerfiles_en|III-B-01 English]] · [[infrastructure/docker/index|III-B Docker]] · [[kubernetes-and-docker-overview_zh|III-C-01 Kubernetes 与 Docker 总览]]
 
-本篇说明镜像名如何解析、如何构建/打标签/推送镜像、主要 Dockerfile 指令的作用，以及多阶段构建为什么有用。Docker 的安装和日常容器命令见 [[docker-engine-setup-and-usage_zh|III-B-02 Docker Engine 安装与使用]]；Kubernetes 如何拉取镜像见 [[k8s-pod-lifecycle-and-probes_zh#4. 镜像拉取策略|III-C-06 Pod 生命周期 §4]]。
+**镜像**（image）是容器启动时用的冻结模板，就像一张菜谱卡片加上所有的食材。**Dockerfile** 是一个文本文件，里面写着构建镜像的指令。这一篇讲 Docker 怎样得出一个镜像的完整名字，怎样构建、命名和上传（推送）镜像，主要的 Dockerfile 指令做什么，以及为什么分几个阶段构建有好处。Docker 的安装和日常容器命令见 [[docker-engine-setup-and-usage_zh|III-B-02 Docker Engine 安装与使用]]；Kubernetes 如何拉取镜像见 [[k8s-pod-lifecycle-and-probes_zh#4. 镜像拉取策略|III-C-06 Pod 生命周期 §4]]。
 
 ## 1. 镜像名
 
@@ -34,36 +34,36 @@ flowchart LR
   T -->|"docker push"| HUB["镜像仓库"]
 ```
 
-- `-t` 指定镜像名和可选的标签。
-- 打标签只是给镜像再加一个引用，不会重命名或删除原来的引用。
-- `docker push` 接受的是目标镜像引用，而不是“源 + 目标”两个参数。
-- `COPY` 和 `ADD` 的本地来源通常来自构建上下文。`COPY --from` 可以读取另一个构建阶段、镜像或具名上下文；`ADD` 还支持远程来源。参见 [Dockerfile 参考](https://docs.docker.com/reference/dockerfile/)。
+- `-t` 给镜像起名字，还可以加一个 **标签**（tag，冒号后面的部分，通常是版本号）。
+- `docker tag` 给同一个镜像再加一个名字；原来的名字还在。
+- `docker push` 只要上传目标的名字，而不是“从哪里”和“到哪里”两个参数。
+- `COPY` 和 `ADD` 用的文件通常来自 **构建上下文**（build context），也就是你交给 `docker build` 的那个文件夹。`COPY --from` 还可以从另一个构建阶段、另一个镜像或一个具名上下文里取文件；`ADD` 还可以从网上下载。参见 [Dockerfile 参考](https://docs.docker.com/reference/dockerfile/)。
 
 ## 3. Dockerfile 指令
 
 | 指令 | 作用 |
 |---|---|
-| `EXPOSE 5000` | 说明容器端口；并不在主机上发布它 |
-| `CMD echo "Hello World"` | Shell 形式；经过 shell 执行，支持 shell 展开 |
-| `CMD ["echo", "Hello World"]` | Exec 形式；直接运行可执行文件 |
-| `ENTRYPOINT ["executable"]` | 指定可执行文件；运行时参数通常替换 `CMD` 的参数 |
+| `EXPOSE 5000` | 记下应用用哪个端口；它不会在机器上打开这个端口 |
+| `CMD echo "Hello World"` | Shell 形式：经过 shell 运行，所以 `$VARIABLES` 这类写法能用 |
+| `CMD ["echo", "Hello World"]` | Exec 形式：不经过 shell，直接运行程序 |
+| `ENTRYPOINT ["executable"]` | 设定总是会运行的程序；`docker run` 后面多写的词通常替换 `CMD` 的参数 |
 
-`docker run -p 80:5000 my-app:dev` 即使没有 `EXPOSE`，也会把主机端口 80 发布到容器端口 5000。应用必须监听容器网络可以访问到的地址，通常是 `0.0.0.0`。（发布的端口会绕过 UFW，见 [[linux-firewall-ufw-and-firewalld_zh#4. Docker 会绕过 UFW|IV-H-02 防火墙 §4]]。）
+`docker run -p 80:5000 my-app:dev` 把机器上的 80 端口接到容器里的 5000 端口，有没有 `EXPOSE` 都一样。里面的应用必须监听容器网络能访问到的地址，通常是 `0.0.0.0`（所有地址）。（发布的端口会绕过 UFW，见 [[linux-firewall-ufw-and-firewalld_zh#4. Docker 会绕过 UFW|IV-H-02 防火墙 §4]]。）
 
 ## 4. CMD 与 ENTRYPOINT
 
 | `docker run IMAGE ARGS…` 时，镜像中有 | 实际运行的是 |
 |---|---|
 | 只有 `CMD` | `ARGS` 替换 `CMD` |
-| Exec 形式的 `ENTRYPOINT`（可另有 `CMD`） | 入口程序，以 `ARGS`（没有则用 `CMD`）作为参数 |
-| `--entrypoint …` | 覆盖入口程序本身 |
+| Exec 形式的 `ENTRYPOINT`（可另有 `CMD`） | 入口程序，后面跟着 `ARGS`（没有就用 `CMD`） |
+| `--entrypoint …` | 换掉入口程序本身 |
 
-拼写是 **ENTRYPOINT**，不是 ENTRYPORT。Shell 形式的入口程序在参数和信号处理上行为不同。参见 [CMD 与 ENTRYPOINT](https://docs.docker.com/reference/dockerfile/#entrypoint)。
+拼写是 **ENTRYPOINT**，不是 ENTRYPORT。Shell 形式的入口程序处理多出来的参数和停止信号的方式不一样。参见 [CMD 与 ENTRYPOINT](https://docs.docker.com/reference/dockerfile/#entrypoint)。
 
 ## 5. 多阶段构建
 
-多阶段构建把构建工具和最终运行镜像分开。只把需要的产物复制到最后一个阶段，以减小镜像体积、去掉不必要的依赖。
+构建一个程序常常需要很重的工具（编译器之类），而运行它并不需要。**多阶段构建**（multi-stage build）用一个阶段来构建，再用一个干净的最终阶段来运行。只把你需要的成品文件复制到最终阶段。这样镜像更小，带的多余软件也更少。
 
 ## 6. 微服务的取舍
 
-微服务有助于独立扩缩容、独立部署、自由选择技术栈和缩小代码库。故障隔离取决于设计：一个失败的依赖仍可能引发级联故障。分布式系统还会带来网络、可观测性和运维方面的复杂性。
+**微服务**（microservices）把一个大应用拆成许多小服务，常常一个容器一个服务。这样每一部分都能按自己的方式扩容、更新和编写，每份代码也保持小巧。但拆开并不会自动把故障关在里面：一个服务坏了，依赖它的服务也可能接连坏掉。而且小服务多了，要管的网络流量更多，要盯着出问题的地方更多，日常要运维的东西也更多。

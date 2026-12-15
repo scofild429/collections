@@ -5,13 +5,13 @@ permalink: infra/helm/helm_repositories_and_charts_en
 
 [[helm-repositories-and-charts_zh|III-D-04 中文版]] · [[infrastructure/helm/index|III-D Helm]] · [[helm-overview_en|III-D-01 Helm Overview]]
 
-A chart is the package Helm installs; a repository is where charts and their versions are published. This note covers what a repository serves, what is inside a chart (using the real `jupyterhub` 4.4.3 chart), how to register a repository, and how to find and inspect a chart version before you use it. It covers steps ③ and ④ of the workflow poster. None of these commands touch the Kubernetes cluster.
+A **chart** is the package Helm installs, like an app in an app store. A **repository** is the store: a place where charts and all their versions are published. This page covers what a repository offers, what's inside a chart (using the real `jupyterhub` 4.4.3 chart), how to add a repository to Helm, and how to find and look at a chart version before you use it. It covers steps ③ and ④ of the workflow poster. None of these commands touch the Kubernetes cluster.
 
 ![III-D-02 Helm workflow poster: steps ③ and ④, register the repository and inspect a version](helm-workflow-a3.svg)
 
 ## 1. Repositories
 
-A traditional HTTP Helm repository is a web server that serves an `index.yaml`. The index lists every chart and every version, with each version's metadata, digest and download URL. One repository can host many charts, and each chart has its own version history. The `.tgz` packages may be served by the same server or from other URLs referenced in the index.
+A classic Helm repository is just a web server that offers an `index.yaml` file. The index lists every chart and every version, with each version's details, a fingerprint (**digest**) and a download address. One repository can hold many charts, and each chart has its own version history. The `.tgz` packages can be on the same server or anywhere else the index points to.
 
 ```text
 repository/
@@ -23,9 +23,9 @@ repository/
 └── application-b-3.1.0.tgz
 ```
 
-A repository has no version that you select. You select a **chart version** inside it.
+You don't pick a version of the repository. You pick a **chart version** inside it.
 
-**OCI registries** are the other supported distribution method. Charts there are referenced as `oci://registry.example.com/charts/jupyterhub` and need no `helm repo add`. These notes focus on traditional repositories, which z2jh uses.
+The other way to publish charts is an **OCI registry** (the same kind of store that holds container images). Charts there are named like `oci://registry.example.com/charts/jupyterhub` and need no `helm repo add`. These notes focus on classic repositories, which z2jh uses.
 
 ## 2. Chart layout
 
@@ -54,21 +54,21 @@ jupyterhub/
     └── singleuser/       # NetworkPolicy and related objects for user servers
 ```
 
-Other charts commonly contain more items:
+Other charts often contain more:
 
 | Item | Purpose |
 |---|---|
-| `Chart.yaml` | Metadata, chart version, application version, `kubeVersion` and (for `apiVersion: v2`) dependency declarations |
-| `Chart.lock` | Exact resolved versions of dependencies (`helm dependency update`) |
-| `values.yaml` | Default chart configuration |
-| `values.schema.json` | Optional JSON schema that validates the merged values |
-| `templates/` | Go templates that render Kubernetes manifests |
-| `templates/NOTES.txt` | Post-install notes (`helm get notes`) |
-| `charts/` | Sub-charts (dependencies), packaged (`.tgz`) or unpacked; z2jh has none |
-| `crds/` | CustomResourceDefinitions. Installed once on first install; **never upgraded or deleted by Helm** |
-| *Your* `config.yaml` | **Not part of the chart.** Your overrides, passed with `-f` |
+| `Chart.yaml` | Basic facts: chart version, app version, `kubeVersion` and (for `apiVersion: v2`) which other charts it needs |
+| `Chart.lock` | The exact versions of those other charts (`helm dependency update`) |
+| `values.yaml` | The chart's default settings |
+| `values.schema.json` | Optional rules that the combined settings are checked against |
+| `templates/` | Templates (in Go's template language) that produce the Kubernetes files |
+| `templates/NOTES.txt` | Notes shown after installing (`helm get notes`) |
+| `charts/` | Other charts this one includes, packed (`.tgz`) or unpacked; z2jh has none |
+| `crds/` | CustomResourceDefinitions (new kinds of Kubernetes object). Installed once on first install; **Helm never upgrades or deletes them** |
+| *Your* `config.yaml` | **Not part of the chart.** Your own settings, passed with `-f` |
 
-Helm renders templates with the **merged values** (chart defaults plus your overrides), validates them against the schema, applies the result through the Kubernetes API, and records the release and its revision history ([[helm-values-and-rendering_en|III-D-05 Values and Rendering]]).
+Helm fills in the templates with the **combined values** (chart defaults plus your settings), checks them against the schema, sends the result to Kubernetes and records the release and its history of revisions ([[helm-values-and-rendering_en|III-D-05 Values and Rendering]]).
 
 ## 3. Register and refresh a repository
 
@@ -82,11 +82,11 @@ General syntax: `helm repo add REPOSITORY_ALIAS REPOSITORY_URL`
 
 What these commands change:
 
-- **`helm repo add`** writes the alias and URL into Helm's client configuration (`~/.config/helm/repositories.yaml` on Linux) and downloads `index.yaml` into the local cache (`~/.cache/helm/repository/`, for example `jupyterhub-index.yaml`).
+- **`helm repo add`** saves your short name (**alias**) and the URL in Helm's settings on your computer (`~/.config/helm/repositories.yaml` on Linux), and downloads `index.yaml` into a local cache (`~/.cache/helm/repository/`, for example `jupyterhub-index.yaml`).
 - **Nothing is sent to the Kubernetes cluster.**
-- **The alias is private** to this Helm client. Another administrator, or a CI runner, may use a different alias for the same URL.
+- **The alias is only yours.** Another admin, or an automated build machine, may use a different alias for the same URL.
 
-`helm repo remove ALIAS` unregisters a repository; installed releases are not affected.
+`helm repo remove ALIAS` forgets a repository; anything already installed isn't affected.
 
 ## 4. Alias and chart name
 
@@ -99,14 +99,14 @@ jupyterhub / jupyterhub
      +-------------- Local repository alias, chosen by you in `helm repo add`
 ```
 
-The same repository registered under another alias works the same way; only the left half changes:
+The same repository added under another alias works just the same; only the left half changes:
 
 ```bash
 helm repo add my-repo https://hub.jupyter.org/helm-chart/
 helm search repo my-repo/jupyterhub --versions
 ```
 
-You can also skip the alias and point at the repository URL directly:
+You can also skip the alias and give the repository URL directly:
 `helm upgrade --install … jupyterhub --repo https://hub.jupyter.org/helm-chart/ --version 4.4.3`.
 
 ## 5. Find chart versions
@@ -115,7 +115,7 @@ You can also skip the alias and point at the repository URL directly:
 helm search repo jupyterhub/jupyterhub --versions
 ```
 
-This searches the **local cached index**, so run `helm repo update` first or you will not see newly published versions. Development versions (`-beta`, `-alpha`) are hidden unless you add `--devel`. You can filter with a semver constraint: `--version '^4.4'`. `helm search repo KEYWORD` searches all cached indexes by keyword.
+This searches the **copy of the index on your computer**, so run `helm repo update` first or you won't see newly published versions. Test versions (`-beta`, `-alpha`) are hidden unless you add `--devel`. You can narrow it down with a version range: `--version '^4.4'`. `helm search repo KEYWORD` searches all your saved indexes for a word.
 
 ## 6. Inspect and download a chart version
 
@@ -125,9 +125,9 @@ helm show values jupyterhub/jupyterhub --version 4.4.3 > default-values.yaml # d
 helm show readme jupyterhub/jupyterhub --version 4.4.3                       # README
 ```
 
-Check the metadata and compatibility requirements before you deploy ([[helm-version-compatibility_en#5. Real chart metadata|III-D-03 real chart metadata]]). Use `default-values.yaml` as a **reference only**; your own file holds only your changes ([[helm-values-and-rendering_en#1. Write only your overrides|III-D-05 write only your overrides]]).
+Check the chart's details and what versions it needs before you install ([[helm-version-compatibility_en#5. Real chart metadata|III-D-03 real chart metadata]]). Use `default-values.yaml` only **to look things up**; your own file holds just your changes ([[helm-values-and-rendering_en#1. Write only your overrides|III-D-05 write only your overrides]]).
 
-To download and inspect the actual package:
+To download the actual package and look inside:
 
 ```bash
 helm pull jupyterhub/jupyterhub --version 4.4.3 --untar          # creates ./jupyterhub/

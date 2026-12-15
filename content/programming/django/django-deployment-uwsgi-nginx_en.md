@@ -5,7 +5,7 @@ permalink: notes/linux_handbook/django_deployment_uwsgi_nginx_en
 
 [[django-deployment-uwsgi-nginx_zh|V-E-01 中文版]] · [[programming/django/index|V-E Django deployment]] · [[linux-handbook-overview_en|VII-A-01 Linux Handbook]]
 
-A production setup for a Django project on Ubuntu: Nginx serves static files and forwards everything else over a Unix socket to uWSGI workers managed by systemd. Adding HTTPS afterwards is in [[linux-tls-certificates-in-practice_en#1. Public site: Let's Encrypt with Certbot|VI-B-02 TLS Certificates §1]]. Reference: [uWSGI Django + Nginx tutorial](https://uwsgi-docs.readthedocs.io/en/latest/tutorials/Django_and_nginx.html).
+Django is a Python framework for building websites. Its built-in test server is fine on your own computer, but not for a real, public site. This page sets up a Django project properly on Ubuntu. **Nginx**, a fast web server, sends files that never change (images, CSS) straight from disk. Everything else it passes to **uWSGI**, which runs the Django code in several worker processes. **systemd**, the service manager in Ubuntu, keeps uWSGI running. Adding HTTPS afterwards is covered in [[linux-tls-certificates-in-practice_en#1. Public site: Let's Encrypt with Certbot|VI-B-02 TLS Certificates §1]]. Reference: [uWSGI Django + Nginx tutorial](https://uwsgi-docs.readthedocs.io/en/latest/tutorials/Django_and_nginx.html).
 
 ## 1. Architecture
 
@@ -17,7 +17,7 @@ flowchart LR
   S --> U["uWSGI workers"] --> DJ["Django"]
 ```
 
-Example values used below:
+Nginx and uWSGI talk through a **Unix socket**, a special file that works like a private phone line between two programs on the same machine. The examples below use these values:
 
 | Item | Value |
 |---|---|
@@ -28,7 +28,7 @@ Example values used below:
 
 ## 2. Install and test uWSGI
 
-Install it inside the virtualenv (it compiles, so `build-essential python3-dev` may be needed; never `sudo pip`):
+Install it inside the project's virtual environment. It gets compiled during the install, so you may need `build-essential python3-dev` first. Never use `sudo pip`, which installs into the system's own Python and can break it:
 
 ```bash
 /srv/project/.venv/bin/python -m pip install uwsgi
@@ -75,13 +75,13 @@ Restart=on-failure
 WantedBy=multi-user.target
 ```
 
-How the permissions fit:
+How the permissions fit together:
 
-1. systemd creates `/run/uwsgi` owned by `user:www-data` (mode 0750).
-2. uWSGI creates the socket there with mode 660.
-3. Nginx runs as `www-data` and therefore may connect. Nothing is world-writable.
+1. systemd creates the folder `/run/uwsgi`, owned by `user:www-data` (mode 0750).
+2. uWSGI creates the socket in it with mode 660, so only its owner and the `www-data` group can use it.
+3. Nginx runs as `www-data`, so it's allowed to connect. No one else can write to the socket.
 
-`die-on-term` makes uWSGI exit on SIGTERM (as systemd expects) instead of reloading.
+`die-on-term` makes uWSGI shut down when systemd asks it to stop (with SIGTERM), which is what systemd expects. Without it, uWSGI would reload instead.
 
 ## 5. Nginx site
 
@@ -101,11 +101,11 @@ server {
 }
 ```
 
-Nginx needs read access to the static/media directories (and execute on every parent directory). Don't serve private uploads from a public `/media/`.
+Nginx needs permission to read the static and media folders, and to open (execute) every folder above them. Don't put private uploads in a public `/media/` folder, because anyone could download them.
 
 ## 6. Django settings
 
-Set `DEBUG = False`, set `ALLOWED_HOSTS`, `STATIC_ROOT = "/srv/project/static"`, read secrets from the environment, then:
+In the project settings, set `DEBUG = False` (so error pages don't reveal internals), set `ALLOWED_HOSTS` to your site's name, set `STATIC_ROOT = "/srv/project/static"` and read passwords and keys from environment variables instead of the code. Then copy the static files into place and run Django's own production check:
 
 ```bash
 /srv/project/.venv/bin/python manage.py collectstatic
@@ -122,4 +122,4 @@ sudo nginx -t && sudo systemctl reload nginx
 journalctl -u uwsgi -f                    # follow the logs
 ```
 
-Add HTTPS before production ([[linux-tls-certificates-in-practice_en#1. Public site: Let's Encrypt with Certbot|VI-B-02 TLS Certificates §1]]).
+Add HTTPS before the site goes live ([[linux-tls-certificates-in-practice_en#1. Public site: Let's Encrypt with Certbot|VI-B-02 TLS Certificates §1]]).

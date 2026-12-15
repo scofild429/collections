@@ -7,15 +7,15 @@ permalink: infra/ssh_freeipa_and_kubernetes/freeipa_server_installation_en
 
 [[freeipa-server-installation_zh|VI-E-03 中文版]] · [[security/freeipa/index|VI-E FreeIPA]] · [[identity-and-pki-overview_en|VI-A-01 Identity and PKI Overview]]
 
-This note installs the **first** IdM server of our domain: external DNS, integrated self-signed root CA. It prepares the Rocky Linux 10 VM, opens the firewall, runs the installer with the values from the [[freeipa-overview-and-planning_en#5. Parameter sheet: settings and passwords|VI-E-01 parameter sheet]], verifies the result and applies the day-1 settings. Section 8 covers the other installation scenarios (integrated DNS, externally signed CA, CA-less, HSM, encrypted DNS). Publishing the DNS records the installer generates is in [[freeipa-dns-records_en|VI-E-02 DNS Records]]; further servers are in [[freeipa-replicas-and-topology_en|VI-E-04 Replicas and Topology]].
+This page installs the **first** IdM server of our domain, using a separate DNS server and IdM's own built-in root CA, which signs its own certificate. It prepares the Rocky Linux 10 VM, opens the firewall, runs the installer with the values from the [[freeipa-overview-and-planning_en#5. Parameter sheet: settings and passwords|VI-E-01 parameter sheet]], checks the result and applies the first-day settings. Section 8 covers the other ways to install (built-in DNS, a CA signed by an outside CA, no CA, keys on an HSM, encrypted DNS). Publishing the DNS records the installer generates is in [[freeipa-dns-records_en|VI-E-02 DNS Records]]; more servers are in [[freeipa-replicas-and-topology_en|VI-E-04 Replicas and Topology]].
 
 ![VI-E-09 FreeIPA CA to Kubernetes workflow (A3). Band A phases 0–3 on the left show this note: decide the CA model, prepare the VM, install, verify](freeipa_ca_kubernetes_workflow_a3.svg)
 
 ## 1. Prepare the Rocky Linux 10 VM
 
-Install IdM on a **clean** system: no pre-existing DNS, Kerberos, Apache or Directory Server configuration. The installer overwrites system files and keeps the originals in `/var/lib/ipa/sysrestore/` for uninstallation. Repeat this section for every IdM server with its own name and address; the example is `ipa01`.
+Install IdM on a **fresh** system: no existing DNS, Kerberos, Apache or Directory Server settings. The installer overwrites system files and keeps the originals in `/var/lib/ipa/sysrestore/` for uninstalling. Repeat this section for every IdM server with its own name and address; the example is `ipa01`.
 
-**Proxmox:** CPU type `host` (or `x86-64-v3`), 2+ vCPU, 8 GB RAM with ballooning disabled, VirtIO disk and NIC, static IP. On cloud-init templates set `preserve_hostname: true` and `manage_etc_hosts: false`, so cloud-init does not rewrite the name.
+**Proxmox:** CPU type `host` (or `x86-64-v3`), 2+ vCPU, 8 GB RAM with ballooning switched off, VirtIO disk and network card, fixed IP. On cloud-init templates set `preserve_hostname: true` and `manage_etc_hosts: false`, so cloud-init doesn't rewrite the name.
 
 ### 1.1 Network, host name and `/etc/hosts`
 
@@ -32,7 +32,7 @@ echo '192.168.1.50 ipa01.idm.example.com ipa01' | sudo tee -a /etc/hosts
 sudo dnf -y update && sudo reboot                        # finish kernel updates before installing IdM
 ```
 
-`/etc/hosts` must either contain no entry for the host, or look like this: the localhost lines first, then the real address with the FQDN **before** the short name, and the FQDN never on a `127.x` or `::1` line.
+`/etc/hosts` must either have no entry for the machine, or look like this: the localhost lines first, then the real address with the full name **before** the short name, and the full name never on a `127.x` or `::1` line.
 
 ```text
 127.0.0.1     localhost localhost.localdomain localhost4 localhost4.localdomain4
@@ -63,18 +63,18 @@ timedatectl                               # "System clock synchronized: yes"
 
 Why each item matters:
 
-- **DNS, not just `/etc/hosts`.** `getent` can succeed from `/etc/hosts` alone, but clients (and Pods) only see DNS, so query DNS directly with `dig`. Forward and reverse must agree, with exactly one PTR per address.
-- **IPv6** does not have to be configured on the network, but the kernel must have it enabled; otherwise the CLDAP plug-in fails to start.
-- **umask** other than 0022 produces a warning, and continuing leaves some functions broken (for example, no replica can be installed from that server). Run `umask 0022` in the installing shell.
-- **Time:** Kerberos rejects clocks more than five minutes apart from the KDC, and certificate checks fail on wrong clocks. The installer configures chronyd (section 2.2); IdM servers are NTP clients only.
-- **FIPS** must be decided before installation (`fips=1` when installing the OS). In FIPS mode IdM uses only the AES-SHA2 Kerberos encryption types, and RADIUS authentication is not FIPS-compliant.
+- **DNS, not just `/etc/hosts`.** `getent` can work from `/etc/hosts` alone, but clients (and Pods) only see DNS, so ask DNS directly with `dig`. Name-to-address and address-to-name must agree, with exactly one PTR per address.
+- **IPv6** doesn't have to be set up on the network, but it must be switched on in the kernel; otherwise the CLDAP plug-in won't start.
+- A **umask** other than 0022 gives a warning, and carrying on leaves some things broken (for example, no replica can be installed from that server). Run `umask 0022` in the shell you install from.
+- **Time:** Kerberos refuses clocks more than five minutes off from the KDC, and certificate checks fail on wrong clocks. The installer sets up chronyd (section 3); IdM servers only get their time from elsewhere, they don't serve it.
+- **FIPS** must be decided before installing (`fips=1` when installing the OS). In FIPS mode IdM only uses the AES-SHA2 Kerberos encryption types, and RADIUS login doesn't meet FIPS.
 
 ### 1.3 Packages
 
-| Deployment | Command |
+| Setup | Command |
 |---|---|
-| Server without integrated DNS (ours) | `sudo dnf install ipa-server` |
-| Server with integrated DNS | `sudo dnf install ipa-server ipa-server-dns` |
+| Server without built-in DNS (ours) | `sudo dnf install ipa-server` |
+| Server with built-in DNS | `sudo dnf install ipa-server ipa-server-dns` |
 | Server that will have an AD trust | add `ipa-server-trust-ad samba-client` |
 | Encrypted DNS (DoT) | add `ipa-server-encrypted-dns ipa-client-encrypted-dns` |
 | Health checks (recommended everywhere) | add `ipa-healthcheck` |
@@ -85,7 +85,7 @@ rpm -q ipa-server 389-ds-base
 ipa-server-install --help | less        # options of the exact version installed
 ```
 
-`ca-certificates` is a trust store, not a CA: installing it creates no authority ([[pki-and-x509-certificates_en#7. Trust store versus CA server|VI-A-04 trust store vs CA server]]).
+`ca-certificates` is a list of trusted CAs, not a CA: installing it creates no issuer ([[pki-and-x509-certificates_en#7. Trust store versus CA server|VI-A-04 trust store vs CA server]]).
 
 ## 2. Firewall
 
@@ -93,22 +93,22 @@ ipa-server-install --help | less        # options of the exact version installed
 
 | Port | Service | Who connects |
 |---|---|---|
-| 443/tcp | HTTPS: Web UI, JSON-RPC API (`ipa` CLI), enrolment, certmonger, replica installation | Admins, clients, other servers |
-| 80/tcp | OCSP and CRL only (signed data); everything else redirects to 443 | Anything that checks certificate revocation |
-| 389/tcp | LDAP with StartTLS or GSSAPI encryption | SSSD, applications, replication |
+| 443/tcp | HTTPS: web page, JSON-RPC API (`ipa` command), joining, certmonger, installing replicas | Admins, clients, other servers |
+| 80/tcp | Only OCSP and CRL (signed data); everything else is sent on to 443 | Anything that checks whether certificates were cancelled |
+| 389/tcp | LDAP with StartTLS or GSSAPI encryption | SSSD, applications, copying between servers |
 | 636/tcp | LDAPS | Applications (JupyterHub, Keycloak), LDAP tools |
 | 88/tcp+udp | Kerberos KDC | Clients, servers |
 | 464/tcp+udp | Kerberos password change | Clients |
-| 53/tcp+udp | DNS | Only with integrated DNS (not ours) |
+| 53/tcp+udp | DNS | Only with built-in DNS (not ours) |
 | 853/tcp | DNS over TLS | Only with encrypted DNS |
 | 8080, 8443/tcp | Internal Dogtag (pki-tomcat) | Keep **closed** |
 | 749/tcp | Remote kadmin | Keep closed |
 
-All IdM servers must reach each other on all of the above. Clients need **outbound** access only; enrolling them opens no inbound ports. The firewalld service `freeipa-4` contains `http https kerberos kpasswd ldap ldaps`. **`ipa-server-install` does not open the firewall itself.**
+All IdM servers must reach each other on all of the above. Clients only need to connect **out**; joining them opens no incoming ports. The firewalld service `freeipa-4` contains `http https kerberos kpasswd ldap ldaps`. **`ipa-server-install` doesn't open the firewall itself.**
 
 ### 2.2 Open the ports to known networks only (on every IdM server)
 
-Adding a service to a zone that has no interface or source bound to it has no effect, so first find the active zone. Then bind the trusted networks to a dedicated **source zone** and allow IdM there:
+Adding a service to a zone that has no network card or source attached does nothing, so first find the active zone. Then attach the trusted networks to their own **source zone** and allow IdM there:
 
 ```bash
 sudo firewall-cmd --get-active-zones                                       # interface zone, usually public
@@ -122,10 +122,10 @@ sudo firewall-cmd --reload
 sudo firewall-cmd --zone=idm --list-all
 ```
 
-The simpler alternative opens IdM to everyone who reaches the interface: `sudo firewall-cmd --permanent --zone=public --add-service=freeipa-4 && sudo firewall-cmd --reload`.
+The simpler option opens IdM to everyone who can reach the network card: `sudo firewall-cmd --permanent --zone=public --add-service=freeipa-4 && sudo firewall-cmd --reload`.
 
-- **Pods:** Pod traffic usually leaves the cluster source-NATed to the node IP (CNI-dependent), so allow the **node** network, not the Pod CIDR ([[kubernetes-trust-freeipa-ca_en#6. Network path from a Pod to FreeIPA|VI-F-01 network path from a Pod]]).
-- **Running servers:** reloading firewalld can briefly interrupt connections. On a production server make runtime changes, then `sudo firewall-cmd --runtime-to-permanent`.
+- **Pods:** Pod traffic usually leaves the cluster with the node's IP as its sender address (this depends on the CNI), so allow the **node** network, not the Pod range ([[kubernetes-trust-freeipa-ca_en#6. Network path from a Pod to FreeIPA|VI-F-01 network path from a Pod]]).
+- **Servers already in use:** reloading firewalld can briefly drop connections. On a live server make the changes for the running system first, then `sudo firewall-cmd --runtime-to-permanent`.
 
 ### 2.3 Check from a client
 
@@ -136,11 +136,11 @@ done
 sudo nmap -sU -p 88,464 ipa01.idm.example.com      # UDP (or simply test with kinit)
 ```
 
-During a replica installation `ipa-replica-conncheck` tests the server-to-server ports in both directions.
+While a replica is being installed, `ipa-replica-conncheck` tests the ports between servers in both directions.
 
 ## 3. Install the first server
 
-Prerequisites: section 1 done, A and PTR for `ipa01` published, firewall open, secrets generated ([[freeipa-overview-and-planning_en#5.2 Management accounts and passwords|VI-E-01 parameter sheet 5.2]]).
+Before you start: section 1 done, A and PTR for `ipa01` published, firewall open, passwords made ([[freeipa-overview-and-planning_en#5.2 Management accounts and passwords|VI-E-01 parameter sheet 5.2]]).
 
 ```bash
 # On ipa01
@@ -163,16 +163,16 @@ sudo ipa-server-install \
 
 | Argument | Meaning |
 |---|---|
-| `--hostname` | FQDN of this server; must match forward and reverse DNS. Cannot change later |
-| `--ip-address` | Already configured on the NIC; must match the A/PTR records |
-| `--domain` / `--realm` | IdM DNS domain (lowercase) and Kerberos realm (uppercase). Cannot change later |
-| `--ca-subject`, `--subject-base`, `--ca-signing-algorithm` | The root CA's name, the suffix of every issued subject, and the CA signature. Fixed for this CA |
-| `--ntp-server` | chrony sources (repeat the option). `--ntp-pool=…` for a pool; `-N`/`--no-ntp` only if time is managed elsewhere. Without NTP options the installer looks for `_ntp._udp` SRV records |
+| `--hostname` | Full name of this server; must match DNS both ways. Can't be changed later |
+| `--ip-address` | Already set on the network card; must match the A/PTR records |
+| `--domain` / `--realm` | IdM DNS domain (lowercase) and Kerberos realm (uppercase). Can't be changed later |
+| `--ca-subject`, `--subject-base`, `--ca-signing-algorithm` | The root CA's name, the ending of every issued name, and the CA's signature method. Fixed for this CA |
+| `--ntp-server` | chrony time sources (repeat the option). `--ntp-pool=…` for a pool; `-N`/`--no-ntp` only if time is handled elsewhere. Without time options the installer looks for `_ntp._udp` SRV records |
 | `--idstart` / `--idmax` | First UID/GID range |
-| `--no-hbac-allow` | No `allow_all` rule: access is denied until rules allow it (section 5) |
-| `--mkhomedir` | Create home directories at first login on the server itself |
-| (no `--setup-dns`) | Integrated BIND is not installed; DNS stays external |
-| (no `--external-ca`, no `--*-cert-file`) | Integrated, self-signed root CA |
+| `--no-hbac-allow` | No `allow_all` rule: nobody gets in until rules allow it (section 6) |
+| `--mkhomedir` | Create home folders at first login on the server itself |
+| (no `--setup-dns`) | Built-in BIND isn't installed; DNS stays separate |
+| (no `--external-ca`, no `--*-cert-file`) | Built-in root CA that signs its own certificate |
 
 Answers to the prompts:
 
@@ -184,40 +184,40 @@ IPA admin password:                                             <- parameter she
 Continue to configure the system with these values? [no]: yes
 ```
 
-Interactive mode keeps both passwords out of shell history and the process list. The installation takes 10–20 minutes, logs to `/var/log/ipaserver-install.log`, and ends with:
+Typing the answers keeps both passwords out of the shell history and the process list. The install takes 10–20 minutes, logs to `/var/log/ipaserver-install.log`, and ends with:
 
 ```text
 Please add records in this file to your DNS system: /tmp/ipa.system.records.XXXXXXXX.db
 ```
 
-**The installation is not finished until those records are published** ([[freeipa-dns-records_en#5. System records: SRV, TXT and ipa-ca|VI-E-02 DNS Records]]).
+**The install isn't finished until those records are published** ([[freeipa-dns-records_en#5. System records: SRV, TXT and ipa-ca|VI-E-02 DNS Records]]).
 
 What happens inside:
 
-1. 389 Directory Server (LDAP) and the Kerberos KDC are configured for realm `IDM.EXAMPLE.COM`.
-2. **Dogtag generates the CA key pair inside its NSS database.** It is the one secret everything depends on: never exported as a loose file, never copied to Kubernetes.
-3. Dogtag self-signs the CA certificate, published as `/etc/ipa/ca.crt`.
-4. The CA issues the certificates FreeIPA itself uses: Apache HTTPS, LDAP, KDC PKINIT, the Dogtag subsystem certificates and the RA agent certificate. certmonger tracks and renews them. No manual `openssl` root generation is needed.
-5. Because DNS is external, the installer writes the SRV/TXT/`ipa-ca` records to a file instead of publishing them.
+1. 389 Directory Server (LDAP) and the Kerberos KDC are set up for realm `IDM.EXAMPLE.COM`.
+2. **Dogtag makes the CA key pair inside its NSS database.** It's the one secret everything depends on: never exported as a loose file, never copied to Kubernetes.
+3. Dogtag signs its own CA certificate, published as `/etc/ipa/ca.crt`.
+4. The CA issues the certificates FreeIPA itself uses: Apache HTTPS, LDAP, KDC PKINIT, the Dogtag subsystem certificates and the RA agent certificate. certmonger keeps track of them and renews them. You don't need to make a root by hand with `openssl`.
+5. Because DNS is separate, the installer writes the SRV/TXT/`ipa-ca` records to a file instead of publishing them.
 
 ## 4. What the installer created
 
 | Item | Location / name |
 |---|---|
-| CA certificate (public) | `/etc/ipa/ca.crt` (mode 0644); also added to the system trust store |
-| CA private key | Dogtag NSS database `/etc/pki/pki-tomcat/alias/`; a backup copy in `/root/cacert.p12`, encrypted with the Directory Manager password |
-| IdM client configuration of the server itself | `/etc/ipa/default.conf`, `/etc/krb5.conf`, `/etc/sssd/sssd.conf` |
+| CA certificate (public) | `/etc/ipa/ca.crt` (mode 0644); also added to the system's trusted list |
+| CA private key | Dogtag NSS database `/etc/pki/pki-tomcat/alias/`; a backup copy in `/root/cacert.p12`, locked with the Directory Manager password |
+| The server's own IdM client settings | `/etc/ipa/default.conf`, `/etc/krb5.conf`, `/etc/sssd/sssd.conf` |
 | Directory Server instance | `/etc/dirsrv/slapd-IDM-EXAMPLE-COM/` (config, NSS DB), `/var/lib/dirsrv/slapd-IDM-EXAMPLE-COM/` (data) |
 | Dogtag instance | `/var/lib/pki/pki-tomcat/`, `/etc/pki/pki-tomcat/` |
-| RA agent certificate (IdM framework → CA) | `/var/lib/ipa/ra-agent.pem` |
+| RA agent certificate (IdM → CA) | `/var/lib/ipa/ra-agent.pem` |
 | Web server certificate | `/var/lib/ipa/certs/httpd.crt` |
 | KDC certificate | `/var/kerberos/krb5kdc/kdc.crt` |
 | Original system files | `/var/lib/ipa/sysrestore/` |
 | Users and groups | `admin`; groups `admins`, `ipausers`, `editors`, `trust admins` |
-| Policies | HBAC rule `allow_systemd-user` (and `allow_all` unless `--no-hbac-allow`); global password policy; CA ACL `hosts_services_caIPAserviceCert` |
+| Rules | HBAC rule `allow_systemd-user` (and `allow_all` unless `--no-hbac-allow`); global password rules; CA ACL `hosts_services_caIPAserviceCert` |
 | Special roles | `ipa01` is the **CA renewal server** and the **CRL publisher** |
 
-The root certificate is self-signed `CN=IDM.EXAMPLE.COM Root CA,O=IDM.EXAMPLE.COM`, RSA 3072, SHA256withRSA, valid 20 years. The server certificates it issued are valid about two years and renewed by certmonger 28 days before expiry. Everything about the CA is in [[freeipa-certificate-authority_en|VI-E-08 Certificate Authority]].
+The root certificate signs itself: `CN=IDM.EXAMPLE.COM Root CA,O=IDM.EXAMPLE.COM`, RSA 3072, SHA256withRSA, valid 20 years. The server certificates it issued are valid about two years, and certmonger renews them 28 days before they run out. Everything about the CA is in [[freeipa-certificate-authority_en|VI-E-08 Certificate Authority]].
 
 ## 5. Verify
 
@@ -234,17 +234,17 @@ curl -sS --cacert /etc/ipa/ca.crt -o /dev/null -w '%{http_code}\n' https://ipa01
 sudo ipa-healthcheck --failures-only --output-type human   # clean once the DNS records are published
 ```
 
-The subject and issuer of the CA certificate must be identical (a self-signed root), with `CA:TRUE` and `Certificate Sign, CRL Sign`. Record its fingerprint; it is public and lets everyone verify their copy:
+The subject and issuer of the CA certificate must be the same (a root that signed itself), with `CA:TRUE` and `Certificate Sign, CRL Sign`. Write down its fingerprint; it's public and lets everyone check their copy:
 
 ```text
 Root CA SHA-256 fingerprint: <AA:BB:CC:...>   (from openssl x509 ... -fingerprint -sha256)
 ```
 
-A stricter TLS test of the Web UI endpoint (name and chain) is shown in [[tls-handshake-and-verification_en#5.1 openssl s_client|VI-B-01 TLS: openssl s_client]].
+A stricter TLS test of the web page (name and chain) is shown in [[tls-handshake-and-verification_en#5.1 openssl s_client|VI-B-01 TLS: openssl s_client]].
 
 ## 6. Day-1 settings
 
-Run once on any server; they replicate everywhere.
+Run once on any server; they're copied everywhere.
 
 ```bash
 kinit admin
@@ -270,9 +270,9 @@ ipa sudorule-add-user admins_all --groups=admins
 And on **each** server: `sudo systemctl enable --now ipa-healthcheck.timer` (daily at 04:00, results in `/var/log/ipa/healthcheck/`).
 
 > [!tip] Several values for one option
-> The `ipa` command does not split commas: `--users=alice,bob` looks for a user called "alice,bob". Repeat the option (`--users=alice --users=bob`) or let bash expand braces (`--users={alice,bob}`).
+> The `ipa` command doesn't split on commas: `--users=alice,bob` looks for a user called "alice,bob". Repeat the option (`--users=alice --users=bob`) or let bash expand braces (`--users={alice,bob}`).
 
-Further hardening, each in its own note: restrict anonymous LDAP once no legacy client needs it ([[freeipa-ldap-and-kerberos_en|VI-E-07 LDAP]]), require two-factor authentication for admins ([[freeipa-users-groups-and-policy_en|VI-E-06 access policy]]), and add replicas with the CA role and backups **before** putting users on the system ([[freeipa-replicas-and-topology_en|VI-E-04 replicas]], [[freeipa-operations_en|VI-E-10 backups]]).
+More locking down, each in its own note: limit anonymous LDAP once no old client needs it ([[freeipa-ldap-and-kerberos_en|VI-E-07 LDAP]]), require two-factor login for admins ([[freeipa-users-groups-and-policy_en|VI-E-06 access policy]]), and add replicas with the CA role and backups **before** putting users on the system ([[freeipa-replicas-and-topology_en|VI-E-04 replicas]], [[freeipa-operations_en|VI-E-10 backups]]).
 
 ## 7. When the installation fails
 
@@ -282,26 +282,26 @@ sudo ls /var/log/pki/                                # pki-ca-spawn.*.log for CA
 sudo less /var/log/pki/pki-tomcat/ca/debug.*.log
 ```
 
-A failed run leaves files behind, and the next attempt reports `IPA server is already configured on this system`. Clean up, fix the cause and retry:
+A failed run leaves files behind, and the next try reports `IPA server is already configured on this system`. Clean up, fix the cause and try again:
 
 ```bash
 sudo ipa-server-install --uninstall
 ```
 
-If repeated attempts fail, reinstall the OS: failed installations may have changed system files in ways uninstall cannot reverse. Common root causes (host name resolving to `127.x`, IPv6 disabled, wrong umask, proxy variables) are in [[freeipa-operations_en#8. Troubleshooting|VI-E-10 Operations: troubleshooting]].
+If it keeps failing, reinstall the OS: failed installs may have changed system files in ways uninstall can't undo. Common causes (host name pointing to `127.x`, IPv6 switched off, wrong umask, proxy variables) are in [[freeipa-operations_en#8. Troubleshooting|VI-E-10 Operations: troubleshooting]].
 
 ## 8. Other installation scenarios
 
-Our domain uses external DNS and a self-signed root CA. The alternatives, for reference:
+Our domain uses separate DNS and a root CA that signs itself. The other options, for reference:
 
-| Scenario | Key options | Use it when |
+| Option | Main settings | Use it when |
 |---|---|---|
-| Integrated DNS + integrated CA | `--setup-dns --forwarder=… --auto-reverse` | You own a delegated subdomain for IdM |
-| Unattended installation | `--unattended --ds-password --admin-password …` | Automation; prefer Ansible with vault-encrypted passwords |
-| Integrated CA signed by an external CA | `--external-ca` (two runs) | An organisational PKI must be the root |
-| CA-less | `--http-cert-file --dirsrv-cert-file --ca-cert-file --no-pkinit` | Certificates come from elsewhere; IdM cannot issue certificates |
-| CA keys on an HSM | `--token-name --token-library-path` | Hardware protection of the CA keys |
-| Encrypted DNS | `--setup-dns --dns-over-tls …` | DNS over TLS with integrated DNS |
+| Built-in DNS + built-in CA | `--setup-dns --forwarder=… --auto-reverse` | You own a subdomain handed over to IdM |
+| Install without questions | `--unattended --ds-password --admin-password …` | Scripts; better to use Ansible with passwords locked in a vault |
+| Built-in CA signed by an outside CA | `--external-ca` (two runs) | The organisation's own PKI must be the root |
+| No CA | `--http-cert-file --dirsrv-cert-file --ca-cert-file --no-pkinit` | Certificates come from elsewhere; IdM can't issue certificates |
+| CA keys on an HSM | `--token-name --token-library-path` | Protecting the CA keys in hardware |
+| Encrypted DNS | `--setup-dns --dns-over-tls …` | DNS over TLS with built-in DNS |
 
 ### 8.1 Integrated DNS
 
@@ -312,7 +312,7 @@ umask 0022
 sudo ipa-server-install --setup-dns --forwarder=192.168.1.10 --auto-reverse
 ```
 
-The interactive prompts, in order:
+The questions it asks, in order:
 
 ```text
 Do you want to configure integrated DNS (BIND)? [no]: yes
@@ -329,13 +329,13 @@ Do you want to configure chrony with NTP server or pool address? [no]:
 Continue to configure the system with these values? [no]: yes
 ```
 
-Afterwards delegate the zone in its parent and publish the NTP source; both, plus the forwarder checks and DNSSEC options, are in [[freeipa-dns-records_en#9. Integrated DNS|VI-E-02 DNS Records: integrated DNS]].
+Afterwards hand over the zone in its parent and publish the time source; both, plus the forwarder checks and DNSSEC options, are in [[freeipa-dns-records_en#9. Integrated DNS|VI-E-02 DNS Records: integrated DNS]].
 
-DNS-related installer options: `--forwarder` / `--auto-forwarders` / `--no-forwarders`, `--forward-policy=only` (never fall back to root servers), `--reverse-zone` / `--auto-reverse` / `--no-reverse`, `--zonemgr`, `--allow-zone-overlap` (the zone already resolves elsewhere, e.g. during a migration), `--no-dnssec-validation` (forwarders without DNSSEC), `--no-dns-sshfp`.
+DNS-related installer options: `--forwarder` / `--auto-forwarders` / `--no-forwarders`, `--forward-policy=only` (never fall back to the root servers), `--reverse-zone` / `--auto-reverse` / `--no-reverse`, `--zonemgr`, `--allow-zone-overlap` (the zone already exists elsewhere, for example during a move), `--no-dnssec-validation` (forwarders without DNSSEC), `--no-dns-sshfp`.
 
 ### 8.2 Unattended installation
 
-The minimum non-interactive options are `--realm`, `--ds-password`, `--admin-password` and `--unattended`. Passwords on the command line are visible in the process list while the installer runs, so do this only on a fresh, single-admin VM, or use the Ansible role with vault-encrypted passwords ([[freeipa-operations_en#7. Automating with Ansible|VI-E-10 automation]]).
+The least you need to install without questions is `--realm`, `--ds-password`, `--admin-password` and `--unattended`. Passwords on the command line show up in the process list while the installer runs, so only do this on a fresh VM with one admin, or use the Ansible role with passwords locked in a vault ([[freeipa-operations_en#7. Automating with Ansible|VI-E-10 automation]]).
 
 ```bash
 umask 0022
@@ -350,7 +350,7 @@ unset DM_PW ADMIN_PW
 
 ### 8.3 Integrated CA signed by an external CA
 
-The IdM CA becomes a **subordinate CA** that still holds its own key and issues every IdM certificate. Its certificate must be renewed with the parent CA by hand before it expires ([[freeipa-certificate-authority_en#11. The CA certificate's own life cycle|VI-E-08 CA life cycle]]).
+The IdM CA becomes a **subordinate CA** (a CA vouched for by a higher one) that still holds its own key and issues every IdM certificate. Its certificate must be renewed with the parent CA by hand before it runs out ([[freeipa-certificate-authority_en#11. The CA certificate's own life cycle|VI-E-08 CA life cycle]]).
 
 ```bash
 # Step 1: generate the CSR
@@ -359,7 +359,7 @@ sudo ipa-server-install --external-ca
 #   sudo ipa-server-install --external-ca --external-ca-type=ms-cs [--external-ca-profile=SubCA-template-name]
 ```
 
-The installer stops after writing **`/root/ipa.csr`**. Have the parent CA sign it with a subordinate-CA profile (`CA:TRUE`, key usage `keyCertSign, cRLSign`), retrieve the issued certificate **and the full chain of the parent CA** in PEM, then resume with `--external-cert-file` repeated once per file:
+The installer stops after writing **`/root/ipa.csr`**. Have the parent CA sign it with a subordinate-CA profile (`CA:TRUE`, key usage `keyCertSign, cRLSign`), get the issued certificate **and the parent CA's full chain** in PEM, then carry on with `--external-cert-file` repeated once per file:
 
 ```bash
 # Step 2: resume with the signed IdM CA certificate and the parent chain
@@ -368,7 +368,7 @@ sudo ipa-server-install \
   --external-cert-file=/root/parent-ca-chain.pem
 ```
 
-Never give the parent CA's private key to IdM. If step 1 fails with `CRITICAL failed to configure ca instance … pkispawn … returned non-zero exit status 1`, `*_proxy` environment variables are the usual cause:
+Never give the parent CA's private key to IdM. If step 1 fails with `CRITICAL failed to configure ca instance … pkispawn … returned non-zero exit status 1`, `*_proxy` environment variables are usually to blame:
 
 ```bash
 for i in ftp http https; do unset ${i}_proxy; done
@@ -381,16 +381,16 @@ sudo ipa-server-install --uninstall
 
 ### 8.4 CA-less installation
 
-No Dogtag is installed. You supply the HTTP and LDAP server certificates (and optionally the KDC PKINIT certificate) from another CA, and **you renew them yourself**: certmonger does not track them, and IdM cannot issue certificates to hosts or workloads. There is **no** `--no-ca` option; the mode is selected by the certificate options:
+Dogtag isn't installed. You bring the HTTP and LDAP server certificates (and optionally the KDC PKINIT certificate) from another CA, and **you renew them yourself**: certmonger doesn't track them, and IdM can't issue certificates to machines or apps. There's **no** `--no-ca` option; the certificate options choose this mode:
 
 | You must provide | Options |
 |---|---|
 | LDAP server certificate and private key | `--dirsrv-cert-file` (repeatable), `--dirsrv-pin` |
 | Apache server certificate and private key | `--http-cert-file` (repeatable), `--http-pin` |
-| CA chain of the issuer, if not already in those files | `--ca-cert-file` |
-| KDC PKINIT certificate, **or** no PKINIT | `--pkinit-cert-file` + `--pkinit-pin`, **or** `--no-pkinit` (without one of them the install is rejected) |
+| The issuer's CA chain, if not already in those files | `--ca-cert-file` |
+| KDC PKINIT certificate, **or** no PKINIT | `--pkinit-cert-file` + `--pkinit-pin`, **or** `--no-pkinit` (without one of them the install is refused) |
 
-Accepted formats: PEM (concatenated objects allowed), DER, PKCS#7 chains, PKCS#8 keys, PKCS#12. The certificates must chain to a real CA; self-signed server certificates are rejected.
+Accepted formats: PEM (several items in one file is fine), DER, PKCS#7 chains, PKCS#8 keys, PKCS#12. The certificates must chain up to a real CA; server certificates that sign themselves are refused.
 
 ```bash
 sudo ipa-server-install \
@@ -406,7 +406,7 @@ The HTTP certificate needs SAN `DNS:ipa01.idm.example.com`. An IdM CA can still 
 
 ### 8.5 CA keys on a hardware security module
 
-Documented HSMs are **nCipher nShield Connect XC** and **Thales Luna Network HSM 7**. Install and configure the vendor client first:
+The HSMs in the documentation are **nCipher nShield Connect XC** and **Thales Luna Network HSM 7**. Install and set up the maker's client software first:
 
 ```bash
 sudo ipa-server-install -r IDM.EXAMPLE.COM -N \
@@ -417,16 +417,16 @@ sudo ipa-server-install -r IDM.EXAMPLE.COM -N \
 sudo certutil -L -d /etc/pki/pki-tomcat/alias -h HSM-TOKEN    # keys listed with the token prefix
 ```
 
-Replicas reach the same keys over the HSM's network. Uninstalling IdM does **not** wipe keys from the HSM, and an existing CA cannot be migrated onto an HSM.
+Replicas reach the same keys over the HSM's network. Uninstalling IdM does **not** wipe keys from the HSM, and an existing CA can't be moved onto an HSM.
 
 ### 8.6 Encrypted DNS (DNS over TLS)
 
-With integrated DNS, BIND can receive DNS over TLS on the servers, and `unbound` acts as a local caching resolver on clients.
+With built-in DNS, BIND can accept DNS over TLS on the servers, and `unbound` acts as a local DNS cache on clients.
 
 | Policy | Behaviour |
 |---|---|
-| `--dns-policy=relaxed` (default) | DoT when available, fall back to plain DNS; clients and replicas detect DoT servers automatically |
-| `--dns-policy=enforced` | DoT only. Clients and replicas must trust the server's DoT certificate **before** they are installed |
+| `--dns-policy=relaxed` (default) | DoT when available, otherwise ordinary DNS; clients and replicas spot DoT servers automatically |
+| `--dns-policy=enforced` | DoT only. Clients and replicas must trust the server's DoT certificate **before** they're installed |
 
 ```bash
 sudo dnf install ipa-server ipa-server-dns ipa-server-encrypted-dns ipa-client-encrypted-dns
@@ -443,13 +443,13 @@ Without `--dns-over-tls-cert`/`--dns-over-tls-key`, the IdM CA issues the DoT ce
 
 | Options | Purpose |
 |---|---|
-| `--setup-kra` | Install the Key Recovery Authority (vaults) immediately |
-| `--setup-adtrust`, `--netbios-name`, `--rid-base`, `--secondary-rid-base`, `--enable-compat` | Prepare an Active Directory trust |
-| `--subid` | SSSD as source of subordinate IDs (rootless Podman) |
-| `--no-ssh`, `--no-sshd`, `--ssh-trust-dns` | Change the OpenSSH integration (the defaults, GSSAPI and SSH keys from IdM, are what we want) |
-| `--no-ui-redirect` | Do not redirect `/` to the Web UI |
-| `--pki-config-override=file.ini`, `--dirsrv-config-file=file.ldif` | Custom Dogtag / 389-ds settings at install time |
+| `--setup-kra` | Install the Key Recovery Authority (vaults) straight away |
+| `--setup-adtrust`, `--netbios-name`, `--rid-base`, `--secondary-rid-base`, `--enable-compat` | Prepare a trust with Active Directory |
+| `--subid` | SSSD as the source of subordinate IDs (rootless Podman) |
+| `--no-ssh`, `--no-sshd`, `--ssh-trust-dns` | Change how OpenSSH is hooked up (the defaults, GSSAPI and SSH keys from IdM, are what we want) |
+| `--no-ui-redirect` | Don't send `/` on to the web page |
+| `--pki-config-override=file.ini`, `--dirsrv-config-file=file.ldif` | Your own Dogtag / 389-ds settings at install time |
 | `--no-host-dns`, `--skip-mem-check` | Skip the host-name DNS check / the RAM check (fix DNS and RAM instead) |
-| `-P`, `--master-password` | Kerberos master password: deprecated, generated automatically |
-| `--ignore-topology-disconnect`, `--ignore-last-of-role` | Safety overrides for uninstalling: emergencies only |
+| `-P`, `--master-password` | Kerberos master password: outdated, made automatically |
+| `--ignore-topology-disconnect`, `--ignore-last-of-role` | Skip safety checks when uninstalling: only in emergencies |
 | `-d` | Debug logging |

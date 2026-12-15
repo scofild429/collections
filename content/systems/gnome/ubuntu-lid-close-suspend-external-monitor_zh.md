@@ -6,15 +6,15 @@ permalink: notes/linux_handbook/ubuntu_lid_close_suspend_external_monitor_zh
 
 [[ubuntu-lid-close-suspend-external-monitor_en|VII-F-06 English]] · [[systems/gnome/index|VII-F GNOME 桌面]] · [[linux-handbook-overview_zh|VII-A-01 Linux 手册]]
 
-在 Ubuntu 26.04 上，笔记本连着外接显示器时合上盖子，机器不会挂起。本篇说明原因，以及如何用一条简单的 `acpid` 规则让合盖照样挂起笔记本，并给出排错方法和撤销方法。
+在 Ubuntu 26.04 上，如果插着外接显示器，合上笔记本盖子并不会让它睡眠（挂起）。这一篇讲为什么，并给出一条小小的 `acpid` 规则，让合盖照样能让笔记本睡眠。另外也讲不起作用时该查什么，以及怎么撤销。
 
 ## 1. 问题
 
-连接外接显示器时合上笔记本盖子，Ubuntu/GNOME 会切换到**合盖模式**（clamshell mode）：外接显示器继续作为主显示器保持开启。把 `lid-close-suspend-with-external-monitor` 设为 `true` 并不能解决这个问题。
+插着外接显示器时合上盖子，Ubuntu 会切换到**合盖模式**（clamshell mode）。它以为你想继续在大屏幕上工作，所以外接显示器继续开着，当作主显示器。把 `lid-close-suspend-with-external-monitor` 设为 `true` 也改变不了这一点。
 
 ## 2. 解决原理
 
-用 ACPI 守护进程（`acpid`）在每次合盖时运行 `systemctl suspend`。笔记本挂起后，外接显示器在失去视频信号后通常会进入待机。
+你合上盖子时，笔记本的硬件会通过 **ACPI** 发出一个信号。ACPI 是硬件向操作系统报告电源事件的标准方式。一个小小的后台服务，也就是 ACPI 守护进程（`acpid`），可以监听这个信号并运行一条命令。这里的命令就是 `systemctl suspend`。笔记本睡眠后，外接显示器收不到画面，通常就会进入待机。
 
 ```mermaid
 flowchart LR
@@ -25,17 +25,17 @@ flowchart LR
 ```
 
 > [!note]
-> 这种方法会**挂起整台电脑**；它不只是关闭显示器、同时让 Ubuntu、SSH 或容器继续运行。
+> 这会**让整台电脑睡眠**。它不是只关掉屏幕，同时让 Ubuntu、SSH 会话或容器继续运行。
 
 ## 3. 设置步骤
 
-1. **确认挂起本身可用：**
+1. **先确认睡眠本身是好的：**
 
    ```bash
    systemctl suspend
    ```
 
-   如果笔记本挂起，两个显示器都黑屏，就继续。
+   如果笔记本睡了，两个屏幕都黑了，就继续往下做。
 
 2. **安装并启动 `acpid`：**
 
@@ -44,13 +44,13 @@ flowchart LR
    sudo systemctl enable --now acpid
    ```
 
-3. **检查合盖事件：**
+3. **检查它能不能感知到合盖：**
 
    ```bash
    acpi_listen
    ```
 
-   合上再打开盖子。典型的事件：
+   合上盖子再打开。你应该会看到类似这样的输出：
 
    ```text
    button/lid LID close
@@ -59,34 +59,34 @@ flowchart LR
 
    按 `Ctrl+C` 停止监听。
 
-4. **添加挂起规则：**
+4. **添加睡眠规则：**
 
    ```bash
    sudo nano /etc/acpi/events/force-suspend-on-lid-close
    ```
 
-   文件内容：
+   在文件里写入：
 
    ```ini
    event=button/lid.*close
    action=/usr/bin/systemctl suspend
    ```
 
-5. **启用并测试：**
+5. **启用并测试一下：**
 
    ```bash
    sudo systemctl restart acpid
    ```
 
-   合上盖子：**Ubuntu 挂起，外接显示器应进入待机。** 打开盖子即可唤醒机器（如果你的笔记本支持）。
+   合上盖子：**Ubuntu 进入睡眠，外接显示器应该进入待机。** 如果你的笔记本支持，打开盖子就能把它唤醒。
 
 ## 4. 排错
 
 | 现象 | 检查 |
 |---|---|
-| 合盖后没有任何反应 | `acpi_listen` 是否报告合盖事件？`acpid` 是否在运行（`systemctl status acpid`）？ |
-| 单独运行 `systemctl suspend` 就失败 | 先修好挂起；这条规则只负责触发它。 |
-| 显示器的电源灯仍然亮着 | *待机*时这是正常的；并不表示 Ubuntu 仍在输出画面。 |
+| 合上盖子什么都没发生 | `acpi_listen` 有没有显示合盖事件？`acpid` 在不在运行（`systemctl status acpid`）？ |
+| 单独运行 `systemctl suspend` 就失败 | 先把睡眠修好。这条规则只负责启动它。 |
+| 显示器的电源灯还亮着 | *待机*时这是正常的，不代表 Ubuntu 还在输出画面。 |
 
 ## 5. 撤销
 

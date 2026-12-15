@@ -6,13 +6,13 @@ permalink: infra/ansible/ansible_configuration_zh
 
 [[ansible-configuration_en|III-A-10 English]] · [[infrastructure/ansible/index|III-A Ansible]] · [[ansible-overview_zh|III-A-01 Ansible 总览]]
 
-`ansible.cfg` 保存执行引擎本身的设置：默认清单、远程用户、forks、提权、SSH 选项。本篇说明 Ansible 加载哪个配置文件、其中的设置与命令行选项、playbook 关键字和变量相比谁优先，以及怎样查看 Ansible 实际使用的配置。对应海报面板 N。
+`ansible.cfg` 保存 Ansible 自己的设置：默认用哪个清单、以哪个用户登录、同时处理多少台机器、怎样变成 root，以及 SSH 选项。这一篇讲 Ansible 读哪个设置文件；同一件事在命令行、playbook 或变量里也设了时，谁说了算；以及怎样查看 Ansible 真正在用的设置。对应海报面板 N。
 
 ![III-A-07 海报面板 N：项目级 ansible.cfg 设置（英文）](ansible_summary_a3_page2.svg)
 
 ## 1. 加载哪个配置文件
 
-Ansible 按以下顺序查找，只使用**第一个找到的文件**，不会合并多个文件：
+Ansible 按下面的顺序找，只用 **它找到的第一个文件**，不会把几个文件合起来：
 
 1. `ANSIBLE_CONFIG` 指定的路径（如果设置了）。
 2. 当前工作目录中的 `ansible.cfg`。
@@ -21,29 +21,29 @@ Ansible 按以下顺序查找，只使用**第一个找到的文件**，不会�
 
 在项目根目录、playbook 旁边放一个 `ansible.cfg`。
 
-不要以为把 `ANSIBLE_CONFIG` 指向一个不存在的文件就一定会用那份配置；用 `ansible --version` 确认实际选中的文件。从全局可写的当前目录自动加载配置是受限制的。参见 [configuration-file discovery](https://docs.ansible.com/ansible/latest/reference_appendices/config.html)。
+如果 `ANSIBLE_CONFIG` 指向一个不存在的文件，不要以为它在被使用；用 `ansible --version` 看看实际选中的是哪个文件。出于安全考虑，Ansible 不会自动读取一个所有用户都能写的文件夹里的 `ansible.cfg`。参见 [configuration-file discovery](https://docs.ansible.com/ansible/latest/reference_appendices/config.html)。
 
 ```bash
 ANSIBLE_CONFIG=/work/ansible.cfg ansible-playbook -i inventory.ini site.yml
 ```
 
-上面的路径是代指某个已有项目的占位符。
+把上面的路径换成你自己项目的路径。
 
 ## 2. 哪个设置生效
 
-大致的类别，从低到高的优先级：
+大致上，从最弱到最强：
 
 | 类别 | 例子 |
 |---|---|
-| 配置 | 选中的 `ansible.cfg`，然后是受支持的环境变量覆盖 |
+| 设置文件 | 选中的 `ansible.cfg`，然后是替换它的环境变量 |
 | 命令行选项 | `-u deploy` |
 | Playbook 关键字 | `remote_user: deploy` |
-| 变量 | 清单中的 `ansible_user`、play/任务变量、extra 变量 |
-| 直接赋值 | 在适用时直接传给模块或插件的选项 |
+| 变量 | 清单里的 `ansible_user`、play 和任务里的变量、extra 变量 |
+| 直接设置 | 在可以的情况下，直接交给模块或插件的选项 |
 
-这并不意味着每个参数都支持所有来源，具体要查该设置或插件的文档。变量内部还有一套单独的优先级（[[ansible-variables-jinja2-and-vault_zh#2. 变量优先级|III-A-09 变量优先级]]）；`-e` extra 变量在变量中优先级最高。环境变量并不总是优先级最高的设置。
+并不是每个设置都能用上面每一种方式给出；要查这个设置或插件的文档。变量有它们自己的排名（[[ansible-variables-jinja2-and-vault_zh#2. 变量优先级|III-A-09 变量优先级]]），`-e` extra 变量胜过其他所有变量。环境变量并不总是赢。
 
-例如，清单中的 `ansible_user` 可以覆盖 `-u`，而 `-e ansible_user=deploy` 又覆盖该变量的其他定义。像 `path` 这样的模块参数属于直接赋值的选项；不过它的 Jinja 表达式仍可能引用变量。参见 [Ansible precedence rules](https://docs.ansible.com/ansible/latest/reference_appendices/general_precedence.html)。
+例如，清单里的 `ansible_user` 可以胜过 `-u`，而 `-e ansible_user=deploy` 胜过这个变量被设置的其他所有地方。像 `path` 这样的模块参数是直接设置的，但它的 `{{ }}` 表达式仍然可以引用一个变量。参见 [Ansible precedence rules](https://docs.ansible.com/ansible/latest/reference_appendices/general_precedence.html)。
 
 ## 3. 项目级 ansible.cfg
 
@@ -59,8 +59,8 @@ forks       = 20
 become      = true
 ```
 
-- 设置 `inventory` 后，每条命令都不必再写 `-i`。
-- `forks` 决定同时连接多少台主机（默认 5；见 [[ansible-play-execution-and-results_zh#3. 策略、serial 与限流|III-A-06 策略与 forks]]）。
+- 设置了 `inventory`，就不用在每条命令里都敲 `-i`。
+- `forks` 决定 Ansible 同时处理多少台机器（默认 5；见 [[ansible-play-execution-and-results_zh#3. 策略、serial 与限流|III-A-06 策略与 forks]]）。
 - SSH 传输选项放在 `[ssh_connection]` 部分（[[ansible-inventory-and-connections_zh#6. SSH 文件传输|III-A-03 SSH 文件传输]]）。
 
 ## 4. 查看配置
@@ -73,4 +73,4 @@ ansible-config dump                 # 实际生效的配置
 ansible-config dump --only-changed  # 与默认值不同的设置
 ```
 
-`view` 需要有一个被选中的配置文件。`dump` 不会列出 playbook 中每台主机、每个任务解析后的变量。
+`view` 只有在找到了设置文件时才有用。`dump` 显示的是 Ansible 自己的设置，而不是 playbook 里每台机器每个变量的最终值。

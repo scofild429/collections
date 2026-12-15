@@ -6,21 +6,21 @@ permalink: notes/kubernetes_and_docker/k8s_pod_lifecycle_and_probes_zh
 
 [[k8s-pod-lifecycle-and-probes_en|III-C-06 English]] · [[infrastructure/kubernetes/index|III-C Kubernetes]] · [[kubernetes-and-docker-overview_zh|III-C-01 Kubernetes 与 Docker 总览]]
 
-本篇说明 Pod 处于什么状态以及如何排错、它如何关闭、容器何时被重启或重新拉取镜像，以及健康探针如何决定就绪与重启。日常的 Pod 命令见 [[k8s-contexts-namespaces-and-pods_zh#2. Pod 命令|III-C-02 上下文与 Pod §2]]；多容器的启动顺序见 [[k8s-init-and-sidecar-containers_zh|III-C-07 Init 容器与边车容器]]。
+这一篇回答 Pod 出毛病时你会问的问题。它处在什么状态，怎样查出原因？它是怎么关闭的？它的容器什么时候会重启，镜像什么时候会重新下载？**健康探针**（health probe，对容器的定期检查）又是怎样决定它能不能接收流量、要不要重启的？日常的 Pod 命令见 [[k8s-contexts-namespaces-and-pods_zh#2. Pod 命令|III-C-02 上下文与 Pod §2]]；多容器的启动顺序见 [[k8s-init-and-sidecar-containers_zh|III-C-07 Init 容器与边车容器]]。
 
 ## 1. Pod 阶段与排错
 
-| 看到的内容 | 它是什么 |
+| 看到了什么 | 它是什么 |
 |---|---|
-| `Pending`、`Running`、`Succeeded`、`Failed`、`Unknown` | Pod 的**阶段**。`Running` 并不意味着已就绪。 |
-| `CrashLoopBackOff`、`ImagePullBackOff` | 容器显示的等待/退避**原因** |
-| `OOMKilled` | 容器的**终止原因**（超出内存 limit，见 [[k8s-resources-and-autoscaling_zh#1. requests 与 limits\|III-C-09 资源 §1]]），不是 Pod 阶段 |
+| `Pending`、`Running`、`Succeeded`、`Failed`、`Unknown` | Pod 的 **阶段**（phase），也就是它的总体状态。`Running` 并不代表它已经准备好接收流量。 |
+| `CrashLoopBackOff`、`ImagePullBackOff` | 容器在等待的 **原因**：它一直崩溃，或者镜像下载不下来，所以 Kubernetes 每次重试之间等得越来越久 |
+| `OOMKilled` | 容器 **被停掉的原因**：它超出了内存上限（见 [[k8s-resources-and-autoscaling_zh#1. requests 与 limits\|III-C-09 资源 §1]]），不是 Pod 阶段 |
 
-先用 `kubectl describe pod`、容器日志和 `kubectl logs --previous` 排查。[Pod 生命周期参考](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/) 说明了 Pod 阶段与容器状态的区别。
+出问题时，先看 `kubectl describe pod`、容器日志和 `kubectl logs --previous`（崩溃的那一次运行的日志）。[Pod 生命周期参考](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/) 讲了 Pod 的阶段和每个容器的状态有什么不同。
 
 ## 2. 终止与宽限期
 
-默认的终止宽限期是 30 秒。kubelet 通常先请求优雅关闭，宽限期过后再强制停止剩余进程。生命周期钩子也占用这段时间。
+删除一个 Pod 时，**kubelet**（每台机器上的 Kubernetes 代理程序）先客气地请里面的程序停下来。过了 **宽限期**（grace period，默认 30 秒）之后，它会杀掉还在运行的一切。你设置的任何关闭钩子，也都得在这段时间内跑完。
 
 ```yaml
 apiVersion: v1
@@ -40,19 +40,19 @@ kubectl delete pod nginx-graceful
 kubectl delete pod mypod --force --grace-period=0
 ```
 
-强制删除并不能保证节点上的进程已经停止。
+强制删除会把 Pod 从列表里去掉，但不保证程序在它那台机器上真的已经停了。
 
 ## 3. 重启策略
 
 | Pod 重启策略 | 容器行为 |
 |---|---|
-| `Always` | 任何退出后都重启；默认值，普通 Deployment 的 Pod 必须用它 |
-| `OnFailure` | 非零退出后重启 |
-| `Never` | 不重启已终止的容器 |
+| `Always` | 只要停了就重启；这是默认值，普通 Deployment 的 Pod 必须用它 |
+| `OnFailure` | 只有出错停下（非零退出码）时才重启 |
+| `Never` | 停了的容器永远不重启 |
 
-- Job 允许 `OnFailure` 或 `Never`。使用 `Never` 时，Job 控制器仍可能创建替代的 Pod。
-- 独立的 Pod 可以使用三者中的任何一种。
-- 原生边车和较新的按容器重启功能，是纯 Pod 级模型的例外。
+- Job 允许 `OnFailure` 或 `Never`。用 `Never` 时，Job 仍然可能另起一个新 Pod 顶替。
+- 单独的 Pod 可以用三者中的任何一种。
+- 原生边车和较新的按容器设置的重启选项，是“一条策略管整个 Pod”这条规则的例外。
 
 参见 [Pod 生命周期](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/)。
 
@@ -76,21 +76,21 @@ spec:
 
 | 策略 | 行为 |
 |---|---|
-| `Always` | 每次启动都解析镜像引用；已缓存的内容仍可复用 |
-| `IfNotPresent` | 只有本地没有该镜像时才拉取 |
-| `Never` | 只使用本地内容；没有则失败 |
+| `Always` | 每次启动都去镜像仓库确认这个名字指向哪个镜像；已经下载的部分仍然可以复用 |
+| `IfNotPresent` | 只有机器上还没有这个镜像时才下载 |
+| `Never` | 只用机器上已有的；没有就失败 |
 
-未指定时，`:latest` 或不带标签默认为 `Always`；其他标签或摘要默认为 `IfNotPresent`。默认值在对象创建时确定，之后镜像引用变化时不会自动改变。参见 [容器镜像](https://kubernetes.io/docs/concepts/containers/images/)。镜像名和标签的构成见 [[docker-images-and-dockerfiles_zh#1. 镜像名|III-B-01 Docker 镜像 §1]]。
+如果你不设置，`:latest` 标签或不带标签就是 `Always`，其他标签或摘要就是 `IfNotPresent`。这个默认值在对象创建时就定下了；之后你改了镜像名，它也不会自己变。参见 [容器镜像](https://kubernetes.io/docs/concepts/containers/images/)。镜像名和标签的构成见 [[docker-images-and-dockerfiles_zh#1. 镜像名|III-B-01 Docker 镜像 §1]]。
 
 ## 5. 健康探针
 
-探针由 kubelet 针对单个容器执行。
+kubelet 对每个容器分别运行探针。探针有三种：
 
 | 探针 | 失败时的响应 |
 |---|---|
-| 就绪（readiness） | 把容器标记为未就绪；Pod 通常不再接收 Service 流量 |
-| 存活（liveness） | 终止容器，并按重启策略重启 |
-| 启动（startup） | 启动成功之前暂缓就绪/存活探针；反复失败会触发终止 |
+| 就绪（readiness，“能接待客人了吗？”） | 把容器标记为未就绪；Pod 通常不再从它的 Service 收到流量 |
+| 存活（liveness，“你还活着吗？”） | 停掉容器，并按重启策略重启它 |
+| 启动（startup，“启动完了吗？”） | 在应用启动完成之前，先压着另外两种探针；如果一直失败，容器会被停掉 |
 
 ```mermaid
 flowchart LR
@@ -102,9 +102,9 @@ flowchart LR
   L -->|是| KILL
 ```
 
-探针的处理方式包括 HTTP、TCP、exec 命令和 gRPC。就绪探针失败本身不会重启容器。参见 [探针配置](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/)。
+探针可以发一个网页请求（HTTP）、打开一个连接（TCP）、在容器里运行一条命令（exec），或者发一个 gRPC 调用。就绪探针失败，本身永远不会让容器重启。参见 [探针配置](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/)。
 
-NGINX 的容器片段：
+NGINX 容器定义的一部分：
 
 ```yaml
 ports:

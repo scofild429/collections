@@ -6,11 +6,11 @@ permalink: notes/kubernetes_and_docker/k8s_ingress_zh
 
 [[k8s-ingress_en|III-C-11 English]] · [[infrastructure/kubernetes/index|III-C Kubernetes]] · [[kubernetes-and-docker-overview_zh|III-C-01 Kubernetes 与 Docker 总览]]
 
-本篇说明如何按主机名和路径，把来自集群外部的 HTTP 和 HTTPS 路由到 Service，并给出一个完整的 TLS 示例。Ingress 背后的 Service 见 [[k8s-services-and-networkpolicy_zh|III-C-10 Service 与 NetworkPolicy]]；为示例主机制作证书见 [[linux-tls-certificates-in-practice_zh#2. 本地开发：自签名证书|VI-B-02 TLS 证书 §2]]，使用 FreeIPA CA 签发的证书见 [[kubernetes-workload-certificates_zh|VI-F-02 工作负载证书]]。
+**Ingress** 是网页流量进入集群的大门。它看别人要访问的网址，包括主机名（`shop.example.com`）和路径（`/cart`），然后把请求送到里面对应的 Service。这一篇包含一个带 HTTPS（TLS）的完整示例。Ingress 背后的 Service 见 [[k8s-services-and-networkpolicy_zh|III-C-10 Service 与 NetworkPolicy]]；为示例主机制作证书见 [[linux-tls-certificates-in-practice_zh#2. 本地开发：自签名证书|VI-B-02 TLS 证书 §2]]，使用 FreeIPA CA 签发的证书见 [[kubernetes-workload-certificates_zh|VI-F-02 工作负载证书]]。
 
 ## 1. Ingress 与它的控制器
 
-Ingress 定义 HTTP/HTTPS 路由规则；必须由兼容的**控制器**来实现这些规则。
+Ingress 只是把路由规则写下来。得有东西去执行它们：一个单独的程序，叫 **Ingress 控制器**（Ingress controller）。没有控制器，这些规则什么也不做。
 
 ```mermaid
 flowchart LR
@@ -19,14 +19,14 @@ flowchart LR
   SVC -->|"targetPort http"| P["Pod app=webapp"]
 ```
 
-原笔记手动安装了社区版 Ingress NGINX `v1.10.0`，而且控制器的配置并不完整。该控制器项目已于 2026 年 3 月退役。请使用仍在维护的控制器及其受支持的安装方式；Ingress API 本身与那个已退役的实现是两回事。参见 [Kubernetes 的退役声明](https://kubernetes.io/blog/2026/01/29/ingress-nginx-statement/)。
+原来的笔记手动安装了社区版 Ingress NGINX `v1.10.0` 控制器，而且配置并不完整。这个项目已在 2026 年 3 月停止。请用一个仍在维护的控制器，并按它的作者推荐的方式安装。Ingress 本身仍然是 Kubernetes 的一部分；退役的只是那一个控制器。参见 [Kubernetes 的退役声明](https://kubernetes.io/blog/2026/01/29/ingress-nginx-statement/)。
 
 ## 2. 前提条件
 
-1. 安装一个仍在维护的 Ingress 控制器，并把它暴露出来，让客户端能访问到。
-2. 用 `kubectl get ingressclass` 找到它的 IngressClass，替换下文的 `example-class`。
-3. 创建 `ingress-demo` 命名空间，以及一个包含 `webapp.example.test` 证书的 TLS Secret。
-4. 通过 DNS 或本地 hosts 条目（[[ubuntu-dns-resolver-configuration_zh#2. 配置文件|IV-I-02 /etc/hosts]]），把该主机名解析到控制器可访问的地址。
+1. 安装一个仍在维护的 Ingress 控制器，让集群外面能访问到它。
+2. 用 `kubectl get ingressclass` 找到它的类名（IngressClass），把下文的 `example-class` 换成它。
+3. 创建 `ingress-demo` 命名空间，以及一个装着 `webapp.example.test` 证书的 TLS Secret。
+4. 通过 DNS 或 hosts 文件里的一行（[[ubuntu-dns-resolver-configuration_zh#2. 配置文件|IV-I-02 /etc/hosts]]），让这个名字指向控制器的地址。
 
 ```bash
 kubectl create namespace ingress-demo
@@ -36,7 +36,7 @@ kubectl -n ingress-demo create secret tls webapp-tls-secret \
 
 ## 3. 应用清单
 
-把下面的内容保存为 `ingress-demo.yaml`，替换 class 之后再应用。控制器的安装、RBAC 和控制器特有的配置，属于所选控制器受支持的部署包。
+把下面的内容保存为 `ingress-demo.yaml`，填上你的类名，再应用它。控制器本身的安装、它的权限（RBAC）和它自己的设置，来自控制器的安装包，而不是这个文件。
 
 ```yaml
 apiVersion: v1
@@ -123,7 +123,7 @@ kubectl -n ingress-demo get ingress,service,pods
 curl --cacert /path/to/ca.crt https://webapp.example.test/
 ```
 
-- TLS Secret 和后端 Service 必须与 Ingress 位于同一命名空间。
-- 根路径不需要控制器特有的重写注解。
+- TLS Secret 和 Ingress 背后的 Service 必须和 Ingress 在同一个命名空间里。
+- 对根路径 `/`，你不需要任何控制器特有的设置来改写地址。
 
 参见 [Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/)。

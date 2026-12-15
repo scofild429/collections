@@ -6,11 +6,11 @@ permalink: network/public_ip_allocation_zh
 
 [[public-ip-allocation_en|IV-D-01 English]] · [[networking/internet-access/index|IV-D 互联网接入]] · [[network-overview_zh|IV-A-01 网络总览]]
 
-公网 IPv4 地址不能随便选择，需要按照全球互联网地址管理体系分配。本篇说明这条分配链，以及为什么拥有地址不等于别人能访问到它。公网地址与私有、特殊用途地址的区别见 [[ipv4-addresses_zh|IV-B-01 IPv4 地址]]；内部（私有）地址怎样规划见 [[site-network-design_zh|IV-E-01 站点网络设计]]。
+公网 IPv4 地址不能自己随便挑。它们通过一套遍布全球的注册机构发下来，有点像电话号码。这一篇讲这条链，以及为什么拥有一个地址不等于别人能通过它找到你。公网地址与私有、特殊用途地址的区别见 [[ipv4-addresses_zh|IV-B-01 IPv4 地址]]；内部（私有）地址怎样规划见 [[site-network-design_zh|IV-E-01 站点网络设计]]。
 
 ## 1. 分配层级
 
-简化关系如下：
+简化来看：
 
 ```mermaid
 flowchart TD
@@ -19,11 +19,11 @@ flowchart TD
     ISP --> END["企业、数据中心、普通用户"]
 ```
 
-- IANA（Internet Assigned Numbers Authority，互联网号码分配机构）协调全球顶层互联网号码资源，包括 IP 地址空间。参见 [IANA 地址资源说明](https://www.iana.org/numbers)。
-- RIR（Regional Internet Registry，区域互联网注册机构）负责某个区域的注册与分配体系（第 2 节）。
-- LIR（Local Internet Registry）是 RIR 之下的本地互联网注册机构。
+- IANA（Internet Assigned Numbers Authority，互联网号码分配机构）在全球最顶层管理互联网的各种号码，包括 IP 地址。参见 [IANA 地址资源说明](https://www.iana.org/numbers)。
+- RIR（Regional Internet Registry，区域互联网注册机构）为世界上的一个区域登记和分发地址（第 2 节）。
+- LIR（Local Internet Registry，本地互联网注册机构）是 RIR 下面的本地注册机构，常常就是一家网络服务商。
 
-实际分配链可能包含国家级注册机构等中间层，不是所有用户都直接向 RIR 申请。
+真实的链条中间可能还有别的层，比如国家级注册机构；大多数用户从来不直接和 RIR 打交道。
 
 ## 2. 五个 RIR
 
@@ -35,21 +35,21 @@ flowchart TD
 | LACNIC | 拉丁美洲和部分加勒比地区 |
 | AFRINIC | 非洲 |
 
-例如，欧洲的 ISP、大学和大型机构通常通过 RIPE NCC 体系获得资源。Deutsche Telekom、Vodafone、O2 等是 ISP（Internet Service Provider，互联网服务提供商）的例子。ISP 可以把自己管理的地址块再分配给客户；用文档地址模拟，就是从 `203.0.113.0/24` 中给一个客户分配 `203.0.113.27`。
+比如，欧洲的网络服务商、大学和大型机构通常通过 RIPE NCC 拿到地址。Deutsche Telekom、Vodafone 和 O2 都是网络服务商（ISP，Internet Service Provider）的例子。服务商可以把自己手里的地址块分一部分给客户；用示例地址来说，就是从 `203.0.113.0/24` 里给一个客户 `203.0.113.27`。
 
 ## 3. 有地址不等于可达
 
-获得地址使用权与让别人能够到达这个地址是两回事。发往该地址的流量还需要：
+有权使用一个地址，和别人能通过它找到你，是两回事，就像有了电话号码，线路没接通也没用。发往这个地址的流量还需要：
 
 | 条件 | 详见 |
 |---|---|
-| 到运营商的上游连接 | [[internet-routing-isps-as-and-bgp_zh#1. 数据进入 ISP 后会怎样\|IV-D-03 互联网路由第 1 节]] |
-| 该前缀的路由通告 | [[internet-routing-isps-as-and-bgp_zh#3. BGP 交换的是可达性信息\|IV-D-03 互联网路由第 3 节]] |
-| 沿途正确的转发 | [[ip-forwarding-hop-by-hop_zh\|IV-C-06 IP 逐跳转发]] |
+| 一条通往网络服务商的连接 | [[internet-routing-isps-as-and-bgp_zh#1. 数据进入 ISP 后会怎样\|IV-D-03 互联网路由第 1 节]] |
+| 向互联网上其他地方宣布：这个地址块可以从这里到达 | [[internet-routing-isps-as-and-bgp_zh#3. BGP 交换的是可达性信息\|IV-D-03 互联网路由第 3 节]] |
+| 沿路的每个路由器都正确地把流量传下去 | [[ip-forwarding-hop-by-hop_zh\|IV-C-06 IP 逐跳转发]] |
 
 ## 4. 易错点
 
-| 容易误解的说法 | 应如何理解 |
+| 常见的误解 | 实际是怎样 |
 |---|---|
-| “获得了公网地址块，别人就能访问” | 还需要上游连接、路由通告和正确的转发配置 |
-| “每个机构都直接从 RIR 获得地址” | 多数从 ISP 或 LIR 获得；有些分配链还包含国家级注册机构 |
+| “只要拥有一个公网地址块，别人就能访问它” | 还需要一条通往服务商的连接、路由通告，以及沿路正确的转发 |
+| “每个机构都直接从 RIR 拿地址” | 大多数从网络服务商或 LIR 拿；有些链条里还有国家级注册机构 |

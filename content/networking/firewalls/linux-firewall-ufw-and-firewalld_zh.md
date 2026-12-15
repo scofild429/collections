@@ -6,16 +6,16 @@ permalink: notes/linux_handbook/linux_firewall_ufw_and_firewalld_zh
 
 [[linux-firewall-ufw-and-firewalld_en|IV-H-02 English]] · [[networking/firewalls/index|IV-H 防火墙]] · [[linux-handbook-overview_zh|VII-A-01 Linux 手册]]
 
-本篇介绍在 Linux 主机上用 UFW（Ubuntu 默认）或 firewalld（基于区域）开放和关闭端口、为什么 Docker 发布的端口会绕过 UFW，以及停止服务与禁用服务的区别。防火墙和 DMZ 在网络中的作用见 [[firewalls-and-dmz_zh|IV-H-01 防火墙与 DMZ]]。
+这一篇讲怎样用 Linux 机器自带的防火墙开放和关闭端口：UFW（Ubuntu 默认的）或 firewalld（它把连接分进不同的 **区域**，zone）。它还解释为什么 Docker 打开的端口会从 UFW 旁边溜过去，以及停止一个服务和禁用一个服务有什么不同。防火墙和 DMZ 在网络中的作用见 [[firewalls-and-dmz_zh|IV-H-01 防火墙与 DMZ]]。
 
 ## 1. 只用一个防火墙管理器
 
-只使用**一个**防火墙管理器；两个管理器同时写规则会冲突。Ubuntu 自带 **UFW**（已安装，默认未启用）。
+只用 **一个** 防火墙管理器；两个工具同时写规则会互相干扰。Ubuntu 自带 **UFW**（装好了，但默认是关着的）。
 
-| 管理器 | 模型 | 默认使用于 |
+| 管理器 | 模型 | 默认用在 |
 |---|---|---|
 | UFW | 简单的允许/拒绝规则 | Ubuntu |
-| firewalld | 区域（每个接口属于一个区域） | Fedora/RHEL |
+| firewalld | 区域（每个网络连接属于一个区域） | Fedora/RHEL |
 
 ## 2. UFW
 
@@ -43,7 +43,7 @@ sudo firewall-cmd --list-all
 ## 4. Docker 会绕过 UFW
 
 > [!warning] Docker 会绕过 UFW
-> 用 `docker run -p 8080:80` 发布的端口**即使被 UFW 拒绝**也能从网络访问，因为 Docker 会把自己的 iptables 规则插在 UFW 的规则之前。只发布到本机地址（`-p 127.0.0.1:8080:80`），或在 `DOCKER-USER` 链中过滤。
+> 用 `docker run -p 8080:80` 打开的端口 **即使被 UFW 挡着** 也能从网络上访问，因为 Docker 把自己的防火墙（iptables）规则放在了 UFW 的规则前面。要么只对本机开放（`-p 127.0.0.1:8080:80`），要么在 `DOCKER-USER` 链里过滤。
 
 ```mermaid
 flowchart LR
@@ -52,12 +52,12 @@ flowchart LR
   DK -.->|"对该端口永远不会到达"| UFW["UFW 规则"]
 ```
 
-端口发布的说明见 [[docker-images-and-dockerfiles_zh#3. Dockerfile 指令|III-B-01 Docker 镜像 §3]]。
+在 Docker 里怎样打开（发布）端口，见 [[docker-images-and-dockerfiles_zh#3. Dockerfile 指令|III-B-01 Docker 镜像 §3]]。
 
 ## 5. 停止服务与禁用服务
 
 | 命令 | 效果 |
 |---|---|
-| `systemctl stop` | 立即停止 |
-| `systemctl disable` | 只是不在开机时启动 |
-| `systemctl disable --now` | 两者都做 |
+| `systemctl stop` | 现在就停掉 |
+| `systemctl disable` | 只是不让它开机时自动启动 |
+| `systemctl disable --now` | 两件事都做 |

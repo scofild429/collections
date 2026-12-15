@@ -6,21 +6,21 @@ permalink: program/rust_modules_and_visibility_zh
 
 [[rust-modules-and-visibility_en|V-C-01 English]] · [[programming/rust/index|V-C Rust]] · [[programming/index|V 编程]]
 
-Rust 代码如何拆分成模块和文件，哪些代码能看到哪些条目，以及 `use` 和 `pub use` 如何缩短路径。六个小项目逐步递进，从内联模块一直到同时包含库和二进制程序的包。类型与所有权见 [[rust-ownership-and-types_zh|V-C-02 Rust 所有权与类型]]。
+Rust 程序变大之后，你会把它拆成一个个 **模块**（module）。模块是有名字的部分，可以放在单独的文件里，有点像一本书的各个章节。这一篇讲模块怎么对应到文件、哪些代码能看到哪些条目，以及 `use` 和 `pub use` 怎么给东西起更短的名字。六个小项目一步步往上搭，从一个文件里的模块，一直到同时包含库和程序的包。类型与所有权见 [[rust-ownership-and-types_zh|V-C-02 Rust 所有权与类型]]。
 
 ## 1. 语法与可见性规则
 
 | 写法 | 含义 |
 |---|---|
-| `mod garden { ... }` | 定义内联模块 |
-| `mod garden;` | 声明一个模块，其内容在另一个文件中 |
-| `pub mod garden;` | 以公开可见性声明该模块 |
-| `use path::Item;` | 把已有条目引入当前作用域 |
-| `pub use path::Item;` | 以公开路径重新导出（re-export）一个可访问的条目 |
+| `mod garden { ... }` | 定义一个内联模块（直接写在这里） |
+| `mod garden;` | 声明一个模块，它的内容在另一个文件里 |
+| `pub mod garden;` | 声明这个模块，并让它公开可见 |
+| `use path::Item;` | 让一个已有条目在这里能用短名字来用 |
+| `pub use path::Item;` | 用一条新的公开路径把条目提供给别人（重新导出，re-export） |
 
-条目默认是私有的。私有条目可以在定义它的模块及其后代模块中访问。把模块设为公开，并不会让其中每个条目都变成公开。公开的重新导出可以通过更短的路径暴露一个公开条目，而实现它的模块仍保持私有。参见 [Rust 可见性与私有性](https://doc.rust-lang.org/reference/visibility-and-privacy.html)。
+除非你标上 `pub`，否则一切都是 **私有的**。私有条目可以在定义它的模块里用，也可以在这个模块里面的模块里用。把一个模块设为公开，并不会让它里面的所有东西都公开。公开的重新导出让外面的人能通过一条更短的路径拿到某个条目，而它真正所在的模块仍然是私有的。参见 [Rust 可见性与私有性](https://doc.rust-lang.org/reference/visibility-and-privacy.html)。
 
-第 2–7 节的每个例子都是一个独立的 Cargo 项目。每个代码块第一行的注释写明它属于哪个文件。
+第 2–7 节的每个例子都是一个独立的 Cargo 项目（Cargo 是 Rust 的构建工具）。每个代码块第一行的注释写着它是哪个文件。
 
 ## 2. 内联模块
 
@@ -35,7 +35,7 @@ fn main() {
 }
 ```
 
-crate 根可以访问它的子模块 `garden`，但 `test` 必须对 `garden` 外部可见，所以需要 `pub`。函数和内联模块的定义末尾不加分号。参见[模块语法](https://doc.rust-lang.org/reference/items/modules.html)。
+一个 **crate** 就是一个 Rust 库或程序，它的 **根**（root）是它开始的那个文件，这里是 `main.rs`。根能看到它的子模块 `garden`。但 `test` 是从 `garden` 外面调用的，所以需要 `pub`。完整写出来的函数和模块末尾不加分号。参见[模块语法](https://doc.rust-lang.org/reference/items/modules.html)。
 
 ## 3. 位于单独文件中的模块
 
@@ -59,7 +59,7 @@ fn main() {
 }
 ```
 
-`network.rs` 本身就是模块的内容，所以不要再用 `mod network { ... }` 包一层。它仍然可以声明自己的子模块。文件不会自动成为模块树的一部分：是父模块中的声明把它接入模块树。常见的两种写法是 `network.rs` 或 `network/mod.rs`，但同一个模块不能两者并存。参见[把模块拆分到不同文件](https://doc.rust-lang.org/book/ch07-05-separating-modules-into-different-files.html)。
+`network.rs` 本身就已经是模块里面的内容了，所以不要再用 `mod network { ... }` 包一层。它仍然可以声明自己的模块。一个文件并不会因为存在就成为程序的一部分：是父模块里的 `mod network;` 这一行把它接进来的。模块的文件可以是 `network.rs`，也可以是 `network/mod.rs`，但不能两个都有。参见[把模块拆分到不同文件](https://doc.rust-lang.org/book/ch07-05-separating-modules-into-different-files.html)。
 
 ## 4. 同名目录中的子模块
 
@@ -97,7 +97,7 @@ fn main() {
 }
 ```
 
-目录 `dep/` 存放子模块，由 `dep.rs` 声明它们。
+文件夹 `dep/` 里放着子模块，由 `dep.rs` 来声明它们。
 
 ## 5. 用 use 缩短路径
 
@@ -113,7 +113,7 @@ fn main() {
 }
 ```
 
-`use` 既不声明模块，也不能绕过私有性。`crate::` 从当前 crate 的根开始，`self::` 从当前模块开始，`super::` 指父模块。参见[用 use 关键字把路径引入作用域](https://doc.rust-lang.org/book/ch07-04-bringing-paths-into-scope-with-the-use-keyword.html)。
+`use` 只是建一个捷径。它不会创建模块，也绕不过私有性。以 `crate::` 开头的路径从 crate 的根开始，`self::` 从当前模块开始，`super::` 从父模块开始。参见[用 use 关键字把路径引入作用域](https://doc.rust-lang.org/book/ch07-04-bringing-paths-into-scope-with-the-use-keyword.html)。
 
 ## 6. 从私有实现模块重新导出
 
@@ -160,11 +160,11 @@ fn main() {
 }
 ```
 
-调用方使用 `local::dep::test`。它不能从根模块写出 `local::dep::submod1::test`，因为 `submod1` 是私有的。公开的重新导出暴露了这个函数，却没有暴露那条模块路径。
+调用方用的是 `local::dep::test`。它不能从根模块写 `local::dep::submod1::test`，因为 `submod1` 是私有的。公开的重新导出把这个函数展示给外面，却不暴露它真正住在哪里。
 
 ## 7. 同时包含库和二进制程序的包
 
-在普通的 Cargo 包中，`src/lib.rs` 和 `src/main.rs` 是**两个独立 crate** 的根。本例始终使用库名 `my_app`。
+在普通的 Cargo 包里，`src/lib.rs`（库）和 `src/main.rs`（程序）是**两个独立 crate** 的根。这个例子从头到尾都把库叫作 `my_app`。
 
 ```toml
 # Cargo.toml
@@ -215,8 +215,8 @@ fn main() {
 }
 ```
 
-二进制程序通过库 crate 的名字导入，而不是写 `mod lib;`。这个名字默认取包名，并把连字符换成下划线；`Cargo.toml` 中的 `[lib] name` 可以改写它。
+程序是通过库的 crate 名字来用这个库的，而不是写 `mod lib;`。这个名字默认就是包名，只是把连字符换成下划线。`Cargo.toml` 里的 `[lib] name` 可以改掉它。
 
 ## 8. Edition
 
-这些例子是为 edition 2021 写的，见第 7 节的 `Cargo.toml`。现在 `cargo new` 会写入 `edition = "2024"`；本篇的模块规则在两个 edition 中相同。2026-12-11 用 rustc 1.98.1 分别以 edition 2021 和 edition 2024 构建并运行了全部六个项目，没有警告。
+Rust 的 **edition** 是一套每隔几年更新一次的语言规则。这些例子是按 edition 2021 写的，第 7 节的 `Cargo.toml` 里能看到。现在 `cargo new` 会写 `edition = "2024"`，但这一篇讲的模块规则在两个 edition 里是一样的。我在 2026-12-11 用 rustc 1.98.1，分别以 edition 2021 和 edition 2024 构建并运行了全部六个项目，没有任何警告。

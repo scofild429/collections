@@ -5,7 +5,7 @@ permalink: notes/kubernetes_and_docker/kubernetes_and_docker_overview_en
 
 [[kubernetes-and-docker-overview_zh|III-C-01 中文版]] · [[infrastructure/kubernetes/index|III-C Kubernetes]] · [[infrastructure/index|III Infrastructure]]
 
-Practical notes, commands and examples for building container images with Docker and running them on Kubernetes. This overview shows how the objects fit together, states the conventions every example follows, and gives a reading order. Each topic is explained in exactly one note.
+**Docker** packs a program and everything it needs into a **container image**, so it runs the same anywhere. **Kubernetes** runs many such containers across a group of machines (a **cluster**). It restarts them when they crash, spreads them out and connects them to each other and to the outside world. These notes give practical commands and examples for both. This overview shows how the pieces fit together, explains the conventions every example follows and suggests a reading order. Each topic is explained in exactly one note.
 
 ## 1. How the pieces fit
 
@@ -37,45 +37,45 @@ flowchart LR
 
 ## 2. Conventions in these notes
 
-- Examples use the **current namespace** unless they say otherwise ([[k8s-contexts-namespaces-and-pods_en#1. Contexts and namespaces|III-C-02 how to set it]]).
-- Replace sample node names (`my-second-cluster-worker`), image tags, paths and domains with values for your environment.
-- Image tags in examples are illustrative; pin tested versions or digests for reproducible deployments.
-- The examples are study material, not a tested deployment bundle. Check version-sensitive behavior against the documentation for your cluster and your chart versions.
+- Examples act in your **current namespace** unless they say otherwise ([[k8s-contexts-namespaces-and-pods_en#1. Contexts and namespaces|III-C-02 how to set it]]).
+- Replace sample machine names (`my-second-cluster-worker`), image tags, paths and domains with your own.
+- Image tags in the examples are just examples. For results you can repeat, fix exact versions or digests that you've tested.
+- The examples are for learning, not a tested package to deploy. Anything that changes between versions, check against the documentation for your cluster and chart versions.
 
 ## 3. Reading order
 
 **Containers**
 
-1. [[docker-images-and-dockerfiles_en|III-B-01 Docker Images and Dockerfiles]]: image names, build/tag/push, `CMD` versus `ENTRYPOINT`, multi-stage builds.
-2. [[docker-engine-setup-and-usage_en|III-B-02 Docker Engine Setup and Use]]: install, the `docker` group, cleanup, GPUs.
+1. [[docker-images-and-dockerfiles_en|III-B-01 Docker Images and Dockerfiles]]: image names, building, naming and uploading, `CMD` versus `ENTRYPOINT`, building in stages.
+2. [[docker-engine-setup-and-usage_en|III-B-02 Docker Engine Setup and Use]]: installing, the `docker` group, freeing disk space, GPUs.
 
 **Kubernetes objects**
 
 3. [[k8s-contexts-namespaces-and-pods_en|III-C-02 Contexts, Namespaces and Pods]]: where commands act, and the everyday Pod commands.
 4. [[k8s-labels-selectors-and-annotations_en|III-C-03 Labels, Selectors and Annotations]]: how objects find each other.
 5. [[k8s-workloads-and-rollouts_en|III-C-05 Workloads and Rollouts]]: controllers, and a Deployment update and rollback.
-6. [[k8s-imperative-kubectl-commands_en|III-C-04 Imperative kubectl and Dry Runs]]: generate manifests instead of typing them.
+6. [[k8s-imperative-kubectl-commands_en|III-C-04 Imperative kubectl and Dry Runs]]: let `kubectl` write the YAML files for you.
 
 **Running Pods well**
 
 7. [[k8s-scheduling-and-node-placement_en|III-C-08 Scheduling and Node Placement]]: `nodeName`, `nodeSelector`, affinity, taints.
-8. [[k8s-resources-and-autoscaling_en|III-C-09 Resources and Autoscaling]]: requests, limits, Metrics Server, HPA/VPA.
+8. [[k8s-resources-and-autoscaling_en|III-C-09 Resources and Autoscaling]]: CPU and memory requests and limits, Metrics Server, automatic scaling (HPA/VPA).
 9. [[k8s-init-and-sidecar-containers_en|III-C-07 Init Containers and Sidecars]]: more than one container per Pod.
-10. [[k8s-pod-lifecycle-and-probes_en|III-C-06 Pod Lifecycle, Restarts and Probes]]: phases, shutdown, restart and pull policies, probes.
+10. [[k8s-pod-lifecycle-and-probes_en|III-C-06 Pod Lifecycle, Restarts and Probes]]: Pod states, shutting down, when containers restart and images are downloaded, health checks.
 
 **Networking, configuration and storage**
 
 11. [[k8s-services-and-networkpolicy_en|III-C-10 Services and NetworkPolicy]]: stable addresses and traffic rules.
-12. [[k8s-ingress_en|III-C-11 Ingress]]: HTTP/HTTPS routing into the cluster.
-13. [[k8s-configmaps-secrets-and-downward-api_en|III-C-12 ConfigMaps, Secrets and the Downward API]]: configuration as environment variables and files.
-14. [[k8s-volumes-and-persistent-storage_en|III-C-13 Volumes and Persistent Storage]]: `emptyDir`, PV/PVC/StorageClass, `hostPath`.
+12. [[k8s-ingress_en|III-C-11 Ingress]]: sending web traffic from outside to the right app.
+13. [[k8s-configmaps-secrets-and-downward-api_en|III-C-12 ConfigMaps, Secrets and the Downward API]]: handing settings to containers as environment variables and files.
+14. [[k8s-volumes-and-persistent-storage_en|III-C-13 Volumes and Persistent Storage]]: `emptyDir`, PV/PVC/StorageClass, `hostPath`: where data is kept.
 
 **A complete example**
 
-15. [[k8s-milvus-on-kind-with-helm_en|I-E-03 Milvus on kind with Helm]]: a multi-node local cluster, a pinned Helm chart, and connecting, pausing and removing the lab.
+15. [[k8s-milvus-on-kind-with-helm_en|I-E-03 Milvus on kind with Helm]]: a cluster with several nodes on one computer, a Helm chart fixed to one version, and connecting, pausing and removing it all.
 
-Helm itself, with charts, values, releases and upgrades, is covered in the [[helm-overview_en|III-D-01 Helm notes]], with JupyterHub as the running example.
+Helm itself (charts, values, releases and upgrades) is covered in the [[helm-overview_en|III-D-01 Helm notes]], using JupyterHub as the example throughout.
 
 ## 4. About these notes
 
-The notes were converted from an Org file. The conversion consolidated repeated selector, affinity and rollout sections; removed stale captured Pod names and command output; fixed malformed YAML and command flags; and replaced the obsolete Ingress controller installation with an application example that states its prerequisites. The Org export settings were dropped because they do not apply to Markdown.
+These notes started as one Org file. When converting them, I merged the repeated sections on selectors, affinity and rollouts. I removed out-of-date Pod names and command output, fixed broken YAML and command options, and replaced the outdated Ingress controller install with an app example that lists what it needs first. The Org export settings were dropped because Markdown doesn't use them.

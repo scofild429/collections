@@ -5,15 +5,15 @@ permalink: program/rust_trait_objects_en
 
 [[rust-trait-objects_zh|V-C-03 中文版]] · [[programming/rust/index|V-C Rust]] · [[programming/index|V Programming]]
 
-When one collection must hold values of different types that share a trait, Rust uses trait objects and dynamic dispatch. This note covers how trait objects differ from generics, and which traits can be used as `dyn Trait` (dyn compatibility, formerly called object safety). Deriving traits is covered in [[rust-ownership-and-types_en#4. Traits are not inherited from fields|V-C-02 Ownership and Types, section 4]].
+Sometimes one list has to hold values of different types, say buttons and labels, that all share an ability (a **trait**) such as "can be drawn". Rust handles this with **trait objects**: the program works out at run time which type's code to call, which is called **dynamic dispatch**. This page explains how trait objects differ from generics, and which traits can be used as `dyn Trait` (the rules are called dyn compatibility, formerly object safety). Deriving traits is covered in [[rust-ownership-and-types_en#4. Traits are not inherited from fields|V-C-02 Ownership and Types, section 4]].
 
 ## 1. Generics versus dynamic dispatch
 
-In one concrete use, `Vec<T>` has a single element type; a bound such as `T: Draw` constrains that type. To keep values of different implementing types in one collection, use `Vec<Box<dyn Draw>>`.
+With **generics**, `Vec<T>` still holds only one element type each time you use it. A requirement such as `T: Draw` just says which types are allowed. To keep values of *different* types that all have `Draw` in one list, use `Vec<Box<dyn Draw>>`.
 
-`dyn Draw` is a dynamically sized type, so it is normally used behind a pointer such as `&dyn Draw`, `&mut dyn Draw` or `Box<dyn Draw>`. `Box` is an owning smart pointer, not a borrowed reference.
+`dyn Draw` could be any size, depending on the actual type behind it. So it's normally used through a pointer, such as `&dyn Draw`, `&mut dyn Draw` or `Box<dyn Draw>`. `Box` is a pointer that owns what it points to, not a borrowed reference.
 
-A trait-object pointer holds a data pointer and vtable information, and calls go through dynamic dispatch. The vtable covers the dispatchable methods of the trait and of its supertraits, so "it contains only that trait's methods" is not accurate; do not rely on its memory layout either. See [trait object types](https://doc.rust-lang.org/reference/types/trait-object.html).
+A trait-object pointer holds two things: where the data is, and where to find the **vtable**, a table of the methods to call for that type. Calls look up the right method in that table while the program runs. The vtable covers the methods of the trait and of its parent traits (supertraits), so "it only holds that trait's methods" isn't accurate. Don't rely on how it's laid out in memory either. See [trait object types](https://doc.rust-lang.org/reference/types/trait-object.html).
 
 ```rust
 trait Draw {
@@ -44,15 +44,15 @@ fn main() {
 
 ## 2. Dyn compatibility (formerly object safety)
 
-"No `Self` return type and no generic methods" is only part of the rules, not a complete test. The main requirements are:
+Not every trait can be used as `dyn Trait`. "No `Self` return type and no generic methods" is only part of the rules, not a full test. The main requirements are:
 
-- The trait must not require `Self: Sized`, and all its supertraits must be dyn compatible.
-- It must not have associated constants, nor associated types with generic parameters.
-- Dispatchable methods must not have type parameters; lifetime parameters are allowed.
-- Dispatchable methods must use a supported receiver such as `&self`, `&mut self` or `self: Box<Self>`, and must not use `Self` in other parameters or in the return type.
-- Dispatchable methods must not return an opaque type, such as the future that an `async fn` returns implicitly, or a return-position `impl Trait`.
+- The trait must not require `Self: Sized` (a known size), and all its parent traits must be dyn compatible too.
+- It must not have associated constants, or associated types that take generic parameters.
+- Methods called through the trait object must not have type parameters. Lifetime parameters are fine.
+- Those methods must take the value in a supported way, such as `&self`, `&mut self` or `self: Box<Self>`. They must not use `Self` in other parameters or in the return type.
+- Those methods must not return a hidden ("opaque") type, such as the future that an `async fn` quietly returns, or `impl Trait` in the return position.
 
-A method that does not meet these dispatch requirements can be excluded from the dynamic interface with `where Self: Sized`, so the whole trait stays dyn compatible. An ordinary associated type does not make a trait incompatible either: `dyn Iterator<Item = i32>` specifies the associated type.
+A method that breaks these rules can be left out of the trait object with `where Self: Sized`, so the rest of the trait still works as `dyn Trait`. An ordinary associated type doesn't break the rules either: `dyn Iterator<Item = i32>` just fills it in.
 
 ```rust
 trait Draw {
@@ -83,4 +83,4 @@ fn main() {
 
 The full rules are in the [Rust Reference: dyn compatibility](https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility).
 
-Both programs were built and run with rustc 1.98.1 on 2026-12-11, under edition 2021 and edition 2024; the assertions pass.
+I built and ran both programs with rustc 1.98.1 on 2026-12-11, under both edition 2021 and edition 2024, and the checks (`assert_eq!`) pass.

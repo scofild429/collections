@@ -1,63 +1,63 @@
 ---
-title: "VI-G-14 LDAP 操作与搜索"
+title: "VI-G-13 LDAP 操作与搜索"
 unlisted: true
 permalink: ldap/ldap_operations_and_search_zh
 ---
 
-[[ldap-operations-and-search_en|VI-G-14 English]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_zh|VI-G-01 LDAP 总览]]
+[[ldap-operations-and-search_en|VI-G-13 English]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_zh|VI-G-01 LDAP 总览]]
 
-常用操作只有几个：Bind 回答“你是谁”，Search 负责几乎所有读取。本篇列出全部操作，说明 Bind 在应用里的位置，解释每个搜索参数，讲返回上限和分页，并给出结果码速查，包括 AD 藏在 49 后面的具体原因。
+LDAP 只有少数几个操作。**Bind** 回答“你是谁？”，**Search** 干了几乎全部读的活。这一篇列出这些操作，说明 Bind 在应用里处在哪一步，解释每个搜索设置，讲结果数量的上限和分页读取，并解释结果码，包括 Active Directory（AD）藏在 49 号码后面的更多细节。
 
 ## 1. 全部操作
 
-| 操作 | 作用 | 你的应用会用吗 |
+| 操作 | 做什么 | 你的应用会用吗？ |
 |---|---|---|
-| Bind | 给当前连接确认身份 | 会：服务账号登录；校验用户密码 |
-| Search | 按 base、scope、filter 查条目 | 会：找用户、取属性、查组 |
-| Compare | 判断某属性是否等于某值 | 很少 |
-| Add、Delete | 新增、删除条目 | 一般没有这个权限 |
-| Modify | 增加、删除、替换属性值 | 只在做自助改资料时 |
-| ModifyDN | 改名或移动条目 | 管理工具才用 |
-| Extended | 扩展操作：StartTLS、Who am I（RFC 4532）、Password Modify（RFC 3062）等 | StartTLS 加密；用户改密码 |
-| Unbind、Abandon | 关闭连接；放弃进行中的操作 | 连接管理 |
+| Bind | 说明这个连接上你是谁（登录） | 会：用服务账号登录，以及检查用户的密码 |
+| Search | 按起点、深度和过滤器找条目 | 会：找用户、读属性、查组 |
+| Compare | 检查一个属性是不是某个值 | 很少 |
+| Add、Delete | 建立或删除一个条目 | 通常不会；一般也不允许它这样做 |
+| Modify | 增加、删除或替换属性值 | 只在用户编辑自己的资料时 |
+| ModifyDN | 给条目改名或挪地方 | 只有管理工具会做 |
+| Extended | 扩展操作，比如 StartTLS、Who am I（RFC 4532）和 Password Modify（RFC 3062） | StartTLS 用来加密；用户改密码时用 Password Modify |
+| Unbind、Abandon | 关闭连接；放弃一个还在跑的操作 | 管理连接 |
 
-这些操作在网络上怎样传输、控制和扩展操作怎样扩展它们，见 [[ldap-protocol_zh|VI-G-06 LDAP 协议]]。
+这些操作怎样在网络上传，控制和扩展操作又怎样给它们添东西，见 [[ldap-protocol_zh|VI-G-06 LDAP 协议]]。
 
 ## 2. Bind
 
-Bind 成功后，这条连接上的后续操作都以该身份执行，再次 Bind 就换了身份（见[[ldap-protocol_zh#3. 连接状态、StartTLS 与断开通知|VI-G-06 协议 §3]]）。应用做 Bind 有两个目的：
+Bind 成功后，这个连接上之后的一切都以这个身份进行；再 Bind 一次就换成另一个身份（[[ldap-protocol_zh#3. 连接状态、StartTLS 与断开通知|VI-G-06 协议 §3]]）。应用 Bind 有两个不同的原因：
 
-| 以谁的身份 Bind | 目的 | 细节 |
+| 以谁的身份 Bind | 为什么 | 细节 |
 |---|---|---|
-| 应用自己的服务账号 | 搜索用户和组 | [[ldap-app-integration_zh#2. 先搜索再绑定的登录流程\|VI-G-17 接入应用 §2]] |
-| 用户本人：用户的 DN 加上他输入的密码 | 校验这个密码 | [[ldap-app-integration_zh#2. 先搜索再绑定的登录流程\|VI-G-17 接入应用 §2]] |
+| 它自己的服务账号 | 搜索用户和组 | [[ldap-app-integration_zh#2. 先搜索再绑定的登录流程\|VI-G-16 接入应用 §2]] |
+| 用户本人，用用户的 DN 和用户输入的密码 | 检查这个密码 | [[ldap-app-integration_zh#2. 先搜索再绑定的登录流程\|VI-G-16 接入应用 §2]] |
 
-绑定方式（匿名、简单绑定、SASL）、各服务器接受的绑定名，以及空密码陷阱，见[[ldap-security_zh#2. 认证与绑定方式|VI-G-10 安全 §2]]和[[ldap-security_zh#3. 空密码陷阱|VI-G-10 安全 §3]]。
+Bind 的几种方式（匿名、简单、SASL）、每种服务器接受的登录名，以及空密码陷阱，见[[ldap-security_zh#2. 认证与绑定方式|VI-G-10 安全 §2]]和[[ldap-security_zh#3. 空密码陷阱|VI-G-10 安全 §3]]。
 
 ## 3. 搜索参数
 
-| 参数 | 含义 | 例子 |
+| 参数 | 意思 | 例子 |
 |---|---|---|
-| base | 从哪个条目开始找 | `ou=People,dc=example,dc=com` |
-| scope | `base`：只看起点自己；`one`：只看直接子条目；`sub`：起点和全部后代 | `sub` |
-| filter | 匹配条件（见[[ldap-search-filters_zh\|VI-G-15 搜索过滤器]]） | `(uid=zhangsan)` |
-| attributes | 要返回的属性。不写返回全部普通属性；`+` 返回操作属性；`1.1` 只要 DN | `cn mail entryUUID` |
-| sizeLimit、timeLimit | 最多返回几条、最多花几秒；服务器另有上限 | `2`、`10` |
-| derefAliases | 是否跟随别名条目 | `never` |
-| controls | 附加控制，比如分页（RFC 2696）、排序 | 每页 500 条 |
+| base | 搜索从哪个条目开始 | `ou=People,dc=example,dc=com` |
+| scope | `base`：只有起点条目自己；`one`：只有紧挨在它下面的条目；`sub`：起点条目和它下面的一切 | `sub` |
+| filter | 匹配条件（[[ldap-search-filters_zh\|VI-G-14 搜索过滤器]]） | `(uid=zhangsan)` |
+| attributes | 要送回哪些属性。一个都不写就得到全部普通属性；`+` 给出隐藏的系统属性（操作属性）；`1.1` 只给 DN | `cn mail entryUUID` |
+| sizeLimit、timeLimit | 最多送回几条、最多花几秒；服务器自己还有上限 | `2`、`10` |
+| derefAliases | 要不要跟着别名条目（指向别的条目的指针）走 | `never` |
+| controls | 额外的控制，比如分页（RFC 2696）或排序 | 每页 500 条 |
 
-三种 scope 在实际数据上的区别见[[ldap-sample-directory_zh#5. scope 怎样改变结果|VI-G-11 示例目录 §5]]。过滤器用上索引，搜索才快（见[[ldap-storage-and-indexing_zh#2. 索引类型|VI-G-08 存储 §2]]）。
+每种 scope 在真实数据上给你什么，见[[ldap-sample-directory_zh#5. scope 怎样改变结果|VI-G-11 示例目录 §5]]。过滤器用的是有索引的属性时，搜索最快（[[ldap-storage-and-indexing_zh#2. 索引类型|VI-G-08 存储 §2]]）。
 
 ## 4. 返回上限与分页
 
-服务器对一次搜索能返回多少有硬上限：
+服务器对一次搜索能送回多少，设了硬上限：
 
 | 服务器 | 上限 |
 |---|---|
-| OpenLDAP | 默认一次最多返回 500 条 |
-| AD | 每页最多 1000 条（MaxPageSize） |
+| OpenLDAP | 默认每次搜索最多 500 条 |
+| Active Directory | 每页最多 1000 条（`MaxPageSize`） |
 
-全量读取一定要用分页，否则只拿到前一部分，还会收到 `sizeLimitExceeded`（结果码 4）。用分页控制（RFC 2696）时，每一页都附带一个 cookie，客户端带着它再发同一个搜索，直到返回的 cookie 为空：
+要读全部，就得一页一页地读（**分页**，paging）。不分页的话，你只拿到结果的前一部分，外加一个 `sizeLimitExceeded`（结果码 4）。用分页控制（RFC 2696）时，每一页都带回一个书签（**cookie**），程序带着这个 cookie 再发同一个搜索，直到 cookie 回来是空的：
 
 ```mermaid
 sequenceDiagram
@@ -78,30 +78,30 @@ sequenceDiagram
 | 码 | 名称 | 常见原因 |
 |---|---|---|
 | 0 | success | 成功 |
-| 4 | sizeLimitExceeded | 结果超过上限，改用分页（见 §4） |
-| 10 | referral | AD 跨域；关闭自动追踪或改用全局编录（见[[ldap-distribution-and-replication_zh#3. AD 的分区与全局编录\|VI-G-09 分布 §3]]） |
-| 32 | noSuchObject | base DN 写错，或者没有权限看到它 |
-| 34 | invalidDNSyntax | DN 格式错，比如逗号没转义（见[[ldap-data-model_zh#5. DN 的几条规矩\|VI-G-13 数据模型 §5]]） |
-| 49 | invalidCredentials | 密码错、用户不存在、账号被锁或过期 |
-| 50 | insufficientAccessRights | 服务账号权限不够 |
-| 53 | unwillingToPerform | 服务器拒绝执行，比如在明文连接上改密码 |
-| -1 | Can't contact LDAP server | 客户端连不上：地址、端口、防火墙或 TLS 握手 |
+| 4 | sizeLimitExceeded | 结果比上限允许的多；分页读（§4） |
+| 10 | referral | 跨 AD 域搜索，服务器说“去别处找”；关掉自动跟随，或者改用全局编录（[[ldap-distribution-and-replication_zh#3. AD 的分区与全局编录\|VI-G-09 分布 §3]]） |
+| 32 | noSuchObject | base DN 错了，或者你无权看到它 |
+| 34 | invalidDNSyntax | DN 写得不对，比如一个逗号没转义（[[ldap-data-model_zh#5. DN 的几条规矩\|VI-G-12 数据模型 §5]]） |
+| 49 | invalidCredentials | 密码错了、没有这个用户，或者账号被锁、已过期 |
+| 50 | insufficientAccessRights | 服务账号无权做这件事 |
+| 53 | unwillingToPerform | 服务器不肯做，比如在没加密的连接上改密码 |
+| -1 | Can't contact LDAP server | 程序连不上：查地址、端口、防火墙或加密（TLS）握手 |
 
 ## 6. AD 的错误细节
 
-AD 在结果码 49 的错误信息里附带 data 码，例如 `AcceptSecurityContext error, data 52e, v4563`。
+AD 会在结果码 49 的错误信息里加一个 `data` 码，比如 `AcceptSecurityContext error, data 52e, v4563`。
 
-| data | 含义 |
+| data | 意思 |
 |---|---|
-| 525 | 用户不存在 |
+| 525 | 没有这个用户 |
 | 52e | 密码错误 |
-| 530 | 此时段不允许登录 |
-| 531 | 不允许从这台机器登录 |
+| 530 | 这个时间段不允许登录 |
+| 531 | 不允许从这台电脑登录 |
 | 532 | 密码已过期 |
-| 533 | 账号已禁用 |
+| 533 | 账号已停用（disabled） |
 | 701 | 账号已过期 |
 | 773 | 必须先修改密码 |
 | 775 | 账号已锁定 |
 
 > [!warning] 这些细节不要出现在登录页上
-> 只写进日志。返回给用户的一律是“用户名或密码错误”，否则等于告诉别人谁在公司。
+> 只把它们写进日志。对用户永远只说“用户名或密码错误”；把真实原因显示出来，就等于告诉陌生人谁在这家公司工作。

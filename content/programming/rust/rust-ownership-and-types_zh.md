@@ -6,11 +6,11 @@ permalink: program/rust_ownership_and_types_zh
 
 [[rust-ownership-and-types_en|V-C-02 English]] · [[programming/rust/index|V-C Rust]] · [[programming/index|V 编程]]
 
-刚接触 Rust 类型时常见的四个问题：赋值什么时候复制、什么时候移动，切片是什么，方法里的 `Self`、`self`、`&self` 和 `&mut self` 分别表示什么，以及为什么结构体不会自动获得其字段的 trait。模块见 [[rust-modules-and-visibility_zh|V-C-01 Rust 模块、可见性与导入]]，trait 对象见 [[rust-trait-objects_zh|V-C-03 Rust trait 对象]]。
+Rust 是一种编程语言，它在程序运行之前就检查内存用得是否安全。它的核心思想是 **所有权**（ownership）：每个值都只有一个主人，主人一离开，值就被清理掉。这一篇回答大多数人刚开始都会困惑的四个问题。`let b = a` 什么时候复制一个值，什么时候移动它？切片是什么？方法里的 `Self`、`self`、`&self` 和 `&mut self` 各是什么意思？为什么结构体不会自动拥有它字段的能力（trait）？模块见 [[rust-modules-and-visibility_zh|V-C-01 Rust 模块、可见性与导入]]，trait 对象见 [[rust-trait-objects_zh|V-C-03 Rust trait 对象]]。
 
 ## 1. Copy：复制与移动
 
-赋值是复制还是移动，取决于类型是否实现了 `Copy`，不能简单概括为“基本类型都复制”。整数、浮点数、`bool`、`char` 和共享引用 `&T` 实现了 `Copy`；`String`、`Vec<T>` 和可变引用 `&mut T` 没有实现。数组 `[T; N]` 在 `T: Copy` 时也实现 `Copy`。
+**trait** 是一个类型可以拥有的、有名字的能力。`let b = a` 是复制还是移动，取决于一个 trait：`Copy`。“简单类型都复制”这个说法太粗了。整数、小数、`bool`、`char` 和共享引用 `&T` 有 `Copy`；`String`、`Vec<T>` 和可变引用 `&mut T` 没有。数组 `[T; N]` 在它的元素类型有 `Copy` 时（`T: Copy`）也有 `Copy`。**移动**（move）之后，旧的名字就不能再用了，因为这个值现在归新名字所有。
 
 ```rust
 fn main() {
@@ -25,18 +25,18 @@ fn main() {
 }
 ```
 
-`Copy` 是隐式复制；`Clone` 是显式调用 `.clone()`。自定义类型满足条件时可以实现或派生 `Copy`：必须同时实现 `Clone`，所有字段都必须是 `Copy`，且该类型不能实现 `Drop`。参见 [Copy 文档](https://doc.rust-lang.org/std/marker/trait.Copy.html)。
+`Copy` 会悄悄地复制，不用你开口。`Clone` 只有在你自己调用 `.clone()` 时才复制。你自己的类型满足条件时也可以有 `Copy`：它必须同时有 `Clone`，所有字段都必须是 `Copy`，而且不能有 `Drop`（自定义的清理代码）。参见 [Copy 文档](https://doc.rust-lang.org/std/marker/trait.Copy.html)。
 
 ## 2. 切片 [T] 与切片引用 &[T]
 
 | 写法 | 含义 |
 |---|---|
 | `[T; N]` | 数组；长度 `N` 是类型的一部分 |
-| `[T]` | 切片；大小在编译时不固定，是动态大小类型（DST） |
-| `&[T]` | 共享切片引用；包含数据指针和长度信息 |
-| `&mut [T]` | 可变切片引用，可以修改元素 |
+| `[T]` | 切片：一串元素，要到程序运行时才知道有多长。所以它是一种动态大小类型（DST） |
+| `&[T]` | 共享切片引用：元素从哪里开始，再加上一共有几个 |
+| `&mut [T]` | 可变切片引用：同上，但可以修改元素 |
 
-`[]` 本身不是“超类型”。`[T]` 中的 `T` 表示元素类型。长度不是切片类型的一部分，但切片引用会把它作为运行时元数据保存。切片不拥有底层元素。
+**切片**（slice）是看向别人拥有的一个列表中某一段的视图，就像一扇看向一排盒子的窗户。单独的 `[]` 并不是什么“父类型”。在 `[T]` 里，`T` 是元素类型。长度不是切片类型的一部分，但引用会在程序运行时带着它。切片并不拥有它的元素。
 
 ```rust
 fn total(values: &[i32]) -> i32 {
@@ -58,12 +58,12 @@ fn main() {
 
 | 写法 | 含义 |
 |---|---|
-| `Self` | 在 `impl` 中表示被实现的类型；在 trait 中表示实现该 trait 的类型 |
-| `self` | 按值接收实例；非 `Copy` 类型通常会被移动进方法 |
-| `&self` | 共享借用实例 |
-| `&mut self` | 可变借用实例 |
+| `Self` | 在 `impl` 里，指你正在给它写方法的那个类型。在 trait 里，指拥有这个 trait 的任何类型 |
+| `self` | 方法接收值本身。没有 `Copy` 的类型通常会被移动进方法，之后就不能再用了 |
+| `&self` | 方法借用这个值来读它 |
+| `&mut self` | 方法借用这个值来改它 |
 
-`Self` 是类型，不是自动生成实例的操作。可以用 `Self { ... }` 构造结构体，也可以在返回类型中写 `Self`。`self` 并不一定“转换”实例；它只是接收者，具体行为由方法决定。对于 `Copy` 类型，按值调用可以复制接收者。
+`Self`（大写 S）是一个类型名，不是用来创建值的操作。你可以用 `Self { ... }` 构造一个结构体，或者把 `Self` 用作返回类型。`self`（小写 s）并不会“转换”什么，它只是调用方法的那个值，它会怎样取决于方法本身。对于有 `Copy` 的类型，调用一个 `self` 方法可能只是复制一下这个值。
 
 ```rust
 struct Counter {
@@ -100,11 +100,11 @@ fn main() {
 
 ## 4. trait 不会从字段“继承”
 
-字段都实现了某个 trait，并不代表外层的结构体或枚举会自动实现它。
+就算每个字段都有某个 trait，外面包着它们的结构体或枚举也不会自动拥有它。
 
-- 对支持派生的 trait，例如 `Debug`、`Clone`、`PartialEq`，可以用 `#[derive(...)]`，前提是生成的实现满足所需约束。
-- 普通的自定义 trait 通常需要显式 `impl`；除非有对应的派生宏，否则不能对任意 trait 写 `derive`。
-- `Send`、`Sync` 等 **auto trait** 有专门的自动实现规则，这些规则不适用于其他 trait。
+- 对 `Debug`、`Clone`、`PartialEq` 这类常见的 trait，你可以用 `#[derive(...)]` 让编译器替你写代码，只要字段满足这个 trait 的要求就行。
+- 你自己的 trait 通常要手写一个 `impl`。只有当有人为某个 trait 写了派生宏，你才能对它用 `derive`。
+- `Send`、`Sync` 这类 **auto trait**（自动 trait）有自己的规则，会被自动加上。这些规则不适用于其他任何 trait。
 
 ```rust
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -122,4 +122,4 @@ fn main() {
 
 参见 [Copy 的派生条件](https://doc.rust-lang.org/std/marker/trait.Copy.html)与 [auto traits](https://doc.rust-lang.org/reference/special-types-and-traits.html#auto-traits)。
 
-2026-12-11 用 rustc 1.98.1 分别以 edition 2021 和 edition 2024 构建并运行了这四个程序，断言均通过。
+我在 2026-12-11 用 rustc 1.98.1，分别以 edition 2021 和 edition 2024 构建并运行了这四个程序，里面的检查（`assert_eq!`）都通过了。

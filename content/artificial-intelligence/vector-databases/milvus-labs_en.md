@@ -5,13 +5,13 @@ permalink: ai/ai_engineering/milvus_labs_en
 
 [[milvus-labs_zh|I-E-01 中文版]] · [[artificial-intelligence/vector-databases/index|I-E Vector databases]] · [[ai-engineering-overview_en|I-C-01 AI Engineering Overview]]
 
-Hands-on labs for the Milvus vector database: run Milvus Standalone with Docker Compose, probe a running server, and insert and search test data. Running Milvus on a local Kubernetes cluster is covered in [[k8s-milvus-on-kind-with-helm_en|I-E-03 Milvus on a Local kind Cluster with Helm]]; how Milvus compares with other systems is in [[vector-search-and-vector-databases_en#4. Choosing a vector search system|I-D-02 Choosing a vector search system]].
+These are hands-on exercises with the Milvus vector database. You'll run a single-server Milvus (**Milvus Standalone**) with Docker Compose, check that a running server responds, and add and search some test data. Running Milvus on a small Kubernetes cluster on your own machine is covered in [[k8s-milvus-on-kind-with-helm_en|I-E-03 Milvus on a Local kind Cluster with Helm]]. How Milvus compares with other systems is in [[vector-search-and-vector-databases_en#4. Choosing a vector search system|I-D-02 Choosing a vector search system]].
 
-These configurations are learning examples. The pinned Milvus `2.5.0` image is kept for context; interoperability, readiness and resource needs have not been runtime-tested. Save each configuration in its own lab directory.
+These setups are for learning. The Milvus `2.5.0` image version is kept as it was; I haven't tested whether the parts work together, how long they take to be ready or how much memory and CPU they need. Save each setup in its own folder.
 
 ## 1. Milvus Standalone with Docker Compose
 
-Save the following as `compose.yaml`. This lab uses etcd for metadata and MinIO for object storage. The default credentials are for a disposable local lab, and the published ports are bound to loopback. Dependency startup order alone does not guarantee readiness.
+**Docker Compose** starts several containers together from one file. Save the following as `compose.yaml`. Milvus needs two helpers here: **etcd** keeps the bookkeeping (which collections exist and so on), and **MinIO** stores the data files. The default passwords are only fine for a throwaway lab on your own machine, and the ports are only open to the machine itself (loopback). Starting the helpers first doesn't guarantee they're ready when Milvus needs them.
 
 ```yaml
 services:
@@ -85,9 +85,9 @@ docker compose up -d
 
 ## 2. Diagnose a running server
 
-An older diagnostic used the PyMilvus ORM APIs `connections.connect("default", host="localhost", port="19530", timeout=5)`, `utility.get_server_version()` and `utility.list_collections()`, followed by creating a four-dimensional collection with an `INT64` primary key and a `FLOAT_VECTOR` field. These are connection, version, listing and write probes; none of them alone establishes the health of a particular backend dependency. The client-API probe below keeps the connection, listing and write checks.
+An older check used PyMilvus's older style of calls: `connections.connect("default", host="localhost", port="19530", timeout=5)`, `utility.get_server_version()` and `utility.list_collections()`, and then created a collection with four-number vectors, an `INT64` ID and a `FLOAT_VECTOR` field. Those calls test that you can connect, get the version, list collections and write. None of them on its own tells you that a particular helper service behind Milvus is healthy. The check below uses the newer client style and keeps the connect, list and write tests.
 
-A failed RPC does not identify which dependency failed. Check the service endpoints, authentication, timeouts, pod events and server logs. Listing collections is not a direct etcd health test, and a failed collection creation does not prove that Kafka is down. The probe creates a uniquely named temporary collection and removes only that collection.
+When a request fails, the error doesn't tell you which helper failed. Look at the service addresses, the login, the time limits, the Kubernetes pod events and the server logs. Listing collections isn't a direct test of etcd, and a failed create doesn't prove Kafka is down. The check creates a temporary collection with a unique name and deletes only that one.
 
 ```python
 from uuid import uuid4
@@ -116,11 +116,11 @@ if __name__ == "__main__":
     diagnose_milvus()
 ```
 
-If the creation times out after the server has committed it, look up the printed probe name before cleaning up; a timeout alone does not tell you whether the operation completed.
+A request can time out even though the server finished it. If creating the collection times out, look up the printed test name before cleaning up; a timeout alone doesn't tell you whether it worked.
 
 ## 3. Insert and search smoke test
 
-This smoke test uses a unique collection and strong consistency, so the search that follows immediately can see the insert. Random vectors test the interface, not semantic relevance. The collection is left in place for inspection; when finished, drop only this generated name.
+A **smoke test** is a quick check that the basics work. This one uses a collection with a unique name and **strong consistency**, so a search straight after adding data is sure to see it. Random vectors check that the calls work, not that results make sense. The collection is left in place so you can look at it; when you're done, delete only this generated name.
 
 ```python
 from pymilvus import MilvusClient
@@ -175,4 +175,4 @@ for hits in search_res:
         print(f"ID: {hit['id']}, Score: {hit['distance']:.4f}, Color: {hit['entity'].get('color')}")
 ```
 
-The connection comment refers to the kind lab, where port `19530` is forwarded to the Milvus proxy ([[k8s-milvus-on-kind-with-helm_en#4. Connect, pause and remove|I-E-03 connect, pause and remove]]); with the Docker Compose lab, the same URI reaches the published port directly.
+The comment on the connection line refers to the kind lab, where port `19530` is forwarded to the Milvus proxy ([[k8s-milvus-on-kind-with-helm_en#4. Connect, pause and remove|I-E-03 connect, pause and remove]]). With the Docker Compose lab, the same address reaches the open port directly.

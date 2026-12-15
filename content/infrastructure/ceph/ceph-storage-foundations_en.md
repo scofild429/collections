@@ -5,13 +5,13 @@ permalink: ceph/ceph_storage_foundations_en
 
 [[ceph-storage-foundations_zh|III-E-04 中文版]] · [[infrastructure/ceph/index|III-E Ceph]] · [[ceph-overview_en|III-E-01 Ceph Overview]]
 
-Before Ceph itself: where it sits among other storage stacks, what a local backend does on one server, what it takes to give many nodes one shared file view, and who coordinates writes in real applications. This note follows sections 01, 02, 03 and 05 of the *Ceph Overview* poster. The layers run: physical devices → local backends → distributed data management → file / block / object interfaces → applications. Arrows on the poster show access or dependencies, not performance rankings.
+This page sets the scene before Ceph itself. It shows where Ceph sits among other ways of storing data, what the storage layer on a single server does, what it takes for many machines to see the same files and who keeps writes from clashing in real applications. It follows sections 01, 02, 03 and 05 of the *Ceph Overview* poster. Think of storage as a stack of layers, from the bottom up: physical disks → the storage layer on each server (local backend) → software that manages data across servers → the way programs use it (files, block devices or objects) → the applications. Arrows on the poster show what uses what, not which is faster.
 
 ![III-E-08 Ceph Overview poster, sections 01–05](ceph_storage.svg)
 
 ## 1. Five storage stacks
 
-Section 01 compares five stacks, each going **client interface → data management → local backend → physical disks**:
+Section 01 compares five storage stacks. Each one goes **what the program sees → who manages the data → the storage layer on each server → the physical disks**:
 
 | Stack | Client interface | Data management | Local backend → disks | Remember |
 |---|---|---|---|---|
@@ -21,7 +21,7 @@ Section 01 compares five stacks, each going **client interface → data manageme
 | **BeeGFS**: parallel file system | Client → shared namespace, parallel data access for HPC / AI | Meta service (metadata) and storage service (file data) | ext4 → disks (metadata), XFS → disks (data) | A common pairing, not the only one; metadata and data may use different backends. Optional Buddy Mirroring provides replicas. |
 | **GlusterFS** | Client → distributed volume, shared namespace | Brick: a directory on a server, backed by a local POSIX file system | typically XFS → disks | Backends are not freely interchangeable. Local file system ≠ distributed protocol. Shared namespace ≠ automatic replication. |
 
-Lustre, BeeGFS and the role each system plays at an HPC site are compared in [[hpc-parallel-file-systems_en|II-A-08 Parallel and Distributed File Systems]]; the drives underneath are in [[hpc-storage-devices-hdd-ssd-nvme_en|II-A-07 Storage Devices]].
+Lustre, BeeGFS and the job each system does at a supercomputing (HPC) site are compared in [[hpc-parallel-file-systems_en|II-A-08 Parallel and Distributed File Systems]]; the drives underneath are in [[hpc-storage-devices-hdd-ssd-nvme_en|II-A-07 Storage Devices]].
 
 ## 2. Local backends: data on one server
 
@@ -36,32 +36,32 @@ Section 02:
 | ldiskfs | Derived from ext4, for Lustre | Managed by Lustre; not plain ext4 |
 | **BlueStore** | Ceph's own object storage engine | Raw device + RocksDB; not POSIX |
 
-- **Journal:** log the transaction → update metadata → replay after a crash.
-- **CoW (copy on write):** keep A → write new B → commit references → reclaim unused blocks.
-- **Checksums** detect corruption; repair requires valid redundant data.
-- **Journaling ≠ zero data loss. Snapshots ≠ independent backups.**
+- **Journal:** first write down what you're about to change, then make the change; after a crash, replay the notes. Like a cashier's receipt roll.
+- **CoW (copy on write):** never overwrite. Keep the old version A, write the new version B elsewhere, switch the pointers to B, then free A's space.
+- **Checksums** spot damaged data; fixing it needs a good copy somewhere else.
+- **A journal doesn't mean you never lose data. Snapshots aren't a separate backup.**
 
 ## 3. One shared file view
 
-Section 03. Three nodes A, B and C open `/shared/project/data.bin`: one path = **one logical file, not three copies**. Behind the shared view sit *metadata control* (ID, size, permissions, layout) and *distributed targets* (objects, stripes, chunks).
+Section 03. Three machines A, B and C open `/shared/project/data.bin`. One path means **one file, not three copies**. Behind that shared view sit two things: a manager for the facts about each file (**metadata**: its ID, size, permissions and where its pieces are), and the many servers that hold the pieces themselves (objects, stripes, chunks).
 
 Three jobs make the shared view work:
 
-1. **Namespace:** shared paths, attributes, data mapping.
-2. **Client view:** locks, caps / leases, cache invalidation.
-3. **Replicas:** coordinate writes, recover authoritative data.
+1. **Names:** one shared set of paths, file details, and where each file's data is.
+2. **What each machine sees:** locks, permissions to cache (caps or leases), and telling machines when their cached copy is out of date.
+3. **Copies:** coordinating writes, and working out which copy is right after a failure.
 
 Coordination differs by system:
 
 | System | How client caches are coordinated |
 |---|---|
-| CephFS | MDS capabilities coordinate client caches |
-| Lustre | LDLM distributed locks for conflicting access |
-| BeeGFS | Locks + cache timeouts; version and config matter |
+| CephFS | The metadata server (MDS) hands out capabilities that say what each machine may cache |
+| Lustre | LDLM, a shared lock system, settles conflicting access |
+| BeeGFS | Locks plus cache timeouts; the version and settings matter |
 
-These "caps" are per-inode caching rights handed out by the MDS. They are not the CephX access caps of [[ceph-access-control-and-cephx_en|III-E-07 Access Control and CephX]].
+These "caps" are permissions to cache one particular file, handed out by the MDS. They're not the same thing as the CephX access caps of [[ceph-access-control-and-cephx_en|III-E-07 Access Control and CephX]].
 
-**A Ceph replicated write (size = 3):** the client sends the write to the **primary OSD**, which forwards it to replica OSDs 1 and 2. Replicas confirm as required, then the primary acknowledges the client. `size=3` is the target number of replicas; `min_size=2` is the threshold for I/O, not "any two ACKs"; the PG state also counts. On failure: PG peering → authoritative history → recovery / backfill ([[ceph-failure-and-recovery_en|III-E-06 Failure and Recovery]]).
+**How Ceph writes with three copies (size = 3):** the machine sends the write to the **primary OSD**, which passes it on to the two other OSDs holding copies. Once they confirm, the primary tells the machine the write is done. `size=3` is how many copies Ceph aims for; `min_size=2` is the fewest copies that must be available for reading and writing to continue. It doesn't mean "any two confirmations"; the state of the placement group counts too. After a failure, the remaining copies compare notes, agree on the latest version and rebuild ([[ceph-failure-and-recovery_en|III-E-06 Failure and Recovery]]).
 
 ```mermaid
 sequenceDiagram
@@ -77,9 +77,9 @@ sequenceDiagram
     P-->>C: acknowledge
 ```
 
-- Strong consistency does not resolve application write races.
-- Durability = commit semantics + flushes + failure protection.
-- **Shared namespace ≠ automatic replication.**
+- Even when storage is strictly consistent, two programs writing the same place at once can still overwrite each other; that's the programs' problem to solve.
+- Data is only safe once it's been committed, flushed to disk and protected against failures.
+- **Seeing the same files everywhere doesn't automatically mean there are copies.**
 
 ## 4. Applications: who coordinates what
 
@@ -87,6 +87,6 @@ Section 05:
 
 | Situation | Who coordinates |
 |---|---|
-| **HPC / Slurm** | Applications decide who writes where. MPI-IO / Parallel HDF5 on a distributed file system: for a 100 GB file, ranks 0–3 each write their own 25 GB region. Apps coordinate layout; the file system coordinates shared access ([[hpc-openmp-and-mpi_en\|II-A-06 OpenMP and MPI]]). |
-| **Kubernetes / Ceph** | Choose the right interface. CephFS + CSI → directories shared across Pods (RWX). RBD + CSI → block volume → ext4 / XFS (RWO). **Never mount one ext4 RBD image read-write on several hosts.** ([[ceph-csi-on-kubernetes_en#6. CephFS and RBD through CSI\|III-E-14 CephFS and RBD through CSI]]) |
-| **Choosing and inspecting storage** | Benchmark real file sizes, concurrency and network. With an existing Ceph cluster: integrate CephFS + RBD first, then reassess. `lsblk -f` lists block devices; `df -Th` lists mounted file systems. |
+| **HPC / Slurm** | The programs decide who writes where. With MPI-IO or Parallel HDF5 on a shared file system, four processes (ranks 0–3) writing one 100 GB file each write their own 25 GB section. The programs plan the layout; the file system handles the shared access ([[hpc-openmp-and-mpi_en\|II-A-06 OpenMP and MPI]]). |
+| **Kubernetes / Ceph** | Pick the right kind of storage. CephFS + CSI → folders that many Pods share (RWX). RBD + CSI → a virtual disk with ext4 / XFS on it, for one machine at a time (RWO). **Never mount one ext4 RBD image read-write on several machines.** ([[ceph-csi-on-kubernetes_en#6. CephFS and RBD through CSI\|III-E-14 CephFS and RBD through CSI]]) |
+| **Choosing and checking storage** | Test with your real file sizes, number of users and network. If you already have a Ceph cluster, try CephFS and RBD first, then think again. `lsblk -f` lists disks; `df -Th` lists mounted file systems. |

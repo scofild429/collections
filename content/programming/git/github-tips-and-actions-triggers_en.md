@@ -5,18 +5,18 @@ permalink: notes/linux_handbook/github_tips_and_actions_triggers_en
 
 [[github-tips-and-actions-triggers_zh|V-D-02 中文版]] · [[programming/git/index|V-D Git]] · [[linux-handbook-overview_en|VII-A-01 Linux Handbook]]
 
-Two small GitHub conveniences and the events that start a GitHub Actions workflow. Plain Git commands (commit, branch, undo) are in [[git-workflow-and-undo_en|V-D-01 Git Workflow and Undo]].
+This page has two small GitHub tips and a list of the events that can start a GitHub Actions workflow. **GitHub Actions** runs tasks for you, such as building and testing your code, whenever something happens in your project. Plain Git commands (commit, branch, undo) are in [[git-workflow-and-undo_en|V-D-01 Git Workflow and Undo]].
 
 ## 1. GitHub tips
 
 | Task | How |
 |---|---|
-| Raw file URL | Open the file on GitHub and click **Raw** (`raw.githubusercontent.com/...`). |
-| Check out a pull request locally | `gh pr checkout NUMBER` (GitHub CLI). |
+| Get a link to just the file's contents | Open the file on GitHub and click **Raw** (`raw.githubusercontent.com/...`). |
+| Try someone's proposed change (pull request) on your own computer | `gh pr checkout NUMBER` (GitHub's command-line tool). |
 
 ## 2. CI/CD triggers in GitHub Actions
 
-CI workflows start on events. In GitHub Actions they are listed under `on:`:
+**CI/CD** (continuous integration and delivery) means automatically checking, building and releasing code every time it changes. A **workflow** is one such automated job. It starts when certain events happen, and in GitHub Actions you list those events under `on:`:
 
 ```yaml
 on:
@@ -35,8 +35,8 @@ on:
 | Event | Starts the workflow when |
 |---|---|
 | `push` | Commits are pushed (here: only to `main`) |
-| `pull_request` | A PR is opened or updated |
-| `workflow_dispatch` | Someone clicks the manual **Run workflow** button |
-| `schedule` | The cron time is reached (UTC) |
+| `pull_request` | A pull request (a proposed change) is opened or updated |
+| `workflow_dispatch` | Someone clicks the **Run workflow** button by hand |
+| `schedule` | A set time comes round (written in cron format, in UTC) |
 | `workflow_run` | Another workflow (here: `Build`) finishes |
-| `repository_dispatch` | An external system sends an event through the REST API |
+| `repository_dispatch` | An outside system sends a signal through GitHub's web API |

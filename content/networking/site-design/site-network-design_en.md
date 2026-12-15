@@ -5,20 +5,20 @@ permalink: network/site_network_design_en
 
 [[site-network-design_zh|IV-E-01 中文版]] · [[networking/site-design/index|IV-E Site network design]] · [[network-overview_en|IV-A-01 Networking Overview]]
 
-This note takes the administrator's view of a whole site, such as an enterprise or an HPC/AI (high-performance computing / artificial intelligence) cluster: how internal addresses are planned, how the pieces are arranged into one topology, and in what order a site is brought online. Each building block it uses has its own note: [[vlans-and-inter-vlan-routing_en|IV-G-01 VLANs]], [[host-network-configuration-and-dhcp_en|IV-F-01 host configuration and DHCP]], [[firewalls-and-dmz_en|IV-H-01 firewalls and DMZs]], [[nat-and-pat_en|IV-D-02 NAT]] and [[public-ip-allocation_en|IV-D-01 public IP allocation]]. Subnet arithmetic is in [[ipv4-subnetting-and-cidr_en|IV-B-02 IPv4 Subnetting and CIDR]].
+This page looks at a whole site through the eyes of the person who designs it, for example a company network or a cluster of computers for supercomputing and AI (an **HPC/AI cluster**). It covers how internal addresses are planned, how the pieces are wired together into one layout (**topology**) and in what order a site is brought online. Each building block it uses has its own note: [[vlans-and-inter-vlan-routing_en|IV-G-01 VLANs]], [[host-network-configuration-and-dhcp_en|IV-F-01 host configuration and DHCP]], [[firewalls-and-dmz_en|IV-H-01 firewalls and DMZs]], [[nat-and-pat_en|IV-D-02 NAT]] and [[public-ip-allocation_en|IV-D-01 public IP allocation]]. Subnet arithmetic is in [[ipv4-subnetting-and-cidr_en|IV-B-02 IPv4 Subnetting and CIDR]].
 
 ## 1. Four planning questions
 
-IP allocation (address planning and assignment) for an internal network starts with four questions:
+Planning the addresses of an internal network starts with four questions:
 
 1. Which networks are there?
 2. How many addresses does each one need?
-3. Which networks or devices must be isolated from each other?
+3. Which networks or devices must be kept apart?
 4. Which devices need Internet access?
 
 ## 2. An address plan for an HPC and AI cluster
 
-A cluster might reserve these pools within the private `10.0.0.0/8`:
+A cluster might set aside these blocks within the private `10.0.0.0/8`:
 
 | Purpose | Reserved block | Example subnets used from it |
 |---|---|---|
@@ -27,20 +27,20 @@ A cluster might reserve these pools within the private `10.0.0.0/8`:
 | Storage | `10.30.0.0/16` | `10.30.0.0/24` |
 | Login / service | `10.40.0.0/24` | `10.40.0.0/24` |
 
-A `/16` can serve as the planning pool for many `/24` subnets; it does not have to become one huge broadcast domain.
+A `/16` can be the reserve for many `/24` subnets; it doesn't have to become one huge local network.
 
-The plan should also record:
+The plan should also write down:
 
 - gateway addresses,
 - fixed server addresses,
 - DHCP ranges,
 - DNS servers.
 
-Coordinate static addresses with DHCP pools so that no address is handed to two devices; see [[host-network-configuration-and-dhcp_en|IV-F-01 Host Configuration and DHCP]]. Public-facing services can sit in a separate DMZ and be exposed through public addresses or address translation; see [[firewalls-and-dmz_en#4. The DMZ|IV-H-01 Firewalls, section 4]].
+Keep fixed addresses and DHCP ranges apart so that no address is given to two devices; see [[host-network-configuration-and-dhcp_en|IV-F-01 Host Configuration and DHCP]]. Services the public can reach can sit in a separate DMZ and be made reachable through public addresses or NAT; see [[firewalls-and-dmz_en#4. The DMZ|IV-H-01 Firewalls, section 4]].
 
 ## 3. Topology
 
-Putting the address plan into an enterprise or cluster network gives:
+Putting the address plan into a company or cluster network gives:
 
 ```mermaid
 flowchart TD
@@ -59,23 +59,23 @@ flowchart TD
 
 | Element | Role in this design | Detail |
 |---|---|---|
-| ISP and other ASes | Carry traffic between this site and the rest of the Internet | [[internet-routing-isps-as-and-bgp_en\|IV-D-03 Internet Routing]] |
-| Edge router | Connects the site to external networks | [[ip-forwarding-hop-by-hop_en\|IV-C-06 IP Forwarding]] |
-| Firewall / NAT | Marks where those functions sit; they can live in one device or be spread over several | [[firewalls-and-dmz_en\|IV-H-01 Firewalls]], [[nat-and-pat_en\|IV-D-02 NAT]] |
-| DMZ | Separate zone for public-facing services | [[firewalls-and-dmz_en#4. The DMZ\|IV-H-01 Firewalls, section 4]] |
-| L3 switch with SVIs | Routes between the VLANs and gives each VLAN its gateway | [[vlans-and-inter-vlan-routing_en#3. Routing between VLANs: L3 switches and SVIs\|IV-G-01 VLANs, section 3]] |
+| Internet provider and other ASes | Carry traffic between this site and the rest of the Internet | [[internet-routing-isps-as-and-bgp_en\|IV-D-03 Internet Routing]] |
+| Edge router | Connects the site to outside networks | [[ip-forwarding-hop-by-hop_en\|IV-C-06 IP Forwarding]] |
+| Firewall / NAT | Shows where those jobs happen; they can be in one device or spread over several | [[firewalls-and-dmz_en\|IV-H-01 Firewalls]], [[nat-and-pat_en\|IV-D-02 NAT]] |
+| DMZ | A separate zone for services the public can reach | [[firewalls-and-dmz_en#4. The DMZ\|IV-H-01 Firewalls, section 4]] |
+| Routing switch (L3) with SVIs | Routes between the VLANs and gives each VLAN its gateway | [[vlans-and-inter-vlan-routing_en#3. Routing between VLANs: L3 switches and SVIs\|IV-G-01 VLANs, section 3]] |
 | VLANs 10 / 20 / 30 | One VLAN per subnet, as is usual | [[vlans-and-inter-vlan-routing_en#2. VLAN and subnet are different concepts\|IV-G-01 VLANs, section 2]] |
-| Access switches below each VLAN | Forward frames by MAC | [[ethernet-switching-and-mac-tables_en\|IV-C-04 Ethernet Switching]] |
+| Access switches below each VLAN | Pass frames on by MAC address | [[ethernet-switching-and-mac-tables_en\|IV-C-04 Ethernet Switching]] |
 
-The compute `/16` pool reserved in section 2 can be split into more compute VLANs; the diagram shows only one `/24`, and the management and storage pools work the same way.
+The compute `/16` block from section 2 can be split into more compute VLANs; the diagram shows only one `/24`, and the management and storage blocks work the same way.
 
-The compute and storage networks of a large HPC or AI cluster are usually built as a leaf-spine fabric; how that fabric spreads traffic over its parallel paths, and where congestion comes from, is in [[data-center-fabric_en|IV-K-02 Data Center Fabric]].
+The compute and storage networks of a large HPC or AI cluster are usually wired as a **leaf-spine fabric** (two layers of switches, where every lower switch connects to every upper one). How that fabric spreads traffic over its many parallel paths, and where traffic jams come from, is in [[data-center-fabric_en|IV-K-02 Data Center Fabric]].
 
-A home network is a reduced version of this design: one box acts as edge router, NAT, firewall, switch and access point.
+A home network is a cut-down version of this design: one box acts as edge router, NAT, firewall, switch and Wi-Fi access point.
 
 ## 4. Deployment order
 
-In a real deployment, the pieces fit together in this order:
+In a real setup, the pieces fit together in this order:
 
 ```mermaid
 flowchart TD
@@ -92,6 +92,6 @@ flowchart TD
 
 | Step | Who is responsible | Detail |
 |---|---|---|
-| Public address resources | The IANA / RIR / ISP system | [[public-ip-allocation_en\|IV-D-01 Public IP Allocation]] |
-| Internal address plan, VLANs, routes, DHCP, DNS, firewall, NAT | The administrator | Sections 1–3, and the notes linked there |
-| Using the configuration | Hosts, which start communicating by these rules only after they receive it | [[packet-delivery_en\|IV-C-05 Packet Delivery]] |
+| Public addresses | The IANA / RIR / Internet provider system | [[public-ip-allocation_en\|IV-D-01 Public IP Allocation]] |
+| Internal address plan, VLANs, routes, DHCP, DNS, firewall, NAT | The admin | Sections 1–3, and the notes linked there |
+| Using the settings | The computers, which only start talking by these rules once they've received them | [[packet-delivery_en\|IV-C-05 Packet Delivery]] |

@@ -5,21 +5,21 @@ permalink: notes/kubernetes_and_docker/k8s_pod_lifecycle_and_probes_en
 
 [[k8s-pod-lifecycle-and-probes_zh|III-C-06 中文版]] · [[infrastructure/kubernetes/index|III-C Kubernetes]] · [[kubernetes-and-docker-overview_en|III-C-01 Kubernetes and Docker Overview]]
 
-What state a Pod is in and how to debug it, how it shuts down, when its containers are restarted or their images pulled again, and how health probes decide readiness and restarts. The everyday Pod commands are in [[k8s-contexts-namespaces-and-pods_en#2. Pod commands|III-C-02 Contexts and Pods §2]]; multi-container ordering is in [[k8s-init-and-sidecar-containers_en|III-C-07 Init Containers and Sidecars]].
+This page answers the questions you ask when a Pod misbehaves. What state is it in, and how do you find out why? How does it shut down? When are its containers restarted, and when is the image downloaded again? And how do **health probes** (regular checks on a container) decide whether it gets traffic or gets restarted? The everyday Pod commands are in [[k8s-contexts-namespaces-and-pods_en#2. Pod commands|III-C-02 Contexts and Pods §2]]; multi-container ordering is in [[k8s-init-and-sidecar-containers_en|III-C-07 Init Containers and Sidecars]].
 
 ## 1. Pod phases and debugging
 
 | Thing you see | What it is |
 |---|---|
-| `Pending`, `Running`, `Succeeded`, `Failed`, `Unknown` | Pod **phases**. `Running` does not imply readiness. |
-| `CrashLoopBackOff`, `ImagePullBackOff` | Displayed waiting/backoff **reasons** of a container |
-| `OOMKilled` | A container **termination reason** (memory limit, see [[k8s-resources-and-autoscaling_en#1. Requests and limits\|III-C-09 Resources §1]]), not a Pod phase |
+| `Pending`, `Running`, `Succeeded`, `Failed`, `Unknown` | The Pod's **phase**, its overall state. `Running` doesn't mean it's ready for traffic. |
+| `CrashLoopBackOff`, `ImagePullBackOff` | The **reason** a container is waiting: it keeps crashing, or its image can't be downloaded, so Kubernetes waits longer and longer between tries |
+| `OOMKilled` | The **reason a container was stopped**: it went over its memory limit (see [[k8s-resources-and-autoscaling_en#1. Requests and limits\|III-C-09 Resources §1]]), not a Pod phase |
 
-Start with `kubectl describe pod`, container logs, and `kubectl logs --previous`. The [Pod lifecycle reference](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/) describes the distinction between Pod phase and container state.
+When something's wrong, start with `kubectl describe pod`, the container logs and `kubectl logs --previous` (the logs of the run that crashed). The [Pod lifecycle reference](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/) explains how a Pod's phase differs from each container's state.
 
 ## 2. Termination and grace period
 
-The default termination grace period is 30 seconds. The kubelet normally requests graceful shutdown, then forcibly stops remaining processes after the grace period. Lifecycle hooks consume time within that period.
+When a Pod is deleted, the **kubelet** (the Kubernetes agent on each machine) first asks its programs politely to stop. After the **grace period**, 30 seconds by default, it kills whatever is still running. Any shutdown hooks you set up have to finish within that same time.
 
 ```yaml
 apiVersion: v1
@@ -39,19 +39,19 @@ kubectl delete pod nginx-graceful
 kubectl delete pod mypod --force --grace-period=0
 ```
 
-Force deletion does not guarantee the process has stopped on its node.
+Force-deleting removes the Pod from the list, but doesn't promise the program has actually stopped on its machine.
 
 ## 3. Restart policies
 
 | Pod restart policy | Container behavior |
 |---|---|
-| `Always` | Restart after any exit; default and required for ordinary Deployment Pods |
-| `OnFailure` | Restart after a nonzero exit |
-| `Never` | Do not restart the terminated container |
+| `Always` | Restart whenever it stops; the default, and required for ordinary Deployment Pods |
+| `OnFailure` | Restart only if it stopped with an error (a nonzero exit code) |
+| `Never` | Never restart a container that stopped |
 
-- Jobs allow `OnFailure` or `Never`. With `Never`, the Job controller may still create replacement Pods.
-- A standalone Pod can use any of the three.
-- Native sidecars and newer per-container restart features are exceptions to a purely Pod-wide model.
+- Jobs allow `OnFailure` or `Never`. With `Never`, the Job may still start a new Pod in its place.
+- A Pod on its own can use any of the three.
+- Native sidecars and newer per-container restart settings are exceptions to the rule that one policy covers the whole Pod.
 
 See [Pod lifecycle](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/).
 
@@ -75,21 +75,21 @@ spec:
 
 | Policy | Behavior |
 |---|---|
-| `Always` | Resolve the image reference at each start; cached content can still be reused |
-| `IfNotPresent` | Pull only if the image is absent locally |
-| `Never` | Use local content only; fail if unavailable |
+| `Always` | Check with the registry at every start which image the name points to; parts already downloaded can still be reused |
+| `IfNotPresent` | Download only if the image isn't already on the machine |
+| `Never` | Only use what's already on the machine; fail if it isn't there |
 
-When omitted, `:latest` or no tag defaults to `Always`; another tag or a digest defaults to `IfNotPresent`. The default is set at object creation and does not automatically change when the image reference changes. See [container images](https://kubernetes.io/docs/concepts/containers/images/). How image names and tags are formed is in [[docker-images-and-dockerfiles_en#1. Image names|III-B-01 Docker Images §1]].
+If you don't set it, a `:latest` tag or no tag means `Always`, and any other tag or a digest means `IfNotPresent`. That default is fixed when the object is created; it doesn't change by itself if you later change the image name. See [container images](https://kubernetes.io/docs/concepts/containers/images/). How image names and tags are formed is in [[docker-images-and-dockerfiles_en#1. Image names|III-B-01 Docker Images §1]].
 
 ## 5. Health probes
 
-The kubelet performs probes for individual containers.
+The kubelet runs probes on each container separately. There are three kinds:
 
 | Probe | Failure response |
 |---|---|
-| Readiness | Marks the container unready; the Pod normally stops receiving Service traffic |
-| Liveness | Triggers container termination and restart according to its restart policy |
-| Startup | Gates readiness/liveness until startup succeeds; repeated failure triggers termination |
+| Readiness ("can you take visitors?") | Marks the container not ready; the Pod normally stops getting traffic from its Service |
+| Liveness ("are you still alive?") | Stops the container and restarts it, following the restart policy |
+| Startup ("have you finished starting?") | Holds off the other two probes until the app has started; if it keeps failing, the container is stopped |
 
 ```mermaid
 flowchart LR
@@ -101,9 +101,9 @@ flowchart LR
   L -->|yes| KILL
 ```
 
-Probe handlers include HTTP, TCP, exec commands, and gRPC. Readiness failure does not itself restart a container. See [probe configuration](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
+A probe can make a web request (HTTP), open a connection (TCP), run a command inside the container (exec) or make a gRPC call. A failing readiness probe never restarts a container by itself. See [probe configuration](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
 
-Container fragment for NGINX:
+Part of a container definition for NGINX:
 
 ```yaml
 ports:

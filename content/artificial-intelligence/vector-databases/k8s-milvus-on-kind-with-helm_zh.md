@@ -6,7 +6,7 @@ permalink: notes/kubernetes_and_docker/k8s_milvus_on_kind_with_helm_zh
 
 [[k8s-milvus-on-kind-with-helm_en|I-E-03 English]] · [[artificial-intelligence/vector-databases/index|I-E 向量数据库]] · [[kubernetes-and-docker-overview_zh|III-C-01 Kubernetes 与 Docker 总览]]
 
-一个完整示例：在一台机器上创建多节点的 kind 集群，审阅 values 之后，从固定版本的 Helm chart 安装 Milvus 向量数据库。Helm 本身（chart、release、values）的讲解见 [[helm-overview_zh|III-D-01 Helm 笔记]]；chart 创建的 PVC 见 [[k8s-volumes-and-persistent-storage_zh|III-C-13 卷与持久存储]]。使用这个服务器的 Python 示例见 [[milvus-labs_zh|I-E-01 Milvus 实验]]。
+这一篇是一个从头到尾的完整示例。**kind**（“Kubernetes in Docker”）在一台机器上运行一个小型 Kubernetes 集群，办法是把每个 Docker 容器假装成一台单独的电脑。你会创建一个有好几个“节点”的这种集群，然后用 Kubernetes 的软件包安装工具 **Helm** 把 Milvus 向量数据库装进去。安装之前，你会把软件包固定在一个确切的版本，并先读一遍它的设置。Helm 本身（chart、release、values）的讲解见 [[helm-overview_zh|III-D-01 Helm 笔记]]。这个软件包创建的存储申请（PVC）见 [[k8s-volumes-and-persistent-storage_zh|III-C-13 卷与持久存储]]。使用装好的服务器的 Python 示例见 [[milvus-labs_zh|I-E-01 Milvus 实验]]。
 
 ```mermaid
 flowchart LR
@@ -20,7 +20,7 @@ flowchart LR
 
 ## 1. 创建 kind 集群
 
-把下面的内容保存为 `kind-milvus.yaml`。这是 kind 的配置文件，不是给 `kubectl apply` 用的清单。
+把下面的内容保存为 `kind-milvus.yaml`。这是 kind 自己的设置文件，不要把它交给 `kubectl apply`。
 
 ```yaml
 kind: Cluster
@@ -40,11 +40,11 @@ kubectl get nodes
 kubectl get storageclass
 ```
 
-五个 worker 容器并不能提供五台机器的容量或故障隔离。请确保主机资源足够，并有一个适合 chart 中 PVC 的默认 StorageClass。参见 [kind 快速入门](https://kind.sigs.k8s.io/docs/user/quick-start/)。
+五个 worker 容器仍然共用一台机器。它们给不了你五台机器的能力，而且这台机器一坏，它们就一起坏。要确保这台机器有足够的内存、CPU 和磁盘，还有一个 chart 的 PVC 能用的默认 StorageClass（按需创建磁盘的规则）。参见 [kind 快速入门](https://kind.sigs.k8s.io/docs/user/quick-start/)。
 
 ### 1.1 可选：从另一台机器访问 API 服务器
 
-默认情况下，kind 的 API 服务器只监听回环地址，所以只有运行 kind 的那台机器上能用 `kubectl`。要从笔记本使用远程服务器上的集群，API 服务器必须监听笔记本能访问到的地址，而且它的证书必须包含这个地址。下面是另一份 `cluster.yaml`，用来替代 `kind-milvus.yaml`，而不是在它之外追加：
+**API 服务器**（API server）是集群的大门：`kubectl` 把每条命令都发给它。默认情况下，kind 的 API 服务器只监听回环地址（机器自己跟自己说话），所以只有在运行 kind 的那台机器上才能用 `kubectl`。要从你的笔记本控制远程服务器上的集群，API 服务器必须监听笔记本能访问到的地址，而且它的证书里必须列出这个地址。下面是另一份 `cluster.yaml`，用来代替 `kind-milvus.yaml`，而不是加到它里面：
 
 ```yaml
 kind: Cluster
@@ -72,12 +72,12 @@ nodes:
 kind create cluster --config cluster.yaml
 ```
 
-- `203.0.113.10` 是文档专用的示例地址；请换成服务器的实际地址。
-- `0.0.0.0` 让 API 服务器监听服务器上的所有网络接口。证书中的 SAN 并不提供路由或访问控制。只有确实需要远程访问 API 服务器时才使用这份配置；只在本地使用时，保留默认的回环配置。
+- `203.0.113.10` 是专门留给示例用的地址；请换成你服务器的真实地址。
+- `0.0.0.0` 让 API 服务器监听服务器上的每一个网络连接。把地址写进证书（它的 SAN）并不能控制谁能访问它。只有真的需要远程访问时才用这份配置；否则保留默认的、只在本机可用的设置。
 
 ## 2. 检查并固定 Helm chart 版本
 
-Milvus 的依赖和 Helm values 随 chart 版本而变化。这个实验的早期版本安装了未固定版本的 chart，并使用了这些覆盖配置：`cluster.enabled=true`、`etcd.replicaCount=3`、`pulsar.enabled=false`、`pulsarv3.enabled=false`、`kafka.enabled=true`、`kafka.replicaCount=3` 和 `minio.mode=distributed`，即启用 Kafka 并禁用两种 Pulsar。不要未经检查就跨版本照搬这些覆盖配置：当前文档使用 Woodpecker 作为默认消息队列，而且并不是所有 Milvus 部署都需要 Kafka。请按所选版本的 [Milvus Helm 安装指南](https://milvus.io/docs/install_cluster-helm.md) 操作。
+Milvus 依赖什么、它的 chart 接受哪些设置，每个 chart 版本都可能不一样。这个实验的早期版本装的是当时最新的 chart 版本，并改了这些设置：`cluster.enabled=true`、`etcd.replicaCount=3`、`pulsar.enabled=false`、`pulsarv3.enabled=false`、`kafka.enabled=true`、`kafka.replicaCount=3` 和 `minio.mode=distributed`，也就是打开 Kafka、关掉两种 Pulsar。不要不检查就把这些设置照搬到别的版本。现在的文档用 Woodpecker 作为默认的 **消息队列**（message queue，Milvus 各部分之间传消息用的服务），而且 Milvus 并不总是需要 Kafka。请按所选版本的 [Milvus Helm 安装指南](https://milvus.io/docs/install_cluster-helm.md) 操作。
 
 ```bash
 helm repo add milvus https://zilliztech.github.io/milvus-helm/
@@ -89,11 +89,11 @@ helm search repo milvus/milvus --versions
 helm show values milvus/milvus --version "$CHART_VERSION" > milvus-values.yaml
 ```
 
-审阅 `milvus-values.yaml`，包括集群模式、资源需求、持久化、etcd 副本数、对象存储和消息队列。如果选择 Kafka，请核对所选 chart 的确切 values 以及 Milvus 针对该队列的配置；历史上的 `kafka.replicaCount` 覆盖可能会被较新的 chart 忽略。
+安装之前，把 `milvus-values.yaml` 从头到尾读一遍。看看集群模式、它要多少 CPU 和内存、数据是否保存在磁盘上、etcd 运行几份、对象存储和消息队列。如果选 Kafka，要查清楚你这个 chart 版本用的确切设置，以及 Milvus 针对这个队列的设置。较新的 chart 可能会悄悄忽略旧的 `kafka.replicaCount` 设置。
 
 ## 3. 渲染并安装
 
-先渲染再安装：
+先让 Helm 把它会创建的东西原原本本地给你看一遍（渲染），什么都不安装：
 
 ```bash
 helm template my-milvus milvus/milvus \
@@ -110,7 +110,7 @@ kubectl -n milvus get pods,pvc
 helm status my-milvus -n milvus
 ```
 
-以后要应用修改过的 values 时，用相同的 chart、版本、命名空间和 values 文件运行 `helm upgrade --install`。它会升级这个 release；如果 release 还不存在，就安装它（[[helm-install-and-upgrade_zh|III-D-07 Helm 安装与升级]]）：
+以后要应用改过的设置时，用同样的 chart、版本、命名空间和 values 文件运行 `helm upgrade --install`。它会更新这次安装；如果还没装，就装上（[[helm-install-and-upgrade_zh|III-D-07 Helm 安装与升级]]）：
 
 ```bash
 helm upgrade --install my-milvus milvus/milvus \
@@ -121,14 +121,14 @@ helm upgrade --install my-milvus milvus/milvus \
 
 ## 4. 连接、暂停与删除
 
-**连接。**Service 的名称取决于 chart 和 release。先列出 Service 找到 Milvus 代理（proxy），再转发它的客户端端口 `19530`；[[milvus-labs_zh|I-E-01 Milvus 实验]] 中的 Python 示例连接的就是 `http://localhost:19530`。把 PROXY_SERVICE 换成代理的 Service 名称：
+**连接。** Service 的名称取决于 chart，以及你给这次安装起的名字。先列出 Service，找到 Milvus 代理（proxy，客户端连的那一部分）。然后把它的端口 `19530` 转发到你的电脑上；[[milvus-labs_zh|I-E-01 Milvus 实验]] 中的 Python 示例连接的就是 `http://localhost:19530`。把 PROXY_SERVICE 换成代理的 Service 名称：
 
 ```bash
 kubectl get svc -n milvus
 kubectl port-forward svc/PROXY_SERVICE 19530:19530 -n milvus
 ```
 
-**暂停。**先记下当前的副本数，再把这个 release 的工作负载缩容到零。恢复时，把副本数扩回记下的值。缩容到零不是备份。
+**暂停。** 先记下每个部分正在运行几份，然后把它们全部缩到零。要恢复时，再扩回记下的数字。缩到零只是让它们停下来，不是备份。
 
 ```bash
 kubectl get deployment,statefulset -l app.kubernetes.io/instance=my-milvus -n milvus
@@ -140,7 +140,7 @@ kubectl scale deployment -l app.kubernetes.io/instance=my-milvus --replicas=0 -n
 kubectl scale statefulset -l app.kubernetes.io/instance=my-milvus --replicas=0 -n milvus
 ```
 
-**卸载。**卸载和暂停是两个不同的步骤：
+**卸载。** 删除这次安装和暂停是两个不同的步骤：
 
 ```bash
 helm uninstall my-milvus -n milvus
@@ -148,7 +148,7 @@ helm uninstall my-milvus -n milvus
 kubectl get pvc -l app.kubernetes.io/instance=my-milvus -n milvus
 ```
 
-**丢弃数据。**只有在确定要丢弃这个实验及其存储的数据时才执行：卸载之后，先按两种标签约定 `release=` 和 `app.kubernetes.io/instance=` 检查 PVC，再删除它们。删除 PVC 可能会连带删除后端的卷，取决于[[k8s-volumes-and-persistent-storage_zh#2. PersistentVolume、PersistentVolumeClaim 与 StorageClass|III-C-13 回收策略]]。
+**丢弃数据。** 只有你真的想删掉这个实验和里面存的所有东西时才做这一步。卸载之后，先按两种标签 `release=` 和 `app.kubernetes.io/instance=` 查看 PVC，再删除它们。删除 PVC 也可能连带删除它背后的磁盘，取决于[[k8s-volumes-and-persistent-storage_zh#2. PersistentVolume、PersistentVolumeClaim 与 StorageClass|III-C-13 回收策略]]。
 
 ```bash
 kubectl get pvc -l release=my-milvus -n milvus

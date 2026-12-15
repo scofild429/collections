@@ -5,9 +5,11 @@ permalink: notes/linux_handbook/linux_text_processing_en
 
 [[linux-text-processing_zh|VII-E-02 中文版]] · [[systems/linux-shell/index|VII-E Linux shell]] · [[linux-handbook-overview_en|VII-A-01 Linux Handbook]]
 
-Searching, sorting and de-duplicating text on the command line, replacing text across many files safely, and a `sed` quick reference. Finding files by name is in [[linux-file-management_en#1. Find files and check disk usage|VII-E-01 Files §1]]; sending output into files is in [[linux-shell-redirection-and-terminal_en#1. Redirection|VII-E-03 Redirection]].
+The command line is good at working through text files quickly. This page shows how to search, sort and remove duplicate lines, how to replace a word across many files without surprises, and a short `sed` reference. To find files by name, see [[linux-file-management_en#1. Find files and check disk usage|VII-E-01 Files §1]]. To save a command's output to a file, see [[linux-shell-redirection-and-terminal_en#1. Redirection|VII-E-03 Redirection]].
 
 ## 1. Search, sort and deduplicate
+
+Each line below is a separate example. The comment on the right says what it does:
 
 ```bash
 grep -n 'pattern' file.txt               # matches with line numbers
@@ -23,24 +25,26 @@ printf '%s\n' "$PATH" | tr ':' '\n'      # one PATH entry per line
 
 ## 2. Search and replace across files
 
-Preview, then replace:
+Look first, then change. The first command lists every line that would change, so you can check them before anything is touched:
 
 ```bash
 grep -rn --include='*.md' 'foo' .                              # 1. see what will change
 find . -type f -name '*.md' -exec sed -i 's/foo/bar/g' {} +   # 2. replace in place (GNU sed)
 ```
 
-Use `sed -i.bak …` to keep a backup copy of each file.
+To keep a backup of each file as it was, use `sed -i.bak …`.
 
 ## 3. sed quick reference
 
+`sed` reads text line by line and changes it as it goes. These are its most common commands:
+
 | Command | Action |
 |---|---|
-| `s/old/new/` | Substitute (first match per line; add `g` for all) |
+| `s/old/new/` | Replace the first match on each line; add `g` to replace every match |
 | `d` | Delete the line |
 | `p` | Print the line (use with `-n`) |
-| `a text` | Append a line after |
-| `i text` | Insert a line before |
+| `a text` | Add a line after it |
+| `i text` | Add a line before it |
 | `c text` | Replace the whole line |
 
 ```bash

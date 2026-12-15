@@ -6,7 +6,7 @@ permalink: notes/quantum_computation/quantum_teleportation_zh
 
 [[quantum-teleportation_en|II-B-05 English]] · [[computing/quantum-computing/index|II-B 量子计算]] · [[quantum-computation-overview_zh|II-B-01 量子计算]]
 
-Alice 利用一个共享的 Bell 对和两个经典比特，把一个未知的量子比特状态转移给 Bob。该协议用到 [[quantum-two-qubit-gates-and-entanglement_zh|II-B-04 双量子比特门与纠缠]] 中的 Bell 态和 CNOT，以及 [[quantum-single-qubit-gates-and-measurement_zh#1. Pauli 门|II-B-03 单量子比特门 §1]] 中的 Pauli 纠正操作。
+Alice 有一个量子比特，处于一个她自己也不知道的状态，她想让 Bob 最终得到一模一样的状态。她不能直接看一眼，因为一测量，状态就毁了。**量子隐形传态**（quantum teleportation）解决了这个问题。Alice 和 Bob 事先共享一对纠缠的量子比特（一个 Bell 对），然后 Alice 给 Bob 发两个普通的比特，比如打个电话告诉他。没有任何东西比光还快，也没有任何物质移动，移动的只是状态。这些步骤用到 [[quantum-two-qubit-gates-and-entanglement_zh|II-B-04 双量子比特门与纠缠]] 中的 Bell 态和 CNOT，以及 [[quantum-single-qubit-gates-and-measurement_zh#1. Pauli 门|II-B-03 单量子比特门 §1]] 中用来纠正的 Pauli 门。
 
 ```mermaid
 sequenceDiagram
@@ -27,7 +27,7 @@ $$
 |\psi\rangle_S=\alpha|0\rangle_S+\beta|1\rangle_S.
 $$
 
-Alice 和 Bob 还共享 $|\varphi^{00}\rangle_{AB}$：Alice 持有 $A$，Bob 持有 $B$。按量子比特顺序 $S,A,B$，联合态为
+Alice 和 Bob 还共享一个 Bell 对 $|\varphi^{00}\rangle_{AB}$：Alice 拿着量子比特 $A$，Bob 拿着量子比特 $B$。按 $S,A,B$ 的顺序，三个量子比特合起来的状态是
 
 $$
 \begin{aligned}
@@ -40,7 +40,7 @@ $$
 \end{aligned}
 $$
 
-| 量子比特 | 持有者 | 初始状态 |
+| 量子比特 | 谁拿着 | 开始时的状态 |
 |---|---|---|
 | $S$ | Alice | 未知的 $\lvert\psi\rangle$ |
 | $A$ | Alice | $\lvert\varphi^{00}\rangle_{AB}$ 的一半 |
@@ -48,7 +48,7 @@ $$
 
 ## 2. 在 Alice 的 Bell 基中展开
 
-把同一个态按 $S,A$ 的 Bell 基重新组合，得到
+到这里还什么都没发生，这还是同一个状态，只是换了一种写法。把 Alice 的两个量子比特 $S,A$ 按 Bell 态归类，得到
 
 $$
 \begin{aligned}
@@ -61,24 +61,24 @@ $$
 \end{aligned}
 $$
 
-前置因子是 $1/2$，因为 Bell 态本身已经归一化。每个 Bell 测量结果的概率都是 $1/4$。
+看看每一行里 Bob 的那部分：它已经是 $|\psi\rangle$，或者是作用了一个已知门的 $|\psi\rangle$。前面的数是 $1/2$，因为 Bell 态本身的大小已经是 1。四个 Bell 结果中，每一个出现的概率都是 $1/4$。
 
 ## 3. 测量与纠正
 
-1. Alice 在 Bell 基中测量 $S,A$，得到标签 $(i,j)$。
-2. Alice 把两个经典比特 $i,j$ 发送给 Bob。
-3. Bob 施加 $Z^iX^j$ 以恢复 $|\psi\rangle$。
+1. Alice 在 Bell 基中测量 $S,A$，得到一个结果 $(i,j)$。
+2. Alice 把两个普通比特 $i,j$ 发给 Bob。
+3. Bob 作用 $Z^iX^j$，就拿回了 $|\psi\rangle$。
 
-算符乘积从右往左作用：Bob 先施加 $X^j$，再施加 $Z^i$。
+挨在一起写的门是从右往左作用的，所以 Bob 先作用 $X^j$，再作用 $Z^i$。（一个门的 0 次方表示“什么都不做”。）
 
-| Alice 的结果 $(i,j)$ | 纠正前 Bob 的态 | Bob 的纠正操作 |
+| Alice 的结果 $(i,j)$ | 纠正前 Bob 的状态 | Bob 怎么纠正 |
 | --- | --- | --- |
 | $(0,0)$ | $\lvert\psi\rangle$ | $I$ |
 | $(0,1)$ | $X\lvert\psi\rangle$ | $X$ |
 | $(1,0)$ | $Z\lvert\psi\rangle$ | $Z$ |
 | $(1,1)$ | $XZ\lvert\psi\rangle$ | $ZX$ |
 
-Alice 实现 Bell 测量的方法是：先施加 $\operatorname{CNOT}_{S\to A}$，再对 $S$ 施加 $H$，然后在计算基中测量两个量子比特。$S$ 和 $A$ 上的结果分别是 $i$ 和 $j$。
+要做 Bell 测量，Alice 先作用 $\operatorname{CNOT}_{S\to A}$，再对 $S$ 作用 $H$，然后把两个量子比特都当作普通的 0/1 比特来测量。$S$ 给出 $i$，$A$ 给出 $j$。
 
 ## 4. 线路
 
@@ -89,4 +89,4 @@ A: ──────⊕─────measure Z → j
 B: ──────────────────────────X^j──Z^i── |ψ⟩
 ```
 
-这里 $A,B$ 初始处于共享的 Bell 态；Bob 的门取决于收到的经典比特。隐形传态消耗了这份纠缠，并且不会给 Alice 留下未知态的副本。基于线路的推导参见 [IBM Quantum Learning: Quantum teleportation](https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/entanglement-in-action/quantum-teleportation)。
+$A$ 和 $B$ 一开始是一对共享的 Bell 对，Bob 用哪些门取决于他收到的两个比特。隐形传态用掉了这份纠缠，Alice 手里也不会留下这个状态的副本。（量子物理不允许复制一个未知的状态。）用线路一步步推导的过程，参见 [IBM Quantum Learning: Quantum teleportation](https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/entanglement-in-action/quantum-teleportation)。

@@ -6,7 +6,7 @@ permalink: ai/llm_training/llm_grpo_zh
 
 [[llm-grpo_en|I-B-09 English]] · [[artificial-intelligence/llm-training/index|I-B LLM 训练]] · [[llm-training-overview_zh|I-B-01 LLM 训练总览]]
 
-GRPO（Group Relative Policy Optimization）在没有学习型 critic 的情况下微调语言模型：它对同一个 prompt 采样一组回答，再用每个回答相对于组内其他回答的表现来打分。本篇介绍组相对优势、目标函数，以及去掉 critic 改变了什么、没有改变什么。GRPO 是在 PPO 基础上的修改，PPO 见 [[llm-rl-fine-tuning-with-ppo_zh|I-B-08 用 PPO 对 LLM 做强化学习微调]]。
+**GRPO**（Group Relative Policy Optimization，组相对策略优化）靠打分来改进语言模型，但不用另外训练一个预测分数的模型（critic）。对每个 prompt，它让模型写出一组回答，给它们全部打分，再看每个回答和同组其他回答相比怎么样。这就像按全班成绩排名来给分。这一篇讲组相对的 **优势**（advantage，一个回答比平均好多少）、训练目标，以及去掉 critic 改变了什么、没有改变什么。GRPO 是 PPO 的一个变体，PPO 见 [[llm-rl-fine-tuning-with-ppo_zh|I-B-08 用 PPO 对 LLM 做强化学习微调]]。
 
 ```mermaid
 flowchart LR
@@ -23,18 +23,18 @@ flowchart LR
 
 ## 1. 组相对优势
 
-对**同一个 prompt** 生成 $G$ 个回答，给出标量奖励 $r_1,\ldots,r_G$，并用每个回答自己的奖励定义它的优势：
+对 **同一个 prompt** 生成 $G$ 个回答，给每个回答一个分数（奖励）$r_1,\ldots,r_G$。每个回答的优势，是它自己的分数减去这一组的平均分，再除以分数的分散程度（标准差）：
 
 $$
 \bar r=\frac1G\sum_i r_i,\qquad
 \hat A_i=\frac{r_i-\bar r}{\operatorname{std}(r_1,\ldots,r_G)+\varepsilon}.
 $$
 
-优势是每个回答各自的奖励减去均值，而不是奖励之和减去均值。分母中很小的稳定项 $\varepsilon$ 是实现上的选择；要说明采用哪种标准差约定，并处理方差为零的情况。如果一组的奖励全都相等，基于奖励的优势就都为零：这一组不提供任何相对偏好信号。奖励可以来自规则、验证器或学习得到的模型。
+优势用的是每个回答自己的分数减去平均分，而不是所有分数的总和减去平均分。分母里那个很小的 $\varepsilon$ 只是为了防止除以零，取多大由你决定。要说清楚你用哪种方法算标准差，并处理所有分数都相等的情况。这时每个优势都是零，所以这一组完全没告诉模型哪个回答更好。分数可以来自固定的规则、自动检查程序，或者一个训练出来的模型。
 
 ## 2. 目标函数
 
-最初的结果监督（outcome-supervised）GRPO 目标先在每个回答内部按回答长度对各 token 项取平均，再对各个回答取平均：
+在最初的 GRPO 里，每个回答在最后得到一个分数，训练目标先在每个回答的 token 上取平均，再在各个回答之间取平均：
 
 $$
 \mathcal J=\mathbb E\left[\frac1G\sum_{i=1}^G\frac1{|o_i|}
@@ -43,8 +43,8 @@ $$
 -\beta\hat D_{KL,i,t}\right)\right].
 $$
 
-其中 $o_i$ 是第 $i$ 个回答，$\rho_{i,t}$ 是它第 $t$ 个 token 上当前策略与旧策略的概率比率，与 [[llm-rl-fine-tuning-with-ppo_zh#4.2 TRPO|I-B-08 PPO]] 中相同。KL 项针对的是**参考策略**做正则化，参考策略在概念上不同于采样时的旧策略。在最初的表述中，参考 KL 是一个单独的正则项，并没有并入组内归一化。
+其中 $o_i$ 是第 $i$ 个回答，$\rho_{i,t}$ 比较的是：第 $t$ 个 token 在现在的模型下有多大可能，和在写出这个回答的那个模型下有多大可能，与 [[llm-rl-fine-tuning-with-ppo_zh#4.2 TRPO|I-B-08 PPO]] 中一样。截断（clip）让每次更新都很小。KL 项是一个惩罚，防止模型偏离一个固定的 **参考策略**（reference policy）太远。它和写出这些回答的旧模型是两回事。在最初的版本里，这个惩罚是单独的一项，并没有混进组内打分里。
 
 ## 3. 去掉 critic 改变了什么
 
-GRPO 用组相对奖励去掉了单独训练的价值估计器（critic），但并没有去掉对奖励的需要。去掉 critic 省下了它的开销，却增加了成组采样，也不能消除所有优化上的困难。后来的变体可能改变归一化方式或 KL 的处理方式，所以比较结果时要说明是哪种变体。参见 [DeepSeekMath](https://arxiv.org/html/2402.03300v3)。
+GRPO 通过在每组内部比较回答，去掉了单独训练的分数预测器（critic）。但它仍然需要分数。去掉 critic 省下了训练它的开销，可是每个 prompt 都要写出一整组回答，这又多花了成本，而且常见的训练问题也不会全部消失。后来的版本可能会改变分数的归一化方式或 KL 惩罚的做法，所以比较结果时要说明你指的是哪个版本。参见 [DeepSeekMath](https://arxiv.org/html/2402.03300v3)。

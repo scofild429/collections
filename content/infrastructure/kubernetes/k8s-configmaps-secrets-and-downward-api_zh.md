@@ -6,11 +6,11 @@ permalink: notes/kubernetes_and_docker/k8s_configmaps_secrets_and_downward_api_z
 
 [[k8s-configmaps-secrets-and-downward-api_en|III-C-12 English]] · [[infrastructure/kubernetes/index|III-C Kubernetes]] · [[kubernetes-and-docker-overview_zh|III-C-01 Kubernetes 与 Docker 总览]]
 
-本篇说明怎样以环境变量或文件的形式把配置交给容器：ConfigMap 存放普通配置，Secret 存放机密配置，Downward API 提供 Pod 自身的元数据。还说明配置改变时正在运行的 Pod 会怎样。其他卷类型见 [[k8s-volumes-and-persistent-storage_zh|III-C-13 卷与持久存储]]。
+程序需要设置：数据库地址、一句问候语、一个密码。Kubernetes 让你把这些设置放在容器镜像外面，在容器启动时再交给它，可以作为 **环境变量**（程序能读到的带名字的值），也可以作为文件。这一篇讲存普通设置的 **ConfigMap**、存私密设置的 **Secret**，以及 **Downward API**，它告诉 Pod 一些关于自己的事，比如它自己的名字。还讲设置改变时，正在运行的 Pod 会怎样。其他卷类型见 [[k8s-volumes-and-persistent-storage_zh|III-C-13 卷与持久存储]]。
 
 ## 1. ConfigMap
 
-ConfigMap 存放非机密的配置。这个例子注入两个环境变量，并通过目录卷挂载一个 HTML 文件。
+ConfigMap 存放不需要保密的设置。这个例子传进去两个环境变量，并把一个 HTML 文件放进容器里的一个文件夹（把它作为卷 **挂载** 进去）。
 
 ```yaml
 apiVersion: v1
@@ -70,7 +70,7 @@ spec:
 
 ## 2. 用 subPath 只挂载一个文件
 
-第 1 节的目录挂载会遮住镜像中该目录下原有的文件。要只挂载一个文件、保留其他文件，把容器的 `volumeMounts` 换成：
+像第 1 节那样挂载到一个文件夹上，会把镜像里这个文件夹原有的文件都遮住。要只放一个文件、保留其他文件，把容器的 `volumeMounts` 换成：
 
 ```yaml
 volumeMounts:
@@ -80,29 +80,29 @@ volumeMounts:
     readOnly: true
 ```
 
-`subPath` 挂载收不到更新（第 4 节）。
+问题在于：`subPath` 挂载永远看不到之后的改动（第 4 节）。
 
 ## 3. Secret
 
-Secret 存放机密数据，同样可以通过环境变量或卷使用。它们是独立的 API 对象：使用 `secretKeyRef` 或 `secret` 卷来源。
+Secret 存放密码、密钥这类私密数据。和 ConfigMap 一样，它们可以作为环境变量或文件传进去。不过它们是另一种对象，所以要用 `secretKeyRef` 或 `secret` 卷来引用。
 
-Base64 编码不是加密；请配置合适的访问控制和静态加密。参见 [Secret](https://kubernetes.io/docs/concepts/configuration/secret/)。创建 TLS Secret 的例子见 [[k8s-ingress_zh#2. 前提条件|III-C-11 Ingress §2]]。
+Secret 用 **Base64** 存储，这只是把文字伪装一下，谁都能把它变回来。它不是加密。所以还要限制谁能读 Secret，并为存储的数据打开加密。参见 [Secret](https://kubernetes.io/docs/concepts/configuration/secret/)。创建 TLS Secret 的例子见 [[k8s-ingress_zh#2. 前提条件|III-C-11 Ingress §2]]。
 
 ## 4. ConfigMap 或 Secret 改变时
 
 | 使用方式 | ConfigMap/Secret 改变后的行为 |
 |---|---|
-| 环境变量 | 已有进程中的值不会改变；要替换 Pod 才能获得更新 |
-| 普通卷投射 | 更新最终会传播过来；应用必须重新读取或重新加载文件 |
-| `subPath` 挂载 | 收不到自动投射的更新 |
+| 环境变量 | 正在运行的程序保留旧值；要换掉 Pod 才能拿到新值 |
+| 普通卷（文件） | 文件过一小会儿就会更新；程序得重新读一遍 |
+| `subPath` 挂载 | 永远不会自己更新 |
 
 参见 [ConfigMap 的使用与更新](https://kubernetes.io/docs/concepts/configuration/configmap/)。
 
 ## 5. Downward API
 
-Downward API 把选定的 Pod 元数据和资源字段以环境变量或挂载文件的形式提供给容器。它不是收集另一个容器实时应用指标的通道。参见 [Downward API](https://kubernetes.io/docs/concepts/workloads/pods/downward-api/)。
+Downward API 以环境变量或文件的形式，告诉容器一些关于它自己所在 Pod 的事，比如名字、标签或内存上限。它不能用来读另一个容器里程序的实时数据。参见 [Downward API](https://kubernetes.io/docs/concepts/workloads/pods/downward-api/)。
 
-容器片段：
+容器定义的一部分：
 
 ```yaml
 env:

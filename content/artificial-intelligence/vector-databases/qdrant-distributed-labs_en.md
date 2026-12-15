@@ -5,9 +5,9 @@ permalink: ai/ai_engineering/qdrant_distributed_labs_en
 
 [[qdrant-distributed-labs_zh|I-E-02 中文版]] · [[artificial-intelligence/vector-databases/index|I-E Vector databases]] · [[ai-engineering-overview_en|I-C-01 AI Engineering Overview]]
 
-Hands-on labs for Qdrant in distributed mode: a three-node cluster with Docker Compose, adding and removing a node, and a five-pod StatefulSet on Kubernetes. How Qdrant compares with other systems is in [[vector-search-and-vector-databases_en#4. Choosing a vector search system|I-D-02 Choosing a vector search system]].
+These are hands-on exercises with the Qdrant vector database running on several machines at once (**distributed mode**). Each machine in the group is a **node**, and the group is a **cluster**. You'll build a three-node cluster with Docker Compose, add and remove a node, and run five copies on Kubernetes as a StatefulSet. How Qdrant compares with other systems is in [[vector-search-and-vector-databases_en#4. Choosing a vector search system|I-D-02 Choosing a vector search system]].
 
-These configurations are learning examples. The pinned Qdrant `1.16.3` image is kept for context; interoperability, readiness and resource needs have not been runtime-tested. Save each configuration in its own lab directory.
+These setups are for learning. The Qdrant `1.16.3` image version is kept as it was; I haven't tested whether the parts work together, how long they take to be ready or how much memory and CPU they need. Save each setup in its own folder.
 
 ## 1. Ports and peers
 
@@ -17,12 +17,12 @@ Each Qdrant container listens on three ports:
 |---|---|
 | `6333` | HTTP API |
 | `6334` | gRPC API |
-| `6335` | Peer communication between the nodes of a cluster |
+| `6335` | Nodes in the cluster talking to each other (each one is a **peer** of the others) |
 
-With `QDRANT__CLUSTER__ENABLED=true`, a node starts in distributed mode. Two command-line flags place it in a cluster:
+With `QDRANT__CLUSTER__ENABLED=true`, a node starts in distributed mode. Two command-line options put it in a cluster:
 
-- `--uri` is the node's own peer address, which the other nodes use to reach it.
-- `--bootstrap` names an existing peer to contact when joining. The first node starts without it.
+- `--uri` is the node's own address, which the other nodes use to reach it.
+- `--bootstrap` names a node that's already in the cluster, to contact when joining. The first node starts without it.
 
 ## 2. A three-node cluster with Docker Compose
 
@@ -37,7 +37,7 @@ flowchart LR
   N4 -.->|"bootstrap via :6335"| N1
 ```
 
-Save the following as `compose.yaml`, and start it with `docker compose -p qdrant up -d` so that the network used in section 2.1 is named `qdrant_default`.
+Save the following as `compose.yaml`, and start it with `docker compose -p qdrant up -d`. The `-p qdrant` makes Compose name the network `qdrant_default`, which section 2.1 needs.
 
 ```yaml
 services:
@@ -90,11 +90,11 @@ services:
 docker compose -p qdrant up -d
 ```
 
-**Host ports:** host ports `6334` and `6335` are mapped to the **HTTP** port of qdrant-2 and qdrant-3. They are not gRPC or peer endpoints, even though the numbers match those roles inside a container.
+**Watch the port numbers:** on your machine, ports `6334` and `6335` lead to the **HTTP** port of qdrant-2 and qdrant-3. They're not gRPC or peer ports, even though inside a container those numbers mean exactly that.
 
 ### 2.1 Add a fourth node
 
-Start the node on the same Compose network. The shell continuation characters are required:
+Start the new node on the same Compose network. Keep the backslashes at the ends of the lines; they join the lines into one command:
 
 ```bash
 mkdir -p storage-4
@@ -110,28 +110,28 @@ docker run -d \
 
 ## 3. Membership is not data placement
 
-Joining the cluster only establishes membership. Adding a peer neither replicates nor rebalances the shards of existing collections: configure collection replication, and move or replicate shards to the new peer as needed.
+Qdrant splits each collection's data into pieces called **shards** and can keep extra copies (**replicas**) of each one on other nodes. Joining the cluster only makes a node a member. It doesn't copy any existing shards to it or move any there. You have to set up replication for each collection and move or copy shards to the new node yourself.
 
 To remove a node:
 
-1. Migrate its shard replicas to other peers, or remove them safely.
-2. Verify that the remaining copies are complete.
-3. Remove the peer through the cluster API.
+1. Move its shard copies to other nodes, or remove them safely.
+2. Check that the copies left behind are complete.
+3. Remove the node through the cluster API.
 4. Stop the node.
-5. Delete its volume only when its data is no longer needed.
+5. Delete its storage only when you no longer need its data.
 
-Deleting a node's storage does not remove the node from the cluster.
+Deleting a node's storage doesn't remove the node from the cluster.
 
 Sources: [Qdrant distributed deployment](https://qdrant.tech/documentation/scaling/distributed_deployment/), [remove-peer API](https://api.qdrant.tech/v-1-14-x/api-reference/distributed/remove-peer).
 
 ## 4. A five-pod StatefulSet on Kubernetes
 
-This hand-written StatefulSet is an illustrative lab manifest. It needs a cluster, for example the kind cluster from [[k8s-milvus-on-kind-with-helm_en#1. Create a kind cluster|I-E-03 Create a kind cluster]], and a default StorageClass (or an explicit, compatible `storageClassName`) for the PVCs.
+A **StatefulSet** runs several pods that each keep their own name and their own disk. This hand-written one is a lab example, not a finished setup. It needs a Kubernetes cluster, for example the kind cluster from [[k8s-milvus-on-kind-with-helm_en#1. Create a kind cluster|I-E-03 Create a kind cluster]], and a default StorageClass (or a suitable `storageClassName` set by hand) for the PVCs.
 
-- `replicas: 5` counts pods, not copies of each data shard.
-- The headless Service publishes the pod addresses during bootstrap, including pods that are not ready yet (`publishNotReadyAddresses: true`). Each pod gets a stable DNS name such as `qdrant-1.qdrant-headless`.
-- The startup script starts pod `qdrant-0` as the initial peer; every other pod bootstraps from it.
-- A production rollout also needs suitable probes and resource settings.
+- `replicas: 5` means five pods, not five copies of each shard.
+- The **headless Service** lists every pod's address, even pods that aren't ready yet (`publishNotReadyAddresses: true`), so they can find each other while starting. Each pod gets a fixed DNS name such as `qdrant-1.qdrant-headless`.
+- The startup script starts pod `qdrant-0` as the first node; every other pod joins through it.
+- For real use, you'd also need health checks (probes) and CPU and memory limits.
 
 ```yaml
 apiVersion: v1
@@ -221,10 +221,10 @@ spec:
           storage: 10Gi
 ```
 
-To reach the HTTP API from the host:
+To reach the HTTP API from your machine:
 
 ```bash
 kubectl port-forward svc/qdrant-headless 6333:6333
 ```
 
-Port-forwarding this Service selects one pod; it does not balance a forwarded connection across all five pods.
+Port-forwarding to this Service picks one pod; it doesn't spread your connection across all five.

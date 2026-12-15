@@ -5,14 +5,14 @@ permalink: notes/hpc/hpc_parallel_file_systems_en
 
 [[hpc-parallel-file-systems_zh|II-A-08 中文版]] · [[computing/hpc/index|II-A HPC]] · [[hpc-overview_en|II-A-01 HPC Overview]]
 
-How HPC sites let thousands of processes read and write the same files at once, the storage tiers a site typically offers, and the four common systems: Lustre, IBM Storage Scale (GPFS), BeeGFS and CephFS. The drives underneath are described in [[hpc-storage-devices-hdd-ssd-nvme_en|II-A-07 Storage Devices]].
+On a computing cluster, thousands of programs may read and write the same files at the same moment. An ordinary file server can't keep up with that. This page explains how **parallel file systems** handle it, what kinds of storage space a computing center usually offers, and how the four common systems compare: Lustre, IBM Storage Scale (GPFS), BeeGFS and CephFS. The drives underneath are described in [[hpc-storage-devices-hdd-ssd-nvme_en|II-A-07 Storage Devices]].
 
 ## 1. Why parallel filesystems exist
 
-A single NFS server becomes a bottleneck when thousands of processes read and write at once. Parallel filesystems solve this with two ideas:
+NFS is the usual way to share files from one server over a network. When thousands of programs read and write at once, that one server becomes the bottleneck, like a single checkout in a busy supermarket. Parallel file systems fix this with two ideas:
 
-1. **Separate metadata from data.** Metadata (names, directories, permissions, file layout) is handled by metadata servers; file contents live on many storage servers.
-2. **Stripe files across servers.** One large file is split into chunks on many storage targets, so many clients, or one client with many streams, use the aggregate bandwidth of all of them.
+1. **Keep the file details apart from the file contents.** Details such as names, folders, permissions and where each piece is stored are called **metadata**. Metadata servers look after them, while the file contents live on many separate storage servers.
+2. **Spread each file over many servers (striping).** A big file is cut into chunks stored on many storage targets. Many computers, or one computer reading in many streams at once, can then use the combined speed of all of them.
 
 ```mermaid
 flowchart LR
@@ -24,18 +24,20 @@ flowchart LR
 
 ## 2. Typical storage tiers at an HPC site
 
+A computing center usually offers several kinds of space, each with different rules:
+
 | Tier | Purpose | Typical properties |
 |---|---|---|
-| Home | Source code, configs, small files | Small quota, backed up, often NFS |
-| Project / work | Shared group data | Larger quota, maybe backed up |
-| Scratch | Running jobs' I/O | Fastest parallel filesystem, not backed up, old files purged |
-| Archive | Long-term retention | Tape or object storage, slow to recall |
+| Home | Source code, settings, small files | Small space limit, backed up, often NFS |
+| Project / work | Data a group shares | More space, sometimes backed up |
+| Scratch | Reading and writing by running jobs | The fastest parallel file system. Not backed up, and old files are deleted automatically |
+| Archive | Keeping data for years | Tape or object storage, slow to get data back |
 
-Which filesystem serves which tier is a site decision.
+Each center decides which file system serves which kind of space.
 
 ## 3. Lustre
 
-Lustre (not "Luster") is the most widely used open-source parallel filesystem on large supercomputers. It gives clients a normal POSIX filesystem view. Its components:
+Lustre (not "Luster") is the most widely used free, open-source parallel file system on large supercomputers. To the computers using it, it looks like a normal file system (a POSIX file system). It has three kinds of servers, each with its own storage (its "target"):
 
 | Service | Target (storage) | Role |
 |---|---|---|
@@ -43,11 +45,11 @@ Lustre (not "Luster") is the most widely used open-source parallel filesystem on
 | MDS — metadata server | MDT | Namespace: directories, names, permissions, file layouts |
 | OSS — object storage server | OST | File contents, striped across OSTs |
 
-- **Scaling metadata**: *DNE* (Distributed Namespace) spreads directories over several MDTs.
-- **Small files**: *Data-on-MDT* (DoM) can keep the first part of a file on the MDT, so the separation of data and metadata is not absolute.
-- Servers run in the kernel on ldiskfs (ext4-based) or ZFS backends, tightly tied to specific kernel versions. Powerful, but operationally demanding.
+- **More metadata capacity**: *DNE* (Distributed Namespace) spreads folders over several MDTs.
+- **Small files**: *Data-on-MDT* (DoM) can keep the start of a file on the MDT, so data and metadata aren't always completely apart.
+- The servers run inside the Linux kernel and store their data with ldiskfs (based on ext4) or ZFS. They're tied closely to particular kernel versions. Lustre is powerful, but hard work to run.
 
-Useful client commands:
+Useful commands on a computer that uses Lustre:
 
 ```bash
 lfs df -h                          # capacity of every MDT and OST
@@ -55,36 +57,38 @@ lfs getstripe file                 # how a file is striped
 lfs setstripe -c 8 -S 4M dir/      # new files in dir/: 8 OSTs, 4 MiB stripes
 ```
 
-Wider striping helps large files accessed in parallel; it hurts many small files. See [Lustre architecture](https://wiki.lustre.org/Lustre_Architecture_for_Admins).
+Spreading a file over more OSTs helps big files that many programs read at once. It hurts when you have lots of small files. See [Lustre architecture](https://wiki.lustre.org/Lustre_Architecture_for_Admins).
 
 ## 4. IBM Storage Scale (GPFS)
 
-A commercial parallel filesystem widely used in HPC and enterprise. Unlike Lustre it has **no dedicated metadata server**: metadata is distributed across the nodes, and each file's metadata is coordinated by a node currently using it. It stripes data across all disks and offers policy-driven tiering (e.g. to tape).
+Storage Scale is a paid parallel file system, common both in HPC and in large companies. Unlike Lustre, it has **no separate metadata server**. Metadata is spread across the servers, and a computer currently using a file looks after that file's metadata. It stripes data across all disks and can move files between kinds of storage (for example to tape) by rules you set.
 
 ## 5. BeeGFS
 
-BeeGFS uses the same split into **management**, **metadata**, and **storage** services plus a **client**, and stripes files across storage targets. See [BeeGFS architecture](https://doc.beegfs.io/latest/architecture/overview.html).
+BeeGFS splits the work the same way, into **management**, **metadata** and **storage** services plus a **client** on each computer that uses it. It also stripes files across storage targets. See [BeeGFS architecture](https://doc.beegfs.io/latest/architecture/overview.html).
 
-It is often called "easier than Lustre" because its servers are ordinary **user-space daemons** running on top of standard local filesystems (ext4, XFS, ZFS); only the client is a kernel module. That makes installation and upgrades simpler. "Easy" still depends on scale and on how high availability is handled.
+People often call it "easier than Lustre". Its servers are ordinary programs running in the background (**user-space daemons**) on top of normal file systems (ext4, XFS, ZFS), and only the client is part of the kernel (a kernel module). That makes installing and upgrading simpler. How easy it really is still depends on its size and on how you keep it running when a server fails (high availability).
 
 ## 6. Ceph and CephFS
 
-Ceph is a general-purpose distributed storage system built on **RADOS** (a reliable object store). It provides three interfaces on top of RADOS: object (**RGW**, S3-compatible), block (**RBD**), and filesystem (**CephFS**). See [Ceph architecture](https://docs.ceph.com/en/latest/architecture/).
+Ceph is a general storage system that spreads data across many servers. Its base is **RADOS**, a reliable store for **objects** (chunks of data with a name). On top of RADOS it offers three ways in: object storage (**RGW**, which works like Amazon S3), virtual disks (**RBD**, block storage) and a shared file system (**CephFS**). See [Ceph architecture](https://docs.ceph.com/en/latest/architecture/).
 
 | Component | Role |
 |---|---|
-| OSD | Stores objects on one disk; handles replication/erasure coding and recovery |
-| MON | Keeps the cluster map (quorum) |
-| MGR | Monitoring and management modules |
-| MDS | CephFS only: coordinates the namespace and caches metadata |
+| OSD | Stores objects on one disk. Keeps the extra copies (replication) or repair data (erasure coding), and rebuilds data after a failure |
+| MON | Keeps the master map of the cluster; several MONs must agree (a quorum) |
+| MGR | Monitoring and management add-ons |
+| MDS | CephFS only: keeps track of folders and file names, and caches metadata |
 
-- Both CephFS metadata and file data are stored as objects in **RADOS pools**; the MDS daemons manage metadata but don't own separate disks.
-- **CRUSH** rules map each pool's data to OSDs and failure domains. Nothing puts metadata on SSD automatically, but you can give the metadata pool a rule that selects SSD/NVMe OSDs; Ceph recommends fast storage for it. See [creating a CephFS filesystem](https://docs.ceph.com/en/latest/cephfs/createfs/) and [CRUSH maps](https://docs.ceph.com/en/latest/rados/operations/crush-map/).
-- Strengths: self-healing, flexible replication/erasure coding, one cluster serving object, block, and file. It is chosen more for flexibility and resilience than for maximum streaming bandwidth. Some HPC sites use CephFS for home or project space; scratch is more often Lustre, Storage Scale, or BeeGFS.
+- In CephFS, both the metadata and the file contents are stored as objects in **RADOS pools** (named groups of objects). The MDS servers manage metadata, but they don't have disks of their own.
+- **CRUSH** rules decide which OSDs hold each pool's data, and keep copies apart so one failure (a disk, a server, a rack) can't take out all of them. Ceph doesn't put metadata on SSDs by itself. You can give the metadata pool a rule that picks SSD or NVMe OSDs, and Ceph recommends fast storage for it. See [creating a CephFS filesystem](https://docs.ceph.com/en/latest/cephfs/createfs/) and [CRUSH maps](https://docs.ceph.com/en/latest/rados/operations/crush-map/).
+- Strengths: it repairs itself, offers flexible ways to protect data and serves object, block and file storage from one cluster. People choose it more for flexibility and resilience than for top streaming speed. Some computing centers use CephFS for home or project space. Scratch space more often runs on Lustre, Storage Scale or BeeGFS.
 
-The Ceph notes cover all of this in depth, starting from [[ceph-overview_en|III-E-01 Ceph Overview]]: the daemons, pools and placement groups, CephFS subvolumes and mounting, and Ceph CSI on Kubernetes.
+The Ceph notes cover all of this in depth, starting from [[ceph-overview_en|III-E-01 Ceph Overview]]: the services, pools and placement groups, CephFS subvolumes and mounting, and using Ceph from Kubernetes (Ceph CSI).
 
 ## 7. Comparison
+
+"Kernel space" means the server software runs inside the operating system's core; "user space" means it runs as an ordinary program.
 
 | | Lustre | Storage Scale (GPFS) | BeeGFS | CephFS | NFS |
 |---|---|---|---|---|---|

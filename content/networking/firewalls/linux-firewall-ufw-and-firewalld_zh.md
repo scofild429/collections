@@ -6,7 +6,7 @@ permalink: notes/linux_handbook/linux_firewall_ufw_and_firewalld_zh
 
 [[linux-firewall-ufw-and-firewalld_en|IV-H-02 English]] · [[networking/firewalls/index|IV-H 防火墙]] · [[linux-handbook-overview_zh|VII-A-01 Linux 手册]]
 
-这一篇讲怎样用 Linux 机器自带的防火墙开放和关闭端口：UFW（Ubuntu 默认的）或 firewalld（它把连接分进不同的 **区域**，zone）。它还解释为什么 Docker 打开的端口会从 UFW 旁边溜过去，以及停止一个服务和禁用一个服务有什么不同。防火墙和 DMZ 在网络中的作用见 [[firewalls-and-dmz_zh|IV-H-01 防火墙与 DMZ]]。
+这一篇讲怎样用 Linux 机器自带的防火墙开放和关闭端口：UFW（Ubuntu 默认的）或 firewalld（它把连接分进不同的 **区域**，zone）。它还解释为什么 Docker 打开的端口会绕过 UFW，以及停止一个服务和禁用一个服务有什么不同。防火墙和 DMZ 在网络中的作用见 [[firewalls-and-dmz_zh|IV-H-01 防火墙与 DMZ]]。
 
 ## 1. 只用一个防火墙管理器
 

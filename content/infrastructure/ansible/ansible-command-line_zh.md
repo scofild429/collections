@@ -6,7 +6,7 @@ permalink: infra/ansible/ansible_command_line_zh
 
 [[ansible-command-line_en|III-A-13 English]] · [[infrastructure/ansible/index|III-A Ansible]] · [[ansible-overview_zh|III-A-01 Ansible 总览]]
 
-这一篇是一张速查表。它列出你每天会用到的 `ansible-playbook` 选项和其他 `ansible-*` 命令。它还给出推出任何变更时一套安全的步骤顺序，以及让项目不给你惊吓的好习惯。对应海报面板 P 和 Q。
+这一篇是一张速查表。它列出你每天会用到的 `ansible-playbook` 选项和其他 `ansible-*` 命令。它还给出推出变更时一套安全的步骤，以及让项目少出意外的好习惯。这一篇对应海报面板 P 和 Q。
 
 ![III-A-07 海报面板 P 和 Q：命令行速查与好习惯（英文）](ansible_summary_a3_page2.svg)
 
@@ -19,8 +19,8 @@ permalink: infra/ansible/ansible_command_line_zh
 | `-i inventory/hosts.yml` | 选择清单（[[ansible-inventory-and-connections_zh\|III-A-03 清单]]） |
 | `-l worker01`（`--limit`） | 只在这些机器或组上运行（[[ansible-inventory-and-connections_zh#2. 主机模式\|III-A-03 主机模式]]） |
 | `-t rdma` · `--skip-tags slow` | 运行或跳过带标签的任务 |
-| `-e key=value` · `-e @vars.yml` | extra 变量；它们胜过其他所有来源 |
-| `-C`（`--check`）· `-D`（`--diff`） | 什么都不改的演练；显示改动前后（[[ansible-play-execution-and-results_zh#7. 检查模式与 diff\|III-A-06 检查模式]]） |
+| `-e key=value` · `-e @vars.yml` | 额外变量（extra vars），优先级高于其他所有来源 |
+| `-C`（`--check`）· `-D`（`--diff`） | 什么都不改的演练；显示改动前后的差别（[[ansible-play-execution-and-results_zh#7. 检查模式与 diff\|III-A-06 检查模式]]） |
 | `--list-hosts` · `--list-tasks` | 显示会运行什么，什么都不改 |
 | `--step` · `--start-at-task "name"` | 每个任务前先问你；从指定的任务开始 |
 | `-b` · `-K` · `-u admin` · `-k` | 变成 root；询问 sudo 密码；以这个用户登录；询问 SSH 密码 |
@@ -36,7 +36,7 @@ permalink: infra/ansible/ansible_command_line_zh
 | `ansible-galaxy collection list` | 显示已安装的集合；还有 `install`、`role init`（[[ansible-collections_zh#5. 安装集合与角色\|III-A-12 安装]]） |
 | `ansible-doc FQCN` | 读模块或关键字的帮助（[[ansible-modules_zh#6. 用 ansible-doc 阅读模块文档\|III-A-05 ansible-doc]]） |
 | `ansible-vault …` | 处理加密的变量文件（[[ansible-variables-jinja2-and-vault_zh#5. 用 Ansible Vault 保护机密\|III-A-09 Vault]]） |
-| `ansible-console` · `ansible-pull` | 一个交互式的 Ansible 提示符；一台机器下载一个 Git 仓库并在自己身上运行它 |
+| `ansible-console` · `ansible-pull` | 一个交互式的 Ansible 提示符；让一台机器下载一个 Git 仓库，并在本机运行它 |
 
 ## 3. 每次变更的安全流程
 

@@ -40,7 +40,7 @@ permalink: vlan/vlan_networking_cheat_sheet_zh
 | **本征 VLAN（native VLAN）** | trunk 上不带标签的帧所属的 VLAN | [[vlan-tagging-and-switch-ports_zh#2. 交换机如何在 VLAN 内转发\|IV-G-03 VLAN 标签 §2]] |
 | **SVI** | 交换机虚拟接口（Switch Virtual Interface）：一台能路由的交换机在某个 VLAN 里的 IP 地址，通常就是网关 | [[connecting-two-subnets_zh#3. 连接两个子网的方案\|IV-G-04 连接子网 §3]] |
 | **直连（on-link）** | 目的地在你自己的某个子网里：不经网关，它的 MAC 从 ARP 得到 | [[multi-homed-route-selection_zh#2. 最长前缀匹配\|IV-C-02 路由选择 §2]] |
-| **最长前缀匹配** | Linux 用对得上的路由里最具体的那条 | [[multi-homed-route-selection_zh#2. 最长前缀匹配\|IV-C-02 路由选择 §2]] |
+| **最长前缀匹配** | Linux 在匹配的路由中选最具体的那一条 | [[multi-homed-route-selection_zh#2. 最长前缀匹配\|IV-C-02 路由选择 §2]] |
 | **DORA** | Discover、Offer、Request、Ack：DHCP 对话 | [[dhcp-exchange-relay-and-scopes_zh#2. DORA 交互\|IV-F-02 DHCP §2]] |
 | **作用域 / 地址池 / 保留** | 一个子网的 DHCP 设置 / 要分出去的地址范围 / 绑定到固定 IP 的 MAC | [[dhcp-exchange-relay-and-scopes_zh#5. 多台服务器、多个作用域和地址池\|IV-F-02 DHCP §5]]、[[dhcp-exchange-relay-and-scopes_zh#6. 保留地址\|IV-F-02 §6]] |
 | **DHCP 中继、`giaddr`** | 把 DHCP 广播转交给别处服务器的路由器；`giaddr` 告诉服务器请求来自哪个子网 | [[dhcp-exchange-relay-and-scopes_zh#4. 客户端如何找到正确的服务器和地址池\|IV-F-02 DHCP §4]] |

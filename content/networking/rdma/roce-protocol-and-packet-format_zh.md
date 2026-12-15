@@ -10,7 +10,7 @@ permalink: infra/rdma_and_roce/roce_protocol_and_packet_format_zh
 
 ## 1. 为什么会出现 RoCE
 
-InfiniBand 从一开始就是为超级计算（HPC）和 RDMA 设计的：延迟短、速度高、绕过操作系统核心（kernel bypass），CPU 也不用干多少活。
+InfiniBand 从一开始就是为超级计算（HPC）和 RDMA 设计的：延迟短、速度高、绕过操作系统核心（kernel bypass），CPU 负担也小。
 
 ```text
 Application → MPI / NCCL → RDMA Verbs → InfiniBand Transport → InfiniBand 网络与交换机 → 远端主机
@@ -18,7 +18,7 @@ Application → MPI / NCCL → RDMA Verbs → InfiniBand Transport → InfiniBan
 
 但 InfiniBand 是另一种独立的网络。用它就意味着要装 InfiniBand 网卡（host channel adapter，HCA）、InfiniBand 交换机、一整张 InfiniBand 网络和 InfiniBand 管理工具。
 
-而数据中心早就有以太网网卡和交换机、IP 路由、VLAN、QoS、ECMP、Leaf-Spine 布局、监控，以及一套练熟了的运维办法。所以很自然会问：**能不能保留 RDMA 这种快速的通信方式，但让它跑在以太网上？**RoCE 的回答是保留 RDMA 的上层，把底下的网络换掉：
+而数据中心早就有以太网网卡和交换机、IP 路由、VLAN、QoS、ECMP、Leaf-Spine 布局、监控，以及一套成熟的运维办法。所以很自然会问：**能不能保留 RDMA 这种快速的通信方式，但让它跑在以太网上？**RoCE 的回答是保留 RDMA 的上层，把底下的网络换掉：
 
 ```text
 InfiniBand：RDMA → IB Transport → IB 网络层 → IB Link
@@ -78,7 +78,7 @@ flowchart TB
 
 ### 2.4 每一部分来自哪里
 
-| 层 | 技术 | 来自哪里 | 在 RoCE 里干什么 |
+| 层 | 技术 | 来自哪里 | 在 RoCE 里的作用 |
 |---|---|---|---|
 | 应用 | NCCL、MPI…… | HPC / AI | 发起通信 |
 | 编程接口（API） | RDMA verbs | RDMA / IB | 交出 RDMA 操作 |
@@ -92,7 +92,7 @@ flowchart TB
 | 队列和缓冲区 | 交换芯片 | 以太网交换机 | 暂存 RoCE 包，决定它们什么时候走 |
 | 拥塞警告 | ECN | IP | 提早标出拥塞 |
 | RDMA 反馈 | CNP | RoCE 拥塞管理 | 把警告带回发送端 |
-| 速度控制 | DCQCN 等 | RoCE 圈子 | RNIC 放慢 |
+| 速度控制 | DCQCN 等 | RoCE 生态 | 让 RNIC 放慢发送 |
 | 紧急刹车 | PFC | 以太网（DCB） | 拥塞严重时暂停一个优先级 |
 | 布局 | Leaf-Spine | 数据中心设计 | 搭一张大网 |
 | 路由 | ECMP | IP | 把流量分散到各条路上 |
@@ -107,7 +107,7 @@ flowchart TB
 | InfiniBand | RDMA → IB Transport → IB 网络 / 链路 | 自己一套 InfiniBand 网卡、交换机、网络和管理 | 投递规则提供可靠性；每条链路只在对端有空位时才发（基于 credit 的流控） |
 | RoCEv1 | RDMA → IB Transport → Ethernet（EtherType `0x8915`） | 纯 RoCEv1 只能待在一个本地网络（二层）里 | RDMA 的投递规则；以太网这边可以用 PFC |
 | RoCEv2 | RDMA → IB Transport → UDP/IP → Ethernet | 可以经过 IPv4/IPv6 路由；适合路由式的 Leaf-Spine 网络 | RC 的可靠性在 RNIC 里；拥塞控制可以用 ECN / CNP / DCQCN |
-| iWARP | RDMAP → DDP → MPA → TCP → IP → Ethernet | 在 IP 和以太网上跑 RDMA 的另一条路 | TCP 提供可靠性和拥塞控制，网卡负责 RDMA 的活 |
+| iWARP | RDMAP → DDP → MPA → TCP → IP → Ethernet | 在 IP 和以太网上跑 RDMA 的另一条路 | TCP 提供可靠性和拥塞控制，网卡负责 RDMA 相关的工作 |
 
 iWARP 说明“以太网上的 RDMA”不只有 RoCE 一种。参考：[NVIDIA：RoCEv2](https://networking-docs.nvidia.com/winofdocumentation/55052000/rocev2)、[IETF RFC 5040：RDMA 协议（RDMAP）](https://www.rfc-editor.org/info/rfc5040/)。
 
@@ -125,7 +125,7 @@ RDMA → IB Transport → RoCEv1 → Ethernet
 Server → Leaf → Spine → Leaf → Server
 ```
 
-如果 RDMA 只能待在一个本地网络里，它就没法跟着数据中心一起长大。这就是 RoCEv2 出现的原因。
+如果 RDMA 只能待在一个本地网络里，它就没法随着数据中心一起扩展。这就是 RoCEv2 出现的原因。
 
 ## 5. RoCEv2：逐字段看数据包
 
@@ -195,7 +195,7 @@ Application → RDMA Transport（可靠性、顺序）→ UDP → IP
 
 **UDP 不可靠，不等于用 UDP 运的一切都不可靠。**对 RC 来说，编号、确认、重发和错误处理都由两端的 RDMA 投递层来做；NVIDIA 把 RoCEv2 描述为在 UDP 上运行 InfiniBand 的投递规则，这套规则自带从一端到另一端的可靠投递。就像寄挂号信：信封本身什么都不保证，但跟踪记录能保证。UC 和 UD 承诺得更少，所以 RC 的可靠性并不适用于所有 RDMA 流量。
 
-可靠也不意味着“丢包没有代价”。重试、超时和恢复都会增加延迟，重试用完后，操作或连接就会失败。某块 RNIC 应付丢包或乱序的本事有多大，取决于它是怎么做的。所以 RoCE 的部署要在丢包之前就把拥塞控制住，见 [[roce-congestion-control_zh|IV-L-05 RoCE 拥塞控制]]。
+可靠也不意味着“丢包没有代价”。重试、超时和恢复都会增加延迟，重试用完后，操作或连接就会失败。一块 RNIC 应付丢包或乱序的能力有多强，取决于它的实现。所以 RoCE 的部署要在丢包之前就把拥塞控制住，见 [[roce-congestion-control_zh|IV-L-05 RoCE 拥塞控制]]。
 
 ## 6. UDP 源端口：为 ECMP 提供熵
 
@@ -205,7 +205,7 @@ Leaf-Spine 网络用 ECMP（Equal-Cost Multi-Path，等价多路径）分散流�
 源 IP + 目的 IP + 源端口 + 目的端口 + IP 协议
 ```
 
-所有 RoCEv2 包的目的端口都是 4791，所以由 **源端口** 带一个本身没有含义的流标签。即使许多条 RDMA 流都在同样两台机器之间，网络也能把它们放到不同的路上，而不用去看 QP 或内存操作：
+所有 RoCEv2 包的目的端口都是 4791，所以由 **源端口** 携带一个本身没有含义的流标签。即使许多条 RDMA 流都在同样两台机器之间，网络也能把它们放到不同的路上，而不用去看 QP 或内存操作：
 
 ```text
 IP + UDP 头 → ECMP Hash → 选择 Spine

@@ -6,7 +6,7 @@ permalink: ceph/ceph_data_placement_zh
 
 [[ceph-data-placement_en|III-E-05 English]] · [[infrastructure/ceph/index|III-E Ceph]] · [[ceph-overview_zh|III-E-01 Ceph 总览]]
 
-不管你在 Ceph 里存的是文件、虚拟磁盘还是 S3 对象，它们都会被切成叫 **RADOS 对象** 的小块。每个对象都经过同一条链到达磁盘：**对象 → 池 → 归置组 → CRUSH → OSD → BlueStore → 磁盘**。**池**（pool）定规矩（存几份副本之类）。**归置组**（placement group，PG）是 Ceph 当作一个单位来管理的一捆对象。**CRUSH** 是决定一个 PG 放在哪些磁盘上的公式。**OSD** 是照看一块磁盘的程序。这一篇一步一步讲清楚。本篇对应 *Ceph at a glance* 海报的面板 ①、③、⑧，以及 *Ceph administration* 速查表的“Data path”条带。
+不管你在 Ceph 里存的是文件、虚拟磁盘还是 S3 对象，它们都会被切成叫 **RADOS 对象** 的小块。每个对象都经过同一条链到达磁盘：**对象 → 池 → 归置组 → CRUSH → OSD → BlueStore → 磁盘**。**池**（pool）定规矩（存几份副本之类）。**归置组**（placement group，PG）是 Ceph 当作一个单位来管理的一捆对象。**CRUSH** 是决定一个 PG 放在哪些磁盘上的公式。**OSD** 是照看一块磁盘的程序。这一篇一步一步讲清楚。这一篇对应 *Ceph at a glance* 海报的面板 ①、③、⑧，以及 *Ceph administration* 速查表的“Data path”条带。
 
 ![III-E-02 Ceph at a glance（英文）：面板 ① 数据路径与面板 ③ 副本与纠删码](ceph_structure.svg)
 
@@ -27,7 +27,7 @@ flowchart TD
 
 - 每种使用 Ceph 的方式看到的东西不一样：**CephFS** 看到卷 → 组 → 子卷 → 文件；**RBD** 看到镜像（虚拟机磁盘、Kubernetes 卷）；**RGW** 看到 S3 / Swift 存储桶和里面的对象。
 - 它们都会被切成 **RADOS 对象**，默认每个 4 MiB。对象是 Ceph 放置、复制、检查和修复的最小单位。它有一个名字，并且只属于一个池。
-- 名字：在 CephFS 里，`10000000abc.00000001` = `<文件 inode>.<分片>`（inode 是文件的编号）；在 RBD 里是 `rbd_data.<image-id>.<分片>`，只有写进东西之后才存在（镜像按需增长）。
+- 对象的名字：在 CephFS 里形如 `10000000abc.00000001`，也就是 `<文件 inode>.<分片>`（inode 是文件的编号）；在 RBD 里是 `rbd_data.<image-id>.<分片>`，只有写进数据之后才会存在（镜像按需增长）。
 - 对象按文件编号或镜像 ID 命名，而不是按路径，所以 **给文件改名不会搬动任何数据**。
 - RADOS 对象是一个逻辑上的块，不是磁盘上的某个物理位置。
 
@@ -40,7 +40,7 @@ flowchart TD
 - **`pg_num`**：PG 数量，由 PG 自动伸缩器调整；
 - 一个**应用**标签：`rbd`、`cephfs` 或 `rgw`。
 
-所有池共用全部 OSD；池并不把硬件分开。*Ceph Overview* 海报（第 04 节）在同样的六个 OSD 上并排画了四个示例池：`rgw.buckets.data`（RGW 数据池）、`rbd`（RBD 池）、`cephfs_metadata`（只能是副本池）和 `cephfs_data`，每个池都有自己的 PG（池 1 中的 PG 1.0、1.1 …，池 2 中的 PG 2.0 …，以此类推）、自己的 PG 数量、策略和 CRUSH 规则。创建和调整池：[[ceph-osd-pool-and-pg-administration_zh#2. 池、纠删码与配额|III-E-18 池相关命令]]。
+所有池共用全部 OSD；池并不把硬件分开。*Ceph Overview* 海报（第 04 节）在同样的六个 OSD 上并排画了四个示例池：`rgw.buckets.data`（RGW 数据池）、`rbd`（RBD 池）、`cephfs_metadata`（只能是副本池）和 `cephfs_data`，每个池都有自己的 PG（池 1 中的 PG 1.0、1.1 …，池 2 中的 PG 2.0 …，以此类推）、自己的 PG 数量、策略和 CRUSH 规则。创建和调整池的命令见 [[ceph-osd-pool-and-pg-administration_zh#2. 池、纠删码与配额|III-E-18 池相关命令]]。
 
 ## 4. 归置组
 
@@ -49,7 +49,7 @@ flowchart TD
 - **商定内容（peering）、修复、复制和检查，都是一个 PG 一个 PG 地做**，由 PG 的 **主 OSD** 带头。
 - 目标是每个 OSD 大约 100 个 PG。
 
-各样东西之间是多少对多少（海报上没有把它们画成箭头）：
+各部分之间是几对几的关系（海报上没有画成箭头）：
 
 | 关系 | 数量 |
 |---|---|
@@ -66,7 +66,7 @@ flowchart TD
 - 每个 OSD 是一个照看一块磁盘的程序，使用 BlueStore。OSD 程序负责复制、纠删码、peering、修复和检查。BlueStore（只管这一块磁盘）存储对象、它们的校验和与压缩。磁盘是机械硬盘、SSD 或 NVMe，以 4 KiB 为单位使用。所以 1 个 OSD = 1 块磁盘 + 1 个程序，一台机器运行很多个 OSD。
 - **位衰减**（bit rot，数据在磁盘上慢慢变坏）：BlueStore 发现它，RADOS 用另一份副本修好它。
 
-编辑规则、bucket 和设备类别：[[ceph-osd-pool-and-pg-administration_zh#4. CRUSH、均衡器与容量|III-E-18 CRUSH 相关命令]]。
+编辑规则、bucket 和设备类别的命令见 [[ceph-osd-pool-and-pg-administration_zh#4. CRUSH、均衡器与容量|III-E-18 CRUSH 相关命令]]。
 
 ## 6. 副本与纠删码
 
@@ -78,7 +78,7 @@ flowchart TD
 | 用掉的磁盘空间 | 3× | 1.5× = (k+m) / k |
 | 可以丢掉 | 2 份副本 | m = 2 块 |
 | 读写继续的条件 | 至少 min_size = 2 份副本 | 至少 min_size = k+1 = 5 块 |
-| 取舍 | 简单，修复快 | CPU 活更多，写得更慢 |
+| 取舍 | 简单，修复快 | CPU 负担更重，写得更慢 |
 | 典型用途 | RBD、元数据、小文件 | 大容量数据、归档、RGW |
 
 ## 7. 命名空间与归置组

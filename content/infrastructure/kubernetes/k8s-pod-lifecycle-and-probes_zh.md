@@ -90,7 +90,7 @@ kubelet 对每个容器分别运行探针。探针有三种：
 |---|---|
 | 就绪（readiness，“能接待客人了吗？”） | 把容器标记为未就绪；Pod 通常不再从它的 Service 收到流量 |
 | 存活（liveness，“你还活着吗？”） | 停掉容器，并按重启策略重启它 |
-| 启动（startup，“启动完了吗？”） | 在应用启动完成之前，先压着另外两种探针；如果一直失败，容器会被停掉 |
+| 启动（startup，“启动完了吗？”） | 在应用启动完成之前，先暂停另外两种探针；如果一直失败，容器会被停掉 |
 
 ```mermaid
 flowchart LR
@@ -104,7 +104,7 @@ flowchart LR
 
 探针可以发一个网页请求（HTTP）、打开一个连接（TCP）、在容器里运行一条命令（exec），或者发一个 gRPC 调用。就绪探针失败，本身永远不会让容器重启。参见 [探针配置](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/)。
 
-NGINX 容器定义的一部分：
+下面是 NGINX 容器定义的一部分：
 
 ```yaml
 ports:

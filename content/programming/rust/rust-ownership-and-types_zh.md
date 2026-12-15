@@ -25,7 +25,7 @@ fn main() {
 }
 ```
 
-`Copy` 会悄悄地复制，不用你开口。`Clone` 只有在你自己调用 `.clone()` 时才复制。你自己的类型满足条件时也可以有 `Copy`：它必须同时有 `Clone`，所有字段都必须是 `Copy`，而且不能有 `Drop`（自定义的清理代码）。参见 [Copy 文档](https://doc.rust-lang.org/std/marker/trait.Copy.html)。
+`Copy` 会自动复制，不需要你写任何代码。`Clone` 只有在你自己调用 `.clone()` 时才复制。你自己的类型满足条件时也可以有 `Copy`：它必须同时有 `Clone`，所有字段都必须是 `Copy`，而且不能有 `Drop`（自定义的清理代码）。参见 [Copy 文档](https://doc.rust-lang.org/std/marker/trait.Copy.html)。
 
 ## 2. 切片 [T] 与切片引用 &[T]
 
@@ -63,7 +63,7 @@ fn main() {
 | `&self` | 方法借用这个值来读它 |
 | `&mut self` | 方法借用这个值来改它 |
 
-`Self`（大写 S）是一个类型名，不是用来创建值的操作。你可以用 `Self { ... }` 构造一个结构体，或者把 `Self` 用作返回类型。`self`（小写 s）并不会“转换”什么，它只是调用方法的那个值，它会怎样取决于方法本身。对于有 `Copy` 的类型，调用一个 `self` 方法可能只是复制一下这个值。
+`Self`（大写 S）是一个类型名，不是用来创建值的操作。你可以用 `Self { ... }` 构造一个结构体，或者把 `Self` 用作返回类型。`self`（小写 s）并不会“转换”什么，它只是调用方法的那个值。这个值会怎样，取决于方法本身。对于有 `Copy` 的类型，调用一个 `self` 方法可能只是复制一下这个值。
 
 ```rust
 struct Counter {

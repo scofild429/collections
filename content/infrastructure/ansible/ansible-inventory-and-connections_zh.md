@@ -6,7 +6,7 @@ permalink: infra/ansible/ansible_inventory_and_connections_zh
 
 [[ansible-inventory-and-connections_en|III-A-03 English]] · [[infrastructure/ansible/index|III-A Ansible]] · [[ansible-overview_zh|III-A-01 Ansible 总览]]
 
-**清单**（inventory）是 Ansible 的通讯录。它说明 **要管理哪些机器**（**主机**，host）、它们属于哪些组，以及跟它们配套的变量。每个 play 的 `hosts:` 行和命令行上的每个 `--limit` 都是从清单里挑机器。这一篇讲清单文件、挑主机的模式、放在清单旁边的变量文件，以及 Ansible 接下来怎样连到每台机器。对应海报面板 B。
+**清单**（inventory）是 Ansible 的通讯录。它说明 **要管理哪些机器**（**主机**，host）、它们属于哪些组，以及跟它们配套的变量。每个 play 的 `hosts:` 行和命令行上的每个 `--limit` 都是从清单里挑机器。这一篇讲清单文件、挑主机的模式、放在清单旁边的变量文件，以及 Ansible 接下来怎样连到每台机器。这一篇对应海报面板 B。
 
 ![III-A-02 海报面板 B：清单、主机模式与连接变量（英文）](ansible_summary_a3_page1.svg)
 
@@ -77,13 +77,13 @@ Ansible **按名字** 读取清单旁边的文件：文件名必须和某个组�
 
 ## 5. 连接与传输
 
-Ansible 怎样连到一台机器，由它的 **连接插件**（connection plugin）决定。Linux 机器默认用 `ansible.builtin.ssh`：模块代码和参数经 SSH 传过去，结果（JSON 格式）也从同一条路传回来（面板 A）。还有别的插件（`local`、网络设备命令行、NETCONF、网页 API），很多网络模块在控制机上运行，从那里和设备通信。用 `ansible_connection` 变量或 `connection` 关键字来选插件（[[ansible-task-keywords-and-error-handling_zh#1.4 连接、权限与委派|III-A-08 连接相关关键字]]）。
+Ansible 怎样连到一台机器，由它的 **连接插件**（connection plugin）决定。Linux 机器默认用 `ansible.builtin.ssh`：模块代码和参数经 SSH 传过去，结果（JSON 格式）也从同一条路传回来（面板 A）。还有别的插件（`local`、网络设备命令行、NETCONF、网页 API）。很多网络模块在控制机上运行，从那里和设备通信。用 `ansible_connection` 变量或 `connection` 关键字来选插件（[[ansible-task-keywords-and-error-handling_zh#1.4 连接、权限与委派|III-A-08 连接相关关键字]]）。
 
 受管机器只需要 SSH 和 Python；你不用在上面装任何 Ansible 软件。让一台控制机能登录很多台其他机器的 SSH 密钥，以及它必须信任的主机密钥，在 [[ssh-key-mesh-for-ansible-and-hpc_zh|VI-D-03 用于 Ansible 与 HPC 的 SSH 密钥网]] 中配置。
 
 ## 6. SSH 文件传输
 
-远程命令也是 SSH 来跑的；复制文件只是它工作的一部分。对 `ansible.builtin.ssh` 来说，默认的复制方式是 `smart`：先试 SFTP，再试 SCP，最后直接通过 SSH 连接本身把文件送过去。所以“Ansible 先试 SFTP”是对的；“Ansible 总是用 SFTP”就不对了。
+远程命令也是通过 SSH 运行的；复制文件只是 SSH 工作的一部分。对 `ansible.builtin.ssh` 来说，默认的复制方式是 `smart`：先试 SFTP，再试 SCP，最后直接通过 SSH 连接本身把文件送过去。所以“Ansible 先试 SFTP”是对的；“Ansible 总是用 SFTP”就不对了。
 
 在 `ansible.cfg` 里明确选择 SFTP：
 

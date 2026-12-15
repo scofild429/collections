@@ -27,7 +27,7 @@ permalink: network/linux_network_troubleshooting_zh
 | 路径 | `traceroute 目标IP`、`tracepath 目标IP` | 沿路路由器的大致清单；`tracepath` 还能帮你找出这条路允许的最大包大小（路径 MTU） | [[ip-forwarding-hop-by-hop_zh#3. TTL 与 ICMP 超时\|IV-C-06 IP 逐跳转发 §3]] |
 | 服务 | `sudo ss -ltnp`（在服务器上运行） | 哪些程序在监听哪些 TCP 端口 | [[network-building-blocks_zh#4. 端口、TCP 与 UDP\|IV-A-02 基本组成 §4]] |
 
-MTU（Maximum Transmission Unit，最大传输单元）是一条链路能承载的最大的包。现在只需要知道：不管多大的数据，并不总能装进一个包走完整条路。
+MTU（Maximum Transmission Unit，最大传输单元）是一条链路能承载的最大的包。现在只需要知道：并不是任意大小的数据都能装进一个包，走完整条路。
 
 不是每个 Linux 系统都有 `resolvectl`；没有 systemd-resolved 时，查看那个系统的网络设置工具和 `/etc/resolv.conf`。`traceroute`、`tracepath` 和 `dig` 可能需要另外安装。
 
@@ -65,7 +65,7 @@ ip route get 8.8.8.8
 8.8.8.8 via 192.168.1.1 dev wlan0 src 192.168.1.100
 ```
 
-第一条直接送达；第二条 `via` 网关。给 `ip route get` 的要是一个真实的 IP 地址，不是名字。
+第一条直接送达；第二条经过（`via`）网关。`ip route get` 后面要写一个真实的 IP 地址，不能写名字。
 
 最后，`ip neigh` 列出网关的 MAC 和这条记录的状态；状态怎么读，见[[arp-and-neighbor-table_zh#4. 读懂邻居表|IV-C-03 ARP 第 4 节]]。
 
@@ -81,7 +81,7 @@ flowchart TD
 |---|---|---|
 | 1. 接口 | `ip link`，网线用 `ethtool IFACE`，Wi-Fi 状态 | 接口打开了吗？插着网线或连上 Wi-Fi 了吗？ |
 | 2. 地址和前缀 | `ip -4 addr` | 预期的地址在吗？前缀对吗？ |
-| 3. 路由 | `ip rule show`、`ip route`、`ip route get 目标IP` | 有没有对得上的路由，接口和下一跳符合预期吗？ |
+| 3. 路由 | `ip rule show`、`ip route`、`ip route get 目标IP` | 有没有匹配的路由？接口和下一跳符合预期吗？ |
 | 4. 路上的下一台设备 | `ip neigh`；需要时 `ping -c 3 网关IP` | 能找到网关的 MAC 吗？它回答吗？目的地在本地时，改查那台设备 |
 | 5. 通往远方 IP 的路 | `ping -c 3 8.8.8.8`、`traceroute` 或 `tracepath` | 问题是不是出在本地网络之外？ |
 | 6. 查名字 | `getent ahosts 名称`、`dig 名称`，有的话再用 `resolvectl query 名称` | 名字能变成地址吗？DNS 服务器连得上吗？ |

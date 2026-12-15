@@ -5,7 +5,7 @@ unlisted: true
 
 [[cpu-architecture-overview_en|VII-I-01 English]] · [[systems/cpu-architecture/index|VII-I CPU 架构]]
 
-在一台 Intel Core i7 的 64 位 Ubuntu 上运行 `dpkg --print-architecture`，它回答 `amd64`，好像处理器是 AMD 做的。这没有错：这个名字说的是软件按哪套 **指令集**（instruction set）构建，不是芯片由谁生产。这一篇解释这个回答，讲清程序和处理器之间有哪几层，以及“32 位”和“64 位”到底指什么。这个主题的其他笔记讲各个工具怎样称呼架构、CPU 扩展指令多了什么、一个二进制程序什么时候能运行、怎样为别的 CPU 构建程序，以及 GPU 在哪里起作用。
+在一台 Intel Core i7 的 64 位 Ubuntu 上运行 `dpkg --print-architecture`，它输出 `amd64`，好像处理器是 AMD 生产的。这没有错：这个名字说的是软件按哪套 **指令集**（instruction set）构建，而不是芯片由谁生产。这一篇解释这个结果，讲清程序和处理器之间有哪几层，以及“32 位”和“64 位”到底指什么。这个主题的其他笔记讲各个工具怎样称呼架构、CPU 扩展指令增加了什么、一个二进制程序什么时候能运行、怎样为别的 CPU 构建程序，以及 GPU 在哪里起作用。
 
 ## 1. 为什么 Intel i7 显示 amd64
 
@@ -17,9 +17,9 @@ uname -m                    # x86_64
 lscpu                       # CPU 型号、厂商和功能
 ```
 
-这是对的。`amd64` 是 Debian 和 Ubuntu 给 **软件包架构**（package architecture）起的名字，不是 CPU 厂商。x86 的 64 位扩展是 AMD 开发的，它照样能运行以前的 x86 程序（向后兼容）。后来 Intel 也做了一套兼容的架构，叫 **Intel 64**。
+这是对的。`amd64` 是 Debian 和 Ubuntu 给 **软件包架构**（package architecture）起的名字，不是 CPU 厂商。x86 的 64 位扩展是 AMD 开发的，它仍然能运行以前的 x86 程序（向后兼容）。后来 Intel 也推出了一套兼容的架构，叫 **Intel 64**。
 
-**在平常下载软件的场合，`amd64`、`x86_64` 和 `x64` 说的是同一种 64 位 x86 架构。** `arm64` 和 `aarch64` 都是 64 位 ARM 架构。各个工具怎么写这些名字，见 [[cpu-architecture-names_zh#2. 各个工具里的名字|VII-I-02 架构名称 第 2 节]]。
+**在平常下载软件的场合，`amd64`、`x86_64` 和 `x64` 说的是同一种 64 位 x86 架构。** `arm64` 和 `aarch64` 都是 64 位 ARM 架构。各个工具怎样写这些名字，见 [[cpu-architecture-names_zh#2. 各个工具里的名字|VII-I-02 架构名称 第 2 节]]。
 
 ### 1.1 来历
 
@@ -32,11 +32,11 @@ lscpu                       # CPU 型号、厂商和功能
 | 2004 | Intel 推出兼容的 64 位 x86 处理器。 |
 
 > [!warning] IA-64 不是 AMD64
-> IA-64（Itanium）既不是 AMD64，也不是 Intel 64。别把这两个名字弄混。
+> IA-64（Itanium）既不是 AMD64，也不是 Intel 64。不要把这些名字弄混。
 
 ## 2. 程序和芯片之间的几层
 
-从你写的程序到实际的处理器，中间隔着好几层。每一层回答一个不同的问题，只有每一层都对得上，程序才能运行：
+从你写的程序到实际的处理器，中间隔着好几层。每一层回答一个不同的问题，只有每一层都匹配，程序才能运行：
 
 ```mermaid
 flowchart TD
@@ -59,13 +59,13 @@ flowchart TD
 | 操作系统 | 内核和系统软件 | Ubuntu、Rocky Linux、Windows、macOS |
 | 软件平台 | 操作系统加上架构 | linux/amd64、linux/arm64 |
 
-**指令集架构**（instruction set architecture，ISA）规定处理器运行 *哪些* 指令、这些指令怎样表现。可以把它想成芯片说的一门语言。**微架构**（microarchitecture）规定某一款处理器 *怎样* 做到这些：它的流水线、缓存、执行单元和分支预测。两个人可以说同一门语言，但口音和语速不同；两块芯片也可以运行同一套 ISA，但微架构不同。
+**指令集架构**（instruction set architecture，ISA）规定处理器运行 *哪些* 指令、这些指令怎样表现。可以把它想成芯片使用的一门语言。**微架构**（microarchitecture）规定某一款处理器 *怎样* 做到这些：它的流水线、缓存、执行单元和分支预测。两个人可以说同一门语言，但口音和语速不同；两块芯片也可以运行同一套 ISA，但微架构不同。
 
 实现了兼容 ISA 的处理器可以运行同样的二进制程序，前提是程序需要的扩展指令（[[cpu-instruction-set-extensions_zh|VII-I-03 CPU 扩展指令]]）和软件接口（[[binary-compatibility-and-abi_zh|VII-I-04 ABI 与二进制程序]]）也都有。
 
 ## 3. 谁在做哪种指令集
 
-厂商的名字看不出 ISA。Intel 和 AMD 做 x86-64 芯片；Apple、Qualcomm、NVIDIA 和华为做的都是 ARM 芯片：
+从厂商的名字看不出 ISA。Intel 和 AMD 生产 x86-64 芯片；Apple、Qualcomm、NVIDIA 和华为设计的都是 ARM 芯片：
 
 | 设计公司 | CPU 例子 | ISA |
 |---|---|---|
@@ -79,7 +79,7 @@ flowchart TD
 
 ## 4. 32 位和 64 位是什么意思
 
-**寄存器**（register）是处理器自己的草稿格，是它直接干活用的一小块存储。**指针**（pointer）是一个存着内存地址的值。一个架构是“多少位”，说的就是这两样：
+**寄存器**（register）是处理器自己的草稿区，是它直接用来运算的一小块存储。**指针**（pointer）是一个存放内存地址的值。一个架构是“多少位”，说的就是这两者的宽度：
 
 | 特性 | 典型的 32 位环境 | 典型的 64 位环境 |
 |---|---|---|
@@ -89,7 +89,7 @@ flowchart TD
 | x86 的例子 | IA-32 | x86-64 |
 | ARM 的例子 | AArch32 | AArch64 |
 
-实际的虚拟地址和物理地址宽度，通常比理论最大值小。有些 32 位系统可以用 **PAE**（Physical Address Extension，物理地址扩展）用上超过 4 GiB 的物理内存；也有些 ABI 用的指针比寄存器本身窄。
+实际的虚拟地址和物理地址宽度，通常比理论最大值小。有些 32 位系统可以借助 **PAE**（Physical Address Extension，物理地址扩展）使用超过 4 GiB 的物理内存；也有些 ABI 用的指针比寄存器本身窄。
 
 64 位 CPU 不等于每条指令、每个变量都是 64 位，也不会让 CPU 比 32 位的快一倍。32 位程序能不能运行，要看硬件、内核和用户空间是否支持。在 Debian 和 Ubuntu 上，32 位软件包要通过 [[cpu-architecture-names_zh#5. Multiarch：装第二种架构的软件包|VII-I-02 Multiarch 第 5 节]] 安装。
 
@@ -97,7 +97,7 @@ flowchart TD
 
 **厂商 ≠ ISA ≠ 微架构 ≠ ABI ≠ 操作系统 ≠ 软件平台。**
 
-挑选软件时，先弄清操作系统和架构，再查 CPU 扩展指令、ABI、库，以及程序要用的加速器（GPU）。发布软件时，把三种可移植性分开看：源代码、二进制程序和容器镜像。
+选择软件时，先弄清操作系统和架构，再查 CPU 扩展指令、ABI、库，以及程序要用的加速器（GPU）。发布软件时，把三种可移植性分开看：源代码、二进制程序和容器镜像。
 
 | 你的问题 | 去哪里看 |
 |---|---|
@@ -105,7 +105,7 @@ flowchart TD
 | 为什么一个 `amd64` 程序报 `Illegal instruction`？ | [[cpu-instruction-set-extensions_zh#5. CPU 缺少某条指令时\|VII-I-03 CPU 扩展指令 第 5 节]] |
 | 这个二进制程序能在这台机器上运行吗？ | [[binary-compatibility-and-abi_zh#3. 这个程序能在这里运行吗？\|VII-I-04 ABI 与二进制程序 第 3 节]] |
 | 怎样为另一种 CPU 或更老的 CPU 构建程序？ | [[cross-compilation-and-cpu-targets_zh\|VII-I-05 针对 CPU 构建]] |
-| 我的 GPU 代码和显卡对得上吗？ | [[gpu-architecture-and-model-portability_zh\|VII-I-06 GPU 与可移植性]] |
+| 我的 GPU 代码和显卡匹配吗？ | [[gpu-architecture-and-model-portability_zh\|VII-I-06 GPU 与可移植性]] |
 | 一个容器镜像怎样同时服务 Intel 和 ARM？ | [[docker-multi-platform-images_zh\|III-B-03 多架构镜像]] |
 | 怎样让 Pod 不去 ARM 节点？ | [[k8s-scheduling-and-node-placement_zh#4.1 让 Pod 跑在正确的 CPU 架构上\|III-C-08 Pod 调度 第 4.1 节]] |
 

@@ -6,7 +6,7 @@ permalink: ai/ai_engineering/ai_engineering_overview_zh
 
 [[ai-engineering-overview_en|I-C-01 English]] · [[artificial-intelligence/text-generation/index|I-C 文本生成]] · [[artificial-intelligence/index|I 人工智能]]
 
-这组笔记讲怎样在 **语言模型** 之上搭建应用，语言模型就是 ChatGPT 这类聊天机器人背后的 AI 系统。内容包括：写好指令（提示词），按意思查找文字（嵌入和向量搜索），存放这类数据的数据库，以及 **智能体**（agent）：由模型决定用哪些工具、记住自己做过什么、并遵守你定的规则的程序。这一篇讲这些主题怎么串在一起，它们用到的三种“记忆”，阅读顺序，以及示例用的软件版本。模型本身是怎么训练的，见 [[artificial-intelligence/llm-training/index|I-B LLM 训练]]。
+这组笔记讲怎样在 **语言模型** 之上搭建应用，语言模型就是 ChatGPT 这类聊天机器人背后的 AI 系统。内容包括：写好指令（提示词），按意思查找文字（嵌入和向量搜索），存放这类数据的数据库，以及 **智能体**（agent）。智能体是一种程序：由模型决定用哪些工具，它会记住自己做过什么，并遵守你定的规则。这一篇讲这些主题怎么串在一起，它们用到的三种“记忆”，阅读顺序，以及示例用的软件版本。模型本身是怎么训练的，见 [[artificial-intelligence/llm-training/index|I-B LLM 训练]]。
 
 ## 1. 主题之间的联系
 

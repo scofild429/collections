@@ -14,7 +14,7 @@ permalink: infra/ansible/ansible_overview_zh
 
 海报面板 A 展示整个系统：**一台控制节点把工作推给许多受管节点**。
 
-**控制节点** 是你运行 Ansible 的那台电脑（Linux、macOS 或 WSL）。只有它需要装 `ansible-core` 和 Python；在 Ubuntu 上见 [[ubuntu-pipx-python-applications_zh#3. 用 pipx 安装 Ansible|VII-D-02 用 pipx 安装 Ansible]]。它依据的东西全是纯文本文件，放在 Git 里：
+**控制节点** 是你运行 Ansible 的那台电脑（Linux、macOS 或 WSL）。只有它需要装 `ansible-core` 和 Python；在 Ubuntu 上见 [[ubuntu-pipx-python-applications_zh#3. 用 pipx 安装 Ansible|VII-D-02 用 pipx 安装 Ansible]]。它用到的输入全是纯文本文件，可以放进 Git 里管理：
 
 | 输入 | 内容 | 详见 |
 |---|---|---|
@@ -37,7 +37,7 @@ permalink: infra/ansible/ansible_overview_zh
 6. 从每台机器收回一个 **JSON 格式的结果**（ok、changed 或 failed）；处理 `register` 和 `notify`。
 7. 运行被通知到的 **handler**，然后打印 **PLAY RECAP** 总结。
 
-**受管机器** 只需要 SSH 和 Python。模块的代码和它的设置通过 SSH（默认方式）传过去，需要时用 `become`（sudo）以 root 身份运行。在每台机器上，模块（1）比较现在的样子和应该的样子，（2）只改不一样的地方，（3）用 JSON 报告回来：ok、changed、failed、skipped 或 unreachable。然后它的临时文件被删掉：什么都不会留下来装着，也没有东西在后台一直跑。这就是海报上三个标签的意思：**无代理**（agentless，机器上什么都不用装）、**推送模型**（push model，由控制节点把活派出去）和 **幂等**（idempotent，再跑一遍也不会改动已经对了的东西）。
+**受管机器** 只需要 SSH 和 Python。模块的代码和它的设置通过 SSH（默认方式）传过去，需要时用 `become`（sudo）以 root 身份运行。在每台机器上，模块（1）比较现在的样子和应该的样子，（2）只改不一样的地方，（3）用 JSON 报告回来：ok、changed、failed、skipped 或 unreachable。然后它的临时文件会被删掉：机器上不会留下装好的东西，也没有程序在后台一直运行。这就是海报上三个标签的意思：**无代理**（agentless，机器上什么都不用装）、**推送模型**（push model，由控制节点把活派出去）和 **幂等**（idempotent，再跑一遍也不会改动已经对了的东西）。
 
 ## 2. 基本构件
 
@@ -137,7 +137,7 @@ sequenceDiagram
 9. [[ansible-collections_zh|III-A-12 集合]]：打包、安装和组合内容。
 10. [[ansible-command-line_zh|III-A-13 命令行]]：各个命令，以及每次改动都适用的稳妥流程。
 
-控制节点的 SSH 密钥怎样准备，见 [[ssh-key-mesh-for-ansible-and-hpc_zh|VI-D-03 用于 Ansible 与 HPC 的 SSH 密钥网]]。Helm release 也可以由 Ansible 驱动：[[helm-automation-with-ansible_zh|III-D-09 用 Ansible 自动化 Helm]]，属于 [[helm-overview_zh|III-D-01 Helm 笔记]]。
+控制节点的 SSH 密钥怎样准备，见 [[ssh-key-mesh-for-ansible-and-hpc_zh|VI-D-03 用于 Ansible 与 HPC 的 SSH 密钥网]]。Helm release 也可以由 Ansible 来驱动，见 [[helm-automation-with-ansible_zh|III-D-09 用 Ansible 自动化 Helm]]（属于 [[helm-overview_zh|III-D-01 Helm 笔记]]）。
 
 ## 6. 何时创建哪种构件
 

@@ -6,7 +6,7 @@ permalink: network/network_overview_zh
 
 [[network-overview_en|IV-A-01 English]] · [[networking/network-basics/index|IV-A 网络基础]]
 
-如果你想弄懂电脑之间怎样通信，从你的笔记本到地球另一边的一个网站，就从这里开始。这一页是[[networking/index|IV 网络笔记]]的入口。它说明这些笔记讲什么、它们共用哪些示例地址，指出哪篇笔记回答哪个问题，从头到尾跟踪一次网站访问，并列出每个概念和缩写，链接到讲解它的笔记。每篇笔记都可以单独读：它只讲一次自己的主题，其他的都通过链接给出。
+如果你想弄懂电脑之间怎样通信，从你的笔记本到地球另一边的一个网站，就从这里开始。这一页是[[networking/index|IV 网络笔记]]的入口。它说明这些笔记讲什么、共用哪些示例地址、哪篇笔记回答哪个问题。它还从头到尾跟踪一次网站访问，并列出每个概念和缩写，链接到讲解它的笔记。每篇笔记都可以单独读：它只讲自己的主题，其他内容都通过链接给出。
 
 ## 1. 范围与示例约定
 
@@ -115,12 +115,12 @@ sequenceDiagram
     GW-->>PC: 在局域网内交付回复
 ```
 
-1. **查名字。**程序（比如你的浏览器）从记忆里（缓存）或者问 DNS 这本互联网电话簿，拿到网站的地址。那个 DNS 问题本身也像其他流量一样，要通过网络发出去。→ [[dns-and-name-resolution_zh#1. 名称解析与路由是两件事|IV-I-01 DNS 第 1 节]]
+1. **查名字。**程序（比如你的浏览器）从缓存里取出网站的地址，或者去问 DNS 这本互联网电话簿。这次 DNS 查询本身也和其他流量一样，要通过网络发出去。→ [[dns-and-name-resolution_zh#1. 名称解析与路由是两件事|IV-I-01 DNS 第 1 节]]
 2. **选路。**服务器不在本地网络（`/24`）里，也没有更具体的路由对得上，所以电脑用默认路由：“其他一切都交给网关”。→ [[routing-tables-and-route-selection_zh#3. 默认路由与默认网关|IV-C-01 路由表第 3 节]]
 3. **找路上的下一台设备。**电脑需要网关的硬件地址（它的 **MAC 地址**）。它先查邻居表；如果那里没有，就先用一个 ARP 请求问本地网络（“谁是 `192.168.1.1`？”）。→ [[arp-and-neighbor-table_zh#2. ARP 交换过程|IV-C-03 ARP 第 2 节]]
 4. **走出第一步。**外面的信封（**帧**）写的是网关的 MAC，里面的信（**IP 包**）写的仍然是 `198.51.100.80`。→ [[packet-delivery_zh#3. 远程通信的第一跳|IV-C-05 数据包交付第 3 节]]
 5. **离开家里的网络。**家用路由器把包转发出去，并按它的设置，把私有的发送方地址 `192.168.1.100:50000` 换成它自己的公网地址 `203.0.113.27:62001`。→ [[nat-and-pat_zh#1. 为什么家庭网络常用 NAT|IV-D-02 NAT 与 PAT 第 1 节]]
-6. **穿过互联网。**你的网络服务商的路由器，然后是其他各自管理的网络（**AS**），各自查一下下一步往哪送。它们一步一步，沿着事先通过 BGP 学到的路径，把包一直送到服务器所在的服务商或数据中心。→ [[ip-forwarding-hop-by-hop_zh#1. 路由器怎样处理一个包|IV-C-06 IP 逐跳转发第 1 节]]、[[internet-routing-isps-as-and-bgp_zh#3. BGP 交换的是可达性信息|IV-D-03 互联网路由第 3 节]]
+6. **穿过互联网。**先是你的网络服务商的路由器，然后是其他各自管理的网络（**AS**）里的路由器，每一台都查一下下一步往哪送。它们沿着事先通过 BGP 学到的路径，一步一步把包送到服务器所在的服务商或数据中心。→ [[ip-forwarding-hop-by-hop_zh#1. 路由器怎样处理一个包|IV-C-06 IP 逐跳转发第 1 节]]、[[internet-routing-isps-as-and-bgp_zh#3. BGP 交换的是可达性信息|IV-D-03 互联网路由第 3 节]]
 7. **到达服务器。**最后一台路由器把包送进服务器自己的网络；如果那个网络是 IPv4 以太网，就用 ARP 找到服务器的 MAC。服务器的操作系统把数据交给在目的 **端口**（一台机器上某个服务的“房间号”）上等着的程序。→ [[network-building-blocks_zh#4. 端口、TCP 与 UDP|IV-A-02 基本组成第 4 节]]
 8. **把回答送回来。**服务器回复给 `203.0.113.27:62001`。回答穿过互联网到达你家的路由器，路由器查一下它的记录（NAT 表），换回 `192.168.1.100:50000`，交给你的电脑。→ [[nat-and-pat_zh#4. NAT 表与返回流量|IV-D-02 NAT 与 PAT 第 4 节]]
 
@@ -175,7 +175,7 @@ sequenceDiagram
 | SVI | Switched Virtual Interface | 交换虚拟接口：交换机上一个 VLAN 的路由接口（三层） |
 | IPoIB | IP over InfiniBand | 在 InfiniBand 上运送 IP；接口名常为 `ib0` |
 | DHCP | Dynamic Host Configuration Protocol | 动态主机配置协议：自动设置电脑的网络参数 |
-| DORA | Discover, Offer, Request, Acknowledge | 平常第一次 DHCP 对话 |
+| DORA | Discover, Offer, Request, Acknowledge | 电脑第一次向 DHCP 申请地址时的四步对话 |
 | DNS | Domain Name System | 域名系统：把名字变成地址 |
 | NSS | Name Service Switch | Linux（glibc）决定去哪里查名字的机制 |
 | mDNS | Multicast DNS | 组播 DNS：在本地网络上找 `.local` 结尾的名字 |

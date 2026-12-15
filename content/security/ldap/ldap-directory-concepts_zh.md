@@ -6,7 +6,7 @@ permalink: ldap/ldap_directory_concepts_zh
 
 [[ldap-directory-concepts_en|VI-G-02 English]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_zh|VI-G-01 LDAP 总览]]
 
-**目录**（directory）把人和组的名单放在一个地方，让每个系统都能来查；**LDAP** 是和它对话的标准方式。这一篇讲为什么会有目录、LDAP 是什么又不是什么、目录擅长什么，并把 LDAP 的用词和你已经熟悉的文件夹、文件做对比。这些特点背后的设计原因见 [[ldap-design-principles_zh|VI-G-05 LDAP 的设计]]。
+**目录**（directory）把人和组的名单放在一个地方，让每个系统都能来查；**LDAP** 是和目录通信的标准方式。这一篇讲为什么会有目录、LDAP 是什么又不是什么、目录擅长什么，并把 LDAP 的用词和你已经熟悉的文件夹、文件做对比。这些特点背后的设计原因见 [[ldap-design-principles_zh|VI-G-05 LDAP 的设计]]。
 
 ## 1. 为什么需要目录
 
@@ -14,7 +14,7 @@ permalink: ldap/ldap_directory_concepts_zh
 
 目录服务把“人和组”从各个系统里拿出来，只存一份，放在一个中心位置，每个系统都去那里查。它就像一本电子电话簿：一直有人查，很少有人改，按组织的结构排好，每个人一页，上面是一组“属性: 值”（比如 `mail: zhangsan@example.com`）。
 
-要让不同厂商的系统都用同一个目录，就需要一种标准的对话方式。LDAP 就是胜出的那个标准。
+要让不同厂商的系统都用同一个目录，就需要一种标准的通信方式。LDAP 就是胜出的那个标准。
 
 ```mermaid
 flowchart LR
@@ -39,11 +39,11 @@ flowchart LR
 
 ## 2. LDAP 是协议而不是产品
 
-LDAP（Lightweight Directory Access Protocol，轻量目录访问协议）规定了一个程序怎样连上目录服务器、怎样证明自己是谁，以及怎样查找和修改数据。它跑在 TCP 上。现在的版本是 LDAPv3，写在 2006 年的 RFC 4510–4519 里；它是怎么走到这一步的，见 [[ldap-history_zh#4. LDAPv3 的扩展设计|VI-G-03 历史 §4]]。
+LDAP（Lightweight Directory Access Protocol，轻量目录访问协议）规定了一个程序怎样连上目录服务器、怎样证明自己是谁，以及怎样查找和修改数据。它运行在 TCP 上。现在的版本是 LDAPv3，定义在 2006 年的 RFC 4510–4519 里；它是怎样发展到今天的，见 [[ldap-history_zh#4. LDAPv3 的扩展设计|VI-G-03 历史 §4]]。
 
-LDAP 不是一个产品。Microsoft Active Directory（AD）、OpenLDAP、389 Directory Server（也是 Red Hat Directory Server 和 FreeIPA 的基础），以及 Oracle 和 Ping（ForgeRock）的目录产品，都说 LDAP；见 [[ldap-implementations_zh|VI-G-04 实现与部署形态]]。这门共同的语言学一次，到下一家公司照样管用。各家产品的不同主要在 schema（有哪些属性）和少数附加功能；AD 和 OpenLDAP 的差别集中列在 [[ldap-users-and-groups_zh#9. AD 与 OpenLDAP 对照|VI-G-15 用户与组 §9]]。
+LDAP 不是一个产品。Microsoft Active Directory（AD）、OpenLDAP、389 Directory Server（也是 Red Hat Directory Server 和 FreeIPA 的基础），以及 Oracle 和 Ping（ForgeRock）的目录产品，都支持 LDAP；见 [[ldap-implementations_zh|VI-G-04 实现与部署形态]]。这门通用的语言学一次，到了下一家公司照样能用。各家产品的不同主要在 schema（有哪些属性）和少数附加功能；AD 和 OpenLDAP 的差别集中列在 [[ldap-users-and-groups_zh#9. AD 与 OpenLDAP 对照|VI-G-15 用户与组 §9]]。
 
-名字里的“Lightweight”（轻量）是和 DAP 比的，DAP 是更老的 X.500 目录用的、重得多的协议。DN、objectClass，以及 cn、ou、dc 这些缩写都来自 X.500，所以看上去有点老派；背景见 [[ldap-history_zh#2. X.500 与它留下的数据模型|VI-G-03 历史 §2]]。
+名字里的“Lightweight”（轻量）是相对 DAP 而言的。DAP 是更老的 X.500 目录用的协议，比 LDAP 重得多。DN、objectClass，以及 cn、ou、dc 这些缩写都来自 X.500，所以看上去有点老派；背景见 [[ldap-history_zh#2. X.500 与它留下的数据模型|VI-G-03 历史 §2]]。
 
 ## 3. 目录擅长什么
 
@@ -55,9 +55,9 @@ LDAP 不是一个产品。Microsoft Active Directory（AD）、OpenLDAP、389 Di
 | 核对密码 | 把不同名单里的记录合在一起查（join） |
 | 在许多台服务器之间复制自己 | 一直在变的数据，或者大块的业务数据（见[[ldap-use-cases_zh#6. 哪些东西不该放进 LDAP\|VI-G-20 用途 §6]]） |
 
-LDAP 不能在一次查询里把几张名单合起来（它没有 join）。“这个人在哪些组里？”要么靠这个人身上一个反过来指的属性回答，要么再查一次（见 [[ldap-users-and-groups_zh#3. 查一个人在哪些组|VI-G-15 用户与组 §3]]）。设计上为什么做这些取舍，见 [[ldap-design-principles_zh#2. 目录不是数据库|VI-G-05 设计 §2]]。
+LDAP 不能在一次查询里把几张名单合起来（它没有 join）。要回答“这个人在哪些组里？”，要么靠这个人条目上一个反向指向组的属性，要么再查一次（见 [[ldap-users-and-groups_zh#3. 查一个人在哪些组|VI-G-15 用户与组 §3]]）。设计上为什么做这些取舍，见 [[ldap-design-principles_zh#2. 目录不是数据库|VI-G-05 设计 §2]]。
 
-一家公司的 LDAP 通常同时干好几样活：它是员工账号和密码唯一的来源，存着部门和权限组，填满邮件通讯录，管着 Linux 服务器的登录，还给各个内部系统提供同一个登录。你的应用只是又多了一个读者。完整的用途清单见 [[ldap-use-cases_zh|VI-G-20 目录的用途与场景]]。
+一家公司的 LDAP 通常同时承担好几项工作：它是员工账号和密码唯一的来源，存着部门和权限组，为邮件通讯录提供数据，管理 Linux 服务器的登录，还给各个内部系统提供统一的登录。你的应用只是又多了一个读者。完整的用途清单见 [[ldap-use-cases_zh|VI-G-20 目录的用途与场景]]。
 
 ## 4. 用文件系统来类比
 

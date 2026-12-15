@@ -66,7 +66,7 @@ helm rollback jhub-prod 3 -n jupyter-prod          # 省略编号（或用 0）�
 
 关于回滚要知道的：
 
-- **回滚会创建一个新修订**（上面的修订 5），它是修订 3 的 chart 和设置的一份拷贝。Helm 从它存在集群里的东西读出这两样，所以不需要连到 chart 仓库（[[helm-release-identity-and-storage_zh#3. Helm 把 release 存在哪里|III-D-06 Helm 把 release 存在哪里]]）。
+- **回滚会创建一个新修订**（上面的修订 5），它是修订 3 的 chart 和设置的一份拷贝。Helm 从它保存在集群里的记录中读出这两样，所以不需要连到 chart 仓库（[[helm-release-identity-and-storage_zh#3. Helm 把 release 存在哪里|III-D-06 Helm 把 release 存在哪里]]）。
 - **回滚可以用和升级一样的安全选项：**`--wait`、`--timeout`、`--cleanup-on-fail`、`--dry-run`、`--history-max`、`--force-replace`、`--no-hooks`。
 - **只能回滚到还存在的修订。**在默认的 `--history-max 10` 下，处于修订 25 的 release 最远只能退回到修订 16。
 - **Helm 回滚带回的是 Kubernetes 对象，不是数据。**它不会带回数据库里的内容（`hub-db-dir` 里 hub 的 SQLite 文件，或外部的 PostgreSQL）、用户 PVC 里的文件、CRD，也不会带回集群外面的东西（DNS、OAuth 应用）。JupyterHub 升级时可能会改数据库的结构，所以升级 chart 之前要备份，并读一读 z2jh 的升级说明。

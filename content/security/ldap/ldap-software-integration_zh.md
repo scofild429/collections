@@ -6,11 +6,11 @@ permalink: ldap/ldap_software_integration_zh
 
 [[ldap-software-integration_en|VI-G-25 English]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_zh|VI-G-01 LDAP 总览]]
 
-大多数现成的软件都能拿 LDAP 来检查登录，它们的设置页问的也总是那几样东西。这一篇用 LDAP 的说法解释这些常见设置是什么意思，列出常见软件怎样接入，并给出 PostgreSQL、Apache httpd 和 Grafana 能用的设置。这些设置背后的概念见[[ldap-app-integration_zh|VI-G-16 把应用接入 LDAP]]。
+大多数现成的软件都能用 LDAP 来检查登录，它们的设置页要填的也总是那几项。这一篇用 LDAP 的说法解释这些常见设置是什么意思，列出常见软件怎样接入，并给出 PostgreSQL、Apache httpd 和 Grafana 能用的设置。这些设置背后的概念见[[ldap-app-integration_zh|VI-G-16 把应用接入 LDAP]]。
 
 ## 1. LDAP 设置页的通用配置项
 
-GitLab、Jenkins、Grafana、Harbor 等软件给 LDAP 设置页上的栏位起的名字各不相同，但意思一样。“这里放用户名”的写法也不同：`{0}`、`%s`、`%u` 和 `{username}` 都有人用，所以要看各个产品的文档。
+GitLab、Jenkins、Grafana、Harbor 等软件的 LDAP 设置页上，各个栏位的名字各不相同，但意思一样。“这里放用户名”的写法也不同：`{0}`、`%s`、`%u` 和 `{username}` 都有人用，所以要看各个产品的文档。
 
 | 设置（常见叫法） | 意思 | OpenLDAP 例子 | AD 例子 |
 |---|---|---|---|
@@ -37,12 +37,12 @@ GitLab、Jenkins、Grafana、Harbor 等软件给 LDAP 设置页上的栏位起�
 | Jira、Confluence | 用户目录选 LDAP，或者经过 Crowd | 同步组 | |
 | Nextcloud | user_ldap 应用 | LDAP 组 | |
 | HashiCorp Vault | LDAP 登录方法 | 组对应到策略 | 它的 LDAP secrets engine 还能自己按计划更换服务账号的密码 |
-| PostgreSQL | `pg_hba.conf` 里的 `ldap` 方法（§3） | 不管这个，只检查密码 | 数据库里仍然要有一个同名的角色 |
+| PostgreSQL | `pg_hba.conf` 里的 `ldap` 方法（§3） | 不处理组，只检查密码 | 数据库里仍然要有一个同名的角色 |
 | MySQL、MongoDB | 付费（企业）版里的 LDAP 插件 | 组可以变成角色 | 免费（社区）版可以经过 PAM |
 | Kubernetes | 不直接支持 | 经 Dex 或 Keycloak 用 OIDC 登录，再用 RBAC 给组权限（[[ldap-identity-providers_zh#2. 常见的身份提供方\|VI-G-22 身份提供方 §2]]） | |
 | Apache httpd | `mod_authnz_ldap`（见 §4） | `Require ldap-group` | |
 | Nginx | 不直接支持 | 用 `auth_request` 把检查交给一个单独的登录服务 | 或者用 oauth2-proxy 走 OIDC |
-| Postfix、Dovecot | LDAP 查找表；passdb 和 userdb | | 邮件地址、别名、投递到哪里 |
+| Postfix、Dovecot | LDAP 查找表；passdb 和 userdb | | 用于邮件地址、别名和投递位置 |
 | FreeRADIUS | `rlm_ldap` 模块 | 按组把人分进不同的网段（VLAN，见[[ldap-use-cases_zh#4. 经 RADIUS 的网络接入\|VI-G-20 用途 §4]]） | |
 | OpenVPN、pfSense | 插件或内置的 LDAP 登录 | 按组控制访问 | |
 
@@ -57,14 +57,14 @@ host  all  all  10.0.0.0/8  ldap ldapserver=ldap.example.com ldapscheme=ldaps ld
 | 选项 | 意思 |
 |---|---|
 | `ldapserver`、`ldapscheme=ldaps` | 服务器，走 TLS；`ldapscheme=ldaps` 需要 PostgreSQL 11 或更新 |
-| `ldapbasedn`、`ldapsearchattribute` | 在哪里搜，哪个字段放登录名 |
+| `ldapbasedn`、`ldapsearchattribute` | 从哪里开始搜索，哪个字段放登录名 |
 | `ldapbinddn`、`ldapbindpasswd` | 搜索时用的服务账号 |
 
-PostgreSQL 只拿 LDAP 检查密码。用户能做什么，仍然由数据库里那个同名角色和它的权限决定。
+PostgreSQL 只用 LDAP 检查密码。用户能做什么，仍然由数据库里那个同名角色和它的权限决定。
 
 ## 4. Apache httpd
 
-只让 developers 组进 `/internal`：
+只允许 developers 组访问 `/internal`：
 
 ```apache
 <Location /internal>
@@ -85,7 +85,7 @@ PostgreSQL 只拿 LDAP 检查密码。用户能做什么，仍然由数据库里
 | 地址 | `ldaps://ldap.example.com` |
 | Base DN | `ou=People,dc=example,dc=com` |
 | 哪个字段当用户名 | `uid` |
-| 搜多深（scope） | `sub` |
+| 搜索深度（scope） | `sub` |
 | 过滤器 | `(objectClass=inetOrgPerson)` |
 
 在整台服务器的设置里，还要让 `LDAPTrustedGlobalCert` 指向公司的证书颁发机构（CA）。

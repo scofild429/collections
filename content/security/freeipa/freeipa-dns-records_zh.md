@@ -6,18 +6,18 @@ permalink: infra/ssh_freeipa_and_kubernetes/freeipa_dns_records_zh
 
 [[freeipa-dns-records_en|VI-E-02 English]] · [[security/freeipa/index|VI-E FreeIPA]] · [[identity-and-pki-overview_zh|VI-A-01 身份与 PKI 总览]]
 
-IdM 最依赖的就是 DNS，也就是互联网的电话簿：Kerberos 和证书把身份绑在主机名上，客户端靠 **SRV 记录**（写着“这个服务在那台服务器上”的 DNS 条目）找到服务器。这一篇列出 IdM 需要的每一条记录，演示怎样在我们外部的 PowerDNS 服务器上发布它们（以及其他办法），以及怎样检查。用 IdM 集成 DNS 服务器的部署，看第 9 节。一般的名字解析（解析器、区域、`dig`）见 [[dns-and-name-resolution_zh|IV-I-01 DNS 与名称解析]]。
+IdM 最依赖的就是 DNS，也就是互联网的电话簿：Kerberos 和证书把身份绑在主机名上，客户端靠 **SRV 记录**（写着“这个服务在那台服务器上”的 DNS 条目）找到服务器。这一篇列出 IdM 需要的每一条记录，演示怎样在我们外部的 PowerDNS 服务器上发布它们（也介绍其他办法），以及怎样检查。用 IdM 集成 DNS 服务器的部署，看第 9 节。一般的名字解析（解析器、区域、`dig`）见 [[dns-and-name-resolution_zh|IV-I-01 DNS 与名称解析]]。
 
-我们的域：区域 `idm.example.com` 在机构的 PowerDNS 服务器 `dns01.example.com` 上，DNS 解析器是 `192.168.1.10` 和 `192.168.1.11`，IdM 服务器 `ipa01/02/03` = `192.168.1.50/51/52`。
+我们的域是这样的：区域 `idm.example.com` 在机构的 PowerDNS 服务器 `dns01.example.com` 上；DNS 解析器是 `192.168.1.10` 和 `192.168.1.11`；IdM 服务器 `ipa01/02/03` 的地址分别是 `192.168.1.50/51/52`。
 
 ## 1. IdM 需要 DNS 提供什么
 
 | 记录 | 示例 | 谁用 | 为什么 |
 |---|---|---|---|
-| 每台主机的 A + PTR | `ipa01` → `192.168.1.50`，`50` → `ipa01.idm.example.com.` | 安装程序、Kerberos、TLS | 服务名（`host/…`、`HTTP/…`、`ldap/…`）和证书 SAN 都由完整名字构成；名字到地址、地址到名字必须对得上 |
+| 每台主机的 A + PTR | `ipa01` → `192.168.1.50`，`50` → `ipa01.idm.example.com.` | 安装程序、Kerberos、TLS | 服务名（`host/…`、`HTTP/…`、`ldap/…`）和证书 SAN 都由完整名字构成；正向（名字到地址）和反向（地址到名字）的解析结果必须一致 |
 | `_ldap._tcp`、`_kerberos._tcp/_udp`、`_kerberos-master._tcp/_udp`、`_kpasswd._tcp/_udp` SRV | `0 100 389 ipa01.idm.example.com.` | `ipa-client-install`、SSSD、Kerberos 库、副本 | 查出有哪些服务器，这样客户端里不用写死任何服务器名 |
 | `_kerberos` TXT | `"IDM.EXAMPLE.COM"` | Kerberos 库 | 把 DNS 域和领域（realm）对应起来 |
-| `ipa-ca` A（每台 CA 服务器一条） | `ipa-ca` → `.50`、`.51`、`.52` | 一切检查证书的东西、ACME 客户端 | 每张签发证书里的 OCSP 和 CRL 地址，以及 ACME 目录 |
+| `ipa-ca` A（每台 CA 服务器一条） | `ipa-ca` → `.50`、`.51`、`.52` | 所有检查证书的程序、ACME 客户端 | 每张签发证书里的 OCSP 和 CRL 地址，以及 ACME 目录 |
 | `_ntp._udp` SRV（可选） | `0 100 123 ntp1.example.com.` | 没加 `--ntp-server` 的安装程序 | 找到时间来源 |
 
 ```mermaid
@@ -42,7 +42,7 @@ sequenceDiagram
 | 你需要 | 一个交给 IdM 的区域（比如从 `example.com` 交出来的 `idm.example.com`） | 有人能往现有区域里加记录 |
 | 不适合 | 通用 DNS：没有视图，高级功能很少 | – |
 
-如果你有一个交给你的子域，就用集成 DNS；如果机构的 DNS 团队必须掌管所有记录，就用外部 DNS。**绝不要让两者同时服务同一个区域。**集成 DNS 以后可以加到服务器上，但永远去不掉（第 9 节）。
+如果有一个子域已经委派给你，就用集成 DNS；如果机构的 DNS 团队必须掌管所有记录，就用外部 DNS。**绝不要让两者同时服务同一个区域。**集成 DNS 可以以后再加到服务器上，但加上之后就去不掉了（第 9 节）。
 
 ## 3. 主机记录：A 与 PTR
 
@@ -63,7 +63,7 @@ sequenceDiagram
 | k8s-cp01、k8s-w01、k8s-w02 | `.61`、`.62`、`.63` | `61`、`62`、`63` |
 | ws01 | 如果是固定地址，`.100` | `100` |
 
-**PowerDNS Authoritative 5.x**（`pdnsutil rrset …`，用绝对名字），在 PowerDNS 服务器上：
+**PowerDNS Authoritative 5.x**（`pdnsutil rrset …`，用绝对名字）。在 PowerDNS 服务器上运行：
 
 ```bash
 pdnsutil rrset replace idm.example.com ipa01.idm.example.com A 3600 192.168.1.50
@@ -89,7 +89,7 @@ dig @dns01.example.com +short ipa01.idm.example.com A    # 直接询问权威服
 
 ## 4. 规则
 
-- 每个 IP **恰好一条 PTR**，给出完整名字。PTR 名字不止一个，会让 httpd 和 IdM 的其他部分表现得难以预料。
+- 每个 IP **恰好一条 PTR**，给出完整名字。如果一个 IP 有多个 PTR 名字，httpd 和 IdM 的其他部分会出现难以预料的行为。
 - **绝不要**为 `ipa-ca` 建 PTR 记录：它会让以后的副本安装失败。
 - `ipa-ca` 必须指向**每一台** CA 服务器。
 - 不要在 `idm.example.com` 里发布别的系统（比如一个 AD 域）的 `_kerberos` 或 `_ldap` SRV 记录。
@@ -101,7 +101,7 @@ dig @dns01.example.com +short ipa01.idm.example.com A    # 直接询问权威服
 ### 5.1 获取记录
 
 - 第一次安装之后：`/tmp/ipa.system.records.*.db`（区域文件格式的行）。
-- 任何时候，针对**当前**的服务器（更好，因为它包括此后加上或移除的每一台服务器）：
+- 也可以随时按**当前**的服务器生成。这样更好，因为它包括此后加上或移除的每一台服务器：
 
 ```bash
 kinit admin
@@ -158,7 +158,7 @@ $ORIGIN 1.168.192.in-addr.arpa.
 
 ## 6. 用 PowerDNS（`pdnsutil`）发布
 
-在 PowerDNS 服务器上运行。脚本把每个记录集整个替换掉，所以每次服务器有变化时再跑一次都是安全的。让 `SERVERS` 和 `CA_IPS` 和 `--dry-run` 的输出保持一致。
+在 PowerDNS 服务器上运行。脚本把每个记录集整个替换掉，所以每次服务器有变化时再跑一次都是安全的。`SERVERS` 和 `CA_IPS` 要和 `--dry-run` 的输出保持一致。
 
 ```bash
 Z=idm.example.com
@@ -193,7 +193,7 @@ pdnsutil zone increase-serial "$Z"    # 4.x：pdnsutil increase-serial "$Z"；�
 
 ## 7. 用 `nsupdate` 发布，或交给 DNS 团队
 
-**`nsupdate`（RFC 2136 动态更新）。**当 DNS 服务器接受用 TSIG 签名的更新时用它（BIND；PowerDNS 要有 `dnsupdate=yes`，以及 DNS 团队按区域设的更新权限）。生成的文件已经会删掉并重新加上每个记录集，只缺目标服务器：
+**`nsupdate`（RFC 2136 动态更新）。**当 DNS 服务器接受用 TSIG 签名的更新时用它（BIND；PowerDNS 要有 `dnsupdate=yes`，以及 DNS 团队按区域设的更新权限）。生成的文件已经包含删除并重新添加每个记录集的命令，只缺目标服务器这一行：
 
 ```bash
 kinit admin
@@ -221,7 +221,7 @@ sudo ipa-healthcheck --source ipahealthcheck.ipa.idns --output-type human   # �
 
 ## 9. 集成 DNS
 
-给让 IdM 来运行 DNS 的部署用（安装见[[freeipa-server-installation_zh#8.1 集成 DNS|VI-E-03 服务器安装第 8.1 节]]）。区域存在 LDAP 里（`bind-dyndb-ldap`），所以每个改动一被复制过去，每台 IdM DNS 服务器都能看到，IdM 也自己让 SRV 记录保持最新。
+这一节适用于由 IdM 运行 DNS 的部署（安装见[[freeipa-server-installation_zh#8.1 集成 DNS|VI-E-03 服务器安装第 8.1 节]]）。区域存在 LDAP 里（`bind-dyndb-ldap`），所以每个改动一复制过去，每台 IdM DNS 服务器就都能看到。IdM 也会自己让 SRV 记录保持最新。
 
 **安装之前**，检查每台上游 DNS 服务器（转发器，forwarder）支不支持 EDNS0；如果要保留 DNSSEC 检查，还要支持 DNSSEC：
 
@@ -234,7 +234,7 @@ IdM DNS 服务器默认打开 DNSSEC 检查。如果转发器不支持 DNSSEC（
 
 **安装之后：**
 
-1. **把区域交出去。**在父区域 `example.com` 里为 `idm.example.com` 加一条指向 `ipa01.idm.example.com.` 的 NS 记录，再加一条配套的 A 记录（胶水记录，glue）。每台拿到 DNS 角色的 IdM 服务器都要重复一遍；移除一台服务器时，也删掉它的 NS 记录。
+1. **委派区域。**在父区域 `example.com` 里为 `idm.example.com` 加一条指向 `ipa01.idm.example.com.` 的 NS 记录，再加一条配套的 A 记录（胶水记录，glue）。每台拿到 DNS 角色的 IdM 服务器都要重复一遍；移除一台服务器时，也删掉它的 NS 记录。
 2. **发布时间来源**，让以后的副本和客户端找得到：
 
 ```bash

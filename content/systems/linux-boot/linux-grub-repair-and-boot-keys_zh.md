@@ -6,17 +6,17 @@ permalink: notes/linux_handbook/linux_grub_repair_and_boot_keys_zh
 
 [[linux-grub-repair-and-boot-keys_en|VII-B-03 English]] · [[systems/linux-boot/index|VII-B 启动与恢复]] · [[linux-handbook-overview_zh|VII-A-01 Linux 手册]]
 
-打开一台 Linux 电脑时，最先运行的是一个叫 **GRUB** 的小程序（启动引导程序），由它来启动 Linux。GRUB 一坏，Linux 就起不来了。这一篇讲三种重新进入系统的办法：从 `grub>` 提示符手动启动一次 Linux、在运行中的系统里重装 GRUB，或者用 Live U 盘修复。另外还列出了常见笔记本打开启动菜单和固件设置的按键。Live U 盘的制作方法见 [[linux-disks-and-bootable-usb_zh#2. 制作启动 U 盘|VII-B-01 磁盘 §2]]。
+打开一台 Linux 电脑时，最先运行的是一个叫 **GRUB** 的小程序（启动引导程序），由它来启动 Linux。GRUB 一旦损坏，Linux 就无法启动。这一篇讲三种重新进入系统的办法：从 `grub>` 提示符手动启动一次 Linux、在运行中的系统里重装 GRUB，或者用 Live U 盘修复。另外还列出了常见笔记本打开启动菜单和固件设置的按键。Live U 盘的制作方法见 [[linux-disks-and-bootable-usb_zh#2. 制作启动 U 盘|VII-B-01 磁盘 §2]]。
 
 ## 1. 需要哪种修复？
 
-电脑开机有两种方式：较新的 **UEFI** 和较老的 **传统 BIOS**（legacy BIOS）。两种方式的修复命令不一样，所以先查查你的电脑用的是哪一种：
+电脑开机有两种方式：较新的 **UEFI** 和较老的 **传统 BIOS**（legacy BIOS）。两种方式的修复命令不一样，所以先查看你的电脑用的是哪一种：
 
 ```bash
 [ -d /sys/firmware/efi ] && echo UEFI || echo "Legacy BIOS"
 ```
 
-然后按流程图走：
+然后按照流程图操作：
 
 ```mermaid
 flowchart TD
@@ -28,7 +28,7 @@ flowchart TD
 
 ## 2. 从 grub 提示符临时启动一次
 
-如果你只看到一个光秃秃的 `grub>` 提示符，说明 GRUB 启动了，但找不到它的菜单。找到包含 `/boot/grub` 的分区，然后加载正常的菜单。把 `N` 换成分区号：
+如果你只看到一个空白的 `grub>` 提示符，说明 GRUB 启动了，但找不到它的菜单。找到包含 `/boot/grub` 的分区，然后加载正常的菜单。把 `N` 换成分区号：
 
 ```text
 grub> ls                                  # 列出磁盘和分区
@@ -50,7 +50,7 @@ grub> initrd /boot/initrd.img
 grub> boot
 ```
 
-这样只能进去一次。要彻底修好，接着看第 3 节。
+这样只能启动一次。要彻底修复，接着看第 3 节。
 
 ## 3. 在运行中的系统里重装 GRUB
 
@@ -66,12 +66,12 @@ efibootmgr -v                             # 检查固件中的启动项
 ```
 
 - 在 **GPT** 磁盘上用传统 BIOS 方式启动，需要给 GRUB 准备一个很小（1 MiB）的 *BIOS boot* 类型分区。
-- **安全启动**（Secure Boot）只启动带可信签名的软件。在用安全启动开机的电脑上，Ubuntu 的 `grub-install` 默认就会装上签过名的版本（软件包 `shim-signed`、`grub-efi-amd64-signed`）。不要用 `--no-uefi-secure-boot` 强行装未签名的版本，否则电脑会拒绝启动它。
+- **安全启动**（Secure Boot）只启动带可信签名的软件。在用安全启动开机的电脑上，Ubuntu 的 `grub-install` 默认就会安装签过名的版本（软件包 `shim-signed`、`grub-efi-amd64-signed`）。不要用 `--no-uefi-secure-boot` 强行安装未签名的版本，否则电脑会拒绝启动它。
 - **Boot-Repair** 是一个第三方的图形工具，可以替你做完这些步骤，但你并不需要它。参见 [GRUB 安装手册](https://www.gnu.org/software/grub/manual/grub/html_node/Installing-GRUB-using-grub_002dinstall.html)。
 
 ## 4. 从 Live U 盘修复（chroot）
 
-如果装好的系统完全起不来，就改用 Live U 盘启动电脑。然后用 `chroot` “走进”已安装的系统，就像是从它启动的一样，再在里面修复：
+如果已安装的系统完全无法启动，就改用 Live U 盘启动电脑。然后用 `chroot` “走进”已安装的系统，就像是从它启动的一样，再在里面修复：
 
 ```bash
 sudo mount /dev/ROOT_PARTITION /mnt

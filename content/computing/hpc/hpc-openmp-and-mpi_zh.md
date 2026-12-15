@@ -10,7 +10,7 @@ permalink: notes/hpc/hpc_openmp_and_mpi_zh
 
 ## 1. 选择编程模型
 
-有两个词会反复出现。**线程**（thread）是一个程序里的一个干活的，同一个程序的所有线程共用同一块内存。**进程**（process）是一个完整的、正在运行的程序，有自己的私有内存；进程之间要互相发消息才能共享数据。在 MPI 里，每个进程叫一个 **rank**。
+有两个词会反复出现。**线程**（thread）是程序里的一个“工人”，同一个程序的所有线程共用同一块内存。**进程**（process）是一个完整的、正在运行的程序，有自己的私有内存；进程之间要互相发消息才能共享数据。在 MPI 里，每个进程叫一个 **rank**。
 
 | 模型 | 典型用途 | 说明 |
 |---|---|---|
@@ -21,7 +21,7 @@ permalink: notes/hpc/hpc_openmp_and_mpi_zh
 
 “OpenMP 用于共享内存，MPI 用于各自独立的内存”是一个很好的入门规则，但不是硬性限制。参见 [OpenMP 适用范围](https://www.openmp.org/spec-html/5.2/openmpse1.html) 和 [MPI 背景](https://www.mpi-forum.org/docs/mpi-4.1/mpi41-report/node13.htm)。
 
-如果想自己手写线程，用 pthread 函数和它们的锁，见 [[c-posix-threads_zh|V-A-04 POSIX 线程（pthreads）]]。
+如果想用 pthread 函数和锁自己写线程，见 [[c-posix-threads_zh|V-A-04 POSIX 线程（pthreads）]]。
 
 ## 2. 混合 MPI + OpenMP 示例（Slurm）
 

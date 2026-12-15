@@ -6,11 +6,11 @@ permalink: infra/ssh_freeipa_and_kubernetes/kubernetes_trust_freeipa_ca_zh
 
 [[kubernetes-trust-freeipa-ca_en|VI-F-01 English]] · [[security/kubernetes-certificates/index|VI-F Kubernetes 证书]] · [[identity-and-pki-overview_zh|VI-A-01 身份与 PKI 总览]]
 
-这是我们集群里最常见的需求：一个 Pod（一个正在运行的应用容器）要连接 Kubernetes 之外的 FreeIPA（HTTPS API、LDAPS），并且必须检查 FreeIPA 的证书。Pod 只需要 FreeIPA 的一样东西：通过你能信任的渠道拿到的**公开 CA 证书**（[[freeipa-certificate-authority_zh#5. 建立对 IdM CA 的初始信任|VI-E-08 建立初始信任]]）。这一篇通过 ConfigMap 把它分发出去，用一个测试 Pod 证明它管用，让真实的应用用上它，打通网络路径，并在以后更换它。需要*自己*的 IdM 证书的 Kubernetes 应用是相反的情况：见 [[kubernetes-workload-certificates_zh|VI-F-02 Kubernetes 工作负载证书]]。
+这是我们集群里最常见的需求：一个 Pod（一个正在运行的应用容器）要连接 Kubernetes 之外的 FreeIPA（HTTPS API、LDAPS），并且必须检查 FreeIPA 的证书。Pod 只需要 FreeIPA 的一样东西：通过你能信任的渠道拿到的**公开 CA 证书**（[[freeipa-certificate-authority_zh#5. 建立对 IdM CA 的初始信任|VI-E-08 建立初始信任]]）。这一篇讲怎样通过 ConfigMap 把它分发出去，用一个测试 Pod 证明它有效，让真实的应用用上它，打通网络路径，以及以后怎样更换它。需要*自己*的 IdM 证书的 Kubernetes 应用是相反的情况：见 [[kubernetes-workload-certificates_zh|VI-F-02 Kubernetes 工作负载证书]]。
 
 ![VI-E-09 FreeIPA CA 到 Kubernetes 的工作流程（A3，英文）。阶段 5–6（分发信任、Pod 作为 TLS 客户端）以及 C1–C4 区（应用设置、客户端检查、信任域、按层排障）是本篇的主题](freeipa_ca_kubernetes_workflow_a3.svg)
 
-示例：FreeIPA 服务器 `ipa01/02/03.idm.example.com`（`192.168.1.50–52`），Kubernetes 节点在 `192.168.1.0/24`，演示命名空间 `pki-demo`，核实过的 CA 文件 `./freeipa-ca.crt`。
+示例中，FreeIPA 服务器是 `ipa01/02/03.idm.example.com`（`192.168.1.50–52`），Kubernetes 节点在 `192.168.1.0/24`，演示命名空间是 `pki-demo`，核实过的 CA 文件是 `./freeipa-ca.crt`。
 
 ## 1. Pod 得到什么，永远得不到什么
 
@@ -40,7 +40,7 @@ flowchart LR
 
 ## 2. 把 CA 证书放进 ConfigMap
 
-在管理工作站上，用正确的 Kubernetes 上下文和核实过的 `freeipa-ca.crt`：
+在管理工作站上运行。先确认用的是正确的 Kubernetes 上下文，并且手里有核实过的 `freeipa-ca.crt`：
 
 ```bash
 kubectl config current-context
@@ -57,7 +57,7 @@ kubectl -n pki-demo get configmap freeipa-ca -o jsonpath='{.data.ca\.crt}' | \
 | 参数 | 用途 |
 |---|---|
 | `--from-file=ca.crt=./freeipa-ca.crt` | ConfigMap 里的键名 `ca.crt`（它会成为 Pod 里的文件名），然后是 `=`，再是本地文件 |
-| `--dry-run=client -o yaml \| kubectl apply -f -` | 在本地生成对象再应用：同一条命令现在用来创建，以后更换 CA 时用来更新 |
+| `--dry-run=client -o yaml \| kubectl apply -f -` | 在本地生成对象再应用：同一条命令现在用来创建，以后更换 CA 时也用它来更新 |
 | `pod-security.kubernetes.io/enforce=restricted` | Pod 安全准入会拒绝不符合 restricted 要求的 Pod；下面的测试 Pod 符合要求 |
 | `jsonpath='{.data.ca\.crt}'` | 把存进去的键读回来；键名里的点必须转义 |
 
@@ -113,8 +113,8 @@ kubectl -n pki-demo wait --for=condition=Ready pod/ca-test --timeout=120s
 kubectl -n pki-demo exec ca-test -- ls -lL /etc/freeipa-ca
 ```
 
-- **为什么要 `runAsUser`：**只设 `runAsNonRoot: true` 时，kubelet 会检查镜像的 `USER`。`curlimages/curl` 给的是一个名字（`curl_user`，UID 100），kubelet 没法证明一个名字不是 root，于是 Pod 以 `CreateContainerConfigError: container has runAsNonRoot and image has non-numeric user` 失败。任何非零的 UID 号码都行，因为 CA 文件谁都能读。
-- `ls -lL` 会跟着 ConfigMap 卷用的 `..data` 快捷方式（符号链接）走。把它当作普通目录挂载，**不要用 `subPath`**，这样以后的更新才能到达 Pod。
+- **为什么要 `runAsUser`：**只设 `runAsNonRoot: true` 时，kubelet 会检查镜像的 `USER`。`curlimages/curl` 给的是一个名字（`curl_user`，UID 100），kubelet 没法证明一个名字不是 root，于是 Pod 启动失败，报出 `CreateContainerConfigError: container has runAsNonRoot and image has non-numeric user`。任何非零的 UID 号码都行，因为 CA 文件谁都能读。
+- `ls -lL` 会跟随 ConfigMap 卷用的 `..data` 快捷方式（符号链接）。把它当作普通目录挂载，**不要用 `subPath`**，这样以后的更新才能到达 Pod。
 
 **前后对比。**先用镜像默认的信任：
 
@@ -123,7 +123,7 @@ kubectl -n pki-demo exec ca-test -- \
   curl -v --connect-timeout 5 --max-time 15 https://ipa01.idm.example.com/ipa/ui/ -o /dev/null
 ```
 
-私有的 IdM 根不在镜像里，所以这会以 curl 退出码 60 失败：服务器只发自己的证书时是 OpenSSL 错误 20（`unable to get local issuer certificate`），连根一起发时是 19（`self-signed certificate in certificate chain`）。如果它居然成功了，要查清原因（镜像已经信任这个根，或者服务器用的是别的证书）。DNS 失败或超时不是证书失败（第 6 节）。
+私有的 IdM 根不在镜像里，所以这会失败，curl 退出码为 60：服务器只发自己的证书时是 OpenSSL 错误 20（`unable to get local issuer certificate`），连根一起发时是 19（`self-signed certificate in certificate chain`）。如果它竟然成功了，要查清原因（镜像已经信任这个根，或者服务器用的是别的证书）。DNS 失败或超时不是证书失败（第 6 节）。
 
 然后用 FreeIPA CA：
 
@@ -133,7 +133,7 @@ kubectl -n pki-demo exec ca-test -- \
   https://ipa01.idm.example.com/ipa/ui/ -o /dev/null
 ```
 
-检查通过，HTTP 服务器回应了。**两样都**看到（没有 CA 时失败、有 CA 时成功），才能证明是这个 CA 文件、而不是别的东西造成了差别。绝不要用 `-k` 去“修好”第一个结果。
+这次检查通过，HTTP 服务器也有了回应。**两种结果都**看到（没有 CA 时失败、有 CA 时成功），才能证明是这个 CA 文件、而不是别的东西造成了差别。绝不要用 `-k` 去“修好”第一个结果。
 
 ## 4. 让应用使用这个 CA
 
@@ -161,7 +161,7 @@ keytool -importcert -noprompt -alias freeipa-ca \
 # JVM 选项：-Djavax.net.ssl.trustStore=/path/truststore.p12 -Djavax.net.ssl.trustStoreType=PKCS12
 ```
 
-`cacerts` 的默认密码是人人都知道的 `changeit`；如果不改，保护这个信任库的就只剩文件权限，以及谁能改它的 ConfigMap 或 Secret。
+`cacerts` 的默认密码是人人都知道的 `changeit`。如果不改，保护这个信任库的就只剩文件权限，以及对它的 ConfigMap 或 Secret 的修改权限。
 
 **Python，在默认值之外追加：**
 
@@ -175,7 +175,7 @@ with urllib.request.urlopen("https://ipa01.idm.example.com/ipa/ui/", context=con
     print(r.status)
 ```
 
-**用 init 容器（在应用启动前先跑的一个辅助容器）做一个合并证书包**，给那些会替换默认值的设置用。用和应用**相同的基础镜像**，这样系统证书包的路径才对（Debian、Ubuntu 和 Alpine 上是 `/etc/ssl/certs/ca-certificates.crt`；RHEL、UBI 和 Rocky 上是 `/etc/pki/tls/certs/ca-bundle.crt`）：
+**用 init 容器（在应用启动前先运行的一个辅助容器）做一个合并证书包**，供那些会替换默认值的设置使用。用和应用**相同的基础镜像**，这样系统证书包的路径才对（Debian、Ubuntu 和 Alpine 上是 `/etc/ssl/certs/ca-certificates.crt`；RHEL、UBI 和 Rocky 上是 `/etc/pki/tls/certs/ca-bundle.crt`）：
 
 ```yaml
 initContainers:
@@ -202,11 +202,11 @@ volumes:
     emptyDir: {}
 ```
 
-证书包只在 Pod 启动时做一次：CA 变了之后要重启应用。另一种做法是用一个受管理的镜像，把 CA 加进它平常的信任名单。更新节点的信任名单**不会**改变任何容器镜像或正在运行的应用。
+证书包只在 Pod 启动时生成一次，所以 CA 变了之后要重启应用。另一种做法是用一个受管理的镜像，把 CA 加进它平常的信任名单。更新节点的信任名单**不会**改变任何容器镜像或正在运行的应用。
 
 ## 5. 与 FreeIPA 通信的应用
 
-TLS 只证明**服务器**是真的，并保护这条连接；用户是谁、能做什么，是另外决定的。
+TLS 只证明**服务器**是真的，并保护这条连接；用户是谁、能做什么，由别的机制决定。
 
 - **LDAP 客户端：**`ldaps://ipa01.idm.example.com:636`，或者**必须** StartTLS 的 `ldap://…:389`；绝不退回到不加密的登录。用它自己的系统账户登录，密码放在 Secret 里，绝不放在 CA ConfigMap 里。设置以及 `s_client`/`ldapsearch` 测试见 [[freeipa-ldap-and-kerberos_zh#5. 应用绑定账户|VI-E-07 LDAP 第 5 节]]。
 - **Keycloak** 从 FreeIPA 的 LDAP 读用户：挂载 ConfigMap 并设置信任库（合并到真实的 Deployment 或 Helm values 里）。LDAP 连接设置本身见 [[sso-and-keycloak_zh|VI-H-02 SSO 与 Keycloak]]。
@@ -226,7 +226,7 @@ volumes:
 
   Keycloak 在 LDAP 的 TLS 连接上总是严格检查主机名；`tls-hostname-verifier` 选项只作用于出站的 HTTPS 和 SMTP，绝不能设为 `ANY`。
 
-- **用 OIDC 的 JupyterHub** 必须信任**它打交道的那个 OIDC 签发者**的 CA（Keycloak 的 HTTPS 证书），这不一定是 IdM CA。如果这个签发者用私有 CA，就给 Hub 一个合并证书包（第 4 节）。
+- **用 OIDC 的 JupyterHub** 必须信任**它所连接的那个 OIDC 签发者**的 CA（Keycloak 的 HTTPS 证书），这不一定是 IdM CA。如果这个签发者用私有 CA，就给 Hub 一个合并证书包（第 4 节）。
 - **直接连 FreeIPA LDAP 的 JupyterHub**（`ldapauthenticator` 2.x）：要自己打开证书检查，因为底层的 `ldap3` 库默认是 `validate=ssl.CERT_NONE`：
 
 ```python
@@ -246,11 +246,11 @@ c.LDAPAuthenticator.bind_dn_template = [
 
   绝不要用 `tls_strategy = "insecure"`。过时的 1.x 选项 `use_ssl` 等同于 `"on_connect"`。
 
-- **SSSD、Slurm、Linux 账户：**账户来自加入域的**机器**；绝不要让短命的 Pod 加入域，也不要把机器 keytab 复制进用户 Pod，还要记住，机器的 NSS/SSSD 设置不会带进它的容器里（[[freeipa-client-enrollment_zh#3.7 需要 IdM 的 Pod|VI-E-05 需要 IdM 的 Pod]]）。在 Jupyter、Slurm 和 CephFS 之间对上 UID/GID 号码，见[[identity-across-kubernetes-hpc-cephfs_zh|VI-I-03 跨 Kubernetes、HPC 和 CephFS 的身份]]。
+- **SSSD、Slurm、Linux 账户：**账户来自加入域的**机器**；绝不要让短期运行的 Pod 加入域，也不要把机器 keytab 复制进用户 Pod。还要记住，机器的 NSS/SSSD 设置不会带进它的容器里（[[freeipa-client-enrollment_zh#3.7 需要 IdM 的 Pod|VI-E-05 需要 IdM 的 Pod]]）。怎样让 Jupyter、Slurm 和 CephFS 之间的 UID/GID 号码一致，见[[identity-across-kubernetes-hpc-cephfs_zh|VI-I-03 跨 Kubernetes、HPC 和 CephFS 的身份]]。
 
 ## 6. 从 Pod 到 FreeIPA 的网络路径
 
-Pod 必须能查到 FreeIPA 的完整名字、连得上服务器，并且被 NetworkPolicy 放出去。DNS 查询不会带来证书信任，正确的信任也修不好路由。
+Pod 必须能解析 FreeIPA 的完整名字、连得上服务器，并且 NetworkPolicy 允许它出站。DNS 解析成功不等于证书受信任，信任设置正确也修不好路由。
 
 | 端点 | 端口 | 用途 |
 |---|---|---|
@@ -260,7 +260,7 @@ Pod 必须能查到 FreeIPA 的完整名字、连得上服务器，并且被 Net
 | `http://ipa-ca.idm.example.com` | 80/tcp | OCSP/CRL，只在客户端检查证书是否已吊销时需要 |
 | Kerberos | 88、464 | 不是 TLS；Pod 里很少需要 |
 
-**DNS。**如果节点的 DNS 服务器还不认识 `idm.example.com`，就自己把这个区域转发过去。用 Kubespray 时：`coredns_external_zones`，打开 NodeLocal DNSCache 时用 `nodelocaldns_external_zones`。在集群里面检查：
+**DNS。**如果节点的 DNS 服务器还不认识 `idm.example.com`，就自己把这个区域转发过去。用 Kubespray 时设置 `coredns_external_zones`；打开了 NodeLocal DNSCache 时，设置 `nodelocaldns_external_zones`。在集群里面检查：
 
 ```bash
 kubectl -n pki-demo exec ca-test -- nslookup ipa01.idm.example.com
@@ -299,13 +299,13 @@ spec:
         - { protocol: TCP, port: 53 }
 ```
 
-一旦有任何出站策略选中了一个 Pod，策略里没列出的一切都会被挡住：把应用的其他目的地也加上。
+一旦有任何出站策略选中了一个 Pod，策略里没列出的所有目的地都会被挡住，所以要把应用的其他目的地也加上。
 
 **FreeIPA 防火墙。**Pod 的流量离开集群时，发送方地址通常是节点的 IP（这取决于 CNI），所以 FreeIPA 服务器必须放行**节点**网络，我们的 `idm` 防火墙区域就是这样做的（[[freeipa-server-installation_zh#2.2 只向已知网络开放端口（每台 IdM 服务器）|VI-E-03 防火墙]]）。
 
 ## 7. 保持信任域分离
 
-集群已经有自己的 PKI，给 API 服务器和集群自己的各个部分用。它**不是** FreeIPA CA，Kubernetes 也不建议把 `kube-root-ca.crt` 证书包用于任何其他应用连接。
+集群已经有自己的 PKI，供 API 服务器和集群自己的各个组件使用。它**不是** FreeIPA CA，Kubernetes 也不建议把 `kube-root-ca.crt` 证书包用于任何其他应用连接。
 
 ```mermaid
 flowchart TD
@@ -341,7 +341,7 @@ flowchart TD
 
 ## 8. 轮换 CA 证书包
 
-当 IdM CA 证书变了（[[freeipa-certificate-authority_zh#11. CA 证书自身的生命周期|VI-E-08 CA 生命周期]]），要在任何服务器出示新 CA 签发的证书**之前**，把核实过的新证书包分发到每个命名空间。计划内的更换，在新旧重叠期间把新旧**两个** CA 证书都放进 `ca.crt`，等每台服务器都出示新 CA 签发的证书之后，再删掉旧的。
+当 IdM CA 证书变了（[[freeipa-certificate-authority_zh#11. CA 证书自身的生命周期|VI-E-08 CA 生命周期]]），要在任何服务器出示新 CA 签发的证书**之前**，把核实过的新证书包分发到每个命名空间。如果是计划内的更换，在新旧重叠期间把新旧**两个** CA 证书都放进 `ca.crt`；等每台服务器都出示新 CA 签发的证书之后，再删掉旧的。
 
 ```bash
 kubectl -n pki-demo create configmap freeipa-ca \
@@ -356,33 +356,33 @@ kubectl -n pki-demo rollout restart deployment/my-app
 kubectl -n pki-demo rollout status deployment/my-app
 ```
 
-- ConfigMap 卷的更新会稍等一会儿到达正在运行的 Pod，但 **`subPath` 挂载永远收不到**。
+- ConfigMap 卷的更新会在一小段时间后到达正在运行的 Pod，但 **`subPath` 挂载永远收不到更新**。
 - 把信任名单放在内存里的应用、Java 信任库和 init 容器做的证书包需要重启；内置了 CA 的镜像需要重新构建。
 - 事后既要检查文件内容，也要检查真实的 TLS 连接。
 
 ## 9. 故障排查
 
-从最底下一层往上看故障（DNS → 网络 → 信任 → 名字 → 时间 → 登录），方法见 [[tls-handshake-and-verification_zh#6. 按层次分析故障|VI-B-01 TLS 第 6 节]]。Kubernetes 额外带来这些情况：
+排查故障时从最底下一层往上查，依次是 DNS、网络、信任、名字、时间和登录，方法见 [[tls-handshake-and-verification_zh#6. 按层次分析故障|VI-B-01 TLS 第 6 节]]。Kubernetes 还会带来下面这些情况：
 
 | 症状 | 可能的层次 | 首先要做的 |
 |---|---|---|
 | Pod 里出现 `Could not resolve host` | DNS | 在 Pod 里 `nslookup`；CoreDNS 对 `idm.example.com` 的转发（第 6 节） |
 | 连接被拒绝或超时 | 网络 | NetworkPolicy 出站规则、FreeIPA 防火墙是否放行节点网络、路由 |
-| curl 退出码 60，OpenSSL 错误 20 或 19 | 信任 | CA 文件挂上了，**并且**应用真的在用吗？（第 4 节） |
+| curl 退出码 60，OpenSSL 错误 20 或 19 | 信任 | 确认 CA 文件已经挂载，**并且**应用真的在用它（第 4 节） |
 | Go `x509: certificate signed by unknown authority`；Java `PKIX path building failed` | 应用的信任名单 | 设置那种语言的信任（第 4 节） |
 | OpenSSL 错误 62 hostname mismatch | 证书里的名字 | 用完整名字；看一下签发的 SAN |
 | TLS 正常，但 HTTP 401/403 或 LDAP 登录失败 | 登录 / 权限 | 检查应用的密码和权限，而不是 TLS |
 | 机器上 TLS 检查能过，Pod 里却不行 | 容器里的信任 | 节点的信任名单不是镜像的；检查挂载的 CA 和设置 |
-| 更新了 ConfigMap，还是老样子 | 挂载 / 缓存的副本 | 用了 `subPath` 挂载吗？等更新到达，然后重启应用 |
+| 更新了 ConfigMap，还是老样子 | 挂载 / 缓存的副本 | 检查是否用了 `subPath` 挂载；等更新到达，然后重启应用 |
 | Pod `CreateContainerConfigError: … image has non-numeric user` | Pod 安全上下文 | 设置一个数字的 `runAsUser`（第 3 节） |
 | Kubernetes API 正常，FreeIPA 不行 | 各自的信任世界 | 给它 FreeIPA CA，而不是 `kube-root-ca.crt`（第 7 节） |
 
 **新命名空间或新应用的工作顺序：**
 
-- [ ] 建立并核实 `freeipa-ca.crt` 的初始信任（ [[freeipa-certificate-authority_zh#5. 建立对 IdM CA 的初始信任|VI-E-08 CA 第 5 节]]）。
+- [ ] 建立并核实 `freeipa-ca.crt` 的初始信任（见 [[freeipa-certificate-authority_zh#5. 建立对 IdM CA 的初始信任|VI-E-08 CA 第 5 节]]）。
 - [ ] 创建 ConfigMap；比对它的指纹；限制谁能改它。
 - [ ] 从测试 Pod 检查 DNS 和 NetworkPolicy。
-- [ ] 在有 CA 和没有 CA 的情况下各测一次；检查始终开着。
+- [ ] 在有 CA 和没有 CA 的情况下各测一次；证书检查始终开着。
 - [ ] 设置真实应用的信任；然后单独测试它的登录。
 - [ ] 记下哪些命名空间和镜像带着这个 CA，留给下次更换 CA 时用。
 

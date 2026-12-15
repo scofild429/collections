@@ -10,7 +10,7 @@ FreeIPA 集成的**证书颁发机构（CA）**，也就是像护照办公室一
 
 ![VI-E-09 FreeIPA CA 到 Kubernetes 的工作流程（A3，英文）。阶段 2–4（创建 CA、验证 CA、建立初始信任）以及 B 区的生命周期循环是本篇的主题](freeipa_ca_kubernetes_workflow_a3.svg)
 
-我们的域：集成的、**给自己签名的根** `CN=IDM.EXAMPLE.COM Root CA,O=IDM.EXAMPLE.COM`，CA 服务器是 `ipa01`（续期服务器、CRL 发布者）和 `ipa02`，都在 `idm.example.com` 里。
+我们的域用集成 CA，根证书是**给自己签名的** `CN=IDM.EXAMPLE.COM Root CA,O=IDM.EXAMPLE.COM`。CA 服务器是 `ipa01`（续期服务器、CRL 发布者）和 `ipa02`，都在 `idm.example.com` 里。
 
 ## 1. 三种 CA 模式
 
@@ -32,7 +32,7 @@ FreeIPA 集成的**证书颁发机构（CA）**，也就是像护照办公室一
 | 轻量级子 CA | 在 Dogtag 里面创建、由 `ipa` 签名的 CA | 缩小信任范围：VPN 只接受 `vpn-ca` 签发的证书（第 8 节） |
 | 外部 CA | 不归 IdM 管 | IdM 可以把它们的证书存在用户、机器和服务上，并信任它们的证书链 |
 
-**系统证书**，所有 CA 服务器共用。*CA 续期服务器*续期一次，再通过 LDAP 分发出去：
+**系统证书**由所有 CA 服务器共用。*CA 续期服务器*负责续期，再通过 LDAP 分发给其他服务器：
 
 | 证书 | 昵称 / 位置 | 用途 |
 |---|---|---|
@@ -43,7 +43,7 @@ FreeIPA 集成的**证书颁发机构（CA）**，也就是像护照办公室一
 | IPA RA 代理 | `/var/lib/ipa/ra-agent.pem`；LDAP `uid=ipara,ou=people,o=ipaca` | IdM 和 certmonger 登录 CA |
 | KRA 传输 / 存储 | KRA 的 NSS 条目 | 保险库加密（只在装了 KRA 时，第 15 节） |
 
-**每台服务器各自的服务证书**，每台服务器的密钥和名字都不一样：
+**服务证书**每台服务器各有一套，密钥和名字都不一样：
 
 | 证书 | 位置 | 必须包含 |
 |---|---|---|
@@ -52,12 +52,12 @@ FreeIPA 集成的**证书颁发机构（CA）**，也就是像护照办公室一
 | LDAP（389-ds TLS/StartTLS） | `/etc/dirsrv/slapd-IDM-EXAMPLE-COM/` 中的 `Server-Cert` | SAN `DNS:<主机名>`，主体 `ldap/<主机名>@IDM.EXAMPLE.COM` |
 | KDC（PKINIT） | `/var/kerberos/krb5kdc/kdc.crt` | EKU `id-pkinit-KPkdc`，主体 `krbtgt/IDM.EXAMPLE.COM@IDM.EXAMPLE.COM` |
 
-**到哪里查证书是否已吊销**，写在每张签发的证书里（80 端口，签了名的数据）：
+每张签发的证书里都写着**到哪里查它是否已吊销**（80 端口；数据本身带签名）：
 
 - CRL：`http://ipa-ca.idm.example.com/ipa/crl/MasterCRL.bin`
 - OCSP：`http://ipa-ca.idm.example.com/ca/ocsp`
 
-`ipa-ca.idm.example.com` 必须指向每一台 CA 服务器（ [[freeipa-dns-records_zh#5. 系统记录：SRV、TXT 与 ipa-ca|VI-E-02 DNS 记录]]）。
+`ipa-ca.idm.example.com` 必须指向每一台 CA 服务器（见 [[freeipa-dns-records_zh#5. 系统记录：SRV、TXT 与 ipa-ca|VI-E-02 DNS 记录]]）。
 
 **默认有效期：**
 
@@ -142,7 +142,7 @@ curl -sS --cacert ./freeipa-ca.crt -o /dev/null -w '%{http_code}\n' https://ipa0
 echo "curl exit code: $?"
 ```
 
-- 退出码 0 表示 TLS 成功了，不管 HTTP 状态是什么（重定向或 401 也算 TLS 成功，也仍然不等于登录）。证书检查失败时打印 `000`，退出码为 60（ [[tls-handshake-and-verification_zh#5.3 错误信息及其含义|VI-B-01 TLS 错误]]）。
+- 退出码 0 表示 TLS 成功了，不管 HTTP 状态是什么（重定向或 401 也算 TLS 成功，也仍然不等于登录）。证书检查失败时打印 `000`，退出码为 60（见 [[tls-handshake-and-verification_zh#5.3 错误信息及其含义|VI-B-01 TLS 错误]]）。
 - 绝不要信任一个刚通过 HTTPS 下载、却没核实过的文件。如果是证书包，要核实整个文件和里面的每一张证书，而不只是第一个指纹。
 - 要让一台没加入域的机器整机信任这个 CA，用 `update-ca-trust`（Rocky）或 `update-ca-certificates`（Ubuntu）把它装成受信任的根，步骤见 [[pki-and-x509-certificates_zh#7. 信任库与 CA 服务器|VI-A-04 PKI 第 7 节]]。整机的根会扩大整台机器信任的范围，所以只要够用，就只给那一个应用设置信任（`--cacert`、`REQUESTS_CA_BUNDLE`、Java 信任库）。
 - 装上 CA 证书不等于让机器加入域：没有 SSSD、没有 keytab、没有 IdM 用户。那是 [[freeipa-client-enrollment_zh|VI-E-05 客户端注册]]的事。
@@ -150,7 +150,7 @@ echo "curl exit code: $?"
 
 ## 6. 签发证书
 
-**默认规则：**`ipa cert-request` 在 CA `ipa` 上用配置文件 `caIPAserviceCert`。默认的 CA ACL `hosts_services_caIPAserviceCert` 允许每台机器和每个服务申请这个配置文件；用户需要一条给他们某个配置文件的 CA ACL（第 7 节）。请求里的每个 SAN 都必须属于提出申请的主体或它的其他名字，否则请求会被拒绝。
+**默认规则：**`ipa cert-request` 在 CA `ipa` 上用配置文件 `caIPAserviceCert`。默认的 CA ACL `hosts_services_caIPAserviceCert` 允许每台机器和每个服务申请这个配置文件；用户则需要一条 CA ACL，允许他们使用某个配置文件（第 7 节）。请求里的每个 SAN 都必须属于提出申请的主体或它的其他名字，否则请求会被拒绝。
 
 | 方式 | 密钥在哪里生成 | 续期 | 用在哪里 |
 |---|---|---|---|
@@ -251,7 +251,7 @@ ipa caacl-show svc90d_acl
 ipa cert-request app.csr --principal=HTTP/app.idm.example.com --profile-id=svc90d
 ```
 
-例子：S/MIME 用户证书（[[smime-email-encryption_zh|VI-A-06 S/MIME]]）。复制一个配置文件，把扩展密钥用途改成电子邮件保护（`policyset.serverCertSet.7.default.params.exKeyUsageOIDs=1.3.6.1.5.5.7.3.4`），以 `smime` 为名导入，再把它给一个组：
+例子：S/MIME 用户证书（[[smime-email-encryption_zh|VI-A-06 S/MIME]]）。复制一个配置文件，把扩展密钥用途改成电子邮件保护（`policyset.serverCertSet.7.default.params.exKeyUsageOIDs=1.3.6.1.5.5.7.3.4`），以 `smime` 为名导入，再授权给一个组：
 
 ```bash
 ipa caacl-add smime_acl
@@ -262,7 +262,7 @@ ipa cert-request user.csr --principal=alice --profile-id=smime
 
 - 用 `ipa certprofile-mod svc90d --file=svc90d.cfg` 原地更新配置文件。
 - `admin`，以及有 *Request Certificate ignoring CA ACLs* 权限的用户，会跳过 CA ACL 检查。
-- 想快速停掉一整类证书：`ipa caacl-disable ACL`，或者停用对应的子 CA。
+- 要快速停止签发一整类证书，运行 `ipa caacl-disable ACL`，或者停用对应的子 CA。
 
 ## 8. 轻量级子 CA
 
@@ -285,7 +285,7 @@ ipa cert-request alice.csr --principal=alice --ca=vpn-ca --profile-id=IECUserRol
 
 ## 9. ACME
 
-IdM 自带一个 ACME 服务（RFC 8555），也就是 Let's Encrypt 用的那套自动系统，所以 certbot、mod_md、cert-manager 和其他 ACME 客户端可以自己拿到证书。它支持 `http-01` 和 `dns-01` 质询，用配置文件 `acmeIPAServerCert` 签发 90 天的证书，并且需要随机序列号（第 10 节）。它装在每台 CA 服务器上，但默认停用；打开一次，所有地方就都打开了。
+IdM 自带一个 ACME 服务（RFC 8555），也就是 Let's Encrypt 用的那套自动系统，所以 certbot、mod_md、cert-manager 和其他 ACME 客户端可以自己拿到证书。它支持 `http-01` 和 `dns-01` 质询，用配置文件 `acmeIPAServerCert` 签发 90 天的证书，并且需要随机序列号（第 10 节）。它装在每台 CA 服务器上，但默认停用。在一台上启用，所有 CA 服务器就都启用了。
 
 ```bash
 sudo ipa-acme-manage enable
@@ -368,7 +368,7 @@ openssl crl2pkcs7 -nocrl -certfile /etc/ipa/ca.crt | openssl pkcs7 -print_certs 
 
 ## 12. 为 Web UI 和 LDAP 使用第三方证书
 
-当网页界面或 LDAP 必须出示公共 CA 或公司 CA 的证书时，用这一节。要一台一台服务器地做，因为每台服务器有自己的 HTTP 和 LDAP 密钥，而且至少还要有另一台服务器的证书仍然有效（命令要通过 TLS 和它说话）。
+当网页界面或 LDAP 必须出示公共 CA 或公司 CA 的证书时，用这一节。要一台一台服务器地做，因为每台服务器有自己的 HTTP 和 LDAP 密钥，而且至少还要有另一台服务器的证书仍然有效（命令要通过 TLS 和它通信）。
 
 ```bash
 # 1. 信任签发证书链（每个文件一张证书），然后刷新本地数据库
@@ -392,7 +392,7 @@ certmonger 不会续期外部证书。把它们的到期日加进你的监控；
 
 ## 13. 证书过期后的恢复
 
-迹象：IdM 起不来，`pki-tomcatd` 失败，网页界面报错，`getcert list` 显示 `CA_UNREACHABLE` 或者已经过去的日期。
+症状：IdM 启动不了，`pki-tomcatd` 失败，网页界面报错，`getcert list` 显示 `CA_UNREACHABLE` 或者已经过去的日期。
 
 ```bash
 # 在 CA 续期服务器上。先备份：ipa-cert-fix 的修改不可逆。
@@ -424,7 +424,7 @@ sudo ipactl start
 
 ## 14. 监控到期时间
 
-预防比 `ipa-cert-fix` 强。要盯着：
+预防比事后用 `ipa-cert-fix` 修复更好。要监控这些：
 
 ```bash
 sudo getcert list | grep -E 'status:|expires:'          # 每个请求都应为 MONITORING

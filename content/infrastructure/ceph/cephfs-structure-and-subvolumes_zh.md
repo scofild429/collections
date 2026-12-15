@@ -6,13 +6,13 @@ permalink: ceph/cephfs_structure_and_subvolumes_zh
 
 [[cephfs-structure-and-subvolumes_en|III-E-10 English]] · [[infrastructure/ceph/index|III-E Ceph]] · [[ceph-overview_zh|III-E-01 Ceph 总览]]
 
-**CephFS** 是 Ceph 的共享文件系统。它用起来像普通的 Linux 文件系统（遵循 **POSIX** 标准），但每个文件的相关信息（它的 **元数据**：名字、大小、属主）由元数据服务器（**MDS**）处理，文件内容则存成 RADOS 对象。同一样东西可以用三种方式描述：卷和子卷（管理员怎么管它）、一棵文件夹树（用户看到什么），以及池和对象（Ceph 怎么存它）。这一篇把这三种视图对齐，展示一个卷怎样拥有它的池、一条路径怎样变成对象，一步步跟着一次写入走，并列出文件系统、MDS 守护进程、子卷和快照的命令。对应 *Ceph at a glance* 的面板 ②、⑤ 和 *Ceph administration* 速查表的第 09、10 节。挂载见 [[cephfs-mounting-and-permissions_zh|III-E-11 CephFS 挂载与权限]]。
+**CephFS** 是 Ceph 的共享文件系统。它用起来像普通的 Linux 文件系统（遵循 **POSIX** 标准），但每个文件的相关信息（它的 **元数据**：名字、大小、属主）由元数据服务器（**MDS**）处理，文件内容则存成 RADOS 对象。同一样东西可以用三种方式描述：卷和子卷（管理员怎么管它）、一棵文件夹树（用户看到什么），以及池和对象（Ceph 怎么存它）。这一篇先把三种视图对齐，再展示一个卷怎样拥有它的池、一条路径怎样变成对象，然后一步步跟踪一次写入，最后列出文件系统、MDS 守护进程、子卷和快照的命令。这一篇对应 *Ceph at a glance* 的面板 ②、⑤ 和 *Ceph administration* 速查表的第 09、10 节。挂载见 [[cephfs-mounting-and-permissions_zh|III-E-11 CephFS 挂载与权限]]。
 
 ![III-E-02 Ceph at a glance 面板 ②（英文）：CephFS 的三种视图，以及一次写入的步骤](ceph_structure.svg)
 
 ## 1. CephFS 的三种视图
 
-面板 ② 把三种视图里相同或互相对应的东西对齐排好；每个箭头都标明一样对另一样是多少对多少。
+面板 ② 把三种视图里相同或互相对应的东西对齐排好；每个箭头都标出两者之间是几对几的关系。
 
 | 视图 1 · 管理（MGR volumes 模块；管理员和 ceph-csi 用它） | 视图 2 · 文件系统（文件夹树；元数据由 MDS 提供） | 视图 3 · RADOS 存储（字节真正住的地方） |
 |---|---|---|
@@ -66,9 +66,9 @@ flowchart LR
 同样的编号也标在面板 ② 的图上：
 
 1. 机器（通过内核挂载或 ceph-fuse）从监视器拿到集群地图：池、CRUSH 规则、OSD 和 MDS。
-2. `open("…/<uuid>/report.pdf")` → MDS 送回文件的 inode、它的布局，以及缓存许可（caps）。
+2. 机器调用 `open("…/<uuid>/report.pdf")`，MDS 送回文件的 inode、它的布局，以及缓存许可（caps）。
 3. 机器自己把字节切成对象：`<inode 十六进制>.<偏移 ÷ 4 MB>`。数据从不经过 MDS。
-4. 它用 CRUSH 算出 对象 → PG → OSD：没有查找表，也没有中心服务器。
+4. 它用 CRUSH 依次算出每个对象属于哪个 PG、放在哪些 OSD 上：没有查找表，也没有中心服务器。
 5. 它把每个对象发给主 OSD，主 OSD 用 BlueStore 写下来，复制给其他 OSD，然后确认。
 6. 新的大小和修改时间（mtime）发回给 MDS，MDS 先把它们记进元数据池里的日志，再更新文件夹对象。
 
@@ -100,7 +100,7 @@ sequenceDiagram
 | `ceph fs status FS` | MDS rank 和它们的状态、备用、连着的机器数、池用量 |
 | `ceph fs volume create FS` | 一次性创建池、文件系统和 MDS 服务 |
 | `ceph orch apply mds FS --placement="2"` | 运行两个 MDS 守护进程：一个活动，一个备用 |
-| `ceph fs set FS max_mds 2` | 有几个活动 MDS rank，用来分担元数据工作。始终至少留一个备用。 |
+| `ceph fs set FS max_mds 2` | 设置活动 MDS rank 的个数，用来分担元数据工作。始终至少留一个备用。 |
 | `ceph fs set FS allow_standby_replay true` | 备用 MDS 跟着活动 MDS 写日志的进度一路读下去，这样接手更快 |
 | `ceph mds fail FS:0` | 强制 rank 0 交给备用 |
 | `ceph tell mds.FS:0 client ls` | 连着的机器：ID、地址、挂载的是哪个文件夹、持有哪些 caps |

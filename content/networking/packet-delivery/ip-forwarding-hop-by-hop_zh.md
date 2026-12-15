@@ -53,7 +53,7 @@ Router A → Router B → Router C → 目标网络 → Server
 - **RIB（Routing Information Base，路由信息库）**：路由器学到并选中的所有路由，像一本公路地图册。
 - **FIB（Forwarding Information Base，转发表）**：每个包实际要查的速查表，像贴在分拣台上的小抄。
 
-把这两件事分开：
+要把这两件事分开看：
 
 ```text
 学习路径：BGP 等路由协议交换信息 → 选出路由 → 安装转发表

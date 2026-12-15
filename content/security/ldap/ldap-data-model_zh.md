@@ -6,7 +6,7 @@ permalink: ldap/ldap_data_model_zh
 
 [[ldap-data-model_en|VI-G-12 English]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_zh|VI-G-01 LDAP 总览]]
 
-目录里的每条记录是一个 **条目**（entry）：一个完整的名字（**DN**）加上一组 **属性**（attribute，名字和值成对），而它的 **objectClass** 决定它可以有哪些属性。这一篇讲 DN 和 RDN、属性、objectClass、隐藏的系统属性、代码里处理 DN 的规矩、LDIF 文本格式，以及你最常碰到的属性。例子来自[[ldap-sample-directory_zh|VI-G-11 示例目录]]。
+目录里的每条记录是一个 **条目**（entry）：一个完整的名字（**DN**）加上一组 **属性**（attribute，名字和值成对），而它的 **objectClass** 决定它可以有哪些属性。这一篇讲 DN 和 RDN、属性、objectClass、隐藏的系统属性、代码里处理 DN 的规则、LDIF 文本格式，以及你最常遇到的属性。例子来自[[ldap-sample-directory_zh|VI-G-11 示例目录]]。
 
 ## 1. DN 与 RDN
 
@@ -34,13 +34,13 @@ RDN（Relative DN）是 DN 最左边的那一段，就像街上的门牌号。�
 
 ## 2. 属性
 
-- **名字里大小写不算数。**`mail` 和 `Mail` 是同一个属性。
+- **属性名不区分大小写。**`mail` 和 `Mail` 是同一个属性。
 - **大多数属性可以放好几个值。**一个人可以有两个邮箱地址，就像示例目录里的 `lisi`。
 - **比较规则决定值怎样比较。**它们来自 schema（[[ldap-schema-and-oids_zh#2. 读懂 schema 定义|VI-G-07 Schema §2]]）。大多数文字属性比较时不管大小写。
 
 ## 3. objectClass
 
-objectClass 是贴在条目上的类型标签，一个条目可以贴好几个。每个 objectClass 列出一个条目必须有的（MUST）和可以有的（MAY）属性，还可以从另一个类继承，就像“小汽车”继承了“车辆”所有的东西。`inetOrgPerson` 继承 `organizationalPerson`，后者又继承 `person`，所以一个 `inetOrgPerson` 条目必须有 `person` 要求的 `cn` 和 `sn`。
+objectClass 是贴在条目上的类型标签，一个条目可以贴好几个。每个 objectClass 列出一个条目必须有的（MUST）和可以有的（MAY）属性，还可以从另一个类继承，就像“小汽车”继承了“车辆”的所有特征。`inetOrgPerson` 继承 `organizationalPerson`，后者又继承 `person`，所以一个 `inetOrgPerson` 条目必须有 `person` 要求的 `cn` 和 `sn`。
 
 ```mermaid
 flowchart BT
@@ -62,7 +62,7 @@ objectClass 有三种：
 
 ## 4. 操作属性
 
-有些属性由服务器自己保持更新（**操作属性**，operational attributes）。除非你要，它们不会出现在搜索结果里：点名要它们，或者用特殊的属性名 `+` 一次全拿到（[[ldap-operations-and-search_zh#3. 搜索参数|VI-G-13 操作与搜索 §3]]）。
+有些属性由服务器自己保持更新（**操作属性**，operational attributes）。除非你主动要求，它们不会出现在搜索结果里。你可以点名要它们，或者用特殊的属性名 `+` 一次全部取回（[[ldap-operations-and-search_zh#3. 搜索参数|VI-G-13 操作与搜索 §3]]）。
 
 | 属性 | 服务器在里面记什么 |
 |---|---|
@@ -72,10 +72,10 @@ objectClass 有三种：
 
 ## 5. DN 的几条规矩
 
-- **大小写和空格不算数。**`CN=Zhang San, OU=People` 和 `cn=zhang san,ou=people` 通常指同一个条目，所以代码里永远不要把 DN 当普通文字比较。
-- **特殊字符要转义。**值里的 `, + " \ < > ;` 这些字符、开头的空格或 `#`，以及结尾的空格，前面都要加反斜杠（RFC 4514）。在 AD 里常常看到 `CN=Zhang\, San,OU=Staff,…`。拼 DN 时一律用库的转义函数。过滤器的转义规则不一样（[[ldap-search-filters_zh#3. 值的转义|VI-G-14 搜索过滤器 §3]]。
+- **大小写和空格通常不影响比较。**`CN=Zhang San, OU=People` 和 `cn=zhang san,ou=people` 通常指同一个条目，所以代码里永远不要把 DN 当普通文字比较。
+- **特殊字符要转义。**值里的 `, + " \ < > ;` 这些字符、开头的空格或 `#`，以及结尾的空格，前面都要加反斜杠（RFC 4514）。在 AD 里常常看到 `CN=Zhang\, San,OU=Staff,…`。拼 DN 时一律用库的转义函数。过滤器的转义规则不一样（[[ldap-search-filters_zh#3. 值的转义|VI-G-14 搜索过滤器 §3]]）。
 - **一个 RDN 可以有好几个值。**`cn=张三+employeeNumber=10086` 很少见，但允许。
-- **DN 会变。**给人改名，或者调部门时把人挪到另一个 OU，都会改变 DN。用 DN 找条目，但别拿它当你自己记录的主键；主键用 `entryUUID`（AD 里是 `objectGUID`），见[[ldap-users-and-groups_zh#7. 用户的永久 ID|VI-G-15 用户与组 §7]]。
+- **DN 会变。**给人改名，或者调部门时把人挪到另一个 OU，都会改变 DN。可以用 DN 找条目，但不要拿它当你自己数据库里的主键；主键用 `entryUUID`（AD 里是 `objectGUID`），见[[ldap-users-and-groups_zh#7. 用户的永久 ID|VI-G-15 用户与组 §7]]。
 
 ## 6. LDIF
 
@@ -104,7 +104,7 @@ title:: 5ZCO56uv5bel56iL5biI
 | `5LiJ` | 三 | 名（`givenName`） |
 | `5ZCO56uv5bel56iL5biI` | 后端工程师 | 职位（`title`） |
 
-**长行会被折开。**接着上一行的续行以一个空格开头。`ldapsearch` 加上 `-o ldif-wrap=no` 就能关掉折行。
+**长行会被折行。**续行以一个空格开头，接在上一行后面。`ldapsearch` 加上 `-o ldif-wrap=no` 就能关掉折行。
 
 **LDIF 也能描述改动。**下面这条记录把职位换掉，并加上第二个邮箱地址；只有一个 `-` 的行把两处改动隔开：
 

@@ -14,7 +14,7 @@ permalink: notes/kubernetes_and_docker/k8s_workloads_and_rollouts_zh
 |---|---|
 | ReplicationController | 让固定数量的 Pod 一直运行的老办法 |
 | ReplicaSet | 让固定数量的 Pod 一直运行，选择器更好用；通常由 Deployment 管理 |
-| Deployment | 管理 ReplicaSet，每次换掉几个 Pod 换成新版本，还能回滚 |
+| Deployment | 管理 ReplicaSet，每次把几个 Pod 换成新版本，还能回滚 |
 | StatefulSet | 运行的每个 Pod 都有固定的名字和自己的存储，比如数据库服务器 |
 | DaemonSet | 在每台合适的机器上运行一个 Pod，常用于网络、日志或监控 |
 | Job | 运行一个任务直到完成，失败了会重试（[[k8s-pod-lifecycle-and-probes_zh#3. 重启策略\|III-C-06 示例]]） |
@@ -75,5 +75,5 @@ kubectl delete deployment mynginx
 ## 4. change-cause 与 `set image`
 
 - 发布历史里显示的文字来自 `kubernetes.io/change-cause` 注解；普通的 `description` 注解不会出现在那里。
-- 自己设置这个注解；老的 `--record` 选项已经过时了。
+- 这个注解要自己设置；老的 `--record` 选项已经过时了。
 - `kubectl set image` 能用在好几种控制器上，但只有 Deployment 会保留可以回滚的版本。单独的 ReplicaSet 或 ReplicationController 不会。

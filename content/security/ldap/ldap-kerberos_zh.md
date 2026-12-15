@@ -6,7 +6,7 @@ permalink: ldap/ldap_kerberos_zh
 
 [[ldap-kerberos_en|VI-G-23 English]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_zh|VI-G-01 LDAP 总览]]
 
-**Kerberos** 和 LDAP 是一对搭档：Kerberos 发证明你是谁的票据，LDAP 存放关于人和组的信息。这一篇讲票据怎样代替密码、一台服务器怎样同时干两样活、怎样用 Kerberos 票据登录 LDAP、浏览器怎样不用密码就让你登录（靠 **SPNEGO**），以及 Kerberos 出问题时先查什么。
+**Kerberos** 和 LDAP 是一对搭档：Kerberos 发证明你是谁的票据，LDAP 存放关于人和组的信息。这一篇讲票据怎样代替密码、一台服务器怎样同时承担两个角色、怎样用 Kerberos 票据登录 LDAP、浏览器怎样不用密码就让你登录（靠 **SPNEGO**），以及 Kerberos 出问题时先查什么。
 
 ## 1. 用票据代替密码
 
@@ -43,7 +43,7 @@ flowchart LR
 
 | 产品 | LDAP 和 KDC |
 |---|---|
-| Active Directory | 一台域控制器两样都提供 |
+| Active Directory | 一台域控制器同时提供两者 |
 | FreeIPA | 同样的组合（见[[ldap-implementations_zh#4. FreeIPA 与完整的身份系统\|VI-G-04 实现 §4]]） |
 | 单独搭建的 MIT Kerberos | 可以用 LDAP 存它的数据 |
 
@@ -75,12 +75,12 @@ sequenceDiagram
 
 ## 5. 排错
 
-先查这三样：
+先检查这三项：
 
 | 检查什么 | 要求 |
 |---|---|
 | 时钟 | 你的电脑和服务器的时钟相差不能超过 5 分钟 |
-| DNS | 查名字得到 IP，查 IP 又能得回名字；两边都要对 |
+| DNS | 用名字能查到 IP，用 IP 也能查回名字；正向和反向都要正确 |
 | SPN | 服务名必须存在，而且不能注册两次 |
 
-为什么时钟和 DNS 这么要紧，见[[freeipa-ldap-and-kerberos_zh#11.7 为什么 DNS 和时间很重要|VI-E-07 FreeIPA 的 LDAP 与 Kerberos 第 11.7 节]]。
+为什么时钟和 DNS 这么重要，见[[freeipa-ldap-and-kerberos_zh#11.7 为什么 DNS 和时间很重要|VI-E-07 FreeIPA 的 LDAP 与 Kerberos 第 11.7 节]]。

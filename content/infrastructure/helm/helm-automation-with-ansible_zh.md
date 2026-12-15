@@ -25,7 +25,7 @@ jupyterhub_namespace: "jupyter-prod"
 jupyterhub_values_file: "files/config-prod.yaml"
 ```
 
-`jupyterhub_release_name` 保存这次 Helm 安装的名字（**release**），让 playbook 每次都用同一个（[[helm-release-identity-and-storage_zh#1. 什么标识一个 release|III-D-06 release 标识]]）。它不是 chart 的设置。哪些版本能搭配在一起，遵循[[helm-version-compatibility_zh#3. 兼容性规则|III-D-03 兼容性规则]]。
+`jupyterhub_release_name` 保存这次 Helm 安装的名字（**release**），让 playbook 每次都用同一个（[[helm-release-identity-and-storage_zh#1. 什么标识一个 release|III-D-06 release 标识]]）。它不是 chart 的设置。哪些版本能搭配在一起，要遵循 [[helm-version-compatibility_zh#3. 兼容性规则|III-D-03 兼容性规则]]。
 
 ## 2. kubernetes.core 任务
 
@@ -50,7 +50,7 @@ jupyterhub_values_file: "files/config-prod.yaml"
 - `kubernetes.core.helm` 在目标机器上运行 `helm` 程序，所以那台机器需要装有你固定的 Helm 版本。
 - 确认你用的 `kubernetes.core` 集合版本已经和你的 Helm 主版本一起测试过。（Helm 4 改了 `--atomic`/`--force` 的名字；旧名字仍然能用，但会打印警告。）
 - 用模块的 `kubeconfig`/`context` 选项，或者 `K8S_AUTH_*` 环境变量，固定它要连的集群。
-- 安装集合：[[ansible-collections_zh#5. 安装集合与角色|III-A-12 安装集合]]。模块文档：[`kubernetes.core.helm`](https://docs.ansible.com/ansible/latest/collections/kubernetes/core/helm_module.html)。
+- 安装集合见 [[ansible-collections_zh#5. 安装集合与角色|III-A-12 安装集合]]；模块文档见 [`kubernetes.core.helm`](https://docs.ansible.com/ansible/latest/collections/kubernetes/core/helm_module.html)。
 
 ## 3. 推荐顺序
 

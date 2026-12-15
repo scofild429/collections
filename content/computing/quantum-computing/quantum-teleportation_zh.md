@@ -61,7 +61,7 @@ $$
 \end{aligned}
 $$
 
-看看每一行里 Bob 的那部分：它已经是 $|\psi\rangle$，或者是作用了一个已知门的 $|\psi\rangle$。前面的数是 $1/2$，因为 Bell 态本身的大小已经是 1。四个 Bell 结果中，每一个出现的概率都是 $1/4$。
+看看每一行里 Bob 的那部分：它已经是 $|\psi\rangle$，或者是被一个已知的门作用过的 $|\psi\rangle$。前面的数是 $1/2$，因为 Bell 态本身的大小已经是 1。四个 Bell 结果中，每一个出现的概率都是 $1/4$。
 
 ## 3. 测量与纠正
 
@@ -89,4 +89,4 @@ A: ──────⊕─────measure Z → j
 B: ──────────────────────────X^j──Z^i── |ψ⟩
 ```
 
-$A$ 和 $B$ 一开始是一对共享的 Bell 对，Bob 用哪些门取决于他收到的两个比特。隐形传态用掉了这份纠缠，Alice 手里也不会留下这个状态的副本。（量子物理不允许复制一个未知的状态。）用线路一步步推导的过程，参见 [IBM Quantum Learning: Quantum teleportation](https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/entanglement-in-action/quantum-teleportation)。
+$A$ 和 $B$ 一开始组成一个共享的 Bell 对，Bob 用哪些门取决于他收到的两个比特。隐形传态用掉了这份纠缠，Alice 手里也不会留下这个状态的副本。（量子物理不允许复制一个未知的状态。）用线路一步步推导的过程，参见 [IBM Quantum Learning: Quantum teleportation](https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/entanglement-in-action/quantum-teleportation)。

@@ -115,7 +115,7 @@ sudo networkctl reconfigure vlan3032                  # 终端 2：触发一次�
 
 | 字段 | 意思 |
 |---|---|
-| `0.0.0.0.68 > 255.255.255.255.67` | 发送方“我还没有 IP”（客户端端口 68）→ 广播“发给这个 VLAN 里的每个人”（服务器端口 67） |
+| `0.0.0.0.68 > 255.255.255.255.67` | 发送方地址 `0.0.0.0` 表示“我还没有 IP”（客户端端口 68）；目的地址是广播，表示“发给这个 VLAN 里的每个人”（服务器端口 67） |
 | `Request from 7c:c2:55:42:72:98` | 来自 node01 MAC 的一个 BOOTP 请求（BOOTP 是 DHCP 的老名字）。`vlan3032` 借用了 `enp1s0f0np0` 的 MAC |
 | `xid 0xfb147111` | 对话编号。回答会带着同一个 xid |
 | **`secs 64`** | **电脑开始尝试后过了多少秒：64 秒都没有回答** |
@@ -123,7 +123,7 @@ sudo networkctl reconfigure vlan3032                  # 终端 2：触发一次�
 | `DHCP-Message (53): Discover` | DHCP 对话的第一步（DORA，见 [[dhcp-exchange-relay-and-scopes_zh#2. DORA 交互\|IV-F-02 DHCP 第 2 节]]） |
 | `Client-ID (61): ether 7c:c2:…` | `dhcp-identifier: mac` 的结果 |
 | `Parameter-Request (55)` | 电脑向服务器 **要** 的东西：掩码、网关、DNS、主机名、域名、MTU、时间服务器（NTP）……这些电脑自己不提供 |
-| `MSZ (57): 1472` | 电脑能接受的最大 DHCP 消息 |
+| `MSZ (57): 1472` | 电脑能接受的最大 DHCP 消息长度 |
 | `SLP-NA (80)` | 选项 80 现在是 **Rapid Commit**（RFC 4039）；tcpdump 打印的是它的旧名字 |
 | `Hostname (12): "node01"` | 电脑把自己的名字告诉服务器 |
 
@@ -146,7 +146,7 @@ sudo cat /run/systemd/netif/leases/*     # 在另一台节点上执行
 
 ## 6. 检查 DHCP 服务器
 
-能进服务器的话，要看这些：
+如果能登录服务器，要检查这些：
 
 | 在哪里 | 看什么 |
 |---|---|
@@ -180,7 +180,7 @@ sudo ip addr del 10.107.32.FREE/PREFIX dev vlan3032     # 测试后删除
 
 ## 8. 从客户端探测 DHCP 服务器
 
-下面三个测试只在电脑这边，就能检查服务器是不是只回答有保留的电脑：
+下面三个测试只需在电脑这边做，就能检查服务器是不是只回答有保留的电脑：
 
 1. **服务器会回答一台它从没见过的电脑吗？**
    ```bash
@@ -228,7 +228,7 @@ sudo tcpdump -i enp1s0f0np0 -e -n '(port 67 or port 68) or (vlan and (port 67 or
 | c. 把父接口关掉再打开 | `sudo ip link set enp1s0f0np0 down && sudo ip link set enp1s0f0np0 up` | 交换机端口的状态（链路短暂断开）。⚠️ **只能在控制台（IPMI/BMC）上做，绝不要通过经由这块网卡的 SSH 做**，否则你会把自己关在外面 |
 | d. 重启 | `sudo reboot` | 一切 |
 
-不重启机器、把一个接口彻底干净地重启一遍（就是 b，先清掉残留）：
+不重启机器，也能把一个接口彻底重新启动一遍（就是 b，先清掉残留）：
 
 ```bash
 sudo ip addr flush dev vlan3032      # 清除残留地址（例如静态测试的地址）

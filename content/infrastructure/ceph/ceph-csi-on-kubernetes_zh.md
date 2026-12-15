@@ -6,7 +6,7 @@ permalink: ceph/ceph_csi_on_kubernetes_zh
 
 [[ceph-csi-on-kubernetes_en|III-E-14 English]] · [[infrastructure/ceph/index|III-E Ceph]] · [[ceph-overview_zh|III-E-01 Ceph 总览]]
 
-Kubernetes 在容器里运行程序（容器又组成 **Pod**），这些程序常常需要比它们活得更久的存储。**Ceph CSI** 驱动是一个插件，让 Kubernetes 在有人要的时候自己去创建 Ceph 存储。应用用一个 **PVC** 来要存储（一个申请：“我要 10 GiB”）。PVC 指定一个 **StorageClass**（菜单上的一项，说明要哪种存储）。然后驱动创建一个 CephFS 子卷或一个 RBD 镜像，并把它接到 Pod 上。链条是 **PVC → StorageClass → ClientProfile + Secret → 一个 CephFS 子卷**，规则是一个 PVC = 一个子卷（或一个镜像）。这一篇比较 CSI 和手动挂载，展示 Kubernetes 和 Ceph 的各个部件怎样连起来、谁拿着哪个密码、从申请到 Pod 运行的十个步骤、StorageClass 的设置，以及两种配置方式。对应 *Ceph at a glance* 第 2 页的面板 ⑪–⑮ 和 *Ceph Overview* 海报的第 10–13 节。PV、PVC 和 StorageClass 的一般概念见 [[k8s-volumes-and-persistent-storage_zh#2. PersistentVolume、PersistentVolumeClaim 与 StorageClass|III-C-13 Kubernetes 卷]]。
+Kubernetes 在容器里运行程序（容器又组成 **Pod**），这些程序常常需要比它们活得更久的存储。**Ceph CSI** 驱动是一个插件，让 Kubernetes 在有人申请时自动创建 Ceph 存储。应用用一个 **PVC** 来要存储（一个申请：“我要 10 GiB”）。PVC 指定一个 **StorageClass**（菜单上的一项，说明要哪种存储）。然后驱动创建一个 CephFS 子卷或一个 RBD 镜像，并把它接到 Pod 上。链条是 **PVC → StorageClass → ClientProfile + Secret → 一个 CephFS 子卷**，规则是一个 PVC = 一个子卷（或一个镜像）。这一篇先比较 CSI 和手动挂载，然后讲：Kubernetes 和 Ceph 的各个部件怎样连起来；谁拿着哪个密码；从申请到 Pod 运行的十个步骤；StorageClass 的设置；以及两种配置方式。这一篇对应 *Ceph at a glance* 第 2 页的面板 ⑪–⑮ 和 *Ceph Overview* 海报的第 10–13 节。PV、PVC 和 StorageClass 的一般概念见 [[k8s-volumes-and-persistent-storage_zh#2. PersistentVolume、PersistentVolumeClaim 与 StorageClass|III-C-13 Kubernetes 卷]]。
 
 ![III-E-08 Ceph Overview 海报第 10–13 节（英文）：Kubernetes CSI](ceph_storage.svg)
 
@@ -87,7 +87,7 @@ flowchart LR
 
 面板 ⑬，从 PVC 到 CephFS 子卷：
 
-1. 你创建一个 PVC，向 StorageClass 要，比如说，10 GiB。
+1. 你创建一个 PVC，通过某个 StorageClass 申请空间，比如 10 GiB。
 2. CSI 驱动读取 `clusterID`，找到 ClientProfile，它说明是哪个集群、哪个子卷组。
 3. 驱动以 Secret 里的用户身份登录，在那个组里创建一个子卷 `csi-vol-<UUID>`。
 4. 驱动设一个和申请大小相等的上限。
@@ -172,7 +172,7 @@ allowVolumeExpansion: false
 | **Operator**（Ceph-CSI 项目推荐的） | `clusterID` = ClientProfile 名字 → CephConnection → 监视器列表 |
 | **Helm chart 或普通清单**（项目正在逐步淘汰） | `clusterID` = `ceph-csi-config` ConfigMap 里的一个条目，通常是集群的 FSID |
 
-**两种千万别混用。**两者一样的地方：带 `userID` + `userKey` 的 Secret，以及监视器数据库里的 caps。
+**两种千万别混用。**两种方式相同的地方是：带 `userID` + `userKey` 的 Secret，以及监视器数据库里的 caps。
 
 ## 9. 命令
 

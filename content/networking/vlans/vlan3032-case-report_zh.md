@@ -112,7 +112,7 @@ flowchart LR
 ### 5.2 配置（第 3 至 6 步）
 
 - **第 3 步。**netplan 文件在 `/etc/netplan/`；备份放到了 `/root/`，在那个文件夹外面。
-- **第 4 步。**`vlan3032` 的 `vlans:` 块是从一台已经在 VLAN 3032 里的机器抄来的：DHCP，加上 `dhcp-identifier: mac`、`use-routes: false`、`use-dns: false`、`optional: true`。这个块和每个键的解释见 [[netplan-vlan-interface_zh#3. vlans 配置块|IV-G-05 Netplan 第 3 节]]。
+- **第 4 步。**`vlan3032` 的 `vlans:` 块是照着一台已经在 VLAN 3032 里的机器写的：DHCP，加上 `dhcp-identifier: mac`、`use-routes: false`、`use-dns: false`、`optional: true`。这个块和每个键的解释见 [[netplan-vlan-interface_zh#3. vlans 配置块|IV-G-05 Netplan 第 3 节]]。
 - **第 5 步。**`netplan generate` 和 `netplan try` 接受了设置。
 - **第 6 步。**`networkctl status vlan3032` 显示 `degraded (configuring)`：连接已经有了，但没有 IPv4 地址，正在等 DHCP 回答。
 
@@ -134,7 +134,7 @@ flowchart LR
 ### 5.4 解决（第 11 至 13 步）
 
 - **第 11 步。**我怀疑“需要保留”的说法，而且怀疑得对。我们准备了三个只靠 node01 就能做的测试（[[vlan-interface-dhcp-troubleshooting_zh#8. 从客户端探测 DHCP 服务器|IV-G-06 排查第 8 节]]）。它们还点出一个不容易注意到的地方：另一台机器保住了租约，**并不**能证明新机器会得到回答（[[dhcp-exchange-relay-and-scopes_zh#3. 续租不能证明新客户端能得到服务|IV-F-02 DHCP 第 3 节]]）。还没用上这些测试，重启就把问题解决了。如果以后再遇到，它们仍然是正确的下一步（[[vlan-interface-dhcp-troubleshooting_zh#9. 重启之前|IV-G-06 排查第 9 节]]）。
-- **第 12 步。**我问过 VLAN 的 DHCP 设置要不要重启。原则上不要：`netplan apply` 会在机器运行时建好 VLAN 并开始向 DHCP 要地址。但各种测试留下的残留*可能*碍事，而重启会按 YAML 把一切从头来过。不重启也能干净地重来的办法，见[[vlan-interface-dhcp-troubleshooting_zh#9.3 逐层温和重置|IV-G-06 排查第 9.3 节]]。
+- **第 12 步。**我问过 VLAN 的 DHCP 设置要不要重启。原则上不需要：`netplan apply` 会在机器运行时建好 VLAN 并开始向 DHCP 要地址。但各种测试留下的残留*可能*碍事，而重启会按 YAML 把一切重新设置一遍。不重启也能干净地重来的办法，见[[vlan-interface-dhcp-troubleshooting_zh#9.3 逐层温和重置|IV-G-06 排查第 9.3 节]]。
   **结果：**✅ **重启后，`vlan3032` 用 DHCP 拿到了一个 `10.107.32.x` 地址。**不需要保留，所以我的怀疑是对的。重启为什么管用，见[[#6. 为什么重启前 DHCP 一直没有应答|IV-G-02 第 6 节]]。
 - **第 13 步。**最后的检查都通过了（[[netplan-vlan-interface_zh#9. 验证结果|IV-G-05 Netplan 第 9 节]]）：有一个来自 DHCP 租约的 `10.107.32.x` 地址，仍然恰好一行 `default via`，`ip route get SERVER1_IP`（`SERVER1_IP` 是 server 1 在网络 A 里的地址）显示 `dev vlan3032`，没有 `via`。还剩下要做的事，见[[#7. 遗留事项|IV-G-02 第 7 节]]。
 
@@ -164,13 +164,13 @@ flowchart LR
 
 ### 6.3 对对话结论的更正
 
-> 讨论中，AI 助手曾说**临时的固定测试 IP** 是惹麻烦的残留。但固定 IP 是在看到 DHCP 失败**之后**才加的（第 10 步在第 8 步之后）。它解释不了最初的沉默，最多只会打扰后来的重试。老实的回答是：**“原因不明；最可能是重启时链路断开、或者时间推移清掉的某种东西，它在 node01 自己的网络设置之外”**。
+> 讨论中，AI 助手曾说**临时的固定测试 IP** 是造成问题的残留。但固定 IP 是在看到 DHCP 失败**之后**才加的（第 10 步在第 8 步之后）。它解释不了最初的沉默，最多只会打扰后来的重试。老实的回答是：**“原因不明；最可能是重启时链路断开、或者时间推移清掉的某种东西，它在 node01 自己的网络设置之外”**。
 
 下次要找到真正的原因，按[[vlan-interface-dhcp-troubleshooting_zh#9. 重启之前|IV-G-06 重启之前]]来做：先收集证据，再一层一层地重置，并向 DHCP 管理员要出故障那段时间关于 `7c:c2:55:42:72:98` 的日志。
 
 ## 7. 遗留事项
 
-- **用对目的地址。**node01 必须找 server 1 的**网络 A 地址**。server 1 的任何其他 IP 都只对得上默认路由，流量又会经过网关和防火墙（[[multi-homed-route-selection_zh#7. 使用对端在共享子网中的地址|IV-C-02 原因]]）。相应地更新主机名、`/etc/hosts` 和程序设置（Slurm、Ceph 客户端……）。
+- **用对目的地址。**node01 必须找 server 1 的**网络 A 地址**。server 1 的任何其他 IP 都只能匹配默认路由，流量又会经过网关和防火墙（[[multi-homed-route-selection_zh#7. 使用对端在共享子网中的地址|IV-C-02 原因]]）。相应地更新主机名、`/etc/hosts` 和程序设置（Slurm、Ceph 客户端……）。
 - **地址是 DHCP 借给你的。**它通常不变，但没有保证。如果别的系统要靠它，就用名字来指 node01，或者以后申请一个保留。
 - **把防火墙重新打开**，如果测试时在 server 1 或 node01 上关过的话。
 - **清掉测试留下的东西**，比如第二个 netplan 文件里的固定 IP 块。
@@ -196,7 +196,7 @@ flowchart LR
 | “同一台交换机上的两个子网能互通” | 跨 VLAN 不行。同一台交换机 ≠ 同一个本地网络 | [[connecting-two-subnets_zh#1. 为什么先检查二层\|IV-G-04 连接子网 §1]] |
 | “VLAN 是包在 IP 外面的一层” | 标签在**以太网帧**上（802.1Q），IP 包在里面走。两者只靠习惯连在一起：一个 VLAN 一个子网 | [[vlan-tagging-and-switch-ports_zh#1. 标签位于以太网帧中\|IV-G-03 VLAN 标签 §1]] |
 | “同一个 VLAN = 两边的标签一样” | 是同一个 VLAN 的**成员**。access 端口不带标签；交换机负责加上和去掉标签 | [[vlan-tagging-and-switch-ports_zh#4. 每个端口以自己的方式承载 VLAN\|IV-G-03 VLAN 标签 §4]] |
-| “交换机自己认得 VLAN” | 哪个端口在哪个 VLAN，是管理员设的。交换机只自己摸清 MAC | [[vlan-tagging-and-switch-ports_zh#5. 端口成员关系由配置决定，而非自动发现\|IV-G-03 VLAN 标签 §5]] |
+| “交换机自己认得 VLAN” | 哪个端口在哪个 VLAN，是管理员设的。交换机只会自己学习 MAC | [[vlan-tagging-and-switch-ports_zh#5. 端口成员关系由配置决定，而非自动发现\|IV-G-03 VLAN 标签 §5]] |
 | “VLAN 连接需要 `nameservers`” | 可有可无。DNS 对整个系统起作用 | [[netplan-vlan-interface_zh#5. DNS 设置是可选的\|IV-G-05 Netplan §5]] |
 | “我必须运行 `ip link set vlan3032 up`” | netplan 会把它打开。何况 `ip link` 的改动本来就是临时的 | [[netplan-vlan-interface_zh#8. 无需重启即可应用\|IV-G-05 Netplan §8]] |
 | “保存 YAML 就生效了” | 只有 `netplan apply` / `try`，或者重启，才会应用它 | [[netplan-vlan-interface_zh#8. 无需重启即可应用\|IV-G-05 Netplan §8]] |
@@ -246,7 +246,7 @@ flowchart LR
 
 ## 12. 各主题在哪篇笔记中讲解
 
-这个案例靠六篇主题笔记和一张速查表。下图显示哪篇通向哪篇；从对得上你问题的那篇开始。适用于任何网络的一般背景（VLAN 和它们之间的路由、路由表、电脑的设置和 DHCP、排障）见[[network-overview_zh|IV-A-01 网络笔记]]。
+这个案例用到六篇主题笔记和一张速查表。下图显示哪篇通向哪篇；从和你的问题对应的那篇开始。适用于任何网络的一般背景（VLAN 和它们之间的路由、路由表、电脑的设置和 DHCP、排障）见[[network-overview_zh|IV-A-01 网络笔记]]。
 
 ```mermaid
 flowchart LR

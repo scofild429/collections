@@ -6,7 +6,7 @@ permalink: ai/ai_engineering/vector_search_and_vector_databases_zh
 
 [[vector-search-and-vector-databases_en|I-D-02 English]] · [[artificial-intelligence/semantic-search/index|I-D 语义检索]] · [[ai-engineering-overview_zh|I-C-01 AI 工程总览]]
 
-**向量搜索**（vector search）找出意思和一个问题最接近的那些存储条目。每个条目和问题都被变成向量（嵌入），再按条目的向量离问题的向量有多近来排序。这一篇走一遍两个例子：一个用 FAISS 做的电影推荐，以及一个还能按主题这类标签过滤的 Milvus 数据库。然后比较这些笔记存向量的几种方式，并列出常见的向量搜索系统有什么不同。嵌入本身见 [[embeddings-and-semantic-similarity_zh|I-D-01 嵌入与语义相似度]]。自己运行 Milvus 和 Qdrant 见 [[milvus-labs_zh|I-E-01 Milvus 实验]] 和 [[qdrant-distributed-labs_zh|I-E-02 Qdrant 分布式实验]]。要给向量搜索加上精确的关键词匹配，见 [[hybrid-search-bm25-and-rrf_zh|I-D-03 混合检索]]。
+**向量搜索**（vector search）找出意思和一个问题最接近的那些存储条目。每个条目和问题都被变成向量（嵌入），再按条目的向量离问题的向量有多近来排序。这一篇看两个例子：一个用 FAISS 做的电影推荐，以及一个还能按主题这类标签过滤的 Milvus 数据库。然后比较这些笔记存向量的几种方式，并列出常见的向量搜索系统有什么不同。嵌入本身见 [[embeddings-and-semantic-similarity_zh|I-D-01 嵌入与语义相似度]]。自己运行 Milvus 和 Qdrant 见 [[milvus-labs_zh|I-E-01 Milvus 实验]] 和 [[qdrant-distributed-labs_zh|I-E-02 Qdrant 分布式实验]]。要给向量搜索加上精确的关键词匹配，见 [[hybrid-search-bm25-and-rrf_zh|I-D-03 混合检索]]。
 
 ## 1. FAISS 电影推荐
 
@@ -49,7 +49,7 @@ permalink: ai/ai_engineering/vector_search_and_vector_databases_zh
 - 图灵的出生地和成长经历，记录的 `distance` 约为 **0.5860**。
 - 图灵早期的 AI 研究，记录的 `distance` 约为 **0.5118**。
 
-第二批加入三段生物学文字，分别讲药物设计、预测分子的性质，以及 DDR1（一种蛋白质）。问题 "tell me AI related information"（告诉我与 AI 有关的信息）带着这个过滤条件，所以只允许生物学文字：
+第二批加入三段生物学文字，分别讲药物设计、预测分子的性质，以及 DDR1（一种蛋白质）。问题 "tell me AI related information"（告诉我与 AI 有关的信息）加上了下面的过滤条件，只允许生物学文字参加搜索：
 
 ```python
 filter="subject == 'biology'"
@@ -59,7 +59,7 @@ filter="subject == 'biology'"
 
 **两者怎么配合：** 向量相似度按意思给候选排序，元数据过滤则一开始就决定哪些候选能参加。代码没有说用哪种距离度量，所以不要因为字段名都叫 `distance`，就拿不同系统的值来比较。
 
-这个例子还有两段被关掉（注释掉）的额外代码：一个设置，在正常下载失败时从 Hugging Face 镜像下载模型；以及一个用随机向量去搜索的测试。用随机向量检查搜索能不能跑起来是可以的，但它本身没有意义，所以结果也没有意义。
+这个例子还有两段被关掉（注释掉）的额外代码：一段设置在正常下载失败时改从 Hugging Face 镜像下载模型；另一段用随机向量做搜索测试。用随机向量检查搜索能不能跑起来是可以的，但随机向量本身没有意义，所以搜索结果也没有意义。
 
 ## 3. 比较这些笔记中的存储方式
 

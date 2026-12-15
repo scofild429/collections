@@ -6,13 +6,13 @@ permalink: ceph/ceph_access_control_and_cephx_zh
 
 [[ceph-access-control-and-cephx_en|III-E-07 English]] · [[infrastructure/ceph/index|III-E Ceph]] · [[ceph-overview_zh|III-E-01 Ceph 总览]]
 
-任何用 Ceph 的东西（一条命令、一个挂载的文件夹、一个 Kubernetes 驱动）都得先登录。Ceph 的登录系统叫 **CephX**。每个用户，也就是每个 **身份**（identity），要证明自己手里有一把密钥，就像门禁密码。附在这个身份上的权限叫 **caps**（capabilities 的缩写），它们决定这个身份在每个 Ceph 服务上能做什么。这一篇讲身份、caps、规则和现成的权限组合（认证配置，auth profile）；谁和哪个服务打交道；CephX 登录的六个步骤；常见的身份；管理它们的命令；以及一个请求要通过的所有权限关卡。对应 *Ceph at a glance* 的面板 ⑦、*Ceph Overview* 海报的第 06、07、08、09 A 和 14 节，以及 *Ceph administration* 速查表的第 14 节。
+任何用 Ceph 的东西（一条命令、一个挂载的文件夹、一个 Kubernetes 驱动）都得先登录。Ceph 的登录系统叫 **CephX**。每个用户，也就是每个 **身份**（identity），要证明自己手里有一把密钥，就像门禁密码。附在这个身份上的权限叫 **caps**（capabilities 的缩写），它们决定这个身份在每个 Ceph 服务上能做什么。这一篇讲身份、caps、规则和现成的权限组合（认证配置，auth profile）；谁和哪个服务打交道；CephX 登录的六个步骤；常见的身份；管理它们的命令；以及一个请求要通过的所有权限关卡。这一篇对应 *Ceph at a glance* 的面板 ⑦、*Ceph Overview* 海报的第 06、07、08、09 A 和 14 节，以及 *Ceph administration* 速查表的第 14 节。
 
 ![III-E-02 Ceph at a glance 面板 ⑦（英文）：访问控制](ceph_structure.svg)
 
 ## 1. 身份、caps、规则与认证配置
 
-身份 → caps → 规则或认证配置；每次连接 Ceph 都会检查它们。
+三者的关系是：身份拥有 caps，caps 由规则或认证配置组成。每次连接 Ceph，这些都会被检查。
 
 ```mermaid
 flowchart LR
@@ -60,11 +60,11 @@ flowchart LR
 | CSI controller 插件 | CephConnection / ConfigMap | Secret：userID + userKey | 登录、地图 | 创建 / 调整大小 / 删除子卷 | — | CSI 日志；创建 RBD 镜像 |
 | CSI node 插件 + 节点的内核 | CephConnection / ConfigMap | node-stage Secret，经由 kubelet | 登录、地图、续票据 | — | 挂载 CephFS 子卷 | 文件数据；RBD 磁盘读写 |
 
-每一行都是同样的开头：在监视器上用 CephX 登录 → 拿到票据和地图 → 然后拿着那个服务的票据直接去找 MGR、MDS 或 OSD。**数据从不经过监视器。**
+每一行的开头都一样：先在监视器上用 CephX 登录，拿到票据和地图，然后拿着对应服务的票据直接去找 MGR、MDS 或 OSD。**数据从不经过监视器。**
 
 ## 5. CephX 登录六步
 
-*Ceph Overview* 第 07 节。对谁都一样，有点像先在前台领一张当天通行证，再到每道门口出示：
+*Ceph Overview* 第 07 节。每个身份都按这六步登录，有点像先在前台领一张当天通行证，再到每道门口出示：
 
 1. **挑身份：**`client.NAME`，来自 `--id`、挂载来源或一个 Secret。
 2. **读密钥：**从密钥环或 Secret 里读。密钥本身从不在网络上传。
@@ -114,7 +114,7 @@ sequenceDiagram
 
 ## 7. 以某个身份使用 ceph CLI
 
-*Ceph Overview* 第 09 A 节，用来四处看看或做改动：
+*Ceph Overview* 第 09 A 节。不管是查看状态还是做改动，步骤都一样：
 
 1. 加载 `ceph.conf`（集群 ID 和监视器地址）。
 2. 挑身份（默认是 `client.admin`）。
@@ -134,7 +134,7 @@ sequenceDiagram
 | `ceph auth ls` | 每个身份，以及它的 caps 和密钥 |
 | `ceph auth get client.USER` | 密钥环格式；`-o FILE` 存到文件里（然后 `chmod 600`） |
 | `ceph auth get-key client.USER` | 只给密钥本身，用于 secretfile 和 CSI Secret |
-| `ceph auth get-or-create client.USER mon 'profile rbd' osd 'profile rbd pool=POOL' mgr 'profile rbd pool=POOL'` | 创建（已经有了就取出来）一个只能用一个池的 RBD 用户。CSI 驱动需要的比这多。 |
+| `ceph auth get-or-create client.USER mon 'profile rbd' osd 'profile rbd pool=POOL' mgr 'profile rbd pool=POOL'` | 创建（已经有了就取出来）一个只能用一个池的 RBD 用户。CSI 驱动需要的权限比这多。 |
 | `ceph fs authorize FS client.USER /DIR rw` | 一个只能用一棵文件夹树的用户；`rws` 还允许做快照 |
 | `ceph auth caps client.USER mon 'allow r' osd 'allow rw pool=POOL'` | **替换** 一个身份的全部 caps。想留下的每个 cap 都要再写一遍。 |
 | `ceph auth rm client.USER` | 删除一个身份。新的登录马上失败，但已经在跑的会话还能继续：还要把这个用户踢出去并封掉（第 5 节） |
@@ -142,7 +142,7 @@ sequenceDiagram
 | `ceph orch client-keyring set client.USER label:LABEL` | cephadm 在贴着这个标签的机器上，让这个密钥环和 `ceph.conf` 保持最新 |
 | `ceph --id USER -s` | 测试一个身份 |
 | `ceph osd blocklist ls` | 现在被封掉的地址。用 `ceph osd blocklist rm ADDR` 解封一个 |
-| `ceph config set global ms_cluster_mode secure` | 给 Ceph 服务之间的流量加密（msgr2）。给用 Ceph 的机器：`ms_service_mode`、`ms_client_mode` |
+| `ceph config set global ms_cluster_mode secure` | 给 Ceph 服务之间的流量加密（msgr2）。用 Ceph 的机器那一侧，对应的设置是 `ms_service_mode` 和 `ms_client_mode` |
 | `ceph dashboard ac-user-create USER -i pw.txt administrator` | 一个带角色的 dashboard 登录；密码从文件读取 |
 
 ## 9. 每一层都必须放行

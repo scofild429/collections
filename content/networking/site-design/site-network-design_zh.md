@@ -62,7 +62,7 @@ flowchart TD
 |---|---|---|
 | 网络服务商与其他 AS | 在这个站点和互联网其他部分之间传送流量 | [[internet-routing-isps-as-and-bgp_zh\|IV-D-03 互联网路由]] |
 | Edge Router 出口路由器 | 把站点连到外部网络 | [[ip-forwarding-hop-by-hop_zh\|IV-C-06 IP 逐跳转发]] |
-| Firewall / NAT | 标出这些工作在哪里发生；它们可以在一台设备上，也可以分散在几台上 | [[firewalls-and-dmz_zh\|IV-H-01 防火墙]]、[[nat-and-pat_zh\|IV-D-02 NAT]] |
+| Firewall / NAT | 防火墙和 NAT 在这里执行；这两项功能可以在一台设备上，也可以分散在几台上 | [[firewalls-and-dmz_zh\|IV-H-01 防火墙]]、[[nat-and-pat_zh\|IV-D-02 NAT]] |
 | DMZ | 一块单独的区域，放公众能访问的服务 | [[firewalls-and-dmz_zh#4. DMZ\|IV-H-01 防火墙第 4 节]] |
 | 带 SVI 的路由交换机（L3） | 在 VLAN 之间路由，并给每个 VLAN 提供网关 | [[vlans-and-inter-vlan-routing_zh#3. VLAN 之间的路由：三层交换机与 SVI\|IV-G-01 VLAN 第 3 节]] |
 | VLAN 10 / 20 / 30 | 按通常做法，一个子网一个 VLAN | [[vlans-and-inter-vlan-routing_zh#2. VLAN 与子网是不同概念\|IV-G-01 VLAN 第 2 节]] |
@@ -70,7 +70,7 @@ flowchart TD
 
 第 2 节的计算 `/16` 地址块可以再分成更多计算 VLAN；图里只画了一个 `/24`，管理和存储地址块也是同样的做法。
 
-大型 HPC 或 AI 集群的计算网络和存储网络，通常连成 **leaf-spine fabric**（两层交换机，下层的每台交换机都连到上层的每一台）。这种 fabric 怎样把流量分散到许多条并行的路上、交通堵塞从哪里来，见[[data-center-fabric_zh|IV-K-02 数据中心 Fabric]]。
+大型 HPC 或 AI 集群的计算网络和存储网络，通常连成 **leaf-spine fabric**（两层交换机，下层的每台交换机都连到上层的每一台）。这种 fabric 怎样把流量分散到许多条并行的路上、拥塞从哪里来，见[[data-center-fabric_zh|IV-K-02 数据中心 Fabric]]。
 
 家庭网络就是这个设计的缩小版：一个盒子同时当出口路由器、NAT、防火墙、交换机和 Wi-Fi 接入点。
 

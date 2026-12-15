@@ -6,7 +6,7 @@ permalink: infra/ansible/ansible_modules_zh
 
 [[ansible-modules_en|III-A-05 English]] · [[infrastructure/ansible/index|III-A Ansible]] · [[ansible-overview_zh|III-A-01 Ansible 总览]]
 
-**模块**（module）是真正干活的那一块：装一个软件包、用模板写一个文件、重启一个服务。可以把模块想成 Ansible 工具箱里的工具；每个任务恰好挑一件。这一篇讲模块怎样命名、按用途分组的内置模块、最值得先学的那十几个、怎样用 `ansible-doc` 读模块的帮助，以及说明一个模块能做什么、不能做什么的 ATTRIBUTES 部分。对应海报第 2 页的面板 F、G、H，以及面板 D 中的属性表。
+**模块**（module）是真正干活的那一块：装一个软件包、用模板写一个文件、重启一个服务。可以把模块想成 Ansible 工具箱里的工具；每个任务恰好挑一件。这一篇讲模块怎样命名、按用途分组的内置模块、最值得先学的那十几个、怎样用 `ansible-doc` 读模块的帮助，以及说明一个模块能做什么、不能做什么的 ATTRIBUTES 部分。这一篇对应海报第 2 页的面板 F、G、H，以及面板 D 中的属性表。
 
 ![III-A-07 海报面板 F–H：模块、高价值模块与 ansible-doc（英文）](ansible_summary_a3_page2.svg)
 
@@ -89,7 +89,7 @@ ansible.builtin.apt
 
 ## 5. command 还是 shell
 
-默认用 `command`。只有需要 shell 的功能时才用 `shell`：管道（`|`）、重定向（`>`）或通配符（`*`）。两者都不知道它们的活是不是已经干完了，所以每次运行都会报告有改动；要加上 `creates:` / `removes:` 或 `changed_when:`。专门为这件事做的模块几乎总是更好的选择。
+默认用 `command`。只有需要 shell 的功能时才用 `shell`：管道（`|`）、重定向（`>`）或通配符（`*`）。两者都没法判断要做的事是不是已经做过了，所以每次运行都会报告有改动；要加上 `creates:` / `removes:` 或 `changed_when:`。专门为这件事做的模块几乎总是更好的选择。
 
 ## 6. 用 ansible-doc 阅读模块文档
 
@@ -129,7 +129,7 @@ ansible.builtin.apt
 | `async` | full | 任务关键字 `async:` 和 `poll:` |
 | `action` | full：它有一部分在控制机上运行 | 自己就会发生，什么都不用写 |
 | `bypass_host_loop` | none：照常每台机器运行一次 | 和 `run_once` 不是一回事 |
-| `platform` | all，只要它找到的包管理工具允许 | 瞄准对的机器：清单组、基于 facts 的 `when` |
+| `platform` | all，只要它找到的包管理工具允许 | 选对目标机器：清单组、基于 facts 的 `when` |
 
 支持程度：**full** 支持 · **partial** 支持，但有限制 · **none** 不支持 · **N/A** 不能简单回答是或否，要读说明。
 

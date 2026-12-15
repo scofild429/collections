@@ -6,7 +6,7 @@ permalink: infra/ansible/ansible_roles_zh
 
 [[ansible-roles_en|III-A-11 English]] · [[infrastructure/ansible/index|III-A Ansible]] · [[ansible-overview_zh|III-A-01 Ansible 总览]]
 
-**角色**（role）是为一项工作准备好的一整包东西，比如“搭一台网站服务器”：任务，加上它们需要的变量、handler、模板和文件。就像一份可以用在任何一顿饭里的菜谱，一个角色可以被很多 play 和项目使用。这一篇讲角色的文件夹怎样排布、在 play 里用角色的三种方式、导入（import）和包含（include）有什么不同、一个完整的示例角色，以及使用其他角色的角色。对应海报面板 O 中关于角色的那一半；把角色打包进集合见 [[ansible-collections_zh|III-A-12 集合]]。
+**角色**（role）是为一项工作准备好的一整包东西，比如“搭一台网站服务器”：任务，加上它们需要的变量、handler、模板和文件。就像一份菜谱可以用在很多顿饭里，一个角色也可以被很多 play 和项目使用。这一篇讲角色的文件夹怎样排布、在 play 里用角色的三种方式、导入（import）和包含（include）有什么不同、一个完整的示例角色，以及使用其他角色的角色。这一篇对应海报面板 O 中关于角色的那一半；把角色打包进集合见 [[ansible-collections_zh|III-A-12 集合]]。
 
 ![III-A-07 海报面板 O：角色、include 与集合（英文）](ansible_summary_a3_page2.svg)
 
@@ -50,12 +50,12 @@ project/
 | `tasks/` | 角色的任务，按顺序执行；从 `tasks/main.yml` 开始 |
 | `handlers/` | 由 `notify` 触发的任务，例如重启服务 |
 | `defaults/` | 留给使用者改的默认值（最弱，很容易替换） |
-| `vars/` | 角色自己的变量；一般胜过 defaults（不该被改的值） |
+| `vars/` | 角色自己的变量；一般优先于 defaults（不该被改的值） |
 | `templates/` | 供 `template` 模块使用的 Jinja2 模板（`.j2`） |
 | `files/` | 供 `copy`、`script` 等任务使用的普通文件 |
 | `meta/` | 关于角色的信息、它依赖什么，以及去哪里找集合 |
 
-只建你需要的文件夹。`defaults/main.yml` 放容易替换的默认值；`vars/main.yml` 更强。所以它们不是放同一种东西的两个地方（[[ansible-variables-jinja2-and-vault_zh#2. 变量优先级|III-A-09 第 1 级与第 5 级]]）。用 `ansible-galaxy role init hpc_node` 给新角色建好文件夹。参见 [Ansible roles](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_reuse_roles.html)。
+只建你需要的文件夹。`defaults/main.yml` 放容易替换的默认值；`vars/main.yml` 的优先级更高。所以两者不是放同一种东西的两个地方（[[ansible-variables-jinja2-and-vault_zh#2. 变量优先级|III-A-09 第 1 级与第 5 级]]）。用 `ansible-galaxy role init hpc_node` 给新角色建好文件夹。参见 [Ansible roles](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_reuse_roles.html)。
 
 ## 3. 使用角色的三种方式
 
@@ -72,7 +72,7 @@ project/
         webserver_port: 8080
 ```
 
-**`include_role`，运行时决定。**运行到这个任务时才把角色拉进来。它上面的条件和循环决定拉不拉、拉几次。想作用到角色自己的任务上的设置，可能需要 `apply`。
+**`include_role`，运行时决定。**运行到这个任务时才把角色拉进来。它上面的条件和循环决定拉不拉、拉几次。如果想让某些设置作用到角色自己的任务上，可能需要 `apply`。
 
 ```yaml
 - name: Include a role at a chosen point
@@ -177,7 +177,7 @@ webserver_port: 80
 
 **这个示例角色需要什么：**一个能用的 `templates/nginx.conf.j2` 文件，装好 `community.general` 集合；如果你保留 UFW 那个任务，受管机器上还要有 UFW。安装和设置 UFW 是另一件事；放行一个端口并不会把防火墙打开。
 
-**有什么变化？**playbook 现在只点一个可复用角色的名，具体的每一步由角色负责。
+**有什么变化？**playbook 现在只需写出一个可复用角色的名字，具体的每一步由角色负责。
 
 ## 6. 复用其他角色的角色
 

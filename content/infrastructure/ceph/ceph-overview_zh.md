@@ -35,7 +35,7 @@ flowchart TD
 |---|---|---|---|
 | **RBD**，虚拟磁盘 | 由 4 MiB 对象组成的镜像，写满多少才占多少空间；通过 librbd 或内核的 krbd 使用；读写直接发给 OSD | 只要 MON + OSD；灾备用 rbd-mirror | krbd、librbd（QEMU）、rbd-nbd、CSI |
 | **CephFS**，共享文件系统 | 文件、文件夹、子卷；一个池存文件的相关信息（元数据），再加一个或多个池存数据；文件信息走 MDS，文件内容直接发给 OSD | 一个活动 MDS，外加至少一个备用 | 内核挂载、ceph-fuse、NFS、CSI |
-| **RGW**，S3 对象存储 | 挡在 RADOS 池前面的网关，自己什么都不存，用 librados；存储桶和用户存在一个 zone 的池里；跨站点：realm，再 zonegroup，再 zone | RGW | 通过 HTTP 用 S3 / Swift；外面的 S3 用户从不和 MON 打交道 |
+| **RGW**，S3 对象存储 | 挡在 RADOS 池前面的网关，自己什么都不存，用 librados；存储桶和用户存在一个 zone 的池里；跨站点时按 realm → zonegroup → zone 分层 | RGW | 通过 HTTP 用 S3 / Swift；外面的 S3 用户从不和 MON 打交道 |
 
 这三种入口还有 **三套各自独立的用户系统**：CephX `client.NAME` 加它的权限（caps），用于命令行、RBD 和 CephFS；RGW 用户加 S3 密钥，只用于对象存储；dashboard 用户加角色，用于网页界面和它的 API。CephX 见 [[ceph-access-control-and-cephx_zh|III-E-07 访问控制与 CephX]]，RGW 用户见 [[ceph-rgw-and-rados_zh|III-E-13 RGW 与 RADOS]]。
 
@@ -69,7 +69,7 @@ flowchart TD
 
 ![[ceph_structure.pdf|III-E-03 ceph_structure.pdf]]
 
-**怎样读管理速查表。**每一行是 *命令 · 它做什么 · 提示或警告*。`大写` = 在这里填你自己的值。橙色条标出会改动集群的命令，红色条标出会销毁数据的命令。占位符：`H` 机器（主机）· `N` OSD 编号 · `FS` 文件系统 · `POOL` 池 · `IMG` 镜像 · `SUB` 子卷 · `PGID` 归置组（比如 `2.1f`）· `USER` 不带 `client.` 前缀的用户名 · `FSID` 集群独一无二的 ID。速查表是为 cephadm 管理的集群写的，Reef（18）及更新的版本。命令细节在各版本之间会变，所以用 `COMMAND --help` 查一下。来源：docs.ceph.com（cephadm、RADOS、CephFS、RBD、RGW）。
+**怎样读管理速查表。**每一行是 *命令 · 它做什么 · 提示或警告*。`大写` 的部分要换成你自己的值。橙色条标出会改动集群的命令，红色条标出会销毁数据的命令。占位符：`H` 机器（主机）· `N` OSD 编号 · `FS` 文件系统 · `POOL` 池 · `IMG` 镜像 · `SUB` 子卷 · `PGID` 归置组（比如 `2.1f`）· `USER` 不带 `client.` 前缀的用户名 · `FSID` 集群独一无二的 ID。速查表针对 cephadm 管理的集群，适用于 Reef（18）及更新的版本。命令细节在各版本之间会变，所以用 `COMMAND --help` 查一下。来源：docs.ceph.com（cephadm、RADOS、CephFS、RBD、RGW）。
 
 ![III-E-15 Ceph administration 速查表（英文）：第 01–16 节与操作手册](ceph_commands.svg)
 

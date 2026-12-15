@@ -6,7 +6,7 @@ permalink: infra/ssh_freeipa_and_kubernetes/freeipa_operations_zh
 
 [[freeipa-operations_en|VI-E-10 English]] · [[security/freeipa/index|VI-E FreeIPA]] · [[identity-and-pki-overview_zh|VI-A-01 身份与 PKI 总览]]
 
-这一篇讲 `idm.example.com` 的 IdM 服务器装好之后的日常运行：启动和停止服务、打开网页界面、备份和恢复、盯着各项状态、打更新、用 Ansible 自动化，以及排查问题。和证书有关的活（续期、`ipa-cert-fix`、盯着到期日）见[[freeipa-certificate-authority_zh|VI-E-08 证书颁发机构]]；添加和移除服务器见[[freeipa-replicas-and-topology_zh|VI-E-04 副本与拓扑]]。
+这一篇讲 `idm.example.com` 的 IdM 服务器装好之后的日常运行：启动和停止服务、打开网页界面、备份和恢复、监控各项状态、安装更新、用 Ansible 自动化，以及排查问题。和证书有关的工作（续期、`ipa-cert-fix`、监控到期日）见[[freeipa-certificate-authority_zh|VI-E-08 证书颁发机构]]；添加和移除服务器见[[freeipa-replicas-and-topology_zh|VI-E-04 副本与拓扑]]。
 
 ## 1. 服务：启动、停止、状态
 
@@ -39,7 +39,7 @@ sudo systemctl restart sssd.service       # SSSD 不会自己重新读取 sssd.c
 ```
 
 - 改了影响 ID 范围的东西之后，重启服务器。
-- 应急开关：`ipactl start --ignore-service-failures`（能启动的先启动，比如 CA 坏了时先把 LDAP 起来）和 `ipactl restart --force`。
+- 应急开关：`ipactl start --ignore-service-failures`（能启动的先启动，比如 CA 坏了时先把 LDAP 启动起来）和 `ipactl restart --force`。
 
 ## 2. 命令行与 Web UI
 
@@ -62,7 +62,7 @@ ipa config-mod --searchrecordslimit=500 --searchtimelimit=5     # 全局
 ipa user-find --sizelimit=2000 --timelimit=30                   # 单次查询
 ```
 
-每个用户用 `ipa` 命令时出的错，记在 `~/.ipa/log/cli.log`。
+每个用户运行 `ipa` 命令时出的错，记录在 `~/.ipa/log/cli.log` 里。
 
 ### 2.2 访问 Web UI
 
@@ -75,15 +75,15 @@ ipa user-find --sizelimit=2000 --timelimit=30                   # 单次查询
 | 浏览器信任 IdM 根 CA | 加入域的机器整机都信任它；Firefox 可能需要你手动导入（见下文） |
 | 你用的是服务器的**完整名字（FQDN）和 443 端口** | 不用 IP 地址、不用别名、不用其他端口 |
 
-要用完整名字，是因为服务器会把其他主机名转到它的完整名字上，API 会拒绝 `Referer` 头不以 `https://<服务器 FQDN>/ipa` 开头的请求（防伪造请求，也就是 CSRF），而且 TLS 证书里只写了完整名字。
+必须用完整名字，原因有三个：服务器会把其他主机名重定向到它的完整名字上；API 会拒绝 `Referer` 头不以 `https://<服务器 FQDN>/ipa` 开头的请求（为了防止伪造请求，也就是 CSRF）；TLS 证书里也只写了完整名字。
 
 **登录：**
 
 - **密码表单：**`alice-adm`（或 `admin`）加密码，打开了双因素时再加一次性验证码。普通用户看到的是自己的页面（密码、SSH 密钥、一次性验证码令牌）。
-- **Kerberos 单点登录：**先 `kinit alice-adm`，然后在 Firefox 的 `about:config` 里设置 `network.negotiate-auth.trusted-uris` = `.idm.example.com`；Chrome/Chromium：用 `--auth-server-allowlist="*.idm.example.com"` 启动。如果 snap 沙箱挡住了，就用密码表单。
+- **Kerberos 单点登录：**先 `kinit alice-adm`，然后在 Firefox 的 `about:config` 里设置 `network.negotiate-auth.trusted-uris` = `.idm.example.com`；Chrome/Chromium 则用 `--auth-server-allowlist="*.idm.example.com"` 启动。如果被 snap 沙箱挡住了，就用密码表单。
 - **把根 CA 导入 Firefox：**先核对指纹（[[freeipa-certificate-authority_zh#5. 建立对 IdM CA 的初始信任|VI-E-08 建立初始信任]]），然后 设置 → 隐私与安全 → 证书 → 查看证书 → 证书颁发机构 → 导入，并勾选“信任由此证书颁发机构来标识网站”。
 
-**从服务器网络外面访问**时，通过跳板机（网关机器）用 SOCKS 代理，这样浏览器仍然是在 443 端口上和真正的完整名字说话：
+**从服务器网络外面访问**时，通过跳板机（网关机器）用 SOCKS 代理。这样浏览器仍然通过 443 端口连接服务器真正的完整名字：
 
 ```bash
 ssh -D 1080 -N you@bastion.example.com
@@ -101,12 +101,12 @@ ssh -D 1080 -N you@bastion.example.com
 |---|---|---|
 | 三台服务器都带 CA（互为副本） | 少了一台服务器 | 第一道防线：少掉的服务器**用一个新副本替换**，绝不恢复 |
 | `ipa-backup --data --online` | 一个错误的修改被复制到了所有地方（删了用户、规则坏了） | `ipa03`，每晚 02:30，加密 |
-| `ipa-backup`（完整） | 所有 CA 服务器都没了 | `ipa03`，每周日 01:00，加密；会让 `ipa03` 上的 IdM 停几分钟，这期间客户端会换到其他服务器 |
+| `ipa-backup`（完整） | 所有 CA 服务器都没了 | `ipa03`，每周日 01:00，加密；备份时 `ipa03` 上的 IdM 会停几分钟，这期间客户端会换到其他服务器 |
 | 存在别处的副本 | `ipa03` 或它的存储没了 | `rsync` 到 `backup01`；本地保留 14 天 |
 | `ipa03` 的 Proxmox 备份（stop 模式） | 一切都没了 | 每周 |
 | 恢复测试 | 从来没测过的备份 | 每三个月一次，在一个隔开的网络里 |
 
-**一切都没了**，也就是所有 CA 服务器都没了、又没有快照或备份，就没法恢复。一个不带 CA 的副本的快照，没法重建 CA。
+如果**一切都没了**，也就是所有 CA 服务器都没了，又没有快照或备份，就没法恢复。一个不带 CA 的副本的快照，没法重建 CA。
 
 ### 3.2 `ipa-backup`
 
@@ -127,7 +127,7 @@ ssh -D 1080 -N you@bastion.example.com
 
 ### 3.3 在 ipa03 上的一次性设置
 
-**加密密钥。**`ipa-backup` 用它锁住备份，不需要口令；恢复时密钥和口令都要。
+**加密密钥。**`ipa-backup` 用它锁住备份，这一步不需要口令；恢复时密钥和口令都需要。
 
 ```bash
 sudo -i
@@ -219,7 +219,7 @@ systemctl list-timers 'ipa-*'
 
 做有风险的修改之前，先手动备份：`sudo -i`，然后 `GNUPGHOME=/root/ipa-backup-gnupg ipa-backup --gpg`。
 
-**Proxmox：**每周用 stop 模式备份 `ipa03` 虚拟机（`vzdump VMID --mode stop --storage STORAGE`）。这个镜像只在一切都没了时用，或者从一台健康的服务器刷新它：一份旧副本在正在运行的服务器中间启动起来，可能会把旧数据推回去。
+**Proxmox：**每周用 stop 模式备份 `ipa03` 虚拟机（`vzdump VMID --mode stop --storage STORAGE`）。这个镜像只在一切都没了时使用，否则要从一台健康的服务器刷新它。如果一份旧副本在其他正在运行的服务器之间启动起来，可能会把旧数据推回去。
 
 ## 4. 恢复与灾难恢复
 
@@ -242,7 +242,7 @@ ipa-restore --data ipa-data-2026-12-06-02-30-00     # “错误变更”：仅�
 ```
 
 - 备份必须在 `/var/lib/ipa/backup/` 下面（或者给出完整路径的其他位置），绝不能在 `/tmp` 或 `/var/tmp` 下面（Directory Server 用的是它自己私有的 `/tmp`）。
-- `ipa-restore` 会**在它连得到的每台服务器上关掉复制**。恢复好的服务器现在是你唯一信任的那份数据：沿着连接由近及远（先邻居）**从它**刷新其他服务器。
+- `ipa-restore` 会**在它连得到的每台服务器上关掉复制**。恢复好的服务器现在是你唯一信任的数据来源。沿着复制连接由近及远（先刷新它的邻居），**从它**刷新其他服务器。
 
 ```bash
 # 先在 ipa02、再在 ipa01 上：以 root 身份，使用 root 自己的 admin 票据
@@ -256,7 +256,7 @@ sudo sss_cache -E
 ```
 
 - 恢复期间关着机的服务器，或者在备份之后才装的服务器，必须**重装**，而不是刷新：它可能把你刚刚撤销的那些修改又推回来。
-- **恢复期间的客户端**会自动跟着 DNS SRV 记录走。把所有手写进去的服务器名改好（`--server` 加入、`/etc/hosts`），然后用 `sudo sss_cache -E` 清掉旧的缓存数据。
+- **恢复期间的客户端**会自动按 DNS SRV 记录找服务器。把所有手写进去的服务器名改好（用 `--server` 加入的客户端、`/etc/hosts`），然后用 `sudo sss_cache -E` 清掉旧的缓存数据。
 
 ## 5. 监控、健康检查与日志
 
@@ -283,7 +283,7 @@ sudo ls /var/log/ipa/healthcheck/
 | 服务器之间的连接 | `ipa topologysuffix-verify domain` 和 `ca` | 有服务器被切断 |
 | CA 角色 | `ipa config-show`、`ipa-crlgen-manage status` | 没有续期服务器；CRL 发布者不是恰好一台 |
 | 磁盘 | `/var/lib/dirsrv`、`/var/lib/ipa/backup`、`/var/log` | 剩余空间低于约 20% |
-| 时间 | `chronyc tracking` | 时钟偏差快到分钟级了 |
+| 时间 | `chronyc tracking` | 时钟偏差接近分钟级 |
 | 备份 | `systemctl list-timers 'ipa-*'`、`/var/log/ipabackup.log` | 漏跑或失败 |
 
 ### 5.3 日志文件
@@ -314,10 +314,10 @@ sudo ipactl status && sudo ipa-healthcheck --failures-only --output-type human
 ```
 
 - 模式（schema）和设置升级会自动运行（`ipa-server-upgrade`，日志在 `/var/log/ipaupgrade.log`）。
-- **一次更新一台**服务器，两台之间**至少等 10 分钟**，让升级做出的修改在下一台服务器改数据之前先复制开。之后做一次新的完整备份（第 3.2 节）。
+- **一次更新一台**服务器，两台之间**至少等 10 分钟**。这样，升级做出的修改会在下一台服务器改数据之前先复制到各处。之后做一次新的完整备份（第 3.2 节）。
 - Red Hat 只支持从上一个小版本更新 IdM（比如 10.2 → 10.3）。让服务器保持最新；如果某台落后得更多，就一步步经过中间的版本（Rocky 把旧的小版本放在 `dl.rockylinux.org/vault/rocky/`），或者用一个新副本替换它。
 - **不支持退回到更旧的 IdM 版本。**先做快照或备份。
-- IdM 服务器没法原地升级到新的大版本。要换到将来的大版本，**靠添加副本**：在新版本上加副本，把 CA 续期和 CRL 角色挪到其中一台，把所有写死了服务器名的地方改指向新服务器，再移除旧服务器（[[freeipa-replicas-and-topology_zh#7. 移除或替换服务器|VI-E-04 替换服务器]]）。
+- IdM 服务器没法原地升级到新的大版本。要换到将来的大版本，**要通过添加副本来迁移**：在新版本上加副本，把 CA 续期和 CRL 角色挪到其中一台，把所有写死了服务器名的地方改指向新服务器，再移除旧服务器（[[freeipa-replicas-and-topology_zh#7. 移除或替换服务器|VI-E-04 替换服务器]]）。
 - 要在彼此独立的部署之间复制 IdM 数据（比如从测试环境到正式环境），用 `ipa-migrate`（`man ipa-migrate`）。
 - Rocky 10 和旧资料不一样的地方（LMDB、没有 NIS、不能列出全部用户、只支持 DH 的 PKINIT、RSNv3）列在[[freeipa-overview-and-planning_zh#2. Rocky Linux 10 提供的版本|VI-E-01 总览第 2 节]]。
 
@@ -332,7 +332,7 @@ ls /usr/share/ansible/collections/ansible_collections/freeipa/ansible_freeipa/
 ls /usr/share/doc/ansible-freeipa/playbooks/        # install-server.yml、install-replica.yml 等
 ```
 
-用完整的名字（`freeipa.ansible_freeipa.ipaserver`、`freeipa.ansible_freeipa.ipauser` 等）：在 Rocky 10 上这个软件包只安装集合。
+要用完整的名字（`freeipa.ansible_freeipa.ipaserver`、`freeipa.ansible_freeipa.ipauser` 等），因为在 Rocky 10 上这个软件包只安装集合。
 
 `inventory/idm.yml`（服务器变量就是[[freeipa-overview-and-planning_zh#5.3 对应的 Ansible 变量|VI-E-01 总览第 5.3 节]]中的那些，放在 `group_vars/ipaserver.yml`）：
 
@@ -396,28 +396,28 @@ ansible-playbook -i inventory/idm.yml install-idm.yml --ask-vault-pass
 | 现象 | 可能的原因 | 检查 / 修复 |
 |---|---|---|
 | 安装程序：主机名指向 `127.x` 或别的 IP | `/etc/hosts` 或 DNS 错了 | [[freeipa-server-installation_zh#1.2 操作系统检查清单\|VI-E-03 操作系统检查清单]] |
-| 安装程序：CLDAP 或 Directory Server 起不来 | 内核里关掉了 IPv6 | 去掉 `ipv6.disable=1`；`sysctl net.ipv6.conf.all.disable_ipv6=0` |
+| 安装程序：CLDAP 或 Directory Server 启动不了 | 内核里关掉了 IPv6 | 去掉 `ipv6.disable=1`；`sysctl net.ipv6.conf.all.disable_ipv6=0` |
 | 安装程序警告 umask；之后副本安装失败 | umask ≠ 0022 | `umask 0022`，重装 |
-| 安装程序在 CA 这一步失败 | FUTURE 加密策略、fapolicyd 挡住了 Java、`*_proxy` 变量、内存不够 | `update-crypto-policies --set DEFAULT`；fapolicyd 规则；去掉代理变量并清理（ [[freeipa-server-installation_zh#8.3 由外部 CA 签名的集成 CA\|VI-E-03 pkispawn 清理]]） |
+| 安装程序在 CA 这一步失败 | FUTURE 加密策略、fapolicyd 挡住了 Java、`*_proxy` 变量、内存不够 | `update-crypto-policies --set DEFAULT`；fapolicyd 规则；去掉代理变量并清理（见 [[freeipa-server-installation_zh#8.3 由外部 CA 签名的集成 CA\|VI-E-03 pkispawn 清理]]） |
 | `IPA server is already configured` | 上次失败留下的东西 | `ipa-server-install --uninstall`；一直失败就重装操作系统 |
-| `Clock skew too great` | 各台机器的时钟走偏了 | `chronyc tracking`；时间服务器连得上吗？ |
+| `Clock skew too great` | 各台机器的时钟不一致 | `chronyc tracking`；检查时间服务器能不能连上 |
 | 副本安装：端口检查失败 | 服务器之间的防火墙 | 看 `ipa-replica-conncheck` 的输出；两个方向都打开端口 |
 | 改了 DNS 之后副本安装失败 | 有一条 `ipa-ca` 的 PTR 记录 | 删掉它 |
 | 客户端找不到域 | 缺 SRV 记录、客户端不在域里，或用的是别的 DNS 服务器 | `dig SRV _ldap._tcp.idm.example.com`；`--domain=`；`resolvectl status` |
 | 能查到用户，但登录不了 | 没有 HBAC 规则允许 | `ipa hbactest …`；`sudo sssctl user-checks alice`；`/var/log/sssd/sssd_idm.example.com.log` |
 | `sudo` 规则被忽略 | HBAC 里没有 `sudo` 服务，或者缓存的数据旧了 | 在一条 HBAC 规则里加上 `sudo`/`sudo-i`；`sudo sss_cache -E` |
 | 另一台服务器上看不到某个修改 | 服务器之间的复制 | `ipa-healthcheck --source ipahealthcheck.ds.replication`；`ipa-replica-manage list -v`；Directory Server 的 `errors` 日志 |
-| 关机很久之后 IdM 起不来；证书错误 | 系统证书过期了 | `ipa-cert-fix`（[[freeipa-certificate-authority_zh#13. 证书过期后的恢复\|VI-E-08 CA 第 13 节]]） |
+| 关机很久之后 IdM 启动不了；证书错误 | 系统证书过期了 | `ipa-cert-fix`（[[freeipa-certificate-authority_zh#13. 证书过期后的恢复\|VI-E-08 CA 第 13 节]]） |
 | `getcert list` 显示 `CA_UNREACHABLE` / `NEED_CA` | CA 停了，或者添加跟踪时没加 `-c IPA` | 检查 `pki-tomcatd`；用 `-c IPA` 重新添加跟踪 |
 | 客户端不信任新的 CA 证书 | 没跑 `ipa-certupdate` | 先在服务器、再在客户端上运行它；更新应用的信任名单 |
 | 网页界面：Referer 错误或被重定向 | 没用服务器的完整名字和 443 端口 | 第 2.2 节 |
 | 浏览器证书警告 | 浏览器不信任根 CA | 导入它（第 2.2 节） |
 | `ipa: ERROR: … Insufficient access` | 缺角色或特权，或者票据不对 | `klist`；`ipa user-show alice --all \| grep -i role`；[[freeipa-users-groups-and-policy_zh#8. 委派管理（RBAC）\|VI-E-06 RBAC]] |
 | `--users=a,b` 报 "no such entry" | 用逗号隔开了多个值 | 重复这个选项 |
-| 限制匿名访问之后应用出错 | 它们依赖匿名登录 | 系统账户；SSSD 的 `ldap_read_rootdse`（ [[freeipa-ldap-and-kerberos_zh#7. 限制匿名访问\|VI-E-07 LDAP 第 7 节]]） |
+| 限制匿名访问之后应用出错 | 它们依赖匿名登录 | 系统账户；SSSD 的 `ldap_read_rootdse`（见 [[freeipa-ldap-and-kerberos_zh#7. 限制匿名访问\|VI-E-07 LDAP 第 7 节]]） |
 | 丢失 Directory Manager 密码 | – | [[freeipa-ldap-and-kerberos_zh#6. Directory Manager\|VI-E-07 LDAP 第 6 节]]（在每台服务器上用 `pwdhash` + `dse.ldif`） |
 
-**找问题用的开关：**`ipa -vv COMMAND`、`ipa-client-install -d`、`KRB5_TRACE=/dev/stderr kinit alice`、`sudo sssctl debug-level 9`（重现问题，然后看 `/var/log/sssd/`）、`sudo sss_cache -E`。
+**排查问题时常用的选项：**`ipa -vv COMMAND`、`ipa-client-install -d`、`KRB5_TRACE=/dev/stderr kinit alice`、`sudo sssctl debug-level 9`（重现问题，然后看 `/var/log/sssd/`）、`sudo sss_cache -E`。
 
 ## 9. 命令速查表
 

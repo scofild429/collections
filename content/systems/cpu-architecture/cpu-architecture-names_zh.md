@@ -5,7 +5,7 @@ unlisted: true
 
 [[cpu-architecture-names_en|VII-I-02 English]] · [[systems/cpu-architecture/index|VII-I CPU 架构]] · [[cpu-architecture-overview_zh|VII-I-01 CPU 架构]]
 
-同一个处理器，问的人不同，叫法也不同：Debian 说 `amd64`，Linux 内核说 `x86_64`，Windows 说 `x64`。这一篇把这些名字对照排好，给出在你的机器上查看每个名字的命令，并解释 Debian 软件包名里的架构部分。最后讲 **Multiarch**，它让你能装另一种架构的软件包。为什么一块芯片有好几个名字，见 [[cpu-architecture-overview_zh#1. 为什么 Intel i7 显示 amd64|VII-I-01 CPU 架构 第 1 节]]。
+同一个处理器，问的人不同，叫法也不同：Debian 说 `amd64`，Linux 内核说 `x86_64`，Windows 说 `x64`。这一篇把这些名字整理成对照表，给出在你的机器上查看每个名字的命令，并解释 Debian 软件包名里的架构部分。最后讲 **Multiarch**，它让你能安装另一种架构的软件包。为什么一块芯片有好几个名字，见 [[cpu-architecture-overview_zh#1. 为什么 Intel i7 显示 amd64|VII-I-01 CPU 架构 第 1 节]]。
 
 ## 1. 同一种架构，好几个名字
 
@@ -19,7 +19,7 @@ unlisted: true
 | 64 位 PowerPC 小端 | `ppc64el` | `ppc64le` | `ppc64le` |
 | IBM Z | `s390x` | `s390x` | `s390x` |
 
-这些对应关系是常见情况。名字对得上，不代表程序的用户空间 ABI 也对得上（[[binary-compatibility-and-abi_zh#1. ABI 是什么|VII-I-04 ABI 与二进制程序 第 1 节]]）。
+这些对应关系是常见情况。名字一致，不代表程序的用户空间 ABI 也一致（[[binary-compatibility-and-abi_zh#1. ABI 是什么|VII-I-04 ABI 与二进制程序 第 1 节]]）。
 
 ## 2. 各个工具里的名字
 
@@ -74,7 +74,7 @@ echo '=== Runtime ==='
 ldd --version | head -n 1
 ```
 
-典型结果（装好了这些工具的话）：`GenuineIntel`、`x86_64`、`amd64`、`64`、ELF x86-64 和 `x86_64-linux-gnu`。它们描述的是同一个系统的不同层。
+典型结果（如果已安装这些工具）：`GenuineIntel`、`x86_64`、`amd64`、`64`、ELF x86-64 和 `x86_64-linux-gnu`。它们描述的是同一个系统的不同层。
 
 ## 4. Debian 包名里的架构
 
@@ -93,11 +93,11 @@ ldd --version | head -n 1
 dpkg-deb -f application.deb Architecture
 ```
 
-在软件源的配置行里也会看到架构。在 Docker 的 APT 软件源配置里，`$(dpkg --print-architecture)` 是 shell 的 **命令替换**（command substitution）：shell 先运行这条命令，再把它的回答放在原处。在常见的 Intel/AMD Ubuntu 系统上它给出 `amd64`，在 ARM64 Ubuntu 系统上给出 `arm64`。完整的配置步骤见 [[docker-engine-setup-and-usage_zh#1.2 从 Docker 的软件源安装|III-B-02 Docker Engine 第 1.2 节]]。
+在软件源的配置行里也会看到架构。在 Docker 的 APT 软件源配置里，`$(dpkg --print-architecture)` 是 shell 的 **命令替换**（command substitution）：shell 先运行这条命令，再用它的输出替换原处的内容。在常见的 Intel/AMD Ubuntu 系统上它输出 `amd64`，在 ARM64 Ubuntu 系统上输出 `arm64`。完整的配置步骤见 [[docker-engine-setup-and-usage_zh#1.2 从 Docker 的软件源安装|III-B-02 Docker Engine 第 1.2 节]]。
 
 ## 5. Multiarch：装第二种架构的软件包
 
-Debian 的 **Multiarch** 让你在原生软件包旁边，再装另一种架构的兼容软件包，前提是软件源和软件包的元数据支持。常见的用法是在 64 位 x86 系统上运行 32 位 x86 程序。
+Debian 的 **Multiarch** 让你在原生软件包之外，再安装另一种架构的兼容软件包，前提是软件源和软件包的元数据支持。常见的用法是在 64 位 x86 系统上运行 32 位 x86 程序。
 
 ```bash
 # 可选示例：在 amd64 系统上启用 i386 软件包。
@@ -106,7 +106,7 @@ sudo apt update
 dpkg --print-foreign-architectures
 ```
 
-没有理由就别启用额外的架构。Multiarch 本身不模拟 CPU：在 Intel 机器上启用 `arm64`，并不会让 ARM 程序在这里跑起来。较新的 Ubuntu 版本也可能只提供一部分 i386 软件包。日常的 APT 命令见 [[ubuntu-apt-package-management_zh|VII-D-01 APT 软件包管理]]。
+没有必要就不要启用额外的架构。Multiarch 本身不模拟 CPU：在 Intel 机器上启用 `arm64`，并不会让 ARM 程序在这里运行起来。较新的 Ubuntu 版本也可能只提供一部分 i386 软件包。日常的 APT 命令见 [[ubuntu-apt-package-management_zh|VII-D-01 APT 软件包管理]]。
 
 ## 6. 参考资料
 

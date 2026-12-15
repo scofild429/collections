@@ -6,11 +6,11 @@ permalink: ldap/ldap_schema_and_oids_zh
 
 [[ldap-schema-and-oids_en|VI-G-07 English]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_zh|VI-G-01 LDAP 总览]]
 
-**schema** 是目录的规则手册：它定义每一种字段（属性类型）和每一种条目（objectClass），并给每一个一个全世界唯一的编号，叫 **OID**。这一篇讲怎样读懂一条定义、服务器在哪里公开它的 schema、OID 的开头告诉你什么，以及怎样加入自己的定义而不惹麻烦。objectClass 怎样决定条目的样子（MUST 和 MAY、继承、三种类型）见 [[ldap-data-model_zh#3. objectClass|VI-G-12 数据模型 §3]]。
+**schema** 是目录的规则手册：它定义每一种字段（属性类型）和每一种条目（objectClass），并给每一种都分配一个全世界唯一的编号，叫 **OID**。这一篇讲怎样读懂一条定义、服务器在哪里公开它的 schema、OID 的开头能说明什么，以及怎样安全地加入自己的定义。objectClass 怎样决定条目的样子（MUST 和 MAY、继承、三种类型）见 [[ldap-data-model_zh#3. objectClass|VI-G-12 数据模型 §3]]。
 
 ## 1. 每个元素都有 OID
 
-schema 是所有属性类型和 objectClass 的定义合在一起：它们的名字、OID、装什么样的值、值怎样比较，以及一个属性是否只能有一个值。OID 是一个全世界唯一的标识，写成用点隔开的数字，有点像带国家码和区号的电话号码。schema 的各个部分、控制和扩展操作都用 OID 命名（见[[ldap-protocol_zh#4. 控制与扩展操作|VI-G-06 协议 §4]]）。
+schema 就是所有属性类型和 objectClass 的定义的总和：它们的名字、OID、存放什么样的值、值怎样比较，以及一个属性是否只能有一个值。OID 是一个全世界唯一的标识，写成用点隔开的数字，有点像带国家码和区号的电话号码。schema 的各个部分、控制和扩展操作都用 OID 命名（见[[ldap-protocol_zh#4. 控制与扩展操作|VI-G-06 协议 §4]]）。
 
 ## 2. 读懂 schema 定义
 
@@ -32,11 +32,11 @@ schema 是所有属性类型和 objectClass 的定义合在一起：它们的名
 | `STRUCTURAL` | objectClass 的类型（见[[ldap-data-model_zh#3. objectClass\|VI-G-12 数据模型 §3]]） |
 | `MUST`、`MAY` | 必须有的和可以有的属性，用 `$` 隔开 |
 
-属性定义还可以写明它装什么样的值（`SYNTAX`，比如文本、整数或 DN）、值怎样比较（`EQUALITY`、`ORDERING`、`SUBSTR`，其中就决定了大小写算不算数），以及 `SINGLE-VALUE` 这样的标记。`cn` 通过 `SUP name` 从 `name` 继承了这一切。
+属性定义还可以写明它存放什么样的值（`SYNTAX`，比如文本、整数或 DN）、值怎样比较（`EQUALITY`、`ORDERING`、`SUBSTR`，比较时是否区分大小写也由它们决定），以及 `SINGLE-VALUE` 这样的标记。`cn` 通过 `SUP name` 从 `name` 继承了这一切。
 
 ## 3. 服务器在哪里公开 schema
 
-从 LDAPv3 起，服务器必须公开自己的 schema（见[[ldap-history_zh#4. LDAPv3 的扩展设计|VI-G-03 历史 §4]]）。RootDSE（服务器的“自我介绍”条目）里的 `subschemaSubentry` 属性指向 schema 条目，你可以直接读这个条目。怎样读 RootDSE，见 [[ldap-exploring-a-directory_zh#3. 读 RootDSE|VI-G-18 动手探索 §3]]。在 OpenLDAP 上 schema 条目通常是 `cn=Subschema`，里面的定义是隐藏的系统属性（操作属性，operational attributes），得点名要才会给你：
+从 LDAPv3 起，服务器必须公开自己的 schema（见[[ldap-history_zh#4. LDAPv3 的扩展设计|VI-G-03 历史 §4]]）。RootDSE（服务器的“自我介绍”条目）里的 `subschemaSubentry` 属性指向 schema 条目，你可以直接读这个条目。怎样读 RootDSE，见 [[ldap-exploring-a-directory_zh#3. 读 RootDSE|VI-G-18 动手探索 §3]]。在 OpenLDAP 上 schema 条目通常是 `cn=Subschema`，里面的定义是隐藏的系统属性（操作属性，operational attributes），必须点名请求才会返回：
 
 ```bash
 ldapsearch -x -H ldaps://ldap.example.com -b "cn=Subschema" -s base \
@@ -60,12 +60,12 @@ ldapsearch -x -H ldaps://ldap.example.com -b "cn=Subschema" -s base \
 
 怎样正确地扩展 schema：
 
-- **要一个自己的编号。**向 IANA 免费申请一个私有企业号（Private Enterprise Number，PEN），把你自己的所有 OID 都放在 `1.3.6.1.4.1.你的编号` 下面。
-- **别动标准。**不要改标准定义；把新属性挂在你自己的附加型（auxiliary）objectClass 上。
-- **名字以你公司的名字开头**，这样就不会和别人撞名。
+- **申请一个自己的编号。**向 IANA 免费申请一个私有企业号（Private Enterprise Number，PEN），把你自己的所有 OID 都放在 `1.3.6.1.4.1.你的编号` 下面。
+- **不要改动标准。**不要修改标准定义；把新属性挂在你自己的附加型（auxiliary）objectClass 上。
+- **名字以你公司的名字开头**，这样就不会和别人重名。
 - **每个副本都要一样。**每个副本上的 schema 必须完全相同。在 AD 里，schema 的扩展对整个林（forest）生效，加上之后就再也删不掉，只能停用。
 
-你自己的扩展，按 OpenLDAP 的写法：
+下面是按 OpenLDAP 的写法定义的一个自有扩展：
 
 ```text
 attributetype ( 1.3.6.1.4.1.32473.1.1 NAME 'exampleCostCenter'

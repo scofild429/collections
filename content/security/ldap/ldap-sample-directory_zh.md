@@ -27,7 +27,7 @@ flowchart LR
   SVC --> APP["cn=svc-myapp"]
 ```
 
-组成员关系是叠在树上的第二套连线：每个箭头是一个组的 `member` 属性里的一个值。
+组成员关系是叠加在树上的另一套连线：每个箭头是一个组的 `member` 属性里的一个值。
 
 ```mermaid
 flowchart LR
@@ -54,7 +54,7 @@ flowchart LR
 | `ou=Services` | 组织单元（OU） | 系统和应用用的服务账号 |
 | `cn=svc-myapp` | 服务账号 | 应用专用的只读账号 |
 
-数据里的值是中文，两种语言版本的笔记里完全一样，因为下面有几个搜索就是按它们匹配的。每个值存在哪个属性里，以及它的英文意思：
+数据里的值是中文，两种语言版本的笔记里完全一样，因为下面有几个搜索要按这些值来匹配。每个值存在哪个属性里，以及它的英文意思：
 
 | 值 | 属性 | 英文含义 |
 |---|---|---|
@@ -215,12 +215,12 @@ userPassword: {SSHA}…（ACL 一般不允许读取）
 | 类型 | 条目 | 说明什么 |
 |---|---|---|
 | 树根（后缀） | `dc=example,dc=com` | 整棵树的顶端，通常由公司的域名得来：`example.com` 变成 `dc=example,dc=com`。应用设置里的 Base DN 通常就是这个条目，或者它下面的某个 OU。 |
-| 组织单元（OU） | `ou=People`、`ou=Groups`、`ou=Services` | OU 像文件夹：它决定条目放在哪里。这三个 OU 里直接放着 3、4、1 个条目。OU 不给权限，组才给。 |
+| 组织单元（OU） | `ou=People`、`ou=Groups`、`ou=Services` | OU 像文件夹：它决定条目放在哪里。这三个 OU 里分别直接放着 3、4、1 个条目。OU 不授予权限，组才授予权限。 |
 | 用户 | `uid=zhangsan` | 登录时，应用用 `(uid=zhangsan)` 找到这个条目，再用它的 DN 和用户输入的密码登录（bind）。 |
-| 组 | `cn=developers` | 直接成员以 DN 的形式存在 `member` 里。成员关系只是一个指针：这些人的条目仍然待在 `ou=People` 下面。 |
+| 组 | `cn=developers` | 直接成员以 DN 的形式存在 `member` 里。成员关系只是一个指针：这些人的条目仍然放在 `ou=People` 下面。 |
 | 服务账号 | `cn=svc-myapp` | 应用的只读账号。应用先用它登录，再去搜索用户和组。不要拿员工自己的账号代替：这个人一离职、改密码或被锁定，应用就登录不了了。 |
 
-每个用户在哪些组里，直接的，以及把组里套的组也算上之后的：
+下表列出每个用户所在的组，包括直接所在的组，以及把嵌套组也算上之后的全部组：
 
 | 用户 | 直接所在的组（`memberOf`） | 全部的组，包括经由其他组的 |
 |---|---|---|
@@ -228,7 +228,7 @@ userPassword: {SSHA}…（ACL 一般不允许读取）
 | lisi | developers | developers、engineering（经由 developers） |
 | wangwu | ops | ops、engineering（经由 ops） |
 
-每个组里有谁，直接的，以及把组里套的组也算上之后的：
+下表列出每个组的成员，包括直接成员，以及把嵌套组也算上之后的全部用户：
 
 | 组 | 直接成员（`member`，存的是 DN） | 全部用户，包括经由其他组的 |
 |---|---|---|
@@ -259,7 +259,7 @@ ldapsearch -x -H ldaps://ldap.example.com \
 | 姓张 | `(&(objectClass=inetOrgPerson)(cn=张*))` | zhangsan | `*` 代表“任何内容”：`cn` 以“张”开头。 |
 | 张三在哪些组 | `(&(objectClass=groupOfNames)(member=uid=zhangsan,ou=People,dc=example,dc=com))` | developers、app-admins | 在任何服务器上，搜索组的 `member` 属性都能找到一个人所在的组。 |
 | memberOf 只含直接所属的组 | `(memberOf=cn=engineering,ou=Groups,dc=example,dc=com)` | developers、ops | 命中的是两个组，不是人：`memberOf` 只记录直接成员关系。 |
-| 经由组里套的组的成员关系（AD） | `(&(objectClass=inetOrgPerson)(memberOf:1.2.840.113556.1.4.1941:=cn=engineering,ou=Groups,dc=example,dc=com))` | zhangsan、lisi、wangwu | `1.2.840.113556.1.4.1941` 是 AD 自己的规则，用来把组一路追到底。三个人都经由 engineering 下面的小组属于它。 |
+| 经由嵌套组的成员关系（AD） | `(&(objectClass=inetOrgPerson)(memberOf:1.2.840.113556.1.4.1941:=cn=engineering,ou=Groups,dc=example,dc=com))` | zhangsan、lisi、wangwu | `1.2.840.113556.1.4.1941` 是 AD 自己的匹配规则，用来逐层展开嵌套组。三个人都经由 engineering 下面的小组属于它。 |
 
 过滤器的写法见[[ldap-search-filters_zh#1. 过滤器语法|VI-G-14 搜索过滤器 §1]]。
 
@@ -272,7 +272,7 @@ ldapsearch -x -H ldaps://ldap.example.com \
 | `ou=People,dc=example,dc=com` | 只有 `ou=People` | 3 个用户 | `ou=People` 和 3 个用户 |
 | `dc=example,dc=com` | 只有树根 | `ou=People`、`ou=Groups`、`ou=Services` | 全部 12 个条目 |
 
-下图画的是第二行。scope `base` 只给出深色的那个条目。scope `one` 只给出三个蓝色的 OU，不包括起点本身。scope `sub` 给出起点和它下面的一切。
+下图画的是第二行。scope `base` 只返回深色的那个条目。scope `one` 只返回三个蓝色的 OU，不包括起点本身。scope `sub` 返回起点和它下面的所有条目。
 
 ```mermaid
 flowchart TB
@@ -287,4 +287,4 @@ flowchart TB
   classDef deep fill:#f3f5f9,color:#0b1f4b,stroke:#8a94a6
 ```
 
-一个搜索什么都没找到时，原因常常是 scope：`base` 只检查起点这一个条目，`one` 只看直接放在它里面的条目，所以更深的都不算。全部搜索设置的讲解见[[ldap-operations-and-search_zh#3. 搜索参数|VI-G-13 操作与搜索 §3]]。
+一个搜索什么都没找到时，原因常常是 scope：`base` 只检查起点这一个条目，`one` 只看直接放在它下面的条目，更深层的条目都不包括在内。全部搜索设置的讲解见[[ldap-operations-and-search_zh#3. 搜索参数|VI-G-13 操作与搜索 §3]]。

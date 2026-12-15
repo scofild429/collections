@@ -6,7 +6,7 @@ permalink: ldap/ldap_users_and_groups_zh
 
 [[ldap-users-and-groups_en|VI-G-15 English]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_zh|VI-G-01 LDAP 总览]]
 
-属于一个组，是一个指针，不是树里的一个位置。这是最让初学者糊涂的一点，后面的内容都由它而来：怎样查一个人在哪些组、你会遇到的几种组、组里套组、Active Directory（AD）的主要组陷阱、拿哪个属性当用户永远不变的 ID，以及怎样读账号状态。最后把 AD 和 OpenLDAP 并排对照。例子用的是[[ldap-sample-directory_zh|VI-G-11 示例目录]]。
+组成员关系是一个指针，不是树里的一个位置。这是最让初学者困惑的一点，后面的内容都由此展开：怎样查一个人在哪些组、你会遇到的几种组、嵌套组、Active Directory（AD）的主要组陷阱、拿哪个属性当用户永远不变的 ID，以及怎样读账号状态。最后把 AD 和 OpenLDAP 并排对照。例子用的是[[ldap-sample-directory_zh|VI-G-11 示例目录]]。
 
 ## 1. OU 决定位置而组决定权限
 
@@ -15,7 +15,7 @@ permalink: ldap/ldap_users_and_groups_zh
 | 决定什么 | 条目放在哪里，像文件夹 | 条目属于什么 |
 | 每个条目 | 一个条目只在一个 OU 里 | 一个人可以同时在很多组里 |
 | 用来 | 限定一次搜索能找到哪些条目 | 决定一个人可以做什么 |
-| 记住 | OU 跟着公司的部门走，而部门经常调整 | 不管加入哪些组，成员的条目都待在 `ou=People` 下面 |
+| 记住 | OU 跟着公司的部门走，而部门经常调整 | 不管加入哪些组，成员的条目都留在 `ou=People` 下面 |
 
 用 OU 限定“谁能被找到”没问题。“能做什么”应该始终来自组。可以把 OU 想成一个人坐在哪间办公室，把组想成这个人带着哪些钥匙。
 
@@ -39,7 +39,7 @@ flowchart LR
   linkStyle 3 stroke:#d6336c,stroke-width:3px
 ```
 
-实线箭头是 `member` 值，存着成员的 DN。虚线箭头是 `memberOf`，由服务器根据 `member` 算出来；它只列直接所属的组。张三只是通过 developers 间接属于 engineering（粉色粗箭头）。这一层只有把组一路追到底，或者用 AD 专门的规则（§5），才会显示出来。
+实线箭头是 `member` 值，存着成员的 DN。虚线箭头是 `memberOf`，由服务器根据 `member` 算出来；它只列直接所属的组。张三只是通过 developers 间接属于 engineering（粉色粗箭头）。这一层关系只有逐层展开嵌套组，或者用 AD 专门的规则（§5），才能查出来。
 
 ## 3. 查一个人在哪些组
 
@@ -48,7 +48,7 @@ flowchart LR
 | 办法 | 怎么做 | 要求 |
 |---|---|---|
 | 读用户条目上的 `memberOf` | 一次查询 | 服务器必须提供这个属性（见下面） |
-| 搜索放组的那一支 | `(&(objectClass=groupOfNames)(member=用户DN))` | 任何服务器都行，只要服务账号能读组 |
+| 搜索存放组的分支 | `(&(objectClass=groupOfNames)(member=用户DN))` | 任何服务器都行，只要服务账号能读组 |
 
 `memberOf` 从哪里来：
 
@@ -59,7 +59,7 @@ flowchart LR
 | 389 DS | MemberOf 插件 |
 | FreeIPA | 默认就有 |
 
-问问管理员有没有 `memberOf`。有就用第一种办法，没有就用第二种。放进过滤器的用户 DN 必须按过滤器的规则转义（[[ldap-search-filters_zh#3. 值的转义|VI-G-14 搜索过滤器 §3]]）。两种办法都在真实数据上跑过，见[[ldap-sample-directory_zh#4. 可以试的搜索|VI-G-11 示例目录 §4]]。
+问问管理员有没有 `memberOf`。有就用第一种办法，没有就用第二种。放进过滤器的用户 DN 必须按过滤器的规则转义（[[ldap-search-filters_zh#3. 值的转义|VI-G-14 搜索过滤器 §3]]）。两种办法在真实数据上的运行结果，见[[ldap-sample-directory_zh#4. 可以试的搜索|VI-G-11 示例目录 §4]]。
 
 ## 4. 五种常见的组
 
@@ -67,21 +67,21 @@ flowchart LR
 |---|---|---|---|---|---|
 | 标准的固定名单组 | `groupOfNames` | `member` | 成员的完整 DN | `(member=用户DN)` | 至少要有一个成员（MUST），所以建不了空组 |
 | 唯一名组 | `groupOfUniqueNames` | `uniqueMember` | 成员 DN，可以带一个 `#'…'B` 结尾 | `(uniqueMember=用户DN)` | 老系统里常见 |
-| POSIX 组 | `posixGroup` | `memberUid` | 用户名，不是 DN | `(memberUid=zhangsan)` | Linux 用，带着 `gidNumber`（[[ldap-linux-integration_zh#1. 用户条目上的 POSIX 属性\|VI-G-24 Linux §1]]）；用户一改名就断 |
+| POSIX 组 | `posixGroup` | `memberUid` | 用户名，不是 DN | `(memberUid=zhangsan)` | Linux 用，带着 `gidNumber`（[[ldap-linux-integration_zh#1. 用户条目上的 POSIX 属性\|VI-G-24 Linux §1]]）；用户一改名，成员关系就失效 |
 | AD 组 | `group` | `member` | 成员的 DN | 读 `memberOf`，或 `(member=用户DN)` | `groupType` 用来分清权限组（安全组）和发邮件用的组（通讯组） |
-| 动态组 | `groupOfURLs` | `memberURL` | 一条 LDAP URL；成员按它的条件算出来 | 看服务器支不支持 | AD 不支持 |
+| 动态组 | `groupOfURLs` | `memberURL` | 一条 LDAP URL；成员按它的条件算出来 | 取决于服务器是否支持 | AD 不支持 |
 
 ## 5. 嵌套组
 
 张三在 developers 里，developers 又在 engineering 里，所以张三间接属于 engineering。§3 的两种办法都看不到这一层。
 
-| 服务器 | 怎样追踪组里套的组 |
+| 服务器 | 怎样追踪嵌套组 |
 |---|---|
-| AD | 匹配规则 `1.2.840.113556.1.4.1941`（LDAP_MATCHING_RULE_IN_CHAIN）让服务器顺着链条一路追到底。在放组的那一支里搜 `(member:1.2.840.113556.1.4.1941:=用户DN)`，就得到这个用户的全部组。在用户 DN 上以 `base` 范围搜 `(memberOf:1.2.840.113556.1.4.1941:=组DN)`，就能知道这个用户是否间接属于那个组。这类查询在大目录里很慢，所以结果要留一阵子。 |
-| AD 的另一条路 | 读用户的 `tokenGroups`。服务器在被请求时才生成它，而且只有以 `base` 范围读用户条目时才返回。它装着这个用户所有权限组的安全 ID（SID），包括组里套的组和主要组，之后还得把它们换回组。 |
-| 其他服务器 | 由应用自己一层层追，如下图 |
+| AD | 匹配规则 `1.2.840.113556.1.4.1941`（LDAP_MATCHING_RULE_IN_CHAIN）让服务器沿着成员链逐层展开。在存放组的分支里搜 `(member:1.2.840.113556.1.4.1941:=用户DN)`，就得到这个用户的全部组。在用户 DN 上以 `base` 范围搜 `(memberOf:1.2.840.113556.1.4.1941:=组DN)`，就能知道这个用户是否间接属于那个组。这类查询在大目录里很慢，所以结果要缓存一段时间。 |
+| AD 的另一条路 | 读用户的 `tokenGroups`。服务器在被请求时才生成它，而且只有以 `base` 范围读用户条目时才返回。它包含这个用户所有权限组的安全 ID（SID），包括嵌套组和主要组，之后还要把这些 SID 转换回组。 |
+| 其他服务器 | 由应用自己逐层展开，如下图 |
 
-在应用里追踪组里套的组：
+在应用里展开嵌套组：
 
 ```mermaid
 flowchart TD
@@ -92,7 +92,7 @@ flowchart TD
   Q -- "没有" --> D["算上嵌套的全部组"]
 ```
 
-记住已经访问过的组，能防止无限绕圈；深度上限能限制工作量。先问问公司到底有没有把组套进组里；没有的话，就别做这一层。
+记住已经访问过的组，能防止无限循环；深度上限能限制工作量。先问问公司到底有没有使用嵌套组；没有的话，就不用做这一步。
 
 ## 6. AD 的主要组陷阱
 
@@ -122,7 +122,7 @@ flowchart TD
 
 | 服务器 | 怎么看出来 |
 |---|---|
-| AD | `userAccountControl` 的值里含 2 这一位，表示账号已停用。眼下是否锁定，看 `msDS-User-Account-Control-Computed`，这是服务器在被请求时算出来的。`accountExpires` 数的是从 1601 年起的 100 纳秒步数；0 或 9223372036854775807 表示永不过期 |
+| AD | `userAccountControl` 的值里含 2 这一位，表示账号已停用。当前是否锁定，看 `msDS-User-Account-Control-Computed`，这是服务器在被请求时算出来的。`accountExpires` 记录的是从 1601 年起的 100 纳秒间隔数；0 或 9223372036854775807 表示永不过期 |
 | OpenLDAP（ppolicy） | 有 `pwdAccountLockedTime` 属性，表示账号被锁定 |
 | 389 DS、FreeIPA | `nsAccountLock: TRUE` 表示账号已停用 |
 
@@ -139,7 +139,7 @@ flowchart TD
 | 永久 ID | `entryUUID` | `objectGUID` |
 | 组 | `groupOfNames`、`groupOfUniqueNames`、`posixGroup` | `group` |
 | memberOf | 要管理员打开 | 自带；只含直接所属的组，不含主要组 |
-| 组里套的组 | 应用自己追 | 规则 `1.2.840.113556.1.4.1941` 或 `tokenGroups` |
+| 嵌套组 | 应用自己逐层展开 | 规则 `1.2.840.113556.1.4.1941` 或 `tokenGroups` |
 | 停用的账号 | 看服务器：ppolicy、`nsAccountLock` | `userAccountControl` 的 2 这一位 |
 | 每次搜索最多返回几条 | 默认 500 条 | 每页 1000 条 |
 | 端口 | 389、636 | 389、636，全局编录 3268、3269 |

@@ -20,7 +20,7 @@ sudo netplan get                    # netplan 实际使用的合并后配置
 
 | 主题 | 规则 |
 |---|---|
-| 好几个文件 | **按字母顺序合在一起。**同一个设置出现两次时，后面的文件说了算：`90-…` 盖过 `50-…` |
+| 好几个文件 | **按字母顺序合在一起。**同一个设置出现两次时，后面的文件优先：`90-…` 覆盖 `50-…` |
 | `50-cloud-init.yaml` | 如果文件里写着它是 cloud-init（云和服务器镜像上的一个初始化工具）生成的，你的修改可能在开机时被覆盖。把你要加的内容放进单独的文件，比如 `/etc/netplan/90-vlan.yaml`，或者关掉 cloud-init 对网络的管理（`/etc/cloud/cloud.cfg.d/99-disable-network-config.cfg`，内容是 `network: {config: disabled}`） |
 | 权限 | 如果别的用户能读这些文件，netplan 会警告。用 `sudo chmod 600 /etc/netplan/*.yaml` 改好 |
 | 备份 | **放在 `/etc/netplan/` 外面。**netplan 会应用那个文件夹里的每个 `*.yaml` 文件，所以留在那里的副本也会被应用 |
@@ -76,7 +76,7 @@ VLAN 3032 案例里加到某个 netplan 文件中的配置块：
 
 ## 4. 配置块放在哪里
 
-**放在哪里很重要。**在 YAML 里，缩进就是意思。`vlans:` 和 `ethernets:` 在同一层，在 `network:` 下面缩进两个空格。父接口必须列在 `ethernets:` 下面，即使它自己没有 IP 地址：
+**放在哪里很重要。**在 YAML 里，缩进决定含义。`vlans:` 和 `ethernets:` 在同一层，在 `network:` 下面缩进两个空格。父接口必须列在 `ethernets:` 下面，即使它自己没有 IP 地址：
 
 ```yaml
 network:
@@ -96,7 +96,7 @@ network:
 
 ## 5. DNS 设置是可选的
 
-这些设置抄来的那台机器还有一个 `nameservers:` 配置块。下面是根据排障过程拼出来的，不是原样照抄：
+这些设置参照的那台机器还有一个 `nameservers:` 配置块。下面这段是根据排障过程还原的，不是原样复制：
 
 ```yaml
       nameservers:
@@ -108,7 +108,7 @@ network:
 
 ## 6. ethernets 与 vlans 对比
 
-**设置一样，多两个键。**
+**两者的设置基本一样，`vlans:` 多两个键。**
 
 | 设置 | `ethernets:` | `vlans:` |
 |---|---|---|
@@ -146,7 +146,7 @@ sudo netplan try                      # 应用配置；120 秒内按回车保留
                                       # 否则自动回滚（通过 SSH 操作也安全）
 ```
 
-`sudo netplan apply` 马上生效，没有 `try` 用来在你连不上时撤销改动的那个安全计时器。
+`sudo netplan apply` 会马上生效，但没有 `try` 的安全计时器：如果你连不上了，它不会自动撤销改动。
 
 - **不需要 `ip link set vlan3032 up`。**netplan 会建好接口、打开它并启动 DHCP。`ip link …` 命令只是临时改动，重启后就没了。
 - **原则上不需要重启。**`netplan apply`（或 `try`）在机器运行时就能把一切做完。接口重新设置时，SSH 会话可能卡一下。主接口上的 `critical: true` 有助于它保住地址。之前几次尝试留下的残余状态可能是例外：见[[vlan3032-case-report_zh#5.4 解决（第 11 至 13 步）|IV-G-02 案例第 12 步]]和[[vlan-interface-dhcp-troubleshooting_zh#9.3 逐层温和重置|IV-G-06 干净重启]]。
@@ -178,7 +178,7 @@ ping -c 3 SERVER1_IP
 |---|---|---|
 | 怎么运作 | DHCP 发地址；保留（reservation）把一个 MAC 绑定到永远相同的 IP（见 [[dhcp-exchange-relay-and-scopes_zh#6. 保留地址\|IV-F-02 DHCP 第 6 节]]） | 地址写在 netplan 里，完全不用 DHCP |
 | 谁来设置 | DHCP 管理员，在中央服务器上 | 你自己，在 node01 上 |
-| 不碰 DHCP 服务器也能用 | 只有服务器肯回答它不认识的电脑时才行（结果这台是肯的） | ✅ 总是可以 |
+| 不碰 DHCP 服务器也能用 | 只有服务器愿意回答它不认识的电脑时才行（这台服务器是愿意的） | ✅ 总是可以 |
 | 所有 IP 在一个地方管 | ✅ | ❌ 你得自己记下来（IP 管理工具、IP 清单、DNS） |
 | 两台机器拿到同一个 IP 的风险 | 低：DHCP 知道这个地址被占了 | 较高，如果没记下来，或者落在 DHCP 范围里 |
 | 以后换 IP | 在 DHCP 服务器上改 | 在机器上改 netplan |

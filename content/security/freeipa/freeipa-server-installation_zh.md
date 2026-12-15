@@ -6,13 +6,13 @@ permalink: infra/ssh_freeipa_and_kubernetes/freeipa_server_installation_zh
 
 [[freeipa-server-installation_en|VI-E-03 English]] · [[security/freeipa/index|VI-E FreeIPA]] · [[identity-and-pki-overview_zh|VI-A-01 身份与 PKI 总览]]
 
-这一篇安装我们域里的**第一台** IdM 服务器，用一台独立的 DNS 服务器，以及 IdM 自己集成的、给自己证书签名的根 CA。步骤包括准备 Rocky Linux 10 虚拟机、打开防火墙、用[[freeipa-overview-and-planning_zh#5. 参数表：设置与密码|VI-E-01 参数表]]里的值运行安装程序、检查结果，以及第一天的设置。第 8 节讲其他安装方式（集成 DNS、由外部 CA 签名的 CA、没有 CA、密钥放在 HSM 上、加密 DNS）。发布安装程序生成的 DNS 记录见 [[freeipa-dns-records_zh|VI-E-02 DNS 记录]]；更多服务器见[[freeipa-replicas-and-topology_zh|VI-E-04 副本与拓扑]]。
+这一篇讲怎样安装我们域里的**第一台** IdM 服务器。它用一台独立的 DNS 服务器，CA 则是 IdM 自己集成的、给自己签名的根 CA。步骤包括准备 Rocky Linux 10 虚拟机、打开防火墙、用[[freeipa-overview-and-planning_zh#5. 参数表：设置与密码|VI-E-01 参数表]]里的值运行安装程序、检查结果，以及第一天的设置。第 8 节讲其他安装方式（集成 DNS、由外部 CA 签名的 CA、没有 CA、密钥放在 HSM 上、加密 DNS）。发布安装程序生成的 DNS 记录见 [[freeipa-dns-records_zh|VI-E-02 DNS 记录]]；更多服务器见[[freeipa-replicas-and-topology_zh|VI-E-04 副本与拓扑]]。
 
 ![VI-E-09 FreeIPA CA 到 Kubernetes 的工作流程（A3，英文）。左侧 A 区的阶段 0–3 对应本篇：选择 CA 模型、准备虚拟机、安装、验证](freeipa_ca_kubernetes_workflow_a3.svg)
 
 ## 1. 准备 Rocky Linux 10 虚拟机
 
-在一个**全新**的系统上装 IdM：不能已经有 DNS、Kerberos、Apache 或 Directory Server 的设置。安装程序会覆盖系统文件，并把原文件保存在 `/var/lib/ipa/sysrestore/` 里，卸载时用。每台 IdM 服务器都按这一节做一遍，用各自的名字和地址；例子是 `ipa01`。
+在一个**全新**的系统上装 IdM：不能已经有 DNS、Kerberos、Apache 或 Directory Server 的设置。安装程序会覆盖系统文件，并把原文件保存在 `/var/lib/ipa/sysrestore/` 里，供卸载时还原。每台 IdM 服务器都按这一节做一遍，用各自的名字和地址；例子是 `ipa01`。
 
 **Proxmox：**CPU 类型 `host`（或 `x86-64-v3`），2 个以上 vCPU，8 GB 内存并关掉 ballooning，VirtIO 磁盘和网卡，固定 IP。用 cloud-init 模板时设置 `preserve_hostname: true` 和 `manage_etc_hosts: false`，这样 cloud-init 就不会改写主机名。
 
@@ -41,7 +41,7 @@ sudo dnf -y update && sudo reboot                        # 安装 IdM 之前先�
 
 ### 1.2 操作系统检查清单
 
-等 A 和 PTR 记录都有了之后再执行（ [[freeipa-dns-records_zh#3. 主机记录：A 与 PTR|VI-E-02 DNS 记录]]）：
+等 A 和 PTR 记录都发布之后再执行（见 [[freeipa-dns-records_zh#3. 主机记录：A 与 PTR|VI-E-02 DNS 记录]]）：
 
 ```bash
 hostname                                  # ipa01.idm.example.com（绝不能是 localhost）
@@ -63,9 +63,9 @@ timedatectl                               # "System clock synchronized: yes"
 每一项为什么重要：
 
 - **要查 DNS，不只是 `/etc/hosts`。**只靠 `/etc/hosts`，`getent` 也能成功，但客户端（以及 Pod）只看 DNS，所以要用 `dig` 直接问 DNS。从名字查地址和从地址查名字必须一致，每个地址恰好一条 PTR。
-- **IPv6** 不用在网络上配置，但内核里必须开着，否则 CLDAP 插件起不来。
-- **umask** 不是 0022 时会给出警告，硬着头皮装下去会让一些东西坏掉（比如没法从这台服务器安装副本）。在你执行安装的 shell 里运行 `umask 0022`。
-- **时间：**和 KDC 的时钟相差超过五分钟，Kerberos 就拒绝，时钟不对也会让证书检查失败。安装程序会配置 chronyd（第 3 节）；IdM 服务器只从别处取时间，自己不对外提供。
+- **IPv6** 不用在网络上配置，但内核里必须开着，否则 CLDAP 插件启动不了。
+- **umask** 不是 0022 时，安装程序会给出警告。如果不管警告继续安装，有些功能会出问题（比如没法从这台服务器安装副本）。在你执行安装的 shell 里运行 `umask 0022`。
+- **时间：**和 KDC 的时钟相差超过五分钟，Kerberos 就会拒绝请求；时钟不对也会让证书检查失败。安装程序会配置 chronyd（第 3 节）；IdM 服务器只从别处取时间，自己不对外提供。
 - **FIPS** 必须在安装前决定（装操作系统时加 `fips=1`）。在 FIPS 模式下，IdM 只用 AES-SHA2 这类 Kerberos 加密类型，RADIUS 登录也不符合 FIPS。
 
 ### 1.3 软件包
@@ -84,7 +84,7 @@ rpm -q ipa-server 389-ds-base
 ipa-server-install --help | less        # 查看所装版本的全部选项
 ```
 
-`ca-certificates` 是一份受信任 CA 的名单，不是 CA：装上它不会多出任何签发者（[[pki-and-x509-certificates_zh#7. 信任库与 CA 服务器|VI-A-04 信任库与 CA 服务器]]）。
+`ca-certificates` 是一份受信任 CA 的名单，它本身不是 CA。装上它不会多出任何签发者（[[pki-and-x509-certificates_zh#7. 信任库与 CA 服务器|VI-A-04 信任库与 CA 服务器]]）。
 
 ## 2. 防火墙
 
@@ -107,7 +107,7 @@ ipa-server-install --help | less        # 查看所装版本的全部选项
 
 ### 2.2 只向已知网络开放端口（每台 IdM 服务器）
 
-把服务加进一个没绑定网卡或来源的区域，什么效果也没有，所以先找出正在生效的区域。然后把受信任的网络绑到它们自己的**来源区域**上，并在那里放行 IdM：
+如果把服务加进一个没有绑定网卡或来源的区域，什么效果也没有。所以先找出正在生效的区域。然后把受信任的网络绑到它们自己的**来源区域**上，并在那里放行 IdM：
 
 ```bash
 sudo firewall-cmd --get-active-zones                                       # 接口所在区域，通常是 public
@@ -162,13 +162,13 @@ sudo ipa-server-install \
 
 | 参数 | 含义 |
 |---|---|
-| `--hostname` | 这台服务器的完整名字；两个方向的 DNS 都必须对得上。以后不能改 |
+| `--hostname` | 这台服务器的完整名字；正向和反向 DNS 都必须与它一致。以后不能改 |
 | `--ip-address` | 已经设在网卡上；必须和 A/PTR 记录一致 |
 | `--domain` / `--realm` | IdM DNS 域（小写）和 Kerberos 领域（大写）。以后不能改 |
 | `--ca-subject`、`--subject-base`、`--ca-signing-algorithm` | 根 CA 的名字、每个签发名字的结尾部分，以及 CA 的签名方法。对这个 CA 是固定的 |
 | `--ntp-server` | chrony 时间源（可以重复这个选项）。用时间池时写 `--ntp-pool=…`；只有时间由别处管理时才用 `-N`/`--no-ntp`。不给任何时间选项时，安装程序会去找 `_ntp._udp` SRV 记录 |
 | `--idstart` / `--idmax` | 第一个 UID/GID 范围 |
-| `--no-hbac-allow` | 不建 `allow_all` 规则：在规则允许之前，谁都进不来（第 6 节） |
+| `--no-hbac-allow` | 不建 `allow_all` 规则：在有规则允许之前，谁都登录不了（第 6 节） |
 | `--mkhomedir` | 在服务器本机上第一次登录时创建主目录 |
 | （没有 `--setup-dns`） | 不装集成的 BIND；DNS 仍然独立在外 |
 | （没有 `--external-ca`，也没有 `--*-cert-file`） | 集成的、给自己签名的根 CA |
@@ -183,20 +183,20 @@ IPA admin password:                                             <- 参数表第 
 Continue to configure the system with these values? [no]: yes
 ```
 
-手动输入回答，两个密码就不会进入 shell 历史和进程列表。安装需要 10–20 分钟，日志写在 `/var/log/ipaserver-install.log`，最后显示：
+手动输入这些回答，两个密码就不会进入 shell 历史和进程列表。安装需要 10–20 分钟，日志写在 `/var/log/ipaserver-install.log`，最后显示：
 
 ```text
 Please add records in this file to your DNS system: /tmp/ipa.system.records.XXXXXXXX.db
 ```
 
-**这些记录发布之前，安装就还没完成**（ [[freeipa-dns-records_zh#5. 系统记录：SRV、TXT 与 ipa-ca|VI-E-02 DNS 记录]]）。
+**这些记录发布之前，安装还不算完成**（见 [[freeipa-dns-records_zh#5. 系统记录：SRV、TXT 与 ipa-ca|VI-E-02 DNS 记录]]）。
 
-里面发生了什么：
+安装过程中发生了这些事：
 
 1. 为领域 `IDM.EXAMPLE.COM` 配好 389 Directory Server（LDAP）和 Kerberos KDC。
-2. **Dogtag 在它的 NSS 数据库里生成 CA 密钥对。**这是一切都依赖的那个秘密：从不作为单独的文件导出，也从不复制到 Kubernetes。
+2. **Dogtag 在它的 NSS 数据库里生成 CA 密钥对。**一切都依赖这个秘密。它从不作为单独的文件导出，也从不复制到 Kubernetes。
 3. Dogtag 给自己的 CA 证书签名，发布为 `/etc/ipa/ca.crt`。
-4. CA 签发 FreeIPA 自己要用的证书：Apache HTTPS、LDAP、KDC PKINIT、Dogtag 子系统证书和 RA 代理证书。certmonger 盯着它们并负责续期。你不需要用 `openssl` 手动做一个根。
+4. CA 签发 FreeIPA 自己要用的证书：Apache HTTPS、LDAP、KDC PKINIT、Dogtag 子系统证书和 RA 代理证书。certmonger 跟踪这些证书并负责续期。你不需要用 `openssl` 手动做一个根。
 5. 因为 DNS 是独立的，安装程序把 SRV/TXT/`ipa-ca` 记录写进一个文件，而不是直接发布。
 
 ## 4. 安装程序创建了什么
@@ -243,7 +243,7 @@ CA 证书的 subject 和 issuer 必须相同（给自己签名的根），并带
 
 ## 6. 第一天的设置
 
-在任意一台服务器上执行一次；它们会复制到所有服务器。
+在任意一台服务器上执行一次即可，这些设置会复制到所有服务器。
 
 ```bash
 kinit admin
@@ -271,7 +271,7 @@ ipa sudorule-add-user admins_all --groups=admins
 > [!tip] 一个选项的多个值
 > `ipa` 命令不会按逗号拆开：`--users=alice,bob` 会去找一个叫 "alice,bob" 的用户。重复这个选项（`--users=alice --users=bob`），或者让 bash 展开花括号（`--users={alice,bob}`）。
 
-更多的加固，各在各的笔记里：等没有旧客户端需要时，限制匿名 LDAP（[[freeipa-ldap-and-kerberos_zh|VI-E-07 LDAP]]）；要求管理员用双因素登录（[[freeipa-users-groups-and-policy_zh|VI-E-06 访问策略]]）；在让用户用上这套系统**之前**，加好带 CA 角色的副本和备份（[[freeipa-replicas-and-topology_zh|VI-E-04 副本]]、[[freeipa-operations_zh|VI-E-10 备份]]）。
+其他加固措施分别在各自的笔记里：等没有旧客户端需要时，限制匿名 LDAP（[[freeipa-ldap-and-kerberos_zh|VI-E-07 LDAP]]）；要求管理员用双因素登录（[[freeipa-users-groups-and-policy_zh|VI-E-06 访问策略]]）；在让用户用上这套系统**之前**，加好带 CA 角色的副本和备份（[[freeipa-replicas-and-topology_zh|VI-E-04 副本]]、[[freeipa-operations_zh|VI-E-10 备份]]）。
 
 ## 7. 安装失败时
 
@@ -287,15 +287,15 @@ sudo less /var/log/pki/pki-tomcat/ca/debug.*.log
 sudo ipa-server-install --uninstall
 ```
 
-如果一直失败，就重装操作系统：失败的安装可能改过系统文件，而且卸载也还原不了。常见原因（主机名指向 `127.x`、IPv6 被关掉、umask 不对、代理变量）见[[freeipa-operations_zh#8. 故障排查|VI-E-10 运维：故障排查]]。
+如果一直失败，就重装操作系统。失败的安装可能改过系统文件，卸载也还原不了。常见原因（主机名指向 `127.x`、IPv6 被关掉、umask 不对、代理变量）见[[freeipa-operations_zh#8. 故障排查|VI-E-10 运维：故障排查]]。
 
 ## 8. 其他安装场景
 
-我们的域用独立的 DNS 和给自己签名的根 CA。其他选择，供参考：
+我们的域用独立的 DNS 和给自己签名的根 CA。下面列出其他选择，供参考：
 
 | 选项 | 主要设置 | 什么时候用 |
 |---|---|---|
-| 集成 DNS + 集成 CA | `--setup-dns --forwarder=… --auto-reverse` | 你有一个交给 IdM 管的子域 |
+| 集成 DNS + 集成 CA | `--setup-dns --forwarder=… --auto-reverse` | 你有一个可以交给 IdM 管理的子域 |
 | 不问问题地安装 | `--unattended --ds-password --admin-password …` | 脚本；更好的做法是用 Ansible，并把密码锁在 vault 里 |
 | 由外部 CA 签名的集成 CA | `--external-ca`（运行两次） | 必须以组织自己的 PKI 为根 |
 | 没有 CA | `--http-cert-file --dirsrv-cert-file --ca-cert-file --no-pkinit` | 证书来自别处；IdM 不能签发证书 |
@@ -311,7 +311,7 @@ umask 0022
 sudo ipa-server-install --setup-dns --forwarder=192.168.1.10 --auto-reverse
 ```
 
-它依次问的问题：
+安装程序会依次问这些问题：
 
 ```text
 Do you want to configure integrated DNS (BIND)? [no]: yes
@@ -328,9 +328,9 @@ Do you want to configure chrony with NTP server or pool address? [no]:
 Continue to configure the system with these values? [no]: yes
 ```
 
-之后在上一级区域里把这个区域交出去，并发布时间源；这两件事，以及转发器检查和 DNSSEC 选项，见 [[freeipa-dns-records_zh#9. 集成 DNS|VI-E-02 DNS 记录：集成 DNS]]。
+之后要在上一级区域里委派这个区域，并发布时间源；这两件事，以及转发器检查和 DNSSEC 选项，见 [[freeipa-dns-records_zh#9. 集成 DNS|VI-E-02 DNS 记录：集成 DNS]]。
 
-和 DNS 有关的安装选项：`--forwarder` / `--auto-forwarders` / `--no-forwarders`，`--forward-policy=only`（绝不退回到根服务器），`--reverse-zone` / `--auto-reverse` / `--no-reverse`，`--zonemgr`，`--allow-zone-overlap`（这个区域已经在别处存在，比如迁移期间），`--no-dnssec-validation`（转发器不支持 DNSSEC），`--no-dns-sshfp`。
+和 DNS 有关的安装选项：`--forwarder` / `--auto-forwarders` / `--no-forwarders`，`--forward-policy=only`（绝不退回到根服务器），`--reverse-zone` / `--auto-reverse` / `--no-reverse`，`--zonemgr`，`--allow-zone-overlap`（用于这个区域已经在别处存在的情况，比如迁移期间），`--no-dnssec-validation`（转发器不支持 DNSSEC），`--no-dns-sshfp`。
 
 ### 8.2 无人值守安装
 
@@ -367,7 +367,7 @@ sudo ipa-server-install \
   --external-cert-file=/root/parent-ca-chain.pem
 ```
 
-绝不要把上级 CA 的私钥交给 IdM。如果第 1 步失败，报出 `CRITICAL failed to configure ca instance … pkispawn … returned non-zero exit status 1`，罪魁祸首通常是 `*_proxy` 环境变量：
+绝不要把上级 CA 的私钥交给 IdM。如果第 1 步失败，报出 `CRITICAL failed to configure ca instance … pkispawn … returned non-zero exit status 1`，原因通常是 `*_proxy` 环境变量：
 
 ```bash
 for i in ftp http https; do unset ${i}_proxy; done
@@ -380,7 +380,7 @@ sudo ipa-server-install --uninstall
 
 ### 8.4 无 CA 安装
 
-不装 Dogtag。HTTP 和 LDAP 服务器证书（以及可选的 KDC PKINIT 证书）由你从另一个 CA 拿来，并且**由你自己续期**：certmonger 不管它们，IdM 也不能给机器或应用签发证书。**没有** `--no-ca` 这个选项；是证书选项选定了这种模式：
+不装 Dogtag。HTTP 和 LDAP 服务器证书（以及可选的 KDC PKINIT 证书）由你从另一个 CA 拿来，并且**由你自己续期**：certmonger 不管它们，IdM 也不能给机器或应用签发证书。**没有** `--no-ca` 这个选项；给出下面这些证书选项，就选定了这种模式：
 
 | 你必须提供 | 选项 |
 |---|---|
@@ -420,7 +420,7 @@ sudo certutil -L -d /etc/pki/pki-tomcat/alias -h HSM-TOKEN    # 列出的密钥�
 
 ### 8.6 加密 DNS（DNS over TLS）
 
-用集成 DNS 时，服务器上的 BIND 可以接收 DNS over TLS，客户端上由 `unbound` 当本地 DNS 缓存。
+用集成 DNS 时，服务器上的 BIND 可以接收 DNS over TLS，客户端则用 `unbound` 作为本地 DNS 缓存。
 
 | 策略 | 行为 |
 |---|---|
@@ -448,7 +448,7 @@ sudo ipa-server-install --setup-dns --dns-over-tls \
 | `--no-ssh`、`--no-sshd`、`--ssh-trust-dns` | 改变 OpenSSH 接入的方式（默认的 GSSAPI 和来自 IdM 的 SSH 密钥，正是我们要的） |
 | `--no-ui-redirect` | 不把 `/` 转到网页界面 |
 | `--pki-config-override=file.ini`、`--dirsrv-config-file=file.ldif` | 安装时用你自己的 Dogtag / 389-ds 设置 |
-| `--no-host-dns`、`--skip-mem-check` | 跳过主机名 DNS 检查 / 内存检查（该做的是把 DNS 和内存修好） |
+| `--no-host-dns`、`--skip-mem-check` | 跳过主机名 DNS 检查 / 内存检查（正确的做法是把 DNS 和内存问题修好） |
 | `-P`、`--master-password` | Kerberos 主密码：已经过时，会自动生成 |
 | `--ignore-topology-disconnect`、`--ignore-last-of-role` | 卸载时跳过安全检查：只在紧急情况下用 |
 | `-d` | 调试日志 |

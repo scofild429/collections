@@ -22,7 +22,7 @@ flowchart TD
   CO --> HT["硬件线程（SMT），例如每核 2 个"]
 ```
 
-网卡把每个节点和其他节点连起来。其中一种很快的连接方式 RoCE，讲解见 [[rdma-roce-overview_zh|IV-L-01 RDMA 与 RoCE]]。
+网卡把每个节点和其他节点连起来。其中一种很快的连接方式是 RoCE，讲解见 [[rdma-roce-overview_zh|IV-L-01 RDMA 与 RoCE]]。
 
 ## 2. 术语
 

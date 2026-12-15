@@ -17,7 +17,7 @@ GNU 的构建工具用三个词称呼相关的机器：
 | **host** | 运行构建出来的程序的系统 |
 | **target** | 构建出来的工具（比如编译器）为之生成输出的系统 |
 
-**交叉编译**（cross-compiling）就是 build 和 host 不是同一种系统：你在 Intel 笔记本上编译一个将来在 ARM64 机器上运行的程序。在平常讨论交叉编译时，人们也常把这台目的机器叫作“target”。
+**交叉编译**（cross-compiling）就是 build 和 host 不是同一种系统：你在 Intel 笔记本上编译一个将来在 ARM64 机器上运行的程序。在日常讨论交叉编译时，人们也常把这台目标机器叫作“target”。
 
 ## 2. 一个小测试程序
 
@@ -54,7 +54,7 @@ aarch64-linux-gnu-gcc main.c -o main-arm64
 file main-arm64
 ```
 
-`file` 会显示 `main-arm64` 是一个 ARM64 可执行文件。它不能在 Intel x86-64 上原生运行；要在这里试，需要模拟（[[binary-compatibility-and-abi_zh#4. 原生、虚拟化、模拟还是容器|VII-I-04 ABI 与二进制程序 第 4 节]]）。
+`file` 会显示 `main-arm64` 是一个 ARM64 可执行文件。它不能在 Intel x86-64 上原生运行；要在这里测试，需要模拟（[[binary-compatibility-and-abi_zh#4. 原生、虚拟化、模拟还是容器|VII-I-04 ABI 与二进制程序 第 4 节]]）。
 
 ## 4. 用 -march 选择 CPU 级别
 
@@ -73,11 +73,11 @@ gcc -march=native main.c -o main-native
 | `-march=native` | 允许用构建机 CPU 上找到的功能 |
 | `-mtune=native` | 针对本机 CPU 调优，但不增加允许使用的指令 |
 
-`-march` 决定编译器可以用哪些指令，所以它决定了程序能在哪里运行。`-mtune` 只改变允许的指令怎么安排，所以不会缩小程序能运行的范围。
+`-march` 决定编译器可以用哪些指令，所以它决定了程序能在哪里运行。`-mtune` 只改变允许的指令怎样安排，所以不会缩小程序能运行的范围。
 
 ## 5. CPU 不一样的集群
 
-如果一个 HPC 集群里各节点的 CPU 不一样，就挑一个所有目标节点都支持的基线，或者分别发布几个优化过的版本。在较新的机器上用 `-march=native` 构建的程序，到了较老的节点上可能报 `Illegal instruction` 而失败（[[cpu-instruction-set-extensions_zh#5. CPU 缺少某条指令时|VII-I-03 第 5 节]]）。
+如果一个 HPC 集群里各节点的 CPU 不一样，就选择一个所有目标节点都支持的基线，或者分别发布几个优化过的版本。在较新的机器上用 `-march=native` 构建的程序，到了较老的节点上可能报 `Illegal instruction` 而失败（[[cpu-instruction-set-extensions_zh#5. CPU 缺少某条指令时|VII-I-03 第 5 节]]）。
 
 ## 6. 参考资料
 

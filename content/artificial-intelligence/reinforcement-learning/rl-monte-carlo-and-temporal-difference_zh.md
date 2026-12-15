@@ -6,7 +6,7 @@ permalink: ai/reinforcement_learning/rl_monte_carlo_and_temporal_difference_zh
 
 [[rl-monte-carlo-and-temporal-difference_en|I-A-03 English]] · [[artificial-intelligence/reinforcement-learning/index|I-A 强化学习]]
 
-通常你并不确切知道世界是怎么运作的，所以没法直接把价值算出来。**无模型**（model-free）方法改为从经验中学到它们。**蒙特卡洛**（Monte Carlo，MC）把每个回合玩到底，从实际拿到的总奖励中学习。**时序差分**（temporal-difference，TD）学习不等：每走一步，它就用自己对下一个状态的猜测来更新当前的猜测（**自举**，bootstrapping）。这一篇讲这两种方法，说明每个更新是怎么从贝尔曼方程来的，再讲针对动作价值的一族方法，从 Sarsa 到 Q-learning，再到深度 Q 学习（DQN）。这些方法所近似的贝尔曼方程见 [[rl-mdp-and-bellman-equations_zh#4. 贝尔曼期望方程|I-A-01 贝尔曼期望方程]]。
+通常你并不确切知道世界是怎么运作的，所以没法直接把价值算出来。**无模型**（model-free）方法改为从经验中学习价值。**蒙特卡洛**（Monte Carlo，MC）把每个回合玩到底，从实际拿到的总奖励中学习。**时序差分**（temporal-difference，TD）学习不等：每走一步，它就用自己对下一个状态的猜测来更新当前的猜测（**自举**，bootstrapping）。这一篇讲这两种方法，说明每个更新是怎么从贝尔曼方程来的，再讲针对动作价值的一族方法，从 Sarsa 到 Q-learning，再到深度 Q 学习（DQN）。这些方法所近似的贝尔曼方程见 [[rl-mdp-and-bellman-equations_zh#4. 贝尔曼期望方程|I-A-01 贝尔曼期望方程]]。
 
 ## 1. 蒙特卡洛估计
 
@@ -19,7 +19,7 @@ permalink: ai/reinforcement_learning/rl_monte_carlo_and_temporal_difference_zh
 | 探索性起点（exploring starts） | 让每个起始状态和动作都有机会被第一个尝试 |
 | ε-软性控制（epsilon-soft） | 在改进策略的同时，时不时把每个动作都试一试 |
 
-首次访问 **不是** 指只用回合的第一步。探索性起点是关于探索的一个假设。它和首次访问还是每次访问是两回事，也不意味着要用每次访问 MC。
+首次访问 **不是** 指只用回合的第一步。探索性起点是关于探索的一个假设。它和选首次访问还是每次访问无关，也不意味着要用每次访问 MC。
 
 取平均时，第 $n$ 次访问的更新是：
 
@@ -27,7 +27,7 @@ $$
 Q(s,a)\leftarrow Q(s,a)+\frac1n[G_t-Q(s,a)].
 $$
 
-这只是把累计平均换了个写法。按定义 $Q^\pi(s,a)=\mathbb E_\pi[G_t\mid S_t=s,A_t=a]$，所以来自不同回合的回报的平均值可以估计它。根据 **大数定律**（law of large numbers），收集的回报越多，这个平均值就越接近真实值。把第 $n$ 个回报 $G_n$ 加进前 $n-1$ 个回报的平均值 $Q_{n-1}$，就得到一步一步的形式：
+这只是把累计平均换了个写法。按定义 $Q^\pi(s,a)=\mathbb E_\pi[G_t\mid S_t=s,A_t=a]$，所以把不同回合的回报取平均，就能估计它。根据 **大数定律**（law of large numbers），收集的回报越多，这个平均值就越接近真实值。把第 $n$ 个回报 $G_n$ 加进前 $n-1$ 个回报的平均值 $Q_{n-1}$，就得到一步一步的形式：
 
 $$
 Q_n=\frac1n\sum_{i=1}^nG_i=\frac1n\big[(n-1)Q_{n-1}+G_n\big]=Q_{n-1}+\frac1n(G_n-Q_{n-1}).
@@ -43,7 +43,7 @@ $$
 \pi(a\mid s)=\frac{\epsilon}{|\mathcal A(s)|}+(1-\epsilon)\mathbf1[a=a^*].
 $$
 
-探索到不了根本到不了的状态。要把所有东西都试到、并稳定在正确答案上，需要关于哪些状态能到达、它们被访问得多频繁、步长以及策略怎么更新的假设。一个固定的、大于零的 $\epsilon$ 会一直探索下去，所以策略永远不会变得完全贪心。**GLIE** 调度（greedy in the limit with infinite exploration，极限贪心、无限探索）让 $\epsilon$ 随时间缩小，这样每个动作仍会被试无穷多次，但策略最终会变成贪心的。
+根本到达不了的状态，再怎么探索也到不了。要把所有东西都试到、并稳定在正确答案上，还需要一些假设：哪些状态能到达，它们被访问得多频繁，步长怎么取，以及策略怎么更新。一个固定的、大于零的 $\epsilon$ 会一直探索下去，所以策略永远不会变得完全贪心。**GLIE** 调度（greedy in the limit with infinite exploration，极限贪心、无限探索）让 $\epsilon$ 随时间缩小，这样每个动作仍会被试无穷多次，但策略最终会变成贪心的。
 
 ## 3. 时序差分预测
 
@@ -66,7 +66,7 @@ $$
 
 用算子记号，残差就是 $(T_\pi V)(s)-V(s)$，其中期望以 $S_t=s$ 且动作遵循 $\pi$ 为条件。
 
-**Robbins–Monro 方法。** 要找 $g(\theta)=0$ 的地方，而你只能看到平均来说正确（$\mathbb E[\tilde g(\theta)]=g(\theta)$）的带噪测量 $\tilde g(\theta)$ 时，就反复做
+**Robbins–Monro 方法。** 要找 $g(\theta)=0$ 的点，但你只能看到带噪声的测量 $\tilde g(\theta)$，它平均来说是正确的（$\mathbb E[\tilde g(\theta)]=g(\theta)$）。这时就反复做
 
 $$
 \theta_{k+1}=\theta_k+\alpha_k\tilde g(\theta_k).
@@ -74,7 +74,7 @@ $$
 
 这里状态 $s$ 上的残差随 $V(s)$ 增大而减小（$\gamma<1$ 时 $-V(s)$ 项占上风）。所以价值太高时，残差平均为负，这一步把它调低。价值太低时就调高。
 
-**用一个样本代替平均。** 没有模型，你就算不出平均值。但走过的一步真实经历 $(S_t,R_{t+1},S_{t+1})$，对当前的 $V$ 给出了 $S_t$ 处残差的一个平均来说正确（**无偏**，unbiased）的样本：
+**用一个样本代替平均。** 没有模型，你就算不出平均值。但真实走过的一步 $(S_t,R_{t+1},S_{t+1})$ 能给出 $S_t$ 处残差的一个样本。对当前的 $V$ 来说，这个样本平均是正确的（**无偏**，unbiased）：
 
 $$
 \tilde g(V)(S_t)=R_{t+1}+\gamma V(S_{t+1})-V(S_t)=\delta_t.
@@ -108,7 +108,7 @@ $$
 
 ### 4.1 各个目标从何而来
 
-每个目标都是 [[rl-mdp-and-bellman-equations_zh#4.1 方程如何从定义推出|I-A-01 推导]] 中某个贝尔曼方程右边的一个样本。写成对一步求平均，$Q^\pi$ 的方程是
+每个目标都是 [[rl-mdp-and-bellman-equations_zh#4.1 方程如何从定义推出|I-A-01 推导]] 中某个贝尔曼方程右边的一个样本。把 $Q^\pi$ 的方程写成对一步求平均的形式：
 
 $$
 Q^\pi(s,a)=\mathbb E_\pi[R_{t+1}+\gamma Q^\pi(S_{t+1},A_{t+1})\mid S_t=s,A_t=a].
@@ -135,7 +135,7 @@ y=R+\gamma(1-d)\max_{a'}Q_{w^-}(S',a'),\qquad
 L(w)=\mathbb E[(Q_w(S,A)-\operatorname{stopgrad}(y))^2].
 $$
 
-这里 $d=1$ 表示回合真的结束了。因为时间上限而停下，并不自动算真正的结束；在合理的情况下，用你实际看到的最后一个状态的猜测。
+这里 $d=1$ 表示回合真的结束了。因为时间上限而停下，并不自动算真正的结束；合适时，就用你实际看到的最后一个状态的猜测来补上后面的部分。
 
 这个损失把表格的更新搬到了网络上。保持目标 $y$ 不变，对 $\tfrac12(Q_w(S,A)-y)^2$ 做一步梯度下降：
 

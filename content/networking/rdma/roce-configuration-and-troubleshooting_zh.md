@@ -6,7 +6,7 @@ permalink: infra/rdma_and_roce/roce_configuration_and_troubleshooting_zh
 
 [[roce-configuration-and-troubleshooting_en|IV-L-06 English]] · [[networking/rdma/index|IV-L 以太网上的 RDMA]] · [[rdma-roce-overview_zh|IV-L-01 RDMA 与 RoCE 总览]]
 
-这一篇是动手的部分：一个永不丢包（**无损**，lossless）的 RoCE 流量类别的参考设置、服务器和交换机两边必须一致的设置、一个给新环境一步步测试的验证阶梯，以及出问题时先看哪里。例子用的是 NVIDIA ConnectX 网卡（`mlx5` 驱动）和 FS N9550-64D 交换机，和 A3 海报（[IV-L-07 rdma_network_a3.pdf](rdma_network_a3.pdf)）一样，海报上的标签 S1–S8 和检查项 1–13 与下面的表格一一对应。命令、计数器名字，以及 CNP DSCP 48 / Priority 6、MTU 9000 / 9216 和 GID Index 这些取值，是常见的 NVIDIA RoCE 默认设置；请按你自己的驱动版本、网卡和交换机核对。
+这一篇是动手的部分：一个永不丢包（**无损**，lossless）的 RoCE 流量类别的参考设置、服务器和交换机两边必须一致的设置、一个给新环境一步步测试的验证阶梯，以及出问题时先看哪里。例子用的是 NVIDIA ConnectX 网卡（`mlx5` 驱动）和 FS N9550-64D 交换机，和 A3 海报（[IV-L-07 rdma_network_a3.pdf](rdma_network_a3.pdf)）一样。海报上的标签 S1–S8 和检查项 1–13 与下面的表格一一对应。命令、计数器名字，以及 CNP DSCP 48 / Priority 6、MTU 9000 / 9216 和 GID Index 这些取值，是常见的 NVIDIA RoCE 默认设置；请按你自己的驱动版本、网卡和交换机核对。
 
 ## 1. 参考设计
 
@@ -33,7 +33,7 @@ PCIe                                            主机内存与网卡之间的 D
 ConnectX 网卡                                   一张卡，两种身份：RNIC + Ethernet 网卡
 ```
 
-在发送端，网卡直接从内存读数据（DMA），生成 RoCEv2 包，打上 DSCP 26 + ECT，控制发送节奏（它是 DCQCN 的“Reaction Point”），并遵守 Priority 3 上的 PFC 暂停。在接收端，同样的网卡把包拆开（Ethernet → IP / UDP 4791 → BTH + RETH），检查 QP、包的顺序和 `rkey`，把数据直接写进已注册的内存；作为 DCQCN 的“Notification Point”，它看到 CE 标记时就把 CNP 发回去。任何一项检查不通过，它就回一个 NAK（“不行”），什么都不写。对单边 WRITE 来说，B 的 CPU 不用为每个包做任何事。
+在发送端，网卡直接从内存读数据（DMA），生成 RoCEv2 包，打上 DSCP 26 + ECT，控制发送节奏（它是 DCQCN 的“Reaction Point”），并遵守 Priority 3 上的 PFC 暂停。在接收端，同样的网卡把包拆开（Ethernet → IP / UDP 4791 → BTH + RETH），检查 QP、包的顺序和 `rkey`，把数据直接写进已注册的内存；作为 DCQCN 的“Notification Point”，它看到 CE 标记时就把 CNP 发回去。任何一项检查不通过，它就回复一个 NAK（否定确认），什么都不写。对单边 WRITE 来说，B 的 CPU 不用为每个包做任何事。
 
 同一块网卡也负责普通的 Linux 网络：内核的 socket、ARP 和路由。**`ping` 和 `iperf3` 测的是这条普通的 TCP/IP 路，不是 RDMA。**它们仍然是验证阶梯里有用的低层台阶（§5），因为 RoCEv2 靠的是同样的 IP 地址、路由、VLAN 和 MTU。
 
@@ -84,7 +84,7 @@ echo 1 > /sys/class/net/IFACE/ecn/roce_rp/enable/3
 cat /sys/class/net/IFACE/ecn/roce_np/cnp_dscp
 ```
 
-关于 S4：通过 RDMA_CM 建立的连接，从每个设备的默认值拿 ToS（用 NVIDIA 的 `cma_roce_tos` 工具，或内核 rdma_cm configfs 里的 `default_roce_tos` 来设）；直接建 QP 的程序则在自己的代码里设 Traffic Class。交换机这边，用它的 QoS 或 RoCE 设置（很多交换机操作系统提供现成的无损 RoCE 模板）；不管怎么做，结果都必须和上表交换机那一栏一致。
+关于 S4：通过 RDMA_CM 建立的连接，使用每个设备默认的 ToS（用 NVIDIA 的 `cma_roce_tos` 工具，或内核 rdma_cm configfs 里的 `default_roce_tos` 来设）；直接建 QP 的程序则在自己的代码里设 Traffic Class。交换机这边，用它的 QoS 或 RoCE 设置（很多交换机操作系统提供现成的无损 RoCE 模板）；不管怎么做，结果都必须和上表交换机那一栏一致。
 
 ## 5. 部署验证阶梯：自下而上测试
 
@@ -117,9 +117,9 @@ cat /sys/class/net/IFACE/ecn/roce_np/cnp_dscp
 
 | 层 | 检查什么 | 为什么 |
 |---|---|---|
-| 两端能做什么 | RDMA 网卡、驱动和固件，哪个 RDMA 设备属于哪个 netdev | 确认你想用的那个 RDMA 接口真的就是在用的那个 |
-| 地址和连接 | IP、GID、RoCE 版本、VLAN、路由、找邻居（ARP）、QP 状态 | 确认两端能搭出正确的路 |
-| 包大小 | 服务器上、路上和 RDMA 设置里的 MTU 互相配得上 | 避免大小不匹配；以太网 MTU 和 RDMA MTU 是不同的数字 |
+| 两端能做什么 | RDMA 网卡、驱动和固件，哪个 RDMA 设备属于哪个 netdev | 确认实际在用的 RDMA 接口就是你想用的那个 |
+| 地址和连接 | IP、GID、RoCE 版本、VLAN、路由、找邻居（ARP）、QP 状态 | 确认两端之间能建立正确的路径 |
+| 包大小 | 服务器上、路径上和 RDMA 设置里的 MTU 互相匹配 | 避免大小不匹配；以太网 MTU 和 RDMA MTU 是不同的数字 |
 | QoS | DSCP / PCP 的 Trust；Priority、PG、TC 和 Queue 的对应 | 确认数据进了为它准备的内存和规则 |
 | 反馈闭环 | ECN 标记、CNP 的发出和收到、发送端放慢 | 证明这些信号真的改变了发送端发得多快 |
 | 逐条链路的保护 | PFC TX / RX、暂停时间、XOFF / XON、Headroom、Watchdog | 证明暂停的方向对，而且保护了缓冲区 |
@@ -180,7 +180,7 @@ PFC 频繁触发是一个该仔细查的理由，不能证明某个特定设置�
 - **PFC：**每个优先级发出 / 收到（TX / RX）的帧（`tx_prio3_pause`、`rx_prio3_pause`），链路暂停了多久、占了多少时间（`*_prio3_pause_duration`），headroom 的使用，Watchdog 事件。
 - **两端和程序：**重试和超时，QP / CQ 错误，RNR，CPU / GPU 使用率，速度，平均延迟和 p99 / p99.9 延迟（最慢的 1 % / 0.1 %），作业要花多久。
 
-**PFC TX** 表示这台设备要求邻居暂停；**PFC RX** 表示邻居要求这台设备暂停。要按接口和数据的方向来读。只数 PAUSE 帧的个数，会掩盖它们被续了多少次、每次暂停多久。
+**PFC TX** 表示这台设备要求邻居暂停；**PFC RX** 表示邻居要求这台设备暂停。要按接口和数据的方向来读。只数 PAUSE 帧的个数，会掩盖暂停被延长了多少次、每次持续多久。
 
 ## 11. 用 perftest 做基准测试
 

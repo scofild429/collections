@@ -10,7 +10,7 @@ permalink: network/vlans_and_inter_vlan_routing_zh
 
 ## 1. VLAN 是什么
 
-VLAN（Virtual Local Area Network，虚拟局域网）把一台或多台物理交换机分成几个用软件设定的、互相独立的本地网络。每个 VLAN 是自己的广播域：一个 VLAN 里的广播永远到不了另一个 VLAN（见[[ipv4-broadcast_zh#3. 广播能传多远|IV-B-03 IPv4 广播第 3 节]]）：插在同一台交换机上的设备，不会只因为离得近就直接互相通信。
+VLAN（Virtual Local Area Network，虚拟局域网）把一台或多台物理交换机分成几个用软件设定的、互相独立的本地网络。每个 VLAN 是自己的广播域：一个 VLAN 里的广播永远到不了另一个 VLAN（见[[ipv4-broadcast_zh#3. 广播能传多远|IV-B-03 IPv4 广播第 3 节]]）。所以插在同一台交换机上的设备，不会只因为离得近就直接互相通信。
 
 ```text
 交换机
@@ -28,7 +28,7 @@ VLAN（Virtual Local Area Network，虚拟局域网）把一台或多台物理�
 | VLAN | L2，本地网络 | 帧能交换多远、广播能传多远 |
 | Subnet，子网 | L3，IP 网络 | 哪些地址属于同一个 IP 范围（前缀） |
 
-网络常常设计成 **一个 VLAN 对应一个 IP 子网**，但它们是不同的东西，也没有什么强制它们一一对应。两台电脑只有在两样都相同时才直接通信：同一个 VLAN *并且* 同一个子网；只有一样相同时什么会出问题，见[[vlan-tagging-and-switch-ports_zh#3. 直接通信需要同一 VLAN 且同一子网|IV-G-03 VLAN 标签第 3 节]]。
+网络常常设计成 **一个 VLAN 对应一个 IP 子网**，但它们是不同的东西，也没有什么强制它们一一对应。两台电脑只有在两样都相同时才直接通信：同一个 VLAN *并且* 同一个子网；如果只有一样相同，会出什么问题，见[[vlan-tagging-and-switch-ports_zh#3. 直接通信需要同一 VLAN 且同一子网|IV-G-03 VLAN 标签第 3 节]]。
 
 ## 3. VLAN 之间的路由：三层交换机与 SVI
 
@@ -59,7 +59,7 @@ flowchart LR
 
 ## 5. VLAN 不是访问控制
 
-分开的 VLAN 让本地流量互不相干，但建 VLAN 并不会定下任何规则，来决定三层交换机在它们之间路由之后哪些电脑可以互相通信。那是防火墙的事，见[[firewalls-and-dmz_zh#5. 子网和 VLAN 本身不提供隔离|IV-H-01 防火墙第 5 节]]。
+分开的 VLAN 让本地流量互不相干。但三层交换机在 VLAN 之间路由之后，哪些电脑可以互相通信，建 VLAN 本身并不会定下规则。那是防火墙的事，见[[firewalls-and-dmz_zh#5. 子网和 VLAN 本身不提供隔离|IV-H-01 防火墙第 5 节]]。
 
 ## 6. 易错点
 

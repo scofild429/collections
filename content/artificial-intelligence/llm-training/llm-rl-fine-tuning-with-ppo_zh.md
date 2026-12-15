@@ -6,7 +6,7 @@ permalink: ai/llm_training/llm_rl_fine_tuning_with_ppo_zh
 
 [[llm-rl-fine-tuning-with-ppo_en|I-B-08 English]] · [[artificial-intelligence/llm-training/index|I-B LLM 训练]] · [[llm-training-overview_zh|I-B-01 LLM 训练总览]]
 
-**强化学习**（reinforcement learning，RL）靠尝试和奖励来教：试一下，拿一个分数，多做拿高分的事。它可以用来改进语言模型。模型写出的每个 token 算一个 **动作**（action），写完的回答得到一个分数（**奖励**，reward）。这一篇先建立这种看问题的方式，然后讲怎样估计哪些 token 起了作用（优势和 GAE），预测分数的 critic 从什么中学习，方法是怎样从基本的策略梯度经过 TRPO 发展到 **PPO**（Proximal Policy Optimization，近端策略优化）的，完整的一轮 PPO，以及它的损失的 PyTorch 代码。一般的强化学习背景见 [[rl-policy-gradient-and-actor-critic_zh|I-A-04 策略梯度与 Actor-Critic]]；[[llm-grpo_zh|I-B-09 GRPO]] 去掉了 critic，[[llm-dpo_zh|I-B-10 DPO]] 则不用强化学习，直接从偏好对中学习。
+**强化学习**（reinforcement learning，RL）靠尝试和奖励来教：试一下，拿一个分数，多做拿高分的事。它可以用来改进语言模型。模型写出的每个 token 算一个 **动作**（action），写完的回答得到一个分数（**奖励**，reward）。这一篇先建立这种看问题的方式，然后依次讲：怎样估计哪些 token 起了作用（优势和 GAE）；预测分数的 critic 从什么中学习；方法怎样从基本的策略梯度经过 TRPO 发展到 **PPO**（Proximal Policy Optimization，近端策略优化）；完整的一轮 PPO 怎样进行；最后给出 PPO 损失的 PyTorch 代码。一般的强化学习背景见 [[rl-policy-gradient-and-actor-critic_zh|I-A-04 策略梯度与 Actor-Critic]]；[[llm-grpo_zh|I-B-09 GRPO]] 去掉了 critic，[[llm-dpo_zh|I-B-10 DPO]] 则不用强化学习，直接从偏好对中学习。
 
 ## 1. 把 token 当作动作
 
@@ -67,18 +67,18 @@ $$
 \hat g=\sum_{t=0}^{T-1}\nabla_\theta\log\pi_\theta(a_t\mid s_t)\hat A_t.
 $$
 
-VPG 让这个按固定优势加权的对数概率之和尽量大。打折扣时，公式前面还要多乘一个 $\gamma^t$ 因子（[[rl-policy-gradient-and-actor-critic_zh#3. REINFORCE 与对数导数技巧|I-A-04 REINFORCE]]）。减去一个只取决于状态的 **基线**（baseline），能让估计的噪声更小，而平均来说并不会让它出错。本身就是估计出来的优势，可能会让它略有偏差。更新策略（**actor**）时，优势保持固定。每一步迈多大、估计有多吵，决定了训练能不能保持稳定。
+VPG 让这个按固定优势加权的对数概率之和尽量大。打折扣时，公式前面还要多乘一个 $\gamma^t$ 因子（[[rl-policy-gradient-and-actor-critic_zh#3. REINFORCE 与对数导数技巧|I-A-04 REINFORCE]]）。减去一个只取决于状态的 **基线**（baseline），能让估计的噪声更小，而平均来说并不会让它出错。不过优势本身也是估计出来的，可能会让结果略有偏差。更新策略（**actor**）时，优势保持固定。每一步迈多大、估计的噪声有多大，决定了训练能不能保持稳定。
 
 ### 4.2 TRPO
 
-VPG 的问题是，一大步就可能把策略毁掉。**TRPO** 限制每次更新能挪多远。数据是由旧策略 $\pi_{\rm old}$ 产生的。**比率** $\rho_t(\theta)=\pi_\theta(a_t\mid s_t)/\pi_{\rm old}(a_t\mid s_t)$ 说明新策略让每个 token 的可能性变大还是变小了多少。TRPO 用这些比率搭一个替代的目标（**替代目标**，surrogate）并让它尽量大，同时让平均 KL 散度（衡量两个策略有多不一样）保持在一个上限 $\delta$ 以下：
+VPG 的问题是，一大步就可能把策略毁掉。**TRPO** 限制每次更新能挪多远。数据是由旧策略 $\pi_{\rm old}$ 产生的。**比率** $\rho_t(\theta)=\pi_\theta(a_t\mid s_t)/\pi_{\rm old}(a_t\mid s_t)$ 说明新策略把每个 token 的概率变大或变小了多少。TRPO 用这些比率构造一个 **替代目标**（surrogate），让它尽量大，同时让平均 KL 散度（衡量两个策略有多不一样）保持在一个上限 $\delta$ 以下：
 
 $$
 \max_\theta\;\mathbb E_{t\sim\pi_{\rm old}}[\rho_t(\theta)\hat A_t],
 \qquad\text{subject to }\mathbb E_t[D_{KL}(\pi_{\rm old}(\cdot\mid s_t)\|\pi_\theta(\cdot\mid s_t))]\le\delta.
 $$
 
-它用的是旧策略走过的状态，而且优化只是近似的。比率修正了选哪些 token，但没有精确修正你最终会走到哪些状态。所以平均 KL 的上限并不能保证每次更新都让情况变好。真实的 TRPO 只是近似它的理论，光有比率也不能保证你可以随意多次重复使用旧数据。参见 [TRPO](https://arxiv.org/abs/1502.05477)。
+它用的是旧策略走过的状态，而且优化只是近似的。比率修正了选哪些 token，但没有精确修正你最终会走到哪些状态。所以平均 KL 的上限并不能保证每次更新都让情况变好。真实的 TRPO 只是对理论的近似；光有比率，也不能保证旧数据可以随意重复使用。参见 [TRPO](https://arxiv.org/abs/1502.05477)。
 
 ### 4.3 PPO
 
@@ -88,7 +88,7 @@ $$
 L^{\rm CLIP}=\mathbb E_t[\min(\rho_t\hat A_t,\operatorname{clip}(\rho_t,1-\epsilon,1+\epsilon)\hat A_t)].
 $$
 
-**actor** 最小化 $\mathcal L_{actor}=-L^{\rm CLIP}$。完整的损失再加上第 3 节的 critic 损失（乘一个权重），还可以选择加一个保留一些随机性的奖励（**熵** 奖励，entropy，从损失里减掉）。裁剪只是去掉了继续往前推的 *动力*。它 **不是** 对每个比率或 KL 散度的硬性上限，也不保证稳定地变好。$\epsilon$ 是一个要你调的设置（**超参数**，hyperparameter）。PPO 用得很广，但它不是对齐语言模型的唯一标准方法。参见 [PPO](https://arxiv.org/abs/1707.06347)。
+**actor** 最小化 $\mathcal L_{actor}=-L^{\rm CLIP}$。完整的损失再加上第 3 节的 critic 损失（乘一个权重），还可以再加一个鼓励保留随机性的 **熵** 奖励（entropy，从损失里减掉）。裁剪只是去掉了继续往前推的 *动力*。它 **不是** 对每个比率或 KL 散度的硬性上限，也不保证稳定地变好。$\epsilon$ 是一个要你调的设置（**超参数**，hyperparameter）。PPO 用得很广，但它不是对齐语言模型的唯一标准方法。参见 [PPO](https://arxiv.org/abs/1707.06347)。
 
 ## 5. 一轮 PPO 采样与更新
 
@@ -127,7 +127,7 @@ flowchart TD
     Update --> Rollout
 ```
 
-工作顺序：写回答时不记录梯度。把优势和回报目标算一次并存起来。然后对每个更新用的小批次（**小批量**，minibatch），重新计算当前策略的对数概率和价值。在把数据过好几遍的所有 PPO 轮次（**epoch**）里，旧的对数概率都保持不变。每次更新前清空梯度。确保参考策略的对数概率、优势和目标都保持固定（断开梯度）。
+工作顺序如下。生成回答时不记录梯度。把优势和回报目标算一次并存起来。然后对每个更新用的小批次（**小批量**，minibatch），重新计算当前策略的对数概率和价值。PPO 会把这批数据过好几遍（好几个 **epoch**），旧的对数概率在所有轮次里都保持不变。每次更新前清空梯度。确保参考策略的对数概率、优势和目标都保持固定（断开梯度）。
 
 ## 6. PyTorch 损失函数工具
 

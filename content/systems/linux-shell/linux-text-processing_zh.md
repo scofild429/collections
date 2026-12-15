@@ -6,7 +6,7 @@ permalink: notes/linux_handbook/linux_text_processing_zh
 
 [[linux-text-processing_en|VII-E-02 English]] · [[systems/linux-shell/index|VII-E Linux 命令行]] · [[linux-handbook-overview_zh|VII-A-01 Linux 手册]]
 
-命令行很擅长快速处理文本文件。这一篇讲怎么搜索、排序和去掉重复的行，怎么在很多文件里替换一个词而不出意外，最后附一份简短的 `sed` 速查。要按文件名找文件，见 [[linux-file-management_zh#1. 查找文件与查看磁盘用量|VII-E-01 文件 §1]]。要把命令的输出存进文件，见 [[linux-shell-redirection-and-terminal_zh#1. 重定向|VII-E-03 重定向]]。
+命令行很擅长快速处理文本文件。这一篇讲怎样搜索、排序和删除重复的行，怎样在很多文件里安全地替换一个词，最后附一份简短的 `sed` 速查。要按文件名找文件，见 [[linux-file-management_zh#1. 查找文件与查看磁盘用量|VII-E-01 文件 §1]]。要把命令的输出存进文件，见 [[linux-shell-redirection-and-terminal_zh#1. 重定向|VII-E-03 重定向]]。
 
 ## 1. 搜索、排序与去重
 
@@ -26,26 +26,26 @@ printf '%s\n' "$PATH" | tr ':' '\n'      # PATH 每项一行
 
 ## 2. 跨文件搜索替换
 
-先看，再改。第一条命令列出所有会被改动的行，让你在动手之前先检查一遍：
+先查看，再修改。第一条命令列出所有会被改动的行，让你在动手之前先检查一遍：
 
 ```bash
 grep -rn --include='*.md' 'foo' .                              # 1. 查看将被修改的内容
 find . -type f -name '*.md' -exec sed -i 's/foo/bar/g' {} +   # 2. 原地替换（GNU sed）
 ```
 
-想给每个文件留一份改之前的备份，就用 `sed -i.bak …`。
+想给每个文件保留一份修改前的备份，就用 `sed -i.bak …`。
 
 ## 3. sed 速查
 
-`sed` 一行一行地读文本，边读边改。下面是它最常用的命令：
+`sed` 逐行读取文本，边读边修改。下面是它最常用的命令：
 
 | 命令 | 动作 |
 |---|---|
-| `s/old/new/` | 替换每行第一个匹配的地方；加 `g` 就替换所有匹配 |
+| `s/old/new/` | 替换每行第一个匹配；加 `g` 就替换所有匹配 |
 | `d` | 删除这一行 |
 | `p` | 打印这一行（和 `-n` 一起用） |
-| `a text` | 在它后面加一行 |
-| `i text` | 在它前面加一行 |
+| `a text` | 在这一行后面添加一行 |
+| `i text` | 在这一行前面添加一行 |
 | `c text` | 替换整行 |
 
 ```bash

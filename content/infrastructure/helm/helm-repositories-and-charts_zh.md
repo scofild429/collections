@@ -6,7 +6,7 @@ permalink: infra/helm/helm_repositories_and_charts_zh
 
 [[helm-repositories-and-charts_en|III-D-04 English]] · [[infrastructure/helm/index|III-D Helm]] · [[helm-overview_zh|III-D-01 Helm 总览]]
 
-**chart** 是 Helm 安装的软件包，就像应用商店里的一个应用。**仓库**（repository）就是那个商店：发布 chart 和它所有版本的地方。这一篇讲仓库提供什么、chart 里面有什么（用真实的 `jupyterhub` 4.4.3 chart 举例）、怎样把仓库加到 Helm 里，以及在用某个 chart 版本之前怎样找到并查看它。对应工作流程海报的步骤 ③ 和 ④。这些命令都不会碰 Kubernetes 集群。
+**chart** 是 Helm 安装的软件包，就像应用商店里的一个应用。**仓库**（repository）就是那个商店：发布 chart 和它所有版本的地方。这一篇讲仓库提供什么、chart 里面有什么（用真实的 `jupyterhub` 4.4.3 chart 举例）、怎样把仓库加到 Helm 里，以及在用某个 chart 版本之前怎样找到并查看它。这一篇对应工作流程海报的步骤 ③ 和 ④。这些命令都不会碰 Kubernetes 集群。
 
 ![III-D-02 Helm 工作流程海报（英文）：步骤 ③ 和 ④，注册仓库并查看版本](helm-workflow-a3.svg)
 
@@ -65,9 +65,9 @@ jupyterhub/
 | `values.schema.json` | 可选的规则，用来检查合并后的设置 |
 | `templates/` | 生成 Kubernetes 文件的模板（用 Go 的模板语言写） |
 | `templates/NOTES.txt` | 安装后显示的说明（`helm get notes`） |
-| `charts/` | 这个 chart 包含的其他 chart，打包的（`.tgz`）或解开的；z2jh 没有 |
+| `charts/` | 这个 chart 包含的其他 chart，可以是打包的（`.tgz`），也可以是解开的；z2jh 没有这个目录 |
 | `crds/` | CustomResourceDefinition（新的 Kubernetes 对象种类）。第一次安装时装一次；**Helm 从不升级或删除它们** |
-| *你的* `config.yaml` | **不属于 chart。**是你自己的设置，用 `-f` 传入 |
+| *你的* `config.yaml` | **不属于 chart。**它是你自己的设置，用 `-f` 传入 |
 
 Helm 用 **合并后的 values**（chart 默认值加上你的设置）填写模板，按 schema 检查它们，把结果发给 Kubernetes，并记下这次 release 和它的修订历史（[[helm-values-and-rendering_zh|III-D-05 Values 与渲染]]）。
 

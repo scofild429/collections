@@ -6,7 +6,7 @@ permalink: notes/kubernetes_and_docker/kubernetes_and_docker_overview_zh
 
 [[kubernetes-and-docker-overview_en|III-C-01 English]] · [[infrastructure/kubernetes/index|III-C Kubernetes]] · [[infrastructure/index|III 基础设施]]
 
-**Docker** 把一个程序和它需要的一切打包进一个 **容器镜像**（container image），让它在哪里都跑得一样。**Kubernetes** 在一组机器（一个 **集群**，cluster）上运行很多这样的容器。它们崩溃时它会重启它们，把它们分散开，并把它们彼此连起来、和外面的世界连起来。这组笔记给出两者的实用命令和例子。这一篇总览展示各个部分怎样拼在一起，说明每个例子都遵循的约定，并建议一个阅读顺序。每个主题只在一篇笔记里讲。
+**Docker** 把一个程序和它需要的一切打包进一个 **容器镜像**（container image），让它在哪里都跑得一样。**Kubernetes** 在一组机器（一个 **集群**，cluster）上运行很多这样的容器。容器崩溃时，Kubernetes 会重启它们；它还把容器分散到各台机器上，把它们彼此连起来，也连到外面的世界。这组笔记给出两者的实用命令和例子。这一篇总览展示各个部分怎样拼在一起，说明每个例子都遵循的约定，并建议一个阅读顺序。每个主题只在一篇笔记里讲。
 
 ## 1. 各部分如何组合
 
@@ -69,11 +69,11 @@ flowchart LR
 11. [[k8s-services-and-networkpolicy_zh|III-C-10 Service 与 NetworkPolicy]]：固定的地址和流量规则。
 12. [[k8s-ingress_zh|III-C-11 Ingress]]：把外面来的网页流量送到对的应用。
 13. [[k8s-configmaps-secrets-and-downward-api_zh|III-C-12 ConfigMap、Secret 与 Downward API]]：以环境变量和文件的形式把设置交给容器。
-14. [[k8s-volumes-and-persistent-storage_zh|III-C-13 卷与持久存储]]：`emptyDir`、PV/PVC/StorageClass、`hostPath`：数据存在哪里。
+14. [[k8s-volumes-and-persistent-storage_zh|III-C-13 卷与持久存储]]：数据存在哪里，包括 `emptyDir`、PV/PVC/StorageClass 和 `hostPath`。
 
 **完整示例**
 
-15. [[k8s-milvus-on-kind-with-helm_zh|I-E-03 用 kind 和 Helm 部署 Milvus]]：在一台电脑上跑一个多节点的集群，一个固定版本的 Helm chart，以及连接、暂停和删除这一整套环境。
+15. [[k8s-milvus-on-kind-with-helm_zh|I-E-03 用 kind 和 Helm 部署 Milvus]]：在一台电脑上跑一个多节点集群，安装一个固定版本的 Helm chart，以及怎样连接、暂停和删除这一整套环境。
 
 Helm 本身，包括 chart、values、release 和升级，在 [[helm-overview_zh|III-D-01 Helm 笔记]]中讲解，以 JupyterHub 为贯穿全篇的例子。
 

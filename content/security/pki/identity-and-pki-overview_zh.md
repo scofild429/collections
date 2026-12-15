@@ -6,11 +6,11 @@ permalink: infra/cryptography_and_certificates/identity_and_pki_overview_zh
 
 [[identity-and-pki-overview_en|VI-A-01 English]] · [[security/pki/index|VI-A 密码学与 PKI]]
 
-这组笔记讲在我们的系统里，电脑和人怎样证明自己是谁：底下的密码学、证书和 TLS（浏览器里那把小锁）、SSH 密钥、在 **Rocky Linux 10** 上运行、作为集中账号系统和证书签发者的 FreeIPA、信任它或从它拿证书的 Kubernetes 应用，以及通过 OIDC 和 Keycloak 的网页登录。从这里开始：这一篇给出地图、阅读顺序，以及把一切串起来的几个想法。其他每篇笔记只讲一个主题，需要时链接到别的笔记，而不是重复内容。
+这组笔记讲在我们的系统里，电脑和人怎样证明自己是谁。内容包括：底层的密码学；证书和 TLS（浏览器里那把小锁）；SSH 密钥；在 **Rocky Linux 10** 上运行的 FreeIPA，它既是集中账号系统，也是证书签发者；信任 FreeIPA 或从它获取证书的 Kubernetes 应用；以及通过 OIDC 和 Keycloak 的网页登录。请从这里开始：这一篇给出地图、阅读顺序，以及把一切串起来的几个核心思想。其他每篇笔记只讲一个主题，需要时链接到别的笔记，而不是重复内容。
 
 ## 1. 心智模型
 
-三件容易搞混的事：
+有三件事容易搞混：
 
 ```text
 签发（ISSUE）：  申请方密钥对 -> CSR -> CA 检查身份和策略 -> CA 签名 -> 叶证书
@@ -20,7 +20,7 @@ permalink: infra/cryptography_and_certificates/identity_and_pki_overview_zh
 
 几乎每个设置错误都是把它们搞混了：Pod 只需要信任 CA，却给了它一张服务器证书；把 CA 私钥复制到只该放 CA 证书的地方；或者指望 TLS 替用户登录。
 
-还有五个各自单独解决的问题：
+还有五个问题，需要分别解决：
 
 | 问题 | 问的是什么 | 比如由谁解决 |
 |---|---|---|
@@ -28,13 +28,13 @@ permalink: infra/cryptography_and_certificates/identity_and_pki_overview_zh
 | 完整性（不被篡改） | 被改过吗？ | MAC、签名 |
 | 认证（是谁） | 另一端是谁？ | 用绑在名字上的密钥签名（证书、`known_hosts`）、Kerberos、OIDC |
 | 信任 | 凭什么相信密钥和名字之间的这种绑定？ | 通过你能核实的渠道拿到的受信任根 |
-| 授权（权限） | 他们可以做什么？ | 每个系统自己的规则：HBAC、sudo、RBAC、Slurm、POSIX、CephX |
+| 授权（权限） | 对方可以做什么？ | 每个系统自己的规则：HBAC、sudo、RBAC、Slurm、POSIX、CephX |
 
-**你是谁可以存在一个地方；你能做什么永远不会。**一本护照到哪儿都能用，但每栋楼仍然自己决定让谁进。
+**“你是谁”可以集中存在一个地方；“你能做什么”永远做不到。**一本护照到哪儿都能用，但每栋楼仍然自己决定让谁进。
 
 ## 2. 笔记地图
 
-阅读指南涵盖[[security/index|VI 安全]]下的各个主题。先从 [[security/pki/index|VI-A 密码学与 PKI]]、[[security/tls/index|VI-B TLS]] 和 [[security/file-encryption/index|VI-C 文件加密]]打基础。然后在 [[security/ssh/index|VI-D SSH]]、[[security/freeipa/index|VI-E FreeIPA]] 和 [[security/kubernetes-certificates/index|VI-F Kubernetes 证书]]里看它们怎样用起来，再跟着一个用户走过 [[security/web-sso/index|VI-H Web 单点登录]]和 [[security/unix-identity/index|VI-I Unix 身份]]。不依赖 FreeIPA、以 Active Directory 为主要例子的 LDAP 协议本身，见 [[ldap-overview_zh|VI-G-01 LDAP 总览]]。
+阅读指南涵盖[[security/index|VI 安全]]下的各个主题。先从 [[security/pki/index|VI-A 密码学与 PKI]]、[[security/tls/index|VI-B TLS]] 和 [[security/file-encryption/index|VI-C 文件加密]]打基础。然后在 [[security/ssh/index|VI-D SSH]]、[[security/freeipa/index|VI-E FreeIPA]] 和 [[security/kubernetes-certificates/index|VI-F Kubernetes 证书]]里看它们怎样应用，再跟随一个用户走过 [[security/web-sso/index|VI-H Web 单点登录]]和 [[security/unix-identity/index|VI-I Unix 身份]]。不依赖 FreeIPA、以 Active Directory 为主要例子的 LDAP 协议本身，见 [[ldap-overview_zh|VI-G-01 LDAP 总览]]。
 
 ```mermaid
 flowchart LR
@@ -72,8 +72,8 @@ flowchart LR
 | 分组 | 笔记 | 内容 |
 |---|---|---|
 | 基础 | [[cryptography-fundamentals_zh\|VI-A-02 密码学基础]] | 共享密钥加密（AEAD）、MAC、公钥、密钥协商、哈希、签名、怎样选算法 |
-| | [[pki-and-x509-certificates_zh\|VI-A-04 PKI 与 X.509 证书]] | 证书、怎样签发、CSR、证书链、信任名单和 CA 的区别、作废、文件格式、OpenSSL |
-| | [[tls-handshake-and-verification_zh\|VI-B-01 TLS 握手与验证]] | TLS 1.3、客户端检查什么、mTLS、测试服务器、一层层看懂故障 |
+| | [[pki-and-x509-certificates_zh\|VI-A-04 PKI 与 X.509 证书]] | 证书、怎样签发、CSR、证书链、信任名单和 CA 的区别、吊销、文件格式、OpenSSL |
+| | [[tls-handshake-and-verification_zh\|VI-B-01 TLS 握手与验证]] | TLS 1.3、客户端检查什么、mTLS、测试服务器、逐层分析故障 |
 | | [[smime-email-encryption_zh\|VI-A-06 S/MIME 邮件加密]] | 用 CMS 签名和加密邮件 |
 | SSH | [[ssh-host-and-user-keys_zh\|VI-D-01 SSH 主机密钥与用户密钥]] | 服务器身份和用户身份、`known_hosts`、`authorized_keys`、SSH 证书、FreeIPA 域里的 SSH |
 | | [[ssh-key-mesh-for-ansible-and-hpc_zh\|VI-D-03 面向 Ansible 与 HPC 的 SSH 密钥网格]] | 为 Ansible 控制机和一个集群规划密钥 |
@@ -91,7 +91,7 @@ flowchart LR
 | Web 与身份 | [[oauth2-oidc-and-jwt_zh\|VI-H-01 OAuth 2.0、OIDC 与 JWT]] | 带 PKCE 的授权码流程、令牌、检查 JWT |
 | | [[sso-and-keycloak_zh\|VI-H-02 SSO 与 Keycloak]] | 单点登录、登录能维持多久、Keycloak 基础、把 Keycloak 接到 FreeIPA 的 LDAP |
 | | [[linux-identity-sssd-nss-pam_zh\|VI-I-01 Linux 身份：SSSD、NSS 与 PAM]] | FreeIPA 域的客户端这一边、一次 SSH 登录经过本地各部分、缓存 |
-| | [[identity-across-kubernetes-hpc-cephfs_zh\|VI-I-03 跨 Kubernetes、HPC 与 CephFS 的身份]] | 对上用户和组的号码（UID/GID）、Pod、通过 OIDC 访问 Kubernetes API、CephFS、权限在哪里止步、移除人员 |
+| | [[identity-across-kubernetes-hpc-cephfs_zh\|VI-I-03 跨 Kubernetes、HPC 与 CephFS 的身份]] | 统一用户和组的号码（UID/GID）、Pod、通过 OIDC 访问 Kubernetes API、CephFS、权限的边界、移除人员 |
 
 ## 3. 阅读路线
 
@@ -99,7 +99,7 @@ flowchart LR
 |---|---|
 | 从零理解证书 | 密码学 → PKI 与 X.509 → TLS |
 | 搭建 FreeIPA 域 | FreeIPA 概述 → 服务器安装 → DNS 记录 → 副本 → 客户端注册 → 用户、组与策略 → 运维 |
-| 让 Pod 通过 TLS 和 FreeIPA 说话 | PKI 与 X.509 → 证书颁发机构第 5 节（第一份信任）→ 在 Pod 中信任 FreeIPA CA |
+| 让 Pod 通过 TLS 和 FreeIPA 通信 | PKI 与 X.509 → 证书颁发机构第 5 节（第一份信任）→ 在 Pod 中信任 FreeIPA CA |
 | 给内部网页应用一张 IdM 证书 | 证书颁发机构第 6 节 → 工作负载证书 |
 | 理解网页登录 | OAuth 2.0、OIDC 与 JWT → SSO 与 Keycloak |
 | 理解 Linux 登录 | Linux 身份 → LDAP 与 Kerberos 第 11 节 → 用户、组与策略（HBAC） |
@@ -114,7 +114,7 @@ flowchart LR
 | TLS | 安全连接 | 证明服务器（也可以包括客户端）是真的，并加密流量 |
 | SSH | 安全的远程登录 | 主机密钥证明服务器是真的；用户密钥或 Kerberos 证明用户是谁 |
 | OAuth 2.0 | 授权框架 | 让一个程序带着有限的、具体的权限去用一个 API |
-| OpenID Connect | OAuth 之上的登录层 | ID 令牌：一张标准的、签了名的“这个人登录过了”的条子 |
+| OpenID Connect | OAuth 之上的登录层 | ID 令牌：一份标准的、签了名的“这个人已经登录”的凭证 |
 | SAML 2.0 | 用于共享登录的 XML 协议 | 签了名的声明，主要用于企业和大学的浏览器单点登录 |
 | SSO | 系统能做到的一件事 | 好几个应用重复用一次登录 |
 | JWT | 令牌格式 | 签了名（或加了密）的声明（claims） |
@@ -147,20 +147,20 @@ Kubernetes API：  kubectl + OIDC 插件 → kube-apiserver（验证 JWT）→ R
 
 ## 6. 处处适用的原则
 
-- **私钥从不移动**：不经过 Git、邮件、聊天、ConfigMap 或用户 Pod。里面装着密钥的 `.p12` 同样是机密。别人替你生成的密钥，那个人已经看过了。（[[pki-and-x509-certificates_zh|VI-A-04 PKI]]）
+- **私钥从不移动**：不经过 Git、邮件、聊天、ConfigMap 或用户 Pod。包含密钥的 `.p12` 文件同样是机密。别人替你生成的密钥，那个人已经见过了。（[[pki-and-x509-certificates_zh|VI-A-04 PKI]]）
 - **先核实公钥和 CA 证书，再信任它们。**“公开”不等于可信；`ssh-keyscan`、“accept new”和没核实过的下载只是找到了一把密钥，并不证明它是对的那把。（[[freeipa-certificate-authority_zh#5. 建立对 IdM CA 的初始信任|VI-E-08 建立初始信任]]、[[ssh-host-and-user-keys_zh|VI-D-01 SSH]]）
-- **绝不要为了让东西跑起来就关掉检查**：不用 `curl -k`、`StrictHostKeyChecking=no`、`ANSIBLE_HOST_KEY_CHECKING=False` 或 `tls_strategy = "insecure"`。去把信任修好。
-- **每个人或每项任务一把密钥**；按计划更换；一旦泄露马上作废。
+- **绝不要为了让程序能运行就关掉检查**：不用 `curl -k`、`StrictHostKeyChecking=no`、`ANSIBLE_HOST_KEY_CHECKING=False` 或 `tls_strategy = "insecure"`。去把信任修好。
+- **每个人或每项任务一把密钥**；按计划更换；一旦泄露马上吊销。
 - **签名证明的是哪把密钥签的，不是哪个人。**证书、规则和密钥怎样保管，才是把两者联系起来的东西。
 - **前向保密**来自一次性的密钥交换（TLS 1.3、SSH）；对存起来的消息的加密，比如 S/MIME，没有前向保密。（[[smime-email-encryption_zh|VI-A-06 S/MIME]]）
 - **把各自的信任世界分开**：IdM CA、Kubernetes 集群 CA、OIDC 签名密钥、Kerberos 密钥和 CephX 密钥，各自回答不同的问题。（[[kubernetes-trust-freeipa-ca_zh#7. 保持信任域分离|VI-F-01 信任域]]）
-- **一切都会过期，没有什么能被马上作废**：用告警安排续期，并有意识地规划怎样把人移除。（[[freeipa-certificate-authority_zh#14. 监控到期时间|VI-E-08 监控到期]]、[[identity-across-kubernetes-hpc-cephfs_zh#9. 撤销访问与吊销延迟|VI-I-03 吊销延迟]]）
+- **一切都会过期，但没有什么能被立即吊销**：用告警安排续期，并有意识地规划怎样把人移除。（[[freeipa-certificate-authority_zh#14. 监控到期时间|VI-E-08 监控到期]]、[[identity-across-kubernetes-hpc-cephfs_zh#9. 撤销访问与吊销延迟|VI-I-03 吊销延迟]]）
 - **持有者凭证**（令牌、Kerberos 缓存、CephX 密钥）谁拿着谁就能用，就像现金或演唱会门票；别让它们出现在网址、日志和用户能控制的容器里。
-- **两端的电脑就是极限**：被黑的客户端或服务器能看到能读懂的数据，也能用它加载的任何密钥。怎样选算法、怎样转向抗量子算法，见[[cryptography-fundamentals_zh#11. 算法选择与后量子迁移|VI-A-02 算法]]。
+- **两端的电脑是保护的边界**：被入侵的客户端或服务器能看到明文数据，也能使用它加载的任何密钥。怎样选算法、怎样转向抗量子算法，见[[cryptography-fundamentals_zh#11. 算法选择与后量子迁移|VI-A-02 算法]]。
 
 ## 7. 图
 
-这些目录里有四张图；笔记把它们嵌了进去，并指向其中的面板和步骤编号。
+这些目录里有四张图；笔记嵌入了这些图，并引用其中的面板和步骤编号。
 
 | 图 | 在哪里讲 |
 |---|---|

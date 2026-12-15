@@ -6,13 +6,13 @@ permalink: ceph/ceph_osd_pool_and_pg_administration_zh
 
 [[ceph-osd-pool-and-pg-administration_en|III-E-18 English]] · [[infrastructure/ceph/index|III-E Ceph]] · [[ceph-overview_zh|III-E-01 Ceph 总览]]
 
-这一篇是一份命令参考，用来管理 Ceph 把数据放在哪里。它讲磁盘（OSD）、池和纠删码、归置组以及对它们的检查（scrub）和修复，还有放置地图（CRUSH）、均衡器和“磁盘满了”的各道线。最后是两份一步步的检查清单（**操作手册**，runbook）：一块磁盘坏了，以及集群满了。对应 *Ceph administration* 速查表的第 05–08 节和四个操作手册中的两个。这些命令背后的道理见 [[ceph-data-placement_zh|III-E-05 数据放置]]和 [[ceph-failure-and-recovery_zh|III-E-06 故障与恢复]]。标为 **销毁数据** 的命令在速查表上带红色条；运行之前读两遍。
+这一篇是一份命令参考，用来管理 Ceph 把数据放在哪里。它讲磁盘（OSD）、池和纠删码、归置组以及对它们的检查（scrub）和修复，还有放置地图（CRUSH）、均衡器和“磁盘满了”的各道线。最后是两份一步步的检查清单（**操作手册**，runbook）：一块磁盘坏了，以及集群满了。这一篇对应 *Ceph administration* 速查表的第 05–08 节和四个操作手册中的两个。这些命令背后的道理见 [[ceph-data-placement_zh|III-E-05 数据放置]]和 [[ceph-failure-and-recovery_zh|III-E-06 故障与恢复]]。标为 **销毁数据** 的命令在速查表上带红色条；运行之前读两遍。
 
 ![III-E-15 Ceph administration 速查表第 1 页（英文）：第 05–08 节与状态表](ceph_commands.svg)
 
 ## 1. OSD 生命周期与设备
 
-第 05 节。一个 OSD 是照看一块磁盘的一个程序。up/down = 它在运行吗？· in/out = 它被用来存数据吗？
+第 05 节。一个 OSD 是照看一块磁盘的一个程序。up/down 表示它是否在运行；in/out 表示它是否被用来存数据。
 
 | 命令 | 效果 |
 |---|---|
@@ -28,11 +28,11 @@ permalink: ceph/ceph_osd_pool_and_pg_administration_zh
 | `ceph orch osd rm N --replace --zap` | **销毁数据：**把 OSD 清空并删除。`--replace` 把它的编号留给新盘；`--zap` 擦掉旧盘。用 `ceph orch osd rm status` 看进度 |
 | `ceph orch device zap H /dev/sdX --force` | **销毁数据：**擦掉磁盘上的 LVM 和分区信息，好让它能再用 |
 | `ceph osd purge N --yes-i-really-mean-it` | **销毁数据：**手动把它从 CRUSH、登录记录和 OSD map 里删掉 |
-| `ceph osd metadata N` | 机器、磁盘型号和路径、网络地址、版本。只看在哪里：`ceph osd find N` |
+| `ceph osd metadata N` | 机器、磁盘型号和路径、网络地址、版本。只想知道它在哪里，用 `ceph osd find N` |
 
 ## 2. 池、纠删码与配额
 
-第 06 节。size = 存几份副本 · min_size = 要继续读写至少得有几份副本。
+第 06 节。size 是存几份副本；min_size 是要继续读写，至少得有几份副本。
 
 | 命令 | 效果 |
 |---|---|
@@ -59,10 +59,10 @@ permalink: ceph/ceph_osd_pool_and_pg_administration_zh
 | 命令 | 效果 |
 |---|---|
 | `ceph pg stat` | 一行话总结 PG 的状态 |
-| `ceph pg ls STATE` | 处于某个状态的 PG，例如 degraded、remapped、inconsistent。按池：`ceph pg ls-by-pool POOL` |
+| `ceph pg ls STATE` | 处于某个状态的 PG，例如 degraded、remapped、inconsistent。按池列出用 `ceph pg ls-by-pool POOL` |
 | `ceph pg dump_stuck inactive` | 卡住的 PG；还可以试试 unclean、stale、undersized、degraded |
 | `ceph pg map PGID` | 一个 PG 应该放在哪些 OSD 上（up set），以及实际在哪些上（acting set） |
-| `ceph pg PGID query` | 商定和修复过程的每个细节。`recovery_state` 说明它在等什么 |
+| `ceph pg PGID query` | peering（商定）和修复过程的每个细节。`recovery_state` 说明它在等什么 |
 | `ceph osd map POOL OBJ` | 顺着一个对象名找到它的 PG 和 OSD |
 | `ceph pg ls-by-osd N` | 存在某个 OSD 上的 PG，以及它们的状态 |
 | `ceph osd blocked-by` | 其他 OSD 正在等着的那些 OSD |
@@ -75,7 +75,7 @@ permalink: ceph/ceph_osd_pool_and_pg_administration_zh
 
 ## 4. CRUSH、均衡器与容量
 
-第 08 节。CRUSH 是一个公式，它根据一张集群地图决定每个 PG 放在哪些 OSD 上。各道线：nearfull 85 % · backfillfull 90 % · full 95 %。
+第 08 节。CRUSH 是一个公式，它根据一张集群地图决定每个 PG 放在哪些 OSD 上。几道容量警戒线分别是：nearfull 85 %、backfillfull 90 %、full 95 %。
 
 | 命令 | 效果 |
 |---|---|
@@ -106,7 +106,7 @@ permalink: ceph/ceph_osd_pool_and_pg_administration_zh
 ## 6. 操作手册：集群快满了
 
 1. `ceph df`、`ceph osd df tree`：到底是什么满了？
-2. `ceph balancer status`：把比别人更满的 OSD 拉平。
+2. `ceph balancer status`：检查均衡器，把比其他 OSD 更满的 OSD 拉平。
 3. 腾出空间：旧快照、没人用的池、`rbd trash purge POOL`。
 4. 加 OSD 或机器；这是唯一长久的解决办法。
 5. 写入被挡住了？先临时用 `ceph osd set-full-ratio 0.97`。

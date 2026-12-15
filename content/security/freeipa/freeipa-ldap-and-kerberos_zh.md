@@ -6,7 +6,7 @@ permalink: infra/ssh_freeipa_and_kubernetes/freeipa_ldap_and_kerberos_zh
 
 [[freeipa-ldap-and-kerberos_en|VI-E-07 English]] · [[security/freeipa/index|VI-E FreeIPA]] · [[identity-and-pki-overview_zh|VI-A-01 身份与 PKI 总览]]
 
-每台 IdM 服务器里，大部分活由两个系统来干：**LDAP**（389 Directory Server）是一本通讯录，记着谁存在、规则是什么；**Kerberos**（MIT KDC）是售票处，负责证明某人是谁。这一篇讲目录怎样布局、怎样维护，应用怎样登录到目录，Kerberos 票据和 keytab 怎样工作，然后跟着几个真实请求（一次 SSH 登录、单点登录、`ipa` 命令、Kubernetes 里的一个应用、一次改密码）走过这两个系统。目录里存的东西怎样管理，见[[freeipa-users-groups-and-policy_zh|VI-E-06 用户、组与访问策略]]；客户端这一边（SSSD、NSS、PAM）见 [[linux-identity-sssd-nss-pam_zh|VI-I-01 Linux 身份：SSSD、NSS 与 PAM]]。不依赖 FreeIPA 的 LDAP 协议本身见 [[ldap-overview_zh|VI-G-01 LDAP 笔记]]；[[ldap-kerberos_zh|VI-G-23 Kerberos 与 LDAP]] 讲的是 Active Directory 里同样的搭配。
+每台 IdM 服务器里，大部分工作由两个系统来完成：**LDAP**（389 Directory Server）是一本通讯录，记着谁存在、规则是什么；**Kerberos**（MIT KDC）是售票处，负责证明某人是谁。这一篇讲目录怎样布局、怎样维护，应用怎样登录到目录，Kerberos 票据和 keytab 怎样工作，然后跟着几个真实请求，看它们怎样经过这两个系统：一次 SSH 登录、单点登录、`ipa` 命令、Kubernetes 里的一个应用、一次改密码。目录里存的东西怎样管理，见[[freeipa-users-groups-and-policy_zh|VI-E-06 用户、组与访问策略]]；客户端这一边（SSSD、NSS、PAM）见 [[linux-identity-sssd-nss-pam_zh|VI-I-01 Linux 身份：SSSD、NSS 与 PAM]]。不依赖 FreeIPA 的 LDAP 协议本身见 [[ldap-overview_zh|VI-G-01 LDAP 笔记]]；[[ldap-kerberos_zh|VI-G-23 Kerberos 与 LDAP]] 讲的是 Active Directory 里同样的搭配。
 
 ## 1. 分工
 
@@ -16,9 +16,9 @@ permalink: infra/ssh_freeipa_and_kubernetes/freeipa_ldap_and_kerberos_zh
 | 数据 | 用户、组、机器、服务、HBAC、sudo、密码规则、ID 范围、CA 数据，**以及**所有 Kerberos 名字和密钥 | 没有自己的数据：KDC 通过 `ipadb` 驱动从 LDAP 读取名字和密钥 |
 | 端口 | 389（StartTLS 或 GSSAPI）、636（LDAPS） | 88、464（改密码） |
 | 谁在用 | SSSD、用系统账户的应用、IdM 自己、服务器之间的复制 | `kinit`、SSSD、sshd、浏览器、`ipa` 命令、LDAP 本身（GSSAPI 登录） |
-| 网络上传的是什么 | GSSAPI（Kerberos）登录，或 TLS 里的简单登录 | 密码从不上网；上网的是票据 |
+| 网络上传的是什么 | GSSAPI（Kerberos）登录，或 TLS 里的简单登录 | 密码从不在网络上传，传的是票据 |
 
-在它们周围：Dogtag CA 为 LDAP、Apache 和 KDC 签发 TLS 证书；Apache 提供网页界面和 API；DNS 告诉大家服务器在哪里。每台 IdM 服务器都运行全部这些部分，所以任何一台服务器都能回应任何请求。
+它们周围还有几个部分：Dogtag CA 为 LDAP、Apache 和 KDC 签发 TLS 证书；Apache 提供网页界面和 API；DNS 告诉大家服务器在哪里。每台 IdM 服务器都运行全部这些部分，所以任何一台服务器都能回应任何请求。
 
 **我们部署里的名字：**
 
@@ -91,11 +91,11 @@ sudo ldapsearch -Y EXTERNAL -H ldapi://%2Frun%2Fslapd-IDM-EXAMPLE-COM.socket -b 
 
 - 默认允许匿名登录，但只能看到有限的几个属性。
 - 每个已经登录的身份（用户、机器、系统账户）都能读取标准的用户、组和机器属性。对大多数只需要让用户登录、读取用户组的应用，这就够了。
-- 修改和敏感属性由 RBAC 权限控制，它底下就是 LDAP 访问规则（ACI）（ [[freeipa-users-groups-and-policy_zh#8. 委派管理（RBAC）|VI-E-06 RBAC]]）。
+- 修改和敏感属性由 RBAC 权限控制，它底层用的是 LDAP 访问规则（ACI），见 [[freeipa-users-groups-and-policy_zh#8. 委派管理（RBAC）|VI-E-06 RBAC]]。
 
 ## 5. 应用绑定账户
 
-用不了 Kerberos 的应用（JupyterHub 的 LDAP 登录、Keycloak 从 LDAP 读用户、Grafana、各种网络设备）用自己的**系统账户**登录。它不是 POSIX 用户，也不能登录机器。绝不要让应用以某个人的身份或以 Directory Manager 的身份登录。
+有些应用用不了 Kerberos，比如 JupyterHub 的 LDAP 登录、Keycloak 从 LDAP 读用户、Grafana 和各种网络设备。它们用自己的**系统账户**登录。它不是 POSIX 用户，也不能登录机器。绝不要让应用以某个人的身份或以 Directory Manager 的身份登录。
 
 ```bash
 kinit admin
@@ -107,7 +107,7 @@ ipa sysaccount-mod --help                     # 修改选项，包括修改密�
 
 登录 DN 是 `uid=jupyterhub,cn=sysaccounts,cn=etc,dc=idm,dc=example,dc=com`。把密码放在 Kubernetes Secret 或外部的密码保险库里，每个应用一个账户，并定期更换密码。
 
-**通过角色给额外权限。**例子：一个密码同步服务，可以设置用户密码，又不强制用户下次登录时改密码：
+**通过角色给额外权限。**例如，一个密码同步服务需要设置用户密码，又不能强制用户下次登录时改密码：
 
 ```bash
 ipa sysaccount-add pwsync --random
@@ -119,7 +119,7 @@ ipa role-add-member 'pwsync role' --sysaccounts=pwsync
 ipa sysaccount-policy pwsync --privileged=true    # 对应用会访问的每一台服务器都执行
 ```
 
-“特权”这个设置放在 `ipa_pwd_extop` 插件的设置里，而这些设置不会复制：它只在设置它的那台服务器上生效（用 `ipa --force-server=…`，或者在每台服务器上执行一遍），并且那台服务器的 Directory Server 需要重启。密码规则仍然有效。
+“特权”这个设置存在 `ipa_pwd_extop` 插件的配置里，而这些配置不会复制：它只在设置它的那台服务器上生效（用 `ipa --force-server=…`，或者在每台服务器上执行一遍），并且那台服务器的 Directory Server 需要重启。密码规则仍然有效。
 
 **应用设置：**
 
@@ -151,7 +151,7 @@ LDAPTLS_CACERT=./freeipa-ca.crt LDAPTLS_REQCERT=demand \
 
 | 参数 | 用途 |
 |---|---|
-| `LDAPTLS_CACERT` / `LDAPTLS_REQCERT=demand` | `ldap.conf` 里 `TLS_CACERT` / `TLS_REQCERT` 的单条命令版本；证书不受信任或名字对不上时，`demand` 会让它停下 |
+| `LDAPTLS_CACERT` / `LDAPTLS_REQCERT=demand` | `ldap.conf` 里 `TLS_CACERT` / `TLS_REQCERT` 的单条命令版本；证书不受信任或名字不匹配时，`demand` 会让它停下 |
 | `-x` | 简单登录（这里是匿名，因为没有 `-D`） |
 | `-b '' -s base` | 搜索根 DSE（空基准，范围 base） |
 | `-ZZ`（StartTLS 方式：`-H ldap://…:389 -ZZ`） | 启动 TLS，做不到就**失败**（只用 `-Z` 会在不加密的情况下继续） |
@@ -192,7 +192,7 @@ ldapsearch -x -D "cn=Directory Manager" -W -H ldaps://ipa01.idm.example.com -b c
 
 ## 8. compat 树
 
-compat 插件（slapi-nis）在 `cn=compat` 下，为旧式 LDAP 客户端（老的 Unix 系统、某些存储设备）发布一个扁平的、RFC 2307 风格的视图。在新装的 FreeIPA 4.13 上它是**停用**的，而在 Rocky 10 上已经没法再假扮 NIS 服务器了。
+compat 插件（slapi-nis）在 `cn=compat` 下，为旧式 LDAP 客户端（老的 Unix 系统、某些存储设备）发布一个扁平的、RFC 2307 风格的视图。在新装的 FreeIPA 4.13 上它是**停用**的。在 Rocky 10 上，它也不能再充当 NIS 服务器了。
 
 ```bash
 sudo ipa-compat-manage status
@@ -216,7 +216,7 @@ sudo systemctl restart dirsrv@IDM-EXAMPLE-COM
 sudo dsconf slapd-IDM-EXAMPLE-COM config replace nsslapd-auditlog-logging-enabled=on
 ```
 
-`dsconf` 和 `dsctl` 可以用在 IdM 实例上。以 root 身份时写上实例名就行（LDAPI 自动绑定会帮你自动登录）；从另一台机器上操作时，传入 `-D "cn=Directory Manager" ldaps://host`。启动和停止 IdM 用 `systemctl` 或 `ipactl`，绝不要用 `dsctl`。
+`dsconf` 和 `dsctl` 可以用在 IdM 实例上。以 root 身份运行时，写上实例名就行（LDAPI 自动绑定会帮你登录）；从另一台机器上操作时，传入 `-D "cn=Directory Manager" ldaps://host`。启动和停止 IdM 用 `systemctl` 或 `ipactl`，绝不要用 `dsctl`。
 
 ```bash
 sudo dsctl slapd-IDM-EXAMPLE-COM healthcheck                 # Rocky 10.3：实例停止时也能运行
@@ -226,11 +226,11 @@ sudo dsconf slapd-IDM-EXAMPLE-COM backend config get         # 数据库设置
 sudo dsconf slapd-IDM-EXAMPLE-COM monitor server             # 连接、线程、操作
 ```
 
-**LMDB：**Rocky 10 上的 389-ds 3.x 只创建 LMDB 实例。重要的设置是 `nsslapd-mdb-max-size`（在 `cn=mdb,cn=config,cn=ldbm database,cn=plugins,cn=config` 里）：要大到装得下全部数据，但不要大得离谱，因为这个文件会被映射进内存。较新的版本还提供 `dsconf … repl-conflict delete-all`、`dsconf … config refresh-certs`（不用重启就能加载新的 TLS 证书），以及 `cn=monitor` 里的线程池数字。
+**LMDB：**Rocky 10 上的 389-ds 3.x 只创建 LMDB 实例。最重要的设置是 `nsslapd-mdb-max-size`（在 `cn=mdb,cn=config,cn=ldbm database,cn=plugins,cn=config` 里）：要大到装得下全部数据，但不要大得离谱，因为这个文件会被映射进内存。较新的版本还提供 `dsconf … repl-conflict delete-all`、`dsconf … config refresh-certs`（不用重启就能加载新的 TLS 证书），以及 `cn=monitor` 里的线程池数字。
 
 ## 10. Kerberos 要点
 
-Kerberos 就像音乐节的手环。在 **AS 交换**里，用户证明自己知道由密码算出来的那把密钥（预认证），然后拿到一张 **TGT**，也就是手环。在 **TGS 交换**里，用 TGT 换一张给某个特定服务的**服务票据**，就像出示手环进某一个帐篷。服务用它 **keytab** 里的长期密钥打开这张票据并接受它，既不用联系 KDC，也从来看不到密码。密码从不在网络上传。
+Kerberos 就像音乐节的手环。在 **AS 交换**里，用户证明自己知道由密码算出来的那把密钥（预认证），然后拿到一张 **TGT**，也就是手环。在 **TGS 交换**里，用 TGT 换一张给某个特定服务的**服务票据**，就像出示手环进某一个帐篷。服务用自己 **keytab** 里的长期密钥打开这张票据并接受它，既不用联系 KDC，也从来看不到密码。密码从不在网络上传。
 
 ```mermaid
 sequenceDiagram
@@ -261,7 +261,7 @@ ipa service-add HTTP/web01.idm.example.com        # 该主机必须已在 IdM �
 sudo ipa-getkeytab -s ipa01.idm.example.com -p HTTP/web01.idm.example.com -k /etc/httpd/conf/http.keytab
 ```
 
-`ipa-getkeytab` **默认会生成新密钥**，这会让这个 keytab 现有的每一份副本都失效（比如负载均衡器后面其他节点上的副本）。改加 `-r` 来取回当前的密钥，并允许其他机器也这样做：
+`ipa-getkeytab` **默认会生成新密钥**，这会让这个 keytab 现有的每一份副本都失效（比如负载均衡器后面其他节点上的副本）。要取回当前的密钥，改加 `-r`，并允许其他机器也这样做：
 
 ```bash
 ipa service-allow-retrieve-keytab HTTP/web01.idm.example.com --hosts=web02.idm.example.com
@@ -307,13 +307,13 @@ sequenceDiagram
     D-->>S: PAM 成功；首次登录时创建主目录
 ```
 
-SSSD 会在本地保存一份账户、规则以及（成功登录后的）登录信息，所以没有服务器回应时，登录还能撑一段时间。客户端内部发生的事（NSS、PAM 模块、SSSD 的各个部分和它的本地副本）见 [[linux-identity-sssd-nss-pam_zh|VI-I-01 Linux 身份]]。
+SSSD 会在本地保存一份账户、规则以及（成功登录后的）登录信息，所以服务器都没有回应时，登录还能维持一段时间。客户端内部发生的事（NSS、PAM 模块、SSSD 的各个部分和它的本地副本）见 [[linux-identity-sssd-nss-pam_zh|VI-I-01 Linux 身份]]。
 
 ### 11.2 从工作站单点登录
 
 1. `kinit alice-adm`（或者在加入域的工作站上通过 GDM 登录）向一个 KDC 发一次 AS-REQ，并保存一张 **TGT**。
 2. `ssh alice-adm@ipa01.idm.example.com`：客户端用 TGT 申请一张 `host/ipa01.idm.example.com` 的票据（TGS-REQ）。
-3. sshd 用自己的 keytab 打开这张票据并接受它（AP-REQ）。不用输密码，也不发送密码，HBAC 仍然说了算。
+3. sshd 用自己的 keytab 打开这张票据并接受它（AP-REQ）。不用输密码，也不发送密码，但仍然由 HBAC 决定是否允许。
 4. 打开了 Negotiate 的浏览器对 `HTTP/ipa01.idm.example.com` 做同样的事（SPNEGO）：这就是网页界面的单点登录。
 
 ### 11.3 `ipa` 命令行与 Web UI
@@ -325,11 +325,11 @@ SSSD 会在本地保存一份账户、规则以及（成功登录后的）登录
 
 ### 11.4 Kubernetes 中的应用（JupyterHub、Keycloak）
 
-通过 LDAPS 连到 636 端口，用 ConfigMap 里的 CA 检查 TLS。应用用它的系统账户登录（第 5 节）并搜索这个用户，然后以这个用户的 DN、用用户输入的密码登录一次来检查密码，再从 `memberOf` 读取用户组。整个过程不涉及 Kerberos，应用也从不保存用户密码。Keycloak 从 LDAP 读用户也是这样工作的（[[sso-and-keycloak_zh|VI-H-02 SSO 与 Keycloak]]）。
+应用通过 LDAPS 连到 636 端口，用 ConfigMap 里的 CA 检查 TLS。它先用自己的系统账户登录（第 5 节）并搜索这个用户；然后以这个用户的 DN 和用户输入的密码登录一次，以此检查密码；最后从 `memberOf` 读取用户组。整个过程不涉及 Kerberos，应用也从不保存用户密码。Keycloak 从 LDAP 读用户也是这样工作的（[[sso-and-keycloak_zh|VI-H-02 SSO 与 Keycloak]]）。
 
 ### 11.5 修改密码
 
-`kpasswd`（464 端口）、`ipa passwd` 和网页界面最后都走到 Directory Server 插件 `ipa_pwd_extop`。它同时更新 LDAP 里打乱过的密码和 Kerberos 密钥，修改会复制到每台服务器，所以每个 KDC 都知道新密钥。两条路都执行密码规则。锁定计数器在每台服务器上单独记、不复制，所以有 `N` 台服务器时，攻击者大约能试 `N × maxfail` 次。
+`kpasswd`（464 端口）、`ipa passwd` 和网页界面最后都走到 Directory Server 插件 `ipa_pwd_extop`。它同时更新 LDAP 里打乱过的密码和 Kerberos 密钥，修改会复制到每台服务器，所以每个 KDC 都知道新密钥。两条路都执行密码规则。锁定计数器在每台服务器上单独计数，不会复制，所以有 `N` 台服务器时，攻击者大约能试 `N × maxfail` 次。
 
 ### 11.6 服务器之间
 
@@ -337,7 +337,7 @@ SSSD 会在本地保存一份账户、规则以及（成功登录后的）登录
 
 ### 11.7 为什么 DNS 和时间很重要
 
-- 客户端通过 SRV 记录找到 LDAP 和 KDC，并从 `_kerberos` TXT 记录得知领域：少一条记录，就意味着加入域失败，或者没法切换到另一台服务器（[[freeipa-dns-records_zh|VI-E-02 DNS 记录]]）。
+- 客户端通过 SRV 记录找到 LDAP 和 KDC，并从 `_kerberos` TXT 记录得知领域。少一条记录，就可能导致加入域失败，或者没法切换到另一台服务器（[[freeipa-dns-records_zh|VI-E-02 DNS 记录]]）。
 - Kerberos 主体和 TLS 证书都绑在完整名字（FQDN）上，所以从名字查地址和从地址查名字的 DNS 必须一致。
-- 时钟相差超过 5 分钟，Kerberos 就拒绝。
+- 时钟相差超过 5 分钟，Kerberos 就会拒绝请求。
 - `ipa-ca` 必须指向 CA 服务器，因为签发的证书指向它来做 OCSP 和 CRL。

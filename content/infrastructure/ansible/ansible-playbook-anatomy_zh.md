@@ -6,7 +6,7 @@ permalink: infra/ansible/ansible_playbook_anatomy_zh
 
 [[ansible-playbook-anatomy_en|III-A-04 English]] · [[infrastructure/ansible/index|III-A Ansible]] · [[ansible-overview_zh|III-A-01 Ansible 总览]]
 
-**playbook** 是一个 YAML 文件，一步一步告诉 Ansible 要做什么。不过，里面的每一行起的作用并不一样。这一篇讲谁装在谁里面（playbook → play → block → task），哪个关键字可以出现在哪一层，以及一个 **四部分模型**：它把任务里的每一行归成四类之一：一个标签、工作本身、它怎么运行，或者模块能做什么。对应海报面板 C 和 D。playbook 运行时发生了什么，见 [[ansible-play-execution-and-results_zh|III-A-06 Play 执行与结果]]。
+**playbook** 是一个 YAML 文件，一步一步告诉 Ansible 要做什么。不过，里面的每一行起的作用并不一样。这一篇讲三件事：谁包含谁（playbook → play → block → task）；哪个关键字可以出现在哪一层；以及一个 **四部分模型**，它把任务里的每一行归入四类之一：标签、工作本身、怎么运行、模块能做什么。这一篇对应海报面板 C 和 D。playbook 运行时发生了什么，见 [[ansible-play-execution-and-results_zh|III-A-06 Play 执行与结果]]。
 
 ![III-A-02 海报面板 C 和 D：playbook 结构与四部分模型（英文）](ansible_summary_a3_page1.svg)
 
@@ -65,7 +65,7 @@ flowchart TD
 | **play、block、task 都可以** | `name`、`become`、`vars`、`tags`、`environment`、`check_mode`、`diff`、`no_log`、`ignore_errors`、`any_errors_fatal`、`run_once`、`throttle`、`timeout`、`connection`、`remote_user`、`module_defaults` |
 | **不能用在 play 上** | `when`、`delegate_to`：可用于角色、block 和 task |
 
-在 play、角色或 block 上设置的值，是它里面每个任务的 **默认值**；任务自己设的值胜出。block 或角色上的 `when` 和 `tags` 会复制到里面的每个任务上。每个任务关键字是做什么的，列在 [[ansible-task-keywords-and-error-handling_zh#1. 按用途划分的任务关键字|III-A-08 任务关键字]]。
+在 play、角色或 block 上设置的值，是它里面每个任务的 **默认值**；任务自己设的值优先。block 或角色上的 `when` 和 `tags` 会复制到里面的每个任务上。每个任务关键字的作用，见 [[ansible-task-keywords-and-error-handling_zh#1. 按用途划分的任务关键字|III-A-08 任务关键字]]。
 
 ## 3. 四部分模型
 
@@ -124,7 +124,7 @@ ansible-playbook -i inventory.ini install.yml
 - `- name: Ensure Nginx is installed` 是 **任务名**（第 1 部分）。
 - `ansible.builtin.apt` 是这个任务用的 **模块**（第 2 部分）。
 - `name`、`state` 和 `update_cache` 是模块的 **设置**（第 2 部分）。
-- `become: true` 是一个 **play 设置**，让东西以 root 身份运行，通常借助 `sudo`（第 3 部分，传给任务）。
+- `become: true` 是一个 **play 设置**，让任务以 root 身份运行，通常借助 `sudo`（第 3 部分，会传给任务）。
 
 ## 6. 容易混淆的成对概念
 
@@ -136,7 +136,7 @@ ansible-playbook -i inventory.ini install.yml
 | `when` / `assert` | 跳过任务的关键字 / 检查不通过时让任务失败的模块 |
 | `until` + `retries` / `wait_for` | 让任务重复的关键字 / 等一个端口或文件的模块 |
 | `tags:` / `--tags` | 在 YAML 里给任务贴标签 / 在命令行上挑出贴了标签的任务 |
-| `notify:` / `handlers:` | 点一个 handler 的名 / 那个 handler 写在哪里 |
+| `notify:` / `handlers:` | 通知一个 handler / 定义 handler 的地方 |
 
 **看缩进就知道谁是谁：**参数在模块 *下面*，关键字和模块 *对齐*。
 

@@ -6,11 +6,11 @@ permalink: ldap/ldap_overview_zh
 
 [[ldap-overview_en|VI-G-01 English]] · [[security/ldap/index|VI-G LDAP]]
 
-**目录服务**（directory service）是公司里集中存放人、组、电脑和服务账号的名单，有点像一本每个系统都能来查的电子电话簿。**LDAP** 是程序和它说话的标准方式。几乎每个需要回答“你是谁、你在哪些组里？”的系统，最后都会来读它。这组笔记讲 LDAP 从哪里来、怎样设计，它拿来做什么、日常怎样用，怎样接入你自己的应用，以及 LDAP 怎样和 Kerberos、RADIUS、SAML、OIDC、SCIM 分工。这篇总览给出全景图、要记住的五个要点和阅读顺序。
+**目录服务**（directory service）是公司里集中存放人、组、电脑和服务账号的名单，有点像一本每个系统都能来查的电子电话簿。**LDAP** 是程序和目录通信的标准方式。几乎每个需要回答“你是谁、你在哪些组里？”的系统，最后都会来读它。这组笔记讲 LDAP 的来历和设计、它的用途和日常用法、怎样接入你自己的应用，以及 LDAP 怎样和 Kerberos、RADIUS、SAML、OIDC、SCIM 分工。这篇总览给出全景图、要记住的五个要点和阅读顺序。
 
 ## 1. LDAP 在公司 IT 里的位置
 
-往目录里写的来源只有几个。从目录里读的系统却多得多，而且各有各的方式（协议）。
+往目录里写入数据的来源只有几个。从目录里读取数据的系统却多得多，而且各用各的方式（协议）。
 
 ```mermaid
 flowchart LR
@@ -53,11 +53,11 @@ flowchart LR
 
 ## 2. 先记住五句话
 
-1. **LDAP 是语言，目录是数据。**目录服务器（AD、OpenLDAP 等）存数据；LDAP 规定程序怎样连上去、证明自己是谁、查东西和做修改。见 [[ldap-directory-concepts_zh#2. LDAP 是协议而不是产品|VI-G-02 LDAP 与目录 §2]]。
+1. **LDAP 是语言，目录是数据。**目录服务器（AD、OpenLDAP 等）存数据；LDAP 规定程序怎样连上去、证明自己是谁、查询和修改数据。见 [[ldap-directory-concepts_zh#2. LDAP 是协议而不是产品|VI-G-02 LDAP 与目录 §2]]。
 2. **数据是一棵树。**每个条目有一个唯一的完整名字（DN）和一组属性，它的 objectClass 决定它能有哪些属性。见 [[ldap-data-model_zh|VI-G-12 数据模型]]。
-3. **最要紧的是两个操作。**Bind 检查一个人是谁，Search 读数据。应用让用户登录的标准做法是“先搜索，再绑定”。见 [[ldap-operations-and-search_zh|VI-G-13 操作与搜索]] 和 [[ldap-app-integration_zh#2. 先搜索再绑定的登录流程|VI-G-16 接入应用 §2]]。
+3. **最重要的是两个操作。**Bind 检查一个人是谁，Search 读数据。应用让用户登录的标准做法是“先搜索，再绑定”。见 [[ldap-operations-and-search_zh|VI-G-13 操作与搜索]] 和 [[ldap-app-integration_zh#2. 先搜索再绑定的登录流程|VI-G-16 接入应用 §2]]。
 4. **组是指针，不是文件夹。**组的 `member` 属性指向成员的 DN。按组给权限，而不是按一个人的条目放在哪个文件夹（OU）里。见 [[ldap-users-and-groups_zh|VI-G-15 用户与组]]。
-5. **如今它常在幕后工作。**集中的登录服务（身份提供方，IdP）把 LDAP 当数据源，对应用说 SAML 和 OIDC；账号再用 SCIM 推到各个在线服务。见 [[ldap-identity-providers_zh|VI-G-22 身份提供方]] 和 [[ldap-provisioning-and-scim_zh|VI-G-26 预配与同步]]。
+5. **如今它常在幕后工作。**集中的登录服务（身份提供方，IdP）把 LDAP 当数据源，对应用提供 SAML 和 OIDC；账号再用 SCIM 推到各个在线服务。见 [[ldap-identity-providers_zh|VI-G-22 身份提供方]] 和 [[ldap-provisioning-and-scim_zh|VI-G-26 预配与同步]]。
 
 ## 3. 笔记之间的关系
 
@@ -79,12 +79,12 @@ flowchart TD
 **基础**
 
 1. [[ldap-directory-concepts_zh|VI-G-02 LDAP 与目录是什么]]：为什么一份共享目录胜过每个系统各管一张账号表，LDAP 是一种协议，以及和文件夹、文件的对比。
-2. [[ldap-history_zh|VI-G-03 LDAP 的历史]]：X.500、从中间人变成服务器、LDAPv3、Unix 账号，以及退到云登录平台背后。
+2. [[ldap-history_zh|VI-G-03 LDAP 的历史]]：X.500、从网关变成独立服务器、LDAPv3、Unix 账号，以及退到云登录平台背后。
 3. [[ldap-implementations_zh|VI-G-04 LDAP 的实现与部署形态]]：产品家谱，Active Directory、OpenLDAP、389 DS 和 FreeIPA，以及运行目录的六种方式。
 
 **设计与原理**
 
-4. [[ldap-design-principles_zh|VI-G-05 LDAP 的设计：四个模型与取舍]]：信息、命名、功能、安全四个模型，目录为什么不是数据库，以及设计做对了什么、留下了什么。
+4. [[ldap-design-principles_zh|VI-G-05 LDAP 的设计：四个模型与取舍]]：信息、命名、功能、安全四个模型，目录为什么不是数据库，以及设计做对了什么、留下了哪些问题。
 5. [[ldap-protocol_zh|VI-G-06 LDAP 协议]]：逐字节看一次登录请求，消息编号、控制、扩展操作和端口。
 6. [[ldap-schema-and-oids_zh|VI-G-07 Schema 与 OID]]：读懂属性和 objectClass 的定义，OID 号码以什么开头，以及怎样安全地加上自己的定义。
 7. [[ldap-storage-and-indexing_zh|VI-G-08 存储引擎与索引]]：LMDB、ESE 和 Berkeley DB，以及让搜索变快的索引。
@@ -97,21 +97,21 @@ flowchart TD
 11. [[ldap-data-model_zh|VI-G-12 数据模型]]：DN、属性、objectClass、隐藏的系统属性和 LDIF。
 12. [[ldap-operations-and-search_zh|VI-G-13 操作与搜索]]：各个操作、搜索设置、返回上限和结果码。
 13. [[ldap-search-filters_zh|VI-G-14 搜索过滤器与转义]]：过滤器怎样写、AD 的常用写法、转义和过滤器注入攻击。
-14. [[ldap-users-and-groups_zh|VI-G-15 用户与组]]：memberOf、几种组、组里套组、永远不变的 ID、账号状态，以及 AD 与 OpenLDAP 的对照。
+14. [[ldap-users-and-groups_zh|VI-G-15 用户与组]]：memberOf、几种组、嵌套组、永远不变的 ID、账号状态，以及 AD 与 OpenLDAP 的对照。
 
 **接入应用**
 
-15. [[ldap-app-integration_zh|VI-G-16 把应用接入 LDAP]]：先搜索再绑定的登录、把组变成角色、一个账号从头到尾的一生，以及连接设置。
+15. [[ldap-app-integration_zh|VI-G-16 把应用接入 LDAP]]：先搜索再绑定的登录、把组变成角色、一个账号从创建到停用的整个过程，以及连接设置。
 16. [[ldap-code-examples_zh|VI-G-17 代码示例]]：同一段登录用 Python、Java 和 Go 各写一遍，以及测试。
-17. [[ldap-exploring-a-directory_zh|VI-G-18 动手探索公司目录]]：向 IT 要什么，以及只看不碰的 `ldapsearch` 命令。
-18. [[ldap-go-live-checklist_zh|VI-G-19 上线检查清单]]：上线前要检查的十六个坑。
+17. [[ldap-exploring-a-directory_zh|VI-G-18 动手探索公司目录]]：向 IT 要什么，以及只读不改的 `ldapsearch` 命令。
+18. [[ldap-go-live-checklist_zh|VI-G-19 上线检查清单]]：上线前要检查的十六个常见问题。
 
 **用途与身份生态**
 
 19. [[ldap-use-cases_zh|VI-G-20 目录的用途与场景]]：一个员工的一天、按用途分组、通讯录、RADIUS、证书，以及哪些东西不该存进去。
 20. [[ldap-identity-ecosystem_zh|VI-G-21 LDAP 在身份生态中的位置]]：四种接入方式、哪个协议做什么，以及怎样选。
 21. [[ldap-identity-providers_zh|VI-G-22 身份提供方]]：Keycloak、Entra ID 和 Okta 怎样在 LDAP 前面加上单点登录。
-22. [[ldap-kerberos_zh|VI-G-23 Kerberos 与 LDAP]]：票据、域控制器的两份工作、用票据登录 LDAP（GSSAPI）和 SPNEGO。
+22. [[ldap-kerberos_zh|VI-G-23 Kerberos 与 LDAP]]：票据、域控制器的两个角色、用票据登录 LDAP（GSSAPI）和 SPNEGO。
 23. [[ldap-linux-integration_zh|VI-G-24 Linux 接入 LDAP]]：Linux（POSIX）账号、sudo 规则、SSH 公钥和 SSSD。
 24. [[ldap-software-integration_zh|VI-G-25 常见软件怎样接 LDAP]]：每个 LDAP 登录设置页都会问的设置、软件一览表，以及 PostgreSQL、Apache、Grafana 的配置。
 25. [[ldap-provisioning-and-scim_zh|VI-G-26 预配与同步]]：账号怎样从人事系统流到每个在线服务，以及一个 SCIM 请求。
@@ -137,4 +137,4 @@ flowchart TD
 - 人物是张三（`zhangsan`）、李四（`lisi`）和王五（`wangwu`）；赵六是新入职的同事。应用的只读服务账号是 `cn=svc-myapp,ou=Services,dc=example,dc=com`。他们都在[[ldap-sample-directory_zh|VI-G-11 示例目录]]里。
 - 目录里的值保留原来的中文，因为它们正好能说明纯英文之外（非 ASCII）的数据会怎样表现（比如 LDIF 里的 Base64）。
 - 公司的 CA 证书是 `/etc/ssl/corp-ca.pem`，除非某个配置需要别的路径。写成 `********` 或 `secret` 的密码只是占位符。
-- 自制的 OID 用企业号 32473，这是 RFC 5612 专门留给示例的编号（ [[ldap-schema-and-oids_zh#5. 扩展 schema 的正确做法|VI-G-07 Schema §5]]）。实际使用时，把它和其他示例值都换成你们自己的。
+- 自制的 OID 用企业号 32473，这是 RFC 5612 专门留给示例的编号（见 [[ldap-schema-and-oids_zh#5. 扩展 schema 的正确做法|VI-G-07 Schema §5]]）。实际使用时，把它和其他示例值都换成你们自己的。

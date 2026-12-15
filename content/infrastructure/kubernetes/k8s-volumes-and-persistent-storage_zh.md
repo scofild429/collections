@@ -60,17 +60,17 @@ flowchart LR
 ```
 
 - StorageClass 并不代替 PV。PVC 申请时，它会自动 **创建** PV（**动态供应**，dynamic provisioning）。
-- 给声明配卷时，会考虑存储类、容量、访问模式、卷模式和其他条件。`volumeName` 要的是某一个特定的 PV，但它仍然得符合条件。
+- 给声明匹配卷时，Kubernetes 会考虑存储类、容量、访问模式、卷模式和其他条件。`volumeName` 要的是某一个特定的 PV，但它仍然得符合条件。
 - 关键字段：PV 上的 `spec.capacity.storage` 和 `spec.persistentVolumeReclaimPolicy`；PVC 上的 `spec.resources.requests.storage`。
 - `Retain` 在声明删除后保留存储，等你手工清理。`Delete` 在供应器支持时，要求把卷和它背后的存储一起删掉。
-- 一个真实的动态供应器，即带 CephFS 和 RBD StorageClass 的 Ceph CSI，见 [[ceph-csi-on-kubernetes_zh|III-E-14 Kubernetes 上的 Ceph CSI]]。
+- 真实的动态供应器可以看 Ceph CSI，它提供 CephFS 和 RBD 两种 StorageClass，见 [[ceph-csi-on-kubernetes_zh|III-E-14 Kubernetes 上的 Ceph CSI]]。
 - Kubernetes 不会真的删掉还有 Pod 在用的 PVC，也不会删掉还在绑定中的 PV；它会等着（保护性 **finalizer**）。删除存储之前，先停掉在用它的东西。
 
 参见 [持久卷](https://kubernetes.io/docs/concepts/storage/persistent-volumes/)。
 
 ## 3. 实验：绑定到声明的 hostPath 卷
 
-`hostPath` 挂载某一台特定机器上的文件夹。其他机器上的 Pod 看到的是另一个（或者空的）文件夹，而不是这些数据。它还让 Pod 能碰到机器自己的文件。所以只在这样的实验里用它；实际使用时，请选一种在在线时间和安全上都满足你需要的存储。
+`hostPath` 挂载某一台特定机器上的文件夹。其他机器上的 Pod 看到的是另一个（或者空的）文件夹，而不是这些数据。它还让 Pod 能访问机器自己的文件。所以只在这样的实验里用它；实际使用时，请选一种在可用性和安全性上都满足你需要的存储。
 
 这个例子确保 Pod 运行在存着数据的那台机器上（节点标签怎么用见 [[k8s-scheduling-and-node-placement_zh#4. nodeSelector|III-C-08 调度 §4]]）。把两处的主机名都换成你真实的某个节点名。`manual` 只是随便起的一个类名，用来把 PV 和 PVC 连在一起，因为这个 PV 是手工创建的。
 

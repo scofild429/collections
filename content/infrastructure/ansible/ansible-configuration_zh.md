@@ -6,7 +6,7 @@ permalink: infra/ansible/ansible_configuration_zh
 
 [[ansible-configuration_en|III-A-10 English]] · [[infrastructure/ansible/index|III-A Ansible]] · [[ansible-overview_zh|III-A-01 Ansible 总览]]
 
-`ansible.cfg` 保存 Ansible 自己的设置：默认用哪个清单、以哪个用户登录、同时处理多少台机器、怎样变成 root，以及 SSH 选项。这一篇讲 Ansible 读哪个设置文件；同一件事在命令行、playbook 或变量里也设了时，谁说了算；以及怎样查看 Ansible 真正在用的设置。对应海报面板 N。
+`ansible.cfg` 保存 Ansible 自己的设置：默认用哪个清单、以哪个用户登录、同时处理多少台机器、怎样变成 root，以及 SSH 选项。这一篇讲 Ansible 读哪个设置文件；同一件事在命令行、playbook 或变量里也设了时，谁说了算；以及怎样查看 Ansible 真正在用的设置。这一篇对应海报面板 N。
 
 ![III-A-07 海报面板 N：项目级 ansible.cfg 设置（英文）](ansible_summary_a3_page2.svg)
 
@@ -35,15 +35,15 @@ ANSIBLE_CONFIG=/work/ansible.cfg ansible-playbook -i inventory.ini site.yml
 
 | 类别 | 例子 |
 |---|---|
-| 设置文件 | 选中的 `ansible.cfg`，然后是替换它的环境变量 |
+| 设置文件 | 选中的 `ansible.cfg`；环境变量会覆盖它 |
 | 命令行选项 | `-u deploy` |
 | Playbook 关键字 | `remote_user: deploy` |
 | 变量 | 清单里的 `ansible_user`、play 和任务里的变量、extra 变量 |
 | 直接设置 | 在可以的情况下，直接交给模块或插件的选项 |
 
-并不是每个设置都能用上面每一种方式给出；要查这个设置或插件的文档。变量有它们自己的排名（[[ansible-variables-jinja2-and-vault_zh#2. 变量优先级|III-A-09 变量优先级]]），`-e` extra 变量胜过其他所有变量。环境变量并不总是赢。
+并不是每个设置都能用上面每一种方式给出；要查这个设置或插件的文档。变量有它们自己的排名（[[ansible-variables-jinja2-and-vault_zh#2. 变量优先级|III-A-09 变量优先级]]），`-e` 传入的额外变量优先于其他所有变量。环境变量并不总是优先。
 
-例如，清单里的 `ansible_user` 可以胜过 `-u`，而 `-e ansible_user=deploy` 胜过这个变量被设置的其他所有地方。像 `path` 这样的模块参数是直接设置的，但它的 `{{ }}` 表达式仍然可以引用一个变量。参见 [Ansible precedence rules](https://docs.ansible.com/ansible/latest/reference_appendices/general_precedence.html)。
+例如，清单里的 `ansible_user` 可以覆盖 `-u`，而 `-e ansible_user=deploy` 又会覆盖其他所有地方对这个变量的设置。像 `path` 这样的模块参数是直接设置的，但它的 `{{ }}` 表达式仍然可以引用一个变量。参见 [Ansible precedence rules](https://docs.ansible.com/ansible/latest/reference_appendices/general_precedence.html)。
 
 ## 3. 项目级 ansible.cfg
 

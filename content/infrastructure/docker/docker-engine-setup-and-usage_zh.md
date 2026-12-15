@@ -6,7 +6,7 @@ permalink: notes/kubernetes_and_docker/docker_engine_setup_and_usage_zh
 
 [[docker-engine-setup-and-usage_en|III-B-02 English]] · [[infrastructure/docker/index|III-B Docker]] · [[kubernetes-and-docker-overview_zh|III-C-01 Kubernetes 与 Docker 总览]]
 
-**Docker** 把程序放在 **容器**（container）里运行：容器是一个封好的盒子，里面装着程序和它需要的一切，所以它在任何机器上都跑得一样。这一篇先比较在 Ubuntu 上安装 Docker 的两种办法，再讲怎样安装 Docker Engine、不用 `sudo` 使用它、日常命令、腾出磁盘空间，以及让容器用上显卡（GPU）。构建你自己的镜像见 [[docker-images-and-dockerfiles_zh|III-B-01 Docker 镜像与 Dockerfile]]。
+**Docker** 把程序放在 **容器**（container）里运行：容器是一个封好的盒子，里面装着程序和它需要的一切，所以它在任何机器上都跑得一样。这一篇先比较在 Ubuntu 上安装 Docker 的两种办法，再讲怎样安装 Docker Engine、怎样不用 `sudo` 使用它、日常命令、怎样腾出磁盘空间，以及怎样让容器用上显卡（GPU）。构建你自己的镜像见 [[docker-images-and-dockerfiles_zh|III-B-01 Docker 镜像与 Dockerfile]]。
 
 ## 1. 安装并免 sudo 运行
 

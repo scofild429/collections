@@ -49,7 +49,7 @@ Helm **在集群里没有任何东西在运行**（Helm 2 的“Tiller”已经�
 
 ## 2. 工作流程海报
 
-海报从左到右、从上到下读。步骤 1–6 是在你自己电脑上的准备（集群里还什么都没装），步骤 7 是安装，步骤 8–10 是之后的照看。颜色：蓝 = 你的电脑（Helm），橙 = chart 仓库（在网上），绿 = Kubernetes 集群，紫 = Helm 的 release 记录，虚线 = 不归 Helm 管，红 = 失败时会发生什么。
+海报从左到右、从上到下读。步骤 1–6 是在你自己电脑上的准备（集群里还什么都没装），步骤 7 是安装，步骤 8–10 是之后的照看。颜色的含义：蓝色是你的电脑（Helm），橙色是 chart 仓库（在网上），绿色是 Kubernetes 集群，紫色是 Helm 的 release 记录，红色表示失败时会发生什么；虚线框里的东西不归 Helm 管。
 
 | 海报步骤 | 展示什么 | 详见 |
 |---|---|---|
@@ -164,7 +164,7 @@ flowchart LR
 
 ## 7. 本材料如何核对
 
-2026-11-27 核对：
+以下内容于 2026-11-27 核对：
 
 - **命令和选项：**和 **Helm 4.3.2** 的帮助文字（`helm COMMAND --help`）比对过。我还运行了 Helm 3 的旧选项名，确认它们仍然能用。
 - **哪些版本能搭在一起：**和官方的 [Helm version-skew](https://helm.sh/docs/topics/version_skew/) 和 [Kubernetes version-skew](https://kubernetes.io/releases/version-skew-policy/) 页面比对。

@@ -6,7 +6,7 @@ permalink: notes/linux_handbook/linux_hardware_devices_and_drivers_zh
 
 [[linux-hardware-devices-and-drivers_en|VII-C-01 English]] · [[systems/linux-hardware/index|VII-C 硬件驱动]] · [[linux-handbook-overview_zh|VII-A-01 Linux 手册]]
 
-电脑里大多数额外加装的硬件，比如显卡、网卡或 AI 芯片，都插在一种叫 **PCIe** 的接口上。这一篇讲怎么列出这些设备，看看每个设备用的是哪个 **驱动**（让 Linux 能使用这个设备的程序），然后检查这台笔记本里的 AI 芯片 NPU。要安装 NVIDIA 显卡驱动，见 [[ubuntu-nvidia-drivers_zh|VII-C-02 NVIDIA 驱动]]。要检查网卡的连接是否正常，见 [[linux-network-troubleshooting_zh#1. 按层次的常用命令|IV-J-01 网络排错 §1]]。
+电脑里大多数额外加装的硬件，比如显卡、网卡或 AI 芯片，都插在一种叫 **PCIe** 的接口上。这一篇讲怎样列出这些设备，查看每个设备用的是哪个 **驱动**（让 Linux 能使用这个设备的程序），然后检查这台笔记本里的 AI 芯片 NPU。要安装 NVIDIA 显卡驱动，见 [[ubuntu-nvidia-drivers_zh|VII-C-02 NVIDIA 驱动]]。要检查网卡的连接是否正常，见 [[linux-network-troubleshooting_zh#1. 按层次的常用命令|IV-J-01 网络排错 §1]]。
 
 ## 1. 列出 PCIe 设备及其驱动
 
@@ -15,7 +15,7 @@ lspci -nnk                               # 所有 PCIe 功能，带 ID 和驱动
 lspci -nnk -s 00:0b.0                    # 按总线地址只看一个设备
 ```
 
-怎么读其中一条：
+怎样读懂其中一条：
 
 | 输出里的部分 | 意思 |
 |---|---|
@@ -27,7 +27,7 @@ lspci -nnk -s 00:0b.0                    # 按总线地址只看一个设备
 
 ## 2. 本机的 NPU
 
-我的机器有一个 **NPU**（neural processing unit，神经网络处理器），这是一块专门用来低功耗运行 AI 模型的芯片。待办：安装它的驱动，并测试程序能不能用上它。
+我的机器有一个 **NPU**（neural processing unit，神经网络处理器），这是一块专门用来低功耗运行 AI 模型的芯片。待办：安装它的驱动，并测试程序能否使用它。
 
 2026-12-04 的检查结果：
 
@@ -38,7 +38,7 @@ lspci -nnk -s 00:0b.0                    # 按总线地址只看一个设备
 	Kernel modules: intel_vpu
 ```
 
-应用程序要经过好几层才能用到 NPU，每一层都得正常工作：
+应用程序要经过好几层才能使用 NPU，每一层都必须正常工作：
 
 ```mermaid
 flowchart LR
@@ -52,5 +52,5 @@ flowchart LR
 |---|---|---|
 | 内核驱动 | `lspci -nnk -s 00:0b.0` | ✅ 正在使用 `intel_vpu` |
 | 设备文件 | `ls -l /dev/accel/` | ✅ `accel0`，属于 `root:render` |
-| 我的用户能不能用 | `id -nG` 里有 `render` | ✅ |
-| 应用程序直接打交道的驱动 | Intel 的 [linux-npu-driver](https://github.com/intel/linux-npu-driver) | ⏳ 还没安装，还要用一个应用程序测试 |
+| 我的用户能否使用 | `id -nG` 里有 `render` | ✅ |
+| 应用程序直接调用的驱动 | Intel 的 [linux-npu-driver](https://github.com/intel/linux-npu-driver) | ⏳ 还没安装，还要用一个应用程序测试 |

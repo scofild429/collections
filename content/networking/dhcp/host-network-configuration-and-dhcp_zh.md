@@ -14,14 +14,14 @@ permalink: network/host_network_configuration_and_dhcp_zh
 |---|---|---|---|
 | IP Address | `192.168.1.100` | 我在这个接口上的地址是什么？ | [[ipv4-addresses_zh\|IV-B-01 IPv4 地址]] |
 | Prefix / Subnet Mask | `/24` 或 `255.255.255.0` | 哪些地址在我自己的本地网络上？ | [[ipv4-subnetting-and-cidr_zh#2. CIDR 写法与前缀长度\|IV-B-02 子网划分 §2]] |
-| Default Gateway | `192.168.1.1` | 没有更具体的路由对得上时，我把东西交给哪个路由器（出去的路）？ | [[routing-tables-and-route-selection_zh#3. 默认路由与默认网关\|IV-C-01 路由表 §3]] |
+| Default Gateway | `192.168.1.1` | 没有更具体的路由匹配时，我把数据包交给哪个路由器？ | [[routing-tables-and-route-selection_zh#3. 默认路由与默认网关\|IV-C-01 路由表 §3]] |
 | DNS Server | `192.168.1.1` | 要把一个名字变成地址，我该问谁？ | [[dns-and-name-resolution_zh#4. 选择 DNS 服务器：resolv.conf 与搜索域\|IV-I-01 DNS §4]] |
 
-DNS 服务器和网关可以是同一个地址，因为家用路由器常常也顺便转发 DNS 问题；也可以完全不同。DNS 服务器甚至可以在另一个子网里，只要有路由通到它，并且允许访问。
+DNS 服务器和网关可以是同一个地址，因为家用路由器常常也顺便转发 DNS 查询；也可以完全不同。DNS 服务器甚至可以在另一个子网里，只要有路由通到它，并且允许访问。
 
 ## 2. 静态配置
 
-静态配置时，管理员手工填好每一项设置。比如一台集群里的计算机：
+静态配置时，管理员手工填好每一项设置。比如集群里的一台计算机：
 
 ```text
 IP Address:       10.20.0.10

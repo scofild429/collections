@@ -6,7 +6,7 @@ permalink: network/public_ip_allocation_zh
 
 [[public-ip-allocation_en|IV-D-01 English]] · [[networking/internet-access/index|IV-D 互联网接入]] · [[network-overview_zh|IV-A-01 网络总览]]
 
-公网 IPv4 地址不能自己随便挑。它们通过一套遍布全球的注册机构发下来，有点像电话号码。这一篇讲这条链，以及为什么拥有一个地址不等于别人能通过它找到你。公网地址与私有、特殊用途地址的区别见 [[ipv4-addresses_zh|IV-B-01 IPv4 地址]]；内部（私有）地址怎样规划见 [[site-network-design_zh|IV-E-01 站点网络设计]]。
+你不能自己随便挑公网 IPv4 地址。它们通过一套遍布全球的注册机构发下来，有点像电话号码。这一篇讲这条链，以及为什么拥有一个地址不等于别人能通过它找到你。公网地址与私有、特殊用途地址的区别见 [[ipv4-addresses_zh|IV-B-01 IPv4 地址]]；内部（私有）地址怎样规划见 [[site-network-design_zh|IV-E-01 站点网络设计]]。
 
 ## 1. 分配层级
 

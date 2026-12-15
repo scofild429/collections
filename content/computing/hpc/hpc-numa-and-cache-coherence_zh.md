@@ -46,7 +46,7 @@ flowchart LR
 
 ## 4. 实践中的 NUMA
 
-1. **让线程靠近它的数据。** Linux 按页来分配内存。默认情况下，它把一页放在第一个写它的线程所在的 NUMA 节点上（**首次访问**，first touch）。所以要并行地填充数据，用的就是之后要处理这些数据的那批线程。参见 [Linux NUMA 内存策略](https://docs.kernel.org/admin-guide/mm/numa_memory_policy.html)。
+1. **让线程靠近它的数据。** Linux 按页来分配内存。默认情况下，它把一页放在第一个写它的线程所在的 NUMA 节点上（**首次访问**，first touch）。所以填充数据时要并行地填，而且要由之后处理这些数据的那批线程来填。参见 [Linux NUMA 内存策略](https://docs.kernel.org/admin-guide/mm/numa_memory_policy.html)。
 2. **绑定线程。** 如果首次访问之后 Linux 把一个线程挪到了别的核心上，它的数据一下子就变成远程的了。绑定（把每个线程固定在一个核心上）只有在内存也放到对应位置时才有用。
 3. **看看机器真实的布局**，不要靠猜：
 

@@ -40,7 +40,7 @@ permalink: infra/ansible/ansible_task_keywords_and_error_handling_zh
 | `ignore_errors` | 失败后继续（计为 ignored） |
 | `ignore_unreachable` | 连不上某台机器时继续 |
 | `any_errors_fatal` | 一台机器失败，所有机器的 play 都停下 |
-| `check_mode` | 在这里总是做演练（`true`），或者从不（`false`） |
+| `check_mode` | 这个任务总是做演练（`true`），或者从不做演练（`false`） |
 | `diff` | 显示这个任务改动前后的内容 |
 
 ### 1.3 循环、重试、计时与并行
@@ -56,7 +56,7 @@ permalink: infra/ansible/ansible_task_keywords_and_error_handling_zh
 | `retries` | `until` 的最大重试次数（默认 3） |
 | `delay` | 两次重试之间的秒数（默认 5） |
 | `async` | 在后台运行；最多允许运行多少秒 |
-| `poll` | 每隔几秒查看一次它；`0` = 启动后马上往下走 |
+| `poll` | 每隔几秒查看一次后台任务；`0` = 启动后马上往下走 |
 | `run_once` | 整批只在一台机器上运行 |
 | `throttle` | 限制同时运行这个任务的机器数 |
 | `timeout` | N 秒后放弃这个任务 |

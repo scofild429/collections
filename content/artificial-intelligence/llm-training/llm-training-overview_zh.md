@@ -47,4 +47,4 @@ flowchart LR
 
 ## 3. 阅读顺序
 
-讲模型怎么搭起来的笔记，按第 1 节表格的顺序读；Tensor Core 那篇什么时候读都行。调整方法部分先读 [[rl-policy-gradient-and-actor-critic_zh|I-A-04 策略梯度与 Actor-Critic]]，再读 PPO，然后是 GRPO（PPO 的一个变体），最后是 DPO，它把整个从奖励中学习的循环换成了一个更简单的偏好打分。
+讲模型怎么搭起来的笔记，按第 1 节表格的顺序读；Tensor Core 那篇什么时候读都行。后训练方法部分先读 [[rl-policy-gradient-and-actor-critic_zh|I-A-04 策略梯度与 Actor-Critic]]，再读 PPO，然后是 GRPO（PPO 的一个变体），最后是 DPO：它把整个从奖励中学习的循环，换成了一个更简单的偏好损失。

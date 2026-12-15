@@ -8,7 +8,7 @@ permalink: notes/linux_handbook/ubuntu_dns_resolver_configuration_zh
 
 <!-- 合并自 Linux_DNS_Resolution.org（Org ID C28DE385-19F7-4B66-AB36-7A12DD2CF6DA）。 -->
 
-这一篇一个文件一个文件地讲 Ubuntu 怎样把名字变成地址。它讲一次查询经过 NSS、mDNS 和 systemd-resolved 的路线、每个设置文件做什么、怎样检查和排错，以及怎样修改 DNS 服务器，让改动保持下去。DNS 是什么、它与路由的关系，见 [[dns-and-name-resolution_zh|IV-I-01 DNS 与名称解析]]；路由、网关和 NAT 的整体关系见 [[network-overview_zh|IV-A-01 网络总览]]。
+这一篇逐个文件地讲 Ubuntu 怎样把名字变成地址。内容包括：一次查询经过 NSS、mDNS 和 systemd-resolved 的路线；每个设置文件做什么；怎样检查和排错；以及怎样永久修改 DNS 服务器。DNS 是什么、它与路由的关系，见 [[dns-and-name-resolution_zh|IV-I-01 DNS 与名称解析]]；路由、网关和 NAT 的整体关系见 [[network-overview_zh|IV-A-01 网络总览]]。
 
 ## 1. 一次查询的过程
 
@@ -37,17 +37,17 @@ hosts: files mdns4_minimal [NOTFOUND=return] dns
 
 | 文件 | 作用 |
 |---|---|
-| `/etc/nsswitch.conf` | `hosts:` 行 = 使用哪些来源、按什么顺序 |
-| `/etc/hosts` | 一份固定的名字和地址清单：`IP 规范名 [别名…]`。适合本地临时覆盖和做实验。自己带查询功能的程序可能不理它，所以它不是屏蔽网站的可靠办法。 |
+| `/etc/nsswitch.conf` | `hosts:` 行规定使用哪些来源、按什么顺序 |
+| `/etc/hosts` | 一份固定的名字和地址清单：`IP 规范名 [别名…]`。适合本地临时覆盖和做实验。自带查询功能的程序可能不理它，所以它不是屏蔽网站的可靠办法。 |
 | `/etc/resolv.conf` | DNS 服务器、搜索域和选项。在 Ubuntu 上它是一个快捷方式（符号链接），指向 `/run/systemd/resolve/stub-resolv.conf`，里面写的服务器是 `127.0.0.53`。**它是自动写出来的：不要编辑。** |
 | `/etc/networks` | 一张旧的网络名字表；它不设置任何东西。 |
 
 ## 3. systemd-resolved
 
 - `127.0.0.53` 是 resolved 在本机上的本地帮手（**stub** 解析器）。`resolvectl status` 列出它背后真正的 DNS 服务器。
-- resolved 按域名把每个问题发给对应接口的 DNS 服务器。只在 VPN 里存在的名字就是这样查到的。
+- resolved 按域名把每个查询发给对应接口的 DNS 服务器。只在 VPN 里存在的名字就是这样查到的。
 - 它自己也会用 `/etc/hosts` 回答。
-- 如果 `/etc/resolv.conf` 指向的是 `/run/systemd/resolve/resolv.conf`，程序就会跳过这个帮手，直接和真正的服务器说话。
+- 如果 `/etc/resolv.conf` 指向的是 `/run/systemd/resolve/resolv.conf`，程序就会跳过这个帮手，直接和真正的服务器通信。
 - `.local` 是留给 mDNS 的；测试 DNS 时用 `example.com` 或你真实的域名。
 
 参见 [systemd-resolved(8)](https://www.man7.org/linux/man-pages/man8/systemd-resolved.service.8.html)。

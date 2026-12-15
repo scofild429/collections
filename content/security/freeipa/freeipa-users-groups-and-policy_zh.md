@@ -6,10 +6,10 @@ permalink: infra/ssh_freeipa_and_kubernetes/freeipa_users_groups_and_policy_zh
 
 [[freeipa-users-groups-and-policy_en|VI-E-06 English]] · [[security/freeipa/index|VI-E FreeIPA]] · [[identity-and-pki-overview_zh|VI-A-01 身份与 PKI 总览]]
 
-这一篇讲怎样管理 IdM 里的账号（用户、组、机器），以及决定它们能做什么的规则：密码规则、每个人能登录哪些机器（基于主机的访问控制，**HBAC**）、sudo 规则、分派管理权限、双因素登录、ID 视图和 ID 范围。这里的一切都存在 LDAP 里，并复制到每台服务器；加入域的机器通过 SSSD 拿到它们（[[freeipa-client-enrollment_zh|VI-E-05 客户端注册]]）。例子用的是带着票据（`kinit alice-adm`）的 `ipa` 命令；网页界面也能做同样的事。
+这一篇讲怎样管理 IdM 里的账号（用户、组、机器），以及决定它们能做什么的规则：密码规则、每个人能登录哪些机器（基于主机的访问控制，**HBAC**）、sudo 规则、分派管理权限、双因素登录、ID 视图和 ID 范围。这里的一切都存在 LDAP 里，并复制到每台服务器；加入域的机器通过 SSSD 拿到它们（[[freeipa-client-enrollment_zh|VI-E-05 客户端注册]]）。例子先用 `kinit alice-adm` 拿到票据，再运行 `ipa` 命令；网页界面也能做同样的事。
 
 > [!tip] 一个选项的多个值
-> `ipa` 不按逗号拆开：`--users=alice,bob` 的意思是一个叫“alice,bob”的用户。把选项重复写（`--users=alice --users=bob`），或者用 bash 的花括号（`--users={alice,bob}`）。
+> `ipa` 不按逗号拆分：`--users=alice,bob` 指的是一个叫“alice,bob”的用户。把选项重复写（`--users=alice --users=bob`），或者用 bash 的花括号（`--users={alice,bob}`）。
 
 ## 1. 对象，以及一次登录如何被裁决
 
@@ -99,17 +99,17 @@ ipa pwpolicy-add admins --priority=1 --minlength=16 --maxlife=180     # 针对�
 ipa pwpolicy-find
 ```
 
-- 用户在好几个带规则的组里时，**优先级数字最小**的那条规则算数。
+- 如果用户属于好几个带规则的组，**优先级数字最小**的那条规则生效。
 - 额外的检查（`--maxrepeat`、`--maxsequence`、`--dictcheck`、`--usercheck`）用的是 libpwquality。
 - 到期日是在设置密码时算出来的，所以要在建用户之前定好规则。
 - 密码到期提醒工具（`ipa-client-epn` 软件包、`ipa-epn.timer`）会在用户密码过期前给他们发邮件。
-- LDAP 和 Kerberos 一起执行这些规则（ [[freeipa-ldap-and-kerberos_zh|VI-E-07 LDAP 与 Kerberos]]）。
+- LDAP 和 Kerberos 一起执行这些规则（见 [[freeipa-ldap-and-kerberos_zh|VI-E-07 LDAP 与 Kerberos]]）。
 
 ## 6. 基于主机的访问控制（HBAC）
 
 HBAC 决定**谁可以通过哪些服务登录哪些机器**（`sshd`、`login`、`sudo`、`su`、`gdm` …）。可以把它当成每台机器的宾客名单。SSSD 在客户端上、在 PAM 的 *account* 步骤里检查这些规则。
 
-我们的域装的时候用了 `--no-hbac-allow`，所以在有规则允许之前，谁也登录不了；`allow_admins` 规则在第一天就建好了（[[freeipa-server-installation_zh#6. 第一天的设置|VI-E-03 服务器安装第 6 节]]）。不带这个选项装的域会有 `allow_all`，让所有人进所有地方：按第 4 步换掉它。
+我们的域装的时候用了 `--no-hbac-allow`，所以在有规则允许之前，谁也登录不了；`allow_admins` 规则在第一天就建好了（[[freeipa-server-installation_zh#6. 第一天的设置|VI-E-03 服务器安装第 6 节]]）。安装时不带这个选项的域会有 `allow_all` 规则，允许所有人登录所有机器。要按第 4 步停用它。
 
 ```bash
 # 1. 管理员可登录所有地方（第一天的规则）
@@ -136,7 +136,7 @@ ipa hbacrule-disable allow_all
 
 ## 7. sudo 规则
 
-SSSD 把 sudo 规则送到客户端。
+SSSD 把 sudo 规则提供给客户端。
 
 ```bash
 ipa sudocmd-add /usr/bin/systemctl
@@ -152,12 +152,12 @@ ipa sudorule-add-user admins_all --groups=admins
 sudo -l
 ```
 
-- 只有 **HBAC 也允许这个用户在这台机器上用 `sudo` 服务**时，sudo 规则才管用。
+- 只有 **HBAC 也允许这个用户在这台机器上用 `sudo` 服务**时，sudo 规则才生效。
 - 带结束日期的规则：`ipa sudorule-mod slurm_ops --setattr sudonotafter=20271231235959Z`。
 
 ## 8. 委派管理（RBAC）
 
-这条链是 *权限*（permission，一条 LDAP 访问规则，ACI）→ *特权*（privilege，一组权限）→ *角色*（role，一组特权）。角色可以给用户、组、机器、主机组、服务或系统账号。这就像一个职位，配着一串钥匙。
+RBAC 由三层组成：*权限*（permission，一条 LDAP 访问规则，ACI）；*特权*（privilege，一组权限）；*角色*（role，一组特权）。角色可以分配给用户、组、机器、主机组、服务或系统账号。这就像一个职位，配着一串钥匙。
 
 ```bash
 ipa role-find                                               # 内置角色：helpdesk、User Administrator 等
@@ -169,12 +169,12 @@ ipa permission-find --right=write --type=user
 
 - 自助规则（`ipa selfservice-*`）控制用户能改自己的哪些资料。
 - 委派规则（`ipa delegation-*`）让一个组的成员改另一个组的资料。
-- 在 `admins` 组或 `ipaservers` 主机组里，就有（几乎）全部的控制权：两个都要保持很小。
+- `admins` 组和 `ipaservers` 主机组的成员拥有（几乎）全部控制权，所以这两个组的成员都要尽量少。
 
 ## 9. 双因素、通行密钥与外部身份提供者
 
 ```bash
-# OTP（TOTP/HOTP）。只设置了 "otp" 的用户在所有地方都必须使用 密码+OTP。
+# OTP（TOTP/HOTP）。只设置了 "otp" 的用户在所有地方都必须使用密码 + OTP。
 ipa otptoken-add --type=totp --owner=alice              # 显示二维码 / URI
 ipa user-mod alice --user-auth-type=otp
 ipa config-mod --user-auth-type=otp                     # 全局默认（慎用）
@@ -216,6 +216,6 @@ sudo ipa-idrange-fix                 # 找出不在任何范围内的用户/组�
 ipa subid-generate --owner=alice     # 用于无 root Podman 的从属 UID/GID
 ```
 
-- 我们的范围是 `1000000`–`1199999`（[[freeipa-overview-and-planning_zh#5.1 安装程序设置（ipa-server-install 选项）|VI-E-01 参数表]]）。它不能和本地 UID、其他目录，或共享存储上已有文件的主人重叠。
-- 一台服务器在第一次建条目时拿到它那一份范围（DNA 范围）。要移除唯一一台有 DNA 范围的服务器之前，先在另一台服务器上建一个测试用户。
-- UID 最大可以到 2³²−2，但得先运行 `ipa config-mod --addattr ipaconfigstring=SubID:Disable` 并删掉从属 ID 范围：不然 32 位空间的上半部分是留给从属 ID 的。
+- 我们的范围是 `1000000`–`1199999`（[[freeipa-overview-and-planning_zh#5.1 安装程序设置（ipa-server-install 选项）|VI-E-01 参数表]]）。它不能和本地 UID、其他目录，或共享存储上已有文件的属主重叠。
+- 一台服务器在第一次创建条目时，才分到属于它的那一份范围（DNA 范围）。要移除唯一一台有 DNA 范围的服务器之前，先在另一台服务器上建一个测试用户。
+- UID 最大可以到 2³²−2，但得先运行 `ipa config-mod --addattr ipaconfigstring=SubID:Disable` 并删掉从属 ID 范围；否则 32 位空间的上半部分会留给从属 ID。

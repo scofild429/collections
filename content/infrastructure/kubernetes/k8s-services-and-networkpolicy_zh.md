@@ -6,11 +6,11 @@ permalink: notes/kubernetes_and_docker/k8s_services_and_networkpolicy_zh
 
 [[k8s-services-and-networkpolicy_en|III-C-10 English]] · [[infrastructure/kubernetes/index|III-C Kubernetes]] · [[kubernetes-and-docker-overview_zh|III-C-01 Kubernetes 与 Docker 总览]]
 
-Pod 来来去去，每个新 Pod 都会拿到一个新地址。**Service** 解决了这个问题：它给一组不断变化的 Pod 一个固定的地址，就像公司的总机号码，打过去总能找到当班的人。这一篇讲 Service、三个端口字段的意思，以及 **NetworkPolicy** 怎样限制哪些 Pod 能和哪些 Pod 说话。从集群外面进来的 HTTP 路由见 [[k8s-ingress_zh|III-C-11 Ingress]]；用命令行生成 Service 见 [[k8s-imperative-kubectl-commands_zh|III-C-04 命令式 kubectl]]。
+Pod 来来去去，每个新 Pod 都会拿到一个新地址。**Service** 解决了这个问题：它给一组不断变化的 Pod 一个固定的地址，就像公司的总机号码，打过去总能找到当班的人。这一篇讲 Service、三个端口字段的意思，以及 **NetworkPolicy** 怎样限制哪些 Pod 能和哪些 Pod 通信。从集群外面进来的 HTTP 路由见 [[k8s-ingress_zh|III-C-11 Ingress]]；用命令行生成 Service 见 [[k8s-imperative-kubectl-commands_zh|III-C-04 命令式 kubectl]]。
 
 ## 1. Service
 
-Service 站在一组目的地前面，这些目的地通常是由[[k8s-labels-selectors-and-annotations_zh#2. 选择器|III-C-03 标签选择器]]挑出来的 Pod。大多数 Service 都有一个固定的内部 IP 地址和一个 DNS 名称。例外是无头 Service（`clusterIP: None`）和 `ExternalName`。流量怎样分给各个 Pod 取决于具体设置，不一定完全平均。参见 [Service](https://kubernetes.io/docs/concepts/services-networking/service/)。
+Service 位于一组目的地前面，这些目的地通常是由[[k8s-labels-selectors-and-annotations_zh#2. 选择器|III-C-03 标签选择器]]挑出来的 Pod。大多数 Service 都有一个固定的内部 IP 地址和一个 DNS 名称。例外是无头 Service（`clusterIP: None`）和 `ExternalName`。流量怎样分给各个 Pod 取决于具体设置，不一定完全平均。参见 [Service](https://kubernetes.io/docs/concepts/services-networking/service/)。
 
 | 类型 | 用途 |
 |---|---|

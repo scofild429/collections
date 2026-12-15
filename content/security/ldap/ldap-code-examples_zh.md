@@ -83,7 +83,7 @@ def login(username, password):
     }
 ```
 
-查用户时最多要两条（`size_limit=2`）：这就够分清“恰好一条”和“不止一条”了。
+查用户时最多取两条（`size_limit=2`），这就足以区分“恰好一条”和“不止一条”。
 
 ## 2. Java 与 Spring Security
 
@@ -246,4 +246,4 @@ func Login(username, password string) (*User, error) {
 写自动化测试时：
 
 - **Java：**用 UnboundID LDAP SDK 自带的内存目录服务器。Spring Boot 内置的测试 LDAP 就是基于它的。
-- **其他语言：**用 Testcontainers 起一个 OpenLDAP 容器，把 LDIF 文件导入当测试数据（见[[ldap-data-model_zh#6. LDIF|VI-G-12 数据模型 §6]]）。
+- **其他语言：**用 Testcontainers 启动一个 OpenLDAP 容器，再导入 LDIF 文件作为测试数据（见[[ldap-data-model_zh#6. LDIF|VI-G-12 数据模型 §6]]）。

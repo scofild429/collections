@@ -78,7 +78,7 @@ default via 192.168.1.1 dev wlan0
 default via 192.168.1.1 dev eth0
 ```
 
-这里，除非有更具体的路由或策略规则另有说法，`10.0.0.5` 走 `ib0`（一个 IP-over-InfiniBand 接口）。**光有接口名不能证明你能到达任何地方**：在那个网络上送达，还需要它的地址查找（ARP 之类）正常工作。每个字段的说明见 `man ip-route` 或 [ip-route(8)](https://man7.org/linux/man-pages/man8/ip-route.8.html)。
+这里，除非有更具体的路由或策略规则另有规定，`10.0.0.5` 走 `ib0`（一个 IP-over-InfiniBand 接口）。**光有接口名不能证明你能到达任何地方**：在那个网络上送达，还需要它的地址查找（ARP 之类）正常工作。每个字段的说明见 `man ip-route` 或 [ip-route(8)](https://man7.org/linux/man-pages/man8/ip-route.8.html)。
 
 一台电脑连着两个网络（主接口旁边还有一个 VLAN 接口）的完整例子见[[multi-homed-route-selection_zh|IV-C-02 多宿主主机的路由选择]]：为什么第二个网络不能带来第二条默认路由，以及反向路径过滤怎样丢掉从另一条路回来的流量。
 
@@ -106,7 +106,7 @@ default via 192.168.1.1 dev eth0
 再补充几点：
 
 - 路由表打印出来的顺序，不代表“从上往下第一个对上的胜出”。
-- 在同样具体的路由之间，`metric`（一种代价；通常越低越优先）这类设置可以决定，但一条低 metric 的 `/0` 永远胜不过一条对得上的 `/24`。
+- 在同样具体的路由之间，`metric`（一种代价；通常越低越优先）这类设置可以决定选哪条，但一条低 metric 的 `/0` 永远胜不过一条对得上的 `/24`。
 - 多路径（multipath）设置也可以把流量分散到同样好的几条路由上。
 
 路由器以及整个互联网上的路由，也用同样的最长前缀匹配，见[[internet-routing-isps-as-and-bgp_zh#4. 为什么互联网按前缀路由|IV-D-03 互联网路由第 4 节]]。
@@ -140,7 +140,7 @@ ip route get 192.168.1.20
 ip route get 8.8.8.8
 ```
 
-这些命令只是问 Linux 它会怎么做；它们不往目的地发任何东西。输出示例和怎样读，见[[linux-network-troubleshooting_zh#2. 一个只读观察练习|IV-J-01 排障第 2 节]]。下一步是找到下一跳的 MAC：[[arp-and-neighbor-table_zh|IV-C-03 ARP 与邻居表]]。
+这些命令只是问 Linux 它会怎么做；它们不往目的地发任何东西。输出示例和怎样读，见[[linux-network-troubleshooting_zh#2. 一个只读观察练习|IV-J-01 排障第 2 节]]。下一步是找到下一跳的 MAC，见 [[arp-and-neighbor-table_zh|IV-C-03 ARP 与邻居表]]。
 
 ## 8. 自测与易错点
 

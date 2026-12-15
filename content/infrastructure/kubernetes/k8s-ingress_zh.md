@@ -6,7 +6,7 @@ permalink: notes/kubernetes_and_docker/k8s_ingress_zh
 
 [[k8s-ingress_en|III-C-11 English]] · [[infrastructure/kubernetes/index|III-C Kubernetes]] · [[kubernetes-and-docker-overview_zh|III-C-01 Kubernetes 与 Docker 总览]]
 
-**Ingress** 是网页流量进入集群的大门。它看别人要访问的网址，包括主机名（`shop.example.com`）和路径（`/cart`），然后把请求送到里面对应的 Service。这一篇包含一个带 HTTPS（TLS）的完整示例。Ingress 背后的 Service 见 [[k8s-services-and-networkpolicy_zh|III-C-10 Service 与 NetworkPolicy]]；为示例主机制作证书见 [[linux-tls-certificates-in-practice_zh#2. 本地开发：自签名证书|VI-B-02 TLS 证书 §2]]，使用 FreeIPA CA 签发的证书见 [[kubernetes-workload-certificates_zh|VI-F-02 工作负载证书]]。
+**Ingress** 是网页流量进入集群的大门。它查看请求要访问的网址，包括主机名（`shop.example.com`）和路径（`/cart`），然后把请求送到里面对应的 Service。这一篇包含一个带 HTTPS（TLS）的完整示例。Ingress 背后的 Service 见 [[k8s-services-and-networkpolicy_zh|III-C-10 Service 与 NetworkPolicy]]；为示例主机制作证书见 [[linux-tls-certificates-in-practice_zh#2. 本地开发：自签名证书|VI-B-02 TLS 证书 §2]]，使用 FreeIPA CA 签发的证书见 [[kubernetes-workload-certificates_zh|VI-F-02 工作负载证书]]。
 
 ## 1. Ingress 与它的控制器
 
@@ -19,7 +19,7 @@ flowchart LR
   SVC -->|"targetPort http"| P["Pod app=webapp"]
 ```
 
-原来的笔记手动安装了社区版 Ingress NGINX `v1.10.0` 控制器，而且配置并不完整。这个项目已在 2026 年 3 月停止。请用一个仍在维护的控制器，并按它的作者推荐的方式安装。Ingress 本身仍然是 Kubernetes 的一部分；退役的只是那一个控制器。参见 [Kubernetes 的退役声明](https://kubernetes.io/blog/2026/01/29/ingress-nginx-statement/)。
+原来的笔记手动安装了社区版 Ingress NGINX `v1.10.0` 控制器，而且配置并不完整。这个项目已在 2026 年 3 月停止维护。请用一个仍在维护的控制器，并按它的作者推荐的方式安装。Ingress 本身仍然是 Kubernetes 的一部分；退役的只是那一个控制器。参见 [Kubernetes 的退役声明](https://kubernetes.io/blog/2026/01/29/ingress-nginx-statement/)。
 
 ## 2. 前提条件
 

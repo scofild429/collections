@@ -40,7 +40,7 @@ kubectl get nodes
 kubectl get storageclass
 ```
 
-五个 worker 容器仍然共用一台机器。它们给不了你五台机器的能力，而且这台机器一坏，它们就一起坏。要确保这台机器有足够的内存、CPU 和磁盘，还有一个 chart 的 PVC 能用的默认 StorageClass（按需创建磁盘的规则）。参见 [kind 快速入门](https://kind.sigs.k8s.io/docs/user/quick-start/)。
+五个 worker 容器仍然共用一台机器。它们给不了你五台机器的能力，而且这台机器一坏，它们就一起坏。要确保这台机器有足够的内存、CPU 和磁盘，还要有一个默认的 StorageClass（按需创建磁盘的规则）供 chart 的 PVC 使用。参见 [kind 快速入门](https://kind.sigs.k8s.io/docs/user/quick-start/)。
 
 ### 1.1 可选：从另一台机器访问 API 服务器
 
@@ -73,7 +73,7 @@ kind create cluster --config cluster.yaml
 ```
 
 - `203.0.113.10` 是专门留给示例用的地址；请换成你服务器的真实地址。
-- `0.0.0.0` 让 API 服务器监听服务器上的每一个网络连接。把地址写进证书（它的 SAN）并不能控制谁能访问它。只有真的需要远程访问时才用这份配置；否则保留默认的、只在本机可用的设置。
+- `0.0.0.0` 让 API 服务器监听服务器上的每一个网络接口。把地址写进证书（它的 SAN）并不能控制谁能访问它。只有真的需要远程访问时才用这份配置；否则保留默认的、只在本机可用的设置。
 
 ## 2. 检查并固定 Helm chart 版本
 
@@ -148,7 +148,7 @@ helm uninstall my-milvus -n milvus
 kubectl get pvc -l app.kubernetes.io/instance=my-milvus -n milvus
 ```
 
-**丢弃数据。** 只有你真的想删掉这个实验和里面存的所有东西时才做这一步。卸载之后，先按两种标签 `release=` 和 `app.kubernetes.io/instance=` 查看 PVC，再删除它们。删除 PVC 也可能连带删除它背后的磁盘，取决于[[k8s-volumes-and-persistent-storage_zh#2. PersistentVolume、PersistentVolumeClaim 与 StorageClass|III-C-13 回收策略]]。
+**丢弃数据。** 只有你真的想删掉这个实验和里面存的所有东西时才做这一步。卸载之后，先按两种标签 `release=` 和 `app.kubernetes.io/instance=` 查看 PVC，再删除它们。删除 PVC 会不会连带删除它背后的磁盘，取决于[[k8s-volumes-and-persistent-storage_zh#2. PersistentVolume、PersistentVolumeClaim 与 StorageClass|III-C-13 回收策略]]。
 
 ```bash
 kubectl get pvc -l release=my-milvus -n milvus

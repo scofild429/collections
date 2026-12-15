@@ -6,7 +6,7 @@ permalink: network/network_building_blocks_zh
 
 [[network-building-blocks_en|IV-A-02 English]] · [[networking/network-basics/index|IV-A 网络基础]] · [[network-overview_zh|IV-A-01 网络总览]]
 
-[[networking/index|IV 网络笔记]]里的每一篇都靠几项基础：网络由哪些设备组成，数据怎样分层，每一层怎样把上一层包起来（像信封套信封），以及端口怎样在一台机器上选中正确的程序。这一篇把这些基础讲一遍。示例地址遵循[[network-overview_zh#1. 范围与示例约定|IV-A-01 共用示例约定]]。
+[[networking/index|IV 网络笔记]]里的每一篇都要用到几项基础知识：网络由哪些设备组成，数据怎样分层，每一层怎样把上一层包起来（像信封套信封），以及端口怎样在一台机器上选中正确的程序。这一篇把这些基础讲一遍。示例地址遵循[[network-overview_zh#1. 范围与示例约定|IV-A-01 共用示例约定]]。
 
 ## 1. 网络由什么组成
 
@@ -80,7 +80,7 @@ Ethernet Frame
 
 ## 4. 端口、TCP 与 UDP
 
-IP 地址找到正确的机器（严格说，是机器上正确的网络接口）。TCP/UDP **端口**（port）告诉操作系统，这台机器上哪个程序收这些数据。如果 IP 地址是一栋楼的门牌号，端口就是房间号。一台机器可以同时运行许多程序：
+IP 地址用来找到正确的机器（严格说，是机器上正确的网络接口）。TCP/UDP **端口**（port）告诉操作系统，这台机器上哪个程序收这些数据。如果 IP 地址是一栋楼的门牌号，端口就是房间号。一台机器可以同时运行许多程序：
 
 | 地址与端口 | 常见含义 |
 |---|---|

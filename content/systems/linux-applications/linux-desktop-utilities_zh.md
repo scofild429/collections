@@ -6,7 +6,7 @@ permalink: notes/linux_handbook/linux_desktop_utilities_zh
 
 [[linux-desktop-utilities_en|VII-G-03 English]] · [[systems/linux-applications/index|VII-G Linux 桌面应用]] · [[linux-handbook-overview_zh|VII-A-01 Linux 手册]]
 
-这些是我每天在 Ubuntu 桌面上用的小程序：离线词典、收发邮件的 Thunderbird、把手机和电脑连起来的 KDE Connect、画图表的 Graphviz、几个只干一件事的小工具，以及我的 Warp 终端快捷键。PDF 和媒体程序各有单独的一篇：[[linux-pdf-tools_zh|VII-G-01 PDF 工具]] 和 [[linux-media-playback-and-recording_zh|VII-G-02 媒体]]。
+这些是我每天在 Ubuntu 桌面上用的小程序：离线词典、收发邮件的 Thunderbird、把手机和电脑连起来的 KDE Connect、绘制图表的 Graphviz、几个功能单一的小工具，以及我的 Warp 终端快捷键。PDF 和媒体程序各有单独的一篇：[[linux-pdf-tools_zh|VII-G-01 PDF 工具]] 和 [[linux-media-playback-and-recording_zh|VII-G-02 媒体]]。
 
 ## 1. 词典（StarDict 格式）
 
@@ -20,10 +20,10 @@ tar -tjf dictionary.tar.bz2              # 先查看压缩包内容
 tar -xjf dictionary.tar.bz2 -C ~/.stardict/dic
 ```
 
-- `tar -j` 自己就能解开 bzip2 文件，所以不用先运行 `bunzip2`。
-- 给这台电脑上所有用户用的词典，放在 `/usr/share/stardict/dic/`。
-- 有名的 StarDict 词典合集以前在 `http://download.huzheng.org/`。用之前看看每部词典的许可证。
-- 原版的 `stardict` 程序现在也还能装。
+- `tar -j` 自己就能解压 bzip2 文件，所以不用先运行 `bunzip2`。
+- 供这台电脑上所有用户使用的词典，放在 `/usr/share/stardict/dic/`。
+- 著名的 StarDict 词典合集以前在 `http://download.huzheng.org/`。使用之前先查看每部词典的许可证。
+- 原版的 `stardict` 程序现在仍然可以安装。
 
 ## 2. 邮件：Thunderbird
 
@@ -35,7 +35,7 @@ tar -xjf dictionary.tar.bz2 -C ~/.stardict/dic
   | Deb / 压缩包 | `~/.thunderbird/` |
   | Snap（Ubuntu 默认） | `~/snap/thunderbird/common/.thunderbird/` |
 
-- 用证书给邮件签名和加密（S/MIME），见下面的链接。那里也解释了为什么对方得先给你发一封签名邮件，你才能给对方发加密邮件：[[smime-email-encryption_zh#6. 在 Thunderbird 中使用大学邮件证书|VI-A-06 S/MIME §6]]。
+- 用证书给邮件签名和加密（S/MIME），见下面的链接。那里也解释了为什么对方必须先给你发一封签名邮件，你才能给对方发加密邮件：[[smime-email-encryption_zh#6. 在 Thunderbird 中使用大学邮件证书|VI-A-06 S/MIME §6]]。
 
 ## 3. 手机 ↔ 电脑：KDE Connect / GSConnect
 
@@ -48,8 +48,8 @@ flowchart LR
 
 1. 在手机上安装 **KDE Connect**。
 2. 在 GNOME 上安装 **GSConnect**（`gnome-shell-extension-gsconnect`），它是同一个应用的 GNOME 版本。在 KDE 上安装 KDE Connect。
-3. 两边连在同一个网络里时进行配对。
-4. 如果它们找不到对方，可能是防火墙挡住了。打开下面的端口（UFW 防火墙的讲解见 [[linux-firewall-ufw-and-firewalld_zh#2. UFW|IV-H-02 防火墙 §2]]）。另外也检查一下，是不是 VPN 或访客 Wi-Fi 把设备隔开了：
+3. 两边连接到同一个网络时进行配对。
+4. 如果它们找不到对方，可能是被防火墙拦截了。打开下面的端口（UFW 防火墙的讲解见 [[linux-firewall-ufw-and-firewalld_zh#2. UFW|IV-H-02 防火墙 §2]]）。另外也检查一下，是不是 VPN 或访客 Wi-Fi 把设备隔开了：
 
    ```bash
    sudo ufw allow 1714:1764/udp
@@ -60,7 +60,7 @@ flowchart LR
 
 ## 4. Graphviz
 
-Graphviz 根据一小段描述方框和箭头的文字，把图画出来：
+Graphviz 根据一小段描述方框和箭头的文字，把图绘制出来：
 
 ```bash
 dot -Tpng -O graph.dot                   # 生成 graph.dot.png
@@ -73,7 +73,7 @@ dot -Tsvg graph.dot -o graph.svg         # 指定输出文件名
 |---|---|---|
 | ranger | `sudo apt install ranger` | 在终端里用的文件管理器，按键和 vim 一样 |
 | 图片查看器 | `loupe image.png` 或 `eog image.png` | Loupe 是 GNOME 较新的查看器；Eye of GNOME（`eog`）是经典的那个 |
-| Photopea | photopea.com（浏览器） | 在浏览器里用的免费编辑器，类似 Photoshop。技巧见下面 |
+| Photopea | photopea.com（浏览器） | 在浏览器里使用的免费图片编辑器，类似 Photoshop。技巧见下面 |
 
 Photopea 技巧：
 
@@ -84,7 +84,7 @@ Photopea 技巧：
 
 ## 6. Warp 终端按键（个人）
 
-**（个人）** 请在你装的版本里确认一下：
+**（个人）** 请在你安装的版本里确认一下：
 
 | 按键 | 操作 |
 |---|---|

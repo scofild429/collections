@@ -6,7 +6,7 @@ permalink: notes/linux_handbook/linux_legacy_x11_tips_zh
 
 [[linux-legacy-x11-tips_en|VII-F-05 English]] · [[systems/gnome/index|VII-F GNOME 桌面]] · [[linux-handbook-overview_zh|VII-A-01 Linux 手册]]
 
-Linux 有两套在屏幕上画窗口的系统：较老的 **X11** 和较新的 **Wayland**。这一篇里的工具只在 **X11 会话**里有用，比如 Ubuntu 24.04 这样的较老版本，或者 GNOME 以外的桌面。在本机用的 GNOME + Wayland 上，它们不起作用。每一节都附了 Wayland 下做同一件事的方法的链接。
+Linux 有两套在屏幕上绘制窗口的显示系统：较老的 **X11** 和较新的 **Wayland**。这一篇里的工具只在 **X11 会话**里有用，比如 Ubuntu 24.04 这样的较老版本，或者 GNOME 以外的桌面。在本机用的 GNOME + Wayland 上，它们不起作用。每一节都附有链接，指向在 Wayland 下完成同一件事的方法。
 
 ## 1. 适用范围
 
@@ -32,7 +32,7 @@ setxkbmap -option ctrl:nocaps
 
 ## 3. 强制使用 Xorg 会话
 
-在较老的 Ubuntu 版本上，你可以关掉 Wayland：在 `/etc/gdm3/custom.conf` 的 `[daemon]` 下设置 `WaylandEnable=false`，或者在登录界面选 “Ubuntu on Xorg”。
+在较老的 Ubuntu 版本上，你可以禁用 Wayland：在 `/etc/gdm3/custom.conf` 的 `[daemon]` 下设置 `WaylandEnable=false`，或者在登录界面选 “Ubuntu on Xorg”。
 
 ## 4. 屏保：gluqlo 翻页时钟
 

@@ -18,7 +18,7 @@ permalink: ai/ai_engineering/langgraph_interrupts_zh
 
 `NodeInterrupt` 在 LangGraph v1 里已经弃用（正在被淘汰）。需要人来输入时，请用 `interrupt()`（[LangGraph v1 迁移指南](https://docs.langchain.com/oss/python/migrate/langgraph-v1)）。
 
-- 静态断点自己没法提问，比如问“批准这个吗？”。得由你的应用状态或界面告诉那个人，他要决定的是什么。
+- 静态断点自己没法提问，比如问“批准这个吗？”。要由你的应用状态或界面告诉对方需要决定什么。
 - 用旧式 `NodeInterrupt` 时，不改状态就恢复，可能又停在同一个地方。过去人们用 `graph.update_state`（或 SDK 里对应的调用）先改状态，再继续。
 - 不管图是正常运行还是异步运行，这些都一样。
 
@@ -41,7 +41,7 @@ sequenceDiagram
   G-->>App: 最终状态
 ```
 
-动态中断恢复时，节点会从头开始：`interrupt()` 之前的代码会再跑一遍。所以中断之前任何会改变外部世界的操作（发邮件、写数据库），都必须做两次也没问题，或者干脆挪到批准之后。恢复时不一定要改状态：你在 `Command(resume=...)` 里传进去的值，就直接成为 `interrupt()` 的返回值。参见 [LangGraph 中断](https://docs.langchain.com/oss/python/langgraph/interrupts)。
+动态中断恢复时，节点会从头开始：`interrupt()` 之前的代码会再跑一遍。所以中断之前任何会改变外部世界的操作（发邮件、写数据库），都必须能安全地执行两次，或者干脆挪到批准之后。恢复时不一定要改状态：你在 `Command(resume=...)` 里传进去的值，就直接成为 `interrupt()` 的返回值。参见 [LangGraph 中断](https://docs.langchain.com/oss/python/langgraph/interrupts)。
 
 ## 3. 示例：审批步骤
 

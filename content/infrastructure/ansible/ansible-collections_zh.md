@@ -6,7 +6,7 @@ permalink: infra/ansible/ansible_collections_zh
 
 [[ansible-collections_en|III-A-12 English]] · [[infrastructure/ansible/index|III-A Ansible]] · [[ansible-overview_zh|III-A-01 Ansible 总览]]
 
-**集合**（collection）是一包 Ansible 附加内容，比如角色、模块和插件，用一个名字（`namespace.collection`）和一个版本号一起发布。大家就是这样分享 Ansible 内容的，很像一个应用合集。这一篇讲集合里装着什么、里面的东西怎样命名、Ansible 怎样弄清短名字指的是什么、怎样用 `ansible-galaxy` 安装集合和角色、不同集合的东西怎样拼在一起，以及一个 HPC 集合的设计示例。对应海报面板 O 中关于集合的一半。
+**集合**（collection）是一包 Ansible 附加内容，比如角色、模块和插件，用一个名字（`namespace.collection`）和一个版本号一起发布。大家就是用集合来分享 Ansible 内容的，有点像应用的安装包。这一篇依次讲：集合里装着什么，里面的东西怎样命名；Ansible 怎样弄清短名字指的是什么；怎样用 `ansible-galaxy` 安装集合和角色；不同集合的东西怎样拼在一起；最后是一个 HPC 集合的设计示例。这一篇对应海报面板 O 中讲集合的那一半。
 
 ![III-A-07 海报面板 O：角色、include 与集合（英文）](ansible_summary_a3_page2.svg)
 
@@ -105,7 +105,7 @@ ansible_collections/
 
 一条容易让人栽跟头的规则：
 
-> play 的 `collections:` 列表 **不会传下去** 给这个 play 所用角色里的任务。
+> play 的 `collections:` 列表 **不会传给** 这个 play 所用角色里的任务。
 
 需要时，角色可以在 `meta/main.yml` 里声明自己的搜索列表：
 
@@ -202,7 +202,7 @@ ansible-galaxy install -r requirements.yml
     proto: tcp
 ```
 
-角色不必属于任何一个模块所在的集合。**那些集合仍然必须装在控制机上**，模块在受管机器上需要的东西也必须在。
+角色不必和它用到的模块属于同一个集合。但 **那些集合必须装在控制机上**，模块在受管机器上需要的依赖也必须装好。
 
 **一个角色可以调用另一个集合中的角色：**
 

@@ -38,7 +38,7 @@ flowchart LR
 |---|---|---|
 | 谁发起 | 需要数据的应用 | 身份源 |
 | 接口 | LDAP 协议 | REST 加 JSON（RFC 7643、RFC 7644） |
-| 有人离职时 | 这个人下次登录检查（Bind）会失败，定时同步再把本地用户停掉（见[[ldap-app-integration_zh#5. 账号生命周期\|VI-G-16 接入应用 §5]]） | IdP 发 PATCH 请求，把 `active` 改成 false（见 §3） |
+| 有人离职时 | 这个人下次登录时的检查（Bind）会失败，定时同步再把本地用户停掉（见[[ldap-app-integration_zh#5. 账号生命周期\|VI-G-16 接入应用 §5]]） | IdP 发 PATCH 请求，把 `active` 改成 false（见 §3） |
 
 ## 3. 一个 SCIM 请求
 

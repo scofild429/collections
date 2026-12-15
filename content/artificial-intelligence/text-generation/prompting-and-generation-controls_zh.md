@@ -10,16 +10,16 @@ permalink: ai/ai_engineering/prompting_and_generation_controls_zh
 
 ## 1. 历史里程碑
 
-AI 的历史不是三件大事就能概括的。艾伦·图灵（Alan Turing）很早就做了关于机器能不能思考的基础工作。约翰·麦卡锡（John McCarthy）想出了“人工智能”（artificial intelligence）这个名字，1956 年在达特茅斯的一次研讨会帮助开创了这个领域。1997 年，IBM 的深蓝（Deep Blue）在一场对局中击败了国际象棋世界冠军加里·卡斯帕罗夫（Garry Kasparov）。GPT 是 **Generative Pre-trained Transformer**（生成式预训练 Transformer）的缩写，它来自晚得多的语言模型研究。来源：[达特茅斯历史](https://www.dartmouth.edu/its-tools/archive/history/timeline/early.html)、[IBM 深蓝历史](https://www.ibm.com/history/deep-blue)。
+AI 的历史不是三件大事就能概括的。艾伦·图灵（Alan Turing）很早就做了关于机器能不能思考的基础工作。约翰·麦卡锡（John McCarthy）想出了“人工智能”（artificial intelligence）这个名字；1956 年，达特茅斯的一次研讨会帮助开创了这个领域。1997 年，IBM 的深蓝（Deep Blue）在一场对局中击败了国际象棋世界冠军加里·卡斯帕罗夫（Garry Kasparov）。GPT 是 **Generative Pre-trained Transformer**（生成式预训练 Transformer）的缩写，它来自晚得多的语言模型研究。来源：[达特茅斯历史](https://www.dartmouth.edu/its-tools/archive/history/timeline/early.html)、[IBM 深蓝历史](https://www.ibm.com/history/deep-blue)。
 
 ## 2. 语言模型
 
 模型按小块来读写文字，这些小块叫 **token**，通常是一个词或词的一部分。
 
 - **预训练**（pretraining）是第一轮、规模巨大的学习。模型读海量的文字，学着猜下一个 token。正确答案来自文字本身，所以不需要有人去标注任何东西（这叫自监督学习）。
-- **微调**（fine-tuning）是把预训练好的模型调整得更适合某个具体的工作。它常用人写的、展示正确答案的例子（监督微调），但也有别的做法，包括从人们更喜欢两个回答中哪一个来学习的方法。
+- **微调**（fine-tuning）是把预训练好的模型调整得更适合某个具体的工作。它常用人写的、展示正确答案的例子（监督微调），但也有别的做法，包括让模型从人们的偏好中学习：两个回答里，人们更喜欢哪一个。
 - **生成：** 把模型想成“非常高级的自动补全”，一次写一个 token，是一个不错的入门理解。但它不能完整描述使用工具、读图片，或者整个智能体（agent）系统。
-- **可靠性：** 一个回答可能听起来很流畅，却仍然包含编造的或错误的说法。模型能掂量你给它的证据，但听起来有把握并不等于对。重要的说法要有来源支撑，并检查结果。
+- **可靠性：** 一个回答可能听起来很流畅，却仍然包含编造的或错误的说法。模型能权衡你给它的证据，但听起来有把握并不等于对。重要的说法要有来源支撑，并检查结果。
 
 ## 3. 生成控制参数
 
@@ -28,7 +28,7 @@ AI 的历史不是三件大事就能概括的。艾伦·图灵（Alan Turing）�
 | 参数 | 含义 | 要记住 |
 |---|---|---|
 | Temperature（温度） | 挑选时有多大胆 | 值越低，写出的文字通常越好预料。设为零也不保证每次答案都一样，也不保证答案是真的 |
-| Top-p | 只从最可能的那些 token 里挑，它们的概率加起来占前 p | 通常只调它或只调温度，不要两个同时改 |
+| Top-p | 只从最可能的一批 token 里挑，这批 token 的概率加起来达到 p | 通常只调它或只调温度，不要两个同时改 |
 | 最大输出 token 数 | 限制模型最多写多少 | token 不是字数。它也不是上下文窗口，上下文窗口是模型一次能读进的全部文字 |
 | 频率惩罚（frequency penalty） | 一个 token 已经出现得越多，就越不容易再被挑中 | 不保证文字不重复，也不保证写得更好 |
 | 存在惩罚（presence penalty） | 只要一个 token 出现过，就让它更不容易被挑中 | 能推动模型换些用词或话题，但不能带来新的事实 |

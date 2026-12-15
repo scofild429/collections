@@ -6,14 +6,14 @@ permalink: notes/quantum_computation/quantum_deutsch_jozsa_algorithm_zh
 
 [[quantum-deutsch-jozsa-algorithm_en|II-B-07 English]] · [[computing/quantum-computing/index|II-B 量子计算]] · [[quantum-computation-overview_zh|II-B-01 量子计算]]
 
-这是这组笔记里第一个真正的算法。给你一个隐藏的函数，并告诉你它属于两类之一：“常数”或“平衡”。Deutsch–Jozsa 算法只向这个函数提问一次，就能告诉你它是哪一类。普通电脑为了确定答案，可能要问超过一半的所有可能输入。这个算法组合了 [[quantum-oracles-and-hadamard-transform_zh|II-B-06 预言机与 Hadamard 变换]] 中的相位预言机和 Hadamard 变换。
+这是这组笔记里第一个真正的算法。给你一个隐藏的函数，并告诉你它属于两类之一：“常数”或“平衡”。Deutsch–Jozsa 算法只向这个函数提问一次，就能告诉你它是哪一类。普通电脑要确定答案，可能得问遍一半以上的输入。这个算法组合了 [[quantum-oracles-and-hadamard-transform_zh|II-B-06 预言机与 Hadamard 变换]] 中的相位预言机和 Hadamard 变换。
 
 ## 1. 问题与承诺
 
-你可以向 $f:\{0,1\}^n\to\{0,1\}$（$n\geq1$）的预言机提问。要弄清 $f$ 是：
+你可以向函数 $f:\{0,1\}^n\to\{0,1\}$（$n\geq1$）的预言机提问。你要弄清 $f$ 属于哪一类：
 
 - **常数函数：** 不管输入什么，它都给出同一个答案。
-- **平衡函数：** 恰好一半的输入回答 $0$，另一半回答 $1$。
+- **平衡函数：** 恰好一半的输入得到 $0$，另一半得到 $1$。
 
 有人向你保证（承诺）$f$ 一定是这两种之一。这个算法依赖这个承诺。
 

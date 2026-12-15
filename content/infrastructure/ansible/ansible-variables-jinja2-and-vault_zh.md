@@ -6,13 +6,13 @@ permalink: infra/ansible/ansible_variables_jinja2_and_vault_zh
 
 [[ansible-variables-jinja2-and-vault_en|III-A-09 English]] · [[infrastructure/ansible/index|III-A Ansible]] · [[ansible-overview_zh|III-A-01 Ansible 总览]]
 
-一个 playbook 通常管理很多台机器，它们之间有些小差别：名字、地址、大小。**变量**（variable）装的就是这些差别。**Jinja2** 是一种填空语言，它把变量放进模块设置、条件和配置文件里。**Ansible Vault** 把其中机密的那些（密码、密钥）加密保存。这一篇讲变量从哪里来、哪个来源说了算、你会遇到的几种变量、你需要的 Jinja2，以及怎样使用 Vault。对应海报面板 K、L、M（DATA 一栏）以及面板 C 底部的变量条。
+一个 playbook 通常管理很多台机器，它们之间有些小差别：名字、地址、大小。**变量**（variable）装的就是这些差别。**Jinja2** 是一种填空语言，它把变量放进模块设置、条件和配置文件里。**Ansible Vault** 把其中机密的那些（密码、密钥）加密保存。这一篇讲变量从哪里来、哪个来源说了算、你会遇到的几种变量、你需要的 Jinja2，以及怎样使用 Vault。这一篇对应海报面板 K、L、M（DATA 一栏）以及面板 C 底部的变量条。
 
 ![III-A-07 海报面板 K–M：变量、Jinja2 模板与 Ansible Vault（英文）](ansible_summary_a3_page2.svg)
 
 ## 1. 变量如何把各部分连起来
 
-变量是一个名字，它的值在每台机器上可以不一样。用 `{{ name }}` 来使用它。同一个名字可以在好几个地方设置；最强的来源赢（第 2 节）。
+变量是一个名字，它的值在每台机器上可以不一样。用 `{{ name }}` 来使用它。同一个名字可以在好几个地方设置，以优先级最高的来源为准（第 2 节）。
 
 ```mermaid
 flowchart LR
@@ -26,7 +26,7 @@ flowchart LR
 
 | 级别 | 来源 |
 |---:|---|
-| 10 | 命令行上的 `-e` / `--extra-vars`：总是赢 |
+| 10 | 命令行上的 `-e` / `--extra-vars`：总是优先 |
 | 9 | 传给角色或 `include_*` 的值 |
 | 8 | `set_fact` 的值和 `register` 的结果 |
 | 7 | `include_vars` |
@@ -39,7 +39,7 @@ flowchart LR
 
 实际上这意味着：
 
-- 默认值放在角色的 `defaults/` 或 `group_vars/` 里，不要放在 play 的 `vars:`（第 4 级）里。否则它们会悄悄胜过清单里按机器设置的值（第 2 级）。这正是 [[ssh-key-mesh-for-ansible-and-hpc_zh#7. 三个 Ansible 陷阱|VI-D-03 三个 Ansible 陷阱]]中的陷阱 1。
+- 默认值放在角色的 `defaults/` 或 `group_vars/` 里，不要放在 play 的 `vars:`（第 4 级）里。否则它们会悄悄覆盖清单里按机器设置的值（第 2 级）。这正是 [[ssh-key-mesh-for-ansible-and-hpc_zh#7. 三个 Ansible 陷阱|VI-D-03 三个 Ansible 陷阱]]中的陷阱 1。
 - 变量的这套排名，和 Ansible 自己设置的排名是分开的；两者怎样配合见 [[ansible-configuration_zh#2. 哪个设置生效|III-A-10 哪个设置生效]]。
 
 ## 3. 变量的种类
@@ -61,7 +61,7 @@ flowchart LR
 |---|---|
 | **语法** | `{{ expr }}` 输出一个值。模板文件里还会用到 `{% if %}`、`{% for %}` 和 `{# comment #}` |
 | **引号** | 以 `{{` 开头的 YAML 值必须加引号：`dest: "{{ dir }}/app.conf"`。`when:`、`until:` 和 `that:` 直接写表达式，不加花括号 |
-| **过滤器**（把一个值变一变） | `value \| filter`：`default('x')`、`mandatory`、`int`、`bool`、`lower`、`join(',')`、`length`、`unique`、`sort`、`map(attribute='name')`、`selectattr('state', 'eq', 'up')`、`combine(d)`、`dict2items`、`to_json`、`to_nice_yaml`、`from_json`、`b64decode`、`regex_replace(a, b)`、`basename` |
+| **过滤器**（对一个值做转换） | `value \| filter`：`default('x')`、`mandatory`、`int`、`bool`、`lower`、`join(',')`、`length`、`unique`、`sort`、`map(attribute='name')`、`selectattr('state', 'eq', 'up')`、`combine(d)`、`dict2items`、`to_json`、`to_nice_yaml`、`from_json`、`b64decode`、`regex_replace(a, b)`、`basename` |
 | **测试**（回答是或否的问题） | `value is test`：`defined`、`none`、`succeeded`、`failed`、`changed`、`skipped`、`match('re')`；还有 `x in list` |
 | **查找（lookup）** | **在控制机上** 读取数据：`lookup('ansible.builtin.env', 'HOME')`、`lookup('ansible.builtin.file', 'key.pub')`、`query('ansible.builtin.fileglob', '*.conf')` |
 

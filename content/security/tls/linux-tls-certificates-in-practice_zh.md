@@ -6,7 +6,7 @@ permalink: notes/linux_handbook/linux_tls_certificates_in_practice_zh
 
 [[linux-tls-certificates-in-practice_en|VI-B-02 English]] · [[security/tls/index|VI-B TLS]] · [[linux-handbook-overview_zh|VII-A-01 Linux 手册]]
 
-**TLS 证书** 让浏览器能显示那把小锁：它证明一个网站就是它自称的那个，并让连接可以加密。这一篇收集在 Linux 机器上获取、制作、信任和查看证书的命令：公开网站用 Let's Encrypt，在自己电脑上测试用自签名证书或 `mkcert`，把一个证书颁发机构（CA）加进系统信任的名单，以及读懂一张证书。证书、证书链和 TLS 握手怎样工作，见 [[pki-and-x509-certificates_zh|VI-A-04 PKI 与 X.509 证书]] 和 [[tls-handshake-and-verification_zh|VI-B-01 TLS 握手与验证]]。
+**TLS 证书** 让浏览器能显示那把小锁：它证明一个网站确实是它自称的那个网站，并让连接可以加密。这一篇汇总在 Linux 机器上获取、生成、信任和查看证书的命令：公开网站用 Let's Encrypt；在自己电脑上测试时用自签名证书或 `mkcert`；把一个证书颁发机构（CA）加进系统信任的名单；以及读懂一张证书。证书、证书链和 TLS 握手怎样工作，见 [[pki-and-x509-certificates_zh|VI-A-04 PKI 与 X.509 证书]] 和 [[tls-handshake-and-verification_zh|VI-B-01 TLS 握手与验证]]。
 
 ```mermaid
 flowchart TD
@@ -32,13 +32,13 @@ sudo certbot renew --dry-run              # 测试自动续期（systemd 定时�
 | 命令 | 怎样工作 |
 |---|---|
 | `certbot certonly --webroot -w /var/www/html -d example.com` | 和正在运行的 Web 服务器一起工作 |
-| `certbot certonly --standalone -d example.com` | Certbot 在 80 端口跑自己的服务器，所以签发或续期证书时得先停掉 Nginx |
+| `certbot certonly --standalone -d example.com` | Certbot 在 80 端口运行自己的服务器，所以签发或续期证书时得先停掉 Nginx |
 
 用 `certonly` 时，Web 服务器要你自己设置，每次续期后也要自己重新加载它。和它配合的 Nginx 站点见 [[django-deployment-uwsgi-nginx_zh#5. Nginx 站点|V-E-01 Django 部署 §5]]。
 
 ## 2. 本地开发：自签名证书
 
-浏览器要求证书里有一个和服务器名字对得上的**主题备用名称**（Subject Alternative Name，SAN）；只有老的 CN 字段是不算数的。
+浏览器要求证书里有一个和服务器名字匹配的**主题备用名称**（Subject Alternative Name，SAN）；只有旧的 CN 字段是不够的。
 
 ```bash
 (umask 077; openssl req -x509 -newkey rsa:2048 -noenc -sha256 -days 365 \
@@ -48,8 +48,8 @@ sudo certbot renew --dry-run              # 测试自动续期（systemd 定时�
 ```
 
 - `umask 077` 让 `key.pem` 只有你能读。`-noenc`（OpenSSL 3；旧版本是 `-nodes`）让私钥不带口令。
-- 更省事的办法：[`mkcert`](https://github.com/FiloSottile/mkcert) 会建一个你自己的本地 CA、信任它，再签发证书：先 `mkcert -install`，再 `mkcert example.test localhost 127.0.0.1`。
-- 服务器自己的证书（叶子证书）不能当 CA 用。要有自己的 CA，就另外建一把 CA 私钥和一张 CA 证书（`CA:TRUE`），再用它签服务器证书。参见 [openssl-req](https://docs.openssl.org/master/man1/openssl-req/)。
+- 更省事的办法：[`mkcert`](https://github.com/FiloSottile/mkcert) 会创建一个你自己的本地 CA，信任它，再签发证书：先 `mkcert -install`，再 `mkcert example.test localhost 127.0.0.1`。
+- 服务器自己的证书（叶子证书）不能当 CA 用。要有自己的 CA，就另外生成一把 CA 私钥和一张 CA 证书（`CA:TRUE`），再用它签发服务器证书。参见 [openssl-req](https://docs.openssl.org/master/man1/openssl-req/)。
 
 ## 3. 在系统范围信任 CA 证书
 
@@ -72,4 +72,4 @@ openssl x509 -in cert.pem -noout -subject -issuer -dates -ext subjectAltName
 openssl s_client -connect example.com:443 -servername example.com </dev/null | openssl x509 -noout -dates
 ```
 
-更多查看证书内容的命令，比如显示全部、指纹，以及证书包里的每一张证书，见[[pki-and-x509-certificates_zh#10. 用 OpenSSL 检查证书|VI-A-04 PKI 与 X.509 证书第 10 节]]。打开验证、正经地测试服务器的证书链和名字，见[[tls-handshake-and-verification_zh#5. 测试 TLS 端点|VI-B-01 TLS 握手与证书验证第 5 节]]。
+更多查看证书内容的命令，比如显示全部、指纹，以及证书包里的每一张证书，见[[pki-and-x509-certificates_zh#10. 用 OpenSSL 检查证书|VI-A-04 PKI 与 X.509 证书第 10 节]]。怎样开启验证、正确地测试服务器的证书链和名字，见[[tls-handshake-and-verification_zh#5. 测试 TLS 端点|VI-B-01 TLS 握手与证书验证第 5 节]]。

@@ -20,7 +20,7 @@ permalink: infra/rdma_and_roce/data_center_fabric_zh
 东西向：服务器 A ↔ 服务器 B，GPU A ↔ GPU B
 ```
 
-在 AI/HPC 集群里，东西向流量占大头。每块 GPU 都要和其他 GPU 交换数据的集体操作，比如 AllReduce、AllGather 和 ReduceScatter（例如 NCCL 库里的实现），会在 GPU 之间搬运海量数据。所以内部带宽、各条路用得均不均匀，以及最慢的那些延迟（**尾延迟**，tail latency），直接决定集群能干多少活。
+在 AI/HPC 集群里，东西向流量占大头。每块 GPU 都要和其他 GPU 交换数据的集体操作，比如 AllReduce、AllGather 和 ReduceScatter（例如 NCCL 库里的实现），会在 GPU 之间搬运海量数据。所以内部带宽、各条路用得均不均匀，以及最慢的那些延迟（**尾延迟**，tail latency），直接决定集群能完成多少工作。
 
 ## 2. Leaf-Spine 拓扑
 
@@ -41,9 +41,9 @@ flowchart TB
     L3 --- C["Server / GPU C"]
 ```
 
-不同 Leaf 下的服务器之间走 `Server A → Leaf A → Spine → Leaf B → Server B`。每一对这样的服务器之间隔的步数都一样，所以基本延迟是可以预期的（排队等待仍会再加上一些）。同一台 Leaf 下的服务器之间根本不需要 Spine。几台 Spine 就提供了几条并排的路，像高速公路上的几条并行车道。
+不同 Leaf 下的服务器之间，流量走 `Server A → Leaf A → Spine → Leaf B → Server B`。每一对这样的服务器之间隔的步数都一样，所以基本延迟是可以预期的（排队等待仍会再加上一些）。同一台 Leaf 下的服务器之间根本不需要 Spine。几台 Spine 就提供了几条并排的路，像高速公路上的几条并行车道。
 
-Leaf-Spine 不是 RoCE 技术；它回答的是“怎样建一个能不断扩大的数据中心网络？”。因为 RoCEv2 是普通的、可路由的 IP 流量，它可以直接用这种结构，**跑在路由式（三层）Leaf-Spine Fabric 上的 RoCEv2** 就是大型以太网 AI 集群常见的基础。
+Leaf-Spine 不是 RoCE 技术；它回答的是“怎样建一个能不断扩大的数据中心网络？”。RoCEv2 是普通的、可路由的 IP 流量，所以可以直接用这种结构。**跑在路由式（三层）Leaf-Spine Fabric 上的 RoCEv2**，是大型以太网 AI 集群常见的基础。
 
 ## 3. ECMP：利用并行路径
 
@@ -75,7 +75,7 @@ Spine 4 ███
 
 | 流类型 | 典型特征 | 示例与影响 |
 |---|---|---|
-| 老鼠流（Mice Flow） | 小，通常很短 | 远程调用、控制消息、小来小往；最要紧的是多快完成 |
+| 老鼠流（Mice Flow） | 小，通常很短 | 远程调用、控制消息等小规模交互；最要紧的是完成得快不快 |
 | 大象流（Elephant Flow） | 大，通常很长 | 大块数据传输（tensor）；几条大象流落到同一条链路上，就可能长时间把它占满 |
 
 在 SSH 会话里打字是典型的小流，尽管这个会话可能持续几个小时：判断一条流，要看它实际搬了多少数据。AI/HPC 流量里有很多大象流，几条落到一条链路上，很快就成了热点：

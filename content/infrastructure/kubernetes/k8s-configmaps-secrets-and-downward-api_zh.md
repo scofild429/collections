@@ -6,7 +6,7 @@ permalink: notes/kubernetes_and_docker/k8s_configmaps_secrets_and_downward_api_z
 
 [[k8s-configmaps-secrets-and-downward-api_en|III-C-12 English]] · [[infrastructure/kubernetes/index|III-C Kubernetes]] · [[kubernetes-and-docker-overview_zh|III-C-01 Kubernetes 与 Docker 总览]]
 
-程序需要设置：数据库地址、一句问候语、一个密码。Kubernetes 让你把这些设置放在容器镜像外面，在容器启动时再交给它，可以作为 **环境变量**（程序能读到的带名字的值），也可以作为文件。这一篇讲存普通设置的 **ConfigMap**、存私密设置的 **Secret**，以及 **Downward API**，它告诉 Pod 一些关于自己的事，比如它自己的名字。还讲设置改变时，正在运行的 Pod 会怎样。其他卷类型见 [[k8s-volumes-and-persistent-storage_zh|III-C-13 卷与持久存储]]。
+程序需要设置：数据库地址、一句问候语、一个密码。Kubernetes 让你把这些设置放在容器镜像外面，在容器启动时再交给它，可以作为 **环境变量**（程序能读到的带名字的值），也可以作为文件。这一篇讲存普通设置的 **ConfigMap**、存私密设置的 **Secret**，以及 **Downward API**，它告诉 Pod 一些关于自己的事，比如它自己的名字。最后讲设置改变后，正在运行的 Pod 会怎样。其他卷类型见 [[k8s-volumes-and-persistent-storage_zh|III-C-13 卷与持久存储]]。
 
 ## 1. ConfigMap
 
@@ -80,7 +80,7 @@ volumeMounts:
     readOnly: true
 ```
 
-问题在于：`subPath` 挂载永远看不到之后的改动（第 4 节）。
+缺点是：`subPath` 挂载永远看不到之后的改动（第 4 节）。
 
 ## 3. Secret
 
@@ -102,7 +102,7 @@ Secret 用 **Base64** 存储，这只是把文字伪装一下，谁都能把它�
 
 Downward API 以环境变量或文件的形式，告诉容器一些关于它自己所在 Pod 的事，比如名字、标签或内存上限。它不能用来读另一个容器里程序的实时数据。参见 [Downward API](https://kubernetes.io/docs/concepts/workloads/pods/downward-api/)。
 
-容器定义的一部分：
+下面是容器定义的一部分：
 
 ```yaml
 env:

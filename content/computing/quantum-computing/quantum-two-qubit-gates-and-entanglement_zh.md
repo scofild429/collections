@@ -6,7 +6,7 @@ permalink: notes/quantum_computation/quantum_two_qubit_gates_and_entanglement_zh
 
 [[quantum-two-qubit-gates-and-entanglement_en|II-B-04 English]] · [[computing/quantum-computing/index|II-B 量子计算]] · [[quantum-computation-overview_zh|II-B-01 量子计算]]
 
-有了两个或更多量子比特，事情才变得有意思。这一篇讲怎么把几个量子比特的状态放在一起写（用张量积），量子比特 **纠缠**（entangled）是什么意思，制造纠缠的 CNOT 门，以及四个 Bell 态，也就是最简单的纠缠对。 [[quantum-teleportation_zh|II-B-05 量子隐形传态]] 要用掉一对 Bell 态来完成它的任务。
+有了两个或更多量子比特，事情才变得有意思。这一篇讲四件事：怎么用张量积把几个量子比特的状态写在一起；量子比特 **纠缠**（entangled）是什么意思；制造纠缠的 CNOT 门；以及四个 Bell 态，也就是最简单的纠缠对。[[quantum-teleportation_zh|II-B-05 量子隐形传态]] 要用掉一个 Bell 对来完成它的任务。
 
 ## 1. 张量积
 

@@ -6,7 +6,7 @@ permalink: ldap/ldap_security_zh
 
 [[ldap-security_en|VI-G-10 English]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_zh|VI-G-01 LDAP 总览]]
 
-在 LDAP 里，检查你是谁（**认证**，authentication）和给连接加密，都遵循一个共同的标准。决定谁能读、谁能改什么（**授权**，authorization）却没有：每个产品各搞一套。这一篇讲几种登录（bind）方式、让很多 LDAP 登录出事的空密码陷阱、给连接加密、密码怎样存以及有哪些规则，还有 OpenLDAP、389 DS 和 Active Directory（AD）里访问规则怎么写。
+在 LDAP 里，检查你是谁（**认证**，authentication）和给连接加密，都遵循一个共同的标准。决定谁能读、谁能改什么（**授权**，authorization）却没有共同标准：每个产品各有一套。这一篇讲几种登录（bind）方式、让很多 LDAP 登录出问题的空密码陷阱、给连接加密、密码怎样存以及有哪些规则，还有 OpenLDAP、389 DS 和 Active Directory（AD）里访问规则怎么写。
 
 ## 1. 哪些有标准
 
@@ -48,7 +48,7 @@ sequenceDiagram
 |---|---|---|
 | GSSAPI | 一张 Kerberos 票据 | 在 Windows 域里，用户不用再输一次密码（[[ldap-kerberos_zh#3. 用 Kerberos 绑定 LDAP\|VI-G-23 Kerberos §3]]） |
 | EXTERNAL | 用户这一端的 TLS 证书 | 用证书代替密码登录 |
-| SCRAM | 一问一答，像对暗号 | 能读懂的密码从不在网络上传 |
+| SCRAM | 一问一答，像对暗号 | 明文密码从不在网络上传输 |
 
 ## 3. 空密码陷阱
 
@@ -76,14 +76,14 @@ flowchart TD
 | StartTLS | 用一个扩展操作把没加密的连接切换成 TLS（[[ldap-protocol_zh#3. 连接状态、StartTLS 与断开通知\|VI-G-06 协议 §3]]） | 389 |
 | SASL 签名和加密（AD） | AD 还能用 SASL 的签名和加密层来保护没加密的端口 | 389 |
 
-2020 年前后，微软发了一份安全公告，推动大家打开 LDAP 签名和通道绑定，以防坐在中间的攻击者，或者把登录转手出去的攻击（中继攻击，relay attack）。全部 LDAP 端口列在[[ldap-protocol_zh#5. 端口|VI-G-06 协议 §5]]。
+2020 年前后，微软发了一份安全公告，推动大家打开 LDAP 签名和通道绑定，以防范中间人攻击，以及把登录转发出去的攻击（中继攻击，relay attack）。全部 LDAP 端口列在[[ldap-protocol_zh#5. 端口|VI-G-06 协议 §5]]。
 
-加密只有在程序检查了服务器证书时才有用，就像你要核对身份证，而不只是看对方有没有一张：
+加密只有在程序检查了服务器证书时才有用，就像你要核对身份证上的信息，而不只是确认对方有一张：
 
 - 不检查证书，连接就跟没加密差不多：中间的人可以假扮 LDAP 服务器收集密码。
 - 如果证书是公司自己的 CA 签发的，把这个 CA 加进应用信任的 CA 名单，而不是关掉检查。
 - 有些库默认不检查。Python 的 ldap3 就是一个，你得自己把检查打开（[[ldap-code-examples_zh#1. Python 与 ldap3|VI-G-17 代码示例 §1]]）。
-- macOS 自带的 `ldapsearch` 拿系统钥匙串来检查证书（[[ldap-exploring-a-directory_zh#7. macOS 上的 TLS|VI-G-18 动手探索 §7]]）。
+- macOS 自带的 `ldapsearch` 用系统钥匙串来检查证书（[[ldap-exploring-a-directory_zh#7. macOS 上的 TLS|VI-G-18 动手探索 §7]]）。
 
 TLS 程序在每次连接时检查什么，见[[tls-handshake-and-verification_zh#3. 客户端在每次连接时检查什么|VI-B-01 TLS 握手与证书验证第 3 节]]；怎样用 `openssl s_client` 测试 LDAPS 或 StartTLS 端点，见[[tls-handshake-and-verification_zh#5. 测试 TLS 端点|VI-B-01 该篇第 5 节]]。
 
@@ -96,7 +96,7 @@ TLS 程序在每次连接时检查什么，见[[tls-handshake-and-verification_z
 
 用户用 Password Modify 扩展操作（RFC 3062）改自己的密码，它列在[[ldap-operations-and-search_zh#1. 全部操作|VI-G-13 操作与搜索 §1]]。在没加密的连接上改密码，服务器可能以 `unwillingToPerform`（53）拒绝。
 
-锁定、过期和“不许重用旧密码”，由密码策略控制：
+账号锁定、密码过期和“禁止重用旧密码”，由密码策略控制：
 
 | 服务器 | 机制 | 属性或工具举例 |
 |---|---|---|
@@ -107,7 +107,7 @@ TLS 程序在每次连接时检查什么，见[[tls-handshake-and-verification_z
 
 ## 6. 授权与访问控制
 
-拿一条规则来说：“服务账号能读 People 那一支，用户能改自己的密码，其他人什么都看不到”。每种服务器的写法都不一样。
+以这样一条规则为例：“服务账号能读 People 分支，用户能改自己的密码，其他人什么都看不到”。每种服务器的写法都不一样。
 
 OpenLDAP 把规则放在 `cn=config` 里的 `olcAccess` 属性中：
 
@@ -125,10 +125,10 @@ olcAccess: {1}to dn.subtree="ou=People,dc=example,dc=com"
 
 | 这一行 | 意思 |
 |---|---|
-| `{0}to attrs=userPassword` | 第 0 条规则管密码属性 |
+| `{0}to attrs=userPassword` | 第 0 条规则针对密码属性 |
 | `by self write` | 用户能改自己的密码 |
 | `by anonymous auth` | 匿名连接只能用密码来检查登录，也就是 Bind |
-| `{1}to dn.subtree="ou=People,…"` | 第 1 条规则管 `ou=People` 下面的所有条目 |
+| `{1}to dn.subtree="ou=People,…"` | 第 1 条规则针对 `ou=People` 下面的所有条目 |
 | `by dn.exact="cn=svc-myapp,…" read` | 服务账号可以读 |
 | `by self read` | 用户能读自己的条目 |
 | `by * none` | 其他人一点权限都没有 |
@@ -142,12 +142,12 @@ aci: (targetattr="cn || mail || uid")(version 3.0; acl "svc-myapp read";
   userdn="ldap:///cn=svc-myapp,ou=Services,dc=example,dc=com";)
 ```
 
-AD 的规则没有文本形式。每个对象都带着一个安全描述符，里面装着访问控制项（ACE），通常用“委派控制”向导或 PowerShell 来设。
+AD 的规则没有文本形式。每个对象都带着一个安全描述符，里面包含访问控制项（ACE），通常用“委派控制”向导或 PowerShell 来设置。
 
 | 服务器 | 规则放在哪里 | 形式 |
 |---|---|---|
 | OpenLDAP | `cn=config` 里的 `olcAccess` | 文本规则，按检查的先后编号 |
-| 389 DS | 条目上的 `aci` 属性 | 文本规则，管它所在的条目和下面的一切 |
+| 389 DS | 条目上的 `aci` 属性 | 文本规则，作用于它所在的条目和下面的所有条目 |
 | AD | 每个对象上的安全描述符 | ACE，用“委派控制”向导或 PowerShell 编辑 |
 
 IETF 起草过一个通用的 LDAP 访问规则模型，但它始终没成为标准。所以换到另一种服务器，就意味着重写权限规则（[[ldap-design-principles_zh#4. 留下的问题|VI-G-05 设计 §4]]）。服务账号不被允许做某件事时，操作会以 `insufficientAccessRights`（50）失败；它不被允许看到的条目，看上去可能像 `noSuchObject`（32）；见[[ldap-operations-and-search_zh#5. 结果码|VI-G-13 操作与搜索 §5]]。

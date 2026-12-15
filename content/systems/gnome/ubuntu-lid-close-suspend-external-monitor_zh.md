@@ -6,7 +6,7 @@ permalink: notes/linux_handbook/ubuntu_lid_close_suspend_external_monitor_zh
 
 [[ubuntu-lid-close-suspend-external-monitor_en|VII-F-06 English]] · [[systems/gnome/index|VII-F GNOME 桌面]] · [[linux-handbook-overview_zh|VII-A-01 Linux 手册]]
 
-在 Ubuntu 26.04 上，如果插着外接显示器，合上笔记本盖子并不会让它睡眠（挂起）。这一篇讲为什么，并给出一条小小的 `acpid` 规则，让合盖照样能让笔记本睡眠。另外也讲不起作用时该查什么，以及怎么撤销。
+在 Ubuntu 26.04 上，如果插着外接显示器，合上笔记本盖子并不会让它睡眠（挂起）。这一篇讲原因，并给出一条简短的 `acpid` 规则，让合盖仍然能让笔记本睡眠。另外也讲不起作用时该查什么，以及怎样撤销。
 
 ## 1. 问题
 
@@ -14,7 +14,7 @@ permalink: notes/linux_handbook/ubuntu_lid_close_suspend_external_monitor_zh
 
 ## 2. 解决原理
 
-你合上盖子时，笔记本的硬件会通过 **ACPI** 发出一个信号。ACPI 是硬件向操作系统报告电源事件的标准方式。一个小小的后台服务，也就是 ACPI 守护进程（`acpid`），可以监听这个信号并运行一条命令。这里的命令就是 `systemctl suspend`。笔记本睡眠后，外接显示器收不到画面，通常就会进入待机。
+你合上盖子时，笔记本的硬件会通过 **ACPI** 发出一个信号。ACPI 是硬件向操作系统报告电源事件的标准方式。一个小型的后台服务，也就是 ACPI 守护进程（`acpid`），可以监听这个信号并运行一条命令。这里的命令就是 `systemctl suspend`。笔记本睡眠后，外接显示器收不到画面，通常就会进入待机。
 
 ```mermaid
 flowchart LR
@@ -29,13 +29,13 @@ flowchart LR
 
 ## 3. 设置步骤
 
-1. **先确认睡眠本身是好的：**
+1. **先确认睡眠功能本身正常：**
 
    ```bash
    systemctl suspend
    ```
 
-   如果笔记本睡了，两个屏幕都黑了，就继续往下做。
+   如果笔记本进入睡眠，两个屏幕都黑了，就继续往下做。
 
 2. **安装并启动 `acpid`：**
 
@@ -44,7 +44,7 @@ flowchart LR
    sudo systemctl enable --now acpid
    ```
 
-3. **检查它能不能感知到合盖：**
+3. **检查它能否检测到合盖：**
 
    ```bash
    acpi_listen
@@ -84,8 +84,8 @@ flowchart LR
 
 | 现象 | 检查 |
 |---|---|
-| 合上盖子什么都没发生 | `acpi_listen` 有没有显示合盖事件？`acpid` 在不在运行（`systemctl status acpid`）？ |
-| 单独运行 `systemctl suspend` 就失败 | 先把睡眠修好。这条规则只负责启动它。 |
+| 合上盖子什么都没发生 | `acpi_listen` 是否显示了合盖事件？`acpid` 是否在运行（`systemctl status acpid`）？ |
+| 单独运行 `systemctl suspend` 就失败 | 先修复睡眠功能。这条规则只负责触发睡眠。 |
 | 显示器的电源灯还亮着 | *待机*时这是正常的，不代表 Ubuntu 还在输出画面。 |
 
 ## 5. 撤销

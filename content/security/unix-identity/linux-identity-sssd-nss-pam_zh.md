@@ -6,7 +6,7 @@ permalink: infra/web_and_cross_system_identity/linux_identity_sssd_nss_pam_zh
 
 [[linux-identity-sssd-nss-pam_en|VI-I-01 English]] · [[security/unix-identity/index|VI-I Unix 身份]] · [[identity-and-pki-overview_zh|VI-A-01 身份与 PKI 总览]]
 
-Keycloak 给**网页应用**一个集中管理账号的地方；SSSD 给 **Linux** 做同样的事。这一篇讲 FreeIPA 域里每台 Linux 机器上发生了什么：**NSS** 怎样回答“这个用户是谁？”，**PAM** 怎样回答“这个用户能登录吗？”，以及 **SSSD** 怎样把两者都接到 FreeIPA，并在本地留一份答案。SSSD 和 IdM 服务器之间在网络上传的东西（LDAP 查询、Kerberos 交换）见 [[freeipa-ldap-and-kerberos_zh#11.1 在 Kubernetes 节点上用密码 SSH 登录|VI-E-07 LDAP 与 Kerberos 第 11.1 节]]；SSSD 执行的 HBAC 和 sudo 规则在[[freeipa-users-groups-and-policy_zh|VI-E-06 用户、组与策略]]里定义。要让 SSSD 改为连接普通的 LDAP 目录（OpenLDAP、389 DS）或 Active Directory，见[[ldap-linux-integration_zh#4. 配置 SSSD|VI-G-24 Linux 接入 LDAP 第 4 节]]。
+Keycloak 为**网页应用**提供一个集中管理账号的地方；SSSD 为 **Linux** 做同样的事。这一篇讲 FreeIPA 域里每台 Linux 机器上发生了什么：**NSS** 怎样回答“这个用户是谁？”，**PAM** 怎样回答“这个用户能登录吗？”，以及 **SSSD** 怎样把两者都连接到 FreeIPA，并在本地缓存结果。SSSD 和 IdM 服务器之间在网络上传输的内容（LDAP 查询、Kerberos 交换）见 [[freeipa-ldap-and-kerberos_zh#11.1 在 Kubernetes 节点上用密码 SSH 登录|VI-E-07 LDAP 与 Kerberos 第 11.1 节]]；SSSD 执行的 HBAC 和 sudo 规则在[[freeipa-users-groups-and-policy_zh|VI-E-06 用户、组与策略]]里定义。要让 SSSD 改为连接普通的 LDAP 目录（OpenLDAP、389 DS）或 Active Directory，见[[ldap-linux-integration_zh#4. 配置 SSSD|VI-G-24 Linux 接入 LDAP 第 4 节]]。
 
 ![VI-I-02 统一身份工作流程（A3，英文）。B 区（Linux 路径）是本篇的主题：步骤 B1–B15 跟随一次 SSH 密码登录，依次经过 sshd、NSS、PAM、SSSD 和 FreeIPA](identity_workflow_a3.svg)
 
@@ -23,7 +23,7 @@ Keycloak 给**网页应用**一个集中管理账号的地方；SSSD 给 **Linux
 | `/etc/group`、`/etc/gshadow` | 组及其成员 |
 | `/etc/sudoers` | sudo 规则 |
 
-在机器和用户都很多的集群上，让这些文件处处一致并不现实；而同一个用户在两台机器上 UID 不同，会把共享存储上谁拥有哪些文件搞乱。有了 FreeIPA，账号只在一个地方管理**一次**；每台机器上的 SSSD 需要时去取，不往 `/etc/passwd` 里复制任何东西。机器用 `ipa-client-install` 加入域，它会写好 keytab、`sssd.conf`、`krb5.conf`，并选好 authselect 配置（[[freeipa-client-enrollment_zh#1. 注册做了什么|VI-E-05 注册做了什么]]）。在单台机器上管理本地用户和组，见[[linux-hostname-and-users_zh#2. 用户、组与 root|VII-A-02 主机名、用户与 root 账户第 2 节]]。
+在机器和用户都很多的集群上，让这些文件处处一致并不现实；而同一个用户在两台机器上 UID 不同，会导致共享存储上的文件归属混乱。有了 FreeIPA，账号只在一个地方管理**一次**；每台机器上的 SSSD 在需要时获取账号信息，不往 `/etc/passwd` 里复制任何东西。机器用 `ipa-client-install` 加入域，它会写好 keytab、`sssd.conf`、`krb5.conf`，并选好 authselect 配置（[[freeipa-client-enrollment_zh#1. 注册做了什么|VI-E-05 注册做了什么]]）。在单台机器上管理本地用户和组，见[[linux-hostname-and-users_zh#2. 用户、组与 root|VII-A-02 主机名、用户与 root 账户第 2 节]]。
 
 ## 2. 组成部分
 
@@ -46,10 +46,10 @@ flowchart TD
 
 | 部分 | 作用 |
 |---|---|
-| 客户端库 | `libnss_sss.so.2`（NSS）和 `pam_sss.so`（PAM），被加载进程序里；它们通过 `/var/lib/sss/pipes` 里的本地套接字和 SSSD 说话 |
+| 客户端库 | `libnss_sss.so.2`（NSS）和 `pam_sss.so`（PAM），被加载进程序里；它们通过 `/var/lib/sss/pipes` 里的本地套接字和 SSSD 通信 |
 | 响应器（responder） | `nss`、`pam`、`sudo`、`ssh`、`autofs`、`pac`、`ifp`（D-Bus InfoPipe）；`sssd-kcm` 保存 Kerberos 票据缓存 |
 | 后端（`sssd_be`） | 每个域一个，带着提供者（provider）：`id_provider`、`auth_provider`、`access_provider`、`chpass_provider`、`sudo_provider`、`autofs_provider`、`selinux_provider`、`hostid_provider` |
-| 提供者类型 | `ipa`、`ad`、`ldap`、`krb5`、`proxy`、`simple`（只管访问）；SSSD 2.11 及以后加了 `idp`（通过 REST 和 OAuth 2.0 设备授权连接 Keycloak 或 Entra ID）；Rocky 10.3 自带 SSSD 2.13 |
+| 提供者类型 | `ipa`、`ad`、`ldap`、`krb5`、`proxy`、`simple`（只负责访问控制）；SSSD 2.11 及以后加了 `idp`（通过 REST 和 OAuth 2.0 设备授权连接 Keycloak 或 Entra ID）；Rocky 10.3 自带 SSSD 2.13 |
 | 缓存 | `/var/lib/sss/db` 里的长期缓存（LDB）；`/var/lib/sss/mc` 里的快速内存缓存 |
 
 `ipa-client-install` 写入的内容，简化版（属主 root，权限 `0600`）：
@@ -88,7 +88,7 @@ services = nss, pam, ssh, sudo
 | 本地副本 | 保存属性和规则（`entry_cache_timeout`，默认 5400 秒） |
 | 离线登录 | 服务器连不上时，以前见过的用户仍能登录，前提是 `cache_credentials = True`；`offline_credentials_expiration` 限制最多离线多少天 |
 
-SSSD **不是**账号的总名单，它也不发 OIDC 令牌。留一个不依赖 SSSD 的本地应急管理员。
+SSSD **不是**账号的主记录，也不签发 OIDC 令牌。留一个不依赖 SSSD 的本地应急管理员。
 
 ## 4. NSS：这个用户是谁？
 
@@ -104,10 +104,10 @@ services:   files sss
 sudoers:    files sss
 ```
 
-- `files` = 本地文件，`sss` = 去问 SSSD。
+- `files` = 本地文件，`sss` = 向 SSSD 查询。
 - 在 Rocky 10 上，这个文件由 `authselect` 生成；不要手工改（`authselect current` 显示当前配置）。
-- `shadow` 从不用 `sss`：SSSD 不交出打乱后的密码（哈希）。
-- `sudoers` 这一行是 sudo 自己读的，不是 glibc。
+- `shadow` 从不用 `sss`：SSSD 不提供打乱后的密码（哈希）。
+- `sudoers` 这一行由 sudo 自己读取，而不是由 glibc 读取。
 
 ```bash
 id alice
@@ -119,18 +119,18 @@ uid=10001(alice) gid=10001(alice) groups=10001(alice),10020(researchers)
 alice:*:10001:10001:Alice Example:/home/alice:/bin/bash
 ```
 
-- `*` 表示本地没存打乱后的密码；alice 不在 `/etc/passwd` 里，系统照样认识她。
-- 不带名字的 `getent passwd` 只列出本地用户，因为 SSSD 不会把目录里的人全列出来。按名字查用户。
-- **找到一个用户，并不说明这个用户的密码对不对，也不说明能不能登录。**
+- `*` 表示本地没有存储打乱后的密码；alice 不在 `/etc/passwd` 里，系统照样认识她。
+- 不带名字的 `getent passwd` 只列出本地用户，因为 SSSD 不会列出目录里的所有用户。请按名字查询用户。
+- **能找到一个用户，并不说明这个用户的密码正确，也不说明这个用户能登录。**
 
 ## 5. PAM：用户能登录吗？
 
-PAM（可插拔认证模块）给每个服务（`/etc/pam.d/sshd`、`login`、`sudo`……）运行一串检查，像门口的一道道关卡。检查分四种，每种都按它的控制标志（`required`、`requisite`、`sufficient`、`optional`、`include`，或方括号写法）依次执行：
+PAM（可插拔认证模块）给每个服务（`/etc/pam.d/sshd`、`login`、`sudo`……）运行一系列检查，像门口的一道道关卡。检查分四种，每种都按它的控制标志（`required`、`requisite`、`sufficient`、`optional`、`include`，或方括号写法）依次执行：
 
 | 类型 | 问题 |
 |---|---|
-| `auth` | 这个用户是自己说的那个人吗？（检查密码、拿 Kerberos 票据） |
-| `account` | 这个账户现在允许进来吗？（过期、锁定、**HBAC**） |
+| `auth` | 这个用户是自己说的那个人吗？（检查密码、获取 Kerberos 票据） |
+| `account` | 这个账户现在允许登录吗？（过期、锁定、**HBAC**） |
 | `password` | 密码怎样修改？ |
 | `session` | 登录前后要准备和清理什么？（家目录、资源限制、logind 会话） |
 
@@ -154,8 +154,8 @@ session  required     pam_unix.so
 session  optional     pam_sss.so
 ```
 
-- `pam_sss.so` 把密码检查、账户检查和密码修改交给 SSSD，SSSD 再去和 FreeIPA 说话。
-- `pam_oddjob_mkhomedir.so`（有 SELinux 时比 `pam_mkhomedir.so` 更好）在第一次登录时创建家目录。创建家目录不是 SSSD 的活；在集群上，家目录通常放在共享存储上，并在给用户开账号时就建好（ [[identity-across-kubernetes-hpc-cephfs_zh#7. CephFS 与共享家目录|VI-I-03 CephFS 家目录]]）。
+- `pam_sss.so` 把密码检查、账户检查和密码修改交给 SSSD，SSSD 再与 FreeIPA 通信。
+- `pam_oddjob_mkhomedir.so`（有 SELinux 时比 `pam_mkhomedir.so` 更好）在第一次登录时创建家目录。创建家目录不是 SSSD 的工作；在集群上，家目录通常放在共享存储上，并在开通账号时就创建好（见 [[identity-across-kubernetes-hpc-cephfs_zh#7. CephFS 与共享家目录|VI-I-03 CephFS 家目录]]）。
 - sudo 用 PAM 检查调用者的密码，用 SSSD 的 sudo 响应器读规则。
 - Ubuntu 用的是 `pam-auth-update` 管理的 `/etc/pam.d/common-*`，而不是 authselect。
 
@@ -164,14 +164,14 @@ session  optional     pam_sss.so
 | 组件 | 问题 |
 |---|---|
 | NSS | 这个用户的 UID、GID 和组是什么？ |
-| PAM | 这个用户证明了自己是谁吗？账户允许吗？会话怎样准备？ |
+| PAM | 这个用户证明了自己是谁吗？账户允许登录吗？会话怎样准备？ |
 | SSSD | 怎样询问、缓存和使用集中的账号与登录服务？ |
-| FreeIPA | 账号、密码和访问规则的总记录在哪里？ |
-| Kerberos KDC（在 FreeIPA 里） | 这个主体能证明自己是谁吗？它可以拿到哪些票据？ |
+| FreeIPA | 账号、密码和访问规则的主记录在哪里？ |
+| Kerberos KDC（在 FreeIPA 里） | 这个主体能证明自己是谁吗？它可以获得哪些票据？ |
 
 ## 7. 一次 SSH 密码登录经过本地各层
 
-`ssh alice@node01.example.org`，用密码登录。步骤 B1–B15 就是图中 B 区的那些步骤；和 IdM 服务器之间的交换，详细画在 [[freeipa-ldap-and-kerberos_zh#11.1 在 Kubernetes 节点上用密码 SSH 登录|VI-E-07 LDAP 与 Kerberos 第 11.1 节]]。
+`ssh alice@node01.example.org`，用密码登录。步骤 B1–B15 就是图中 B 区的那些步骤；和 IdM 服务器之间的交换，详见 [[freeipa-ldap-and-kerberos_zh#11.1 在 Kubernetes 节点上用密码 SSH 登录|VI-E-07 LDAP 与 Kerberos 第 11.1 节]]。
 
 ```mermaid
 sequenceDiagram
@@ -210,17 +210,17 @@ AuthorizedKeysCommand /usr/bin/sss_ssh_authorizedkeys
 AuthorizedKeysCommandUser nobody
 ```
 
-- **用这台机器的 keytab 检查 TGT（B10）**，证明回复来自真正的 KDC，而不是冒牌的。
+- **用这台机器的 keytab 检查 TGT（B10）**，证明回复来自真正的 KDC，而不是冒充者。
 - 因为密码登录拿到了 TGT，alice 现在不用再输一次密码，就能用其他 Kerberos 服务（到其他节点的 GSSAPI SSH、Kerberos NFS、`ipa` 命令）：这就是集群里的 Kerberos 单点登录。
 
 ### 7.1 其他登录方式
 
 | 方式 | 发生什么 |
 |---|---|
-| SSH 公钥 | sshd 自己检查密钥；`sss_ssh_authorizedkeys` 从 IdM 取来 alice 的公钥。PAM 的 `auth` 栈被跳过，但 `account`（HBAC）和 `session` 照样运行。**拿不到 TGT**：要用 Kerberos 服务时运行 `kinit` |
-| Kerberos / GSSAPI | 有 TGT 的客户端拿一张 `host/node01` 票据，sshd 用自己的 keytab 检查。`GSSAPIDelegateCredentials yes` 会把 TGT 一起转过去。PAM `account` 依然生效 |
+| SSH 公钥 | sshd 自己检查密钥；`sss_ssh_authorizedkeys` 从 IdM 获取 alice 的公钥。PAM 的 `auth` 栈被跳过，但 `account`（HBAC）和 `session` 照样运行。**不会获得 TGT**：要用 Kerberos 服务时运行 `kinit` |
+| Kerberos / GSSAPI | 有 TGT 的客户端获取一张 `host/node01` 票据，sshd 用自己的 keytab 检查。`GSSAPIDelegateCredentials yes` 会把 TGT 一起转发过去。PAM `account` 依然生效 |
 | 密码 + 一次性验证码 | 有令牌的用户把密码和验证码一起输入；`pam_sss` 把它们放进一次受保护的（FAST）Kerberos 交换 |
-| 检查服务器 | 客户端应该检查服务器的主机密钥：IdM 通过 SSSD（`sss_ssh_knownhostsproxy` / `sss_ssh_knownhosts`），以及可选的 SSHFP 记录发布主机密钥，所以没有“第一次先信了再说”这一步（ [[ssh-host-and-user-keys_zh#8. FreeIPA 域中的 SSH\|VI-D-01 FreeIPA 域中的 SSH]]） |
+| 检查服务器 | 客户端应该检查服务器的主机密钥：IdM 通过 SSSD（`sss_ssh_knownhostsproxy` / `sss_ssh_knownhosts`），以及可选的 SSHFP 记录发布主机密钥，所以没有“第一次先信了再说”这一步（见 [[ssh-host-and-user-keys_zh#8. FreeIPA 域中的 SSH\|VI-D-01 FreeIPA 域中的 SSH]]） |
 
 ### 7.2 登录被拒绝时
 
@@ -234,7 +234,7 @@ sudo sssctl user-checks alice -s sshd                                # 本地 NS
 ## 8. 缓存及其影响
 
 - 条目在 `entry_cache_timeout`（默认 5400 秒）后过期，在下次请求时或在后台刷新。要让改动马上生效：`sudo sss_cache -E`（全部）或 `sudo sss_cache -u alice`。
-- 有了 `cache_credentials = True`，以前登录过的用户在连不上 FreeIPA 时仍能登录。这让系统能继续工作，但停用一个账户、把某人移出一个组或收回访问权，可能不会马上传到离线的机器上。
+- 有了 `cache_credentials = True`，以前登录过的用户在连不上 FreeIPA 时仍能登录。这让系统能继续工作，但停用一个账户、把某人移出一个组或收回访问权，可能不会马上同步到离线的机器上。
 - 和 SSSD 无关的另一件事：已经发出的 TGT 在过期（默认 1 天）之前一直有效，停用账户也不会结束已经在运行的 SSH 会话或程序。收回访问权的全貌见[[identity-across-kubernetes-hpc-cephfs_zh#9. 撤销访问与吊销延迟|VI-I-03 撤销访问]]。
 
 ## 9. 参考资料

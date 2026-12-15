@@ -6,7 +6,7 @@ permalink: ceph/ceph_failure_and_recovery_zh
 
 [[ceph-failure-and-recovery_en|III-E-06 English]] · [[infrastructure/ceph/index|III-E Ceph]] · [[ceph-overview_zh|III-E-01 Ceph 总览]]
 
-Ceph 把你的数据在不同的机器上存好几份。一块磁盘或一整台机器坏掉时，Ceph 用剩下的副本继续读写，并悄悄地在别处做出新的副本。所有修复工作都是一个 **归置组**（placement group，PG，一组对象的集合）一个归置组地做。这一篇讲故障之后随时间发生什么、一个 PG 需要几份副本才能继续工作、为什么一台机器坏了只影响它自己的 PG、每类事件修复什么，以及集群、OSD 和 PG 各种状态的意思。对应 *Ceph at a glance* 海报的面板 ④、⑥ 和 *Ceph administration* 速查表中的状态表。放置相关的概念（PG、CRUSH、size、min_size）见 [[ceph-data-placement_zh|III-E-05 数据放置]]。
+Ceph 把你的数据在不同的机器上存好几份。一块磁盘或一整台机器坏掉时，Ceph 用剩下的副本继续读写，并悄悄地在别处做出新的副本。所有修复工作都是一个 **归置组**（placement group，PG，一组对象的集合）一个归置组地做。这一篇讲故障之后依次会发生什么、一个 PG 需要几份副本才能继续工作、为什么一台机器坏了只影响它自己的 PG、每类事件修复什么，以及集群、OSD 和 PG 各种状态的意思。这一篇对应 *Ceph at a glance* 海报的面板 ④、⑥ 和 *Ceph administration* 速查表中的状态表。放置相关的概念（PG、CRUSH、size、min_size）见 [[ceph-data-placement_zh|III-E-05 数据放置]]。
 
 ![III-E-02 Ceph at a glance 面板 ④（英文）：一台主机宕机，只影响它的 PG](ceph_structure.svg)
 
@@ -19,7 +19,7 @@ flowchart LR
     A["OSD / 主机宕机"] --> B["PG 降级：I/O 继续"] --> C["10 分钟后：标记为 out"] --> D["backfill：在别处重建副本"]
 ```
 
-这 10 分钟来自 `mon_osd_down_out_interval`（600 秒）。一块停了的磁盘（OSD）在这段时间里仍被算作 *in*，所以一次快速重启不会引发完整的重建。在幕后，剩下的副本会互相对一对（**peering**），商定最新的版本，然后复制缺失的部分（recovery 或 backfill）。
+这 10 分钟来自 `mon_osd_down_out_interval`（600 秒）。一块停了的磁盘（OSD）在这段时间里仍被算作 *in*，所以一次快速重启不会引发完整的重建。在幕后，剩下的副本会互相核对一遍（**peering**），商定最新的版本，然后复制缺失的部分（recovery 或 backfill）。
 
 ## 2. 剩余副本数与 PG 状态
 
@@ -85,4 +85,4 @@ flowchart LR
 - **维护之前：**`ceph osd set noout`，这样重启不会引发重建（[[ceph-cluster-operations_zh#5. 维护标志、恢复与升级|III-E-17 维护标志]]）。
 - **机器要比副本多**（size 3 至少 4 台，纠删码要多于 k+m 台），这样坏掉的机器上的副本才有地方去。
 - **池** 的设置决定保护 *什么*。**OSD 和集群** 的设置决定修复 *多快*。
-- 很多 OSD 同时重建，所以比重建一个 RAID 阵列快得多。
+- 重建时很多 OSD 同时参与，所以比重建一个 RAID 阵列快得多。

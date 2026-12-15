@@ -6,7 +6,7 @@ permalink: infra/ansible/ansible_play_execution_and_results_zh
 
 [[ansible-play-execution-and-results_en|III-A-06 English]] · [[infrastructure/ansible/index|III-A Ansible]] · [[ansible-overview_zh|III-A-01 Ansible 总览]]
 
-这一篇讲你运行一个 playbook 时，Ansible 做了些什么。内容包括一个 play 里各部分的先后顺序、handler 什么时候运行、同时处理多少台机器、一个任务在一台机器上经历了什么，以及最后 PLAY RECAP 里那些结果是什么意思。对应海报面板 E。被执行的结构见 [[ansible-playbook-anatomy_zh|III-A-04 Playbook 结构]]。
+这一篇讲你运行一个 playbook 时，Ansible 做了些什么。内容包括一个 play 里各部分的先后顺序、handler 什么时候运行、同时处理多少台机器、一个任务在一台机器上经历了什么，以及最后 PLAY RECAP 里那些结果是什么意思。这一篇对应海报面板 E。playbook 本身的结构见 [[ansible-playbook-anatomy_zh|III-A-04 Playbook 结构]]。
 
 ![III-A-02 海报面板 E：一次运行的步骤（英文）](ansible_summary_a3_page1.svg)
 
@@ -32,12 +32,12 @@ flowchart TD
 
 ## 2. Handler
 
-**handler** 是一种只有别的东西叫它（**通知**，notify）时才运行的任务，典型的用法是“配置文件改了之后重启服务”。
+**handler** 是一种只有被别的任务叫到（**通知**，notify）时才运行的任务，典型的用法是“配置文件改了之后重启服务”。
 
-- handler 在上面标出的那些点运行（**刷新点**，flush point），按它们 **写下** 的顺序（而不是被通知的顺序），而且 **每个只运行一次**，不管有多少任务通知了它。
+- handler 在上面标出的那些点运行（**刷新点**，flush point），按它们 **定义** 的顺序（而不是被通知的顺序），而且 **每个只运行一次**，不管有多少任务通知了它。
 - 只有报告 **changed** 的任务才会通知它的 handler。
 - 想让它们早点运行，用 `ansible.builtin.meta: flush_handlers`。
-- 如果一台机器失败了，它还在等着的 handler 就不会运行，除非设置 `force_handlers: true`（[[ansible-task-keywords-and-error-handling_zh#3. 其他失败控制|III-A-08 失败控制]]）。
+- 如果一台机器失败了，这台机器上还在等着的 handler 就不会运行，除非设置 `force_handlers: true`（[[ansible-task-keywords-and-error-handling_zh#3. 其他失败控制|III-A-08 失败控制]]）。
 
 ## 3. 策略、serial 与限流
 
@@ -96,4 +96,4 @@ worker01 : ok=5  changed=2  unreachable=0  failed=0
 
 ## 7. 检查模式与 diff
 
-检查模式（`--check`）走的是同样的步骤，但模块只 **预测** 它们会做什么。模块没法预测的任务会被跳过，而后面的任务可能依赖那些从没做过的改动。所以它是 **预览，不是证明**。`--diff` 会额外显示改动前后的文字，可能把机密暴露出来。一个模块支不支持检查模式和 diff，列在它的[[ansible-modules_zh#7. 属性：模块支持什么|III-A-05 属性]]中。
+检查模式（`--check`）走的是同样的步骤，但模块只 **预测** 它们会做什么。模块没法预测的任务会被跳过，而后面的任务可能依赖那些从没做过的改动。所以它是 **预览，不是证明**。`--diff` 会额外显示改动前后的文字，可能把机密暴露出来。一个模块支不支持检查模式和 diff，写在它的[[ansible-modules_zh#7. 属性：模块支持什么|III-A-05 属性]]中。

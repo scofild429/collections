@@ -6,7 +6,7 @@ permalink: infra/helm/helm_install_and_upgrade_zh
 
 [[helm-install-and-upgrade_en|III-D-07 English]] · [[infrastructure/helm/index|III-D Helm]] · [[helm-overview_zh|III-D-01 Helm 总览]]
 
-`helm upgrade --install` 是你唯一需要的命令，第一次安装和之后的每次改动都用它。这一篇解释 z2jh（Zero to JupyterHub）推荐的这条命令的每一部分、其他值得知道的选项，以及你运行它时 Helm 到底做了什么：第一次安装时发生什么，升级时发生什么（步骤 ⓐ–ⓗ），以及成功和失败是什么样子。最后讲怎样检查结果。对应工作流程海报的步骤 ⑦ 和 ⑧。
+`helm upgrade --install` 是你唯一需要的命令，第一次安装和之后的每次改动都用它。这一篇解释 z2jh（Zero to JupyterHub）推荐的这条命令的每一部分、其他值得知道的选项，以及你运行它时 Helm 到底做了什么：第一次安装时发生什么，升级时发生什么（步骤 ⓐ–ⓗ），以及成功和失败是什么样子。最后讲怎样检查结果。这一篇对应工作流程海报的步骤 ⑦ 和 ⑧。
 
 ![III-D-02 Helm 工作流程海报（英文）：步骤 ⑦ helm upgrade --install 及其步骤 ⓐ–ⓗ，步骤 ⑧ 验证](helm-workflow-a3.svg)
 
@@ -56,13 +56,13 @@ values 文件 `config-prod.yaml` 见 [[helm-values-and-rendering_zh#1. 只写你
 | `--timeout` | `5m0s` | **每个** Kubernetes 操作（比如 hook Job 或 `--wait`）最多花多长时间。z2jh 会运行一个 pre-install/pre-upgrade **镜像预拉取 hook**（`hook-image-puller` DaemonSet 加 `hook-image-awaiter` Job），一直等到用户镜像在所有节点上都下载好。镜像很大或网络较慢时要调大，比如 `--timeout 10m`。 |
 | `--wait[=watcher\|legacy\|hookOnly]` | `hookOnly` | Helm 4：不加这个参数时，Helm 只等待 hook。单独写 `--wait`（= `watcher`）还会等 Deployment、Pod、PVC 和 Service 就绪，最长 `--timeout`。 |
 | `--wait-for-jobs` | 关 | 和 `--wait` 一起用：还要等 Job 完成 |
-| `--rollback-on-failure` | 关 | Helm 3 中 `--atomic` 在 Helm 4 中的新名字（旧名字仍可用，但有警告）。失败时：**安装路径** → 卸载 release；**升级路径** → 回滚到上一个成功的修订。它隐含 `--wait=watcher`。 |
+| `--rollback-on-failure` | 关 | Helm 3 中 `--atomic` 在 Helm 4 中的新名字（旧名字仍可用，但有警告）。失败时，**安装路径** 会卸载 release，**升级路径** 会回滚到上一个成功的修订。它隐含 `--wait=watcher`。 |
 | `--history-max` | `10` | 保留多少个修订。更早的修订 Secret 会被删掉，就再也没法回滚到它们了。`0` 表示不限制。 |
 | `--server-side=true\|false\|auto` | 安装：`true`，升级：`auto` | Helm 4：用 Kubernetes 服务器端应用（server-side apply）来应用对象。`auto` 沿用上一个修订所用的方式。 |
 | `--force-conflicts` | 关 | 使用服务器端应用时：接管被其他字段管理者（例如某人的 `kubectl edit`）拥有的字段 |
 | `--force-replace` | 关 | Helm 3 中 `--force` 在 Helm 4 中的新名字（旧名字仍可用，但有警告）：删掉并重建没法更新的资源。会造成中断。 |
-| `--take-ownership` | 关 | 接管不是 Helm 创建的已有资源。平常 Helm 会以 “invalid ownership metadata” 拒绝。 |
-| `--description` | — | 存在修订上的一段随意文字（在 `helm history` 里显示） |
+| `--take-ownership` | 关 | 接管不是 Helm 创建的已有资源。平常遇到这种资源，Helm 会报 “invalid ownership metadata” 并拒绝执行。 |
+| `--description` | — | 保存在修订上的一段说明文字（在 `helm history` 里显示） |
 | `--kube-context`、`--kubeconfig` | 当前 | **全局** 参数：明确指定要连的集群。在脚本里强烈推荐。 |
 | `--devel` | 关 | 没给 `--version` 时，允许用预发布的 chart 版本 |
 | `--repo URL` | — | 直接使用仓库 URL，而不是别名 |
@@ -119,7 +119,7 @@ flowchart TD
 
 如果失败，已经建好的东西会留下来，除非两个清理选项之一把它们删掉。所以第一次安装失败，会留下它的对象和一个 `failed` 修订。
 
-*不带* `--install` 的 `helm upgrade` 需要 release 已经存在，否则会报 `has no deployed releases` / `not found` 失败。单独的 `helm install` 在名字已经存在时会失败。`helm upgrade --install` 两种情况都能应付，所以它是你想重复或自动化的部署的标准命令。
+*不带* `--install` 的 `helm upgrade` 需要 release 已经存在，否则会失败，报 `has no deployed releases` / `not found`。单独的 `helm install` 在名字已经存在时会失败。`helm upgrade --install` 两种情况都能应付，所以它是你想重复或自动化的部署的标准命令。
 
 ## 5. 验证安装
 

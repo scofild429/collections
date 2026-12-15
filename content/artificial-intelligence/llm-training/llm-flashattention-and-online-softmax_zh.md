@@ -6,11 +6,11 @@ permalink: ai/llm_training/llm_flashattention_and_online_softmax_zh
 
 [[llm-flashattention-and-online-softmax_en|I-B-06 English]] · [[artificial-intelligence/llm-training/index|I-B LLM 训练]] · [[llm-training-overview_zh|I-B-01 LLM 训练总览]]
 
-注意力给每个 token 一行分数，每个其他 token 对应一个分数。**softmax** 把每一行分数变成一组权重，它们都是正数，加起来等于 1。用最简单的做法，这需要把整行，实际上是整张分数表（注意力矩阵），一次全部放进内存。文本一长，这张表就大得吓人。这一篇讲怎么一块一块地算 softmax，只需要记住几个累计的数（**在线 softmax**，online softmax），以及同样的技巧怎样让 **FlashAttention** 按小块（tile）算出完全相同的注意力。底层乘法的精度见 [[llm-tensor-cores-and-mixed-precision_zh|I-B-07 Tensor Core 与混合精度]]。
+注意力给每个 token 算一行分数，这一行里每个其他 token 各对应一个分数。**softmax** 把每一行分数变成一组权重，它们都是正数，加起来等于 1。最简单的做法要把整行分数一次全部放进内存，实际上就是整张分数表（注意力矩阵）。文本一长，这张表就大得吓人。这一篇讲怎么一块一块地算 softmax，只需要记住几个累计的数（**在线 softmax**，online softmax），以及同样的技巧怎样让 **FlashAttention** 按小块（tile）算出完全相同的注意力。底层乘法的精度见 [[llm-tensor-cores-and-mixed-precision_zh|I-B-07 Tensor Core 与混合精度]]。
 
 ## 1. 数值稳定的 softmax
 
-普通的 softmax 是 $p_i=e^{x_i}/\sum_j e^{x_j}$。分数一大，$e^{x}$ 就大到电脑存不下（**溢出**，overflow）。先把每个分数都减去最大的那个分数，答案完全一样，因为多出来的那个因子在分子和分母里抵消了，而且数字能保持得很小：
+普通的 softmax 是 $p_i=e^{x_i}/\sum_j e^{x_j}$。分数一大，$e^{x}$ 就大到电脑存不下（**溢出**，overflow）。办法是先把每个分数都减去最大的那个分数。答案完全不变，因为多出来的因子在分子和分母里抵消了；而且这样数字始终很小：
 
 $$
 p_i=\frac{e^{x_i-m}}{\ell},\qquad m=\max_j x_j,\quad \ell=\sum_j e^{x_j-m}.
@@ -18,7 +18,7 @@ $$
 
 ## 2. 在线 softmax：合并块摘要
 
-把一行分成几块。每一块只记两个数：它最大的分数 $m$，以及它的和 $\ell$（来自上面的公式）。摘要分别是 $(m_A,\ell_A)$ 和 $(m_B,\ell_B)$ 的两块，可以合并成一个摘要。每个和都要按新的、共同的最大值重新缩放：
+把一行分成几块。每一块只记两个数：它最大的分数 $m$，以及它的和 $\ell$（来自上面的公式）。两块的摘要分别是 $(m_A,\ell_A)$ 和 $(m_B,\ell_B)$，它们可以合并成一个摘要。每个和都要按新的、共同的最大值重新缩放：
 
 $$
 m=\max(m_A,m_B),\qquad

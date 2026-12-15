@@ -53,11 +53,11 @@ CNP 用 DSCP 48 / Priority 6、上面的 MTU，以及 GID index 的用法，都�
 | 中间的网络 | 包怎样到达对面？在哪里等？带宽怎样分享？ | Ethernet/IP、查表、QoS、缓冲区、队列、调度器、Leaf-Spine、ECMP |
 | 堵车时的警告和保护 | 网络跟不上时，发送端怎样放慢，内存溢出怎样避免？ | ECN、CNP、DCQCN、PFC、headroom |
 
-这三者互相依赖，但各干各的活：更大的缓冲区不会增加链路容量，PFC 不碰内存，UDP 也不提供 RC 的可靠性。
+这三者互相依赖，但各有分工：更大的缓冲区不会增加链路容量，PFC 不碰内存，UDP 也不提供 RC 的可靠性。
 
 ### 3.2 RoCE：复用 + 适配
 
-InfiniBand（IB）早就提供延迟短、活由硬件干的 RDMA，但它是另一种独立的网络，有自己的网卡、交换机和管理。而数据中心早已在用以太网和 IP，有久经考验的交换机、路由、QoS、ECMP 和运维办法。RoCE 把两者连起来：它 **保留 RDMA 的编程方式和 InfiniBand 投递数据的规则，让它们跑在以太网上**。RoCEv2 再加上 UDP/IP，让流量能在路由式（三层）网络里被路由。程序照旧用同样的软件（`PyTorch → NCCL → RDMA`，或 `MPI → Verbs`）。
+InfiniBand（IB）早就提供延迟短、由硬件完成工作的 RDMA，但它是另一种独立的网络，有自己的网卡、交换机和管理。而数据中心早已在用以太网和 IP，有久经考验的交换机、路由、QoS、ECMP 和运维办法。RoCE 把两者连起来：它 **保留 RDMA 的编程方式和 InfiniBand 投递数据的规则，让它们跑在以太网上**。RoCEv2 再加上 UDP/IP，让流量能在路由式（三层）网络里被路由。程序照旧用同样的软件（`PyTorch → NCCL → RDMA`，或 `MPI → Verbs`）。
 
 > **RoCE = RDMA 的通信方式 + 以太网/IP 网络 + 两者之间一层很薄的适配。**InfiniBand 是为 RDMA 建一张网；RoCE 是把 RDMA 装进你已经有的以太网。
 
@@ -65,13 +65,13 @@ InfiniBand（IB）早就提供延迟短、活由硬件干的 RDMA，但它是另
 
 ### 3.3 完整分层
 
-| 层 | 代表性的对象或机制 | 主要的活 |
+| 层 | 代表性的对象或机制 | 主要工作 |
 |---|---|---|
 | 应用 | MPI、NCCL、UCX、共享存储、数据库 | 组织通信和计算 |
-| 编程接口（API） | `ibv_reg_mr()`、`ibv_create_qp()`、`ibv_post_send()`、`ibv_post_recv()`、`ibv_poll_cq()` | 设置好东西、交出工作、收集“完成”通知 |
+| 编程接口（API） | `ibv_reg_mr()`、`ibv_create_qp()`、`ibv_post_send()`、`ibv_post_recv()`、`ibv_poll_cq()` | 完成设置、提交工作、收集“完成”通知 |
 | RDMA 对象 | PD、MR、QP、CQ、WQE | 保存权限、队列和连接状态 |
 | RDMA 传输 | 以 RC 为例：序号、确认、重发、顺序、每种操作的含义 | 在两端之间执行 RDMA 操作 |
-| RoCEv2 包装 | UDP，目的端口 4791 | 让 RDMA 经过 IP 运送；给挑路用的哈希一些多样性（熵） |
+| RoCEv2 包装 | UDP，目的端口 4791 | 让 RDMA 经过 IP 运送；为选路用的哈希提供多样性（熵） |
 | IP | IPv4/IPv6、DSCP、ECN、路由 | 路由、标出流量类别、标出拥塞 |
 | Ethernet | MAC、可选的 VLAN/PCP、可选的 PFC | 在每条链路上送达，以及逐条链路暂停 |
 | Fabric | Leaf-Spine、ECMP、交换芯片、队列、缓冲区、调度器 | 承载并转发流量；分配网络 |
@@ -94,11 +94,11 @@ flowchart TB
 | 两端的 RDMA 网卡（RNIC）负责 | 网络（交换机）负责 |
 |---|---|
 | RDMA 的含义：QP、MR、key、READ / WRITE / SEND / 原子操作 | 以太网转发和 IP 路由 |
-| 直接读写内存（DMA），本地的和替对面做的 | 给流量分类、缓冲区、队列、轮流 |
-| 连接状态、可靠性、顺序、“完成”通知 | ECN 标记和 PFC 暂停，逐条链路 |
+| 直接读写内存（DMA），包括本地请求和对端发来的请求 | 流量分类、缓冲区、队列和调度 |
+| 连接状态、可靠性、顺序、“完成”通知 | ECN 标记，以及逐条链路的 PFC 暂停 |
 | 应对拥塞：发 CNP、放慢 | 在 Leaf-Spine 布局上用好几条路（ECMP） |
 
-转发 RoCEv2 的交换机不需要知道一个内存地址是否有效、`rkey` 对不对，也不需要知道一个包属于 READ 还是 WRITE。**网络继续做网络擅长的事；RNIC 做 RDMA 特有的活。**
+转发 RoCEv2 的交换机不需要知道一个内存地址是否有效、`rkey` 对不对，也不需要知道一个包属于 READ 还是 WRITE。**网络继续做网络擅长的事；RNIC 负责 RDMA 特有的工作。**
 
 ### 3.5 一页纸上的完整路径
 
@@ -117,7 +117,7 @@ Server A 用一个可靠连接（一个 RC queue pair），把自己内存里的
 | 1. 准备内存 | A 和 B：程序、驱动 | B 注册一块别人可以写的 memory region（MR）；A 注册它要发出数据的那块内存 | [[rdma-programming-model_zh#3. 内存注册与访问权限\|IV-L-03 编程模型 §3]] |
 | 2. 建立连接 | 两边的程序；RDMA_CM 或它们自己的通道 | 创建 PD、CQ 和 QP；让 RC QP 准备好发送；交换 B 的内存地址、长度和 `rkey`（它的访问钥匙） | [[rdma-programming-model_zh#6. QP 与连接建立\|IV-L-03 编程模型 §6]] |
 | 3. 交出 WRITE | A 的程序 | 调用 `ibv_post_send()`，带上本地 SGE、操作码 `IBV_WR_RDMA_WRITE`、远端地址、长度和 `rkey` | [[rdma-programming-model_zh#4. 操作类型\|IV-L-03 编程模型 §4]] |
-| 4. 进入发送队列 | verbs 库、A 的 RNIC | 请求变成发送队列里的一个 WQE；“门铃”（doorbell）告诉 RNIC 有新活了 | [[rdma-programming-model_zh#2. 核心对象\|IV-L-03 编程模型 §2]] |
+| 4. 进入发送队列 | verbs 库、A 的 RNIC | 请求变成发送队列里的一个 WQE；“门铃”（doorbell）告诉 RNIC 有新工作了 | [[rdma-programming-model_zh#2. 核心对象\|IV-L-03 编程模型 §2]] |
 | 5. 读本地数据 | A 的 RNIC | 直接从 A 的内存读数据（DMA）；CPU 不复制它 | [[rdma-programming-model_zh#1. RDMA 为什么能降低 CPU 开销\|IV-L-03 编程模型 §1]] |
 | 6. 生成包 | A 的 RNIC | 生成 InfiniBand 头（BTH 带 QP 和包序号，RETH 带地址、`rkey` 和长度），并按路径 MTU 切开消息 | [[roce-protocol-and-packet-format_zh#5. RoCEv2：逐字段看数据包\|IV-L-04 协议 §5]] |
 | 7. RoCEv2 包装 | A 的 RNIC | 加上 UDP（目的端口 4791）、IP（DSCP 26 + ECT）和 Ethernet 头 | [[roce-protocol-and-packet-format_zh#5. RoCEv2：逐字段看数据包\|IV-L-04 协议 §5]] |
@@ -128,9 +128,9 @@ Server A 用一个可靠连接（一个 RC queue pair），把自己内存里的
 | 12. 如果内存不够了：暂停 | 堵住的那台交换机 | 如果开了 PFC 且到了 XOFF，它就暂停来路链路上的 Priority 3；headroom 接住已经在路上的字节 | [[roce-congestion-control_zh#9. PFC：逐跳、按优先级的流控\|IV-L-05 拥塞控制 §9]] |
 | 13. 接收 | B 的 RNIC | 去掉 Ethernet / IP / UDP，找到目的 QP，检查包的顺序 | [[roce-protocol-and-packet-format_zh#5. RoCEv2：逐字段看数据包\|IV-L-04 协议 §5]] |
 | 14. 检查并写入 | B 的 RNIC | 检查 MR、`rkey`、权限和地址范围，然后把数据直接写进 B 的内存（DMA）；RC 发一个确认 | [[rdma-programming-model_zh#3. 内存注册与访问权限\|IV-L-03 编程模型 §3]] |
-| 15. 完成 | A 的 RNIC 和程序；B 的程序逻辑 | 如果 A 要了，它会收到一条“完成”通知；普通 WRITE 不给 B 的程序任何通知，所以两边程序得约好另一种办法告诉 B | [[rdma-programming-model_zh#7. 完成语义：操作何时算完成\|IV-L-03 编程模型 §7]] |
+| 15. 完成 | A 的 RNIC 和程序；B 的程序逻辑 | 如果 A 要求了通知，它会收到一条“完成”通知；普通 WRITE 不给 B 的程序任何通知，所以两边程序得另外约定办法告诉 B | [[rdma-programming-model_zh#7. 完成语义：操作何时算完成\|IV-L-03 编程模型 §7]] |
 
-第 3 步的请求读起来是这样的：
+第 3 步的请求内容如下：
 
 ```text
 Opcode         = RDMA_WRITE
@@ -187,7 +187,7 @@ sequenceDiagram
     Note over NB,MemB: 普通 WRITE 不会给 B 的应用产生完成记录
 ```
 
-确认和 CNP 的先后顺序只是一个例子；它们干的是不同的活，时间先后取决于设备。
+确认和 CNP 的先后顺序只是一个例子；它们的作用不同，时间先后取决于设备。
 
 ## 5. 记忆方式
 
@@ -234,13 +234,13 @@ sequenceDiagram
 | IB / IBTA | InfiniBand / InfiniBand Trade Association | 为 RDMA 设计的网络 / 制定其规范的组织 | [[roce-protocol-and-packet-format_zh\|IV-L-04 协议]] |
 | iWARP | Internet Wide Area RDMA Protocol | 基于 TCP/IP 的 RDMA | [[roce-protocol-and-packet-format_zh\|IV-L-04 协议]] |
 | HCA / RNIC | Host Channel Adapter / RDMA-capable NIC | 执行 RDMA 的网卡（IB / Ethernet 中的叫法） | [[rdma-programming-model_zh\|IV-L-03 编程模型]] |
-| Verbs | — | 用来设置东西、执行操作的 RDMA 编程接口（libibverbs） | [[rdma-programming-model_zh\|IV-L-03 编程模型]] |
+| Verbs | — | 用来完成设置、执行操作的 RDMA 编程接口（libibverbs） | [[rdma-programming-model_zh\|IV-L-03 编程模型]] |
 | DMA | Direct Memory Access | 设备自己读写电脑的内存 | [[rdma-programming-model_zh\|IV-L-03 编程模型]] |
 | PD / MR | Protection Domain / Memory Region | 一组资源 / 带访问权限的已注册内存 | [[rdma-programming-model_zh\|IV-L-03 编程模型]] |
 | lkey / rkey | Local key / Remote key | 在本地 / 从对面使用一个 MR 的访问钥匙 | [[rdma-programming-model_zh\|IV-L-03 编程模型]] |
 | QP / SQ / RQ | Queue Pair / Send Queue / Receive Queue | 连接的一端，以及它的两个工作队列 | [[rdma-programming-model_zh\|IV-L-03 编程模型]] |
 | WR / WQE / SGE | Work Request / Work Queue Element / Scatter-Gather Element | 一个请求、它在网卡里的版本、一段本地内存 | [[rdma-programming-model_zh\|IV-L-03 编程模型]] |
-| CQ / CQE / WC | Completion Queue / Completion Queue Entry / Work Completion | “完成”通知落脚的地方 / 一条通知 / 程序看到它的样子 | [[rdma-programming-model_zh\|IV-L-03 编程模型]] |
+| CQ / CQE / WC | Completion Queue / Completion Queue Entry / Work Completion | 存放“完成”通知的队列 / 一条通知 / 程序读到的通知内容 | [[rdma-programming-model_zh\|IV-L-03 编程模型]] |
 | RC / UC / UD | Reliable Connected / Unreliable Connected / Unreliable Datagram | queue pair 连接的几种类型 | [[rdma-programming-model_zh\|IV-L-03 编程模型]] |
 | RDMA_CM | RDMA Communication Manager | 按 IP 地址建立 RDMA 连接的库（librdmacm） | [[rdma-programming-model_zh\|IV-L-03 编程模型]] |
 | ODP | On-Demand Paging | 注册内存时不必先把每一页都钉在原地 | [[rdma-programming-model_zh\|IV-L-03 编程模型]] |

@@ -20,7 +20,7 @@ permalink: notes/linux_handbook/c_posix_threads_zh
 | `pthread_exit()` | 结束调用它的那个线程 |
 | `pthread_self()` | 拿到自己的线程 ID |
 | `pthread_cancel()` | **请**一个线程停下。它只会在某些安全的地方（取消点）停下 |
-| `pthread_setcancelstate()` / `pthread_setcanceltype()` | 允许或禁止取消；只在安全的地方停，或者随时停（“异步”，很少是安全的） |
+| `pthread_setcancelstate()` / `pthread_setcanceltype()` | 前者允许或禁止取消；后者选择只在安全的地方停，还是随时都能停（“异步”，很少是安全的） |
 
 协调线程时该用哪种工具：
 

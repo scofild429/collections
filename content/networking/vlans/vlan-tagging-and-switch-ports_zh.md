@@ -6,7 +6,7 @@ permalink: vlan/vlan_tagging_and_switch_ports_zh
 
 [[vlan-tagging-and-switch-ports_en|IV-G-03 English]] · [[networking/vlans/index|IV-G VLAN]]
 
-VLAN 是一个独立的本地网络（第 2 层），和其他 VLAN 共用交换机硬件。帧在交换机之间走的时候，一个小标签，也就是 **802.1Q 标签**（tag），说明它属于哪个 VLAN。这一篇讲这个标签放在哪里、交换机怎样把每个 VLAN 的帧分开、为什么直接通信既要同一个 VLAN *又* 要同一个子网、为什么标签在每根线上可以不一样，以及交换机哪些是被告知的、哪些是自己摸清的。Linux 主机怎样加入 VLAN，见 [[netplan-vlan-interface_zh|IV-G-05 Netplan VLAN 接口]]；怎样测试两台主机是否在同一个 VLAN，见[[connecting-two-subnets_zh#2. 测试两个子网是否共享二层|IV-G-04 连接两个子网第 2 节]]。一般概念（VLAN 是什么、它和子网有什么不同、VLAN 之间的流量怎样路由）见 [[vlans-and-inter-vlan-routing_zh|IV-G-01 VLAN 与 VLAN 间路由]]。
+VLAN 是一个独立的本地网络（第 2 层），和其他 VLAN 共用交换机硬件。帧在交换机之间走的时候，一个小标签，也就是 **802.1Q 标签**（tag），说明它属于哪个 VLAN。这一篇讲这个标签放在哪里、交换机怎样把每个 VLAN 的帧分开、为什么直接通信既要同一个 VLAN *又* 要同一个子网、为什么标签在每根线上可以不一样，以及交换机的哪些信息是管理员设置的、哪些是自己学到的。Linux 主机怎样加入 VLAN，见 [[netplan-vlan-interface_zh|IV-G-05 Netplan VLAN 接口]]；怎样测试两台主机是否在同一个 VLAN，见[[connecting-two-subnets_zh#2. 测试两个子网是否共享二层|IV-G-04 连接两个子网第 2 节]]。一般概念（VLAN 是什么、它和子网有什么不同、VLAN 之间的流量怎样路由）见 [[vlans-and-inter-vlan-routing_zh|IV-G-01 VLAN 与 VLAN 间路由]]。
 
 ## 1. 标签位于以太网帧中
 
@@ -22,7 +22,7 @@ Tagged:    | Dst MAC (6) | Src MAC (6) | 0x8100 (2) | PCP 3b · DEI 1b · VID 12
 |---|---|---|
 | TPID `0x8100` | 16 位 | 说明“这个帧带着 802.1Q 标签” |
 | **PCP** | 3 位 | 优先级（QoS） |
-| **DEI** | 1 位 | 标出发生交通堵塞时可以先丢的帧 |
+| **DEI** | 1 位 | 标出发生拥塞时可以优先丢弃的帧 |
 | **VID** | 12 位 | VLAN 编号：1 到 4094（0 和 4095 保留）。3032 在范围内 |
 
 - **交换机** 读标签和 MAC。**电脑和路由器** 读 IP 地址。
@@ -41,9 +41,9 @@ VLAN   MAC                 Port
 30     aa:bb:cc:00:00:09   port 7
 ```
 
-对每个进来的帧，交换机：
+对每个进来的帧，交换机会：
 
-1. 弄清 VLAN。在 **接入端口**（access，接一台普通设备的插口）上，就是这个端口自己的 VLAN。在 **干道**（trunk，一根承载好几个 VLAN 的线，通常连在交换机之间）上，看标签；帧不带标签时，归入 **本征 VLAN**（native VLAN）。
+1. 确定它属于哪个 VLAN。在 **接入端口**（access，接一台普通设备的插口）上，就是这个端口自己的 VLAN。在 **干道**（trunk，一根承载好几个 VLAN 的线，通常连在交换机之间）上，看标签；帧不带标签时，归入 **本征 VLAN**（native VLAN）。
 2. **只在这个 VLAN 的表里** 查目的 MAC，并且只把帧发给这个 VLAN 的端口。
 3. 广播（ARP、DHCP Discover）**只在这个 VLAN 里** 复制。
 
@@ -93,7 +93,7 @@ flowchart LR
 
 ## 6. 交换机如何学习 MAC 地址
 
-交换机 **自己** 摸清的是 MAC 地址，规则见[[ethernet-switching-and-mac-tables_zh#1. 学习：源 MAC 对应端口|IV-C-04 以太网交换第 1 节]]。跨过两台交换机和一条 trunk，node01 和 server 1 的第一次接触是这样的：
+交换机 **自己** 学到的是 MAC 地址，规则见[[ethernet-switching-and-mac-tables_zh#1. 学习：源 MAC 对应端口|IV-C-04 以太网交换第 1 节]]。跨过两台交换机和一条 trunk，node01 和 server 1 的第一次接触是这样的：
 
 1. node01 不知道 server 1 的 MAC，于是从 `vlan3032` 发出一个 ARP 广播，贴着 3032 标签。
 2. 交换机 2 把它复制到自己所有 VLAN 3032 端口，包括通往交换机 1 的那根线（**上联**，uplink），并记下“node01 的 MAC：VLAN 3032，在这个端口后面”。

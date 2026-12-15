@@ -6,7 +6,7 @@ permalink: ai/reinforcement_learning/rl_policy_gradient_and_actor_critic_zh
 
 [[rl-policy-gradient-and-actor-critic_en|I-A-04 English]] · [[artificial-intelligence/reinforcement-learning/index|I-A 强化学习]]
 
-前面的方法都是先学价值，再挑看起来最好的动作。**策略梯度**（policy gradient）方法跳过这一步。策略 $\pi_\theta$ 是一个带可调数字 $\theta$ 的函数（比如一个神经网络），这些方法直接朝着让期望回报变大的方向调这些数字。这一篇讲到底在最大化什么，精确的梯度以及它是怎么从整条运行的概率推出来的，带基线的 REINFORCE 方法，以及 **actor-critic** 方法，它们还会学一个价值估计，让更新的噪声更小。价值函数和优势的定义见 [[rl-mdp-and-bellman-equations_zh#3. 价值函数与优势|I-A-01 价值函数与优势]]。用这些方法微调语言模型，见 [[llm-rl-fine-tuning-with-ppo_zh|I-B-08 用 PPO 对 LLM 做强化学习微调]]。
+前面的方法都是先学价值，再挑看起来最好的动作。**策略梯度**（policy gradient）方法跳过这一步。策略 $\pi_\theta$ 是一个带可调数字 $\theta$ 的函数（比如一个神经网络），这些方法直接朝着让期望回报变大的方向调这些数字。这一篇依次讲：到底在最大化什么；精确的梯度是什么，又怎样从整条运行的概率推出来；带基线的 REINFORCE 方法；最后是 **actor-critic** 方法，它还会学一个价值估计，让更新的噪声更小。价值函数和优势的定义见 [[rl-mdp-and-bellman-equations_zh#3. 价值函数与优势|I-A-01 价值函数与优势]]。用这些方法微调语言模型，见 [[llm-rl-fine-tuning-with-ppo_zh|I-B-08 用 PPO 对 LLM 做强化学习微调]]。
 
 ## 1. 折扣目标与平均奖励目标
 
@@ -17,14 +17,14 @@ J(\theta)=\mathbb E_{S_0\sim\rho_0}[V^{\pi_\theta}(S_0)]
 =\mathbb E_{\pi_\theta}\left[\sum_{t\ge0}\gamma^tR_{t+1}\right].
 $$
 
-这是按从哪里开始来加权的折扣价值。它不一定是长期下来每一步的平均奖励。对于永不结束的任务，那个长期平均是另一个目标。如果这个过程最终会稳定成一种固定的访问状态的模式（一个 **遍历性**，ergodicity，假设），它就是
+这是按起始状态加权的折扣价值。它不一定是长期下来每一步的平均奖励。对于永不结束的任务，那个长期平均是另一个目标。假设这个过程最终会稳定下来，按固定的比例访问各个状态（**遍历性**假设，ergodicity），这个长期平均就是
 
 $$
 \bar r_\pi=\sum_s d_\pi(s)r_\pi(s)
 =\lim_{T\to\infty}\frac1T\mathbb E_\pi\left[\sum_{t=0}^{T-1}R_{t+1}\right].
 $$
 
-平均奖励目标下的策略梯度结论，用的是它们自己那一种价值（差分价值函数，differential value function）。不要悄悄换成折扣的 $Q^\pi$。
+平均奖励目标的策略梯度结论，用的是它自己的一种价值（差分价值函数，differential value function）。不要悄悄换成折扣的 $Q^\pi$。
 
 ## 2. 占用测度与精确梯度
 
@@ -34,7 +34,7 @@ $$
 \eta_\pi(s)=\sum_{t\ge0}\gamma^t\Pr_\pi(S_t=s\mid S_0\sim\rho_0).
 $$
 
-则
+于是
 
 $$
 \nabla_\theta J=\sum_s\eta_\pi(s)\sum_a\nabla_\theta\pi_\theta(a\mid s)Q^\pi(s,a).
@@ -104,7 +104,7 @@ $$
 
 ### 3.3 REINFORCE 更新
 
-合起来，基于一个完整回合的估计，以及更新，是
+合起来，用一个完整回合得到的估计和更新是：
 
 $$
 \hat g=\sum_{t=0}^{T-1}\gamma^t\nabla_\theta\log\pi_\theta(A_t\mid S_t)[G_t-b(S_t)],
@@ -122,7 +122,7 @@ $$
 
 当 $\beta_t>0$ 时，这一步让这个动作更可能被选；$\beta_t<0$ 时则更不可能。除以 $\pi_\theta(A_t\mid S_t)$，补偿了每个动作被选中的频率。常见的动作得到很多次小推动，罕见的动作得到几次大推动，所以没有哪个动作只因为常被选中就占便宜。
 
-所以正的优势会把这个动作往上推一点，负的往下推一点，至少在步子足够小时是这样。这对更大的步子、对总奖励是否上升、对共用同一组参数的其他状态会发生什么，都不作保证。
+所以正的优势会把这个动作往上推一点，负的往下推一点，至少在步子足够小时是这样。但对于更大的步子、总奖励是否上升、共用同一组参数的其他状态会怎样，这些都没有保证。
 
 ## 4. Actor-critic
 
@@ -155,9 +155,9 @@ $$
 \mathbb E[R_{t+1}+\gamma V^\pi(S_{t+1})\mid S_t=s,A_t=a]-V^\pi(s)=Q^\pi(s,a)-V^\pi(s)=A^\pi(s,a).
 $$
 
-所以 actor 可以用 critic 的一步 TD 误差，代替第 3.2 节的 $G_t-b(S_t)$。这是同样的优势权重，但走一步就能拿到，不用等回合结束。只是大致准确的 critic 会带来一些误差。
+所以 actor 可以用 critic 的一步 TD 误差，代替第 3.2 节的 $G_t-b(S_t)$。这是同样的优势权重，但走一步就能拿到，不用等回合结束。不过 critic 只是大致准确，会带来一些误差。
 
-基本的 actor 更新和 $\delta_t\nabla_\theta\log\pi_\theta(A_t\mid S_t)$ 成正比，critic 则用 $w\leftarrow w+\alpha_w\delta_t\nabla_wV_w(S_t)$ 更新。你所选的目标需要什么样的时间折扣或占用权重，都要加上。回合结束后的价值为零。
+基本的 actor 更新和 $\delta_t\nabla_\theta\log\pi_\theta(A_t\mid S_t)$ 成正比，critic 则用 $w\leftarrow w+\alpha_w\delta_t\nabla_wV_w(S_t)$ 更新。如果你所选的目标需要时间折扣或占用权重，也要加上。回合结束后的价值为零。
 
 ## 5. 异策略 actor-critic
 

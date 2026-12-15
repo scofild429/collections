@@ -6,7 +6,7 @@ permalink: notes/hpc/hpc_storage_devices_hdd_ssd_nvme_zh
 
 [[hpc-storage-devices-hdd-ssd-nvme_en|II-A-07 English]] · [[computing/hpc/index|II-A HPC]] · [[hpc-overview_zh|II-A-01 HPC 总览]]
 
-不管多大的存储系统，都是用一块块单独的硬盘搭起来的。这一篇比较各种硬盘有多快，并解释为什么 NVMe 硬盘比 SATA 硬盘快的程度，远不止它更快的连接所能解释的。很多块硬盘和服务器是怎么组合成一个共享文件系统的，见 [[hpc-parallel-file-systems_zh|II-A-08 并行文件系统]]。
+不管多大的存储系统，都是用一块块单独的硬盘搭起来的。这一篇比较各种硬盘有多快，并解释 NVMe 硬盘为什么比 SATA 硬盘快那么多：原因远不止连接更快。很多块硬盘和服务器是怎么组合成一个共享文件系统的，见 [[hpc-parallel-file-systems_zh|II-A-08 并行文件系统]]。
 
 ## 1. 介质与接口
 

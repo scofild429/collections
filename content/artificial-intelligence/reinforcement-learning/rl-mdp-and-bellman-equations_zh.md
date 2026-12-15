@@ -6,7 +6,7 @@ permalink: ai/reinforcement_learning/rl_mdp_and_bellman_equations_zh
 
 [[rl-mdp-and-bellman-equations_en|I-A-01 English]] · [[artificial-intelligence/reinforcement-learning/index|I-A 强化学习]]
 
-**强化学习**（reinforcement learning，RL）讲的是通过反复试错来学习。一个 **智能体**（agent，比如机器人、玩游戏的人、一个程序）看看自己所处的情况（**状态**，state），挑一个 **动作**（action），然后得到一个分数（**奖励**，reward）。时间长了，它应该学会哪些动作划算。这一篇建立基本的说法：马尔可夫决策过程（Markov decision process，MDP）、**回报**（return，总奖励）、价值函数，以及后面所有方法要求解或近似的贝尔曼方程（Bellman equation）。它也一步一步地说明每个方程是怎么从定义推出来的。为了好读，公式用可数的状态和动作；如果是连续的，就把求和换成积分。在你知道世界怎么运作时如何求解这些方程，见 [[rl-dynamic-programming_zh|I-A-02 动态规划]]；从经验中学出它们，见 [[rl-monte-carlo-and-temporal-difference_zh|I-A-03 蒙特卡洛与时序差分学习]]。
+**强化学习**（reinforcement learning，RL）讲的是通过反复试错来学习。一个 **智能体**（agent，比如机器人、玩游戏的人、一个程序）看看自己所处的情况（**状态**，state），挑一个 **动作**（action），然后得到一个分数（**奖励**，reward）。时间长了，它应该学会哪些动作划算。这一篇介绍基本概念：马尔可夫决策过程（Markov decision process，MDP）、**回报**（return，总奖励）、价值函数，以及后面所有方法要求解或近似的贝尔曼方程（Bellman equation）。它也一步一步地说明每个方程是怎么从定义推出来的。为了好读，公式用可数的状态和动作；如果是连续的，就把求和换成积分。知道世界怎么运作时，怎样求解这些方程见 [[rl-dynamic-programming_zh|I-A-02 动态规划]]；怎样从经验中学出它们见 [[rl-monte-carlo-and-temporal-difference_zh|I-A-03 蒙特卡洛与时序差分学习]]。
 
 ## 1. 马尔可夫决策过程
 
@@ -32,7 +32,7 @@ $$
 
 ## 2. 回合与回报
 
-一个 **回合**（episode）是完整的一次运行，比如一局游戏。一个有限的回合有 $T$ 个动作，以及序列（**轨迹**，trajectory）$(S_0,A_0,R_1,\ldots,S_{T-1},A_{T-1},R_T,S_T)$。从时刻 $t$ 起的 **回报**，是之后还会来的所有奖励，每个奖励每晚来一步，就乘一次 $\gamma$：
+一个 **回合**（episode）是完整的一次运行，比如一局游戏。一个有限的回合包含 $T$ 个动作，可以写成一条序列（**轨迹**，trajectory）$(S_0,A_0,R_1,\ldots,S_{T-1},A_{T-1},R_T,S_T)$。从时刻 $t$ 起的 **回报**，是之后还会来的所有奖励，每个奖励每晚来一步，就乘一次 $\gamma$：
 
 $$
 G_t=\sum_{k=0}^{T-t-1}\gamma^kR_{t+k+1}.
@@ -109,7 +109,7 @@ $$
 
 ### 4.2 矩阵形式
 
-当状态只有有限多个时，可以用向量和矩阵把所有状态的方程一次写出来。把策略从每个状态出发的一步期望奖励，以及它从每个状态走到每个其他状态的概率表（**转移矩阵**，transition matrix）写成
+当状态只有有限多个时，可以用向量和矩阵把所有状态的方程一次写出来。把策略在每个状态的一步期望奖励记为 $r_\pi$，把它从每个状态走到每个其他状态的概率表（**转移矩阵**，transition matrix）记为 $P_\pi$：
 
 $$
 r_\pi(s)=\sum_a\pi(a\mid s)\sum_{s',r}p(s',r\mid s,a)\,r,\qquad

@@ -54,7 +54,7 @@ RDMA（**Remote Direct Memory Access，远程直接内存访问**）让 RNIC 直
 - 报告工作何时完成；
 - 应对拥塞：发送和处理 CNP、控制发送的快慢。
 
-RDMA 少占 CPU，很大程度上就来自这里：每个包的活由 RNIC 来干，而不是由电脑的 CPU 来干。一块快的以太网网卡，不会自动变成一块具备工作所需 RDMA 功能的 RNIC。
+RDMA 少占 CPU，很大程度上就来自这里：每个包的处理由 RNIC 完成，而不是由电脑的 CPU 完成。一块速度快的以太网网卡，并不自动具备 RDMA 所需的功能。
 
 ## 2. 核心对象
 
@@ -63,17 +63,17 @@ RDMA 少占 CPU，很大程度上就来自这里：每个包的活由 RNIC 来�
 | RNIC | RDMA-capable Network Interface Card | 做 DMA、保存连接状态、生成包、遵守投递规则、报告“完成”并应对拥塞 |
 | PD | Protection Domain | 把 QP、MR 等资源归成一组；它们只能在同一个 PD 里一起用，就像只有同一栋楼的钥匙才能开的几个房间 |
 | MR | Memory Region | 向 RNIC 注册过的一块内存，带有地址范围和访问权限 |
-| `lkey` | Local Key | 本地请求（它的 SGE）指向一个 MR 时，用来点名这个 MR |
+| `lkey` | Local Key | 本地请求（它的 SGE）指向一个 MR 时，用来指明这个 MR |
 | `rkey` | Remote Key | 让另一端能使用一个 MR；和地址范围、权限一起检查 |
 | QP | Queue Pair | 连接的一端；通常是一个发送队列加一个接收队列 |
 | SQ / RQ | Send Queue / Receive Queue | SQ 接收 SEND、READ、WRITE 和原子操作请求；RQ 放着为进来的消息预留的内存 |
-| WR | Work Request | 程序交出去的东西：操作、本地内存、远端地址、长度、key |
+| WR | Work Request | 程序提交的请求：操作、本地内存、远端地址、长度、key |
 | WQE | Work Queue Element | WR 在队列里的网卡自用版本；格式由网卡和它的驱动决定 |
 | SGE | Scatter/Gather Element | 一段本地内存：地址、长度、`lkey` |
 | CQ | Completion Queue | 收集“完成”通知；可以为一个或多个 QP 的队列服务 |
 | CQE / WC | Completion Queue Entry / Work Completion | 网卡的“完成”记录，以及程序通过 verbs 读到的内容，包括成没成功 |
 
-这里的“队列”指的是一份 **要做的活** 的清单（SQ、RQ），或者一份 **“完成”通知** 的清单（CQ）。它和交换机里的包队列毫无关系。
+这里的“队列”指的是一份 **待做工作** 的清单（SQ、RQ），或者一份 **“完成”通知** 的清单（CQ）。它和交换机里的包队列毫无关系。
 
 ```text
 应用创建 PD
@@ -87,7 +87,7 @@ RDMA 少占 CPU，很大程度上就来自这里：每个包的活由 RNIC 来�
                               应用轮询 CQ 或等待事件
 ```
 
-PD、key 和接收请求的更多定义： [NVIDIA RDMA Aware Networks Programming Guide](https://networking-docs.nvidia.com/doca/archive/3-5-0/rdma-aware-networks-programming-guide)。
+PD、key 和接收请求的更多定义，见 [NVIDIA RDMA Aware Networks Programming Guide](https://networking-docs.nvidia.com/doca/archive/3-5-0/rdma-aware-networks-programming-guide)。
 
 ## 3. 内存注册与访问权限
 
@@ -107,7 +107,7 @@ ibv_reg_mr(pd, address, length, access_flags);
 两点提醒：
 
 - `rkey` 是一个访问号码，不是加密密钥。它代替不了可信的连接建立过程，也代替不了程序自己的权限检查。
-- 一个还没完成的操作可能还会碰某块内存时，不要释放它、注销它，也不要把它挪作他用。
+- 如果一个还没完成的操作可能还会访问某块内存，就不要释放它、注销它，也不要把它挪作他用。
 
 参考：[`ibv_reg_mr`](https://man7.org/linux/man-pages/man3/ibv_reg_mr.3.html)。
 
@@ -131,9 +131,9 @@ ibv_reg_mr(pd, address, length, access_flags);
 |---|---|---|---|
 | RC — Reliable Connected | 一个 QP 只和另一端的一个 QP 通信 | 确认、重发、按顺序送达；出错会报告 | SEND、WRITE、READ、原子操作 |
 | UC — Unreliable Connected | 一对一 | 不确认、不重发；丢一个包就丢了整条消息 | SEND、WRITE |
-| UD — Unreliable Datagram | 一个 QP 可以和许多个通信 | 不确认；每条消息必须装进一个包 | 只有 SEND |
+| UD — Unreliable Datagram | 一个 QP 可以和许多个 QP 通信 | 不确认；每条消息必须装进一个包 | 只有 SEND |
 
-还有别的类型（比如 XRC，或 NVIDIA 的 Dynamically Connected）。这些笔记默认用 RC。可靠性来自 RC 本身，不是所有 RDMA 流量都有。
+还有别的类型（比如 XRC，或 NVIDIA 的 Dynamically Connected）。这些笔记默认用 RC。可靠性来自 RC 这种类型本身，并不是所有 RDMA 流量都有。
 
 ## 6. QP 与连接建立
 
@@ -189,7 +189,7 @@ ibv_poll_cq                             获取完成记录并检查状态
 
 ## 8. RNR：接收端未就绪
 
-SEND 或 WRITE WITH IMMEDIATE 需要另一端已经有一个接收请求在等着。如果没有，另一端就回一个 **RNR（Receiver Not Ready）**“不行”；发送方停一下再试，RNR 重试次数用完后，操作失败。RNR 表示接收程序预留的接收位置不够，就像一个塞满了的信箱。它不是 PFC，加大交换机缓冲区也解决不了。程序必须提前交出接收请求，并不断补充。
+SEND 或 WRITE WITH IMMEDIATE 需要另一端已经有一个接收请求在等着。如果没有，另一端就回复一个 **RNR（Receiver Not Ready）**，表示还没准备好；发送方停一下再试，RNR 重试次数用完后，操作失败。RNR 表示接收程序预留的接收位置不够，就像一个塞满了的信箱。它不是 PFC，加大交换机缓冲区也解决不了。程序必须提前交出接收请求，并不断补充。
 
 ## 9. GPUDirect RDMA
 
@@ -200,7 +200,7 @@ SEND 或 WRITE WITH IMMEDIATE 需要另一端已经有一个接收请求在等�
 GPUDirect RDMA：  GPU Memory ↔ RNIC ↔ Network
 ```
 
-这条直接的路能不能走通，取决于 GPU、RNIC、驱动、内存怎样注册，以及机器里面各块卡怎样连接（PCIe 布局）。一次传输完成，也不代表 GPU 已经看到新数据，或者已经干完了它的活；这些仍然要好好保持同步。参考：[NVIDIA GPUDirect RDMA](https://docs.nvidia.com/cuda/gpudirect-rdma/)。
+这条直接的路能不能走通，取决于 GPU、RNIC、驱动、内存怎样注册，以及机器里面各块卡怎样连接（PCIe 布局）。一次传输完成，也不代表 GPU 已经看到新数据，或者已经完成了它的计算；这些仍然要好好保持同步。参考：[NVIDIA GPUDirect RDMA](https://docs.nvidia.com/cuda/gpudirect-rdma/)。
 
 ## 10. 端点瓶颈：交换机不是唯一的瓶颈
 
@@ -218,8 +218,8 @@ GPUDirect RDMA：  GPU Memory ↔ RNIC ↔ Network
 
 | 常见的误解 | 实际是怎样 |
 |---|---|
-| “绕过内核就是没有内核、也没有 CPU” | 它只是每次操作跳过内核；设置、控制和程序自己的活都还在 |
-| “RDMA 的队列就是交换机的队列” | SQ 和 RQ 放的是活，CQ 放的是“完成”通知；交换机的队列放的是包 |
+| “绕过内核就是没有内核、也没有 CPU” | 它只是每次操作跳过内核；设置、控制和程序自己的工作都还在 |
+| “RDMA 的队列就是交换机的队列” | SQ 和 RQ 放的是待做的工作，CQ 放的是“完成”通知；交换机的队列放的是包 |
 | “普通 WRITE 会给两边程序都发一条‘完成’通知” | 接收端一条都收不到；必须用 WRITE WITH IMMEDIATE、SEND 或程序自己的消息告诉它 |
 | “交出了 WR，传输就完成了” | 交出只是把请求排进队列；要检查“完成”通知，以及它成没成功 |
 | “`rkey` 是一把秘密钥匙” | 它是一个访问号码，和范围、权限一起检查；它不是加密 |

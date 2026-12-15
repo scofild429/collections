@@ -6,7 +6,7 @@ permalink: notes/kubernetes_and_docker/k8s_scheduling_and_node_placement_zh
 
 [[k8s-scheduling-and-node-placement_en|III-C-08 English]] · [[infrastructure/kubernetes/index|III-C Kubernetes]] · [[kubernetes-and-docker-overview_zh|III-C-01 Kubernetes 与 Docker 总览]]
 
-平常，**调度器**（scheduler）会自己给每个 Pod 挑一台机器（**节点**，node）。这一篇讲怎样左右这个选择：直接点名节点、静态 Pod、`nodeSelector`、节点亲和性，以及污点与容忍。它们都靠节点的 **标签**，标签见 [[k8s-labels-selectors-and-annotations_zh|III-C-03 标签、选择器与注解]]。资源请求也会限制 Pod 能放到哪里（[[k8s-resources-and-autoscaling_zh#1. requests 与 limits|III-C-09 资源 §1]]）。
+平常，**调度器**（scheduler）会自己给每个 Pod 挑一台机器（**节点**，node）。这一篇讲怎样影响这个选择：直接点名节点、静态 Pod、`nodeSelector`、节点亲和性，以及污点与容忍。它们都靠节点的 **标签**，标签见 [[k8s-labels-selectors-and-annotations_zh|III-C-03 标签、选择器与注解]]。资源请求也会限制 Pod 能放到哪里（[[k8s-resources-and-autoscaling_zh#1. requests 与 limits|III-C-09 资源 §1]]）。
 
 ## 1. 选择机制
 
@@ -16,7 +16,7 @@ permalink: notes/kubernetes_and_docker/k8s_scheduling_and_node_placement_zh
 | `nodeSelector` | 必须满足：节点要有所有这些标签（第 4 节） |
 | 必需的节点亲和性 | 必须满足，标签规则更灵活（第 5 节） |
 | 首选的节点亲和性 | 在合适的节点之间，按权重表达“最好能这样”（第 5 节） |
-| 污点与容忍 | 节点可以把 Pod 挡在外面；Pod 可以表示它接受（第 6 节） |
+| 污点与容忍 | 节点可以把 Pod 挡在外面；Pod 可以声明自己能接受（第 6 节） |
 
 ```mermaid
 flowchart TD
@@ -85,7 +85,7 @@ spec:
           image: nginx:alpine
 ```
 
-一个节点必须符合 `nodeSelector` 的每一条。标签对上了，也抵不过空间不够（CPU、内存）或者污点。
+一个节点必须符合 `nodeSelector` 的每一条。即使标签对上了，如果空间不够（CPU、内存）或者有污点，Pod 仍然放不上去。
 
 ### 4.1 让 Pod 跑在正确的 CPU 架构上
 
@@ -110,7 +110,7 @@ spec:
 
 ## 5. 节点亲和性
 
-Pod 定义的一部分；对 Pod 放在 `spec` 下，对 Deployment 放在 `spec.template.spec` 下：
+下面是 Pod 定义的一部分。单独的 Pod 把它放在 `spec` 下，Deployment 放在 `spec.template.spec` 下：
 
 ```yaml
 affinity:
@@ -142,7 +142,7 @@ affinity:
 | 多个必需的 `nodeSelectorTerms` | 满足任何一个就行（**或**，OR） |
 | 同时设置 `nodeSelector` 和节点亲和性 | 两者都必须满足 |
 | `IgnoredDuringExecution` | 如果节点的标签之后变了，已经在上面运行的 Pod 留下不动 |
-| 首选规则 | 调度器比较节点时加分；不保证一定选中 |
+| 首选规则 | 调度器比较节点时给符合的节点加分；不保证一定选中 |
 
 运算符：`In`、`NotIn`、`Exists` 和 `DoesNotExist` 与标签选择器相同（[[k8s-labels-selectors-and-annotations_zh#3. 选择器运算符|III-C-03 标签 §3]]；`NotIn` 也匹配没有该键的节点）。节点亲和性另外支持：
 
@@ -168,7 +168,7 @@ kubectl taint node my-second-cluster-worker storage=ssd:NoSchedule-    # 删除�
 | `PreferNoSchedule` | 调度器尽量避开这个节点 |
 | `NoExecute` | 不放新 Pod，已经在运行的 Pod 也会被赶走（**驱逐**，evicted） |
 
-Pod 定义的一部分：
+下面是 Pod 定义的一部分：
 
 ```yaml
 tolerations:

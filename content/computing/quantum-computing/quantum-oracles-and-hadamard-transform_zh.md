@@ -6,7 +6,7 @@ permalink: notes/quantum_computation/quantum_oracles_and_hadamard_transform_zh
 
 [[quantum-oracles-and-hadamard-transform_en|II-B-06 English]] · [[computing/quantum-computing/index|II-B 量子计算]] · [[quantum-computation-overview_zh|II-B-01 量子计算]]
 
-有些量子算法要做的，是通过向一个隐藏的函数 $f$ 提问，来弄清它的某个性质。这类算法叫 **查询算法**（query algorithm），由两部分搭成。**预言机**（oracle）是线路里的一个黑盒子，回答“$f(x)$ 是多少？”，其中 $f$ 接收一串比特，返回 0 或 1（一个 **布尔函数**）。**Hadamard 变换** 把一组量子比特（一个 **寄存器**）一下子变成所有可能输入的均匀混合，之后还能帮忙读出答案。这两部分在 [[quantum-deutsch-jozsa-algorithm_zh|II-B-07 Deutsch–Jozsa 算法]] 中一起使用。
+有些量子算法向一个隐藏的函数 $f$ 提问，借此弄清它的某个性质。这类算法叫 **查询算法**（query algorithm），由两部分搭成。**预言机**（oracle）是线路里的一个黑盒子，回答“$f(x)$ 是多少？”，其中 $f$ 接收一串比特，返回 0 或 1（一个 **布尔函数**）。**Hadamard 变换** 把一组量子比特（一个 **寄存器**）一下子变成所有可能输入的均匀混合，之后还能帮忙读出答案。这两部分在 [[quantum-deutsch-jozsa-algorithm_zh|II-B-07 Deutsch–Jozsa 算法]] 中一起使用。
 
 ## 1. 比特预言机与相位预言机
 
@@ -68,7 +68,7 @@ H^{\otimes n}|x\rangle
 \sum_{k\in\{0,1\}^n}(-1)^{k\cdot x}|k\rangle,
 $$
 
-其中 $k\cdot x=\sum_{r=1}^n k_rx_r\pmod 2$ 数的是 $k$ 和 $x$ 在哪些位置上都是 1，并且只保留这个个数是偶数（0）还是奇数（1）。特别地，从全 0 开始，会得到所有 $2^n$ 个可能输入的均匀混合：
+其中 $k\cdot x=\sum_{r=1}^n k_rx_r\pmod 2$ 数的是 $k$ 和 $x$ 有几个位置同时为 1，但只保留这个个数的奇偶：偶数记为 0，奇数记为 1。特别地，从全 0 开始，会得到所有 $2^n$ 个可能输入的均匀混合：
 
 $$
 H^{\otimes n}|0\rangle^{\otimes n}

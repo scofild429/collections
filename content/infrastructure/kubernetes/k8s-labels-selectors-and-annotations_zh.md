@@ -29,7 +29,7 @@ kubectl get pods -l 'app=nginx,environment notin (development)'
 
 能用哪些选择器字段，取决于对象的种类。
 
-Deployment 选择器的一部分，放在 `spec` 下：
+下面是 Deployment 选择器的一部分，放在 `spec` 下：
 
 ```yaml
 selector:

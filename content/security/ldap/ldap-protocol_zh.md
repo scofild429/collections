@@ -6,7 +6,7 @@ permalink: ldap/ldap_protocol_zh
 
 [[ldap-protocol_en|VI-G-06 English]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_zh|VI-G-01 LDAP 总览]]
 
-在网络上，LDAP 是一串带编号的二进制消息，一个连接可以同时带好几个请求。这一篇拆开一次真实的登录请求（一次 **bind**），说明消息编号怎样让请求交错进行，解释连接状态、StartTLS 和“我要断开你了”的通知，列出常见的控制和扩展操作，并给出端口。各个操作本身见 [[ldap-operations-and-search_zh|VI-G-13 操作与搜索]]。
+在网络上，LDAP 是一串带编号的二进制消息，一个连接可以同时承载好几个请求。这一篇拆开一次真实的登录请求（一次 **bind**），说明消息编号怎样让请求交错进行，解释连接状态、StartTLS 和“我要断开你了”的通知，列出常见的控制和扩展操作，并给出端口。各个操作本身见 [[ldap-operations-and-search_zh|VI-G-13 操作与搜索]]。
 
 ## 1. 逐字节看一次绑定请求
 
@@ -36,7 +36,7 @@ flowchart LR
 | 字节 | 意思 |
 |---|---|
 | **30 0c** | LDAPMessage，后面还有 12 字节 |
-| **02 01** 01 | messageID = 1，和请求对上 |
+| **02 01** 01 | messageID = 1，和请求的编号相同 |
 | **61 07** | BindResponse：[APPLICATION 1]，后面还有 7 字节 |
 | **0a 01** 00 | resultCode = 0，成功 |
 | **04 00** | matchedDN：空 |
@@ -46,7 +46,7 @@ flowchart LR
 
 ## 2. 一条连接上的编号消息
 
-因为每条消息都带一个 messageID，程序不用等一个请求做完再发下一个；服务器的回复靠同一个编号对上号，就像外卖柜台的取餐号。一次 Search 的回答是一串消息：每个匹配的条目一条 SearchResultEntry，最后一条 SearchResultDone 带着结果码。
+因为每条消息都带一个 messageID，程序不用等一个请求做完再发下一个；服务器的回复靠同一个编号和请求对应起来，就像外卖柜台的取餐号。一次 Search 的回答是一串消息：每个匹配的条目一条 SearchResultEntry，最后一条 SearchResultDone 带着结果码。
 
 一个连接上交错进行的两个搜索：
 
@@ -73,15 +73,15 @@ sequenceDiagram
 
 ## 3. 连接状态、StartTLS 与断开通知
 
-- **连接记得你是谁。**Bind 成功后，这个连接上之后的一切都以这个身份进行；再 Bind 一次就换成另一个身份。连接从连接池里反复拿来用时，这一点很要紧（[[ldap-app-integration_zh#6. 连接与运维|VI-G-16 接入应用 §6]]）。
+- **连接记得你是谁。**Bind 成功后，这个连接上之后的一切都以这个身份进行；再 Bind 一次就换成另一个身份。如果连接从连接池里反复取用，这一点很重要（[[ldap-app-integration_zh#6. 连接与运维|VI-G-16 接入应用 §6]]）。
 - **StartTLS** 把一个没加密的连接变成加密的。
 - **断开通知。**服务器不得不意外关闭一个连接时，会先发一条“断开通知”（notice of disconnection）。
 
 ## 4. 控制与扩展操作
 
-附加功能有两种，都用 OID 命名。服务器在 RootDSE 的 `supportedControl` 和 `supportedExtension` 属性里列出它支持哪些（怎么读：[[ldap-exploring-a-directory_zh#3. 读 RootDSE|VI-G-18 动手探索 §3]]）：
+附加功能有两种，都用 OID 命名。服务器在 RootDSE 的 `supportedControl` 和 `supportedExtension` 属性里列出它支持哪些（读取方法见 [[ldap-exploring-a-directory_zh#3. 读 RootDSE|VI-G-18 动手探索 §3]]）：
 
-- **控制**（control）挂在一个已有的操作上，带一个“关键”（critical）标志。服务器不认识一个关键控制时，必须拒绝整个操作；不认识的非关键控制可以不理。
+- **控制**（control）挂在一个已有的操作上，带一个“关键”（critical）标志。服务器不认识一个关键控制时，必须拒绝整个操作；不认识的非关键控制可以忽略。
 - **扩展操作**（extended operation）定义全新的请求和回复，比如 StartTLS 和 Who am I。
 
 常见的控制和扩展操作：
@@ -95,7 +95,7 @@ sequenceDiagram
 | 内容同步（RFC 4533） | `1.3.6.1.4.1.4203.1.9.1.1` | OpenLDAP 在服务器之间用 syncrepl 复制 |
 | StartTLS，扩展操作 | `1.3.6.1.4.1.1466.20037` | 升级成加密连接 |
 | Password Modify，扩展操作（RFC 3062） | `1.3.6.1.4.1.4203.1.11.1` | 改密码 |
-| Who am I，扩展操作（RFC 4532） | `1.3.6.1.4.1.4203.1.11.3` | 问当前的身份 |
+| Who am I，扩展操作（RFC 4532） | `1.3.6.1.4.1.4203.1.11.3` | 查询当前的身份 |
 
 OID 的开头说明了它从哪里来；各个开头列在 [[ldap-schema-and-oids_zh#4. OID 前缀里的历史|VI-G-07 Schema §4]]。分页控制挂在微软的编号下，是因为它的规范大部分是微软工程师写的。
 

@@ -6,7 +6,7 @@ permalink: ceph/cephfs_mounting_and_permissions_zh
 
 [[cephfs-mounting-and-permissions_en|III-E-11 English]] · [[infrastructure/ceph/index|III-E Ceph]] · [[ceph-overview_zh|III-E-01 Ceph 总览]]
 
-**CephFS** 是 Ceph 的共享文件系统：很多台电脑可以同时使用同样的文件夹。**挂载**（mount）把一个 CephFS 文件夹接到 Linux 机器上的一个文件夹上，让它用起来和普通文件夹一样。之后由两个独立的层决定谁能进来。Ceph 用户（带着它的 CephX 权限，叫 **caps**）决定一台机器 *到底能不能* 挂载某个路径。然后普通的 Linux 属主决定 *谁* 能对每个文件做什么。这一篇讲能挂载什么、两种客户端（内核和 FUSE）、一步步做一次受限挂载、开机自动挂载、通过 NFS 共享，以及挂载之后属主是怎样表现的。对应 *Ceph at a glance* 第 2 页（`ceph_structure.pdf`）的面板 ⑨、⑩ 和 ⑮（客户端部分），以及 *Ceph Overview* 海报的第 09 B 节。通过 Kubernetes 挂载见 [[ceph-csi-on-kubernetes_zh|III-E-14 Kubernetes 上的 Ceph CSI]]。
+**CephFS** 是 Ceph 的共享文件系统：很多台电脑可以同时使用同样的文件夹。**挂载**（mount）把一个 CephFS 文件夹接到 Linux 机器上的一个文件夹上，让它用起来和普通文件夹一样。之后由两个独立的层决定谁能进来。Ceph 用户（带着它的 CephX 权限，叫 **caps**）决定一台机器 *到底能不能* 挂载某个路径。然后普通的 Linux 属主决定 *谁* 能对每个文件做什么。这一篇讲能挂载什么、两种客户端（内核和 FUSE）、一步步做一次受限挂载、开机自动挂载、通过 NFS 共享，以及挂载之后文件属主的表现。这一篇对应 *Ceph at a glance* 第 2 页（`ceph_structure.pdf`）的面板 ⑨、⑩ 和 ⑮（客户端部分），以及 *Ceph Overview* 海报的第 09 B 节。通过 Kubernetes 挂载见 [[ceph-csi-on-kubernetes_zh|III-E-14 Kubernetes 上的 Ceph CSI]]。
 
 ![III-E-08 Ceph Overview 海报第 09 节（英文）：Linux 客户端、命令行与 CephFS 挂载](ceph_storage.svg)
 
@@ -38,14 +38,14 @@ ceph-fuse -n client.bb -r /filebb /home/aa/tmp
 
 ## 3. 受限挂载的步骤
 
-*Ceph Overview* 第 09 B 节：一个只能用一个文件夹的用户。
+*Ceph Overview* 第 09 B 节的例子：一个只能使用一个文件夹的用户。
 
 1. 管理员给 `client.student` 授予 `/students` 的读写权限（`ceph fs authorize labfs client.student /students rw`；见[[ceph-access-control-and-cephx_zh#8. 管理身份|III-E-07 管理身份]]）。
-2. `ceph.conf` 和密钥环（存密码的文件）放进 `/etc/ceph`（属主 root，权限 0600）。
+2. `ceph.conf` 和密钥环（存密钥的文件）放进 `/etc/ceph`（属主 root，权限 0600）。
 3. `mount.ceph` 把两者交给内核。
 4. 内核用 CephX 登录，并拿到集群映射。
 5. 元数据服务器（MDS）检查要挂载的文件夹是否在允许的路径之内。
-6. 打开文件和建文件夹（`open`、`mkdir`）找 MDS；读写数据（`read`、`write`）直接找 OSD。
+6. 打开文件和建文件夹（`open`、`mkdir`）要找 MDS；读写数据（`read`、`write`）则直接找 OSD。
 
 来源 `student@.labfs=/students` 的读法是：*用户* `@` *集群 ID*（来自 `ceph.conf`；空着表示“ceph.conf 里的那个”）`.` *文件系统* `=` *CephFS 路径*。内核客户端默认用 6789 端口上的旧协议；加上 `ms_mode` 选项可以用 3300 端口上较新的 msgr v2。
 
@@ -53,7 +53,7 @@ ceph-fuse -n client.bb -r /filebb /home/aa/tmp
 
 - **开机挂载：**在 `/etc/fstab` 里加一行，带上 `_netdev` 选项（它告诉 Linux 要等网络就绪）。
 - **机器需要什么：**`ceph-common`、`ceph.conf`，以及这个 Ceph 用户的密钥环。
-- **NFS：**用 `ceph nfs export create cephfs --cluster-id NFS --fsname FS --pseudo-path /PSEUDO` 通过 NFS-Ganesha 导出 CephFS。先执行：`ceph nfs cluster create NFS "H1,H2"`。
+- **NFS：**用 `ceph nfs export create cephfs --cluster-id NFS --fsname FS --pseudo-path /PSEUDO` 通过 NFS-Ganesha 导出 CephFS。在此之前，先执行 `ceph nfs cluster create NFS "H1,H2"`。
 
 ## 5. 已挂载 CephFS 上的权限
 

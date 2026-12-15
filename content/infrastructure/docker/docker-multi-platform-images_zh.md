@@ -5,7 +5,7 @@ unlisted: true
 
 [[docker-multi-platform-images_en|III-B-03 English]] · [[infrastructure/docker/index|III-B Docker]] · [[kubernetes-and-docker-overview_zh|III-C-01 容器总览]]
 
-一个镜像名，比如 `ubuntu:24.04`，可以同时服务 Intel/AMD 和 ARM 机器，Docker 会为它所在的机器挑出合适的版本。这一篇讲 Docker 怎样写一个 **平台**（platform），一个标签怎样指向几个针对不同平台的镜像，怎样查看或强制指定平台，以及怎样为几个平台构建同一个镜像。各平台为什么不同，见 [[cpu-architecture-overview_zh|VII-I-01 CPU 架构]]；最基本的镜像构建见 [[docker-images-and-dockerfiles_zh|III-B-01 Docker 镜像]]。
+一个镜像名，比如 `ubuntu:24.04`，可以同时服务 Intel/AMD 和 ARM 机器，Docker 会为它所在的机器挑出合适的版本。这一篇讲 Docker 怎样表示一个 **平台**（platform），一个标签怎样指向几个针对不同平台的镜像，怎样查看或强制指定平台，以及怎样为几个平台构建同一个镜像。各平台为什么不同，见 [[cpu-architecture-overview_zh|VII-I-01 CPU 架构]]；最基本的镜像构建见 [[docker-images-and-dockerfiles_zh|III-B-01 Docker 镜像]]。
 
 ## 1. 平台
 
@@ -24,7 +24,7 @@ flowchart TD
     C --> F["ARM64 的 Linux 主机"]
 ```
 
-Kubernetes 用的也是这套机制。只支持一个平台的镜像，就要靠调度规则（[[k8s-scheduling-and-node-placement_zh#4.1 让 Pod 跑在正确的 CPU 架构上|III-C-08 Pod 调度 第 4.1 节]]）。
+Kubernetes 用的也是这套机制。如果镜像只支持一个平台，就要靠调度规则把 Pod 放到合适的节点上（[[k8s-scheduling-and-node-placement_zh#4.1 让 Pod 跑在正确的 CPU 架构上|III-C-08 Pod 调度 第 4.1 节]]）。
 
 ## 3. 查看和选择平台
 

@@ -61,8 +61,8 @@ Linux 程序通过两扇门和账号打交道。**NSS** 负责查，比如把用
 
 ```mermaid
 flowchart LR
-  P["程序<br/>sshd、sudo、id、ls"] --> NSS["NSS：查<br/>名字、UID、组"]
-  P --> PAM["PAM：验<br/>密码、访问权限"]
+  P["程序<br/>sshd、sudo、id、ls"] --> NSS["NSS：查询<br/>名字、UID、组"]
+  P --> PAM["PAM：验证<br/>密码、访问权限"]
   NSS --> S["SSSD<br/>带本地缓存"]
   PAM --> S
   S --> B["LDAP、Kerberos 或 AD"]
@@ -96,7 +96,7 @@ cache_credentials = true
 
 | 设置 | 决定什么 |
 |---|---|
-| `ldap_schema` | 组成员怎么存：`rfc2307` 在 `memberUid` 里存用户名，`rfc2307bis` 在 `member` 里存条目的完整名字（DN） |
+| `ldap_schema` | 组成员怎样存储：`rfc2307` 在 `memberUid` 里存用户名，`rfc2307bis` 在 `member` 里存条目的完整名字（DN） |
 | `ldap_access_filter` | 谁能登录：这里只有 linux-users 组的成员 |
 | `cache_credentials` | 目录连不上时，能不能靠本地副本继续登录 |
 

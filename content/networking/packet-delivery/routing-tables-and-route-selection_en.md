@@ -5,7 +5,9 @@ permalink: network/routing_tables_and_route_selection_en
 
 [[routing-tables-and-route-selection_zh|IV-C-01 中文版]] · [[networking/packet-delivery/index|IV-C Packet delivery]] · [[network-overview_en|IV-A-01 Networking Overview]]
 
-A computer's **routing table** is its list of directions: for each destination, which way to send the data. It's the first of the three tables a computer checks to send a packet (see [[packet-delivery_en#1. Three questions, three tables|IV-C-05 Packet Delivery, section 1]]). This page shows how to read a Linux routing table, how Linux chooses when several routes fit (most specific match, metric, policy routing), and why looking up the route comes before deciding whether to deliver directly or through a gateway. Examples use the [[network-overview_en#1. Scope and example conventions|IV-A-01 shared example addresses]]; prefix arithmetic is in [[ipv4-subnetting-and-cidr_en|IV-B-02 IPv4 Subnetting and CIDR]].
+A computer's **routing table** is its list of directions: for each destination, which way to send the data. It's the first of the three tables a computer checks to send a packet (see [[packet-delivery_en#1. Three questions, three tables|IV-C-04 Packet Delivery, section 1]]).
+
+This page shows how to read a Linux routing table, how Linux chooses when several routes fit (most specific match, metric, policy routing), and why looking up the route comes before deciding whether to deliver directly or through a gateway. Examples use the [[network-overview_en#1. Scope and example conventions|IV-A-01 shared example addresses]]; prefix arithmetic is in [[ipv4-subnetting-and-cidr_en|IV-B-02 IPv4 Subnetting and CIDR]].
 
 ## 1. What the routing table answers
 
@@ -62,7 +64,7 @@ In this example, traffic to `8.8.8.8` uses the default route:
 Computer → 192.168.1.1 (default gateway) → ISP → Internet → 8.8.8.8
 ```
 
-In ordinary wired or Wi-Fi setups, the default gateway has a connection in the computer's own subnet that it can reach directly. A default route can carry traffic to private as well as public destinations; NAT (swapping addresses) is a separate job a router may do, not something routing needs; see [[nat-and-pat_en#2. When NAT is not needed|IV-D-02 NAT and PAT, section 2]].
+In ordinary wired or Wi-Fi setups, the default gateway has a connection in the computer's own subnet that it can reach directly. A default route can carry traffic to private as well as public destinations; NAT (swapping addresses) is a separate job a router may do, not something routing needs; see [[nat-and-pat_en#2. When NAT is not needed|IV-H-02 NAT and PAT, section 2]].
 
 **Faraway destinations don't always use the default gateway**: if there's a more specific route to that network, that route is used (section 5). The default gateway is only the fallback. If no route fits at all, not even a default route, the computer can't send the packet.
 
@@ -79,7 +81,7 @@ default via 192.168.1.1 dev eth0
 
 Here, `10.0.0.5` uses `ib0` (an IP-over-InfiniBand connection) unless a more specific route or a policy rule says otherwise. **The connection's name alone doesn't prove you can reach anything**: delivery on that network also needs its address lookup (ARP or the like) to work. Every field is documented in `man ip-route` or [ip-route(8)](https://man7.org/linux/man-pages/man8/ip-route.8.html).
 
-A worked example of a computer on two networks, with a VLAN connection next to the main one, is in [[multi-homed-route-selection_en|IV-C-02 Route Selection on a Multi-Homed Host]]: why the second network mustn't bring a second default route, and how reverse-path filtering drops traffic that comes back a different way.
+A worked example of a computer on two networks, with a VLAN connection next to the main one, is in [[multi-homed-route-selection_en|IV-C-06 Route Selection on a Multi-Homed Host]]: why the second network mustn't bring a second default route, and how reverse-path filtering drops traffic that comes back a different way.
 
 ## 5. Longest prefix match
 
@@ -108,7 +110,7 @@ A few more points:
 - Between equally specific routes, settings such as `metric` (a cost; lower usually wins) can decide, but a low-metric `/0` never beats a matching `/24`.
 - Multipath settings can also spread traffic over equally good routes.
 
-Routers, and routing across the Internet, use the same longest prefix match; see [[internet-routing-isps-as-and-bgp_en#4. Why the Internet routes by prefix|IV-D-03 Internet Routing, section 4]].
+Routers, and routing across the Internet, use the same longest prefix match; see [[internet-routing-isps-as-and-bgp_en#4. Why the Internet routes by prefix|IV-H-03 Internet Routing, section 4]].
 
 ## 6. Policy routing: ip rule
 
@@ -139,7 +141,7 @@ ip route get 192.168.1.20
 ip route get 8.8.8.8
 ```
 
-These commands only ask Linux what it would do; they send nothing to the destination. Example output and how to read it are in [[linux-network-troubleshooting_en#2. A read-only observation exercise|IV-J-01 Troubleshooting, section 2]]. Finding the next hop's MAC is the next step: [[arp-and-neighbor-table_en|IV-C-03 ARP and the Neighbor Table]].
+These commands only ask Linux what it would do; they send nothing to the destination. Example output and how to read it are in [[linux-network-troubleshooting_en#2. A read-only observation exercise|IV-J-01 Troubleshooting, section 2]]. Finding the next hop's MAC is the next step: [[arp-and-neighbor-table_en|IV-C-02 ARP and the Neighbor Table]].
 
 ## 8. Check yourself
 

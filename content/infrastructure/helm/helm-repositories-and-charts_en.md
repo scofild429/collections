@@ -5,7 +5,9 @@ permalink: infra/helm/helm_repositories_and_charts_en
 
 [[helm-repositories-and-charts_zh|III-D-04 中文版]] · [[infrastructure/helm/index|III-D Helm]] · [[helm-overview_en|III-D-01 Helm Overview]]
 
-A **chart** is the package Helm installs, like an app in an app store. A **repository** is the store: a place where charts and all their versions are published. This page covers what a repository offers, what's inside a chart (using the real `jupyterhub` 4.4.3 chart), how to add a repository to Helm, and how to find and look at a chart version before you use it. It covers steps ③ and ④ of the workflow poster. None of these commands touch the Kubernetes cluster.
+A **chart** is the package Helm installs, like an app in an app store. A **repository** is the store: a place where charts and all their versions are published.
+
+This page covers what a repository offers, what's inside a chart (using the real `jupyterhub` 4.4.3 chart), how to add a repository to Helm, and how to find and look at a chart version before you use it. It covers steps ③ and ④ of the workflow poster. None of these commands touch the Kubernetes cluster.
 
 ![III-D-02 Helm workflow poster: steps ③ and ④, register the repository and inspect a version](helm-workflow-a3.svg)
 

@@ -5,7 +5,9 @@ permalink: ceph/ceph_storage_foundations_en
 
 [[ceph-storage-foundations_zh|III-E-04 中文版]] · [[infrastructure/ceph/index|III-E Ceph]] · [[ceph-overview_en|III-E-01 Ceph Overview]]
 
-This page sets the scene before Ceph itself. It shows where Ceph sits among other ways of storing data, what the storage layer on a single server does, what it takes for many machines to see the same files and who keeps writes from clashing in real applications. It follows sections 01, 02, 03 and 05 of the *Ceph Overview* poster. Think of storage as a stack of layers, from the bottom up: physical disks → the storage layer on each server (local backend) → software that manages data across servers → the way programs use it (files, block devices or objects) → the applications. Arrows on the poster show what uses what, not which is faster.
+This page sets the scene before Ceph itself. It shows where Ceph sits among other ways of storing data, what the storage layer on a single server does, what it takes for many machines to see the same files and who keeps writes from clashing in real applications. It follows sections 01, 02, 03 and 05 of the *Ceph Overview* poster.
+
+Think of storage as a stack of layers, from the bottom up: physical disks → the storage layer on each server (local backend) → software that manages data across servers → the way programs use it (files, block devices or objects) → the applications. Arrows on the poster show what uses what, not which is faster.
 
 ![III-E-08 Ceph Overview poster, sections 01–05](ceph_storage.svg)
 
@@ -83,10 +85,10 @@ sequenceDiagram
 
 ## 4. Applications: who coordinates what
 
-Section 05:
+Section 05 looks at three situations:
 
-| Situation | Who coordinates |
-|---|---|
-| **HPC / Slurm** | The programs decide who writes where. With MPI-IO or Parallel HDF5 on a shared file system, four processes (ranks 0–3) writing one 100 GB file each write their own 25 GB section. The programs plan the layout; the file system handles the shared access ([[hpc-openmp-and-mpi_en\|II-A-06 OpenMP and MPI]]). |
-| **Kubernetes / Ceph** | Pick the right kind of storage. CephFS + CSI → folders that many Pods share (RWX). RBD + CSI → a virtual disk with ext4 / XFS on it, for one machine at a time (RWO). **Never mount one ext4 RBD image read-write on several machines.** ([[ceph-csi-on-kubernetes_en#6. CephFS and RBD through CSI\|III-E-14 CephFS and RBD through CSI]]) |
-| **Choosing and checking storage** | Test with your real file sizes, number of users and network. If you already have a Ceph cluster, try CephFS and RBD first, then think again. `lsblk -f` lists disks; `df -Th` lists mounted file systems. |
+**HPC / Slurm.** The programs decide who writes where. With MPI-IO or Parallel HDF5 on a shared file system, four processes (ranks 0–3) writing one 100 GB file each write their own 25 GB section. The programs plan the layout; the file system handles the shared access ([[hpc-openmp-and-mpi_en|II-A-06 OpenMP and MPI]]).
+
+**Kubernetes / Ceph.** Pick the right kind of storage. CephFS + CSI → folders that many Pods share (RWX). RBD + CSI → a virtual disk with ext4 / XFS on it, for one machine at a time (RWO). **Never mount one ext4 RBD image read-write on several machines.** ([[ceph-csi-on-kubernetes_en#6. CephFS and RBD through CSI|III-E-14 CephFS and RBD through CSI]])
+
+**Choosing and checking storage.** Test with your real file sizes, number of users and network. If you already have a Ceph cluster, try CephFS and RBD first, then think again. `lsblk -f` lists disks; `df -Th` lists mounted file systems.

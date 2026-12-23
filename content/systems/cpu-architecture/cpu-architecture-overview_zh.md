@@ -5,7 +5,9 @@ unlisted: true
 
 [[cpu-architecture-overview_en|VII-I-01 English]] · [[systems/cpu-architecture/index|VII-I CPU 架构]]
 
-在一台 Intel Core i7 的 64 位 Ubuntu 上运行 `dpkg --print-architecture`，它输出 `amd64`，好像处理器是 AMD 生产的。这没有错：这个名字说的是软件按哪套 **指令集**（instruction set）构建，而不是芯片由谁生产。这一篇解释这个结果，讲清程序和处理器之间有哪几层，以及“32 位”和“64 位”到底指什么。这个主题的其他笔记讲各个工具怎样称呼架构、CPU 扩展指令增加了什么、一个二进制程序什么时候能运行、怎样为别的 CPU 构建程序，以及 GPU 在哪里起作用。
+在一台 Intel Core i7 的 64 位 Ubuntu 上运行 `dpkg --print-architecture`，它输出 `amd64`，好像处理器是 AMD 生产的。这没有错：这个名字说的是软件按哪套 **指令集**（instruction set）构建，而不是芯片由谁生产。
+
+这一篇解释这个结果，讲清程序和处理器之间有哪几层，以及“32 位”和“64 位”到底指什么。这个主题的其他笔记讲各个工具怎样称呼架构、CPU 扩展指令增加了什么、一个二进制程序什么时候能运行、怎样为别的 CPU 构建程序，以及 GPU 在哪里起作用。
 
 ## 1. 为什么 Intel i7 显示 amd64
 

@@ -5,7 +5,9 @@ permalink: network/ipv4_subnetting_and_cidr_en
 
 [[ipv4-subnetting-and-cidr_zh|IV-B-02 中文版]] · [[networking/ipv4/index|IV-B IPv4 addressing]] · [[network-overview_en|IV-A-01 Networking Overview]]
 
-An IPv4 address has two parts: the first part says which network, and the rest says which device on that network, much as a phone number has an area code and a local number. The **prefix** (the `/24` in `192.168.1.100/24`) says where the split falls. This page explains the split and shows how to work out any subnet's network address, broadcast address and the range of addresses you can hand out. The address kinds (public, private, special-purpose) are in [[ipv4-addresses_en|IV-B-01 IPv4 Addresses]]; what broadcast is used for and how far it reaches is in [[ipv4-broadcast_en|IV-B-03 IPv4 Broadcast]]; how routing tables use prefixes is in [[routing-tables-and-route-selection_en|IV-C-01 Routing Tables and Route Selection]].
+An IPv4 address has two parts: the first part says which network, and the rest says which device on that network, much as a phone number has an area code and a local number. The **prefix** (the `/24` in `192.168.1.100/24`) says where the split falls.
+
+This page explains the split and shows how to work out any subnet's network address, broadcast address and the range of addresses you can hand out. The address kinds (public, private, special-purpose) are in [[ipv4-addresses_en|IV-B-01 IPv4 Addresses]]; what broadcast is used for and how far it reaches is in [[ipv4-broadcast_en|IV-B-03 IPv4 Broadcast]]; how routing tables use prefixes is in [[routing-tables-and-route-selection_en|IV-C-01 Routing Tables and Route Selection]].
 
 ## 1. Why subnets
 
@@ -21,7 +23,7 @@ A **subnet** (short for subnetwork) splits a big block of addresses into smaller
 └── 10.30.0.0/16   storage pool
 ```
 
-A bigger block can be split again; it doesn't have to become one single local network. How an admin chooses such blocks is in [[site-network-design_en#2. An address plan for an HPC and AI cluster|IV-E-01 Site Network Design, section 2]]. Splitting into subnets doesn't by itself control who can reach what; see [[firewalls-and-dmz_en#5. Subnets and VLANs do not isolate by themselves|IV-H-01 Firewalls, section 5]].
+A bigger block can be split again; it doesn't have to become one single local network. How an admin chooses such blocks is in [[site-network-design_en#2. An address plan for an HPC and AI cluster|IV-G-01 Site Network Design, section 2]]. Splitting into subnets doesn't by itself control who can reach what; see [[firewalls-and-dmz_en#5. Subnets and VLANs do not isolate by themselves|IV-F-01 Firewalls, section 5]].
 
 ## 2. CIDR notation and prefix length
 
@@ -75,7 +77,7 @@ Broadcast:        192.168.1.255
 
 So an ordinary `/24` has 256 addresses, of which usually `256 − 2 = 254` can be given to devices, and the gateway (the router) takes one of those. Gateways are often `.1`, but that's just a habit, not a rule.
 
-Don't mix up "device address/prefix" and "network address/prefix": `192.168.1.100/24` describes one connection's settings, while `192.168.1.0/24` is the network it belongs to. Routers and Linux route lists use the second form to describe whole blocks of destinations: `192.168.8.0/21 dev eth0` means "every destination in `192.168.8.0/21` can be reached directly through `eth0`" (see [[routing-tables-and-route-selection_en#2. Connected routes|IV-C-01 connected routes]]). The Internet's routing works the same way, by whole blocks rather than single addresses; see [[internet-routing-isps-as-and-bgp_en#4. Why the Internet routes by prefix|IV-D-03 Internet Routing, section 4]].
+Don't mix up "device address/prefix" and "network address/prefix": `192.168.1.100/24` describes one connection's settings, while `192.168.1.0/24` is the network it belongs to. Routers and Linux route lists use the second form to describe whole blocks of destinations: `192.168.8.0/21 dev eth0` means "every destination in `192.168.8.0/21` can be reached directly through `eth0`" (see [[routing-tables-and-route-selection_en#2. Connected routes|IV-C-01 connected routes]]). The Internet's routing works the same way, by whole blocks rather than single addresses; see [[internet-routing-isps-as-and-bgp_en#4. Why the Internet routes by prefix|IV-H-03 Internet Routing, section 4]].
 
 ## 4. Worked example: a prefix that is not a whole octet
 

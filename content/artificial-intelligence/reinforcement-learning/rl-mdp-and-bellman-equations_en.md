@@ -5,7 +5,9 @@ permalink: ai/reinforcement_learning/rl_mdp_and_bellman_equations_en
 
 [[rl-mdp-and-bellman-equations_zh|I-A-01 中文版]] · [[artificial-intelligence/reinforcement-learning/index|I-A Reinforcement learning]]
 
-**Reinforcement learning** (RL) is about learning by trial and error. An **agent** (a robot, a game player, a program) looks at its situation (the **state**), picks an **action** and gets a score (a **reward**). Over time it should learn which actions pay off. This page sets up the basic language: the Markov decision process (MDP), the **return** (total reward), the value functions and the Bellman equations that all later methods solve or approximate. It also shows step by step how each equation follows from the definitions. The equations use a countable set of states and actions to keep them readable; with continuous ones, integrals take the place of sums. Solving the equations when you know how the world works is covered in [[rl-dynamic-programming_en|I-A-02 Dynamic Programming]]; learning them from experience is in [[rl-monte-carlo-and-temporal-difference_en|I-A-03 Monte Carlo and Temporal-Difference Learning]].
+**Reinforcement learning** (RL) is about learning by trial and error. An **agent** (a robot, a game player, a program) looks at its situation (the **state**), picks an **action** and gets a score (a **reward**). Over time it should learn which actions pay off.
+
+This page sets up the basic language: the Markov decision process (MDP), the **return** (total reward), the value functions and the Bellman equations that all later methods solve or approximate. It also shows step by step how each equation follows from the definitions. The equations use a countable set of states and actions to keep them readable; with continuous ones, integrals take the place of sums. Solving the equations when you know how the world works is covered in [[rl-dynamic-programming_en|I-A-02 Dynamic Programming]]; learning them from experience is in [[rl-monte-carlo-and-temporal-difference_en|I-A-03 Monte Carlo and Temporal-Difference Learning]].
 
 ## 1. The Markov decision process
 

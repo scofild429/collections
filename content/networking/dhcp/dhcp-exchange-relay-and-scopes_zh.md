@@ -1,12 +1,14 @@
 ---
-title: "IV-F-02 DHCP 中继与作用域"
+title: "IV-D-02 DHCP 中继与作用域"
 unlisted: true
 permalink: vlan/dhcp_exchange_relay_and_scopes_zh
 ---
 
-[[dhcp-exchange-relay-and-scopes_en|IV-F-02 English]] · [[networking/dhcp/index|IV-F DHCP]] · [[networking/vlans/index|IV-G VLAN 3032 笔记]]
+[[dhcp-exchange-relay-and-scopes_en|IV-D-02 English]] · [[networking/dhcp/index|IV-D DHCP]] · [[networking/vlans/index|IV-E VLAN 3032 笔记]]
 
-在电脑上，只要一行 `dhcp4: true` 就够了，可电脑最后却能从正确的 DHCP 服务器、正确的范围里拿到地址。它是怎么知道的？这一篇讲谁决定一个 VLAN 的子网、四步的 DORA 对话、广播怎样通过中继找到服务器、服务器怎样挑出正确的范围（**作用域**，scope），以及电脑收到了什么。电脑得不到回答时怎样排查，见[[vlan-interface-dhcp-troubleshooting_zh|IV-G-06 排查 VLAN 接口]]；netplan 一侧见 [[netplan-vlan-interface_zh#3. vlans 配置块|IV-G-05 Netplan VLAN 接口第 3 节]]。基础知识（每台电脑都需要的四项设置，以及手工填写和 DHCP 的区别）见[[host-network-configuration-and-dhcp_zh|IV-F-01 主机网络配置：静态地址与 DHCP]]。
+在电脑上，只要一行 `dhcp4: true` 就够了，可电脑最后却能从正确的 DHCP 服务器、正确的范围里拿到地址。它是怎么知道的？
+
+这一篇讲谁决定一个 VLAN 的子网、四步的 DORA 对话、广播怎样通过中继找到服务器、服务器怎样挑出正确的范围（**作用域**，scope），以及电脑收到了什么。电脑得不到回答时怎样排查，见[[vlan-interface-dhcp-troubleshooting_zh|IV-E-05 排查 VLAN 接口]]；netplan 一侧见 [[netplan-vlan-interface_zh#3. vlans 配置块|IV-E-04 Netplan VLAN 接口第 3 节]]。基础知识（每台电脑都需要的四项设置，以及手工填写和 DHCP 的区别）见[[host-network-configuration-and-dhcp_zh|IV-D-01 主机网络配置：静态地址与 DHCP]]。
 
 ## 1. 谁决定 VLAN 的子网
 
@@ -93,7 +95,7 @@ host node01-ceph {
 ]
 ```
 
-netplan 里的 `dhcp-identifier: mac` 让电脑把自己的 MAC 当作客户端 ID 发出去，这样按 MAC 地址做的保留就能对上（见 [[netplan-vlan-interface_zh#3. vlans 配置块|IV-G-05 Netplan 第 3 节]]）。
+netplan 里的 `dhcp-identifier: mac` 让电脑把自己的 MAC 当作客户端 ID 发出去，这样按 MAC 地址做的保留就能对上（见 [[netplan-vlan-interface_zh#3. vlans 配置块|IV-E-04 Netplan 第 3 节]]）。
 
 ## 7. 客户端知道什么、收到什么
 

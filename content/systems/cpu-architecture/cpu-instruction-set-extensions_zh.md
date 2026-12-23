@@ -5,7 +5,9 @@ unlisted: true
 
 [[cpu-instruction-set-extensions_en|VII-I-03 English]] · [[systems/cpu-architecture/index|VII-I CPU 架构]] · [[cpu-architecture-overview_zh|VII-I-01 CPU 架构]]
 
-两颗处理器可以都是 x86-64，却不一定支持同样的指令。新的芯片会加上 **指令集扩展**（instruction set extensions）：为向量运算、加密这类工作额外准备的指令。一个程序如果构建时用了这些指令，到了没有它们的芯片上就会崩溃，哪怕它的软件包写着 `amd64`。这一篇列出常见的扩展、把它们分组的 x86-64 功能级别、怎样查看你的 CPU 有哪些，以及 `Illegal instruction` 是什么意思。怎样按某个级别构建程序，见 [[cross-compilation-and-cpu-targets_zh#4. 用 -march 选择 CPU 级别|VII-I-05 针对 CPU 构建 第 4 节]]。
+两颗处理器可以都是 x86-64，却不一定支持同样的指令。新的芯片会加上 **指令集扩展**（instruction set extensions）：为向量运算、加密这类工作额外准备的指令。一个程序如果构建时用了这些指令，到了没有它们的芯片上就会崩溃，哪怕它的软件包写着 `amd64`。
+
+这一篇列出常见的扩展、把它们分组的 x86-64 功能级别、怎样查看你的 CPU 有哪些，以及 `Illegal instruction` 是什么意思。怎样按某个级别构建程序，见 [[cross-compilation-and-cpu-targets_zh#4. 用 -march 选择 CPU 级别|VII-I-05 针对 CPU 构建 第 4 节]]。
 
 ## 1. 常见的扩展
 

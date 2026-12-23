@@ -6,7 +6,11 @@ permalink: infra/ssh_freeipa_and_kubernetes/freeipa_ldap_and_kerberos_zh
 
 [[freeipa-ldap-and-kerberos_en|VI-E-07 English]] · [[security/freeipa/index|VI-E FreeIPA]] · [[identity-and-pki-overview_zh|VI-A-01 身份与 PKI 总览]]
 
-每台 IdM 服务器里，大部分工作由两个系统来完成：**LDAP**（389 Directory Server）是一本通讯录，记着谁存在、规则是什么；**Kerberos**（MIT KDC）是售票处，负责证明某人是谁。这一篇讲目录怎样布局、怎样维护，应用怎样登录到目录，Kerberos 票据和 keytab 怎样工作，然后跟着几个真实请求，看它们怎样经过这两个系统：一次 SSH 登录、单点登录、`ipa` 命令、Kubernetes 里的一个应用、一次改密码。目录里存的东西怎样管理，见[[freeipa-users-groups-and-policy_zh|VI-E-06 用户、组与访问策略]]；客户端这一边（SSSD、NSS、PAM）见 [[linux-identity-sssd-nss-pam_zh|VI-I-01 Linux 身份：SSSD、NSS 与 PAM]]。不依赖 FreeIPA 的 LDAP 协议本身见 [[ldap-overview_zh|VI-G-01 LDAP 笔记]]；[[ldap-kerberos_zh|VI-G-23 Kerberos 与 LDAP]] 讲的是 Active Directory 里同样的搭配。
+每台 IdM 服务器里，大部分工作由两个系统来完成：**LDAP**（389 Directory Server）是一本通讯录，记着谁存在、规则是什么；**Kerberos**（MIT KDC）是售票处，负责证明某人是谁。
+
+这一篇讲目录怎样布局、怎样维护，应用怎样登录到目录，以及 Kerberos 票据和 keytab 怎样工作。然后跟着几个真实请求，看它们怎样经过这两个系统：一次 SSH 登录、单点登录、`ipa` 命令、Kubernetes 里的一个应用、一次改密码。
+
+目录里存的东西怎样管理，见[[freeipa-users-groups-and-policy_zh|VI-E-06 用户、组与访问策略]]；客户端这一边（SSSD、NSS、PAM）见 [[linux-identity-sssd-nss-pam_zh|VI-I-01 Linux 身份：SSSD、NSS 与 PAM]]。不依赖 FreeIPA 的 LDAP 协议本身见 [[ldap-overview_zh|VI-G-01 LDAP 笔记]]；[[ldap-kerberos_zh|VI-G-23 Kerberos 与 LDAP]] 讲的是 Active Directory 里同样的搭配。
 
 ## 1. 分工
 
@@ -97,6 +101,8 @@ sudo ldapsearch -Y EXTERNAL -H ldapi://%2Frun%2Fslapd-IDM-EXAMPLE-COM.socket -b 
 
 有些应用用不了 Kerberos，比如 JupyterHub 的 LDAP 登录、Keycloak 从 LDAP 读用户、Grafana 和各种网络设备。它们用自己的**系统账户**登录。它不是 POSIX 用户，也不能登录机器。绝不要让应用以某个人的身份或以 Directory Manager 的身份登录。
 
+### 5.1 创建系统账户
+
 ```bash
 kinit admin
 ipa -v sysaccount-add jupyterhub --random     # -v 打印绑定 DN；记下随机密码
@@ -107,7 +113,9 @@ ipa sysaccount-mod --help                     # 修改选项，包括修改密�
 
 登录 DN 是 `uid=jupyterhub,cn=sysaccounts,cn=etc,dc=idm,dc=example,dc=com`。把密码放在 Kubernetes Secret 或外部的密码保险库里，每个应用一个账户，并定期更换密码。
 
-**通过角色给额外权限。**例如，一个密码同步服务需要设置用户密码，又不能强制用户下次登录时改密码：
+### 5.2 通过角色给额外权限
+
+例如，一个密码同步服务需要设置用户密码，又不能强制用户下次登录时改密码：
 
 ```bash
 ipa sysaccount-add pwsync --random
@@ -121,7 +129,7 @@ ipa sysaccount-policy pwsync --privileged=true    # 对应用会访问的每一�
 
 “特权”这个设置存在 `ipa_pwd_extop` 插件的配置里，而这些配置不会复制：它只在设置它的那台服务器上生效（用 `ipa --force-server=…`，或者在每台服务器上执行一遍），并且那台服务器的 Directory Server 需要重启。密码规则仍然有效。
 
-**应用设置：**
+### 5.3 应用这一边的设置
 
 | 设置 | 值 |
 |---|---|
@@ -135,7 +143,9 @@ ipa sysaccount-policy pwsync --privileged=true    # 对应用会访问的每一�
 
 如果设置了 `EnforceLDAPOTP`，用户的简单登录就需要一次性验证码；系统账户不受影响，因为它们带有 `simpleSecurityObject` 对象类。
 
-**测试 TLS 连接**，在应用运行的地方，用核实过的 CA 文件执行：
+### 5.4 测试 TLS 连接
+
+在应用运行的地方，用核实过的 CA 文件执行：
 
 ```bash
 # LDAPS（636）
@@ -246,6 +256,8 @@ sequenceDiagram
     S->>S: 用 keytab 解密并验证；可选地回复以实现双向认证
 ```
 
+### 10.1 日常的票据命令
+
 ```bash
 kinit alice                 # 获取 TGT（管理员重置后会强制修改密码）
 klist                       # 缓存中的票据（默认为 KCM:）
@@ -253,7 +265,9 @@ kdestroy -A                 # 删除所有票据
 kvno HTTP/web01.idm.example.com   # 获取一个服务票据：测试 KDC 和该主体
 ```
 
-**服务名字（主体）和 keytab：**
+### 10.2 服务名字和 keytab
+
+每个服务在 IdM 里需要有自己的名字（**主体**，principal），在它的机器上需要有一个 keytab：
 
 ```bash
 ipa service-add HTTP/web01.idm.example.com        # 该主机必须已在 IdM 中
@@ -268,13 +282,17 @@ ipa service-allow-retrieve-keytab HTTP/web01.idm.example.com --hosts=web02.idm.e
 sudo ipa-getkeytab -r -s ipa01.idm.example.com -p HTTP/web01.idm.example.com -k /etc/httpd/conf/http.keytab   # 在 web02 上
 ```
 
-**票据能用多久**（默认：1 天，可续期到 7 天；各台机器的时钟最多相差 5 分钟）：
+### 10.3 票据能用多久
+
+票据默认能用 1 天，可以续期到 7 天。各台机器的时钟最多相差 5 分钟。
 
 ```bash
 ipa krbtpolicy-show
 ipa krbtpolicy-mod --maxlife=86400 --maxrenew=604800       # 全局
 ipa krbtpolicy-mod alice --maxlife=36000                   # 针对某个用户
 ```
+
+### 10.4 规则、日志和更多资料
 
 - 更多主题见 RHEL 10 手册 *Managing IdM users, groups, hosts, and access control rules*：给一个主体起额外的名字（`ipa user-add-principal`）、PKINIT（用证书或智能卡 `kinit`；Rocky 10 只支持 Diffie-Hellman PKINIT）、PAC 信息、约束委派和基于资源的委派，以及 KDC 代理（走 HTTPS 的 Kerberos）。
 - 绝不要用 `kadmin.local` 修改 IdM 主体；用 `ipa` 命令，它会让 LDAP 条目保持一致。

@@ -5,7 +5,9 @@ permalink: ldap/ldap_design_principles_en
 
 [[ldap-design-principles_zh|VI-G-05 中文版]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_en|VI-G-01 LDAP Overview]]
 
-LDAP was built for data that's read far more often than it's changed, kept on servers spread over many places. Its design has four parts (**models**): the information model says what the data looks like, the naming model where it lives, the functional model what you can do with it, and the security model who may do what. This page sums up each model and what it gives up, explains why a directory isn't a database, and weighs what the design got right against what it left open. On the wire, LDAP is a stream of binary messages; [[ldap-protocol_en#1. A bind request byte by byte|VI-G-06 Protocol §1]] shows the real bytes of a login request.
+LDAP was built for data that's read far more often than it's changed, kept on servers spread over many places. Its design has four parts (**models**): the information model says what the data looks like, the naming model where it lives, the functional model what you can do with it, and the security model who may do what.
+
+This page sums up each model and what it gives up, explains why a directory isn't a database, and weighs what the design got right against what it left open. On the wire, LDAP is a stream of binary messages; [[ldap-protocol_en#1. A bind request byte by byte|VI-G-06 Protocol §1]] shows the real bytes of a login request.
 
 ## 1. The four models
 

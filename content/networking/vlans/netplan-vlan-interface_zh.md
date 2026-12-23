@@ -1,12 +1,14 @@
 ---
-title: "IV-G-05 Netplan VLAN 接口"
+title: "IV-E-04 Netplan VLAN 接口"
 unlisted: true
 permalink: vlan/netplan_vlan_interface_zh
 ---
 
-[[netplan-vlan-interface_en|IV-G-05 English]] · [[networking/vlans/index|IV-G VLAN]]
+[[netplan-vlan-interface_en|IV-E-04 English]] · [[networking/vlans/index|IV-E VLAN]]
 
-在 Ubuntu 上，你在 **netplan** 文件里描述网络设置，文件用 YAML（一种简单的、靠缩进的文本格式）写成，底下真正干活的是 **systemd-networkd**。这一篇讲怎样安全地加一个 VLAN 接口（`vlan3032`，架在真正的网卡 `enp1s0f0np0` 上）：找到并备份文件、写 `vlans:` 配置块、不重启就生效、检查是否成功，以及在 DHCP 和固定地址之间做选择。802.1Q 标签是什么，见 [[vlan-tagging-and-switch-ports_zh|IV-G-03 VLAN 标签与交换机端口]]；接口拿不到地址时怎么办，见[[vlan-interface-dhcp-troubleshooting_zh|IV-G-06 排查 VLAN 接口]]。
+在 Ubuntu 上，你在 **netplan** 文件里描述网络设置，文件用 YAML（一种简单的、靠缩进的文本格式）写成，底下真正负责执行的是 **systemd-networkd**。
+
+这一篇讲怎样安全地加一个 VLAN 接口（`vlan3032`，架在真正的网卡 `enp1s0f0np0` 上）：找到并备份文件、写 `vlans:` 配置块、不重启就生效、检查是否成功，以及在 DHCP 和固定地址之间做选择。802.1Q 标签是什么，见 [[vlan-tagging-and-switch-ports_zh|IV-E-02 VLAN 标签与交换机端口]]；接口拿不到地址时怎么办，见[[vlan-interface-dhcp-troubleshooting_zh|IV-E-05 排查 VLAN 接口]]。
 
 ## 1. 查找并备份配置
 
@@ -68,9 +70,9 @@ VLAN 3032 案例里加到某个 netplan 文件中的配置块：
 | `vlan3032:` | 新接口的名字 | 叫什么都行；`vlan<ID>` 读起来方便 |
 | `id: 3032` | 放进 802.1Q 标签里的 VLAN 编号 | 必须和交换机上网络 A 的 VLAN 一致 |
 | `link: enp1s0f0np0` | 承载带标签帧的那块真正的网卡（**父接口**） | VLAN 接口是虚拟的，底下需要一个真的 |
-| `dhcp4: true` | 通过 DHCP 拿一个 IPv4 地址 | 电脑不需要别的任何东西（见 [[dhcp-exchange-relay-and-scopes_zh#4. 客户端如何找到正确的服务器和地址池\|IV-F-02 DHCP 第 4 节]]） |
+| `dhcp4: true` | 通过 DHCP 拿一个 IPv4 地址 | 电脑不需要别的任何东西（见 [[dhcp-exchange-relay-and-scopes_zh#4. 客户端如何找到正确的服务器和地址池\|IV-D-02 DHCP 第 4 节]]） |
 | `dhcp-identifier: mac` | 把 MAC 地址当作 DHCP 客户端 ID 发出去（systemd-networkd 平常发的是另一种 ID，叫 DUID） | 按 MAC 保留或记录地址的服务器（比如 Windows DHCP）就能认出这台电脑 |
-| `use-routes: false` | 不理会 DHCP 在这个网络上给的网关和路由 | **防止冒出第二条默认路由。**子网路由照样会建（见[[multi-homed-route-selection_zh#1. 直连路由自动出现\|IV-C-02 路由选择第 1 节]]） |
+| `use-routes: false` | 不理会 DHCP 在这个网络上给的网关和路由 | **防止冒出第二条默认路由。**子网路由照样会建（见[[multi-homed-route-selection_zh#1. 直连路由自动出现\|IV-C-06 路由选择第 1 节]]） |
 | `use-dns: false` | 不理会 DHCP 在这里给的 DNS 服务器 | 系统的 DNS 保持原样 |
 | `optional: true` | 开机时不等这个接口（`systemd-networkd-wait-online`） | 少了这个 VLAN 也不会拖慢或卡住开机 |
 
@@ -125,7 +127,7 @@ network:
 |---|---|
 | **绑在父接口上** | 父接口断了（网线被拔、交换机端口被关），VLAN 接口也跟着断 |
 | **一个父接口，好几个 VLAN** | `vlan3032`、`vlan3040`……都可以用 `link: enp1s0f0np0`。父接口也可以是一个 bond（几块网卡当一块用） |
-| 默认 **和父接口 MAC 相同** | 这对 DHCP 很重要：服务器看到的是父接口的 MAC（见[[vlan-interface-dhcp-troubleshooting_zh#4.2 解读 Discover 报文\|IV-G-06 排查第 4.2 节]]） |
+| 默认 **和父接口 MAC 相同** | 这对 DHCP 很重要：服务器看到的是父接口的 MAC（见[[vlan-interface-dhcp-troubleshooting_zh#4.2 解读 Discover 报文\|IV-E-05 排查第 4.2 节]]） |
 | **包的大小（MTU）不能比父接口大** | VLAN 上设 `mtu: 9000`，父接口至少要 9000 |
 
 ## 8. 无需重启即可应用
@@ -148,8 +150,8 @@ sudo netplan try                      # 应用配置；120 秒内按回车保留
 
 `sudo netplan apply` 会马上生效，但没有 `try` 的安全计时器：如果你连不上了，它不会自动撤销改动。
 
-- **不需要 `ip link set vlan3032 up`。**netplan 会建好接口、打开它并启动 DHCP。`ip link …` 命令只是临时改动，重启后就没了。
-- **原则上不需要重启。**`netplan apply`（或 `try`）在机器运行时就能把一切做完。接口重新设置时，SSH 会话可能卡一下。主接口上的 `critical: true` 有助于它保住地址。之前几次尝试留下的残余状态可能是例外：见[[vlan3032-case-report_zh#5.4 解决（第 11 至 13 步）|IV-G-02 案例第 12 步]]和[[vlan-interface-dhcp-troubleshooting_zh#9.3 逐层温和重置|IV-G-06 干净重启]]。
+- **不需要 `ip link set vlan3032 up`。**netplan 会建好接口、打开它并启动 DHCP。`ip link …` 命令只是临时改动，重启后就失效。
+- **原则上不需要重启。**`netplan apply`（或 `try`）在机器运行时就能把一切做完。接口重新设置时，SSH 会话可能卡一下。主接口上的 `critical: true` 有助于它保住地址。之前几次尝试留下的残余状态可能是例外：见[[vlan3032-case-report_zh#5.4 解决（第 11 至 13 步）|IV-E-06 案例第 12 步]]和[[vlan-interface-dhcp-troubleshooting_zh#9.3 逐层温和重置|IV-E-05 干净重启]]。
 - **改完马上运行 `generate` 和 `try`。**否则错误会一直藏着，直到下一次应用。如果那是几周后的一次重启，服务器可能起来后就没有网络。
 
 ## 9. 验证结果
@@ -166,7 +168,7 @@ ip route get SERVER1_IP                         # SERVER1_IP = server 1 在网�
 ping -c 3 SERVER1_IP
 ```
 
-`ip route get` 怎么读，见[[multi-homed-route-selection_zh#3. 用 ip route get 询问内核|IV-C-02 路由选择第 3 节]]。如果状态显示的是 `degraded (configuring)`，接着看[[vlan-interface-dhcp-troubleshooting_zh#2. 读取接口状态|IV-G-06 排查第 2 节]]。
+`ip route get` 怎么读，见[[multi-homed-route-selection_zh#3. 用 ip route get 询问内核|IV-C-06 路由选择第 3 节]]。如果状态显示的是 `degraded (configuring)`，接着看[[vlan-interface-dhcp-troubleshooting_zh#2. 读取接口状态|IV-E-05 排查第 2 节]]。
 
 ## 10. 地址分配，DHCP 还是静态
 
@@ -176,7 +178,7 @@ ping -c 3 SERVER1_IP
 
 | | A. DHCP（动态，或带保留） | B. netplan 中的静态 IP |
 |---|---|---|
-| 怎么运作 | DHCP 发地址；保留（reservation）把一个 MAC 绑定到永远相同的 IP（见 [[dhcp-exchange-relay-and-scopes_zh#6. 保留地址\|IV-F-02 DHCP 第 6 节]]） | 地址写在 netplan 里，完全不用 DHCP |
+| 怎么运作 | DHCP 发地址；保留（reservation）把一个 MAC 绑定到永远相同的 IP（见 [[dhcp-exchange-relay-and-scopes_zh#6. 保留地址\|IV-D-02 DHCP 第 6 节]]） | 地址写在 netplan 里，完全不用 DHCP |
 | 谁来设置 | DHCP 管理员，在中央服务器上 | 你自己，在 node01 上 |
 | 不碰 DHCP 服务器也能用 | 只有服务器愿意回答它不认识的电脑时才行（这台服务器是愿意的） | ✅ 总是可以 |
 | 所有 IP 在一个地方管 | ✅ | ❌ 你得自己记下来（IP 管理工具、IP 清单、DNS） |

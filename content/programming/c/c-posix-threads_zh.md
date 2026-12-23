@@ -6,7 +6,9 @@ permalink: notes/linux_handbook/c_posix_threads_zh
 
 [[c-posix-threads_en|V-A-04 English]] · [[programming/c/index|V-A C 系统编程]] · [[linux-handbook-overview_zh|VII-A-01 Linux 手册]]
 
-一个程序可以把工作分给几个同时运行的 **线程**（thread）。同一个程序的线程共用它的内存。这很方便，但如果两个线程同时改同一份数据，结果可能一团糟，所以它们需要 **锁**（lock）来轮流使用。这一篇列出 POSIX 线程（pthread）的函数和三种锁（互斥锁、条件变量、读写锁），然后讲线程的设置和不用锁的原子操作。**不同程序之间**怎么通信，见 [[linux-ipc-mechanisms_zh|V-A-03 进程间通信机制]]。为什么光靠硬件的缓存一致性，还不能让共享数据安全，见 [[hpc-numa-and-cache-coherence_zh#3. 缓存一致性与伪共享|II-A-05 NUMA 与缓存一致性 §3]]。想用 OpenMP 或 MPI 把计算分到很多个核心上，而不是自己手动管理线程，见 [[hpc-openmp-and-mpi_zh|II-A-06 OpenMP 与 MPI]]。
+一个程序可以把工作分给几个同时运行的 **线程**（thread）。同一个程序的线程共用它的内存。这很方便，但如果两个线程同时改同一份数据，结果可能一团糟，所以它们需要 **锁**（lock）来轮流使用。
+
+这一篇列出 POSIX 线程（pthread）的函数和三种锁（互斥锁、条件变量、读写锁），然后讲线程的设置和不用锁的原子操作。**不同程序之间**怎么通信，见 [[linux-ipc-mechanisms_zh|V-A-03 进程间通信机制]]。为什么光靠硬件的缓存一致性，还不能让共享数据安全，见 [[hpc-numa-and-cache-coherence_zh#3. 缓存一致性与伪共享|II-A-05 NUMA 与缓存一致性 §3]]。想用 OpenMP 或 MPI 把计算分到很多个核心上，而不是自己手动管理线程，见 [[hpc-openmp-and-mpi_zh|II-A-06 OpenMP 与 MPI]]。
 
 编译和链接时都加上 `-pthread`。大多数 pthread 函数**返回**一个错误号（0 表示成功），而不是设置 `errno`，所以真正的代码里要检查这个返回值。下面的代码片段假设已经 `#include <pthread.h>`，有一个 `pthread_t tid` 和一个线程函数 `void *func(void *arg)`。
 

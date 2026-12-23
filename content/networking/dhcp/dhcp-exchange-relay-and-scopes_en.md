@@ -1,11 +1,13 @@
 ---
-title: "IV-F-02 DHCP Relay and Scope"
+title: "IV-D-02 DHCP Relay and Scope"
 permalink: vlan/dhcp_exchange_relay_and_scopes_en
 ---
 
-[[dhcp-exchange-relay-and-scopes_zh|IV-F-02 中文版]] · [[networking/dhcp/index|IV-F DHCP]] · [[networking/vlans/index|IV-G VLAN 3032 Notes]]
+[[dhcp-exchange-relay-and-scopes_zh|IV-D-02 中文版]] · [[networking/dhcp/index|IV-D DHCP]] · [[networking/vlans/index|IV-E VLAN 3032 Notes]]
 
-On the computer, the single line `dhcp4: true` is all you need, yet the computer ends up with an address from the right range on the right DHCP server. How does it know? This page explains who decides a VLAN's subnet, the four-step DORA conversation, how a broadcast finds its server through a relay, how servers pick the right range (**scope**) and what the computer receives. How to troubleshoot a computer that gets no answer is in [[vlan-interface-dhcp-troubleshooting_en|IV-G-06 Troubleshooting a VLAN Interface]]; the netplan side is in [[netplan-vlan-interface_en#3. The vlans block|IV-G-05 Netplan VLAN Interface, section 3]]. The basics (the four settings every computer needs, and typing them in versus DHCP) are in [[host-network-configuration-and-dhcp_en|IV-F-01 Host Network Configuration and DHCP]].
+On the computer, the single line `dhcp4: true` is all you need, yet the computer ends up with an address from the right range on the right DHCP server. How does it know?
+
+This page explains who decides a VLAN's subnet, the four-step DORA conversation, how a broadcast finds its server through a relay, how servers pick the right range (**scope**) and what the computer receives. How to troubleshoot a computer that gets no answer is in [[vlan-interface-dhcp-troubleshooting_en|IV-E-05 Troubleshooting a VLAN Interface]]; the netplan side is in [[netplan-vlan-interface_en#3. The vlans block|IV-E-04 Netplan VLAN Interface, section 3]]. The basics (the four settings every computer needs, and typing them in versus DHCP) are in [[host-network-configuration-and-dhcp_en|IV-D-01 Host Network Configuration and DHCP]].
 
 ## 1. Who decides the subnet of a VLAN
 
@@ -92,7 +94,7 @@ host node01-ceph {
 ]
 ```
 
-`dhcp-identifier: mac` in netplan makes the computer send its MAC as its client ID, so reservations based on MAC addresses match (see [[netplan-vlan-interface_en#3. The vlans block|IV-G-05 Netplan, section 3]]).
+`dhcp-identifier: mac` in netplan makes the computer send its MAC as its client ID, so reservations based on MAC addresses match (see [[netplan-vlan-interface_en#3. The vlans block|IV-E-04 Netplan, section 3]]).
 
 ## 7. What the client knows and what it receives
 

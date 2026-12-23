@@ -6,7 +6,9 @@ permalink: ceph/ceph_rbd_block_devices_zh
 
 [[ceph-rbd-block-devices_en|III-E-12 English]] · [[infrastructure/ceph/index|III-E Ceph]] · [[ceph-overview_zh|III-E-01 Ceph 总览]]
 
-**RBD**（RADOS Block Device）把一个 Ceph 池变成虚拟磁盘，叫 **镜像**（image）。对使用它的机器来说，镜像看起来就是一块普通硬盘。在底下，它由 4 MiB 的对象组成，并且只有写入数据时才占空间（**精简配置**，thin provisioning）。你可以瞬间做出 **快照**（snapshot，某一刻冻结下来的拷贝），以及 **克隆**（clone）：克隆和它的父镜像共用数据，直到它改了这些数据为止（**写时复制**，copy-on-write）。RBD 只需要监视器（MON）和存储守护进程（OSD），做灾备时再加上 rbd-mirror。机器通过内核驱动 krbd、librbd（QEMU 虚拟机用它）、rbd-nbd 或 Kubernetes 的 Ceph CSI 驱动来使用镜像。这一篇讲镜像、快照和克隆，怎样把镜像接到 Linux 机器上，怎样备份，以及怎样复制到第二个集群（镜像复制，mirroring）。这一篇对应 *Ceph administration* 速查表的第 11、12 节。
+**RBD**（RADOS Block Device）把一个 Ceph 池变成虚拟磁盘，叫 **镜像**（image）。对使用它的机器来说，镜像看起来就是一块普通硬盘。在底下，它由 4 MiB 的对象组成，并且只有写入数据时才占空间（**精简配置**，thin provisioning）。你可以瞬间做出 **快照**（snapshot，某一刻冻结下来的拷贝），以及 **克隆**（clone）：克隆和它的父镜像共用数据，直到它改了这些数据为止（**写时复制**，copy-on-write）。RBD 只需要监视器（MON）和存储守护进程（OSD），做灾备时再加上 rbd-mirror。机器通过内核驱动 krbd、librbd（QEMU 虚拟机用它）、rbd-nbd 或 Kubernetes 的 Ceph CSI 驱动来使用镜像。
+
+这一篇讲镜像、快照和克隆，怎样把镜像接到 Linux 机器上，怎样备份，以及怎样复制到第二个集群（镜像复制，mirroring）。这一篇对应 *Ceph administration* 速查表的第 11、12 节。
 
 ![III-E-15 Ceph administration 速查表第 11、12 节（英文）：RBD](ceph_commands.svg)
 
@@ -58,7 +60,7 @@ permalink: ceph/ceph_rbd_block_devices_zh
 | `rbd export POOL/IMG@SNAP FILE` | 把一个快照完整复制到文件（`-` 表示屏幕或管道）。用 `rbd import FILE POOL/NEW` 恢复 |
 | `rbd export-diff --from-snap S1 POOL/IMG@S2 FILE` | 增量备份：只包含两个快照之间变了的部分。用 `rbd import-diff` 套用 |
 
-单独一个快照不算备份：它和原数据在同一个集群里，集群没了它也就没了。
+单独一个快照不算备份：它和原数据在同一个集群里，集群丢失，快照也会一起丢失。
 
 ## 5. 镜像复制到第二个集群
 
@@ -71,7 +73,7 @@ permalink: ceph/ceph_rbd_block_devices_zh
 | `rbd mirror pool peer bootstrap create --site-name SITE POOL > token` | 生成一个把两个集群连起来的令牌。在另一边运行 `… peer bootstrap import` |
 | `rbd mirror image enable POOL/IMG snapshot` | 通过定期做镜像快照来复制一个镜像。用 `rbd mirror snapshot schedule add` 设置多久一次 |
 | `rbd mirror pool status POOL --verbose` | 镜像复制的健康状况和每个镜像的状态（`up+replaying` 表示正常） |
-| `rbd mirror image promote POOL/IMG` | 切换过去（故障切换）：让这一边成为主站点。只有另一边已经没了才用 `--force` |
+| `rbd mirror image promote POOL/IMG` | 切换过去（故障切换）：让这一边成为主站点。只有另一边已经无法恢复时才用 `--force` |
 
 ## 6. 性能
 

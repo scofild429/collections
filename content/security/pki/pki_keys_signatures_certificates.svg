@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1662" viewBox="0 0 2000 1662" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif">
-<title>PKI relationships: keys, signatures, CSR, certificates and TLS</title>
-<desc>Single de-duplicated diagram: each key, message and signature appears once; arrows show every place it is used.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="420mm" viewBox="0 0 2000 2828" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif">
+<title>PKI, TLS and SSH in one picture: who signs, who verifies, with which key</title>
+<desc>A3 portrait poster in three parts that share the same lanes, server on the left and client on the right. Part A, certificate: the server signs its request and the CA signs the certificate. Part B, TLS 1.3 handshake: the client verifies the CA signature on the certificate, which gives it the server public key, and then verifies the server signature with that key. Part C, SSH login: one signature and one verification in each direction, host key first, then user key. Each key, message and signature appears once; arrows show every place it is used.</desc>
+<style>@media screen{:root{width:2000px;height:2828px}}@page{size:A3 portrait;margin:0}</style>
 <defs>
 <marker id="ah-sk" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C2410C"/></marker>
 <marker id="ah-pk" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803D"/></marker>
@@ -10,10 +11,18 @@
 <marker id="ah-trust" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0E7490"/></marker>
 <marker id="ah-gray" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748B"/></marker>
 <marker id="ah-res" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#166534"/></marker>
+<marker id="ah-key" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#BE185D"/></marker>
 </defs>
-<rect x="0" y="0" width="2000" height="1662" fill="#FFFFFF"/>
-<text x="1000.0" y="40" font-size="26" fill="#0F172A" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="middle" font-weight="800" xml:space="preserve" style="white-space:pre">PKI in one picture: keys → signatures → CSR → certificates → TLS</text>
-<text x="1000.0" y="66" font-size="13.5" fill="#475569" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="middle" xml:space="preserve" style="white-space:pre">Every key, message (M) and signature (σ) is drawn once — arrows show every place it is used. Numbers ①–⑫ give the order.</text>
+<rect x="0" y="0" width="2000" height="2828" fill="#FFFFFF"/>
+<text x="1000" y="38" font-size="26" fill="#0F172A" text-anchor="middle" font-weight="800">PKI, TLS and SSH in one picture: who signs, who verifies, with which key</text>
+<text x="1000" y="62" font-size="13.5" fill="#475569" text-anchor="middle">Every key, message (M) and signature (σ) is drawn once — arrows show every place it is used. Steps ①–⑨ and S1–S2 happen once, T1–T9 on every TLS connection, S3–S9 on every SSH login. What signing and key exchange are: <a href="cryptography_ssh_workflow_a3.svg"><tspan fill="#1D4ED8" text-decoration="underline">Cryptography Basics poster</tspan></a>.</text>
+<rect x="20" y="76" width="1960" height="34" rx="9" fill="#0F172A"/>
+<rect x="50" y="82" width="22" height="22" rx="5" fill="#FFFFFF"/>
+<text x="61" y="98.5" font-size="15" fill="#0F172A" text-anchor="middle" font-weight="800">A</text>
+<text x="84" y="98.5" font-size="15.5" fill="#FFFFFF" font-weight="800" letter-spacing="1.5">CERTIFICATE</text>
+<text x="342" y="98" font-size="13" fill="#CBD5E1">done once, before the first connection</text>
+<text x="1950" y="98" font-size="13" fill="#FFFFFF" text-anchor="end"><tspan font-weight="700">2 signatures</tspan>: the server signs its request ⑤, then the CA signs the certificate ⑨</text>
+<g transform="translate(0,32)">
 <rect x="20" y="86" width="590" height="1146" rx="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
 <path d="M20,100 a14,14 0 0 1 14,-14 h562 a14,14 0 0 1 14,14 v20 h-590 z" fill="#E2E8F0"/>
 <text x="36" y="109" font-size="15" font-weight="800" fill="#0F172A" letter-spacing="1.5">SERVER<tspan font-size="12" font-weight="400" fill="#475569" letter-spacing="0" dx="10">ipa.idm.example.com — owns server.key</tspan></text>
@@ -23,8 +32,6 @@
 <rect x="1390" y="86" width="590" height="1146" rx="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
 <path d="M1390,100 a14,14 0 0 1 14,-14 h562 a14,14 0 0 1 14,14 v20 h-590 z" fill="#E2E8F0"/>
 <text x="1406" y="109" font-size="15" font-weight="800" fill="#0F172A" letter-spacing="1.5">CLIENT<tspan font-size="12" font-weight="400" fill="#475569" letter-spacing="0" dx="10">TLS client / browser — trusts ca.crt</tspan></text>
-<rect x="20" y="1248" width="1960" height="260" rx="14" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="8 5"/>
-<text x="40" y="1270" font-size="15" font-weight="800" fill="#0F172A" letter-spacing="1.5">TLS HANDSHAKE<tspan font-size="12" font-weight="400" fill="#475569" letter-spacing="0" dx="10">server ⇄ client · the CA is not involved</tspan></text>
 <rect x="200" y="334" width="400" height="306" rx="12" fill="#FFFFFF" stroke="#475569" stroke-width="1.5" stroke-dasharray="7 5"/>
 <text x="212" y="354" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13.5" font-weight="700" fill="#0F172A">server.csr<tspan font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="11" font-weight="400" fill="#475569" dx="8">PKCS#10 request</tspan></text>
 <rect x="995" y="244" width="345" height="326" rx="12" fill="#FFFFFF" stroke="#475569" stroke-width="1.5" stroke-dasharray="7 5"/>
@@ -32,15 +39,13 @@
 <rect x="995" y="800" width="345" height="376" rx="12" fill="#FFFFFF" stroke="#475569" stroke-width="1.5" stroke-dasharray="7 5"/>
 <text x="1007" y="820" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="13.5" font-weight="700" fill="#0F172A">server.crt<tspan font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" font-size="11" font-weight="400" fill="#475569" dx="8">X.509 v3 · -out server.crt</tspan></text>
 <path d="M630,184 L630,576" stroke="#15803D" stroke-width="1.8" fill="none"/>
-<path d="M630,588 L630,1290" stroke="#15803D" stroke-width="1.8" fill="none"/>
+<path d="M630,588 L630,916" stroke="#15803D" stroke-width="1.8" fill="none"/>
 <path d="M595,184 L630,184" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linejoin="round"/>
-<path d="M630,1290 L1560,1290 L1560,1312" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-pk)"/>
 <path d="M690,220 L690,576" stroke="#C2410C" stroke-width="1.8" fill="none"/>
 <path d="M690,588 L690,616" stroke="#C2410C" stroke-width="1.8" fill="none"/>
 <path d="M690,628 L690,910" stroke="#C2410C" stroke-width="1.8" fill="none"/>
 <path d="M690,922 L690,950" stroke="#C2410C" stroke-width="1.8" fill="none"/>
 <path d="M690,938 L690,950" fill="none" stroke="#C2410C" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-sk)"/>
-<path d="M40,202 L32,202 L32,1362 L60,1362" fill="none" stroke="#C2410C" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-sk)"/>
 <rect x="40" y="148" width="210" height="72" rx="9" fill="#FFF1EB" stroke="#C2410C" stroke-width="1.6"/>
 <text x="52" y="169" font-size="13.5" fill="#9A3412" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" font-weight="700" xml:space="preserve" style="white-space:pre">Server private key</text>
 <text x="52" y="188.5" font-size="11.5" fill="#431407" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">SK<tspan dy="3.2" font-size="8.3">server</tspan><tspan dy="-3.2">​</tspan> · server.key</text>
@@ -80,7 +85,7 @@
 <rect x="40" y="410" width="145" height="112" rx="9" fill="#1F2937" stroke="#111827" stroke-width="1.6"/>
 <circle cx="58" cy="427" r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
 <text x="58" y="431" font-size="11.5" font-weight="700" fill="#1F2937" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="middle">5</text>
-<text x="75" y="431" font-size="13.5" fill="#FFFFFF" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" font-weight="700" xml:space="preserve" style="white-space:pre">Sign</text>
+<text x="75" y="431" font-size="13.5" fill="#FFFFFF" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" font-weight="700" xml:space="preserve" style="white-space:pre">Sign 1 of 2</text>
 <text x="52" y="450.5" font-size="11.5" fill="#E5E7EB" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">Sign(M₁, SK<tspan dy="3.2" font-size="8.3">server</tspan><tspan dy="-3.2">​</tspan>)</text>
 <text x="52" y="466.0" font-size="11.5" fill="#E5E7EB" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">→ σ<tspan dy="3.2" font-size="8.3">CSR</tspan><tspan dy="-3.2">​</tspan></text>
 <text x="52" y="481.5" font-size="10.5" fill="#E5E7EB" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" text-anchor="start" xml:space="preserve" style="white-space:pre">openssl req -new</text>
@@ -95,8 +100,8 @@
 <text x="52" y="771.0" font-size="11" fill="#334155" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" text-anchor="start" xml:space="preserve" style="white-space:pre">        -CAkey ca.key -CAcreateserial -days 365 \</text>
 <text x="52" y="790.5" font-size="11" fill="#334155" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" text-anchor="start" xml:space="preserve" style="white-space:pre">        -sha256 -extfile server.ext -out server.crt</text>
 <text x="52" y="810.0" font-size="11" fill="#334155" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" text-anchor="start" xml:space="preserve" style="white-space:pre">⑥ alone:  openssl req -in server.csr -verify -noout</text>
-<text x="52" y="829.5" font-size="11" fill="#334155" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" text-anchor="start" xml:space="preserve" style="white-space:pre">⑩  openssl verify -CAfile ca.crt server.crt</text>
-<text x="52" y="849.0" font-size="12" fill="#334155" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre"></text>
+<text x="52" y="829.5" font-size="11" fill="#334155" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" text-anchor="start" xml:space="preserve" style="white-space:pre">T6  openssl verify -no-CApath -no-CAstore -CAfile ca.crt server.crt</text>
+<text x="52" y="849" font-size="11" fill="#64748B" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" xml:space="preserve" style="white-space:pre">    # the two -no options keep the system trust store out</text>
 <text x="52" y="868.5" font-size="12" fill="#334155" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">same PK_server in CSR and certificate (no diff output):</text>
 <text x="52" y="888.0" font-size="11" fill="#334155" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" text-anchor="start" xml:space="preserve" style="white-space:pre">  openssl req  -in server.csr -pubkey -noout &gt; csr.pub</text>
 <text x="52" y="907.5" font-size="11" fill="#334155" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" text-anchor="start" xml:space="preserve" style="white-space:pre">  openssl x509 -in server.crt -pubkey -noout &gt; cert.pub</text>
@@ -104,7 +109,7 @@
 <text x="52" y="946.5" font-size="12" fill="#334155" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">issuer of server.crt = subject of ca.crt:</text>
 <text x="52" y="966.0" font-size="11" fill="#334155" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" text-anchor="start" xml:space="preserve" style="white-space:pre">  openssl x509 -in server.crt -issuer -noout</text>
 <text x="52" y="985.5" font-size="11" fill="#334155" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" text-anchor="start" xml:space="preserve" style="white-space:pre">  openssl x509 -in ca.crt -subject -noout</text>
-<text x="46" y="1180" font-size="10.5" fill="#C2410C" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="middle" font-weight="600" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke" transform="rotate(-90 46 1180)" xml:space="preserve" style="white-space:pre">SK<tspan dy="2.9" font-size="7.6">server</tspan><tspan dy="-2.9">​</tspan> → ⑪ (TLS)</text>
+<text x="46" y="1180" font-size="10.5" fill="#C2410C" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="middle" font-weight="600" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke" transform="rotate(-90 46 1180)" xml:space="preserve" style="white-space:pre">SK<tspan dy="2.9" font-size="7.6">server</tspan><tspan dy="-2.9">​</tspan> → T5 (TLS)</text>
 <rect x="670" y="148" width="210" height="72" rx="9" fill="#FFF1EB" stroke="#C2410C" stroke-width="1.6"/>
 <text x="682" y="169" font-size="13.5" fill="#9A3412" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" font-weight="700" xml:space="preserve" style="white-space:pre">CA private key</text>
 <text x="682" y="188.5" font-size="11.5" fill="#431407" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">SK<tspan dy="3.2" font-size="8.3">CA</tspan><tspan dy="-3.2">​</tspan> · ca.key</text>
@@ -204,7 +209,7 @@
 <rect x="1008" y="1072" width="320" height="90" rx="9" fill="#F5F0FF" stroke="#7C3AED" stroke-width="1.6"/>
 <text x="1020" y="1093" font-size="13.5" fill="#5B21B6" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" font-weight="700" xml:space="preserve" style="white-space:pre">σ<tspan dy="3.8" font-size="9.7">cert</tspan><tspan dy="-3.8">​</tspan> — certificate signature</text>
 <text x="1020" y="1112.5" font-size="11.5" fill="#2E1065" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">the CA vouches: identity ↔ PK<tspan dy="3.2" font-size="8.3">server</tspan><tspan dy="-3.2">​</tspan></text>
-<text x="1020" y="1128.0" font-size="11.5" fill="#2E1065" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">verified with PK<tspan dy="3.2" font-size="8.3">CA</tspan><tspan dy="-3.2">​</tspan> in ⑩</text>
+<text x="1020" y="1128.0" font-size="11.5" fill="#2E1065" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">verified with PK<tspan dy="3.2" font-size="8.3">CA</tspan><tspan dy="-3.2">​</tspan> in T6</text>
 <path d="M840,774 L840,862 L1008,862" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-chk)"/>
 <text x="925" y="855" font-size="10" fill="#B45309" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="middle" font-weight="600" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke" xml:space="preserve" style="white-space:pre">approved subject / SAN</text>
 <path d="M630,916 L1008,916" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-pk)"/>
@@ -217,15 +222,15 @@
 <rect x="670" y="950" width="260" height="104" rx="9" fill="#1F2937" stroke="#111827" stroke-width="1.6"/>
 <circle cx="688" cy="967" r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
 <text x="688" y="971" font-size="11.5" font-weight="700" fill="#1F2937" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="middle">9</text>
-<text x="705" y="971" font-size="13.5" fill="#FFFFFF" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" font-weight="700" xml:space="preserve" style="white-space:pre">Sign</text>
+<text x="705" y="971" font-size="13.5" fill="#FFFFFF" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" font-weight="700" xml:space="preserve" style="white-space:pre">Sign 2 of 2</text>
 <text x="682" y="990.5" font-size="11.5" fill="#E5E7EB" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">Sign(M₂, SK<tspan dy="3.2" font-size="8.3">CA</tspan><tspan dy="-3.2">​</tspan>)</text>
 <text x="682" y="1006.0" font-size="11.5" fill="#E5E7EB" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">→ σ<tspan dy="3.2" font-size="8.3">cert</tspan><tspan dy="-3.2">​</tspan></text>
 <text x="682" y="1021.5" font-size="10.5" fill="#E5E7EB" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" text-anchor="start" xml:space="preserve" style="white-space:pre">-CAkey ca.key</text>
 <path d="M1008,992 L930,992" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-msg)"/>
 <text x="969" y="985" font-size="10.5" fill="#2563EB" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="middle" font-weight="600" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke" xml:space="preserve" style="white-space:pre">M₂</text>
 <path d="M800,1054 L800,1117 L1008,1117" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-sig)"/>
-<text x="686" y="770" font-size="10" fill="#C2410C" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="middle" font-weight="600" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke" transform="rotate(-90 686 770)" xml:space="preserve" style="white-space:pre">SK<tspan dy="2.8" font-size="7.2">CA</tspan><tspan dy="-2.8">​</tspan> → ⑨  (-CAkey ca.key)</text>
-<text x="646" y="1060" font-size="10" fill="#15803D" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="middle" font-weight="600" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke" transform="rotate(-90 646 1060)" xml:space="preserve" style="white-space:pre">PK<tspan dy="2.8" font-size="7.2">server</tspan><tspan dy="-2.8">​</tspan> → ⑥ ⑧ ⑫</text>
+<text x="681" y="770" font-size="10" fill="#C2410C" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="middle" font-weight="600" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke" transform="rotate(-90 681 770)" xml:space="preserve" style="white-space:pre">SK<tspan dy="2.8" font-size="7.2">CA</tspan><tspan dy="-2.8">​</tspan> → ⑨  (-CAkey ca.key)</text>
+<text x="646" y="770" font-size="10" fill="#15803D" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="middle" font-weight="600" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke" transform="rotate(-90 646 770)" xml:space="preserve" style="white-space:pre">PK<tspan dy="2.8" font-size="7.2">server</tspan><tspan dy="-2.8">​</tspan> → ⑥ ⑧</text>
 <rect x="1420" y="250" width="280" height="88" rx="9" fill="#ECFEFF" stroke="#0E7490" stroke-width="1.6"/>
 <circle cx="1438" cy="267" r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
 <text x="1438" y="271" font-size="11.5" font-weight="700" fill="#1F2937" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="middle">3</text>
@@ -245,12 +250,7 @@
 <text x="1432" y="455.5" font-size="11.5" fill="#E6FFFA" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">trust comes from the trust store</text>
 <path d="M1560,338 L1560,384" fill="none" stroke="#0E7490" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-trust)"/>
 <text x="1566" y="365" font-size="10" fill="#0E7490" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" font-weight="600" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke" xml:space="preserve" style="white-space:pre">M₀ + σ<tspan dy="2.8" font-size="7.2">root</tspan><tspan dy="-2.8">​</tspan></text>
-<path d="M1335,184 L1725,184 L1725,1015 L1700,1015" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-pk)"/>
-<path d="M1725,434 L1700,434" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-pk)"/>
-<circle cx="1725" cy="434" r="3.6" fill="#15803D"/>
-<text x="1530" y="177" font-size="10" fill="#15803D" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="middle" font-weight="600" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke" xml:space="preserve" style="white-space:pre">PK<tspan dy="2.8" font-size="7.2">CA</tspan><tspan dy="-2.8">​</tspan> — reaches the client inside ca.crt</text>
-<path d="M1420,324 L1404,324 L1404,978 L1420,978" fill="none" stroke="#0E7490" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-trust)"/>
-<text x="1398" y="440" font-size="10" fill="#0E7490" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="middle" font-weight="600" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke" transform="rotate(-90 1398 440)" xml:space="preserve" style="white-space:pre">anchor ⇒ PK<tspan dy="2.8" font-size="7.2">CA</tspan><tspan dy="-2.8">​</tspan> trusted</text>
+<g transform="translate(0,-64)">
 <rect x="1420" y="580" width="280" height="290" rx="9" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
 <text x="1432" y="601" font-size="13.5" fill="#334155" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" font-weight="700" xml:space="preserve" style="white-space:pre">Remember</text>
 <text x="1432" y="626" font-size="12" fill="#334155" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">• A certificate is not a signature:</text>
@@ -265,91 +265,552 @@
 <text x="1432" y="815" font-size="12" fill="#334155" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">   that is decided only in ⑦.</text>
 <text x="1432" y="836" font-size="12" fill="#334155" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">• Public key → private key is</text>
 <text x="1432" y="857" font-size="12" fill="#334155" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">   infeasible; the reverse is easy.</text>
-<rect x="1420" y="960" width="280" height="110" rx="9" fill="#0F766E" stroke="#115E59" stroke-width="1.6"/>
-<circle cx="1438" cy="977" r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
-<text x="1438" y="981" font-size="11.5" font-weight="700" fill="#1F2937" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="middle">10</text>
-<text x="1455" y="981" font-size="13.5" fill="#FFFFFF" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" font-weight="700" xml:space="preserve" style="white-space:pre">Verify</text>
-<text x="1432" y="1000.5" font-size="11.5" fill="#E6FFFA" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">Verify(M₂, σ<tspan dy="3.2" font-size="8.3">cert</tspan><tspan dy="-3.2">​</tspan>, PK<tspan dy="3.2" font-size="8.3">CA</tspan><tspan dy="-3.2">​</tspan>)</text>
-<text x="1432" y="1016.0" font-size="11.5" fill="#E6FFFA" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">→ true ⇒ the CA signed exactly M₂</text>
-<text x="1432" y="1031.5" font-size="10.5" fill="#E6FFFA" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" text-anchor="start" xml:space="preserve" style="white-space:pre">openssl verify -CAfile ca.crt server.crt</text>
-<path d="M1340,1040 L1420,1040" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-msg)"/>
-<text x="1380" y="1033" font-size="10" fill="#2563EB" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="middle" font-weight="600" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke" xml:space="preserve" style="white-space:pre">via TLS</text>
-<rect x="1420" y="1090" width="540" height="130" rx="9" fill="#FFFBEB" stroke="#B45309" stroke-width="1.6"/>
-<circle cx="1438" cy="1107" r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
-<text x="1438" y="1111" font-size="11.5" font-weight="700" fill="#1F2937" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="middle">10</text>
-<text x="1455" y="1111" font-size="13.5" fill="#92400E" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" font-weight="700" xml:space="preserve" style="white-space:pre">…plus path validation</text>
-<text x="1434" y="1132" font-size="11.5" fill="#451A03" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">✓ issuer of server.crt = subject of ca.crt</text>
-<text x="1700" y="1132" font-size="11.5" fill="#451A03" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">✓ hostname ∈ SAN (ipa.idm.example.com)</text>
-<text x="1434" y="1153" font-size="11.5" fill="#451A03" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">✓ AKI of server.crt = SKI of ca.crt</text>
-<text x="1700" y="1153" font-size="11.5" fill="#451A03" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">✓ keyUsage / EKU allow a TLS server</text>
-<text x="1434" y="1174" font-size="11.5" fill="#451A03" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">✓ now within validity (365 days)</text>
-<text x="1700" y="1174" font-size="11.5" fill="#451A03" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">✓ issuer has basicConstraints CA:TRUE</text>
-<text x="1700" y="1195" font-size="11.5" fill="#451A03" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">✓ not revoked (CRL / OCSP)</text>
-<path d="M1555,1070 L1555,1090" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-chk)"/>
-<rect x="420" y="1312" width="330" height="96" rx="9" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6"/>
-<text x="432" y="1333" font-size="13.5" fill="#1E40AF" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" font-weight="700" xml:space="preserve" style="white-space:pre">Handshake transcript  M₃</text>
-<text x="432" y="1352.5" font-size="11.5" fill="#172554" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">ClientHello · ServerHello · key shares ·</text>
-<text x="432" y="1368.0" font-size="11.5" fill="#172554" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">Certificate (carries server.crt) …</text>
-<text x="432" y="1383.5" font-size="11.5" fill="#172554" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">hashed identically by both sides</text>
-<rect x="60" y="1312" width="220" height="100" rx="9" fill="#1F2937" stroke="#111827" stroke-width="1.6"/>
-<circle cx="78" cy="1329" r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
-<text x="78" y="1333" font-size="11.5" font-weight="700" fill="#1F2937" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="middle">11</text>
-<text x="95" y="1333" font-size="13.5" fill="#FFFFFF" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" font-weight="700" xml:space="preserve" style="white-space:pre">Sign</text>
-<text x="72" y="1352.5" font-size="11.5" fill="#E5E7EB" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">Sign(M₃, SK<tspan dy="3.2" font-size="8.3">server</tspan><tspan dy="-3.2">​</tspan>)</text>
-<text x="72" y="1368.0" font-size="11.5" fill="#E5E7EB" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">→ σ<tspan dy="3.2" font-size="8.3">TLS</tspan><tspan dy="-3.2">​</tspan></text>
-<text x="72" y="1383.5" font-size="11.5" fill="#E5E7EB" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">TLS CertificateVerify</text>
-<path d="M420,1350 L280,1350" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-msg)"/>
-<text x="350" y="1343" font-size="10.5" fill="#2563EB" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="middle" font-weight="600" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke" xml:space="preserve" style="white-space:pre">M₃</text>
-<rect x="840" y="1424" width="340" height="66" rx="9" fill="#F5F0FF" stroke="#7C3AED" stroke-width="1.6"/>
-<text x="852" y="1445" font-size="13.5" fill="#5B21B6" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" font-weight="700" xml:space="preserve" style="white-space:pre">σ<tspan dy="3.8" font-size="9.7">TLS</tspan><tspan dy="-3.8">​</tspan> — CertificateVerify signature</text>
-<text x="852" y="1464.5" font-size="11.5" fill="#2E1065" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">fresh for every handshake — cannot be replayed</text>
-<path d="M170,1412 L170,1457 L840,1457" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-sig)"/>
-<rect x="1420" y="1312" width="280" height="110" rx="9" fill="#0F766E" stroke="#115E59" stroke-width="1.6"/>
-<circle cx="1438" cy="1329" r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
-<text x="1438" y="1333" font-size="11.5" font-weight="700" fill="#1F2937" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="middle">12</text>
-<text x="1455" y="1333" font-size="13.5" fill="#FFFFFF" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" font-weight="700" xml:space="preserve" style="white-space:pre">Verify</text>
-<text x="1432" y="1352.5" font-size="11.5" fill="#E6FFFA" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">Verify(M₃, σ<tspan dy="3.2" font-size="8.3">TLS</tspan><tspan dy="-3.2">​</tspan>, PK<tspan dy="3.2" font-size="8.3">server</tspan><tspan dy="-3.2">​</tspan>)</text>
-<text x="1432" y="1368.0" font-size="11.5" fill="#E6FFFA" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">→ true ⇒ peer holds SK<tspan dy="3.2" font-size="8.3">server</tspan><tspan dy="-3.2">​</tspan> now</text>
-<path d="M750,1350 L1420,1350" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-msg)"/>
-<text x="1085" y="1343" font-size="10.5" fill="#2563EB" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="middle" font-weight="600" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke" xml:space="preserve" style="white-space:pre">M₃ (same transcript)</text>
-<path d="M1180,1457 L1388,1457 L1388,1398 L1420,1398" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-sig)"/>
-<text x="1100" y="1284" font-size="10" fill="#15803D" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="middle" font-weight="600" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke" xml:space="preserve" style="white-space:pre">PK<tspan dy="2.8" font-size="7.2">server</tspan><tspan dy="-2.8">​</tspan> — taken from the verified server.crt</text>
-<path d="M1650,1220 L1650,1312" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-chk)"/>
-<text x="1662" y="1266" font-size="10" fill="#B45309" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" font-weight="600" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke" xml:space="preserve" style="white-space:pre">binding verified ⇒ PK<tspan dy="2.8" font-size="7.2">server</tspan><tspan dy="-2.8">​</tspan> trusted for this host</text>
-<rect x="1730" y="1312" width="230" height="110" rx="9" fill="#F0FDF4" stroke="#166534" stroke-width="1.6"/>
-<text x="1742" y="1333" font-size="13.5" fill="#14532D" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" font-weight="700" xml:space="preserve" style="white-space:pre">Server authenticated</text>
-<text x="1742" y="1352.5" font-size="11.5" fill="#052E16" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">⑩ identity ↔ PK<tspan dy="3.2" font-size="8.3">server</tspan><tspan dy="-3.2">​</tspan> (σ<tspan dy="3.2" font-size="8.3">cert</tspan><tspan dy="-3.2">​</tspan>)</text>
-<text x="1742" y="1368.0" font-size="11.5" fill="#052E16" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">⑫ possession of SK<tspan dy="3.2" font-size="8.3">server</tspan><tspan dy="-3.2">​</tspan> (σ<tspan dy="3.2" font-size="8.3">TLS</tspan><tspan dy="-3.2">​</tspan>)</text>
-<text x="1742" y="1383.5" font-size="11.5" fill="#052E16" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">→ continue the encrypted session</text>
-<path d="M1700,1366 L1730,1366" fill="none" stroke="#166534" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-res)"/>
-<rect x="20" y="1530" width="1960" height="116" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
-<text x="40" y="1556" font-size="13" fill="#0F172A" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" font-weight="800" letter-spacing="1.5" xml:space="preserve" style="white-space:pre">LEGEND</text>
-<rect x="130" y="1542" width="26" height="18" rx="4" fill="#FFF1EB" stroke="#C2410C" stroke-width="1.6"/>
-<text x="164" y="1556" font-size="12" fill="#334155" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">Private key (secret)</text>
-<rect x="326.0" y="1542" width="26" height="18" rx="4" fill="#ECFDF3" stroke="#15803D" stroke-width="1.6"/>
-<text x="360.0" y="1556" font-size="12" fill="#334155" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">Public key</text>
-<rect x="456.0" y="1542" width="26" height="18" rx="4" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6"/>
-<text x="490.0" y="1556" font-size="12" fill="#334155" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">Message M / data</text>
-<rect x="625.6" y="1542" width="26" height="18" rx="4" fill="#F5F0FF" stroke="#7C3AED" stroke-width="1.6"/>
-<text x="659.6" y="1556" font-size="12" fill="#334155" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">Signature σ</text>
-<rect x="762.2" y="1542" width="26" height="18" rx="4" fill="#1F2937" stroke="#111827" stroke-width="1.6"/>
-<text x="796.2" y="1556" font-size="12" fill="#334155" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">Sign operation</text>
-<rect x="918.6" y="1542" width="26" height="18" rx="4" fill="#0F766E" stroke="#115E59" stroke-width="1.6"/>
-<text x="952.6" y="1556" font-size="12" fill="#334155" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">Verify operation</text>
-<rect x="1088.2" y="1542" width="26" height="18" rx="4" fill="#FFFBEB" stroke="#B45309" stroke-width="1.6"/>
-<text x="1122.2" y="1556" font-size="12" fill="#334155" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">Check / CA policy</text>
-<rect x="1264.4" y="1542" width="26" height="18" rx="4" fill="#ECFEFF" stroke="#0E7490" stroke-width="1.6"/>
-<text x="1298.4" y="1556" font-size="12" fill="#334155" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">Trust anchor store</text>
-<rect x="1447.2" y="1542" width="26" height="18" rx="4" fill="#FFFFFF" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 3"/>
-<text x="1481.2" y="1556" font-size="12" fill="#334155" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">File (what it contains)</text>
-<path d="M130,1588 L180,1588" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#ah-pk)"/>
-<text x="190" y="1592" font-size="12" fill="#334155" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">derive public key from private key (one-way)</text>
-<path d="M480,1588 L530,1588" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-msg)"/>
-<text x="540" y="1592" font-size="12" fill="#334155" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">arrow colour = what flows (key / message / signature / decision)</text>
-<path d="M975,1574 L975,1582 M975,1594 L975,1602" stroke="#C2410C" stroke-width="1.8"/>
-<path d="M950,1588 L1000,1588" stroke="#2563EB" stroke-width="1.8"/>
-<text x="1010" y="1592" font-size="12" fill="#334155" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">gap = lines cross without connecting</text>
-<circle cx="1266" cy="1588" r="3.6" fill="#15803D"/>
-<text x="1278" y="1592" font-size="12" fill="#334155" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" xml:space="preserve" style="white-space:pre">branch of the same item</text>
-<text x="40" y="1630" font-size="12.5" fill="#0F172A" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif" text-anchor="start" font-weight="700" xml:space="preserve" style="white-space:pre">Primitive:  Sign(M, SK) → σ      Verify(M, σ, PK) → true / false</text>
+</g>
+<rect x="1716" y="516" width="240" height="290" rx="9" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+<text x="1728" y="537" font-size="13.5" fill="#334155" font-weight="700">Good to know</text>
+<text x="1728" y="562" font-size="12" fill="#334155">• The PEM label says what is inside,</text>
+<text x="1728" y="583" font-size="12" fill="#334155" xml:space="preserve" style="white-space:pre">   the file name does not:</text>
+<text x="1728" y="604" font-size="11" fill="#334155" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" xml:space="preserve" style="white-space:pre">   CERTIFICATE</text>
+<text x="1728" y="625" font-size="11" fill="#334155" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" xml:space="preserve" style="white-space:pre">   CERTIFICATE REQUEST</text>
+<text x="1728" y="646" font-size="11" fill="#334155" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" xml:space="preserve" style="white-space:pre">   PRIVATE KEY   (secret)</text>
+<text x="1728" y="667" font-size="12" fill="#334155">• .p12 / .pfx = key + certificates,</text>
+<text x="1728" y="688" font-size="12" fill="#334155" xml:space="preserve" style="white-space:pre">   so it is secret too.</text>
+<text x="1728" y="709" font-size="12" fill="#334155">• Public TLS certificates last at most</text>
+<text x="1728" y="730" font-size="12" fill="#334155" xml:space="preserve" style="white-space:pre">   200 days since 15 March 2026,</text>
+<text x="1728" y="751" font-size="12" fill="#334155" xml:space="preserve" style="white-space:pre">   100 from 2027 and 47 from 2029.</text>
+<text x="1728" y="772" font-size="12" fill="#334155">• If the provider made your key,</text>
+<text x="1728" y="793" font-size="12" fill="#334155" xml:space="preserve" style="white-space:pre">   it may have kept a copy.</text>
+<path d="M1335,184 L1560,184 L1560,250" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-pk)"/>
+<text x="1450" y="177" font-size="10" fill="#15803D" text-anchor="middle" font-weight="600" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">PK<tspan dy="2.8" font-size="7.2">CA</tspan><tspan dy="-2.8">​</tspan> — reaches the client inside ca.crt</text>
+<path d="M1725,294 L1725,434 L1700,434" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-pk)"/>
+<circle cx="1725" cy="294" r="3.6" fill="#15803D"/>
+<text x="1846" y="287" font-size="10" fill="#15803D" text-anchor="middle" font-weight="600" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">PK<tspan dy="2.8" font-size="7.2">CA</tspan><tspan dy="-2.8">​</tspan> — now trusted, used in ③ and T6</text>
+<path d="M1168,1176 L1168,1200 L595,1200" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-msg)"/>
+<text x="880" y="1193" font-size="10.5" fill="#2563EB" text-anchor="middle" font-weight="600" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">server.crt goes back to the server</text>
+<rect x="214" y="1126" width="381" height="88" rx="9" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="226" y="1147" font-size="13.5" fill="#1E40AF" font-weight="700">Installed on the server</text>
+<text x="226" y="1166.5" font-size="11.5" fill="#172554">the TLS service (web, LDAP …) now has both files:</text>
+<text x="226" y="1182" font-size="11.5" fill="#172554" xml:space="preserve" style="white-space:pre"><tspan font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.7">server.crt</tspan>  public · sent to every client in T4</text>
+<text x="226" y="1197.5" font-size="11.5" fill="#172554" xml:space="preserve" style="white-space:pre"><tspan font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.7">server.key</tspan>  secret · stays here and signs in T5</text>
+<rect x="40" y="1010" width="555" height="102" rx="9" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+<text x="52" y="1031" font-size="13.5" fill="#334155" font-weight="700">See TLS and SSH happen</text>
+<text x="52" y="1050.5" font-size="11" fill="#334155" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" xml:space="preserve" style="white-space:pre">T1–T8  openssl s_client -connect ipa.idm.example.com:443 -CAfile ca.crt -msg</text>
+<text x="52" y="1067.5" font-size="11" fill="#334155" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" xml:space="preserve" style="white-space:pre">S1     ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub   # on the server</text>
+<text x="52" y="1084.5" font-size="11" fill="#334155" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" xml:space="preserve" style="white-space:pre">S2     ssh-copy-id -i ~/.ssh/id_ed25519.pub alice@node01</text>
+<text x="52" y="1101.5" font-size="11" fill="#334155" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" xml:space="preserve" style="white-space:pre">S3–S9  ssh -v alice@node01</text>
+<rect x="1420" y="834" width="536" height="382" rx="9" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+<text x="1432" y="855" font-size="13.5" fill="#334155" font-weight="700">The pattern</text>
+<text x="1524" y="855" font-size="11.5" fill="#475569">signing goes server → CA, TLS verifies back: CA → server</text>
+<text x="1432" y="894" font-size="12" fill="#0F172A" font-weight="800" letter-spacing="0.6">CERTIFICATE</text>
+<text x="1432" y="909" font-size="11" fill="#64748B">once</text>
+<text x="1432" y="968" font-size="12" fill="#0F172A" font-weight="800" letter-spacing="0.6">TLS</text>
+<text x="1432" y="983" font-size="11" fill="#64748B">every connection</text>
+<text x="1432" y="1046" font-size="12" fill="#0F172A" font-weight="800" letter-spacing="0.6">SSH</text>
+<text x="1432" y="1061" font-size="11" fill="#64748B">every login</text>
+<path d="M1622,919 v6 M1622,943 v6" stroke="#64748B" stroke-width="1.6" fill="none"/>
+<text x="1622" y="938" font-size="10.5" fill="#64748B" text-anchor="middle" font-weight="600" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">same key pair, new signature T5</text>
+<path d="M1858,919 v6 M1858,943 v6" stroke="#64748B" stroke-width="1.6" fill="none"/>
+<text x="1858" y="938" font-size="10.5" fill="#64748B" text-anchor="middle" font-weight="600" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">same signature σ<tspan dy="2.9" font-size="7.6">cert</tspan><tspan dy="-2.9">​</tspan></text>
+<rect x="1536" y="876" width="172" height="42" rx="8" fill="#1F2937" stroke="#111827" stroke-width="1.6"/>
+<circle cx="1554" cy="897" r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="1554" y="901.1" font-size="11.5" font-weight="700" fill="#1F2937" text-anchor="middle">5</text>
+<text x="1572" y="893.5" font-size="12" fill="#FFFFFF" font-weight="700">Server signs</text>
+<text x="1572" y="909" font-size="11" fill="#E5E7EB">M₁ with SK<tspan dy="3.1" font-size="7.9">server</tspan><tspan dy="-3.1">​</tspan></text>
+<rect x="1772" y="876" width="172" height="42" rx="8" fill="#1F2937" stroke="#111827" stroke-width="1.6"/>
+<circle cx="1790" cy="897" r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="1790" y="901.1" font-size="11.5" font-weight="700" fill="#1F2937" text-anchor="middle">9</text>
+<text x="1808" y="893.5" font-size="12" fill="#FFFFFF" font-weight="700">CA signs</text>
+<text x="1808" y="909" font-size="11" fill="#E5E7EB">M₂ with SK<tspan dy="3.1" font-size="7.9">CA</tspan><tspan dy="-3.1">​</tspan></text>
+<rect x="1536" y="950" width="172" height="42" rx="8" fill="#0F766E" stroke="#115E59" stroke-width="1.6"/>
+<circle cx="1554" cy="971" r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="1554" y="974.7" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">T7</text>
+<text x="1572" y="967.5" font-size="12" fill="#FFFFFF" font-weight="700">Client verifies</text>
+<text x="1572" y="983" font-size="11" fill="#E6FFFA">M₃ with PK<tspan dy="3.1" font-size="7.9">server</tspan><tspan dy="-3.1">​</tspan></text>
+<rect x="1772" y="950" width="172" height="42" rx="8" fill="#0F766E" stroke="#115E59" stroke-width="1.6"/>
+<circle cx="1790" cy="971" r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="1790" y="974.7" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">T6</text>
+<text x="1808" y="967.5" font-size="12" fill="#FFFFFF" font-weight="700">Client verifies</text>
+<text x="1808" y="983" font-size="11" fill="#E6FFFA">M₂ with PK<tspan dy="3.1" font-size="7.9">CA</tspan><tspan dy="-3.1">​</tspan></text>
+<path d="M1708,897 L1772,897" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-msg)"/>
+<text x="1737" y="889" font-size="10.5" fill="#2563EB" text-anchor="middle" font-weight="600" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">CSR</text>
+<path d="M1772,971 L1708,971" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-pk)"/>
+<text x="1743" y="963" font-size="10.5" fill="#15803D" text-anchor="middle" font-weight="600" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">PK<tspan dy="2.9" font-size="7.6">server</tspan><tspan dy="-2.9">​</tspan></text>
+<path d="M1432,1010 H1944" stroke="#E2E8F0" stroke-width="1.5"/>
+<rect x="1536" y="1028" width="172" height="42" rx="8" fill="#1F2937" stroke="#111827" stroke-width="1.6"/>
+<circle cx="1554" cy="1049" r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="1554" y="1052.7" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">S4</text>
+<text x="1572" y="1045.5" font-size="12" fill="#FFFFFF" font-weight="700">Server signs</text>
+<text x="1572" y="1061" font-size="11" fill="#E5E7EB">M₄ with SK<tspan dy="3.1" font-size="7.9">host</tspan><tspan dy="-3.1">​</tspan></text>
+<rect x="1772" y="1028" width="172" height="42" rx="8" fill="#0F766E" stroke="#115E59" stroke-width="1.6"/>
+<circle cx="1790" cy="1049" r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="1790" y="1052.7" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">S5</text>
+<text x="1808" y="1045.5" font-size="12" fill="#FFFFFF" font-weight="700">Client verifies</text>
+<text x="1808" y="1061" font-size="11" fill="#E6FFFA">M₄ with PK<tspan dy="3.1" font-size="7.9">host</tspan><tspan dy="-3.1">​</tspan></text>
+<rect x="1536" y="1084" width="172" height="42" rx="8" fill="#0F766E" stroke="#115E59" stroke-width="1.6"/>
+<circle cx="1554" cy="1105" r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="1554" y="1108.7" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">S8</text>
+<text x="1572" y="1101.5" font-size="12" fill="#FFFFFF" font-weight="700">Server verifies</text>
+<text x="1572" y="1117" font-size="11" fill="#E6FFFA">M₅ with PK<tspan dy="3.1" font-size="7.9">user</tspan><tspan dy="-3.1">​</tspan></text>
+<rect x="1772" y="1084" width="172" height="42" rx="8" fill="#1F2937" stroke="#111827" stroke-width="1.6"/>
+<circle cx="1790" cy="1105" r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="1790" y="1108.7" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">S7</text>
+<text x="1808" y="1101.5" font-size="12" fill="#FFFFFF" font-weight="700">Client signs</text>
+<text x="1808" y="1117" font-size="11" fill="#E5E7EB">M₅ with SK<tspan dy="3.1" font-size="7.9">user</tspan><tspan dy="-3.1">​</tspan></text>
+<path d="M1708,1049 L1772,1049" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-sig)"/>
+<text x="1737" y="1041" font-size="10.5" fill="#7C3AED" text-anchor="middle" font-weight="600" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">σ<tspan dy="2.9" font-size="7.6">host</tspan><tspan dy="-2.9">​</tspan></text>
+<path d="M1772,1105 L1708,1105" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-sig)"/>
+<text x="1743" y="1097" font-size="10.5" fill="#7C3AED" text-anchor="middle" font-weight="600" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">σ<tspan dy="2.9" font-size="7.6">user</tspan><tspan dy="-2.9">​</tspan></text>
+<text x="1432" y="1156" font-size="11.5" fill="#334155"><tspan font-weight="700">Why twice in TLS?</tspan> The server's public key arrives in a certificate, so the client</text>
+<text x="1432" y="1174" font-size="11.5" fill="#334155">checks the certificate first (T6) and the server second (T7).</text>
+<text x="1432" y="1192" font-size="11.5" fill="#334155"><tspan font-weight="700">Why once in SSH?</tspan> The public key is already on file: one check per direction is enough.</text>
+</g>
+<rect x="20" y="1278" width="1960" height="34" rx="9" fill="#0F172A"/>
+<rect x="50" y="1284" width="22" height="22" rx="5" fill="#FFFFFF"/>
+<text x="61" y="1300.5" font-size="15" fill="#0F172A" text-anchor="middle" font-weight="800">B</text>
+<text x="84" y="1300.5" font-size="15.5" fill="#FFFFFF" font-weight="800" letter-spacing="1.5">TLS 1.3 HANDSHAKE</text>
+<text x="342" y="1300" font-size="13" fill="#CBD5E1">on every connection · the CA takes no part</text>
+<text x="1950" y="1300" font-size="13" fill="#FFFFFF" text-anchor="end"><tspan font-weight="700">2 verifications</tspan> by the client: the CA's signature T6, then the server's T7</text>
+<rect x="20" y="1320" width="590" height="576" rx="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+<path d="M20,1334 a14,14 0 0 1 14,-14 h562 a14,14 0 0 1 14,14 v12 h-590 z" fill="#E2E8F0"/>
+<text x="48" y="1338.2" font-size="13.5" font-weight="800" fill="#0F172A" letter-spacing="1.5">SERVER<tspan font-size="12" font-weight="400" fill="#475569" letter-spacing="0" dx="10">holds server.key and server.crt</tspan></text>
+<rect x="650" y="1320" width="700" height="576" rx="14" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="8 5"/>
+<path d="M650,1334 a14,14 0 0 1 14,-14 h672 a14,14 0 0 1 14,14 v12 h-700 z" fill="#E2E8F0"/>
+<text x="666" y="1338.2" font-size="13.5" font-weight="800" fill="#0F172A" letter-spacing="1.5">ON THE WIRE<tspan font-size="12" font-weight="400" fill="#475569" letter-spacing="0" dx="10">pink = encrypted</tspan></text>
+<rect x="1390" y="1320" width="590" height="576" rx="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+<path d="M1390,1334 a14,14 0 0 1 14,-14 h562 a14,14 0 0 1 14,14 v12 h-590 z" fill="#E2E8F0"/>
+<text x="1406" y="1338.2" font-size="13.5" font-weight="800" fill="#0F172A" letter-spacing="1.5">CLIENT<tspan font-size="12" font-weight="400" fill="#475569" letter-spacing="0" dx="10">holds ca.crt in its trust store</tspan></text>
+<path d="M651,1466 H1349 V1882 a13,13 0 0 1 -13,13 H664 a13,13 0 0 1 -13,-13 z" fill="#FDF2F8"/>
+<rect x="45" y="1360" width="262" height="88" rx="9" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+<text x="57" y="1381" font-size="13.5" fill="#334155" font-weight="700">Two kinds of keys</text>
+<text x="57" y="1400.5" font-size="11.5" fill="#334155">Session keys come from one-time keys.</text>
+<text x="57" y="1416" font-size="11.5" fill="#334155">server.key only signs (T5): stealing it</text>
+<text x="57" y="1431.5" font-size="11.5" fill="#334155">later opens no old recordings.</text>
+<rect x="345" y="1360" width="250" height="88" rx="9" fill="#FDF2F8" stroke="#BE185D" stroke-width="1.6"/>
+<circle cx="363" cy="1377" r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="363" y="1380.7" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">T3</text>
+<text x="380" y="1381" font-size="13.5" fill="#9D174D" font-weight="700">Derive session keys</text>
+<text x="357" y="1400.5" font-size="11.5" fill="#500724">own one-time private key</text>
+<text x="357" y="1416" font-size="11.5" fill="#500724">+ the client's key share</text>
+<text x="357" y="1431.5" font-size="11.5" fill="#500724">→ shared secret → session keys</text>
+<rect x="1420" y="1360" width="280" height="88" rx="9" fill="#FDF2F8" stroke="#BE185D" stroke-width="1.6"/>
+<circle cx="1438" cy="1377" r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="1438" y="1380.7" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">T3</text>
+<text x="1455" y="1381" font-size="13.5" fill="#9D174D" font-weight="700">Derive session keys</text>
+<text x="1432" y="1400.5" font-size="11.5" fill="#500724">own one-time private key</text>
+<text x="1432" y="1416" font-size="11.5" fill="#500724">+ the server's key share</text>
+<text x="1432" y="1431.5" font-size="11.5" fill="#500724">→ same secret → same session keys</text>
+<rect x="1742" y="1360" width="208" height="88" rx="9" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+<text x="1754" y="1381" font-size="13.5" fill="#334155" font-weight="700">No call to the CA</text>
+<text x="1754" y="1400.5" font-size="11.5" fill="#334155">One trusted PK<tspan dy="3.2" font-size="8.3">CA</tspan><tspan dy="-3.2">​</tspan> is enough to</text>
+<text x="1754" y="1416" font-size="11.5" fill="#334155">check every certificate that</text>
+<text x="1754" y="1431.5" font-size="11.5" fill="#334155">this CA has signed.</text>
+<path d="M1420,1388 L595,1388" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-msg)"/>
+<circle cx="702" cy="1376" r="10" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="702" y="1379.7" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">T1</text>
+<text x="720" y="1380" font-size="12" fill="#1E3A8A" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke" xml:space="preserve" style="white-space:pre"><tspan font-weight="700">ClientHello</tspan>  TLS versions · cipher suites · server name (SNI) · one-time key share</text>
+<path d="M595,1432 L1420,1432" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-msg)"/>
+<circle cx="702" cy="1420" r="10" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="702" y="1423.7" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">T2</text>
+<text x="720" y="1424" font-size="12" fill="#1E3A8A" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke" xml:space="preserve" style="white-space:pre"><tspan font-weight="700">ServerHello</tspan>  chosen cipher suite (AES-256-GCM) · one-time key share (X25519MLKEM768)</text>
+<path d="M651,1466 H1349" stroke="#BE185D" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="900.0" y="1455" width="200" height="22" rx="11" fill="#FFFFFF" stroke="#BE185D" stroke-width="1.4"/>
+<path d="M922.4,1464.5 v-2.2 a3.1,3.1 0 0 1 6.2,0 v2.2" fill="none" stroke="#BE185D" stroke-width="1.7"/><rect x="920" y="1464.1" width="11" height="8" rx="1.8" fill="#BE185D"/>
+<text x="939" y="1470" font-size="11.5" fill="#9D174D" font-weight="700">encrypted from here on</text>
+<path d="M662,1487 H1326 L1338,1497.0 L1326,1507 H662 L674,1497.0 z" fill="#334155"/>
+<text x="1000" y="1501.2" font-size="11.5" fill="#FFFFFF" text-anchor="middle" font-weight="700" letter-spacing="0.4">PROOF 1: THIS PUBLIC KEY BELONGS TO THIS SERVER NAME</text>
+<rect x="345" y="1518" width="250" height="74" rx="9" fill="#FFFFFF" stroke="#1F2937" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="357" y="1539" font-size="13.5" fill="#1F2937" font-weight="700">Nothing to sign here</text>
+<text x="357" y="1558.5" font-size="11.5" fill="#334155">the CA made σ<tspan dy="3.2" font-size="8.3">cert</tspan><tspan dy="-3.2">​</tspan> earlier, in ⑨:</text>
+<text x="357" y="1574" font-size="11.5" fill="#334155">the server just sends the file</text>
+<rect x="700" y="1526" width="600" height="58" rx="9" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6"/>
+<circle cx="718" cy="1543" r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="718" y="1546.7" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">T4</text>
+<text x="735" y="1547" font-size="13.5" fill="#1E40AF" font-weight="700" xml:space="preserve" style="white-space:pre">Certificate  =  server.crt</text>
+<text x="712" y="1566.5" font-size="11.5" fill="#172554">M₂ + σ<tspan dy="3.2" font-size="8.3">cert</tspan><tspan dy="-3.2">​</tspan>, plus any intermediate CA certificates · public, anyone may copy it</text>
+<path d="M595,1555 L700,1555" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-msg)"/>
+<path d="M1300,1555 L1420,1555" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-msg)"/>
+<rect x="1420" y="1518" width="280" height="104" rx="9" fill="#0F766E" stroke="#115E59" stroke-width="1.6"/>
+<circle cx="1438" cy="1535" r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="1438" y="1538.7" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">T6</text>
+<text x="1455" y="1539" font-size="13.5" fill="#FFFFFF" font-weight="700">Verify 1 of 2: the certificate</text>
+<text x="1432" y="1558.5" font-size="11.5" fill="#E6FFFA">Verify(M₂, σ<tspan dy="3.2" font-size="8.3">cert</tspan><tspan dy="-3.2">​</tspan>, PK<tspan dy="3.2" font-size="8.3">CA</tspan><tspan dy="-3.2">​</tspan>)</text>
+<text x="1432" y="1574" font-size="11.5" fill="#E6FFFA">→ true ⇒ the CA signed exactly M₂</text>
+<text x="1432" y="1589.5" font-size="11.5" fill="#E6FFFA">⇒ the PK<tspan dy="3.2" font-size="8.3">server</tspan><tspan dy="-3.2">​</tspan> inside is genuine</text>
+<text x="1432" y="1605" font-size="10.5" fill="#E6FFFA" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace">openssl verify -CAfile ca.crt server.crt</text>
+<rect x="1730" y="1518" width="226" height="142" rx="9" fill="#FFFBEB" stroke="#B45309" stroke-width="1.6"/>
+<circle cx="1748" cy="1535" r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="1748" y="1538.7" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">T6</text>
+<text x="1765" y="1539" font-size="13.5" fill="#92400E" font-weight="700">…plus path validation</text>
+<text x="1742" y="1558" font-size="11.5" fill="#451A03">✓ issuer = subject of ca.crt</text>
+<text x="1742" y="1573.5" font-size="11.5" fill="#451A03">✓ AKI = SKI of ca.crt</text>
+<text x="1742" y="1589" font-size="11.5" fill="#451A03">✓ today is within validity</text>
+<text x="1742" y="1604.5" font-size="11.5" fill="#451A03">✓ host name is in the SAN</text>
+<text x="1742" y="1620" font-size="11.5" fill="#451A03">✓ keyUsage / EKU: TLS server</text>
+<text x="1742" y="1635.5" font-size="11.5" fill="#451A03">✓ issuer has CA:TRUE</text>
+<text x="1742" y="1651" font-size="11.5" fill="#451A03">✓ not revoked (CRL / OCSP)</text>
+<path d="M1700,1570 L1730,1570" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-chk)"/>
+<text x="712" y="1602" font-size="11.5" fill="#334155">With an intermediate CA the chain is longer, and the client repeats T6 for every link:</text>
+<rect x="712" y="1612" width="226" height="24" rx="7" fill="#ECFEFF" stroke="#0E7490" stroke-width="1.4"/>
+<text x="825" y="1628" font-size="11" fill="#083344" text-anchor="middle">root CA certificate, in the trust store ③</text>
+<rect x="992" y="1612" width="168" height="24" rx="7" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.4"/>
+<text x="1076" y="1628" font-size="11" fill="#172554" text-anchor="middle">intermediate CA certificate</text>
+<rect x="1214" y="1612" width="74" height="24" rx="7" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.4"/>
+<text x="1251" y="1628" font-size="11" fill="#172554" text-anchor="middle">server.crt</text>
+<path d="M938,1624 L992,1624" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-sig)"/>
+<text x="961" y="1619" font-size="10" fill="#7C3AED" text-anchor="middle" font-weight="600" stroke="#FDF2F8" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">signs</text>
+<path d="M1160,1624 L1214,1624" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-sig)"/>
+<text x="1183" y="1619" font-size="10" fill="#7C3AED" text-anchor="middle" font-weight="600" stroke="#FDF2F8" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">signs</text>
+<path d="M662,1656 H1326 L1338,1666.0 L1326,1676 H662 L674,1666.0 z" fill="#334155"/>
+<text x="1000" y="1670.2" font-size="11.5" fill="#FFFFFF" text-anchor="middle" font-weight="700" letter-spacing="0.4">PROOF 2: THE SERVER HOLDS THE MATCHING PRIVATE KEY</text>
+<rect x="60" y="1690" width="220" height="92" rx="9" fill="#1F2937" stroke="#111827" stroke-width="1.6"/>
+<circle cx="78" cy="1707" r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="78" y="1710.7" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">T5</text>
+<text x="95" y="1711" font-size="13.5" fill="#FFFFFF" font-weight="700">Sign</text>
+<text x="72" y="1730.5" font-size="11.5" fill="#E5E7EB">Sign(M₃, SK<tspan dy="3.2" font-size="8.3">server</tspan><tspan dy="-3.2">​</tspan>) → σ<tspan dy="3.2" font-size="8.3">TLS</tspan><tspan dy="-3.2">​</tspan></text>
+<text x="72" y="1746" font-size="11.5" fill="#E5E7EB">a new signature every time</text>
+<text x="72" y="1761.5" font-size="10.5" fill="#E5E7EB" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace">rsa_pss_rsae_sha256</text>
+<rect x="700" y="1686" width="600" height="46" rx="9" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6"/>
+<text x="712" y="1707" font-size="13.5" fill="#1E40AF" font-weight="700" xml:space="preserve" style="white-space:pre">Handshake transcript  M₃</text>
+<text x="712" y="1724" font-size="11.5" fill="#172554">ClientHello … Certificate · not sent as such: each side hashes the messages it has seen</text>
+<rect x="700" y="1740" width="600" height="46" rx="9" fill="#F5F0FF" stroke="#7C3AED" stroke-width="1.6"/>
+<text x="712" y="1761" font-size="13.5" fill="#5B21B6" font-weight="700">σ<tspan dy="3.8" font-size="9.7">TLS</tspan><tspan dy="-3.8">​</tspan> — CertificateVerify</text>
+<text x="712" y="1778" font-size="11.5" fill="#2E1065">fresh for every handshake — cannot be replayed</text>
+<path d="M700,1709 L280,1709" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-msg)"/>
+<text x="490" y="1702" font-size="10.5" fill="#2563EB" text-anchor="middle" font-weight="600" stroke="#F8FAFC" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">M₃</text>
+<path d="M280,1763 L700,1763" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-sig)"/>
+<text x="490" y="1756" font-size="10.5" fill="#7C3AED" text-anchor="middle" font-weight="600" stroke="#F8FAFC" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">σ<tspan dy="2.9" font-size="7.6">TLS</tspan><tspan dy="-2.9">​</tspan></text>
+<path d="M1300,1709 L1420,1709" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-msg)"/>
+<text x="1325" y="1702" font-size="10.5" fill="#2563EB" text-anchor="middle" font-weight="600" stroke="#FDF2F8" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">M₃</text>
+<path d="M1300,1763 L1420,1763" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-sig)"/>
+<text x="1325" y="1756" font-size="10.5" fill="#7C3AED" text-anchor="middle" font-weight="600" stroke="#FDF2F8" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">σ<tspan dy="2.9" font-size="7.6">TLS</tspan><tspan dy="-2.9">​</tspan></text>
+<rect x="1420" y="1690" width="280" height="92" rx="9" fill="#0F766E" stroke="#115E59" stroke-width="1.6"/>
+<circle cx="1438" cy="1707" r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="1438" y="1710.7" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">T7</text>
+<text x="1455" y="1711" font-size="13.5" fill="#FFFFFF" font-weight="700">Verify 2 of 2: the server</text>
+<text x="1432" y="1730.5" font-size="11.5" fill="#E6FFFA">Verify(M₃, σ<tspan dy="3.2" font-size="8.3">TLS</tspan><tspan dy="-3.2">​</tspan>, PK<tspan dy="3.2" font-size="8.3">server</tspan><tspan dy="-3.2">​</tspan>)</text>
+<text x="1432" y="1746" font-size="11.5" fill="#E6FFFA">→ true ⇒ peer holds SK<tspan dy="3.2" font-size="8.3">server</tspan><tspan dy="-3.2">​</tspan> now</text>
+<text x="1432" y="1761.5" font-size="11.5" fill="#E6FFFA">(σ<tspan dy="3.2" font-size="8.3">CSR</tspan><tspan dy="-3.2">​</tspan> plays no part: it ended in ⑥)</text>
+<path d="M1560,1622 L1560,1690" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-pk)"/>
+<text x="1572" y="1644" font-size="11" fill="#15803D" font-weight="600">PK<tspan dy="3.1" font-size="7.9">server</tspan><tspan dy="-3.1">​</tspan> from the</text>
+<text x="1572" y="1659" font-size="11" fill="#15803D" font-weight="600">verified certificate:</text>
+<text x="1572" y="1674" font-size="11" fill="#15803D" font-weight="600">the client can use it now</text>
+<rect x="1730" y="1690" width="226" height="92" rx="9" fill="#F0FDF4" stroke="#166534" stroke-width="1.6"/>
+<text x="1742" y="1711" font-size="13.5" fill="#14532D" font-weight="700">Server authenticated</text>
+<text x="1742" y="1730.5" font-size="11.5" fill="#052E16" xml:space="preserve" style="white-space:pre">T6 name ↔ PK<tspan dy="3.2" font-size="8.3">server</tspan><tspan dy="-3.2">​</tspan>  (σ<tspan dy="3.2" font-size="8.3">cert</tspan><tspan dy="-3.2">​</tspan>)</text>
+<text x="1742" y="1746" font-size="11.5" fill="#052E16">T7 possession of SK<tspan dy="3.2" font-size="8.3">server</tspan><tspan dy="-3.2">​</tspan></text>
+<text x="1742" y="1761.5" font-size="11.5" fill="#052E16" xml:space="preserve" style="white-space:pre">     right now  (σ<tspan dy="3.2" font-size="8.3">TLS</tspan><tspan dy="-3.2">​</tspan>)</text>
+<path d="M1700,1736 L1730,1736" fill="none" stroke="#166534" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-res)"/>
+<rect x="45" y="1802" width="550" height="82" rx="9" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+<text x="57" y="1823" font-size="13.5" fill="#334155" font-weight="700">Who is the client? TLS has not checked that</text>
+<text x="57" y="1842.5" font-size="11.5" fill="#334155">The user logs in later, inside the tunnel: password, token or Kerberos ticket.</text>
+<text x="57" y="1858" font-size="11.5" fill="#334155">Mutual TLS adds the other direction: the client then also sends a certificate</text>
+<text x="57" y="1873.5" font-size="11.5" fill="#334155">and signs, like T4–T7 mirrored.</text>
+<rect x="1420" y="1802" width="536" height="82" rx="9" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+<text x="1432" y="1823" font-size="13.5" fill="#334155" font-weight="700">Why is T6 alone not enough?</text>
+<text x="1432" y="1842.5" font-size="11.5" fill="#334155">The certificate is public: anyone can copy it and send it.</text>
+<text x="1432" y="1858" font-size="11.5" fill="#334155">Only the owner of SK<tspan dy="3.2" font-size="8.3">server</tspan><tspan dy="-3.2">​</tspan> can make σ<tspan dy="3.2" font-size="8.3">TLS</tspan><tspan dy="-3.2">​</tspan> for this very handshake,</text>
+<text x="1432" y="1873.5" font-size="11.5" fill="#334155">and T7 checks exactly that.</text>
+<path d="M622,1830 L1378,1830" fill="none" stroke="#BE185D" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-key)" marker-start="url(#ah-key)"/>
+<circle cx="702" cy="1816" r="10" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="702" y="1819.7" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">T8</text>
+<text x="720" y="1820" font-size="12" fill="#831843" stroke="#FDF2F8" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke" xml:space="preserve" style="white-space:pre"><tspan font-weight="700">Finished</tspan> both ways  HMAC over the transcript: nothing was changed, both have the same keys</text>
+<path d="M622,1863 L636,1847 V1850 H1364 V1847 L1378,1863 L1364,1879 V1876 H636 V1879 z" fill="#BE185D"/>
+<circle cx="656" cy="1863" r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="656" y="1866.7" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">T9</text>
+<text x="1008" y="1867.2" font-size="12" fill="#FFFFFF" text-anchor="middle" font-weight="600">Application data: HTTP, LDAP … encrypted both ways with the session keys</text>
+<path d="M32,1274 L32,1316" stroke="#FFFFFF" stroke-width="7" fill="none"/>
+<path d="M40,234 L32,234 L32,1736 L60,1736" fill="none" stroke="#C2410C" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-sk)"/>
+<path d="M326,1274 L326,1316" stroke="#FFFFFF" stroke-width="7" fill="none"/>
+<path d="M326,1246 L326,1555 L345,1555" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-msg)"/>
+<path d="M1968,1274 L1968,1316" stroke="#FFFFFF" stroke-width="7" fill="none"/>
+<path d="M1700,326 L1968,326 L1968,1500 L1560,1500 L1560,1518" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-pk)"/>
+<text x="1840" y="1493" font-size="10.5" fill="#15803D" text-anchor="middle" font-weight="600" stroke="#F8FAFC" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">PK<tspan dy="2.9" font-size="7.6">CA</tspan><tspan dy="-2.9">​</tspan> from the trust store ③</text>
+<rect x="20" y="1910" width="1960" height="34" rx="9" fill="#0F172A"/>
+<rect x="50" y="1916" width="22" height="22" rx="5" fill="#FFFFFF"/>
+<text x="61" y="1932.5" font-size="15" fill="#0F172A" text-anchor="middle" font-weight="800">C</text>
+<text x="84" y="1932.5" font-size="15.5" fill="#FFFFFF" font-weight="800" letter-spacing="1.5">SSH LOGIN</text>
+<text x="342" y="1932" font-size="13" fill="#CBD5E1">on every login · plain keys, no CA</text>
+<text x="1950" y="1932" font-size="13" fill="#FFFFFF" text-anchor="end"><tspan font-weight="700">1 signature + 1 verification in each direction</tspan>: S4 → S5, then S7 → S8</text>
+<rect x="20" y="1952" width="590" height="608" rx="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+<path d="M20,1966 a14,14 0 0 1 14,-14 h562 a14,14 0 0 1 14,14 v12 h-590 z" fill="#E2E8F0"/>
+<text x="48" y="1970.2" font-size="13.5" font-weight="800" fill="#0F172A" letter-spacing="1.5">SSH SERVER<tspan font-size="12" font-weight="400" fill="#475569" letter-spacing="0" dx="10">sshd on node01</tspan></text>
+<rect x="650" y="1952" width="700" height="608" rx="14" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="8 5"/>
+<path d="M650,1966 a14,14 0 0 1 14,-14 h672 a14,14 0 0 1 14,14 v12 h-700 z" fill="#E2E8F0"/>
+<text x="666" y="1970.2" font-size="13.5" font-weight="800" fill="#0F172A" letter-spacing="1.5">ON THE WIRE<tspan font-size="12" font-weight="400" fill="#475569" letter-spacing="0" dx="10">pink = encrypted</tspan></text>
+<rect x="1390" y="1952" width="590" height="608" rx="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+<path d="M1390,1966 a14,14 0 0 1 14,-14 h562 a14,14 0 0 1 14,14 v12 h-590 z" fill="#E2E8F0"/>
+<text x="1406" y="1970.2" font-size="13.5" font-weight="800" fill="#0F172A" letter-spacing="1.5">SSH CLIENT<tspan font-size="12" font-weight="400" fill="#475569" letter-spacing="0" dx="10">alice's laptop</tspan></text>
+<rect x="45" y="1990" width="215" height="62" rx="9" fill="#FFF1EB" stroke="#C2410C" stroke-width="1.6"/>
+<text x="57" y="2010" font-size="13.5" fill="#9A3412" font-weight="700">Host private key</text>
+<text x="57" y="2028" font-size="11.5" fill="#431407">SK<tspan dy="3.2" font-size="8.3">host</tspan><tspan dy="-3.2">​</tspan> · ssh_host_ed25519_key</text>
+<text x="57" y="2043.5" font-size="11.5" fill="#431407">secret — never leaves the server</text>
+<rect x="380" y="1990" width="215" height="62" rx="9" fill="#ECFDF3" stroke="#15803D" stroke-width="1.6"/>
+<text x="392" y="2010" font-size="13.5" fill="#166534" font-weight="700">Host public key</text>
+<text x="392" y="2028" font-size="11.5" fill="#052E16">PK<tspan dy="3.2" font-size="8.3">host</tspan><tspan dy="-3.2">​</tspan> · …ed25519_key.pub</text>
+<text x="392" y="2043.5" font-size="11.5" fill="#052E16">public — sent at every login</text>
+<path d="M260,2021 L380,2021" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#ah-pk)"/>
+<text x="318" y="2014" font-size="10.5" fill="#15803D" text-anchor="middle" font-weight="600" stroke="#F8FAFC" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">derive</text>
+<rect x="1420" y="1990" width="280" height="62" rx="9" fill="#ECFEFF" stroke="#0E7490" stroke-width="1.6"/>
+<text x="1432" y="2010" font-size="13.5" fill="#155E75" font-weight="700">known_hosts</text>
+<text x="1432" y="2028" font-size="11.5" fill="#083344">node01 → PK<tspan dy="3.2" font-size="8.3">host</tspan><tspan dy="-3.2">​</tspan></text>
+<text x="1432" y="2043.5" font-size="11.5" fill="#083344">the servers this client trusts</text>
+<path d="M595,2021 L1420,2021" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-pk)"/>
+<circle cx="702" cy="2008" r="10" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="702" y="2011.7" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">S1</text>
+<text x="720" y="2012" font-size="12" fill="#166534" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke" xml:space="preserve" style="white-space:pre"><tspan font-weight="700">once</tspan>  save PK<tspan dy="3.4" font-size="8.6">host</tspan><tspan dy="-3.4">​</tspan> in known_hosts, after comparing its fingerprint</text>
+<rect x="1746" y="1990" width="210" height="62" rx="9" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+<text x="1758" y="2010" font-size="13.5" fill="#334155" font-weight="700">Same job as ③</text>
+<text x="1758" y="2028" font-size="11.5" fill="#334155">the key to trust is set up in</text>
+<text x="1758" y="2043.5" font-size="11.5" fill="#334155">advance: one entry per server</text>
+<rect x="315" y="2066" width="280" height="62" rx="9" fill="#ECFEFF" stroke="#0E7490" stroke-width="1.6"/>
+<text x="327" y="2086" font-size="13.5" fill="#155E75" font-weight="700">authorized_keys</text>
+<text x="327" y="2104" font-size="11.5" fill="#083344">alice → PK<tspan dy="3.2" font-size="8.3">user</tspan><tspan dy="-3.2">​</tspan></text>
+<text x="327" y="2119.5" font-size="11.5" fill="#083344">the user keys this server lets in</text>
+<rect x="45" y="2066" width="215" height="62" rx="9" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+<text x="57" y="2086" font-size="13.5" fill="#334155" font-weight="700">Same job as ③</text>
+<text x="57" y="2104" font-size="11.5" fill="#334155">but on the server, for users:</text>
+<text x="57" y="2119.5" font-size="11.5" fill="#334155">one entry per user key</text>
+<rect x="1420" y="2066" width="215" height="62" rx="9" fill="#ECFDF3" stroke="#15803D" stroke-width="1.6"/>
+<text x="1432" y="2086" font-size="13.5" fill="#166534" font-weight="700">User public key</text>
+<text x="1432" y="2104" font-size="11.5" fill="#052E16">PK<tspan dy="3.2" font-size="8.3">user</tspan><tspan dy="-3.2">​</tspan> · id_ed25519.pub</text>
+<text x="1432" y="2119.5" font-size="11.5" fill="#052E16">public — copied to each server</text>
+<rect x="1746" y="2066" width="210" height="62" rx="9" fill="#FFF1EB" stroke="#C2410C" stroke-width="1.6"/>
+<text x="1758" y="2086" font-size="13.5" fill="#9A3412" font-weight="700">User private key</text>
+<text x="1758" y="2104" font-size="11.5" fill="#431407">SK<tspan dy="3.2" font-size="8.3">user</tspan><tspan dy="-3.2">​</tspan> · ~/.ssh/id_ed25519</text>
+<text x="1758" y="2119.5" font-size="11.5" fill="#431407">secret — never leaves the client</text>
+<path d="M1746,2097 L1635,2097" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#ah-pk)"/>
+<text x="1682" y="2090" font-size="10.5" fill="#15803D" text-anchor="middle" font-weight="600" stroke="#F8FAFC" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">derive</text>
+<path d="M1420,2097 L595,2097" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-pk)"/>
+<circle cx="702" cy="2084" r="10" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="702" y="2087.7" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">S2</text>
+<text x="720" y="2088" font-size="12" fill="#166534" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke" xml:space="preserve" style="white-space:pre"><tspan font-weight="700">once</tspan>  add PK<tspan dy="3.4" font-size="8.6">user</tspan><tspan dy="-3.4">​</tspan> to authorized_keys (ssh-copy-id)</text>
+<path d="M662,2139.0 H1338" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="2 4"/>
+<rect x="886" y="2130.0" width="228" height="18" rx="9" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+<text x="1000" y="2143" font-size="11" fill="#475569" text-anchor="middle" font-weight="700" xml:space="preserve" style="white-space:pre">↑ set up once    ↓ on every login</text>
+<rect x="345" y="2150" width="250" height="62" rx="9" fill="#FDF2F8" stroke="#BE185D" stroke-width="1.6"/>
+<circle cx="363" cy="2166" r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="363" y="2169.7" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">S3</text>
+<text x="380" y="2170" font-size="13.5" fill="#9D174D" font-weight="700">Derive keys and H</text>
+<text x="357" y="2188" font-size="11.5" fill="#500724">one-time keys → shared secret</text>
+<text x="357" y="2203.5" font-size="11.5" fill="#500724">→ session keys + exchange hash H</text>
+<rect x="1420" y="2150" width="280" height="62" rx="9" fill="#FDF2F8" stroke="#BE185D" stroke-width="1.6"/>
+<circle cx="1438" cy="2166" r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="1438" y="2169.7" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">S3</text>
+<text x="1455" y="2170" font-size="13.5" fill="#9D174D" font-weight="700">Derive keys and H</text>
+<text x="1432" y="2188" font-size="11.5" fill="#500724">one-time keys → same shared secret</text>
+<text x="1432" y="2203.5" font-size="11.5" fill="#500724">→ same session keys, same H</text>
+<path d="M595,2181 L1420,2181" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-msg)" marker-start="url(#ah-msg)"/>
+<circle cx="702" cy="2168" r="10" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="702" y="2171.7" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">S3</text>
+<text x="720" y="2172" font-size="12" fill="#1E3A8A" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke" xml:space="preserve" style="white-space:pre"><tspan font-weight="700">Key exchange</tspan>  versions · KEXINIT (algorithms) · one-time key shares (mlkem768x25519)</text>
+<path d="M662,2226 H1326 L1338,2236.0 L1326,2246 H662 L674,2236.0 z" fill="#334155"/>
+<text x="1000" y="2240.2" font-size="11.5" fill="#FFFFFF" text-anchor="middle" font-weight="700" letter-spacing="0.4">DIRECTION 1: THE SERVER PROVES ITSELF TO THE CLIENT</text>
+<rect x="60" y="2256" width="220" height="92" rx="9" fill="#1F2937" stroke="#111827" stroke-width="1.6"/>
+<circle cx="78" cy="2273" r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="78" y="2276.7" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">S4</text>
+<text x="95" y="2277" font-size="13.5" fill="#FFFFFF" font-weight="700">Sign</text>
+<text x="72" y="2296.5" font-size="11.5" fill="#E5E7EB">Sign(M₄, SK<tspan dy="3.2" font-size="8.3">host</tspan><tspan dy="-3.2">​</tspan>) → σ<tspan dy="3.2" font-size="8.3">host</tspan><tspan dy="-3.2">​</tspan></text>
+<text x="72" y="2312" font-size="11.5" fill="#E5E7EB">a new signature every time</text>
+<text x="72" y="2327.5" font-size="10.5" fill="#E5E7EB" font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace">ssh-ed25519</text>
+<rect x="700" y="2254" width="600" height="44" rx="9" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6"/>
+<text x="712" y="2273" font-size="13.5" fill="#1E40AF" font-weight="700" xml:space="preserve" style="white-space:pre">Exchange hash  M₄ = H</text>
+<text x="712" y="2289" font-size="11.5" fill="#172554">versions · KEXINITs · PK<tspan dy="3.2" font-size="8.3">host</tspan><tspan dy="-3.2">​</tspan> · key shares · shared secret — each side computes it</text>
+<rect x="700" y="2306" width="600" height="44" rx="9" fill="#F5F0FF" stroke="#7C3AED" stroke-width="1.6"/>
+<text x="712" y="2325" font-size="13.5" fill="#5B21B6" font-weight="700">σ<tspan dy="3.8" font-size="9.7">host</tspan><tspan dy="-3.8">​</tspan> — host key signature</text>
+<text x="712" y="2341" font-size="11.5" fill="#2E1065">sent in one reply with PK<tspan dy="3.2" font-size="8.3">host</tspan><tspan dy="-3.2">​</tspan> and the server's key share</text>
+<rect x="1420" y="2256" width="280" height="92" rx="9" fill="#0F766E" stroke="#115E59" stroke-width="1.6"/>
+<circle cx="1438" cy="2273" r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="1438" y="2276.7" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">S5</text>
+<text x="1455" y="2277" font-size="13.5" fill="#FFFFFF" font-weight="700">Verify: is this node01?</text>
+<text x="1432" y="2296.5" font-size="11.5" fill="#E6FFFA">PK<tspan dy="3.2" font-size="8.3">host</tspan><tspan dy="-3.2">​</tspan> is the one in known_hosts ✓</text>
+<text x="1432" y="2312" font-size="11.5" fill="#E6FFFA">Verify(M₄, σ<tspan dy="3.2" font-size="8.3">host</tspan><tspan dy="-3.2">​</tspan>, PK<tspan dy="3.2" font-size="8.3">host</tspan><tspan dy="-3.2">​</tspan>)</text>
+<text x="1432" y="2327.5" font-size="11.5" fill="#E6FFFA">→ true ⇒ server holds SK<tspan dy="3.2" font-size="8.3">host</tspan><tspan dy="-3.2">​</tspan> now</text>
+<path d="M700,2276 L280,2276" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-msg)"/>
+<text x="490" y="2269" font-size="10.5" fill="#2563EB" text-anchor="middle" font-weight="600" stroke="#F8FAFC" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">M₄</text>
+<path d="M280,2328 L700,2328" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-sig)"/>
+<text x="490" y="2321" font-size="10.5" fill="#7C3AED" text-anchor="middle" font-weight="600" stroke="#F8FAFC" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">σ<tspan dy="2.9" font-size="7.6">host</tspan><tspan dy="-2.9">​</tspan></text>
+<path d="M1300,2276 L1420,2276" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-msg)"/>
+<text x="1325" y="2269" font-size="10.5" fill="#2563EB" text-anchor="middle" font-weight="600" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">M₄</text>
+<path d="M1300,2328 L1420,2328" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-sig)"/>
+<text x="1325" y="2321" font-size="10.5" fill="#7C3AED" text-anchor="middle" font-weight="600" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">σ<tspan dy="2.9" font-size="7.6">host</tspan><tspan dy="-2.9">​</tspan></text>
+<rect x="1746" y="2256" width="210" height="92" rx="9" fill="#F0FDF4" stroke="#166534" stroke-width="1.6"/>
+<text x="1758" y="2277" font-size="13.5" fill="#14532D" font-weight="700">Server authenticated</text>
+<text x="1758" y="2296.5" font-size="11.5" fill="#052E16">the key on file (S1) belongs</text>
+<text x="1758" y="2312" font-size="11.5" fill="#052E16">to the machine that answers</text>
+<text x="1758" y="2327.5" font-size="11.5" fill="#052E16">right now</text>
+<path d="M1700,2328 L1746,2328" fill="none" stroke="#166534" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-res)"/>
+<path d="M651,2370 H1349 V2546 a13,13 0 0 1 -13,13 H664 a13,13 0 0 1 -13,-13 z" fill="#FDF2F8"/>
+<path d="M651,2370 H1349" stroke="#BE185D" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="852.0" y="2359" width="296" height="22" rx="11" fill="#FFFFFF" stroke="#BE185D" stroke-width="1.4"/>
+<circle cx="884" cy="2370" r="9.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="884" y="2373.4" font-size="9.5" font-weight="700" fill="#1F2937" text-anchor="middle">S6</text>
+<path d="M904.4,2368.5 v-2.2 a3.1,3.1 0 0 1 6.2,0 v2.2" fill="none" stroke="#BE185D" stroke-width="1.7"/><rect x="902" y="2368.1" width="11" height="8" rx="1.8" fill="#BE185D"/>
+<text x="921" y="2374" font-size="11.5" fill="#9D174D" font-weight="700">NEWKEYS: encrypted from here on</text>
+<path d="M1338,2388 H674 L662,2398.0 L674,2408 H1338 L1326,2398.0 z" fill="#334155"/>
+<text x="1000" y="2402.2" font-size="11.5" fill="#FFFFFF" text-anchor="middle" font-weight="700" letter-spacing="0.4">DIRECTION 2: THE USER PROVES WHO THEY ARE TO THE SERVER</text>
+<rect x="1736" y="2416" width="220" height="92" rx="9" fill="#1F2937" stroke="#111827" stroke-width="1.6"/>
+<circle cx="1754" cy="2433" r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="1754" y="2436.7" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">S7</text>
+<text x="1771" y="2437" font-size="13.5" fill="#FFFFFF" font-weight="700">Sign</text>
+<text x="1748" y="2456.5" font-size="11.5" fill="#E5E7EB">Sign(M₅, SK<tspan dy="3.2" font-size="8.3">user</tspan><tspan dy="-3.2">​</tspan>) → σ<tspan dy="3.2" font-size="8.3">user</tspan><tspan dy="-3.2">​</tspan></text>
+<text x="1748" y="2472" font-size="11.5" fill="#E5E7EB">after the server has said that it</text>
+<text x="1748" y="2487.5" font-size="11.5" fill="#E5E7EB">accepts PK<tspan dy="3.2" font-size="8.3">user</tspan><tspan dy="-3.2">​</tspan></text>
+<rect x="700" y="2414" width="600" height="44" rx="9" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6"/>
+<text x="712" y="2433" font-size="13.5" fill="#1E40AF" font-weight="700" xml:space="preserve" style="white-space:pre">Login request  M₅</text>
+<text x="712" y="2449" font-size="11.5" fill="#172554">session ID (= first H) · user name alice · service · PK<tspan dy="3.2" font-size="8.3">user</tspan><tspan dy="-3.2">​</tspan></text>
+<rect x="700" y="2466" width="600" height="44" rx="9" fill="#F5F0FF" stroke="#7C3AED" stroke-width="1.6"/>
+<text x="712" y="2485" font-size="13.5" fill="#5B21B6" font-weight="700">σ<tspan dy="3.8" font-size="9.7">user</tspan><tspan dy="-3.8">​</tspan> — user key signature</text>
+<text x="712" y="2501" font-size="11.5" fill="#2E1065">covers this session ID, so it is useless in any other session</text>
+<rect x="315" y="2416" width="280" height="92" rx="9" fill="#0F766E" stroke="#115E59" stroke-width="1.6"/>
+<circle cx="333" cy="2433" r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="333" y="2436.7" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">S8</text>
+<text x="350" y="2437" font-size="13.5" fill="#FFFFFF" font-weight="700">Verify: is this alice?</text>
+<text x="327" y="2456.5" font-size="11.5" fill="#E6FFFA">PK<tspan dy="3.2" font-size="8.3">user</tspan><tspan dy="-3.2">​</tspan> in alice's authorized_keys, options ok ✓</text>
+<text x="327" y="2472" font-size="11.5" fill="#E6FFFA">Verify(M₅, σ<tspan dy="3.2" font-size="8.3">user</tspan><tspan dy="-3.2">​</tspan>, PK<tspan dy="3.2" font-size="8.3">user</tspan><tspan dy="-3.2">​</tspan>)</text>
+<text x="327" y="2487.5" font-size="11.5" fill="#E6FFFA">→ true ⇒ user holds SK<tspan dy="3.2" font-size="8.3">user</tspan><tspan dy="-3.2">​</tspan> now</text>
+<path d="M1300,2436 L1736,2436" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-msg)"/>
+<text x="1518" y="2429" font-size="10.5" fill="#2563EB" text-anchor="middle" font-weight="600" stroke="#F8FAFC" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">M₅</text>
+<path d="M1736,2488 L1300,2488" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-sig)"/>
+<text x="1518" y="2481" font-size="10.5" fill="#7C3AED" text-anchor="middle" font-weight="600" stroke="#F8FAFC" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">σ<tspan dy="2.9" font-size="7.6">user</tspan><tspan dy="-2.9">​</tspan></text>
+<path d="M700,2436 L595,2436" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-msg)"/>
+<text x="675" y="2429" font-size="10.5" fill="#2563EB" text-anchor="middle" font-weight="600" stroke="#FDF2F8" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">M₅</text>
+<path d="M700,2488 L595,2488" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-sig)"/>
+<text x="675" y="2481" font-size="10.5" fill="#7C3AED" text-anchor="middle" font-weight="600" stroke="#FDF2F8" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">σ<tspan dy="2.9" font-size="7.6">user</tspan><tspan dy="-2.9">​</tspan></text>
+<rect x="45" y="2416" width="215" height="92" rx="9" fill="#F0FDF4" stroke="#166534" stroke-width="1.6"/>
+<text x="57" y="2437" font-size="13.5" fill="#14532D" font-weight="700">User authenticated</text>
+<text x="57" y="2456.5" font-size="11.5" fill="#052E16">the key on file (S2) belongs</text>
+<text x="57" y="2472" font-size="11.5" fill="#052E16">to the person who logs in</text>
+<text x="57" y="2487.5" font-size="11.5" fill="#052E16">right now</text>
+<path d="M315,2488 L260,2488" fill="none" stroke="#166534" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-res)"/>
+<path d="M622,2533 L636,2517 V2520 H1364 V2517 L1378,2533 L1364,2549 V2546 H636 V2549 z" fill="#BE185D"/>
+<circle cx="656" cy="2533" r="10.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="656" y="2536.7" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">S9</text>
+<text x="1008" y="2537.2" font-size="12" fill="#FFFFFF" text-anchor="middle" font-weight="600">Shell, scp, port forwarding … encrypted both ways with the session keys</text>
+<rect x="45" y="2515" width="550" height="39" rx="9" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+<text x="57" y="2531" font-size="11.5" fill="#334155"><tspan font-weight="700">Host-based login (HPC clusters):</tspan> the client machine signs with its own host key, and</text>
+<text x="57" y="2546.5" font-size="11.5" fill="#334155">the server looks that key up in its ssh_known_hosts instead of authorized_keys.</text>
+<rect x="1420" y="2515" width="536" height="39" rx="9" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+<text x="1432" y="2531" font-size="11.5" fill="#334155"><tspan font-weight="700">SSH certificates:</tspan> an SSH CA signs the keys. Each side trusts the CA instead of single</text>
+<text x="1432" y="2546.5" font-size="11.5" fill="#334155">keys and checks two signatures, as in TLS. Drawn in panel 6 of the <a href="cryptography_ssh_workflow_a3.svg"><tspan fill="#1D4ED8" text-decoration="underline">other poster</tspan></a>.</text>
+<path d="M45,2035 L32,2035 L32,2302 L60,2302" fill="none" stroke="#C2410C" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-sk)"/>
+<path d="M1956,2097 L1968,2097 L1968,2462 L1956,2462" fill="none" stroke="#C2410C" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-sk)"/>
+<path d="M1700,2021 L1722,2021 L1722,2091" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M1722,2103 L1722,2302 L1700,2302" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-pk)"/>
+<path d="M315,2097 L300,2097 L300,2270" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M300,2282 L300,2322" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M300,2334 L300,2462 L315,2462" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-pk)"/>
+<rect x="20" y="2572" width="1960" height="180" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+<path d="M20,2586 a14,14 0 0 1 14,-14 h1932 a14,14 0 0 1 14,14 v12 h-1960 z" fill="#E2E8F0"/>
+<text x="36" y="2589.5" font-size="11" fill="#0F172A" font-weight="800" letter-spacing="0.8">SIGNATURE</text>
+<text x="268" y="2589.5" font-size="11" fill="#0F172A" font-weight="800" letter-spacing="0.8">SIGNED BY</text>
+<text x="560" y="2589.5" font-size="11" fill="#0F172A" font-weight="800" letter-spacing="0.8">MESSAGE</text>
+<text x="810" y="2589.5" font-size="11" fill="#0F172A" font-weight="800" letter-spacing="0.8">VERIFIED BY</text>
+<text x="1110" y="2589.5" font-size="11" fill="#0F172A" font-weight="800" letter-spacing="0.8">WHERE THE VERIFIER GETS THE RIGHT PUBLIC KEY</text>
+<text x="1590" y="2589.5" font-size="11" fill="#0F172A" font-weight="800" letter-spacing="0.8">WHAT IT PROVES</text>
+<rect x="21" y="2598" width="1958" height="25" fill="#F8FAFC"/>
+<text x="36" y="2614.7" font-size="12.5" fill="#5B21B6"><tspan font-weight="700">σ<tspan dy="3.5" font-size="9.0">root</tspan><tspan dy="-3.5">​</tspan></tspan></text>
+<text x="94" y="2614.7" font-size="12" fill="#334155">root self-signature</text>
+<circle cx="278" cy="2610.5" r="9.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="278" y="2614.2" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">2</text>
+<text x="294" y="2614.7" font-size="12" fill="#334155">CA, with SK<tspan dy="3.4" font-size="8.6">CA</tspan><tspan dy="-3.4">​</tspan></text>
+<text x="560" y="2614.7" font-size="12" fill="#1E40AF">M₀ root certificate</text>
+<circle cx="820" cy="2610.5" r="9.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="820" y="2614.2" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">3</text>
+<text x="836" y="2614.7" font-size="12" fill="#115E59">client, with PK<tspan dy="3.4" font-size="8.6">CA</tspan><tspan dy="-3.4">​</tspan></text>
+<text x="1110" y="2614.7" font-size="12" fill="#334155">ca.crt itself, trusted only because it was installed ③</text>
+<text x="1590" y="2614.7" font-size="12" fill="#334155">the file is intact, nothing more</text>
+<text x="36" y="2639.7" font-size="12.5" fill="#5B21B6"><tspan font-weight="700">σ<tspan dy="3.5" font-size="9.0">CSR</tspan><tspan dy="-3.5">​</tspan></tspan></text>
+<text x="94" y="2639.7" font-size="12" fill="#334155">certificate request</text>
+<circle cx="278" cy="2635.5" r="9.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="278" y="2639.2" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">5</text>
+<text x="294" y="2639.7" font-size="12" fill="#334155">server, with SK<tspan dy="3.4" font-size="8.6">server</tspan><tspan dy="-3.4">​</tspan></text>
+<text x="560" y="2639.7" font-size="12" fill="#1E40AF">M₁ request</text>
+<circle cx="820" cy="2635.5" r="9.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="820" y="2639.2" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">6</text>
+<text x="836" y="2639.7" font-size="12" fill="#115E59">CA, with PK<tspan dy="3.4" font-size="8.6">server</tspan><tspan dy="-3.4">​</tspan></text>
+<text x="1110" y="2639.7" font-size="12" fill="#334155">inside the request itself; the CA checks the name separately ⑦</text>
+<text x="1590" y="2639.7" font-size="12" fill="#334155">the requester holds SK<tspan dy="3.4" font-size="8.6">server</tspan><tspan dy="-3.4">​</tspan></text>
+<rect x="21" y="2648" width="1958" height="25" fill="#F8FAFC"/>
+<text x="36" y="2664.7" font-size="12.5" fill="#5B21B6"><tspan font-weight="700">σ<tspan dy="3.5" font-size="9.0">cert</tspan><tspan dy="-3.5">​</tspan></tspan></text>
+<text x="94" y="2664.7" font-size="12" fill="#334155">certificate</text>
+<circle cx="278" cy="2660.5" r="9.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="278" y="2664.2" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">9</text>
+<text x="294" y="2664.7" font-size="12" fill="#334155">CA, with SK<tspan dy="3.4" font-size="8.6">CA</tspan><tspan dy="-3.4">​</tspan></text>
+<text x="560" y="2664.7" font-size="12" fill="#1E40AF">M₂ certificate</text>
+<circle cx="820" cy="2660.5" r="9.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="820" y="2663.9" font-size="9.5" font-weight="700" fill="#1F2937" text-anchor="middle">T6</text>
+<text x="836" y="2664.7" font-size="12" fill="#115E59">client, with PK<tspan dy="3.4" font-size="8.6">CA</tspan><tspan dy="-3.4">​</tspan></text>
+<text x="1110" y="2664.7" font-size="12" fill="#334155">its trust store ③</text>
+<text x="1590" y="2664.7" font-size="12" fill="#334155">this name belongs to PK<tspan dy="3.4" font-size="8.6">server</tspan><tspan dy="-3.4">​</tspan></text>
+<text x="36" y="2689.7" font-size="12.5" fill="#5B21B6"><tspan font-weight="700">σ<tspan dy="3.5" font-size="9.0">TLS</tspan><tspan dy="-3.5">​</tspan></tspan></text>
+<text x="94" y="2689.7" font-size="12" fill="#334155">CertificateVerify</text>
+<circle cx="278" cy="2685.5" r="9.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="278" y="2688.9" font-size="9.5" font-weight="700" fill="#1F2937" text-anchor="middle">T5</text>
+<text x="294" y="2689.7" font-size="12" fill="#334155">server, with SK<tspan dy="3.4" font-size="8.6">server</tspan><tspan dy="-3.4">​</tspan></text>
+<text x="560" y="2689.7" font-size="12" fill="#1E40AF">M₃ handshake transcript</text>
+<circle cx="820" cy="2685.5" r="9.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="820" y="2688.9" font-size="9.5" font-weight="700" fill="#1F2937" text-anchor="middle">T7</text>
+<text x="836" y="2689.7" font-size="12" fill="#115E59">client, with PK<tspan dy="3.4" font-size="8.6">server</tspan><tspan dy="-3.4">​</tspan></text>
+<text x="1110" y="2689.7" font-size="12" fill="#334155">the certificate it has just verified in T6</text>
+<text x="1590" y="2689.7" font-size="12" fill="#334155">the peer holds SK<tspan dy="3.4" font-size="8.6">server</tspan><tspan dy="-3.4">​</tspan> right now</text>
+<rect x="21" y="2698" width="1958" height="25" fill="#F8FAFC"/>
+<text x="36" y="2714.7" font-size="12.5" fill="#5B21B6"><tspan font-weight="700">σ<tspan dy="3.5" font-size="9.0">host</tspan><tspan dy="-3.5">​</tspan></tspan></text>
+<text x="94" y="2714.7" font-size="12" fill="#334155">SSH host key signature</text>
+<circle cx="278" cy="2710.5" r="9.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="278" y="2713.9" font-size="9.5" font-weight="700" fill="#1F2937" text-anchor="middle">S4</text>
+<text x="294" y="2714.7" font-size="12" fill="#334155">SSH server, with SK<tspan dy="3.4" font-size="8.6">host</tspan><tspan dy="-3.4">​</tspan></text>
+<text x="560" y="2714.7" font-size="12" fill="#1E40AF">M₄ exchange hash H</text>
+<circle cx="820" cy="2710.5" r="9.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="820" y="2713.9" font-size="9.5" font-weight="700" fill="#1F2937" text-anchor="middle">S5</text>
+<text x="836" y="2714.7" font-size="12" fill="#115E59">SSH client, with PK<tspan dy="3.4" font-size="8.6">host</tspan><tspan dy="-3.4">​</tspan></text>
+<text x="1110" y="2714.7" font-size="12" fill="#334155">its known_hosts file S1</text>
+<text x="1590" y="2714.7" font-size="12" fill="#334155">the server holds SK<tspan dy="3.4" font-size="8.6">host</tspan><tspan dy="-3.4">​</tspan> right now</text>
+<text x="36" y="2739.7" font-size="12.5" fill="#5B21B6"><tspan font-weight="700">σ<tspan dy="3.5" font-size="9.0">user</tspan><tspan dy="-3.5">​</tspan></tspan></text>
+<text x="94" y="2739.7" font-size="12" fill="#334155">SSH user key signature</text>
+<circle cx="278" cy="2735.5" r="9.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="278" y="2738.9" font-size="9.5" font-weight="700" fill="#1F2937" text-anchor="middle">S7</text>
+<text x="294" y="2739.7" font-size="12" fill="#334155">SSH client, with SK<tspan dy="3.4" font-size="8.6">user</tspan><tspan dy="-3.4">​</tspan></text>
+<text x="560" y="2739.7" font-size="12" fill="#1E40AF">M₅ login request</text>
+<circle cx="820" cy="2735.5" r="9.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="820" y="2738.9" font-size="9.5" font-weight="700" fill="#1F2937" text-anchor="middle">S8</text>
+<text x="836" y="2739.7" font-size="12" fill="#115E59">SSH server, with PK<tspan dy="3.4" font-size="8.6">user</tspan><tspan dy="-3.4">​</tspan></text>
+<text x="1110" y="2739.7" font-size="12" fill="#334155">alice's authorized_keys file S2</text>
+<text x="1590" y="2739.7" font-size="12" fill="#334155">the user holds SK<tspan dy="3.4" font-size="8.6">user</tspan><tspan dy="-3.4">​</tspan> right now</text>
+<rect x="20" y="2762" width="1960" height="56" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+<text x="36" y="2784" font-size="12" fill="#0F172A" font-weight="800" letter-spacing="1.5">LEGEND</text>
+<rect x="118" y="2771" width="24" height="17" rx="4" fill="#FFF1EB" stroke="#C2410C" stroke-width="1.6"/>
+<text x="149" y="2784" font-size="12" fill="#334155">Private key (secret)</text>
+<rect x="292" y="2771" width="24" height="17" rx="4" fill="#ECFDF3" stroke="#15803D" stroke-width="1.6"/>
+<text x="323" y="2784" font-size="12" fill="#334155">Public key</text>
+<rect x="414" y="2771" width="24" height="17" rx="4" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6"/>
+<text x="445" y="2784" font-size="12" fill="#334155">Message M / data</text>
+<rect x="576" y="2771" width="24" height="17" rx="4" fill="#F5F0FF" stroke="#7C3AED" stroke-width="1.6"/>
+<text x="607" y="2784" font-size="12" fill="#334155">Signature σ</text>
+<rect x="704" y="2771" width="24" height="17" rx="4" fill="#1F2937" stroke="#111827" stroke-width="1.6"/>
+<text x="735" y="2784" font-size="12" fill="#334155">Sign operation</text>
+<rect x="848" y="2771" width="24" height="17" rx="4" fill="#0F766E" stroke="#115E59" stroke-width="1.6"/>
+<text x="879" y="2784" font-size="12" fill="#334155">Verify operation</text>
+<rect x="1000" y="2771" width="24" height="17" rx="4" fill="#FFFBEB" stroke="#B45309" stroke-width="1.6"/>
+<text x="1031" y="2784" font-size="12" fill="#334155">Check / CA policy</text>
+<rect x="1162" y="2771" width="24" height="17" rx="4" fill="#ECFEFF" stroke="#0E7490" stroke-width="1.6"/>
+<text x="1193" y="2784" font-size="12" fill="#334155">Trust store (keys on file)</text>
+<rect x="1372" y="2771" width="24" height="17" rx="4" fill="#FDF2F8" stroke="#BE185D" stroke-width="1.6"/>
+<text x="1403" y="2784" font-size="12" fill="#334155">Session keys, encrypted</text>
+<rect x="1570" y="2771" width="24" height="17" rx="4" fill="#F0FDF4" stroke="#166534" stroke-width="1.6"/>
+<text x="1601" y="2784" font-size="12" fill="#334155">Result</text>
+<rect x="1668" y="2771" width="24" height="17" rx="4" fill="#FFFFFF" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="1699" y="2784" font-size="12" fill="#334155">File (what it contains)</text>
+<path d="M118,2800 L166,2800" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#ah-pk)"/>
+<text x="174" y="2804" font-size="12" fill="#334155">derive public from private key (one-way)</text>
+<path d="M436,2800 L484,2800" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-msg)"/>
+<text x="492" y="2804" font-size="12" fill="#334155">arrow colour = what flows</text>
+<path d="M700,2790 V2795 M700,2805 V2810" stroke="#C2410C" stroke-width="1.8"/>
+<path d="M676,2800 H724" stroke="#2563EB" stroke-width="1.8"/>
+<text x="732" y="2804" font-size="12" fill="#334155">gap = lines cross without connecting</text>
+<circle cx="976" cy="2800" r="3.6" fill="#15803D"/>
+<text x="986" y="2804" font-size="12" fill="#334155">branch of the same item</text>
+<circle cx="1160" cy="2800" r="9.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="1160" y="2803.7" font-size="10.5" font-weight="700" fill="#1F2937" text-anchor="middle">5</text>
+<text x="1174" y="2804" font-size="12" fill="#334155">step number</text>
+<text x="1964" y="2804" font-size="12.5" fill="#0F172A" text-anchor="end" xml:space="preserve" style="white-space:pre"><tspan font-weight="700">Primitive:  Sign(M, SK) → σ      Verify(M, σ, PK) → true / false</tspan></text>
 </svg>

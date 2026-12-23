@@ -1,11 +1,13 @@
 ---
-title: "IV-C-03 ARP and Neighbors"
+title: "IV-C-02 ARP and Neighbors"
 permalink: network/arp_and_neighbor_table_en
 ---
 
-[[arp-and-neighbor-table_zh|IV-C-03 中文版]] · [[networking/packet-delivery/index|IV-C Packet delivery]] · [[network-overview_en|IV-A-01 Networking Overview]]
+[[arp-and-neighbor-table_zh|IV-C-02 中文版]] · [[networking/packet-delivery/index|IV-C Packet delivery]] · [[network-overview_en|IV-A-01 Networking Overview]]
 
-Once a computer has picked the next device to send to (the **next hop**), it still needs that device's hardware address, its **MAC address**, before it can put the data on the wire. It's like knowing a colleague's name but not which desk they sit at. **ARP** is how a computer asks. This page explains how ARP finds the address, how far ARP reaches and how to read the list of known neighbors (the **neighbor table**) on Linux. Choosing the next hop is in [[routing-tables-and-route-selection_en|IV-C-01 Routing Tables and Route Selection]]; the whole sending sequence is in [[packet-delivery_en|IV-C-05 Packet Delivery]]. IPv6 uses the Neighbor Discovery Protocol (NDP) instead of ARP; this page describes IPv4.
+Once a computer has picked the next device to send to (the **next hop**), it still needs that device's hardware address, its **MAC address**, before it can put the data on the wire. It's like knowing a colleague's name but not which desk they sit at. **ARP** is how a computer asks.
+
+This page explains how ARP finds the address, how far ARP reaches and how to read the list of known neighbors (the **neighbor table**) on Linux. Choosing the next hop is in [[routing-tables-and-route-selection_en|IV-C-01 Routing Tables and Route Selection]]; the whole sending sequence is in [[packet-delivery_en|IV-C-04 Packet Delivery]]. IPv6 uses the Neighbor Discovery Protocol (NDP) instead of ARP; this page describes IPv4.
 
 ## 1. After choosing the next hop, find its MAC
 

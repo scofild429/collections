@@ -1,11 +1,13 @@
 ---
-title: "III-B-01 Docker Images"
+title: "III-B-02 Docker Images"
 permalink: notes/kubernetes_and_docker/docker_images_and_dockerfiles_en
 ---
 
-[[docker-images-and-dockerfiles_zh|III-B-01 中文版]] · [[infrastructure/docker/index|III-B Docker]] · [[kubernetes-and-docker-overview_en|III-C-01 Kubernetes and Docker Overview]]
+[[docker-images-and-dockerfiles_zh|III-B-02 中文版]] · [[infrastructure/docker/index|III-B Docker]] · [[kubernetes-and-docker-overview_en|III-C-01 Kubernetes and Docker Overview]]
 
-An **image** is the frozen template a container starts from, like a recipe card plus all the ingredients. A **Dockerfile** is the text file of instructions that builds an image. This page explains how Docker works out an image's full name, how to build, name and upload (push) an image, what the main Dockerfile instructions do and why building in several stages helps. Installing Docker and the everyday container commands are in [[docker-engine-setup-and-usage_en|III-B-02 Docker Engine Setup and Use]]; how Kubernetes pulls an image is in [[k8s-pod-lifecycle-and-probes_en#4. Image pull policies|III-C-06 Pod Lifecycle §4]].
+An **image** is the frozen template a container starts from, like a recipe card plus all the ingredients. A **Dockerfile** is the text file of instructions that builds an image.
+
+This page explains how Docker works out an image's full name, how to build, name and upload (push) an image, what the main Dockerfile instructions do and why building in several stages helps. Installing Docker and the everyday container commands are in [[docker-engine-setup-and-usage_en|III-B-01 Docker Engine Setup and Use]]; how Kubernetes pulls an image is in [[k8s-pod-lifecycle-and-probes_en#4. Image pull policies|III-C-06 Pod Lifecycle §4]].
 
 ## 1. Image names
 
@@ -47,7 +49,7 @@ flowchart LR
 | `CMD ["echo", "Hello World"]` | Exec form: runs the program directly, without a shell |
 | `ENTRYPOINT ["executable"]` | Sets the program that always runs; extra words on `docker run` normally replace the `CMD` arguments |
 
-`docker run -p 80:5000 my-app:dev` connects port 80 on the machine to port 5000 in the container, with or without `EXPOSE`. The app inside has to listen on an address the container network can reach, usually `0.0.0.0` (all addresses). (Published ports bypass UFW; see [[linux-firewall-ufw-and-firewalld_en#4. Docker bypasses UFW|IV-H-02 Firewall §4]].)
+`docker run -p 80:5000 my-app:dev` connects port 80 on the machine to port 5000 in the container, with or without `EXPOSE`. The app inside has to listen on an address the container network can reach, usually `0.0.0.0` (all addresses). (Published ports bypass UFW; see [[linux-firewall-ufw-and-firewalld_en#4. Docker bypasses UFW|IV-F-02 Firewall §4]].)
 
 ## 4. CMD and ENTRYPOINT
 

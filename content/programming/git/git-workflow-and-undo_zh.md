@@ -6,7 +6,9 @@ permalink: notes/linux_handbook/git_workflow_and_undo_zh
 
 [[git-workflow-and-undo_en|V-D-01 English]] · [[programming/git/index|V-D Git]] · [[linux-handbook-overview_zh|VII-A-01 Linux 手册]]
 
-**Git** 保存着一个项目所有文件的完整历史。每一次保存下来的快照叫一个 **提交**（commit），你可以回到其中任何一个。这一篇讲在终端里用 Git：一次性的设置、日常的“保存再上传”流程、在单独的分支上工作再把它合回来、把改动先放到一边以后再用（stash），以及几乎什么都能撤销的办法。最后一节讲在 Magit（Emacs 里的 Git 界面）中怎么做同样的事。GitHub 专用的技巧和自动构建的触发条件见 [[github-tips-and-actions-triggers_zh|V-D-02 GitHub 技巧与 Actions 触发条件]]。
+**Git** 保存着一个项目所有文件的完整历史。每一次保存下来的快照叫一个 **提交**（commit），你可以回到其中任何一个。
+
+这一篇讲在终端里用 Git：一次性的设置、日常的“保存再上传”流程、在单独的分支上工作再把它合回来、把改动先放到一边以后再用（stash），以及几乎什么都能撤销的办法。最后一节讲在 Magit（Emacs 里的 Git 界面）中怎么做同样的事。GitHub 专用的技巧和自动构建的触发条件见 [[github-tips-and-actions-triggers_zh|V-D-02 GitHub 技巧与 Actions 触发条件]]。
 
 ## 1. 设置
 

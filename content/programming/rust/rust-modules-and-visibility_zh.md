@@ -6,7 +6,9 @@ permalink: program/rust_modules_and_visibility_zh
 
 [[rust-modules-and-visibility_en|V-C-01 English]] · [[programming/rust/index|V-C Rust]] · [[programming/index|V 编程]]
 
-Rust 程序变大之后，你会把它拆成一个个 **模块**（module）。模块是有名字的部分，可以放在单独的文件里，有点像一本书的各个章节。这一篇讲模块怎么对应到文件、哪些代码能看到哪些条目，以及 `use` 和 `pub use` 怎么给东西起更短的名字。六个小项目一步步往上搭，从一个文件里的模块，一直到同时包含库和程序的包。类型与所有权见 [[rust-ownership-and-types_zh|V-C-02 Rust 所有权与类型]]。
+Rust 程序变大之后，你会把它拆成一个个 **模块**（module）。模块是有名字的部分，可以放在单独的文件里，有点像一本书的各个章节。
+
+这一篇讲模块怎么对应到文件、哪些代码能看到哪些条目，以及 `use` 和 `pub use` 怎么给东西起更短的名字。六个小项目一步步往上搭，从一个文件里的模块，一直到同时包含库和程序的包。类型与所有权见 [[rust-ownership-and-types_zh|V-C-02 Rust 所有权与类型]]。
 
 ## 1. 语法与可见性规则
 

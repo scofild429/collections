@@ -5,7 +5,9 @@ permalink: notes/kubernetes_and_docker/k8s_configmaps_secrets_and_downward_api_e
 
 [[k8s-configmaps-secrets-and-downward-api_zh|III-C-12 中文版]] · [[infrastructure/kubernetes/index|III-C Kubernetes]] · [[kubernetes-and-docker-overview_en|III-C-01 Kubernetes and Docker Overview]]
 
-Programs need settings: a database address, a greeting, a password. Kubernetes lets you keep those settings outside the container image and hand them in when the container starts, either as **environment variables** (named values the program can read) or as files. This page covers **ConfigMaps** for ordinary settings, **Secrets** for private ones and the **Downward API**, which tells a Pod facts about itself, such as its own name. It also explains what happens to a running Pod when the settings change. Other volume types are in [[k8s-volumes-and-persistent-storage_en|III-C-13 Volumes and Persistent Storage]].
+Programs need settings: a database address, a greeting, a password. Kubernetes lets you keep those settings outside the container image and hand them in when the container starts, either as **environment variables** (named values the program can read) or as files.
+
+This page covers **ConfigMaps** for ordinary settings, **Secrets** for private ones and the **Downward API**, which tells a Pod facts about itself, such as its own name. It also explains what happens to a running Pod when the settings change. Other volume types are in [[k8s-volumes-and-persistent-storage_en|III-C-13 Volumes and Persistent Storage]].
 
 ## 1. ConfigMaps
 

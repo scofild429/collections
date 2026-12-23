@@ -6,7 +6,9 @@ permalink: infra/ssh_freeipa_and_kubernetes/freeipa_server_installation_zh
 
 [[freeipa-server-installation_en|VI-E-03 English]] · [[security/freeipa/index|VI-E FreeIPA]] · [[identity-and-pki-overview_zh|VI-A-01 身份与 PKI 总览]]
 
-这一篇讲怎样安装我们域里的**第一台** IdM 服务器。它用一台独立的 DNS 服务器，CA 则是 IdM 自己集成的、给自己签名的根 CA。步骤包括准备 Rocky Linux 10 虚拟机、打开防火墙、用[[freeipa-overview-and-planning_zh#5. 参数表：设置与密码|VI-E-01 参数表]]里的值运行安装程序、检查结果，以及第一天的设置。第 8 节讲其他安装方式（集成 DNS、由外部 CA 签名的 CA、没有 CA、密钥放在 HSM 上、加密 DNS）。发布安装程序生成的 DNS 记录见 [[freeipa-dns-records_zh|VI-E-02 DNS 记录]]；更多服务器见[[freeipa-replicas-and-topology_zh|VI-E-04 副本与拓扑]]。
+这一篇讲怎样安装我们域里的**第一台** IdM 服务器。它用一台独立的 DNS 服务器，CA 则是 IdM 自己集成的、给自己签名的根 CA。步骤包括准备 Rocky Linux 10 虚拟机、打开防火墙、用[[freeipa-overview-and-planning_zh#5. 参数表：设置与密码|VI-E-01 参数表]]里的值运行安装程序、检查结果，以及第一天的设置。
+
+第 8 节讲其他安装方式（集成 DNS、由外部 CA 签名的 CA、没有 CA、密钥放在 HSM 上、加密 DNS）。发布安装程序生成的 DNS 记录见 [[freeipa-dns-records_zh|VI-E-02 DNS 记录]]；更多服务器见[[freeipa-replicas-and-topology_zh|VI-E-04 副本与拓扑]]。
 
 ![VI-E-09 FreeIPA CA 到 Kubernetes 的工作流程（A3，英文）。左侧 A 区的阶段 0–3 对应本篇：选择 CA 模型、准备虚拟机、安装、验证](freeipa_ca_kubernetes_workflow_a3.svg)
 

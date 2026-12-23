@@ -140,7 +140,7 @@ FreeIPA 不是一个程序。它是一组标准服务，共用**一个复制到�
 
 服务器之间怎样连接，有下面几条规则（来自 Red Hat 关于复制和灾难恢复的建议）：
 
-- 至少运行**两台、最好三台带 CA 角色的服务器**。如果唯一的 CA 服务器没了，又没有 CA 服务器的备份，整套部署就没法重建。
+- 至少运行**两台、最好三台带 CA 角色的服务器**。如果失去唯一的 CA 服务器，又没有 CA 服务器的备份，整套部署就没法重建。
 - 每台服务器至少连**两台**其他服务器，**最多四台**（是建议，不是硬性限制）；总共最多 60 台服务器。
 - **一次只装一个副本**。
 - 如果愿意，可以把一台服务器设成承担全部角色的**隐藏副本**，只用来做备份和快照，不告诉客户端。
@@ -223,20 +223,35 @@ flowchart LR
 
 ### 5.2 管理账户与密码
 
-每个机密都在密码管理器里生成。最后一列是这里唯一要写下的东西。
+每个机密都在密码管理器里生成。这里唯一要写下的是“存放为”这一列。
 
-| # | 账户或机密 | 身份 | 由谁设置 | 用来做什么 | 规则和说明 | 存放为 |
-|---|---|---|---|---|---|---|
-| 1 | **Directory Manager** 密码 | `cn=Directory Manager`：LDAP 超级用户，跳过所有访问规则，**不是** Kerberos 主体 | `ipa-server-install` 会问 | `ipa-restore`、`ipa-ca-install`、`ipa-kra-install`、`ipa-server-certinstall`、对 `cn=config` 的 `ldapmodify`。它还锁着 `/root/cacert.p12`（根 CA 密钥的备份）和 `/root/ca-agent.p12` | 8 到 **63** 个字符（更长会让 CA 安装失败）。副本在安装时复制它；以后要改，必须在每台服务器上重复 | Vault `ipadm_password`；密码管理器 “IdM / Directory Manager” |
-| 2 | **`admin`** 密码 | `admin@IDM.EXAMPLE.COM`、`uid=admin,cn=users,cn=accounts,dc=idm,dc=example,dc=com`，`admins` 组成员 | `ipa-server-install` 会问 | 完整的 IdM 管理：网页界面、`ipa` 命令、让机器加入域、安装副本 | 至少 8 个字符。应急账户；密码规则对它也有效，所以要查它什么时候到期（`ipa user-show admin --all`） | Vault `ipaadmin_password`；密码管理器 “IdM / admin” |
-| 3 | 实名管理员 | 比如 `admins` 组里的 `alice-adm@IDM.EXAMPLE.COM` | `ipa user-add`（第一天的设置） | 日常管理，能追溯到每个人 | 个人账户；可选一次性验证码作为第二因素 | 每位管理员自己的密码管理器 |
-| 4 | 机器的一次性密码 | 主机条目，比如 `k8s-w01.idm.example.com` | `ipa host-add FQDN --random` | 不用交出管理员密码，就能让客户端或副本加入域 | 只能用一次；机器加入后就失效。不用保存 | – |
-| 5 | 应用的登录账户 | `uid=jupyterhub,cn=sysaccounts,cn=etc,dc=idm,dc=example,dc=com` | `ipa sysaccount-add jupyterhub --random` | JupyterHub、Keycloak、Grafana 之类的 LDAP 登录 | 每个应用一个；默认只读；定期更换 | Kubernetes Secret 或外部密码保险库 |
-| 6 | 备份加密密钥 | `ipa03` 上的 GPG 密钥 “IdM backup” | `gpg --quick-generate-key` | `ipa-backup --gpg` 用它锁住备份；恢复时需要密钥和口令 | 在服务器之外留一份导出的副本，否则 `ipa03` 没了，备份也就读不了了 | 密码管理器 “IdM / backup GPG” + 离线密钥文件 |
-| 7 | 把副本存到别处用的登录凭据 | `ipa03` 上用于 `backup01` 的 root SSH 密钥 | `ssh-keygen` | 用 `rsync` 把备份传到备份服务器 | 在 `backup01` 上限制它只能访问备份目录 | 密钥留在服务器上 |
-| 8 | 本地 root / 控制台访问 | 每台服务器上的 `root`（或有 sudo 的本地管理员） | 装操作系统时 | IdM 挂了时登录（Proxmox 控制台） | 不归 IdM 管 | 密码管理器 “ipa0X / root” |
-| 9 | 更新 DNS 用的凭据 | PowerDNS 账户、API 密钥或 TSIG 密钥 | DNS 团队 | 发布 IdM 记录 | 归 DNS 团队 | DNS 团队 |
-| – | Kerberos 主密钥 | KDC 数据库主密钥 | 自动生成 | 锁住存在 LDAP 里的 Kerberos 密钥 | 不用记（`--master-password` 已经过时） | – |
+| # | 账户或机密 | 身份 | 由谁设置 | 存放为 |
+|---|---|---|---|---|
+| 1 | **Directory Manager** 密码 | `cn=Directory Manager`：LDAP 超级用户，跳过所有访问规则，**不是** Kerberos 主体 | `ipa-server-install` 会问 | Vault `ipadm_password`；密码管理器 “IdM / Directory Manager” |
+| 2 | **`admin`** 密码 | `admin@IDM.EXAMPLE.COM`、`uid=admin,cn=users,cn=accounts,dc=idm,dc=example,dc=com`，`admins` 组成员 | `ipa-server-install` 会问 | Vault `ipaadmin_password`；密码管理器 “IdM / admin” |
+| 3 | 实名管理员 | 比如 `admins` 组里的 `alice-adm@IDM.EXAMPLE.COM` | `ipa user-add`（第一天的设置） | 每位管理员自己的密码管理器 |
+| 4 | 机器的一次性密码 | 主机条目，比如 `k8s-w01.idm.example.com` | `ipa host-add FQDN --random` | – |
+| 5 | 应用的登录账户 | `uid=jupyterhub,cn=sysaccounts,cn=etc,dc=idm,dc=example,dc=com` | `ipa sysaccount-add jupyterhub --random` | Kubernetes Secret 或外部密码保险库 |
+| 6 | 备份加密密钥 | `ipa03` 上的 GPG 密钥 “IdM backup” | `gpg --quick-generate-key` | 密码管理器 “IdM / backup GPG” + 离线密钥文件 |
+| 7 | 把副本存到别处用的登录凭据 | `ipa03` 上用于 `backup01` 的 root SSH 密钥 | `ssh-keygen` | 密钥留在服务器上 |
+| 8 | 本地 root / 控制台访问 | 每台服务器上的 `root`（或有 sudo 的本地管理员） | 装操作系统时 | 密码管理器 “ipa0X / root” |
+| 9 | 更新 DNS 用的凭据 | PowerDNS 账户、API 密钥或 TSIG 密钥 | DNS 团队 | DNS 团队 |
+| – | Kerberos 主密钥 | KDC 数据库主密钥 | 自动生成 | – |
+
+每一项的用途如下，行号与上表相同：
+
+| # | 账户或机密 | 用来做什么 | 规则和说明 |
+|---|---|---|---|
+| 1 | **Directory Manager** 密码 | `ipa-restore`、`ipa-ca-install`、`ipa-kra-install`、`ipa-server-certinstall`、对 `cn=config` 的 `ldapmodify`。它还锁着 `/root/cacert.p12`（根 CA 密钥的备份）和 `/root/ca-agent.p12` | 8 到 **63** 个字符（更长会让 CA 安装失败）。副本在安装时复制它；以后要改，必须在每台服务器上重复 |
+| 2 | **`admin`** 密码 | 完整的 IdM 管理：网页界面、`ipa` 命令、让机器加入域、安装副本 | 至少 8 个字符。应急账户；密码规则对它也有效，所以要查它什么时候到期（`ipa user-show admin --all`） |
+| 3 | 实名管理员 | 日常管理，能追溯到每个人 | 个人账户；可选一次性验证码作为第二因素 |
+| 4 | 机器的一次性密码 | 不用交出管理员密码，就能让客户端或副本加入域 | 只能用一次；机器加入后就失效。不用保存 |
+| 5 | 应用的登录账户 | JupyterHub、Keycloak、Grafana 之类的 LDAP 登录 | 每个应用一个；默认只读；定期更换 |
+| 6 | 备份加密密钥 | `ipa-backup --gpg` 用它锁住备份；恢复时需要密钥和口令 | 在服务器之外留一份导出的副本，否则一旦失去 `ipa03`，备份也就无法读取了 |
+| 7 | 把副本存到别处用的登录凭据 | 用 `rsync` 把备份传到备份服务器 | 在 `backup01` 上限制它只能访问备份目录 |
+| 8 | 本地 root / 控制台访问 | IdM 停止工作时登录（Proxmox 控制台） | 不归 IdM 管 |
+| 9 | 更新 DNS 用的凭据 | 发布 IdM 记录 | 归 DNS 团队 |
+| – | Kerberos 主密钥 | 锁住存在 LDAP 里的 Kerberos 密钥 | 不用记（`--master-password` 已经过时） |
 
 ### 5.3 对应的 Ansible 变量
 

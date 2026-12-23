@@ -6,11 +6,15 @@ permalink: infra/cryptography_and_certificates/tls_handshake_and_verification_zh
 
 [[tls-handshake-and-verification_en|VI-B-01 English]] · [[security/tls/index|VI-B TLS]] · [[identity-and-pki-overview_zh|VI-A-01 身份与 PKI 总览]]
 
-**TLS** 就是浏览器里的那把小锁：证书在真实连接中就是在这里发挥作用的。这一篇跟随一次 HTTPS 连接（浏览器打开 `ipa01.idm.example.com` 上的 FreeIPA 网页），走一遍 TLS 1.3 **握手**（handshake），也就是双方商定密钥的那段简短交互。它列出发起连接的一方到底检查什么，比较单向 TLS 和双向（mutual）TLS，并演示怎样用 `openssl s_client` 和 `curl` 测试和排错。阅读前需要了解[[cryptography-fundamentals_zh|VI-A-02 密钥协商与签名]]以及[[pki-and-x509-certificates_zh|VI-A-04 证书与路径验证]]。
+**TLS** 就是浏览器里的那把小锁：证书在真实连接中就是在这里发挥作用的。
 
-![VI-A-03 海报面板 ④：TLS 1.3 握手（英文）](cryptography_ssh_workflow_a3.svg)
+这一篇跟随一次 HTTPS 连接（浏览器打开 `ipa01.idm.example.com` 上的 FreeIPA 网页），走一遍 TLS 1.3 **握手**（handshake），也就是双方商定密钥的那段简短交互。它列出发起连接的一方到底检查什么，比较单向 TLS 和双向（mutual）TLS，并演示怎样用 `openssl s_client` 和 `curl` 测试和排错。阅读前需要了解[[cryptography-fundamentals_zh|VI-A-02 密钥协商与签名]]以及[[pki-and-x509-certificates_zh|VI-A-04 证书与路径验证]]。
+
+![VI-A-05 海报 B 部分：TLS 1.3 握手，步骤 T1 到 T9（英文）](pki_keys_signatures_certificates.svg)
 
 ## 1. TLS 能提供什么，不能提供什么
+
+TLS 的全称是 Transport Layer Security（传输层安全）。它取代了已经过时的 **SSL**，不过人们还常说“SSL 证书”，指的其实是 TLS 证书。
 
 TLS 为一条连接提供三种保护：
 
@@ -20,7 +24,11 @@ TLS 为一条连接提供三种保护：
 
 **TLS 不决定你可以做什么。**一条检查过的 HTTPS 或 LDAPS 连接只告诉你连到了*哪台服务器*，以及没人能读或改流量。服务器照样可能拒绝你：*用户*是谁、能做什么，是另外由密码、Kerberos 票据或 OIDC 令牌决定的（见 [[oauth2-oidc-and-jwt_zh|VI-H-01 OAuth 2.0 与 OIDC]]、[[freeipa-ldap-and-kerberos_zh|VI-E-07 LDAP 与 Kerberos]]）。TLS 连接能用，并不证明连过来的人是 FreeIPA 用户、某个项目的成员，或者有权读存储。
 
+SSH 用同样的几种零件保护连接，但信任服务器密钥和让用户登录的方式不同。两者的对照见 [[ssh-host-and-user-keys_zh#10. SSH 与 TLS 对照|VI-D-01 SSH 与 TLS 对照]]。
+
 ## 2. TLS 1.3 握手
+
+上面海报的 B 部分把这些消息画成步骤 T1 到 T9，并标出哪把密钥签名、哪把密钥检查。
 
 ```text
 客户端                                                         服务器（证书 + 私钥）
@@ -37,12 +45,14 @@ ClientHello：版本、密码套件、SNI、key_share（如 X25519MLKEM768） �
 <═══════════════ 在 AEAD 会话密钥保护下传输应用数据 ═══════════════>
 ```
 
-- **证书的私钥只负责签名。**`CertificateVerify` 是对到此为止的握手记录的签名（PKI 图里的 M₃，第 ⑪ 和 ⑫ 步）。它证明服务器持有和证书配对的私钥，并把这次一次性的密钥交换和这个身份绑在一起，从而挡住了中间人。每次握手的记录都不一样，所以签名无法被复制下来重复使用。
-- **会话用的密钥来自一次性（临时，ephemeral）交换**，不是来自证书的密钥，这带来前向保密：以后就算偷到服务器的密钥，也解不开以前的流量（[[cryptography-fundamentals_zh#6.3 交互式协议改用临时密钥协商|VI-A-02 原因]]）。
+- **证书的私钥只负责签名。**`CertificateVerify` 是对到此为止的握手记录的签名（海报里的 M₃，步骤 T5 和 T7）。它证明服务器持有和证书配对的私钥，并把这次一次性的密钥交换和这个身份绑在一起，从而挡住了中间人。每次握手的记录都不一样，所以签名无法被复制下来重复使用。
+- **会话用的密钥来自一次性（临时，ephemeral）交换**，不是来自证书的密钥，这带来前向保密：以后就算偷到服务器的密钥，也解不开以前的流量（原因见 [[cryptography-fundamentals_zh#6.3 交互式协议改用临时密钥协商|VI-A-02 密码学基础 §6.3]]）。
 - 用 OpenSSL 3.5 时，双方默认商定 `TLSv1.3`、`TLS_AES_256_GCM_SHA384` 和混合组 **`X25519MLKEM768`**，这个组是为了抵御将来的量子计算机设计的。
 - **没有人去联系 CA。**CA 的私钥从不离开 CA；发起连接一方信任名单里的一张 CA 证书，就足以检查这个 CA 签发的每一张服务器证书。
 
-只有**两项**检查都通过，服务器才算证明了自己是谁：证书把名字和公钥绑在一起（第 ⑩ 步），`CertificateVerify` 证明服务器持有配对的私钥（第 ⑫ 步）。
+只有**两项**检查都通过，服务器才算证明了自己是谁：证书把名字和公钥绑在一起（步骤 T6），`CertificateVerify` 证明服务器持有配对的私钥（步骤 T7）。
+
+两项检查用的公钥不同。证书上的签名，用签发它的 CA 的公钥来检查，而不是服务器自己的公钥；`CertificateVerify` 则用这张证书里的服务器公钥来检查。服务器在握手中会主动发出 `CertificateVerify`，客户端不用另外去要。
 
 ## 3. 客户端在每次连接时检查什么
 

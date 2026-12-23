@@ -48,7 +48,7 @@ flowchart LR
 1. Install **KDE Connect** on the phone.
 2. On GNOME, install **GSConnect** (`gnome-shell-extension-gsconnect`), GNOME's version of the same app. On KDE, install KDE Connect.
 3. Pair them while both are on the same network.
-4. If they can't find each other, the firewall may be blocking them. Open the ports below (the UFW firewall is explained in [[linux-firewall-ufw-and-firewalld_en#2. UFW|IV-H-02 Firewall §2]]). Also check that a VPN or a guest Wi-Fi isn't keeping devices apart:
+4. If they can't find each other, the firewall may be blocking them. Open the ports below (the UFW firewall is explained in [[linux-firewall-ufw-and-firewalld_en#2. UFW|IV-F-02 Firewall §2]]). Also check that a VPN or a guest Wi-Fi isn't keeping devices apart:
 
    ```bash
    sudo ufw allow 1714:1764/udp

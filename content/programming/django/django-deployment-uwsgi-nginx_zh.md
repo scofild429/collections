@@ -6,7 +6,9 @@ permalink: notes/linux_handbook/django_deployment_uwsgi_nginx_zh
 
 [[django-deployment-uwsgi-nginx_en|V-E-01 English]] · [[programming/django/index|V-E Django 部署]] · [[linux-handbook-overview_zh|VII-A-01 Linux 手册]]
 
-Django 是一个用来做网站的 Python 框架。它自带的测试服务器在你自己电脑上用没问题，但不适合真正对外开放的网站。这一篇讲在 Ubuntu 上正式部署一个 Django 项目。**Nginx** 是一个很快的网页服务器，它直接从硬盘发送那些永远不变的文件（图片、CSS）。其他请求它都转给 **uWSGI**，由 uWSGI 用几个工作进程来运行 Django 代码。**systemd** 是 Ubuntu 的服务管理器，负责让 uWSGI 一直运行着。之后怎么加上 HTTPS，见 [[linux-tls-certificates-in-practice_zh#1. 公开站点：用 Certbot 申请 Let's Encrypt 证书|VI-B-02 TLS 证书 §1]]。参考：[uWSGI Django + Nginx 教程](https://uwsgi-docs.readthedocs.io/en/latest/tutorials/Django_and_nginx.html)。
+Django 是一个用来做网站的 Python 框架。它自带的测试服务器在你自己电脑上用没问题，但不适合真正对外开放的网站。
+
+这一篇讲在 Ubuntu 上正式部署一个 Django 项目。**Nginx** 是一个很快的网页服务器，它直接从硬盘发送那些永远不变的文件（图片、CSS）。其他请求它都转给 **uWSGI**，由 uWSGI 用几个工作进程来运行 Django 代码。**systemd** 是 Ubuntu 的服务管理器，负责让 uWSGI 一直运行着。之后怎么加上 HTTPS，见 [[linux-tls-certificates-in-practice_zh#1. 公开站点：用 Certbot 申请 Let's Encrypt 证书|VI-B-02 TLS 证书 §1]]。参考：[uWSGI Django + Nginx 教程](https://uwsgi-docs.readthedocs.io/en/latest/tutorials/Django_and_nginx.html)。
 
 ## 1. 架构
 

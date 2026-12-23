@@ -6,7 +6,9 @@ permalink: notes/kubernetes_and_docker/kubernetes_and_docker_overview_zh
 
 [[kubernetes-and-docker-overview_en|III-C-01 English]] · [[infrastructure/kubernetes/index|III-C Kubernetes]] · [[infrastructure/index|III 基础设施]]
 
-**Docker** 把一个程序和它需要的一切打包进一个 **容器镜像**（container image），让它在哪里都跑得一样。**Kubernetes** 在一组机器（一个 **集群**，cluster）上运行很多这样的容器。容器崩溃时，Kubernetes 会重启它们；它还把容器分散到各台机器上，把它们彼此连起来，也连到外面的世界。这组笔记给出两者的实用命令和例子。这一篇总览展示各个部分怎样拼在一起，说明每个例子都遵循的约定，并建议一个阅读顺序。每个主题只在一篇笔记里讲。
+**Docker** 把一个程序和它需要的一切打包进一个 **容器镜像**（container image），让它在哪里都跑得一样。**Kubernetes** 在一组机器（一个 **集群**，cluster）上运行很多这样的容器。容器崩溃时，Kubernetes 会重启它们；它还把容器分散到各台机器上，把它们彼此连起来，也连到外面的世界。
+
+这组笔记给出两者的实用命令和例子。这一篇总览展示各个部分怎样拼在一起，说明每个例子都遵循的约定，并建议一个阅读顺序。每个主题只在一篇笔记里讲。
 
 ## 1. 各部分如何组合
 
@@ -25,8 +27,8 @@ flowchart LR
 
 | 部分 | 笔记 |
 |---|---|
-| Dockerfile、镜像、镜像仓库 | [[docker-images-and-dockerfiles_zh\|III-B-01 Docker 镜像与 Dockerfile]] |
-| 工作站上的 Docker | [[docker-engine-setup-and-usage_zh\|III-B-02 Docker Engine 安装与使用]] |
+| 工作站上的 Docker | [[docker-engine-setup-and-usage_zh\|III-B-01 Docker Engine 安装与使用]] |
+| Dockerfile、镜像、镜像仓库 | [[docker-images-and-dockerfiles_zh\|III-B-02 Docker 镜像与 Dockerfile]] |
 | kubectl 上下文、命名空间、Pod | [[k8s-contexts-namespaces-and-pods_zh\|III-C-02 上下文、命名空间与 Pod]] |
 | 把一切连接起来的标签 | [[k8s-labels-selectors-and-annotations_zh\|III-C-03 标签、选择器与注解]] |
 | Deployment、ReplicaSet 等控制器 | [[k8s-workloads-and-rollouts_zh\|III-C-05 工作负载与滚动发布]] |
@@ -47,22 +49,22 @@ flowchart LR
 
 **容器**
 
-1. [[docker-images-and-dockerfiles_zh|III-B-01 Docker 镜像与 Dockerfile]]：镜像名，构建、命名和上传，`CMD` 与 `ENTRYPOINT`，分阶段构建。
-2. [[docker-engine-setup-and-usage_zh|III-B-02 Docker Engine 安装与使用]]：安装、`docker` 组、腾出磁盘空间、GPU。
+1. [[docker-engine-setup-and-usage_zh|III-B-01 Docker Engine 安装与使用]]：安装、`docker` 组、腾出磁盘空间、GPU。
+2. [[docker-images-and-dockerfiles_zh|III-B-02 Docker 镜像与 Dockerfile]]：镜像名，构建、命名和上传，`CMD` 与 `ENTRYPOINT`，分阶段构建。
 
 **Kubernetes 对象**
 
 3. [[k8s-contexts-namespaces-and-pods_zh|III-C-02 上下文、命名空间与 Pod]]：命令作用在哪里，以及日常的 Pod 命令。
 4. [[k8s-labels-selectors-and-annotations_zh|III-C-03 标签、选择器与注解]]：对象之间怎样找到彼此。
-5. [[k8s-workloads-and-rollouts_zh|III-C-05 工作负载与滚动发布]]：各种控制器，以及 Deployment 的更新与回滚。
-6. [[k8s-imperative-kubectl-commands_zh|III-C-04 命令式 kubectl 与试运行]]：让 `kubectl` 替你写 YAML 文件。
+5. [[k8s-imperative-kubectl-commands_zh|III-C-04 命令式 kubectl 与试运行]]：让 `kubectl` 替你写 YAML 文件。
+6. [[k8s-workloads-and-rollouts_zh|III-C-05 工作负载与滚动发布]]：各种控制器，以及 Deployment 的更新与回滚。
 
 **让 Pod 运行得更好**
 
-7. [[k8s-scheduling-and-node-placement_zh|III-C-08 调度与节点放置]]：`nodeName`、`nodeSelector`、亲和性、污点。
-8. [[k8s-resources-and-autoscaling_zh|III-C-09 资源与自动扩缩容]]：CPU 和内存的 requests 与 limits、Metrics Server、自动扩缩容（HPA/VPA）。
-9. [[k8s-init-and-sidecar-containers_zh|III-C-07 Init 容器与边车容器]]：一个 Pod 里放不止一个容器。
-10. [[k8s-pod-lifecycle-and-probes_zh|III-C-06 Pod 生命周期、重启与探针]]：Pod 的状态、关闭、容器什么时候重启和重新下载镜像、健康检查。
+7. [[k8s-pod-lifecycle-and-probes_zh|III-C-06 Pod 生命周期、重启与探针]]：Pod 的状态、关闭、容器什么时候重启和重新下载镜像、健康检查。
+8. [[k8s-init-and-sidecar-containers_zh|III-C-07 Init 容器与边车容器]]：一个 Pod 里放不止一个容器。
+9. [[k8s-scheduling-and-node-placement_zh|III-C-08 调度与节点放置]]：`nodeName`、`nodeSelector`、亲和性、污点。
+10. [[k8s-resources-and-autoscaling_zh|III-C-09 资源与自动扩缩容]]：CPU 和内存的 requests 与 limits、Metrics Server、自动扩缩容（HPA/VPA）。
 
 **网络、配置与存储**
 
@@ -77,6 +79,4 @@ flowchart LR
 
 Helm 本身，包括 chart、values、release 和升级，在 [[helm-overview_zh|III-D-01 Helm 笔记]]中讲解，以 JupyterHub 为贯穿全篇的例子。
 
-## 4. 关于本组笔记
-
-这些笔记最初是一个 Org 文件。转换时，我合并了重复的选择器、亲和性和滚动发布章节。我删掉了过时的 Pod 名称和命令输出，修好了写错的 YAML 和命令选项，并把过时的 Ingress 控制器安装步骤换成了一个先列出所需条件的应用示例。Org 的导出设置去掉了，因为 Markdown 用不上它们。
+<!-- 这些笔记最初是一个 Org 文件。转换时，我合并了重复的选择器、亲和性和滚动发布章节。我删掉了过时的 Pod 名称和命令输出，修好了写错的 YAML 和命令选项，并把过时的 Ingress 控制器安装步骤换成了一个先列出所需条件的应用示例。Org 的导出设置去掉了，因为 Markdown 用不上它们。 -->

@@ -5,7 +5,9 @@ permalink: notes/kubernetes_and_docker/k8s_ingress_en
 
 [[k8s-ingress_zh|III-C-11 中文版]] · [[infrastructure/kubernetes/index|III-C Kubernetes]] · [[kubernetes-and-docker-overview_en|III-C-01 Kubernetes and Docker Overview]]
 
-An **Ingress** is the front door for web traffic coming into the cluster. It looks at the web address someone asked for, both the host name (`shop.example.com`) and the path (`/cart`), and sends the request to the right Service inside. This page includes a complete example with HTTPS (TLS). The Service behind the Ingress is explained in [[k8s-services-and-networkpolicy_en|III-C-10 Services and NetworkPolicy]]; making a certificate for the example host is in [[linux-tls-certificates-in-practice_en#2. Local development: self-signed certificate|VI-B-02 TLS Certificates §2]], and certificates from the FreeIPA CA in [[kubernetes-workload-certificates_en|VI-F-02 Workload Certificates]].
+An **Ingress** is the front door for web traffic coming into the cluster. It looks at the web address someone asked for, both the host name (`shop.example.com`) and the path (`/cart`), and sends the request to the right Service inside.
+
+This page includes a complete example with HTTPS (TLS). The Service behind the Ingress is explained in [[k8s-services-and-networkpolicy_en|III-C-10 Services and NetworkPolicy]]; making a certificate for the example host is in [[linux-tls-certificates-in-practice_en#2. Local development: self-signed certificate|VI-B-02 TLS Certificates §2]], and certificates from the FreeIPA CA in [[kubernetes-workload-certificates_en|VI-F-02 Workload Certificates]].
 
 ## 1. Ingress and its controller
 
@@ -18,7 +20,7 @@ flowchart LR
   SVC -->|"targetPort http"| P["Pods app=webapp"]
 ```
 
-The original notes installed the community Ingress NGINX `v1.10.0` controller by hand, and the setup was incomplete. That project shut down in March 2026. Use a controller that's still maintained, and install it the way its makers recommend. Ingress itself is still part of Kubernetes; only that one controller was retired. See the [Kubernetes retirement statement](https://kubernetes.io/blog/2026/01/29/ingress-nginx-statement/).
+Pick a controller that's still maintained, and install it the way its makers recommend. Many older guides install the community **Ingress NGINX** controller (for example `v1.10.0`), but that project shut down in March 2026. Ingress itself is still part of Kubernetes; only that one controller was retired. See the [Kubernetes retirement statement](https://kubernetes.io/blog/2026/01/29/ingress-nginx-statement/).
 
 ## 2. Prerequisites
 

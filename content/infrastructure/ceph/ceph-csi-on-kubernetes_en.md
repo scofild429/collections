@@ -5,7 +5,11 @@ permalink: ceph/ceph_csi_on_kubernetes_en
 
 [[ceph-csi-on-kubernetes_zh|III-E-14 中文版]] · [[infrastructure/ceph/index|III-E Ceph]] · [[ceph-overview_en|III-E-01 Ceph Overview]]
 
-Kubernetes runs programs in containers (grouped into **Pods**), and those programs often need storage that outlives them. The **Ceph CSI** drivers are the plug-in that lets Kubernetes create Ceph storage by itself, whenever it's asked. An app asks for storage with a **PVC** (a request: "I need 10 GiB"). The PVC names a **StorageClass** (a menu entry that says which kind of storage). The driver then creates a CephFS subvolume or an RBD image and attaches it to the Pod. The chain is **PVC → StorageClass → ClientProfile + Secret → a CephFS subvolume**, and the rule is one PVC = one subvolume (or one image). This page compares CSI with mounting by hand, shows how the Kubernetes and Ceph pieces link up, who holds which password, the ten steps from request to running Pod, the StorageClass settings and the two ways to configure it. It follows panels ⑪–⑮ on page 2 of *Ceph at a glance* and sections 10–13 of the *Ceph Overview* poster. PVs, PVCs and StorageClasses in general are explained in [[k8s-volumes-and-persistent-storage_en#2. PersistentVolumes, claims and StorageClasses|III-C-13 Kubernetes Volumes]].
+Kubernetes runs programs in containers (grouped into **Pods**), and those programs often need storage that outlives them. The **Ceph CSI** drivers are the plug-in that lets Kubernetes create Ceph storage by itself, whenever it's asked.
+
+An app asks for storage with a **PVC** (a request: "I need 10 GiB"). The PVC names a **StorageClass** (a menu entry that says which kind of storage). The driver then creates a CephFS subvolume or an RBD image and attaches it to the Pod. The chain is **PVC → StorageClass → ClientProfile + Secret → a CephFS subvolume**, and the rule is one PVC = one subvolume (or one image).
+
+This page compares CSI with mounting by hand, shows how the Kubernetes and Ceph pieces link up, who holds which password, the ten steps from request to running Pod, the StorageClass settings and the two ways to configure it. It follows panels ⑪–⑮ on page 2 of *Ceph at a glance* and sections 10–13 of the *Ceph Overview* poster. PVs, PVCs and StorageClasses in general are explained in [[k8s-volumes-and-persistent-storage_en#2. PersistentVolumes, claims and StorageClasses|III-C-13 Kubernetes Volumes]].
 
 ![III-E-08 Ceph Overview poster, sections 10–13: Kubernetes CSI](ceph_storage.svg)
 

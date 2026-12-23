@@ -6,7 +6,9 @@ permalink: infra/helm/helm_overview_zh
 
 [[helm-overview_en|III-D-01 English]] · [[infrastructure/helm/index|III-D Helm]]
 
-在 Kubernetes 上装一个真正的应用，可能意味着要写几十个 YAML 文件。**Helm** 对 Kubernetes 的作用，就像应用商店对你的手机：它取来一个现成的包，填上你的设置再装好，还记得自己装过什么，所以你以后可以更新或删掉它。这组笔记讲 chart、仓库、values 和 release，从头到尾用 JupyterHub（[Zero to JupyterHub](https://z2jh.jupyter.org)，简称“z2jh”）做例子：chart `jupyterhub/jupyterhub` 4.4.3，以 `jhub-prod` 的名字装在命名空间 `jupyter-prod` 里。这一篇给出全局图景、术语、工作流程海报的导览、一份命令清单，以及这些材料是怎样核对的。每个步骤各有一篇笔记。chart 生成的 Kubernetes 对象（Pod、Deployment、Service、卷）在 [[kubernetes-and-docker-overview_zh|III-C-01 Kubernetes 与 Docker 笔记]]中讲解。
+在 Kubernetes 上装一个真正的应用，可能意味着要写几十个 YAML 文件。**Helm** 对 Kubernetes 的作用，就像应用商店对你的手机：它取来一个现成的包，填上你的设置再装好，还记得自己装过什么，所以你以后可以更新或删掉它。
+
+这组笔记讲 chart、仓库、values 和 release，从头到尾用 JupyterHub（[Zero to JupyterHub](https://z2jh.jupyter.org)，简称“z2jh”）做例子：chart `jupyterhub/jupyterhub` 4.4.3，以 `jhub-prod` 的名字装在命名空间 `jupyter-prod` 里。这一篇给出全局图景、术语、工作流程海报的导览、一份命令清单，以及这些材料是怎样核对的。每个步骤各有一篇笔记。chart 生成的 Kubernetes 对象（Pod、Deployment、Service、卷）在 [[kubernetes-and-docker-overview_zh|III-C-01 Kubernetes 与 Docker 笔记]]中讲解。
 
 ![III-D-02 Helm 工作流程（A3，英文）：从 chart 仓库到运行中的 Kubernetes release](helm-workflow-a3.svg)
 
@@ -45,7 +47,7 @@ chart 装好的一份就叫一个 **Helm release**。
 
 Helm 和 kubectl 是和 Kubernetes 打交道的 **两个独立的程序**。它们通常读同一个 kubeconfig 文件（`$KUBECONFIG` 或 `~/.kube/config`；上下文见 [[k8s-contexts-namespaces-and-pods_zh#1. 上下文与命名空间|III-C-02 上下文与命名空间]]），但 Helm 不需要 `kubectl` 这个程序；它有自己内置的办法和 Kubernetes 通信。Helm 可以在笔记本、管理机或自动化服务器上运行，只要它能通过网络连到集群，并且有做改动的权限（RBAC）。
 
-Helm **在集群里没有任何东西在运行**（Helm 2 的“Tiller”已经没了）。所有工作都在 `helm` 程序里完成，它需要记住的一切都以 release Secret 的形式存在集群里。
+Helm **在集群里没有任何东西在运行**（Helm 2 的“Tiller”已经被移除）。所有工作都在 `helm` 程序里完成，它需要记住的一切都以 release Secret 的形式存在集群里。
 
 ## 2. 工作流程海报
 
@@ -152,8 +154,6 @@ Release record    = release 命名空间中的 Secret sh.helm.release.v1.RELEASE
 Kubernetes        = 渲染出的资源所运行的平台
 kubectl           = 直接管理 Kubernetes 资源的独立工具
 ```
-
-**仓库 → chart → chart 版本 + 你的 values → `helm upgrade --install` → Helm release（修订 N）→ Kubernetes 资源。**
 
 ```mermaid
 flowchart LR

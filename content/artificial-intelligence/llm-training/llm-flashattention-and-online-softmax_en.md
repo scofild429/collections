@@ -5,7 +5,9 @@ permalink: ai/llm_training/llm_flashattention_and_online_softmax_en
 
 [[llm-flashattention-and-online-softmax_zh|I-B-06 中文版]] · [[artificial-intelligence/llm-training/index|I-B LLM training]] · [[llm-training-overview_en|I-B-01 LLM Training Overview]]
 
-Attention gives each token a row of scores, one for every other token. **Softmax** turns each row of scores into weights that are all positive and add up to 1. Done the simple way, that needs the whole row, and in fact the whole table of scores (the attention matrix), in memory at once. For long texts the table gets huge. This page shows how softmax can be worked out piece by piece, keeping only a couple of running numbers (**online softmax**), and how the same trick lets **FlashAttention** compute exactly the same attention in small tiles. How precise the underlying multiplications are is covered in [[llm-tensor-cores-and-mixed-precision_en|I-B-07 Tensor Cores and Mixed Precision]].
+Attention gives each token a row of scores, one for every other token. **Softmax** turns each row of scores into weights that are all positive and add up to 1. Done the simple way, that needs the whole row, and in fact the whole table of scores (the attention matrix), in memory at once. For long texts the table gets huge.
+
+This page shows how softmax can be worked out piece by piece, keeping only a couple of running numbers (**online softmax**), and how the same trick lets **FlashAttention** compute exactly the same attention in small tiles. How precise the underlying multiplications are is covered in [[llm-tensor-cores-and-mixed-precision_en|I-B-07 Tensor Cores and Mixed Precision]].
 
 ## 1. Stable softmax
 

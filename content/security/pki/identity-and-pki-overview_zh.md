@@ -6,7 +6,9 @@ permalink: infra/cryptography_and_certificates/identity_and_pki_overview_zh
 
 [[identity-and-pki-overview_en|VI-A-01 English]] · [[security/pki/index|VI-A 密码学与 PKI]]
 
-这组笔记讲在我们的系统里，电脑和人怎样证明自己是谁。内容包括：底层的密码学；证书和 TLS（浏览器里那把小锁）；SSH 密钥；在 **Rocky Linux 10** 上运行的 FreeIPA，它既是集中账号系统，也是证书签发者；信任 FreeIPA 或从它获取证书的 Kubernetes 应用；以及通过 OIDC 和 Keycloak 的网页登录。请从这里开始：这一篇给出地图、阅读顺序，以及把一切串起来的几个核心思想。其他每篇笔记只讲一个主题，需要时链接到别的笔记，而不是重复内容。
+这组笔记讲在我们的系统里，电脑和人怎样证明自己是谁。内容包括：底层的密码学；证书和 TLS（浏览器里那把小锁）；SSH 密钥；在 **Rocky Linux 10** 上运行的 FreeIPA，它既是集中账号系统，也是证书签发者；信任 FreeIPA 或从它获取证书的 Kubernetes 应用；以及通过 OIDC 和 Keycloak 的网页登录。
+
+请从这里开始：这一篇给出地图、阅读顺序，以及把一切串起来的几个核心思想。其他每篇笔记只讲一个主题，需要时链接到别的笔记，而不是重复内容。
 
 ## 1. 心智模型
 
@@ -34,7 +36,13 @@ permalink: infra/cryptography_and_certificates/identity_and_pki_overview_zh
 
 ## 2. 笔记地图
 
-阅读指南涵盖[[security/index|VI 安全]]下的各个主题。先从 [[security/pki/index|VI-A 密码学与 PKI]]、[[security/tls/index|VI-B TLS]] 和 [[security/file-encryption/index|VI-C 文件加密]]打基础。然后在 [[security/ssh/index|VI-D SSH]]、[[security/freeipa/index|VI-E FreeIPA]] 和 [[security/kubernetes-certificates/index|VI-F Kubernetes 证书]]里看它们怎样应用，再跟随一个用户走过 [[security/web-sso/index|VI-H Web 单点登录]]和 [[security/unix-identity/index|VI-I Unix 身份]]。不依赖 FreeIPA、以 Active Directory 为主要例子的 LDAP 协议本身，见 [[ldap-overview_zh|VI-G-01 LDAP 总览]]。
+阅读指南涵盖 [[security/index|VI 安全]]下的各个主题：
+
+- **先打基础：**[[security/pki/index|VI-A 密码学与 PKI]]、[[security/tls/index|VI-B TLS]] 和 [[security/file-encryption/index|VI-C 文件加密]]。
+- **再看它们怎样应用：**[[security/ssh/index|VI-D SSH]]、[[security/freeipa/index|VI-E FreeIPA]] 和 [[security/kubernetes-certificates/index|VI-F Kubernetes 证书]]。
+- **然后跟随一个用户**走过 [[security/web-sso/index|VI-H Web 单点登录]]和 [[security/unix-identity/index|VI-I Unix 身份]]。
+
+不依赖 FreeIPA、以 Active Directory 为主要例子的 LDAP 协议本身，见 [[ldap-overview_zh|VI-G-01 LDAP 总览]]。
 
 ```mermaid
 flowchart LR
@@ -75,11 +83,11 @@ flowchart LR
 | | [[pki-and-x509-certificates_zh\|VI-A-04 PKI 与 X.509 证书]] | 证书、怎样签发、CSR、证书链、信任名单和 CA 的区别、吊销、文件格式、OpenSSL |
 | | [[tls-handshake-and-verification_zh\|VI-B-01 TLS 握手与验证]] | TLS 1.3、客户端检查什么、mTLS、测试服务器、逐层分析故障 |
 | | [[smime-email-encryption_zh\|VI-A-06 S/MIME 邮件加密]] | 用 CMS 签名和加密邮件 |
-| SSH | [[ssh-host-and-user-keys_zh\|VI-D-01 SSH 主机密钥与用户密钥]] | 服务器身份和用户身份、`known_hosts`、`authorized_keys`、SSH 证书、FreeIPA 域里的 SSH |
+| SSH | [[ssh-host-and-user-keys_zh\|VI-D-01 SSH 主机密钥与用户密钥]] | 服务器身份和用户身份、`known_hosts`、`authorized_keys`、SSH 证书、FreeIPA 域里的 SSH、SSH 与 TLS 对照 |
 | | [[ssh-key-mesh-for-ansible-and-hpc_zh\|VI-D-03 面向 Ansible 与 HPC 的 SSH 密钥网格]] | 为 Ansible 控制机和一个集群规划密钥 |
 | FreeIPA | [[freeipa-overview-and-planning_zh\|VI-E-01 概述与规划]] | 组成部分、Rocky 10 的版本、没法撤回的决定、我们的部署、设置表 |
-| | [[freeipa-server-installation_zh\|VI-E-03 服务器安装]] | 准备虚拟机、防火墙、第一台服务器、检查、第一天的设置 |
 | | [[freeipa-dns-records_zh\|VI-E-02 DNS 记录]] | A/PTR、外部 DNS（PowerDNS）上的 SRV/TXT/`ipa-ca`、集成 DNS |
+| | [[freeipa-server-installation_zh\|VI-E-03 服务器安装]] | 准备虚拟机、防火墙、第一台服务器、检查、第一天的设置 |
 | | [[freeipa-replicas-and-topology_zh\|VI-E-04 副本与拓扑]] | 在服务器之间复制数据、添加和移除服务器 |
 | | [[freeipa-client-enrollment_zh\|VI-E-05 客户端注册]] | Rocky 客户端、Kubernetes 节点、Ubuntu 工作站、自动挂载 |
 | | [[freeipa-users-groups-and-policy_zh\|VI-E-06 用户、组与策略]] | 用户、组、HBAC、sudo、RBAC、OTP/通行密钥/外部 IdP、ID 范围 |
@@ -164,14 +172,14 @@ Kubernetes API：  kubectl + OIDC 插件 → kube-apiserver（验证 JWT）→ R
 
 | 图 | 在哪里讲 |
 |---|---|
-| [VI-A-05 一张图看懂 PKI](pki_keys_signatures_certificates.svg)：密钥 → 签名 → CSR → 证书 → TLS | [[pki-and-x509-certificates_zh\|VI-A-04 PKI 与 X.509]] |
-| [VI-A-03 密码学、证书、S/MIME 与 SSH](cryptography_ssh_workflow_a3.svg)，面板 ①–⑨ | 密码学（①②）、PKI（③）、TLS（④）、S/MIME（⑤）、SSH 密钥（⑥⑨）、SSH 密钥网格（⑦⑧） |
+| [VI-A-05 一张图看懂 PKI、TLS 与 SSH](pki_keys_signatures_certificates.svg)，A–C 部分 | [[pki-and-x509-certificates_zh\|VI-A-04 PKI 与 X.509]]（A）、[[tls-handshake-and-verification_zh\|VI-B-01 TLS 握手]]（B）、[[ssh-host-and-user-keys_zh\|VI-D-01 主机密钥与用户密钥]]（C） |
+| [VI-A-03 密码学、S/MIME 与 SSH 密钥](cryptography_ssh_workflow_a3.svg)，面板 ①–⑥ | [[cryptography-fundamentals_zh\|VI-A-02 密码学基础]]（①②）、[[smime-email-encryption_zh\|VI-A-06 用 S/MIME 保护电子邮件]]（③）、[[ssh-key-mesh-for-ansible-and-hpc_zh\|VI-D-03 SSH 密钥网格]]（④⑤）、[[ssh-host-and-user-keys_zh\|VI-D-01 主机密钥与用户密钥]]（⑥） |
 | [VI-E-09 FreeIPA CA → Kubernetes 工作流程](freeipa_ca_kubernetes_workflow_a3.svg) | FreeIPA 服务器安装与证书颁发机构（阶段 0–4）、Kubernetes 信任（5–7、C1–C4）、应用证书（8–9） |
 | [VI-I-02 统一身份工作流程](identity_workflow_a3.svg)，A、B、F、P 区 | OAuth/OIDC（A）、SSO 与 Keycloak（A19–A24、P4–P5）、Linux 身份（B）、跨系统身份（F、P） |
 
 ## 8. 约定
 
-- **只针对 Rocky Linux 10。**Rocky 10.3 自带的版本：FreeIPA 4.13、389 Directory Server 3.x（LMDB）、SSSD 2.13（完整列表见[[freeipa-overview-and-planning_zh#2. Rocky Linux 10 提供的版本|VI-E-01 这里]]）。密码学、TLS 和 SSH 笔记讲的是 OpenSSL 3.5 和 OpenSSH 10 的行为；在你的机器上用 `openssl version` 和 `ssh -V` 核对一下。Keycloak 的例子按 Keycloak 26 来写。
+- **只针对 Rocky Linux 10。**Rocky 10.3 自带的版本：FreeIPA 4.13、389 Directory Server 3.x（LMDB）、SSSD 2.13（完整列表见 [[freeipa-overview-and-planning_zh#2. Rocky Linux 10 提供的版本|VI-E-01 FreeIPA 总览 §2]]）。密码学、TLS 和 SSH 笔记讲的是 OpenSSL 3.5 和 OpenSSH 10 的行为；在你的机器上用 `openssl version` 和 `ssh -V` 核对一下。Keycloak 的例子按 Keycloak 26 来写。
 - **两套示例名字。**FreeIPA 和 Kubernetes 笔记用我们的部署：域 `idm.example.com`，领域 `IDM.EXAMPLE.COM`，服务器 `ipa01/02/03` 在 `192.168.1.50–52`（[[freeipa-overview-and-planning_zh#4. 我们的部署一览|VI-E-01 部署]]）。网页身份笔记沿用身份工作流程图里画的名字：Keycloak `auth.example.org`，领域 `hpc`，IdM `ipa.example.org`，Kerberos 领域 `EXAMPLE.ORG`，用户 alice，UID 10001。
 - **只用占位值。**不出现真实的名字、地址或机密；只写下机密放在哪里，绝不写机密本身。
 - **每篇笔记都有英文版和中文版**，在开头互相链接。笔记之间的链接指向写着细节的那一节；每个主题只在一篇笔记里讲。

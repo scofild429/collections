@@ -6,7 +6,7 @@ permalink: notes/linux_handbook/gnome_keyboard_and_touchpad_zh
 
 [[gnome-keyboard-and-touchpad_en|VII-F-01 English]] · [[systems/gnome/index|VII-F GNOME 桌面]] · [[linux-handbook-overview_zh|VII-A-01 Linux 手册]]
 
-这一篇讲 GNOME + Wayland 上的键盘和触控板设置：怎样对调 Caps Lock、Ctrl、Alt 和 Super（Windows 键）这些键，怎样让键盘布局不在每次登录时被重置，我的快捷键，以及触控板选项。用 Fcitx5 输入中文见 [[ubuntu-chinese-language-support_zh#2. 用 Fcitx5 输入中文|VII-F-02 中文支持 §2]]。在较老的 X11 上做同样事情的工具（`setxkbmap`、`xinput`）见 [[linux-legacy-x11-tips_zh|VII-F-05 旧版 X11 技巧]]。
+这一篇讲 GNOME + Wayland 上的键盘和触控板设置：怎样对调 Caps Lock、Ctrl、Alt 和 Super（Windows 键）这些键，怎样让键盘布局不在每次登录时被重置，我的快捷键，以及触控板选项。用 Fcitx5 输入中文见 [[ubuntu-chinese-language-support_zh#2. 用 Fcitx5 输入中文|VII-F-02 中文支持 §2]]。在较老的 X11 上做同样事情的工具（`setxkbmap`、`xinput`）见 [[linux-legacy-x11-tips_zh|VII-F-06 旧版 X11 技巧]]。
 
 ## 1. 重新映射修饰键
 
@@ -36,7 +36,9 @@ gsettings reset org.gnome.desktop.input-sources xkb-options     # 恢复默认
 
 **环境：** Ubuntu · GNOME · Wayland · Fcitx5
 
-**问题。** 我把键盘设成了德语（`de`），但每次注销再登录，GNOME 都把它改回英语（`us`）。在 AccountsService（GNOME 存放账户信息的地方）里修改也没用。登录过程中总有某个程序把它覆盖掉。
+### 2.1 现象
+
+我把键盘设成了德语（`de`），但每次注销再登录，GNOME 都把它改回英语（`us`）。在 AccountsService（GNOME 存放账户信息的地方）里修改也没用。登录过程中总有某个程序把它覆盖掉。
 
 先查看当前的值：
 
@@ -45,7 +47,9 @@ gsettings get org.gnome.desktop.input-sources sources     # GNOME 会话的布�
 localectl status                                          # 系统 / 登录界面的布局
 ```
 
-**解决方法：设置一个全系统的默认值，再把它锁定。** GNOME 把设置存在一个叫 **dconf** 的数据库里。管理员可以在里面设置一个默认值并锁定，这样你的会话里谁也改不了它，包括之前一直在覆盖它的那个程序。（锁定只是消除了症状，并不能告诉你到底是哪个程序在覆盖。）
+### 2.2 设置全系统的默认值并锁定
+
+GNOME 把设置存在一个叫 **dconf** 的数据库里。管理员可以在里面设置一个默认值并锁定，这样你的会话里谁也改不了它，包括之前一直在覆盖它的那个程序。（锁定只是消除了症状，并不能告诉你到底是哪个程序在覆盖。）
 
 ```mermaid
 flowchart LR
@@ -90,7 +94,9 @@ flowchart LR
    gsettings writable org.gnome.desktop.input-sources sources   # 应为 false = 已锁定
    ```
 
-**本机上的结果：** 登录后 GNOME 一直保持德语 QWERTZ 布局，拼音由 Fcitx5 负责：
+### 2.3 结果与撤销方法
+
+在本机上，登录后 GNOME 一直保持德语 QWERTZ 布局，拼音由 Fcitx5 负责：
 
 ```text
 GNOME 输入源：  德语（de，QWERTZ）   ← 由 dconf 锁定
@@ -100,7 +106,9 @@ Fcitx5 输入法：
 └── 其他
 ```
 
-**副作用：** 锁定期间，你无法在 GNOME 设置里添加或切换键盘布局。**撤销方法：** 从锁定文件里删掉那一行，运行 `sudo dconf update`，然后重新登录。参见 [GNOME dconf 锁定指南](https://help.gnome.org/system-admin-guide/dconf-lockdown.html)。
+**副作用：** 锁定期间，你无法在 GNOME 设置里添加或切换键盘布局。
+
+**撤销方法：** 从锁定文件里删掉那一行，运行 `sudo dconf update`，然后重新登录。参见 [GNOME dconf 锁定指南](https://help.gnome.org/system-admin-guide/dconf-lockdown.html)。
 
 ## 3. 键盘快捷键
 

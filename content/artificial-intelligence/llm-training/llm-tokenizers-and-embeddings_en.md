@@ -5,7 +5,9 @@ permalink: ai/llm_training/llm_tokenizers_and_embeddings_en
 
 [[llm-tokenizers-and-embeddings_zh|I-B-02 中文版]] · [[artificial-intelligence/llm-training/index|I-B LLM training]] · [[llm-training-overview_en|I-B-01 LLM Training Overview]]
 
-A language model never actually sees text. First a **tokenizer** chops the text into pieces (tokens) and replaces each piece with an ID number from its list of known pieces, the **vocabulary**. Then an **embedding table** swaps each ID for a list of numbers (a **vector**) that the model can calculate with. This page covers how a BPE tokenizer is trained, what changes with a bigger or smaller vocabulary, the shapes of the data on the way from text to model, when the embedding table itself is trained, and how its width relates to the rest of the model and to the cost of computing. Where each token sits in the text is added separately; see [[llm-position-encoding-rope-and-yarn_en|I-B-03 Position Encoding: RoPE and YaRN]].
+A language model never actually sees text. First a **tokenizer** chops the text into pieces (tokens) and replaces each piece with an ID number from its list of known pieces, the **vocabulary**. Then an **embedding table** swaps each ID for a list of numbers (a **vector**) that the model can calculate with.
+
+This page covers how a BPE tokenizer is trained, what changes with a bigger or smaller vocabulary, the shapes of the data on the way from text to model, when the embedding table itself is trained, and how its width relates to the rest of the model and to the cost of computing. Where each token sits in the text is added separately; see [[llm-position-encoding-rope-and-yarn_en|I-B-03 Position Encoding: RoPE and YaRN]].
 
 ```mermaid
 flowchart LR

@@ -5,7 +5,9 @@ permalink: ai/ai_engineering/langgraph_interrupts_en
 
 [[langgraph-interrupts_zh|I-F-03 中文版]] · [[artificial-intelligence/ai-agents/index|I-F AI agents]] · [[ai-engineering-overview_en|I-C-01 AI Engineering Overview]]
 
-**LangGraph** describes an agent's work as a **graph**: a set of steps (**nodes**) joined by arrows saying what runs next. A graph can stop in the middle of a run, wait for a person or another system (for example, to approve an action), and carry on from where it left off, using its saved state. This page compares the three ways to pause, explains what gets run again when you resume, and gives a tested example of an approval step. Checkpointers and thread IDs are introduced in [[langchain-agents-tools-and-state_en#4. Checkpointing and the interactive loop|I-F-01 LangChain Agents, Tools and State]].
+**LangGraph** describes an agent's work as a **graph**: a set of steps (**nodes**) joined by arrows saying what runs next. A graph can stop in the middle of a run, wait for a person or another system (for example, to approve an action), and carry on from where it left off, using its saved state.
+
+This page compares the three ways to pause, explains what gets run again when you resume, and gives a tested example of an approval step. Checkpointers and thread IDs are introduced in [[langchain-agents-tools-and-state_en#4. Checkpointing and the interactive loop|I-F-01 LangChain Agents, Tools and State]].
 
 ## 1. Three ways to pause
 

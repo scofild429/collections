@@ -4,7 +4,9 @@ title: "VII-I-03 CPU Extensions"
 
 [[cpu-instruction-set-extensions_zh|VII-I-03 中文版]] · [[systems/cpu-architecture/index|VII-I CPU architecture]] · [[cpu-architecture-overview_en|VII-I-01 CPU Architecture]]
 
-Two processors can both be x86-64 and still not understand the same instructions. Newer chips add **instruction set extensions**: extra instructions for jobs such as vector math or encryption. A program built to use them crashes on a chip that lacks them, even when its package says `amd64`. This page lists the common extensions, the x86-64 feature levels that group them, how to see what your CPU has and what `Illegal instruction` means. How to build a program for a chosen level is in [[cross-compilation-and-cpu-targets_en#4. Choose the CPU level with -march|VII-I-05 Building for a CPU §4]].
+Two processors can both be x86-64 and still not understand the same instructions. Newer chips add **instruction set extensions**: extra instructions for jobs such as vector math or encryption. A program built to use them crashes on a chip that lacks them, even when its package says `amd64`.
+
+This page lists the common extensions, the x86-64 feature levels that group them, how to see what your CPU has and what `Illegal instruction` means. How to build a program for a chosen level is in [[cross-compilation-and-cpu-targets_en#4. Choose the CPU level with -march|VII-I-05 Building for a CPU §4]].
 
 ## 1. Common extensions
 

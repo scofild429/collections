@@ -5,7 +5,9 @@ permalink: infra/rdma_and_roce/rdma_roce_overview_en
 
 [[rdma-roce-overview_zh|IV-L-01 中文版]] · [[networking/rdma/index|IV-L RDMA over Ethernet]]
 
-Normally, when one computer sends data to another, the processors (CPUs) on both sides do a lot of copying and bookkeeping. **RDMA** (Remote Direct Memory Access) lets the network card write straight into the other computer's memory, without bothering either CPU. That makes it very fast, which is why AI and supercomputing clusters rely on it. **RoCE** is RDMA carried over ordinary Ethernet. This page is the way into the RDMA notes in [[networking/index|IV Networking]]. It shows which note answers which question, lays out the big picture (which part does what, and at which layer), then ties it all together by following one RDMA WRITE from the sender's memory to the receiver's memory. Each note can be read on its own and links to the others where needed.
+Normally, when one computer sends data to another, the processors (CPUs) on both sides do a lot of copying and bookkeeping. **RDMA** (Remote Direct Memory Access) lets the network card write straight into the other computer's memory, without bothering either CPU. That makes it very fast, which is why AI and supercomputing clusters rely on it. **RoCE** is RDMA carried over ordinary Ethernet.
+
+This page is the way into the RDMA notes in [[networking/index|IV Networking]]. It shows which note answers which question, lays out the big picture (which part does what, and at which layer), then ties it all together by following one RDMA WRITE from the sender's memory to the receiver's memory. Each note can be read on its own and links to the others where needed.
 
 ## 1. Scope and example conventions
 
@@ -272,6 +274,4 @@ Application needs remote memory access
 | XOFF / XON | — | PFC's pause / resume levels | [[roce-congestion-control_en\|IV-L-05 Congestion control]] |
 | DCB | Data Center Bridging | IEEE Ethernet additions that include PFC and ETS | [[roce-congestion-control_en\|IV-L-05 Congestion control]] |
 
----
-
-These notes were reorganized on 2026-12-03 from four earlier notes (`RoCE.md`, `Switch.md`, `PFC+DCQCN.md` and `RoCE_RDMA.md`, the last of which had already merged the first three into one long document) and the A3 poster `rdma_network_a3.svg` / `rdma_network_a3.pdf`. The content is split by topic, in English and Chinese.
+<!-- These notes were reorganized on 2026-12-03 from four earlier notes (`RoCE.md`, `Switch.md`, `PFC+DCQCN.md` and `RoCE_RDMA.md`, the last of which had already merged the first three into one long document) and the A3 poster `rdma_network_a3.svg` / `rdma_network_a3.pdf`. The content is split by topic, in English and Chinese. -->

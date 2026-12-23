@@ -7,7 +7,9 @@ permalink: infra/helm/helm_overview_en
 
 [[helm-overview_zh|III-D-01 中文版]] · [[infrastructure/helm/index|III-D Helm]]
 
-Installing a real application on Kubernetes can mean writing dozens of YAML files. **Helm** does for Kubernetes what an app store does for your phone: it fetches a ready-made package, fills in your settings and installs it, and it remembers what it installed so you can update or remove it later. These notes explain charts, repositories, values and releases, using JupyterHub ([Zero to JupyterHub](https://z2jh.jupyter.org), "z2jh") as the example throughout: chart `jupyterhub/jupyterhub` 4.4.3, installed as `jhub-prod` in the namespace `jupyter-prod`. This overview gives the big picture, the vocabulary, a map of the workflow poster, a list of commands and how the material was checked. Each step has its own note. The Kubernetes objects that a chart renders (Pods, Deployments, Services, volumes) are explained in the [[kubernetes-and-docker-overview_en|III-C-01 Kubernetes and Docker notes]].
+Installing a real application on Kubernetes can mean writing dozens of YAML files. **Helm** does for Kubernetes what an app store does for your phone: it fetches a ready-made package, fills in your settings and installs it, and it remembers what it installed so you can update or remove it later.
+
+These notes explain charts, repositories, values and releases, using JupyterHub ([Zero to JupyterHub](https://z2jh.jupyter.org), "z2jh") as the example throughout: chart `jupyterhub/jupyterhub` 4.4.3, installed as `jhub-prod` in the namespace `jupyter-prod`. This overview gives the big picture, the vocabulary, a map of the workflow poster, a list of commands and how the material was checked. Each step has its own note. The Kubernetes objects that a chart renders (Pods, Deployments, Services, volumes) are explained in the [[kubernetes-and-docker-overview_en|III-C-01 Kubernetes and Docker notes]].
 
 ![III-D-02 Helm workflow (A3): from chart repository to a running Kubernetes release](helm-workflow-a3.svg)
 
@@ -153,8 +155,6 @@ Release record    = Secret sh.helm.release.v1.RELEASE.vREVISION in the release n
 Kubernetes        = platform where the rendered resources run
 kubectl           = independent tool for directly managing Kubernetes resources
 ```
-
-**Repository → chart → chart version + your values → `helm upgrade --install` → Helm release (revision N) → Kubernetes resources.**
 
 ```mermaid
 flowchart LR

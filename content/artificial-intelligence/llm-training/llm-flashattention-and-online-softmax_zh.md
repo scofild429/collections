@@ -6,7 +6,9 @@ permalink: ai/llm_training/llm_flashattention_and_online_softmax_zh
 
 [[llm-flashattention-and-online-softmax_en|I-B-06 English]] · [[artificial-intelligence/llm-training/index|I-B LLM 训练]] · [[llm-training-overview_zh|I-B-01 LLM 训练总览]]
 
-注意力给每个 token 算一行分数，这一行里每个其他 token 各对应一个分数。**softmax** 把每一行分数变成一组权重，它们都是正数，加起来等于 1。最简单的做法要把整行分数一次全部放进内存，实际上就是整张分数表（注意力矩阵）。文本一长，这张表就大得吓人。这一篇讲怎么一块一块地算 softmax，只需要记住几个累计的数（**在线 softmax**，online softmax），以及同样的技巧怎样让 **FlashAttention** 按小块（tile）算出完全相同的注意力。底层乘法的精度见 [[llm-tensor-cores-and-mixed-precision_zh|I-B-07 Tensor Core 与混合精度]]。
+注意力给每个 token 算一行分数，这一行里每个其他 token 各对应一个分数。**softmax** 把每一行分数变成一组权重，它们都是正数，加起来等于 1。最简单的做法要把整行分数一次全部放进内存，实际上就是整张分数表（注意力矩阵）。文本一长，这张表就大得吓人。
+
+这一篇讲怎么一块一块地算 softmax，只需要记住几个累计的数（**在线 softmax**，online softmax），以及同样的技巧怎样让 **FlashAttention** 按小块（tile）算出完全相同的注意力。底层乘法的精度见 [[llm-tensor-cores-and-mixed-precision_zh|I-B-07 Tensor Core 与混合精度]]。
 
 ## 1. 数值稳定的 softmax
 

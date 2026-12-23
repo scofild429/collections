@@ -6,7 +6,9 @@ permalink: ceph/cephfs_structure_and_subvolumes_zh
 
 [[cephfs-structure-and-subvolumes_en|III-E-10 English]] · [[infrastructure/ceph/index|III-E Ceph]] · [[ceph-overview_zh|III-E-01 Ceph 总览]]
 
-**CephFS** 是 Ceph 的共享文件系统。它用起来像普通的 Linux 文件系统（遵循 **POSIX** 标准），但每个文件的相关信息（它的 **元数据**：名字、大小、属主）由元数据服务器（**MDS**）处理，文件内容则存成 RADOS 对象。同一样东西可以用三种方式描述：卷和子卷（管理员怎么管它）、一棵文件夹树（用户看到什么），以及池和对象（Ceph 怎么存它）。这一篇先把三种视图对齐，再展示一个卷怎样拥有它的池、一条路径怎样变成对象，然后一步步跟踪一次写入，最后列出文件系统、MDS 守护进程、子卷和快照的命令。这一篇对应 *Ceph at a glance* 的面板 ②、⑤ 和 *Ceph administration* 速查表的第 09、10 节。挂载见 [[cephfs-mounting-and-permissions_zh|III-E-11 CephFS 挂载与权限]]。
+**CephFS** 是 Ceph 的共享文件系统。它用起来像普通的 Linux 文件系统（遵循 **POSIX** 标准），但每个文件的相关信息（它的 **元数据**：名字、大小、属主）由元数据服务器（**MDS**）处理，文件内容则存成 RADOS 对象。同一样东西可以用三种方式描述：卷和子卷（管理员怎么管它）、一棵文件夹树（用户看到什么），以及池和对象（Ceph 怎么存它）。
+
+这一篇先把三种视图对齐，再展示一个卷怎样拥有它的池、一条路径怎样变成对象，然后一步步跟踪一次写入，最后列出文件系统、MDS 守护进程、子卷和快照的命令。这一篇对应 *Ceph at a glance* 的面板 ②、⑤ 和 *Ceph administration* 速查表的第 09、10 节。挂载见 [[cephfs-mounting-and-permissions_zh|III-E-11 CephFS 挂载与权限]]。
 
 ![III-E-02 Ceph at a glance 面板 ②（英文）：CephFS 的三种视图，以及一次写入的步骤](ceph_structure.svg)
 

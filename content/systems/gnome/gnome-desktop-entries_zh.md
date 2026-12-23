@@ -6,7 +6,9 @@ permalink: notes/linux_handbook/gnome_desktop_entries_zh
 
 [[gnome-desktop-entries_en|VII-F-03 English]] · [[systems/gnome/index|VII-F GNOME 桌面]] · [[linux-handbook-overview_zh|VII-A-01 Linux 手册]]
 
-在 Linux 上，菜单里的每个应用都来自一个以 `.desktop` 结尾的小文本文件。它告诉桌面这个应用叫什么、用什么图标、怎样启动。文件放在哪里，决定了这个应用是出现在菜单里，还是在你登录时自动启动。这一篇讲这些文件夹、两个例子、`Exec` 行的规则，以及怎样修改软件包自带的启动器。需要这样修改的一个真实例子（加一个 Wayland 设置），见 [[gnome-wayland-app-fixes_zh#4. 让参数永久生效|VII-F-04 Wayland 应用修复 §4]]。
+在 Linux 上，菜单里的每个应用都来自一个以 `.desktop` 结尾的小文本文件。它告诉桌面这个应用叫什么、用什么图标、怎样启动。文件放在哪里，决定了这个应用是出现在菜单里，还是在你登录时自动启动。
+
+这一篇讲这些文件夹、两个例子、`Exec` 行的规则，以及怎样修改软件包自带的启动器。需要这样修改的一个真实例子（加一个 Wayland 设置），见 [[gnome-wayland-app-fixes_zh#4. 让参数永久生效|VII-F-04 Wayland 应用修复 §4]]。
 
 ## 1. 桌面文件放在哪里
 

@@ -6,7 +6,9 @@ permalink: ai/llm_training/llm_position_encoding_rope_and_yarn_zh
 
 [[llm-position-encoding-rope-and-yarn_en|I-B-03 English]] · [[artificial-intelligence/llm-training/index|I-B LLM 训练]] · [[llm-training-overview_zh|I-B-01 LLM 训练总览]]
 
-词的顺序很重要：“狗咬人”不等于“人咬狗”。但注意力本身把文字当成一袋没有顺序的 token。所以模型要加上每个 token 在哪个位置的信息。这一篇先讲为什么需要位置信息，再比较常见的方法和它们的局限。然后用一个参考实现推一遍 **RoPE**（旋转位置编码，rotary position embedding）的数学。最后介绍 **YaRN**：它让 RoPE 模型能处理比训练时更长的文字（更长的 **上下文窗口**，context window）。token 和嵌入见 [[llm-tokenizers-and-embeddings_zh|I-B-02 LLM 的分词器与词元嵌入]]。
+词的顺序很重要：“狗咬人”不等于“人咬狗”。但注意力本身把文字当成一袋没有顺序的 token。所以模型要加上每个 token 在哪个位置的信息。
+
+这一篇先讲为什么需要位置信息，再比较常见的方法和它们的局限。然后用一个参考实现推一遍 **RoPE**（旋转位置编码，rotary position embedding）的数学。最后介绍 **YaRN**：它让 RoPE 模型能处理比训练时更长的文字（更长的 **上下文窗口**，context window）。token 和嵌入见 [[llm-tokenizers-and-embeddings_zh|I-B-02 LLM 的分词器与词元嵌入]]。
 
 ## 1. 为什么需要位置信息
 

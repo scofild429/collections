@@ -34,25 +34,16 @@ A Pod is the smallest unit Kubernetes runs: one or more containers that always r
 | Task | Command |
 |---|---|
 | Create from a manifest | `kubectl apply -f pod.yaml` |
-| List | `kubectl get pods`, `kubectl get pods -o wide` |
+| List | `kubectl get pods` |
+| List with node and IP address | `kubectl get pods -o wide` |
 | Details and events | `kubectl describe pod POD` |
-| Logs | `kubectl logs POD` (add `-c CONTAINER` for one container, `-f` to follow, `--previous` for the last crashed instance) |
-| Shell inside | `kubectl exec -it POD -- /bin/sh` (add `-c CONTAINER`) |
+| Logs | `kubectl logs POD` |
+| Logs of one container | `kubectl logs POD -c CONTAINER` |
+| Follow the logs live | `kubectl logs -f POD` |
+| Logs of the last crashed instance | `kubectl logs POD -c CONTAINER --previous` |
+| Shell inside | `kubectl exec -it POD -- /bin/sh` |
+| Shell inside one container | `kubectl exec -it POD -c CONTAINER -- /bin/sh` |
 | Delete | `kubectl delete pod POD` |
-
-```bash
-kubectl apply -f pod.yaml
-kubectl get pods
-kubectl get pods -o wide
-kubectl describe pod POD
-kubectl logs POD
-kubectl logs POD -c CONTAINER
-kubectl logs -f POD
-kubectl logs POD -c CONTAINER --previous
-kubectl exec -it POD -- /bin/sh
-kubectl exec -it POD -c CONTAINER -- /bin/sh
-kubectl delete pod POD
-```
 
 - The shell you ask for has to exist in the image. Very small images may not have one at all.
 - If a controller manages the Pod (a Deployment, for example), it may simply start a new one after you delete it ([[k8s-workloads-and-rollouts_en|III-C-05 Workloads and Rollouts]]).

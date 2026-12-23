@@ -6,7 +6,11 @@ permalink: infra/cryptography_and_certificates/pki_and_x509_certificates_zh
 
 [[pki-and-x509-certificates_en|VI-A-04 English]] · [[security/pki/index|VI-A 密码学与 PKI]] · [[identity-and-pki-overview_zh|VI-A-01 身份与 PKI 总览]]
 
-签名只能证明*某把*密钥签过某样东西（[[cryptography-fundamentals_zh|VI-A-02 密码学基础]]）。这一篇回答下一个问题：**凭什么相信一个公钥属于某台服务器、某个人或某个服务？**答案是**证书**：一张签了名的卡片，就像身份证，上面写着“这把密钥属于这个名字”。这一篇讲谁来签发证书（证书颁发机构）、X.509 证书里有什么、怎样根据申请（CSR）签发一张证书、证书链以及怎样检查它、受信任签发者的名单、吊销证书、文件格式，以及查看这一切的 OpenSSL 命令。证书在真实连接里怎样使用，见 [[tls-handshake-and-verification_zh|VI-B-01 TLS 握手与验证]]；我们环境里负责签发证书的 FreeIPA CA，见 [[freeipa-certificate-authority_zh|VI-E-08 FreeIPA 证书颁发机构]]。
+签名只能证明*某把*密钥签过某样东西（[[cryptography-fundamentals_zh|VI-A-02 密码学基础]]）。
+
+这一篇回答下一个问题：**凭什么相信一个公钥属于某台服务器、某个人或某个服务？**答案是**证书**：一张签了名的卡片，就像身份证，上面写着“这把密钥属于这个名字”。
+
+这一篇讲谁来签发证书（证书颁发机构）、X.509 证书里有什么、怎样根据申请（CSR）签发一张证书、证书链以及怎样检查它、受信任签发者的名单、吊销证书、文件格式，以及查看这一切的 OpenSSL 命令。证书在真实连接里怎样使用，见 [[tls-handshake-and-verification_zh|VI-B-01 TLS 握手与验证]]；我们环境里负责签发证书的 FreeIPA CA，见 [[freeipa-certificate-authority_zh|VI-E-08 FreeIPA 证书颁发机构]]。
 
 ## 1. 为什么单有公钥还不够
 
@@ -49,9 +53,9 @@ CA **不**转发流量，也不加密消息。它在任何人通信*之前*建�
 
 ## 3. 签发过程逐步拆解
 
-下图把每个密钥、消息（M）和签名（σ）都只画一次。编号 ① 到 ⑫ 表示顺序；这一节走一遍 ① 到 ⑩，⑪–⑫（TLS 握手）在 [[tls-handshake-and-verification_zh#2. TLS 1.3 握手|VI-B-01 TLS 笔记]]中继续。
+下图把每个密钥、消息（M）和签名（σ）都只画一次，分成三个部分。这一节走一遍 A 部分，也就是证书：步骤 ① 到 ⑨，加上客户端的检查 T6。B 部分接着画 TLS 握手，步骤 T1 到 T9（[[tls-handshake-and-verification_zh#2. TLS 1.3 握手|VI-B-01 TLS 笔记]]）。C 部分画一次 SSH 登录，步骤 S1 到 S9（[[ssh-host-and-user-keys_zh#2. 会话建立的每一步|VI-D-01 SSH 笔记]]）。
 
-![VI-A-05 一张图看懂 PKI：密钥、签名、CSR、证书与 TLS，步骤 ① 到 ⑫（英文）](pki_keys_signatures_certificates.svg)
+![VI-A-05 一张图看懂 PKI、TLS 与 SSH：A 部分证书 ①–⑨，B 部分 TLS 1.3 握手 T1–T9，C 部分 SSH 登录 S1–S9（英文）](pki_keys_signatures_certificates.svg)
 
 | 步骤 | 谁 | 发生什么 | 实验命令 |
 |---|---|---|---|
@@ -63,13 +67,14 @@ CA **不**转发流量，也不加密消息。它在任何人通信*之前*建�
 | ⑥ | CA | 检查 CSR 签名：只证明**申请者持有** `server.key`，别的什么都不证明。CSR 的签名不会被复制进证书 | `openssl req -in server.csr -verify -noout` |
 | ⑦ | CA | **身份和规则检查**：申请者有权使用这个名字和 SAN 吗？真正的 CA 会核查域名或组织；FreeIPA 检查 Kerberos principal；实验里跳过 | （策略） |
 | ⑧ | CA | 拼出一个**新的** `TBSCertificate` M₂：序列号、有效日期、issuer = CA 的 subject、AKI = CA 的 SKI，subject 和公钥从 CSR 复制，扩展由 CA 来选 | `-CAcreateserial -days -extfile` |
-| ⑨ | CA | 用 CA 私钥对 M₂ 签名，得到 `server.crt` | `-CA ca.crt -CAkey ca.key` |
-| ⑩ | 客户端 | 用信任名单里 CA 的公钥检查 σ₂，再做证书链的其余检查（第 5 节） | `openssl verify -CAfile ca.crt server.crt` |
+| ⑨ | CA | 用 CA 私钥对 M₂ 签名，得到 `server.crt`，再交还给服务器 | `-CA ca.crt -CAkey ca.key` |
+| T6 | 客户端 | 用信任名单里 CA 的公钥检查 CA 对 M₂ 的签名，再做证书链的其余检查（第 5 节） | `openssl verify -CAfile ca.crt server.crt` |
 
-这张图讲清楚了两点：
+这张图讲清楚了三点：
 
 - **⑥ 证明谁持有密钥，⑦ 决定身份。**任何人都能为任何名字做出一份有效的 CSR。只有 CA 的检查能把冒名者拦下来，就像谁都能填护照申请表，但办公室会查你的出生证明。
 - **证书里写什么由 CA 决定。**除非加上 `-copy_extensions`，`openssl x509 -req` 会忽略 CSR 里申请的扩展；FreeIPA 同样会改写 subject（第 4 节）。
+- **签名签了两次，TLS 客户端再倒着检查两次。**服务器先给自己的申请签名（⑤），CA 再给证书签名（⑨）。握手时，客户端先检查 CA 的签名（T6），从而得到一把可以信任的服务器公钥，再用这把公钥检查服务器的签名（T7）。第二个签名不是 CSR 上的那个，那个在 ⑥ 里已经被 CA 用掉了：服务器每次握手都会用同一把私钥重新签一次（T5）。SSH 没有证书要先检查，所以每个方向签一次、查一次就够了（服务器是 S4 和 S5，用户是 S7 和 S8）。
 
 ### 3.1 实验：用 OpenSSL 建一个私有 CA 并签发一张服务器证书
 
@@ -104,7 +109,7 @@ EOF
 openssl x509 -req -in server.csr -CA ca.crt -CAkey ca.key -CAcreateserial \
   -days 365 -sha256 -extfile server.ext -out server.crt
 
-# ⑩ 只针对这个根证书验证，并检查用途和名称
+# T6 只针对这个根证书验证，并检查用途和名称
 openssl verify -no-CApath -no-CAstore -CAfile ca.crt \
   -purpose sslserver -verify_hostname ipa.idm.example.com server.crt     # server.crt: OK
 openssl verify -no-CApath -no-CAstore -CAfile ca.crt \
@@ -146,7 +151,7 @@ openssl x509 -in ca.crt     -noout -subject -ext subjectKeyIdentifier
    └─ 身份（SAN）+ 持有者的公钥
 ```
 
-根通常签发中间证书，中间证书再签发终端证书（叶证书）。像 FreeIPA 根这样的私有 CA 常常直接签发叶证书。它就像一串介绍人：你信任根，根为中间担保，中间再为服务器担保。
+根通常签发中间证书，中间证书再签发终端证书（叶证书）。像 FreeIPA 根这样的私有 CA 常常直接签发叶证书。它就像一串介绍人：你信任根，根为中间担保，中间再为服务器担保。第 3 节的图在 T4 下面画出了这条更长的链。
 
 检查的一方从叶证书出发，**拼出**一条通往它已有的受信任根的路径（服务器发来叶证书和中间证书；根来自本地名单），然后**检查**这条路径（RFC 5280）：
 

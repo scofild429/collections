@@ -7,9 +7,13 @@ permalink: infra/ssh_freeipa_and_kubernetes/ssh_host_and_user_keys_en
 
 [[ssh-host-and-user-keys_zh|VI-D-01 中文版]] · [[security/ssh/index|VI-D SSH]] · [[identity-and-pki-overview_en|VI-A-01 Identity and PKI Overview]]
 
-SSH, the tool for logging in to another computer over the network, checks **two different things with two different key pairs**: that the server is the right one (its **host key**), and that you are who you say (your **user key**, a password or a Kerberos ticket). Think of it like meeting someone at a door: you check their badge, and they check yours. This page explains how an SSH connection gets set up, how each side comes to be trusted, how `known_hosts` and `authorized_keys` differ, the other options used on computing clusters (HPC) such as host-based login, Kerberos and SSH certificates, and how to fix problems. Distributing keys across a cluster with Ansible is in [[ssh-key-mesh-for-ansible-and-hpc_en|VI-D-03 SSH Key Mesh for Ansible and HPC]]; the primitives are in [[cryptography-fundamentals_en|VI-A-02 Cryptography Fundamentals]]. Everyday setup on one machine (key login, host nicknames, the agent, locking down `sshd`) is in [[linux-ssh-client-and-server_en|VI-D-02 SSH Client and Server]].
+SSH, the tool for logging in to another computer over the network, checks **two different things with two different key pairs**: that the server is the right one (its **host key**), and that you are who you say (your **user key**, a password or a Kerberos ticket). Think of it like meeting someone at a door: you check their badge, and they check yours.
 
-![VI-A-03 Panel ⑥ (SSH, two identities) and panel ⑨ (SSH certificates, troubleshooting) of the poster](cryptography_ssh_workflow_a3.svg)
+This page explains how an SSH connection gets set up, how each side comes to be trusted, how `known_hosts` and `authorized_keys` differ, the other options used on computing clusters (HPC) such as host-based login, Kerberos and SSH certificates, how to fix problems, and how SSH compares with TLS.
+
+Distributing keys across a cluster with Ansible is in [[ssh-key-mesh-for-ansible-and-hpc_en|VI-D-03 SSH Key Mesh for Ansible and HPC]]; the primitives are in [[cryptography-fundamentals_en|VI-A-02 Cryptography Fundamentals]]. Everyday setup on one machine (key login, host nicknames, the agent, locking down `sshd`) is in [[linux-ssh-client-and-server_en|VI-D-02 SSH Client and Server]].
+
+![VI-A-05 Part C of the poster: an SSH login, steps S1 to S9](pki_keys_signatures_certificates.svg)
 
 ## 1. Two identities
 
@@ -27,6 +31,8 @@ SSH client                                                     SSH server
     │                                     server: is the key in authorized_keys for this user? signature valid?
   ⑥ channels: shell / exec / sftp / port forwards, all under session keys
 ```
+
+Part C of the poster above draws the same login with its own step numbers, S1 to S9: first the server signs and the client checks (S4, S5), then the user signs and the server checks (S7, S8).
 
 ## 2. Session establishment, step by step
 
@@ -52,6 +58,16 @@ Each server has one host key pair per algorithm, made at install time or on firs
 ```
 
 Where the client finds host keys it trusts: `~/.ssh/known_hosts`, the machine-wide `/etc/ssh/ssh_known_hosts`, `@cert-authority` lines (section 9), **SSHFP** records signed with DNSSEC (`VerifyHostKeyDNS yes`), and on FreeIPA clients the host keys stored in IdM (section 8).
+
+If a server's key isn't in any of those places, which is normal the first time you connect, the client shows you the key's **fingerprint** (a short hash of the public host key) and asks something like this:
+
+```text
+The authenticity of host 'node01 (10.0.0.11)' can't be established.
+ED25519 key fingerprint is SHA256:…
+Are you sure you want to continue connecting (yes/no/[fingerprint])?
+```
+
+Check the fingerprint before you type `yes`. Read it on the server's console with the first command below, or get it from the administrator over another channel you trust. If you accept it without looking, an attacker who intercepts this first connection can show you their own key, and you'd save that one as trusted. Once the right key is saved, later connections don't ask again.
 
 ```bash
 # On the server (or its console): the authoritative fingerprint
@@ -88,6 +104,8 @@ ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes user@node01
 
 `~/.ssh/authorized_keys` on the server lists the public keys allowed to log in **as that account**, like a guest list on the door. You can move it, or replace it with `AuthorizedKeysCommand` (FreeIPA does this, section 8) or with certificates (section 9). The private key never leaves your machine.
 
+The server never reads that list out to you, and it doesn't test you on every key in it. Your client offers a key, the server looks for it in the list, and your client proves with a signature that it holds the matching private key (section 2, step 6). If you have several keys, the client may try them one after another. One listed key with a valid signature is enough, unless the server is set up to ask for more.
+
 **`authorized_keys` options** limit what a key may do. They're a must for keys used by scripts:
 
 ```text
@@ -121,10 +139,12 @@ A host key isn't a login key and a user key isn't a server's ID: putting a host 
 
 | Method | How it works | When to use |
 |---|---|---|
-| **Host-based login** | The client *machine* signs with **its host key** (through the helper `ssh-keysign`, which runs with extra rights). The server accepts users from machines listed in `/etc/ssh/shosts.equiv` whose host keys are in its `/etc/ssh/ssh_known_hosts`. Needs `HostbasedAuthentication yes` on both sides and `EnableSSHKeysign yes` on the client | SSH without passwords inside a cluster for **all** users, with no keys per user. Trust is per machine: one hacked node can act as any user on it |
+| **Host-based login** | The client *machine* signs with **its host key**; details below | SSH without passwords inside a cluster for **all** users, with no keys per user |
 | **Kerberos / GSSAPI** | Users log in with Kerberos tickets (`gssapi-with-mic`) | Places with a Kerberos realm, such as a FreeIPA domain (section 8) |
 | **SSH certificates** | Section 9 | Many machines, and logins that only last a short time |
 | **Keys per user** | [[ssh-key-mesh-for-ansible-and-hpc_en\|VI-D-03 SSH key mesh]] | Few nodes, or when each node must have its own identity |
+
+**How host-based login works.** The client machine signs through the helper `ssh-keysign`, which runs with extra rights. The server accepts users from machines listed in `/etc/ssh/shosts.equiv` whose host keys are in its `/etc/ssh/ssh_known_hosts`. You need `HostbasedAuthentication yes` on both sides and `EnableSSHKeysign yes` on the client. Trust is per machine: one hacked node can act as any user on it.
 
 ## 7. Troubleshooting
 
@@ -178,7 +198,7 @@ The complete login path (NSS, PAM, SSSD, Kerberos) is drawn step by step in [[li
 
 ## 9. SSH certificates
 
-Plain OpenSSH key login needs no CA: keys are trusted one at a time. OpenSSH also has **its own certificate format**, which isn't X.509 (it's simpler: no chains, few extras). Instead of adding every key to every guest list, you trust one signer, much like a hotel desk trusting any key card it issued.
+Plain OpenSSH key login needs no CA: keys are trusted one at a time. OpenSSH also has **its own certificate format**, which isn't X.509 (it's simpler: no chains, few extras). Instead of adding every key to every guest list, you trust one signer, much like a hotel desk trusting any key card it issued. Panel ⑥ of [VI-A-03 Cryptography, S/MIME and SSH keys](cryptography_ssh_workflow_a3.svg) draws this, next to a short version of the troubleshooting table in section 7.
 
 | Feature | X.509 PKI | Plain SSH key trust | OpenSSH certificates |
 |---|---|---|---|
@@ -212,7 +232,21 @@ A client with only the `@cert-authority` line can log in to a server that shows 
 
 SSH certificates save you from handing out every host and user key. They do **not** remove the need for account permissions (principals must match accounts), for guarding the CA keys (a stolen user CA can create logins for every principal), or for a plan to cancel certificates.
 
-## 10. Summary
+## 10. SSH and TLS side by side
+
+SSH and [[tls-handshake-and-verification_en|VI-B-01 TLS]] protect a connection with the same three building blocks. A one-time key exchange gives both sides a shared secret, a signature proves that the server holds its private key, and fast shared-key encryption protects the data from then on. They differ in how the client decides which server key to trust, and in who logs the user in.
+
+| Question | SSH | TLS with a server certificate |
+|---|---|---|
+| Which server key does the client trust? | The one saved in `known_hosts`, ideally after you checked its fingerprint (section 3) | The one in the server's certificate, if the certificate names this server and leads back to a CA the client trusts |
+| How does the server prove it holds the private key? | It signs the exchange hash `H` with its private host key | It signs the handshake record with the certificate's private key (`CertificateVerify`) |
+| Where do the session keys come from? | A one-time key exchange, such as `mlkem768x25519-sha256` | A one-time key exchange, such as `X25519MLKEM768` |
+| What protects the data after that? | Shared-key encryption with tamper checks, such as ChaCha20-Poly1305 or AES-GCM | The same |
+| How does the user log in? | Inside SSH, with a key listed in `authorized_keys`, a password or Kerberos | Usually in the application, with a password, a token or an LDAP bind. With mutual TLS, the client shows a certificate too |
+
+SSH certificates (section 9) bring SSH closer to TLS: the client trusts one signer instead of each host key.
+
+## 11. Summary
 
 ```text
 SSH host key     = server identity            → client's known_hosts / @cert-authority / IdM via SSSD

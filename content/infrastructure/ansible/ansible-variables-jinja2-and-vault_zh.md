@@ -6,7 +6,9 @@ permalink: infra/ansible/ansible_variables_jinja2_and_vault_zh
 
 [[ansible-variables-jinja2-and-vault_en|III-A-09 English]] · [[infrastructure/ansible/index|III-A Ansible]] · [[ansible-overview_zh|III-A-01 Ansible 总览]]
 
-一个 playbook 通常管理很多台机器，它们之间有些小差别：名字、地址、大小。**变量**（variable）装的就是这些差别。**Jinja2** 是一种填空语言，它把变量放进模块设置、条件和配置文件里。**Ansible Vault** 把其中机密的那些（密码、密钥）加密保存。这一篇讲变量从哪里来、哪个来源说了算、你会遇到的几种变量、你需要的 Jinja2，以及怎样使用 Vault。这一篇对应海报面板 K、L、M（DATA 一栏）以及面板 C 底部的变量条。
+一个 playbook 通常管理很多台机器，它们之间有些小差别：名字、地址、大小。**变量**（variable）装的就是这些差别。**Jinja2** 是一种填空语言，它把变量放进模块设置、条件和配置文件里。**Ansible Vault** 把其中机密的那些（密码、密钥）加密保存。
+
+这一篇讲变量从哪里来、以哪个来源为准、你会遇到的几种变量、你需要的 Jinja2，以及怎样使用 Vault。这一篇对应海报面板 K、L、M（DATA 一栏）以及面板 C 底部的变量条。
 
 ![III-A-07 海报面板 K–M：变量、Jinja2 模板与 Ansible Vault（英文）](ansible_summary_a3_page2.svg)
 

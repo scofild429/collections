@@ -6,7 +6,9 @@ permalink: ldap/ldap_distribution_and_replication_zh
 
 [[ldap-distribution-and-replication_en|VI-G-09 English]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_zh|VI-G-01 LDAP 总览]]
 
-一棵目录树可以分到几台服务器上，每一部分又可以复制到另外几台服务器上（**副本**，replica）。分开的部分再用 **引用**（referral，“去问那台服务器”）或 **链接**（chaining，服务器替你去问）连起来。副本之间要过一小会儿才能同步，所以改数据时要多考虑一步。这一篇讲命名上下文、引用和链接、Active Directory（AD）怎样同时用到分布和复制、复制数据的两种方式以及主要服务器的实现，还有这些对应用意味着什么。
+一棵目录树可以分到几台服务器上，每一部分又可以复制到另外几台服务器上（**副本**，replica）。分开的部分再用 **引用**（referral，“去问那台服务器”）或 **链接**（chaining，服务器替你去问）连起来。副本之间要过一小会儿才能同步，所以改数据时要多考虑一步。
+
+这一篇讲命名上下文、引用和链接、Active Directory（AD）怎样同时用到分布和复制、复制数据的两种方式以及主要服务器的实现，还有这些对应用意味着什么。
 
 ## 1. 命名上下文与后缀
 

@@ -4,7 +4,7 @@ title: "III-B-03 Multi-Arch Images"
 
 [[docker-multi-platform-images_zh|III-B-03 中文版]] · [[infrastructure/docker/index|III-B Docker]] · [[kubernetes-and-docker-overview_en|III-C-01 Kubernetes and Docker Overview]]
 
-One image name, such as `ubuntu:24.04`, can serve both Intel/AMD and ARM machines, and Docker picks the right variant for the machine it runs on. This page explains how Docker writes a **platform**, how one tag points to several platform-specific images, how to inspect or force a platform, and how to build one image for several platforms. Why the platforms differ is in [[cpu-architecture-overview_en|VII-I-01 CPU Architecture]]; building an image in the first place is in [[docker-images-and-dockerfiles_en|III-B-01 Docker Images]].
+One image name, such as `ubuntu:24.04`, can serve both Intel/AMD and ARM machines, and Docker picks the right variant for the machine it runs on. This page explains how Docker writes a **platform**, how one tag points to several platform-specific images, how to inspect or force a platform, and how to build one image for several platforms. Why the platforms differ is in [[cpu-architecture-overview_en|VII-I-01 CPU Architecture]]; building an image in the first place is in [[docker-images-and-dockerfiles_en|III-B-02 Docker Images]].
 
 ## 1. Platforms
 

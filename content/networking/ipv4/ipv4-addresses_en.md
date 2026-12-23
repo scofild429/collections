@@ -5,7 +5,9 @@ permalink: network/ipv4_addresses_en
 
 [[ipv4-addresses_zh|IV-B-01 中文版]] · [[networking/ipv4/index|IV-B IPv4 addressing]] · [[network-overview_en|IV-A-01 Networking Overview]]
 
-Every device on a network needs an address so data can find it, just as every house needs a street address for the post. This page explains what an IPv4 address (the familiar kind, like `192.168.1.100`) is, and the kinds that exist: public, private and set aside for special uses. Prefixes, masks and subnet calculations are in [[ipv4-subnetting-and-cidr_en|IV-B-02 IPv4 Subnetting and CIDR]]; where public addresses come from is in [[public-ip-allocation_en|IV-D-01 Public IP Allocation]]. IPv6, the newer kind, uses much longer 128-bit addresses with different rules; this page covers IPv4 only.
+Every device on a network needs an address so data can find it, just as every house needs a street address for the post.
+
+This page explains what an IPv4 address (the familiar kind, like `192.168.1.100`) is, and the kinds that exist: public, private and set aside for special uses. Prefixes, masks and subnet calculations are in [[ipv4-subnetting-and-cidr_en|IV-B-02 IPv4 Subnetting and CIDR]]; where public addresses come from is in [[public-ip-allocation_en|IV-H-01 Public IP Allocation]]. IPv6, the newer kind, uses much longer 128-bit addresses with different rules; this page covers IPv4 only.
 
 ## 1. What an IP address is
 
@@ -29,7 +31,7 @@ A bit is either `0` or `1`. The everyday number `192`, for example, is `11000000
 
 ## 2. Public addresses
 
-A **public IP** can be reached from anywhere on the Internet. It has to be officially given to you and routed to you; you can't just pick one. For example, you can't set `8.8.8.8` or `1.1.1.1` as your own server's public address because you like the look of them. Public addresses are handed down a chain, IANA → regional registry (RIR) → Internet provider (ISP); see [[public-ip-allocation_en#1. The allocation hierarchy|IV-D-01 Public IP Allocation, section 1]].
+A **public IP** can be reached from anywhere on the Internet. It has to be officially given to you and routed to you; you can't just pick one. For example, you can't set `8.8.8.8` or `1.1.1.1` as your own server's public address because you like the look of them. Public addresses are handed down a chain, IANA → regional registry (RIR) → Internet provider (ISP); see [[public-ip-allocation_en#1. The allocation hierarchy|IV-H-01 Public IP Allocation, section 1]].
 
 ## 3. Private addresses
 
@@ -45,7 +47,7 @@ The number after the slash says how big the block is; see [[ipv4-subnetting-and-
 
 Your home, your neighbor's home and a company can each have a `192.168.1.10`. That's fine, because private addresses only have to be unique within each network, and the public Internet doesn't route them. It's like two offices both having an extension 101. If two networks using the same addresses are joined later, the clash has to be sorted out.
 
-Inside an organization, routers can carry private addresses between subnets. "Not routed on the public Internet" doesn't mean "no router will pass them on". Devices with private addresses usually reach the Internet through NAT at the network's edge, which swaps in a public address; see [[nat-and-pat_en|IV-D-02 NAT and PAT]].
+Inside an organization, routers can carry private addresses between subnets. "Not routed on the public Internet" doesn't mean "no router will pass them on". Devices with private addresses usually reach the Internet through NAT at the network's edge, which swaps in a public address; see [[nat-and-pat_en|IV-H-02 NAT and PAT]].
 
 ## 4. Special-purpose addresses
 
@@ -59,7 +61,7 @@ Inside an organization, routers can carry private addresses between subnets. "No
 | Shared space for Internet providers' NAT (CGNAT) | `100.64.0.0/10` |
 | Documentation (examples only) | `192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24` |
 
-The documentation blocks provide the made-up public addresses in these notes; see the [[network-overview_en#1. Scope and example conventions|IV-A-01 example conventions]]. What CGNAT does is in [[nat-and-pat_en#6. CGNAT: NAT at the provider|IV-D-02 NAT and PAT, section 6]].
+The documentation blocks provide the made-up public addresses in these notes; see the [[network-overview_en#1. Scope and example conventions|IV-A-01 example conventions]]. What CGNAT does is in [[nat-and-pat_en#6. CGNAT: NAT at the provider|IV-H-02 NAT and PAT, section 6]].
 
 ## 5. Check yourself
 

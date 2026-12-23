@@ -9,9 +9,9 @@ permalink: infra/cryptography_and_certificates/cryptography_fundamentals_en
 
 Every later note (certificates, TLS, SSH, FreeIPA, OIDC tokens) is built from the same few pieces: locks, seals and fingerprints for data. This page explains those pieces and what each one does, and doesn't, promise. How a public key gets tied to a name is the next step: [[pki-and-x509-certificates_en|VI-A-04 PKI and X.509 Certificates]]. The map of all notes is in [[identity-and-pki-overview_en|VI-A-01 the overview]].
 
-Panels ① and ② of the poster below show this page. The other panels belong to the TLS, S/MIME and SSH notes.
+Panels ① and ② of the poster below show this page. The other panels belong to the S/MIME and SSH notes. Certificates, the TLS handshake and the SSH login have a poster of their own, [VI-A-05 PKI, TLS and SSH in one picture](pki_keys_signatures_certificates.svg).
 
-![VI-A-03 Asymmetric cryptography, certificates, S/MIME and SSH: A3 poster. Panel ① fundamentals, panel ② encryption and signatures](cryptography_ssh_workflow_a3.svg)
+![VI-A-03 Cryptography, S/MIME and SSH keys: A3 poster. Panel ① fundamentals, panel ② encryption and signatures](cryptography_ssh_workflow_a3.svg)
 
 ## 1. Different problems, different mechanisms
 
@@ -95,6 +95,7 @@ Alice: generates (ek, dk), sends ek ─────────────►
 Alice: s = Decaps(dk, c)          both now hold s ─► KDF ─► session keys
 ```
 
+- **Diffie-Hellman is neither signing nor encrypting.** Nobody locks a message with the other side's public key for them to open. Each side combines its own secret number with the other side's public one, and both arrive at the same result.
 - **Forward secrecy:** when the one-time values are thrown away after the session, stealing the long-lived keys later doesn't reveal past session keys.
 - **Key agreement alone proves nobody's identity.** An attacker can run one exchange with Alice and another with Bob, sitting in the middle. Protocols stop this by having the server **sign the record of the exchange** with a long-lived key the client already trusts: the TLS certificate key ([[tls-handshake-and-verification_en|VI-B-01 TLS]]) or the SSH host key ([[ssh-host-and-user-keys_en|VI-D-01 SSH]]).
 - **Hybrid** exchanges built to resist quantum computers run X25519 and ML-KEM together and combine both secrets. The session stays safe as long as *either* algorithm holds up.

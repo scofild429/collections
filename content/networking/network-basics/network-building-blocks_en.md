@@ -35,13 +35,13 @@ The side of the router facing your Internet provider is called the WAN side.
 | NIC (Network Interface Card) | The hardware that provides the network connection | |
 | LAN (Local Area Network) | The network inside a home, office or similar small area | |
 | WAN (Wide Area Network) | A network covering a larger area; a home router's WAN socket usually connects to the provider | |
-| Switch | Passes data along by hardware (MAC) address within one local network (Layer 2, L2) | [[ethernet-switching-and-mac-tables_en\|IV-C-04 Ethernet Switching]] |
-| Router | Passes data between different IP networks, using the destination IP address and its list of routes (Layer 3, L3) | [[ip-forwarding-hop-by-hop_en\|IV-C-06 IP Forwarding]] |
+| Switch | Passes data along by hardware (MAC) address within one local network (Layer 2, L2) | [[ethernet-switching-and-mac-tables_en\|IV-C-03 Ethernet Switching]] |
+| Router | Passes data between different IP networks, using the destination IP address and its list of routes (Layer 3, L3) | [[ip-forwarding-hop-by-hop_en\|IV-C-05 IP Forwarding]] |
 | AP (Access Point) | Lets Wi-Fi devices join the local network | |
-| ISP (Internet Service Provider) | The provider that connects your network to the Internet | [[internet-routing-isps-as-and-bgp_en\|IV-D-03 Internet Routing]] |
-| Internet | The worldwide network made of many separately run networks joined together | [[internet-routing-isps-as-and-bgp_en#2. Autonomous systems and ASNs\|IV-D-03 Autonomous systems]] |
+| ISP (Internet Service Provider) | The provider that connects your network to the Internet | [[internet-routing-isps-as-and-bgp_en\|IV-H-03 Internet Routing]] |
+| Internet | The worldwide network made of many separately run networks joined together | [[internet-routing-isps-as-and-bgp_en#2. Autonomous systems and ASNs\|IV-H-03 Autonomous systems]] |
 
-A home "wireless router" usually packs a router, a switch, a Wi-Fi access point, DHCP, NAT and a firewall into one box. **Sharing a box doesn't make them the same thing**: they're separate jobs, and each has its own note: [[host-network-configuration-and-dhcp_en|IV-F-01 DHCP]], [[nat-and-pat_en|IV-D-02 NAT]], [[firewalls-and-dmz_en|IV-H-01 firewalls]].
+A home "wireless router" usually packs a router, a switch, a Wi-Fi access point, DHCP, NAT and a firewall into one box. **Sharing a box doesn't make them the same thing**: they're separate jobs, and each has its own note: [[host-network-configuration-and-dhcp_en|IV-D-01 DHCP]], [[nat-and-pat_en|IV-H-02 NAT]], [[firewalls-and-dmz_en|IV-F-01 firewalls]].
 
 ## 2. Layers
 
@@ -75,7 +75,7 @@ Ethernet Frame
 └──────────────────────────────────────────────┘
 ```
 
-In these notes, "packet" usually means an IP packet and "frame" an Ethernet frame; they belong to different layers. The IP header holds the final destination, while the Ethernet header holds only the next device on the way. That's why a router builds a new frame at every step (**hop**), like putting a letter into a fresh envelope at each sorting office. The rule is in [[packet-delivery_en#3. The first hop to a remote destination|IV-C-05 Packet Delivery, section 3]], what a router rewrites in [[ip-forwarding-hop-by-hop_en#2. What changes at each router|IV-C-06 IP Forwarding, section 2]].
+In these notes, "packet" usually means an IP packet and "frame" an Ethernet frame; they belong to different layers. The IP header holds the final destination, while the Ethernet header holds only the next device on the way. That's why a router builds a new frame at every step (**hop**), like putting a letter into a fresh envelope at each sorting office. The rule is in [[packet-delivery_en#3. The first hop to a remote destination|IV-C-04 Packet Delivery, section 3]], what a router rewrites in [[ip-forwarding-hop-by-hop_en#2. What changes at each router|IV-C-05 IP Forwarding, section 2]].
 
 ## 4. Ports, TCP and UDP
 
@@ -89,7 +89,7 @@ The IP address finds the right machine (or, strictly, the right network connecti
 
 - The number after the colon is the port, not part of the IP address.
 - TCP and UDP each have their own separate set of port numbers.
-- The machine starting a conversation uses a port too, usually a temporary one picked by the system. Ports are what let NAT share one public address among many devices; see [[nat-and-pat_en#3. PAT: many hosts sharing one address|IV-D-02 PAT]].
+- The machine starting a conversation uses a port too, usually a temporary one picked by the system. Ports are what let NAT share one public address among many devices; see [[nat-and-pat_en#3. PAT: many hosts sharing one address|IV-H-02 PAT]].
 - Ports can be changed; the table shows the usual choices.
 
 | Protocol | What it provides |

@@ -1,15 +1,19 @@
 ---
-title: "IV-C-02 Multi-Homed Routing"
+title: "IV-C-06 Multi-Homed Routing"
 permalink: vlan/multi_homed_route_selection_en
 ---
 
-[[multi-homed-route-selection_zh|IV-C-02 中文版]] · [[networking/packet-delivery/index|IV-C Packet delivery]] · [[networking/vlans/index|IV-G VLAN 3032 Notes]]
+[[multi-homed-route-selection_zh|IV-C-06 中文版]] · [[networking/packet-delivery/index|IV-C Packet delivery]] · [[networking/vlans/index|IV-E VLAN 3032 Notes]]
 
-When a computer is connected to more than one network (here, the main connection `enp1s0f0np0` plus the VLAN connection `vlan3032`), Linux has to decide, for every packet, which connection it goes out of. A computer like this is called **multi-homed**. This page explains the route Linux adds by itself, the "most specific match wins" rule, how to ask Linux which way it would choose, and why the extra network mustn't bring a second default route. How the VLAN interface is configured is in [[netplan-vlan-interface_en|IV-G-05 Netplan VLAN Interface]]; how the frame then crosses the switches is in [[vlan-tagging-and-switch-ports_en|IV-G-03 VLAN Tagging and Switch Ports]]. The general rules for any computer (connected and default routes, the most-specific-match rule and policy routing) are in [[routing-tables-and-route-selection_en|IV-C-01 Routing Tables and Route Selection]].
+When a computer is connected to more than one network (here, the main connection `enp1s0f0np0` plus the VLAN connection `vlan3032`), Linux has to decide, for every packet, which connection it goes out of. A computer like this is called **multi-homed**.
+
+This page explains the route Linux adds by itself, the "most specific match wins" rule, how to ask Linux which way it would choose, and why the extra network mustn't bring a second default route.
+
+How the VLAN interface is configured is in [[netplan-vlan-interface_en|IV-E-04 Netplan VLAN Interface]]; how the frame then crosses the switches is in [[vlan-tagging-and-switch-ports_en|IV-E-02 VLAN Tagging and Switch Ports]]. The general rules for any computer (connected and default routes, the most-specific-match rule and policy routing) are in [[routing-tables-and-route-selection_en|IV-C-01 Routing Tables and Route Selection]].
 
 ## 1. The connected route appears by itself
 
-When `vlan3032` gets `10.107.32.57/24` (an example), Linux **automatically** adds a route for that subnet, a **connected route**. `use-routes: false` in netplan (see [[netplan-vlan-interface_en#3. The vlans block|IV-G-05 Netplan, section 3]]) only throws away the *extra* routes that DHCP offers (the gateway); this one stays:
+When `vlan3032` gets `10.107.32.57/24` (an example), Linux **automatically** adds a route for that subnet, a **connected route**. `use-routes: false` in netplan (see [[netplan-vlan-interface_en#3. The vlans block|IV-E-04 Netplan, section 3]]) only throws away the *extra* routes that DHCP offers (the gateway); this one stays:
 
 ```text
 $ ip route                                         (example values)
@@ -59,7 +63,7 @@ flowchart LR
 
 ## 5. Keep exactly one default route
 
-**Why there must be only one default route:** if the VLAN's DHCP also added a default route, Linux would have two candidates for "everything else". Traffic, including replies to SSH logins, could leave through the wrong connection. Then requests go out one way and replies come back another (**asymmetric paths**), packets get dropped by `rp_filter` ([[#6. Reverse-path filtering|IV-C-02 section 6]]) and connections break. The extra network should only be reached through its connected route.
+**Why there must be only one default route:** if the VLAN's DHCP also added a default route, Linux would have two candidates for "everything else". Traffic, including replies to SSH logins, could leave through the wrong connection. Then requests go out one way and replies come back another (**asymmetric paths**), packets get dropped by `rp_filter` ([[#6. Reverse-path filtering|IV-C-06 section 6]]) and connections break. The extra network should only be reached through its connected route.
 
 **For an extra network, take the address but not the gateway** (`use-routes: false`). Check with `ip route`: there must be exactly one `default via` line.
 
@@ -69,4 +73,4 @@ Reverse-path filtering is a safety check against faked sender addresses. With `n
 
 ## 7. Address the peer inside the shared subnet
 
-Only destinations inside the shared subnet use the direct route. Any other IP address of the other machine (for example its address in another network) only fits the default route, so traffic to it goes through the gateway, and its firewall, again. So hostnames, `/etc/hosts` entries and program settings must point at the other machine's address **in the shared subnet**; the case's version of this is in [[vlan3032-case-report_en#7. Loose ends|IV-G-02 the case report, section 7]].
+Only destinations inside the shared subnet use the direct route. Any other IP address of the other machine (for example its address in another network) only fits the default route, so traffic to it goes through the gateway, and its firewall, again. So hostnames, `/etc/hosts` entries and program settings must point at the other machine's address **in the shared subnet**; the case's version of this is in [[vlan3032-case-report_en#7. Loose ends|IV-E-06 the case report, section 7]].

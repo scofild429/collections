@@ -4,7 +4,9 @@ title: "VII-I-04 ABI and Binaries"
 
 [[binary-compatibility-and-abi_zh|VII-I-04 中文版]] · [[systems/cpu-architecture/index|VII-I CPU architecture]] · [[cpu-architecture-overview_en|VII-I-01 CPU Architecture]]
 
-A program can match the processor and still refuse to run. A Windows x64 `.exe` doesn't start on Linux x86-64, and an Ubuntu binary may fail on an older Rocky Linux system with the same CPU. This page explains the layers a compiled program depends on besides the instruction set, gives a checklist for "will this binary run here?", compares the ways to run a program built for something else and lists common error messages with the first things to check. CPU extensions, the first item on the checklist, are in [[cpu-instruction-set-extensions_en|VII-I-03 CPU Extensions]].
+A program can match the processor and still refuse to run. A Windows x64 `.exe` doesn't start on Linux x86-64, and an Ubuntu binary may fail on an older Rocky Linux system with the same CPU.
+
+This page explains the layers a compiled program depends on besides the instruction set, gives a checklist for "will this binary run here?", compares the ways to run a program built for something else and lists common error messages with the first things to check. CPU extensions, the first item on the checklist, are in [[cpu-instruction-set-extensions_en|VII-I-03 CPU Extensions]].
 
 ## 1. What an ABI is
 

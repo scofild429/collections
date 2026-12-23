@@ -5,7 +5,9 @@ permalink: ldap/ldap_identity_ecosystem_en
 
 [[ldap-identity-ecosystem_zh|VI-G-21 中文版]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_en|VI-G-01 LDAP Overview]]
 
-A company's login system uses several protocols, each with its own job. LDAP holds the data and checks passwords, Kerberos gives single sign-on inside the company network, RADIUS controls network access (VPN, Wi-Fi), SAML and OIDC handle logins to websites and online services, and SCIM creates accounts in other systems. Almost all of them treat the directory as the final word on who's who. This page maps the four paths that lead into the directory, lists what each protocol is for, and compares the ways of connecting a system.
+A company's login system uses several protocols, each with its own job. LDAP holds the data and checks passwords, Kerberos gives single sign-on inside the company network, RADIUS controls network access (VPN, Wi-Fi), SAML and OIDC handle logins to websites and online services, and SCIM creates accounts in other systems. Almost all of them treat the directory as the final word on who's who.
+
+This page maps the four paths that lead into the directory, lists what each protocol is for, and compares the ways of connecting a system.
 
 ## 1. Four paths into the directory
 

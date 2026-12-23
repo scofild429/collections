@@ -9,7 +9,11 @@ permalink: infra/web_and_cross_system_identity/linux_identity_sssd_nss_pam_en
 
 [[linux-identity-sssd-nss-pam_zh|VI-I-01 中文版]] · [[security/unix-identity/index|VI-I Unix identity]] · [[identity-and-pki-overview_en|VI-A-01 Identity and PKI Overview]]
 
-Keycloak gives **web applications** one central place for accounts; SSSD does the same for **Linux**. This page explains what happens on each Linux machine in a FreeIPA domain: how **NSS** answers "who is this user?", how **PAM** answers "may they log in?", and how **SSSD** connects both to FreeIPA and keeps a local copy of the answers. What travels over the network between SSSD and the IdM servers (LDAP lookups, Kerberos exchanges) is in [[freeipa-ldap-and-kerberos_en#11.1 SSH login with a password on a Kubernetes node|VI-E-07 LDAP and Kerberos §11.1]]; the HBAC and sudo rules SSSD applies are defined in [[freeipa-users-groups-and-policy_en|VI-E-06 Users, Groups and Policy]]. Connecting SSSD to a plain LDAP directory (OpenLDAP, 389 DS) or to Active Directory instead is in [[ldap-linux-integration_en#4. Configuring SSSD|VI-G-24 Linux and LDAP, section 4]].
+Keycloak gives **web applications** one central place for accounts; SSSD does the same for **Linux**.
+
+This page explains what happens on each Linux machine in a FreeIPA domain: how **NSS** answers "who is this user?", how **PAM** answers "may they log in?", and how **SSSD** connects both to FreeIPA and keeps a local copy of the answers.
+
+What travels over the network between SSSD and the IdM servers (LDAP lookups, Kerberos exchanges) is in [[freeipa-ldap-and-kerberos_en#11.1 SSH login with a password on a Kubernetes node|VI-E-07 LDAP and Kerberos §11.1]]; the HBAC and sudo rules SSSD applies are defined in [[freeipa-users-groups-and-policy_en|VI-E-06 Users, Groups and Policy]]. Connecting SSSD to a plain LDAP directory (OpenLDAP, 389 DS) or to Active Directory instead is in [[ldap-linux-integration_en#4. Configuring SSSD|VI-G-24 Linux and LDAP, section 4]].
 
 ![VI-I-02 Unified identity workflow (A3). Band B, the Linux path, is the subject of this note: steps B1–B15 follow one SSH password login through sshd, NSS, PAM, SSSD and FreeIPA](identity_workflow_a3.svg)
 

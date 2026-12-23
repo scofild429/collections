@@ -6,7 +6,9 @@ permalink: notes/linux_handbook/ipfs_kubo_basics_zh
 
 [[ipfs-kubo-basics_en|III-F-01 English]] · [[infrastructure/ipfs/index|III-F IPFS]] · [[linux-handbook-overview_zh|VII-A-01 Linux 手册]]
 
-**IPFS** 是一种分享文件的方式：你按文件 *里面装的是什么* 来要文件，而不是按它 *存在哪里*。每个文件都有一个根据内容算出来的 ID，叫 **CID**，所以同一个文件不管在哪里，ID 都一样。这一篇讲怎样用 **Kubo**（IPFS 的主要程序，以前叫 go-ipfs）在你自己的电脑上运行 IPFS，按 CID 添加和读取文件，以及发布一个固定的 **IPNS 名称**，它可以指向新的版本。参见 [Kubo CLI](https://docs.ipfs.tech/reference/kubo/cli/)。
+**IPFS** 是一种分享文件的方式：你按文件 *里面装的是什么* 来要文件，而不是按它 *存在哪里*。每个文件都有一个根据内容算出来的 ID，叫 **CID**，所以同一个文件不管在哪里，ID 都一样。
+
+这一篇讲怎样用 **Kubo**（IPFS 的主要程序，以前叫 go-ipfs）在你自己的电脑上运行 IPFS，按 CID 添加和读取文件，以及发布一个固定的 **IPNS 名称**，它可以指向新的版本。参见 [Kubo CLI](https://docs.ipfs.tech/reference/kubo/cli/)。
 
 ## 1. 设置并启动节点
 

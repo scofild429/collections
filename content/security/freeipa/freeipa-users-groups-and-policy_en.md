@@ -8,7 +8,9 @@ permalink: infra/ssh_freeipa_and_kubernetes/freeipa_users_groups_and_policy_en
 
 [[freeipa-users-groups-and-policy_zh|VI-E-06 中文版]] · [[security/freeipa/index|VI-E FreeIPA]] · [[identity-and-pki-overview_en|VI-A-01 Identity and PKI Overview]]
 
-This page is about managing the accounts in IdM (users, groups, machines) and the rules that decide what they may do: password rules, which machines each person may log in to (host-based access control, **HBAC**), sudo rules, handing out admin rights, two-factor login, ID views and ID ranges. Everything here is stored in LDAP and copied to every server; machines that joined the domain get it through SSSD ([[freeipa-client-enrollment_en|VI-E-05 Client Enrollment]]). The examples use the `ipa` command with a ticket (`kinit alice-adm`); the web page can do the same things.
+This page is about managing the accounts in IdM (users, groups, machines) and the rules that decide what they may do: password rules, which machines each person may log in to (host-based access control, **HBAC**), sudo rules, handing out admin rights, two-factor login, ID views and ID ranges.
+
+Everything here is stored in LDAP and copied to every server; machines that joined the domain get it through SSSD ([[freeipa-client-enrollment_en|VI-E-05 Client Enrollment]]). The examples use the `ipa` command with a ticket (`kinit alice-adm`); the web page can do the same things.
 
 > [!tip] Several values for one option
 > `ipa` doesn't split on commas: `--users=alice,bob` means one user called "alice,bob". Repeat the option (`--users=alice --users=bob`) or use bash braces (`--users={alice,bob}`).

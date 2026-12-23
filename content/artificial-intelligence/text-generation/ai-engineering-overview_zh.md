@@ -6,7 +6,9 @@ permalink: ai/ai_engineering/ai_engineering_overview_zh
 
 [[ai-engineering-overview_en|I-C-01 English]] · [[artificial-intelligence/text-generation/index|I-C 文本生成]] · [[artificial-intelligence/index|I 人工智能]]
 
-这组笔记讲怎样在 **语言模型** 之上搭建应用，语言模型就是 ChatGPT 这类聊天机器人背后的 AI 系统。内容包括：写好指令（提示词），按意思查找文字（嵌入和向量搜索），存放这类数据的数据库，以及 **智能体**（agent）。智能体是一种程序：由模型决定用哪些工具，它会记住自己做过什么，并遵守你定的规则。这一篇讲这些主题怎么串在一起，它们用到的三种“记忆”，阅读顺序，以及示例用的软件版本。模型本身是怎么训练的，见 [[artificial-intelligence/llm-training/index|I-B LLM 训练]]。
+这组笔记讲怎样在 **语言模型** 之上搭建应用，语言模型就是 ChatGPT 这类聊天机器人背后的 AI 系统。内容包括：写好指令（提示词），按意思查找文字（嵌入和向量搜索），存放这类数据的数据库，以及 **智能体**（agent）。智能体是一种程序：由模型决定用哪些工具，它会记住自己做过什么，并遵守你定的规则。
+
+这一篇讲这些主题怎么串在一起，它们用到的三种“记忆”，阅读顺序，以及示例用的软件版本。模型本身是怎么训练的，见 [[artificial-intelligence/llm-training/index|I-B LLM 训练]]。
 
 ## 1. 主题之间的联系
 
@@ -43,7 +45,7 @@ flowchart TD
 ## 3. 阅读顺序
 
 1. [[prompting-and-generation-controls_zh|I-C-02 语言模型、提示词与生成控制]]：使用模型的基础。
-2. [[embeddings-and-semantic-similarity_zh|I-D-01 嵌入与语义相似度]]，然后读 [[vector-search-and-vector-databases_zh|I-D-02 向量搜索与向量数据库]] 和 [[embeddings-in-sqlite_zh|I-D-04 在 SQLite 中存储嵌入]]。
+2. [[embeddings-and-semantic-similarity_zh|I-D-01 嵌入与语义相似度]]，然后读 [[vector-search-and-vector-databases_zh|I-D-02 向量搜索与向量数据库]]、[[hybrid-search-bm25-and-rrf_zh|I-D-03 混合检索]]（把关键词结果和向量结果合在一起）和 [[embeddings-in-sqlite_zh|I-D-04 在 SQLite 中存储嵌入]]。
 3. 想自己运行向量数据库时，读 [[milvus-labs_zh|I-E-01 Milvus 实验]] 和 [[qdrant-distributed-labs_zh|I-E-02 Qdrant 分布式实验]]。在 Kubernetes 上运行 Milvus 见 [[k8s-milvus-on-kind-with-helm_zh|I-E-03 用 kind 和 Helm 在本地部署 Milvus]]。
 4. [[langchain-agents-tools-and-state_zh|I-F-01 LangChain 智能体、工具与状态]]：工具、自定义状态和检查点。
 5. [[langchain-agent-middleware_zh|I-F-02 LangChain 智能体中间件]]，最后是把各部分合在一起的客服示例。

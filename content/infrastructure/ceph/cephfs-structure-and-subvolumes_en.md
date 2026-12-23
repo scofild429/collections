@@ -5,7 +5,9 @@ permalink: ceph/cephfs_structure_and_subvolumes_en
 
 [[cephfs-structure-and-subvolumes_zh|III-E-10 中文版]] · [[infrastructure/ceph/index|III-E Ceph]] · [[ceph-overview_en|III-E-01 Ceph Overview]]
 
-**CephFS** is Ceph's shared file system. It behaves like an ordinary Linux file system (it follows the **POSIX** standard), but the facts about each file (its **metadata**: name, size, owner) are handled by metadata servers (**MDS**), and the file contents are stored as RADOS objects. You can describe the same thing in three ways: as volumes and subvolumes (how admins manage it), as a tree of folders (what users see) and as pools and objects (how Ceph stores it). This page lines up those three views, shows how a volume owns its pools and how a path turns into objects, follows one write step by step, and lists the commands for file systems, MDS daemons, subvolumes and snapshots. It follows panels ② and ⑤ of *Ceph at a glance* and sections 09 and 10 of the *Ceph administration* sheet. Mounting is in [[cephfs-mounting-and-permissions_en|III-E-11 CephFS Mounting and Permissions]].
+**CephFS** is Ceph's shared file system. It behaves like an ordinary Linux file system (it follows the **POSIX** standard), but the facts about each file (its **metadata**: name, size, owner) are handled by metadata servers (**MDS**), and the file contents are stored as RADOS objects. You can describe the same thing in three ways: as volumes and subvolumes (how admins manage it), as a tree of folders (what users see) and as pools and objects (how Ceph stores it).
+
+This page lines up those three views, shows how a volume owns its pools and how a path turns into objects, follows one write step by step, and lists the commands for file systems, MDS daemons, subvolumes and snapshots. It follows panels ② and ⑤ of *Ceph at a glance* and sections 09 and 10 of the *Ceph administration* sheet. Mounting is in [[cephfs-mounting-and-permissions_en|III-E-11 CephFS Mounting and Permissions]].
 
 ![III-E-02 Ceph at a glance, panel ②: three views of CephFS, and one write step by step](ceph_structure.svg)
 

@@ -36,13 +36,13 @@ flowchart LR
 | NIC（Network Interface Card），网卡 | 提供网络连接的硬件 | |
 | LAN（Local Area Network），局域网 | 家里、办公室或类似小范围里的网络 | |
 | WAN（Wide Area Network），广域网 | 覆盖更大范围的网络；家用路由器的 WAN 口通常连到网络服务商 | |
-| Switch，交换机 | 在一个本地网络里按硬件（MAC）地址传数据（第 2 层，L2） | [[ethernet-switching-and-mac-tables_zh\|IV-C-04 以太网交换]] |
-| Router，路由器 | 在不同 IP 网络之间传数据，依据是目标 IP 地址和它的路由清单（第 3 层，L3） | [[ip-forwarding-hop-by-hop_zh\|IV-C-06 IP 逐跳转发]] |
+| Switch，交换机 | 在一个本地网络里按硬件（MAC）地址传数据（第 2 层，L2） | [[ethernet-switching-and-mac-tables_zh\|IV-C-03 以太网交换]] |
+| Router，路由器 | 在不同 IP 网络之间传数据，依据是目标 IP 地址和它的路由清单（第 3 层，L3） | [[ip-forwarding-hop-by-hop_zh\|IV-C-05 IP 逐跳转发]] |
 | AP（Access Point），无线接入点 | 让 Wi-Fi 设备接入本地网络 | |
-| ISP（Internet Service Provider），网络服务商 | 把你的网络连到互联网的服务商 | [[internet-routing-isps-as-and-bgp_zh\|IV-D-03 互联网路由]] |
-| Internet，互联网 | 由许多各自运营的网络连在一起组成的全球网络 | [[internet-routing-isps-as-and-bgp_zh#2. 自治系统与 ASN\|IV-D-03 自治系统]] |
+| ISP（Internet Service Provider），网络服务商 | 把你的网络连到互联网的服务商 | [[internet-routing-isps-as-and-bgp_zh\|IV-H-03 互联网路由]] |
+| Internet，互联网 | 由许多各自运营的网络连在一起组成的全球网络 | [[internet-routing-isps-as-and-bgp_zh#2. 自治系统与 ASN\|IV-H-03 自治系统]] |
 
-家里的“无线路由器”通常把路由器、交换机、Wi-Fi 接入点、DHCP、NAT 和防火墙塞进一个盒子。**装在一个盒子里不代表它们是同一样东西**：它们是不同的工作，各有各的笔记：[[host-network-configuration-and-dhcp_zh|IV-F-01 DHCP]]、[[nat-and-pat_zh|IV-D-02 NAT]]、[[firewalls-and-dmz_zh|IV-H-01 防火墙]]。
+家里的“无线路由器”通常把路由器、交换机、Wi-Fi 接入点、DHCP、NAT 和防火墙塞进一个盒子。**装在一个盒子里不代表它们是同一样东西**：它们是不同的工作，各有各的笔记：[[host-network-configuration-and-dhcp_zh|IV-D-01 DHCP]]、[[nat-and-pat_zh|IV-H-02 NAT]]、[[firewalls-and-dmz_zh|IV-F-01 防火墙]]。
 
 ## 2. 分层
 
@@ -76,7 +76,7 @@ Ethernet Frame
 └──────────────────────────────────────────────┘
 ```
 
-这些笔记里，“包”通常指 IP 包，“帧”指 Ethernet 帧；它们属于不同的层。IP 头部写着最终目的地，而 Ethernet 头部只写路上的下一台设备。所以路由器每一步（**跳**，hop）都要做一个新帧，就像每到一个分拣中心就把信装进一个新信封。规则见 [[packet-delivery_zh#3. 远程通信的第一跳|IV-C-05 数据包交付第 3 节]]，路由器改写哪些字段见 [[ip-forwarding-hop-by-hop_zh#2. 每经过一个路由器，什么会变化|IV-C-06 IP 逐跳转发第 2 节]]。
+这些笔记里，“包”通常指 IP 包，“帧”指 Ethernet 帧；它们属于不同的层。IP 头部写着最终目的地，而 Ethernet 头部只写路上的下一台设备。所以路由器每一步（**跳**，hop）都要做一个新帧，就像每到一个分拣中心就把信装进一个新信封。规则见 [[packet-delivery_zh#3. 远程通信的第一跳|IV-C-04 数据包交付第 3 节]]，路由器改写哪些字段见 [[ip-forwarding-hop-by-hop_zh#2. 每经过一个路由器，什么会变化|IV-C-05 IP 逐跳转发第 2 节]]。
 
 ## 4. 端口、TCP 与 UDP
 
@@ -90,7 +90,7 @@ IP 地址用来找到正确的机器（严格说，是机器上正确的网络�
 
 - 冒号后面的数字是端口，不是 IP 地址的一部分。
 - TCP 和 UDP 各有自己一套独立的端口号。
-- 发起对话的那台机器也用一个端口，通常是系统临时挑的。正是端口让 NAT 能让许多设备共用一个公网地址，见 [[nat-and-pat_zh#3. PAT：多台主机共享一个地址|IV-D-02 PAT]]。
+- 发起对话的那台机器也用一个端口，通常是系统临时挑的。正是端口让 NAT 能让许多设备共用一个公网地址，见 [[nat-and-pat_zh#3. PAT：多台主机共享一个地址|IV-H-02 PAT]]。
 - 端口可以改；上表是通常的选择。
 
 | 协议 | 提供什么 |

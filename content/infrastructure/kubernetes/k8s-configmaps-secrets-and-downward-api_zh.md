@@ -6,7 +6,9 @@ permalink: notes/kubernetes_and_docker/k8s_configmaps_secrets_and_downward_api_z
 
 [[k8s-configmaps-secrets-and-downward-api_en|III-C-12 English]] · [[infrastructure/kubernetes/index|III-C Kubernetes]] · [[kubernetes-and-docker-overview_zh|III-C-01 Kubernetes 与 Docker 总览]]
 
-程序需要设置：数据库地址、一句问候语、一个密码。Kubernetes 让你把这些设置放在容器镜像外面，在容器启动时再交给它，可以作为 **环境变量**（程序能读到的带名字的值），也可以作为文件。这一篇讲存普通设置的 **ConfigMap**、存私密设置的 **Secret**，以及 **Downward API**，它告诉 Pod 一些关于自己的事，比如它自己的名字。最后讲设置改变后，正在运行的 Pod 会怎样。其他卷类型见 [[k8s-volumes-and-persistent-storage_zh|III-C-13 卷与持久存储]]。
+程序需要设置：数据库地址、一句问候语、一个密码。Kubernetes 让你把这些设置放在容器镜像外面，在容器启动时再交给它，可以作为 **环境变量**（程序能读到的带名字的值），也可以作为文件。
+
+这一篇讲存普通设置的 **ConfigMap**、存私密设置的 **Secret**，以及 **Downward API**，它告诉 Pod 一些关于自己的事，比如它自己的名字。最后讲设置改变后，正在运行的 Pod 会怎样。其他卷类型见 [[k8s-volumes-and-persistent-storage_zh|III-C-13 卷与持久存储]]。
 
 ## 1. ConfigMap
 

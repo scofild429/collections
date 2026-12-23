@@ -1,10 +1,10 @@
 ---
-title: "VII-F-06 合盖与挂起"
+title: "VII-F-05 合盖与挂起"
 unlisted: true
 permalink: notes/linux_handbook/ubuntu_lid_close_suspend_external_monitor_zh
 ---
 
-[[ubuntu-lid-close-suspend-external-monitor_en|VII-F-06 English]] · [[systems/gnome/index|VII-F GNOME 桌面]] · [[linux-handbook-overview_zh|VII-A-01 Linux 手册]]
+[[ubuntu-lid-close-suspend-external-monitor_en|VII-F-05 English]] · [[systems/gnome/index|VII-F GNOME 桌面]] · [[linux-handbook-overview_zh|VII-A-01 Linux 手册]]
 
 在 Ubuntu 26.04 上，如果插着外接显示器，合上笔记本盖子并不会让它睡眠（挂起）。这一篇讲原因，并给出一条简短的 `acpid` 规则，让合盖仍然能让笔记本睡眠。另外也讲不起作用时该查什么，以及怎样撤销。
 

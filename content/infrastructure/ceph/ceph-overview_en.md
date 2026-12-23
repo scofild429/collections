@@ -5,7 +5,9 @@ permalink: ceph/ceph_overview_en
 
 [[ceph-overview_zh|III-E-01 中文版]] · [[infrastructure/ceph/index|III-E Ceph]]
 
-**Ceph** turns the disks of many ordinary servers into one big, self-repairing pool of storage. If a disk or a whole server dies, your data is still there, because Ceph keeps copies on other machines. On top of one underlying object store, called **RADOS**, it offers three ways to use the space: virtual disks (**RBD**), a shared file system that many machines can use at once (**CephFS**) and S3-style object storage over the web (**RGW**). This page gives the big picture: the three ways in, the background programs (**daemons**) and who talks to whom, the three posters in this folder and how to read them, and the order in which to read the other Ceph notes.
+**Ceph** turns the disks of many ordinary servers into one big, self-repairing pool of storage. If a disk or a whole server dies, your data is still there, because Ceph keeps copies on other machines. On top of one underlying object store, called **RADOS**, it offers three ways to use the space: virtual disks (**RBD**), a shared file system that many machines can use at once (**CephFS**) and S3-style object storage over the web (**RGW**).
+
+This page gives the big picture: the three ways in, the background programs (**daemons**) and who talks to whom, the three posters in this folder and how to read them, and the order in which to read the other Ceph notes.
 
 ![III-E-08 Ceph Overview poster, sections 01–14: storage foundations, architecture, access and Kubernetes CSI](ceph_storage.svg)
 
@@ -44,13 +46,17 @@ The top of the *Ceph administration* sheet ("Control plane") shows who you talk 
 
 | Daemon | Role | Commands |
 |---|---|---|
-| **MON** (monitor), the cluster's record keeper | A group of monitors that must agree (a **quorum**) keeps the official maps of the cluster (OSDMap: pools, `pg_num`, number of copies, which OSDs are up/in; CRUSH map: machines, racks, rules; MONMap, FSMap, MGRMap), the central settings and all CephX keys and tickets. Ports 3300 / 6789. **Your data never passes through it.** | `ceph mon`, `ceph auth`, `ceph config` |
+| **MON** (monitor), the cluster's record keeper | Keeps the official maps of the cluster, the central settings and all CephX keys and tickets. Ports 3300 / 6789 | `ceph mon`, `ceph auth`, `ceph config` |
 | **MGR** (manager), add-on modules | Orchestrator, balancer, PG autoscaler, dashboard, metrics, and the volumes module that manages CephFS subvolumes | `ceph mgr`, `ceph orch`, `ceph balancer` |
 | **cephadm**, installs the daemons | An MGR module that logs in to each machine over SSH and runs every daemon in a container; it installs, restarts and upgrades them | `cephadm shell`, `ls`, `logs`, `enter` |
 | **OSD**, one per disk | Stores objects with BlueStore; keeps copies, repairs, checks | `ceph osd` |
-| **MDS** (metadata server), CephFS only | Facts about files (inode numbers, paths, permissions, who may cache what); its journal and records are kept in the CephFS metadata pool; one active plus spares per file system; enforces mds caps and normal file permissions. RBD and RGW don't use it. | `ceph fs`, `ceph mds` |
+| **MDS** (metadata server), CephFS only | Keeps the facts about files (inode numbers, paths, permissions, who may cache what). RBD and RGW don't use it | `ceph fs`, `ceph mds` |
 | **RGW**, S3 and Swift | Web gateways that keep nothing themselves; add more behind a load balancer to handle more traffic | `radosgw-admin` |
 | Helpers | NFS, rbd-mirror, crash reports, ingress, Prometheus, Grafana, alerts | `ceph orch apply …` |
+
+**More about the monitors.** Several monitors work as a group and must agree (a **quorum**). The maps they keep are the OSDMap (pools, `pg_num`, number of copies, which OSDs are up/in), the CRUSH map (machines, racks, rules), the MONMap, the FSMap and the MGRMap. **Your data never passes through a monitor.**
+
+**More about the MDS.** Each file system has one active MDS plus spares. Its journal and records are kept in the CephFS metadata pool. It enforces mds caps and normal file permissions.
 
 Every machine first logs in at a monitor and fetches the maps, then talks **directly** to the MGR, MDS or OSDs; data never goes through the monitor ([[ceph-access-control-and-cephx_en#4. Who talks to which daemon|III-E-07 who talks to which daemon]]). How an object finds its OSDs is in [[ceph-data-placement_en|III-E-05 Data Placement]].
 
@@ -68,11 +74,29 @@ The SVG of *Ceph at a glance* shows only page 1 (page 2 sits outside its visible
 
 ![[ceph_structure.pdf|III-E-03 ceph_structure.pdf]]
 
-**How to read the administration sheet.** Each row is *command · what it does · tip or warning*. `UPPERCASE` = put your own value here. An orange bar marks a command that changes the cluster, a red one a command that destroys data. Placeholders: `H` machine (host) · `N` OSD number · `FS` file system · `POOL` pool · `IMG` image · `SUB` subvolume · `PGID` placement group such as `2.1f` · `USER` user name without the `client.` prefix · `FSID` the cluster's unique ID. The sheet is written for clusters managed by cephadm, Reef (18) and newer. Command details change between versions, so check with `COMMAND --help`. Sources: docs.ceph.com (cephadm, RADOS, CephFS, RBD, RGW).
+**How to read the administration sheet.** Each row is *command · what it does · tip or warning*. An orange bar marks a command that changes the cluster, a red one a command that destroys data. `UPPERCASE` = put your own value here:
+
+| Placeholder | Stands for |
+|---|---|
+| `H` | machine (host) |
+| `N` | OSD number |
+| `FS`, `POOL`, `IMG`, `SUB` | file system, pool, image, subvolume |
+| `PGID` | placement group, such as `2.1f` |
+| `USER` | user name without the `client.` prefix |
+| `FSID` | the cluster's unique ID |
+
+The sheet is written for clusters managed by cephadm, Reef (18) and newer. Command details change between versions, so check with `COMMAND --help`. Sources: docs.ceph.com (cephadm, RADOS, CephFS, RBD, RGW).
 
 ![III-E-15 Ceph administration sheet, sections 01–16 and runbooks](ceph_commands.svg)
 
-**Defaults and example names on the posters.** Object size 4 MB · 3 copies (size 3), at least 2 needed to keep working (min_size 2) · erasure coding min_size k+1 · a stopped OSD is taken out after 600 s (`mon_osd_down_out_interval`) · aim for about 100 PGs per OSD. File systems `labfs` / `cephfs` · pool `labpool` · namespace `team1` · Ceph users `client.bb`, `client.csi-cephfs` · Linux user `aa`.
+**Defaults on the posters:**
+
+- The object size is 4 MB.
+- There are 3 copies (size 3), and at least 2 are needed to keep working (min_size 2). For erasure coding, min_size is k+1.
+- A stopped OSD is taken out after 600 s (`mon_osd_down_out_interval`).
+- Aim for about 100 PGs per OSD.
+
+**Example names on the posters:** file systems `labfs` / `cephfs`, pool `labpool`, namespace `team1`, Ceph users `client.bb` and `client.csi-cephfs`, Linux user `aa`.
 
 ## 4. Where each panel is explained
 

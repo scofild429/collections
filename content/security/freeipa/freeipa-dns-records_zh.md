@@ -6,7 +6,9 @@ permalink: infra/ssh_freeipa_and_kubernetes/freeipa_dns_records_zh
 
 [[freeipa-dns-records_en|VI-E-02 English]] · [[security/freeipa/index|VI-E FreeIPA]] · [[identity-and-pki-overview_zh|VI-A-01 身份与 PKI 总览]]
 
-IdM 最依赖的就是 DNS，也就是互联网的电话簿：Kerberos 和证书把身份绑在主机名上，客户端靠 **SRV 记录**（写着“这个服务在那台服务器上”的 DNS 条目）找到服务器。这一篇列出 IdM 需要的每一条记录，演示怎样在我们外部的 PowerDNS 服务器上发布它们（也介绍其他办法），以及怎样检查。用 IdM 集成 DNS 服务器的部署，看第 9 节。一般的名字解析（解析器、区域、`dig`）见 [[dns-and-name-resolution_zh|IV-I-01 DNS 与名称解析]]。
+IdM 最依赖的就是 DNS，也就是互联网的电话簿：Kerberos 和证书把身份绑在主机名上，客户端靠 **SRV 记录**（写着“这个服务在那台服务器上”的 DNS 条目）找到服务器。
+
+这一篇列出 IdM 需要的每一条记录，演示怎样在我们外部的 PowerDNS 服务器上发布它们（也介绍其他办法），以及怎样检查。用 IdM 集成 DNS 服务器的部署，看第 9 节。一般的名字解析（解析器、区域、`dig`）见 [[dns-and-name-resolution_zh|IV-I-01 DNS 与名称解析]]。
 
 我们的域是这样的：区域 `idm.example.com` 在机构的 PowerDNS 服务器 `dns01.example.com` 上；DNS 解析器是 `192.168.1.10` 和 `192.168.1.11`；IdM 服务器 `ipa01/02/03` 的地址分别是 `192.168.1.50/51/52`。
 
@@ -223,7 +225,9 @@ sudo ipa-healthcheck --source ipahealthcheck.ipa.idns --output-type human   # �
 
 这一节适用于由 IdM 运行 DNS 的部署（安装见[[freeipa-server-installation_zh#8.1 集成 DNS|VI-E-03 服务器安装第 8.1 节]]）。区域存在 LDAP 里（`bind-dyndb-ldap`），所以每个改动一复制过去，每台 IdM DNS 服务器就都能看到。IdM 也会自己让 SRV 记录保持最新。
 
-**安装之前**，检查每台上游 DNS 服务器（转发器，forwarder）支不支持 EDNS0；如果要保留 DNSSEC 检查，还要支持 DNSSEC：
+### 9.1 安装之前
+
+检查每台上游 DNS 服务器（转发器，forwarder）支不支持 EDNS0；如果要保留 DNSSEC 检查，还要支持 DNSSEC：
 
 ```bash
 dig @192.168.1.10 . SOA              # status: NOERROR 且有 "ra" 标志
@@ -232,7 +236,7 @@ dig +dnssec @192.168.1.10 . SOA      # DNSSEC：有 "do" 标志，ANSWER 段中�
 
 IdM DNS 服务器默认打开 DNSSEC 检查。如果转发器不支持 DNSSEC（内部解析器常常这样），安装时加 `--no-dnssec-validation`。以后要改，这个设置是 `/etc/named/ipa-options-ext.conf` 里的 `dnssec-validation`；在 Rocky 10 上 `dnssec-enable no;` 已经没有了，但 `dnssec-validation no;` 仍然有效。
 
-**安装之后：**
+### 9.2 安装之后
 
 1. **委派区域。**在父区域 `example.com` 里为 `idm.example.com` 加一条指向 `ipa01.idm.example.com.` 的 NS 记录，再加一条配套的 A 记录（胶水记录，glue）。每台拿到 DNS 角色的 IdM 服务器都要重复一遍；移除一台服务器时，也删掉它的 NS 记录。
 2. **发布时间来源**，让以后的副本和客户端找得到：
@@ -242,7 +246,7 @@ kinit admin
 ipa dnsrecord-add idm.example.com _ntp._udp --srv-rec="0 100 123 ntp1.example.com."
 ```
 
-**日常命令：**
+### 9.3 日常命令
 
 ```bash
 # 区域和记录

@@ -6,7 +6,9 @@ permalink: infra/ssh_freeipa_and_kubernetes/freeipa_client_enrollment_zh
 
 [[freeipa-client-enrollment_en|VI-E-05 English]] · [[security/freeipa/index|VI-E FreeIPA]] · [[identity-and-pki-overview_zh|VI-A-01 身份与 PKI 总览]]
 
-**注册**（enrolment）就是让一台 Linux 机器加入 IdM 域，很像一台笔记本加入公司网络。加入以后，这台机器有了自己的 Kerberos 身份，信任 IdM CA，并且能通过 SSSD 查找 IdM 用户、让他们登录。这一篇讲怎样注册 Rocky Linux 10 机器、Kubernetes 节点和一台个人 Ubuntu 工作站，还讲自动挂载和重新注册。谁可以登录到哪里，由[[freeipa-users-groups-and-policy_zh|VI-E-06 用户、组与访问策略]]里的规则决定；登录时 SSSD 内部发生了什么，见 [[linux-identity-sssd-nss-pam_zh|VI-I-01 Linux 身份：SSSD、NSS 与 PAM]]。
+**注册**（enrolment）就是让一台 Linux 机器加入 IdM 域，很像一台笔记本加入公司网络。加入以后，这台机器有了自己的 Kerberos 身份，信任 IdM CA，并且能通过 SSSD 查找 IdM 用户、让他们登录。
+
+这一篇讲怎样注册 Rocky Linux 10 机器、Kubernetes 节点和一台个人 Ubuntu 工作站，还讲自动挂载和重新注册。谁可以登录到哪里，由[[freeipa-users-groups-and-policy_zh|VI-E-06 用户、组与访问策略]]里的规则决定；登录时 SSSD 内部发生了什么，见 [[linux-identity-sssd-nss-pam_zh|VI-I-01 Linux 身份：SSSD、NSS 与 PAM]]。
 
 ## 1. 注册做了什么
 
@@ -51,7 +53,7 @@ sudo ipa-client-install --unattended --mkhomedir --password='ONE-TIME-PASSWORD' 
 | `--principal=… --password=…` | 用一个有权限的用户的名字和密码注册，而不是用一次性密码 |
 | `--enable-dns-updates` | 客户端自己更新 A/PTR 记录（GSS-TSIG；只适用于集成 DNS） |
 | `--mkhomedir` | 第一次登录时创建主目录（`oddjob-mkhomedir`） |
-| `--server` | 把客户端绑在固定的服务器上，并关掉通过 DNS 找服务器。不要用它，见 [[freeipa-replicas-and-topology_zh#5. 客户端如何得知新服务器\|VI-E-04 原因]] |
+| `--server` | 把客户端绑在固定的服务器上，并关掉通过 DNS 找服务器。不要用它，原因见 [[freeipa-replicas-and-topology_zh#5. 客户端如何得知新服务器\|VI-E-04 副本与拓扑 §5]] |
 | `--ntp-server`、`-N` | 时间设置 |
 | `--force-join` | 覆盖已有的主机条目，重新注册 |
 | `--keytab=/etc/krb5.keytab` | 用已有的主机 keytab 重新注册，不用手动输入任何东西 |

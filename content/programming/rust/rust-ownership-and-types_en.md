@@ -5,7 +5,9 @@ permalink: program/rust_ownership_and_types_en
 
 [[rust-ownership-and-types_zh|V-C-02 中文版]] · [[programming/rust/index|V-C Rust]] · [[programming/index|V Programming]]
 
-Rust is a programming language that checks, before the program ever runs, that memory is used safely. Its key idea is **ownership**: every value has exactly one owner, and the value is cleaned up when its owner goes away. This page answers four questions that confuse most people early on. When does `let b = a` copy a value, and when does it move it? What's a slice? What do `Self`, `self`, `&self` and `&mut self` mean in methods? And why doesn't a struct automatically get the abilities (traits) of its fields? Modules are covered in [[rust-modules-and-visibility_en|V-C-01 Rust Modules, Visibility and Imports]], and trait objects in [[rust-trait-objects_en|V-C-03 Rust Trait Objects]].
+Rust is a programming language that checks, before the program ever runs, that memory is used safely. Its key idea is **ownership**: every value has exactly one owner, and the value is cleaned up when its owner goes away.
+
+This page answers four questions that confuse most people early on. When does `let b = a` copy a value, and when does it move it? What's a slice? What do `Self`, `self`, `&self` and `&mut self` mean in methods? And why doesn't a struct automatically get the abilities (traits) of its fields? Modules are covered in [[rust-modules-and-visibility_en|V-C-01 Rust Modules, Visibility and Imports]], and trait objects in [[rust-trait-objects_en|V-C-03 Rust Trait Objects]].
 
 ## 1. Copy: copying versus moving
 

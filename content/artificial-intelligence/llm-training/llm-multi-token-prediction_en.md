@@ -5,7 +5,9 @@ permalink: ai/llm_training/llm_multi_token_prediction_en
 
 [[llm-multi-token-prediction_zh|I-B-05 中文版]] · [[artificial-intelligence/llm-training/index|I-B LLM training]] · [[llm-training-overview_en|I-B-01 LLM Training Overview]]
 
-A language model is normally trained to guess only the next token. **Multi-token prediction** (MTP) trains it to guess the next few tokens as well. This page first separates MTP from a similar-sounding speed trick, speculative decoding. It then describes an untested research idea: putting MTP and a "how good is this situation" estimate (a value head) on top of one shared model, and how that idea would have to be tested. Sharing one model between a policy and a critic in general is covered in [[rl-policy-gradient-and-actor-critic_en#6. Shared or separate networks|I-A-04 Policy Gradient and Actor-Critic]].
+A language model is normally trained to guess only the next token. **Multi-token prediction** (MTP) trains it to guess the next few tokens as well.
+
+This page first separates MTP from a similar-sounding speed trick, speculative decoding. It then describes an untested research idea: putting MTP and a "how good is this situation" estimate (a value head) on top of one shared model, and how that idea would have to be tested. Sharing one model between a policy and a critic in general is covered in [[rl-policy-gradient-and-actor-critic_en#6. Shared or separate networks|I-A-04 Policy Gradient and Actor-Critic]].
 
 ## 1. MTP versus speculative decoding
 

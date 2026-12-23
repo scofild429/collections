@@ -6,7 +6,9 @@ permalink: network/dns_and_name_resolution_zh
 
 [[dns-and-name-resolution_en|IV-I-01 English]] · [[networking/dns/index|IV-I DNS]] · [[network-overview_zh|IV-A-01 网络总览]]
 
-人用的是 `google.com` 这样的名字；网络用的是 `198.51.100.80` 这样的数字。**名称解析**（name resolution）把前者变成后者，**DNS** 就是互联网上干这件事的电话簿。这一篇讲名称解析在整个通信过程中处在什么位置、DNS 做什么，以及 Linux 上的程序怎样把一个名字变成地址：用到 NSS、`/etc/hosts`、`/etc/resolv.conf` 和 systemd-resolved。逐个文件的说明、Ubuntu 的默认设置，以及怎样永久修改 DNS 服务器，见 Linux 手册中的 [[ubuntu-dns-resolver-configuration_zh|IV-I-02 Ubuntu 的 DNS 解析配置]]。IdM/FreeIPA 域需要的 DNS 记录见 [[freeipa-dns-records_zh|VI-E-02 FreeIPA DNS 记录]]。
+人用的是 `google.com` 这样的名字；网络用的是 `198.51.100.80` 这样的数字。**名称解析**（name resolution）把前者变成后者，**DNS** 就是互联网上干这件事的电话簿。
+
+这一篇讲名称解析在整个通信过程中处在什么位置、DNS 做什么，以及 Linux 上的程序怎样把一个名字变成地址：用到 NSS、`/etc/hosts`、`/etc/resolv.conf` 和 systemd-resolved。逐个文件的说明、Ubuntu 的默认设置，以及怎样永久修改 DNS 服务器，见 Linux 手册中的 [[ubuntu-dns-resolver-configuration_zh|IV-I-02 Ubuntu 的 DNS 解析配置]]。IdM/FreeIPA 域需要的 DNS 记录见 [[freeipa-dns-records_zh|VI-E-02 FreeIPA DNS 记录]]。
 
 ## 1. 名称解析与路由是两件事
 

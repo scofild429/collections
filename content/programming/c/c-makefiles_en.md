@@ -5,7 +5,9 @@ permalink: notes/linux_handbook/c_makefiles_en
 
 [[c-makefiles_zh|V-A-02 中文版]] · [[programming/c/index|V-A C systems programming]] · [[linux-handbook-overview_en|VII-A-01 Linux Handbook]]
 
-Turning C source code into a program takes several steps, and redoing all of them after every small edit wastes time. `make` remembers how the pieces depend on each other and only redoes the steps whose inputs have changed. The instructions go in a file called a **Makefile**. This page builds the same small C program three ways, from the simplest Makefile to one that finds the source files and tracks header files by itself. The compiler commands themselves are in [[c-gcc-and-libraries_en|V-A-01 GCC and Libraries]].
+Turning C source code into a program takes several steps, and redoing all of them after every small edit wastes time. `make` remembers how the pieces depend on each other and only redoes the steps whose inputs have changed. The instructions go in a file called a **Makefile**.
+
+This page builds the same small C program three ways, from the simplest Makefile to one that finds the source files and tracks header files by itself. The compiler commands themselves are in [[c-gcc-and-libraries_en|V-A-01 GCC and Libraries]].
 
 ## 1. Rules
 

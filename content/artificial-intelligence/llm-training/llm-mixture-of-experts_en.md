@@ -5,7 +5,9 @@ permalink: ai/llm_training/llm_mixture_of_experts_en
 
 [[llm-mixture-of-experts_zh|I-B-04 中文版]] · [[artificial-intelligence/llm-training/index|I-B LLM training]] · [[llm-training-overview_en|I-B-01 LLM Training Overview]]
 
-A normal Transformer block sends every token through the same feed-forward network. A **mixture-of-experts** (MoE) layer replaces that one network with many smaller ones, called **experts**, plus a **router** that sends each token to just a few of them. It's like a hospital reception desk sending each patient to the right specialists. The model can then hold far more knowledge without doing more work per token. This page covers what routing and shared experts do, and two ways to stop some experts getting all the work: an extra balancing penalty (Switch Transformers) and the penalty-free adjustment used in DeepSeek-V3.
+A normal Transformer block sends every token through the same feed-forward network. A **mixture-of-experts** (MoE) layer replaces that one network with many smaller ones, called **experts**, plus a **router** that sends each token to just a few of them. It's like a hospital reception desk sending each patient to the right specialists. The model can then hold far more knowledge without doing more work per token.
+
+This page covers what routing and shared experts do, and two ways to stop some experts getting all the work: an extra balancing penalty (Switch Transformers) and the penalty-free adjustment used in DeepSeek-V3.
 
 ```mermaid
 flowchart LR

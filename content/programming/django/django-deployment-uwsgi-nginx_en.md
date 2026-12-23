@@ -5,7 +5,9 @@ permalink: notes/linux_handbook/django_deployment_uwsgi_nginx_en
 
 [[django-deployment-uwsgi-nginx_zh|V-E-01 中文版]] · [[programming/django/index|V-E Django deployment]] · [[linux-handbook-overview_en|VII-A-01 Linux Handbook]]
 
-Django is a Python framework for building websites. Its built-in test server is fine on your own computer, but not for a real, public site. This page sets up a Django project properly on Ubuntu. **Nginx**, a fast web server, sends files that never change (images, CSS) straight from disk. Everything else it passes to **uWSGI**, which runs the Django code in several worker processes. **systemd**, the service manager in Ubuntu, keeps uWSGI running. Adding HTTPS afterwards is covered in [[linux-tls-certificates-in-practice_en#1. Public site: Let's Encrypt with Certbot|VI-B-02 TLS Certificates §1]]. Reference: [uWSGI Django + Nginx tutorial](https://uwsgi-docs.readthedocs.io/en/latest/tutorials/Django_and_nginx.html).
+Django is a Python framework for building websites. Its built-in test server is fine on your own computer, but not for a real, public site.
+
+This page sets up a Django project properly on Ubuntu. **Nginx**, a fast web server, sends files that never change (images, CSS) straight from disk. Everything else it passes to **uWSGI**, which runs the Django code in several worker processes. **systemd**, the service manager in Ubuntu, keeps uWSGI running. Adding HTTPS afterwards is covered in [[linux-tls-certificates-in-practice_en#1. Public site: Let's Encrypt with Certbot|VI-B-02 TLS Certificates §1]]. Reference: [uWSGI Django + Nginx tutorial](https://uwsgi-docs.readthedocs.io/en/latest/tutorials/Django_and_nginx.html).
 
 ## 1. Architecture
 

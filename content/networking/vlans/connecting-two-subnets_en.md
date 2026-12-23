@@ -1,15 +1,17 @@
 ---
-title: "IV-G-04 Linking Two Subnets"
+title: "IV-E-03 Linking Two Subnets"
 permalink: vlan/connecting_two_subnets_en
 ---
 
-[[connecting-two-subnets_zh|IV-G-04 中文版]] · [[networking/vlans/index|IV-G VLANs]]
+[[connecting-two-subnets_zh|IV-E-03 中文版]] · [[networking/vlans/index|IV-E VLANs]]
 
-You have two computers in different IP subnets and want them to talk. Before choosing how, find out one thing: are they on the same local network underneath (the same **Layer 2 segment**, usually the same VLAN)? That single fact decides which fixes can work. This page shows how to test it, lists every way to connect two subnets, and compares the two that are left when a firewall blocks the route through the router. Where this was applied is in [[vlan3032-case-report_en#5.1 Diagnosis, steps 1 and 2|IV-G-02 the VLAN 3032 case report]]; how VLANs split one switch into several is in [[vlan-tagging-and-switch-ports_en|IV-G-03 VLAN Tagging and Switch Ports]].
+You have two computers in different IP subnets and want them to talk. Before choosing how, find out one thing: are they on the same local network underneath (the same **Layer 2 segment**, usually the same VLAN)? That single fact decides which fixes can work.
+
+This page shows how to test it, lists every way to connect two subnets, and compares the two that are left when a firewall blocks the route through the router. Where this was applied is in [[vlan3032-case-report_en#5.1 Diagnosis, steps 1 and 2|IV-E-06 the VLAN 3032 case report]]; how VLANs split one switch into several is in [[vlan-tagging-and-switch-ports_en|IV-E-02 VLAN Tagging and Switch Ports]].
 
 ## 1. Why check Layer 2 first
 
-A computer only sends packets *directly* to addresses it believes are **on-link**, meaning inside one of its own subnets. Everything else goes to its **gateway** (see [[multi-homed-route-selection_en#2. Longest prefix match|IV-C-02 longest prefix match]]). Two different IP subnets *can* share one local network (one VLAN). Then simple fixes on the computers alone will work. If they're in different VLANs, only a router can connect them.
+A computer only sends packets *directly* to addresses it believes are **on-link**, meaning inside one of its own subnets. Everything else goes to its **gateway** (see [[multi-homed-route-selection_en#2. Longest prefix match|IV-C-06 longest prefix match]]). Two different IP subnets *can* share one local network (one VLAN). Then simple fixes on the computers alone will work. If they're in different VLANs, only a router can connect them.
 
 "Same physical switch" does **not** mean "same local network". VLANs split one switch into several independent switches.
 
@@ -50,7 +52,7 @@ All the options considered in the VLAN 3032 case (network C → network A, where
 | Firewall/ACL rule | The network team allows C → A on the ports needed | ✅ Fine, but needs the network team |
 | **Join network A's VLAN** | node01 gets a VLAN 3032 connection and an IP in `10.107.32.x` | ✅ **Chosen** |
 
-The last two are compared in [[#4. Route through the gateway or join the VLAN|IV-G-04 section 4]]. How the chosen option is set up is in [[netplan-vlan-interface_en|IV-G-05 Netplan VLAN Interface]].
+The last two are compared in [[#4. Route through the gateway or join the VLAN|IV-E-03 section 4]]. How the chosen option is set up is in [[netplan-vlan-interface_en|IV-E-04 Netplan VLAN Interface]].
 
 ## 4. Route through the gateway or join the VLAN
 
@@ -70,5 +72,5 @@ The last two are compared in [[#4. Route through the gateway or join the VLAN|IV
 **Whichever option you choose, don't forget:**
 
 - **Firewalls:** iptables, nftables, firewalld and ufw on the computers, and any firewall or ACL on routers in between.
-- **Reverse-path filtering:** strict `rp_filter` silently drops packets that come back a different way on computers with several network connections. See [[multi-homed-route-selection_en#6. Reverse-path filtering|IV-C-02 Route Selection, section 6]].
+- **Reverse-path filtering:** strict `rp_filter` silently drops packets that come back a different way on computers with several network connections. See [[multi-homed-route-selection_en#6. Reverse-path filtering|IV-C-06 Route Selection, section 6]].
 - **Kubernetes networking (CNI):** if the machines are in different subnets, the CNI plug-in may need to know. For example, Calico wraps traffic in IP-in-IP or VXLAN in `CrossSubnet` mode.

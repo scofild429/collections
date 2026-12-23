@@ -1,12 +1,14 @@
 ---
-title: "III-B-01 Docker 镜像"
+title: "III-B-02 Docker 镜像"
 unlisted: true
 permalink: notes/kubernetes_and_docker/docker_images_and_dockerfiles_zh
 ---
 
-[[docker-images-and-dockerfiles_en|III-B-01 English]] · [[infrastructure/docker/index|III-B Docker]] · [[kubernetes-and-docker-overview_zh|III-C-01 Kubernetes 与 Docker 总览]]
+[[docker-images-and-dockerfiles_en|III-B-02 English]] · [[infrastructure/docker/index|III-B Docker]] · [[kubernetes-and-docker-overview_zh|III-C-01 Kubernetes 与 Docker 总览]]
 
-**镜像**（image）是容器启动时用的冻结模板，就像一张菜谱卡片加上所有的食材。**Dockerfile** 是一个文本文件，里面写着构建镜像的指令。这一篇讲 Docker 怎样得出一个镜像的完整名字，怎样构建、命名和上传（推送）镜像，主要的 Dockerfile 指令做什么，以及为什么分几个阶段构建有好处。Docker 的安装和日常容器命令见 [[docker-engine-setup-and-usage_zh|III-B-02 Docker Engine 安装与使用]]；Kubernetes 如何拉取镜像见 [[k8s-pod-lifecycle-and-probes_zh#4. 镜像拉取策略|III-C-06 Pod 生命周期 §4]]。
+**镜像**（image）是容器启动时用的冻结模板，就像一张菜谱卡片加上所有的食材。**Dockerfile** 是一个文本文件，里面写着构建镜像的指令。
+
+这一篇讲 Docker 怎样得出一个镜像的完整名字，怎样构建、命名和上传（推送）镜像，主要的 Dockerfile 指令做什么，以及为什么分几个阶段构建有好处。Docker 的安装和日常容器命令见 [[docker-engine-setup-and-usage_zh|III-B-01 Docker Engine 安装与使用]]；Kubernetes 如何拉取镜像见 [[k8s-pod-lifecycle-and-probes_zh#4. 镜像拉取策略|III-C-06 Pod 生命周期 §4]]。
 
 ## 1. 镜像名
 
@@ -48,7 +50,7 @@ flowchart LR
 | `CMD ["echo", "Hello World"]` | Exec 形式：不经过 shell，直接运行程序 |
 | `ENTRYPOINT ["executable"]` | 设定总是会运行的程序；`docker run` 后面多写的词通常替换 `CMD` 的参数 |
 
-`docker run -p 80:5000 my-app:dev` 把机器上的 80 端口接到容器里的 5000 端口，有没有 `EXPOSE` 都一样。里面的应用必须监听容器网络能访问到的地址，通常是 `0.0.0.0`（所有地址）。（发布的端口会绕过 UFW，见 [[linux-firewall-ufw-and-firewalld_zh#4. Docker 会绕过 UFW|IV-H-02 防火墙 §4]]。）
+`docker run -p 80:5000 my-app:dev` 把机器上的 80 端口接到容器里的 5000 端口，有没有 `EXPOSE` 都一样。里面的应用必须监听容器网络能访问到的地址，通常是 `0.0.0.0`（所有地址）。（发布的端口会绕过 UFW，见 [[linux-firewall-ufw-and-firewalld_zh#4. Docker 会绕过 UFW|IV-F-02 防火墙 §4]]。）
 
 ## 4. CMD 与 ENTRYPOINT
 
@@ -66,4 +68,4 @@ flowchart LR
 
 ## 6. 微服务的取舍
 
-**微服务**（microservices）把一个大应用拆成许多小服务，常常一个容器一个服务。这样每一部分都能按自己的方式扩容、更新和编写，每份代码也保持小巧。但拆开并不会自动把故障隔离开：一个服务坏了，依赖它的服务也可能接连坏掉。而且小服务多了，要管的网络流量更多，要盯着出问题的地方更多，日常要运维的东西也更多。
+**微服务**（microservices）把一个大应用拆成许多小服务，常常一个容器一个服务。这样每一部分都能按自己的方式扩容、更新和编写，每份代码也保持小巧。但拆开并不会自动把故障隔离开：一个服务坏了，依赖它的服务也可能接连坏掉。而且小服务多了，要管的网络流量更多，要监视的故障点更多，日常要运维的东西也更多。

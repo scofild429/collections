@@ -1,12 +1,14 @@
 ---
-title: "IV-D-02 NAT 与 PAT"
+title: "IV-H-02 NAT 与 PAT"
 unlisted: true
 permalink: network/nat_and_pat_zh
 ---
 
-[[nat-and-pat_en|IV-D-02 English]] · [[networking/internet-access/index|IV-D 互联网接入]] · [[network-overview_zh|IV-A-01 网络总览]]
+[[nat-and-pat_en|IV-H-02 English]] · [[networking/internet-access/index|IV-H 互联网接入]] · [[network-overview_zh|IV-A-01 网络总览]]
 
-你家里的设备用的是私有地址，互联网没法把流量送到这些地址。所以你的路由器在出去时把它们换成自己的公网地址，回来时再换回去。这就是 **NAT**。它像一间只有一个对外电话号码的办公室：前台知道每个来电该转到哪张桌子。这一篇讲私有 IPv4 设备怎样通过 NAT 和 PAT 上网、回复怎样找回正确的设备、为什么从外面进来的连接需要额外设置，以及 CGNAT 是什么。私有地址的定义见[[ipv4-addresses_zh#3. 私有地址|IV-B-01 IPv4 地址第 3 节]]；为什么 NAT 不是防火墙，见[[firewalls-and-dmz_zh#3. NAT 不是访问控制|IV-H-01 防火墙第 3 节]]；包离开你的网络之后会怎样，见 [[internet-routing-isps-as-and-bgp_zh|IV-D-03 互联网路由]]。
+你家里的设备用的是私有地址，互联网没法把流量送到这些地址。所以你的路由器在出去时把它们换成自己的公网地址，回来时再换回去。这就是 **NAT**。它像一间只有一个对外电话号码的办公室：前台知道每个来电该转到哪张桌子。
+
+这一篇讲私有 IPv4 设备怎样通过 NAT 和 PAT 上网、回复怎样找回正确的设备、为什么从外面进来的连接需要额外设置，以及 CGNAT 是什么。私有地址的定义见[[ipv4-addresses_zh#3. 私有地址|IV-B-01 IPv4 地址第 3 节]]；为什么 NAT 不是防火墙，见[[firewalls-and-dmz_zh#3. NAT 不是访问控制|IV-F-01 防火墙第 3 节]]；包离开你的网络之后会怎样，见 [[internet-routing-isps-as-and-bgp_zh|IV-H-03 互联网路由]]。
 
 例子用的是：电脑 `192.168.1.100`，家用路由器的公网地址 `203.0.113.27`，服务器 `198.51.100.80`（后两个是文档专用的示例地址）。
 
@@ -71,7 +73,7 @@ sequenceDiagram
 
 ## 5. 入站连接与端口转发
 
-当外面的机器主动发起一个新连接时，表里还没有记录，所以路由器不知道它是给哪台设备的。这通常需要 **端口转发**（port forwarding，一条固定规则，比如“443 端口上的一切都转给这台机器”），再加上允许这些流量的防火墙规则，见[[firewalls-and-dmz_zh#3. NAT 不是访问控制|IV-H-01 防火墙第 3 节]]。
+当外面的机器主动发起一个新连接时，表里还没有记录，所以路由器不知道它是给哪台设备的。这通常需要 **端口转发**（port forwarding，一条固定规则，比如“443 端口上的一切都转给这台机器”），再加上允许这些流量的防火墙规则，见[[firewalls-and-dmz_zh#3. NAT 不是访问控制|IV-F-01 防火墙第 3 节]]。
 
 ## 6. CGNAT：运营商侧的 NAT
 

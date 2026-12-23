@@ -6,7 +6,9 @@ permalink: ceph/cephfs_mounting_and_permissions_zh
 
 [[cephfs-mounting-and-permissions_en|III-E-11 English]] · [[infrastructure/ceph/index|III-E Ceph]] · [[ceph-overview_zh|III-E-01 Ceph 总览]]
 
-**CephFS** 是 Ceph 的共享文件系统：很多台电脑可以同时使用同样的文件夹。**挂载**（mount）把一个 CephFS 文件夹接到 Linux 机器上的一个文件夹上，让它用起来和普通文件夹一样。之后由两个独立的层决定谁能进来。Ceph 用户（带着它的 CephX 权限，叫 **caps**）决定一台机器 *到底能不能* 挂载某个路径。然后普通的 Linux 属主决定 *谁* 能对每个文件做什么。这一篇讲能挂载什么、两种客户端（内核和 FUSE）、一步步做一次受限挂载、开机自动挂载、通过 NFS 共享，以及挂载之后文件属主的表现。这一篇对应 *Ceph at a glance* 第 2 页（`ceph_structure.pdf`）的面板 ⑨、⑩ 和 ⑮（客户端部分），以及 *Ceph Overview* 海报的第 09 B 节。通过 Kubernetes 挂载见 [[ceph-csi-on-kubernetes_zh|III-E-14 Kubernetes 上的 Ceph CSI]]。
+**CephFS** 是 Ceph 的共享文件系统：很多台电脑可以同时使用同样的文件夹。**挂载**（mount）把一个 CephFS 文件夹接到 Linux 机器上的一个文件夹上，让它用起来和普通文件夹一样。之后由两个独立的层决定谁能进来。Ceph 用户（带着它的 CephX 权限，叫 **caps**）决定一台机器 *到底能不能* 挂载某个路径。然后普通的 Linux 属主决定 *谁* 能对每个文件做什么。
+
+这一篇讲能挂载什么、两种客户端（内核和 FUSE）、一步步做一次受限挂载、开机自动挂载、通过 NFS 共享，以及挂载之后文件属主的表现。这一篇对应 *Ceph at a glance* 第 2 页（`ceph_structure.pdf`）的面板 ⑨、⑩ 和 ⑮（客户端部分），以及 *Ceph Overview* 海报的第 09 B 节。通过 Kubernetes 挂载见 [[ceph-csi-on-kubernetes_zh|III-E-14 Kubernetes 上的 Ceph CSI]]。
 
 ![III-E-08 Ceph Overview 海报第 09 节（英文）：Linux 客户端、命令行与 CephFS 挂载](ceph_storage.svg)
 

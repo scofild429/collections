@@ -6,7 +6,9 @@ permalink: ai/llm_training/llm_tensor_cores_and_mixed_precision_zh
 
 [[llm-tensor-cores-and-mixed-precision_en|I-B-07 English]] · [[artificial-intelligence/llm-training/index|I-B LLM 训练]] · [[llm-training-overview_zh|I-B-01 LLM 训练总览]]
 
-训练一个模型和运行它（推理）时，大部分计算都是 **矩阵乘法**：把很大的数字表格相乘。在 NVIDIA GPU 上，这些乘法跑在一种叫 **Tensor Core** 的专用单元上，它用位数更少（精度更低）的数来换取更快的速度。这一篇讲一条 Tensor Core 指令到底算了什么，以及用更精确的 FP32 格式把结果加起来，能解决什么、不能解决什么。注意力是怎么围绕这些乘法切成小块的，见 [[llm-flashattention-and-online-softmax_zh|I-B-06 FlashAttention 与在线 softmax]]。
+训练一个模型和运行它（推理）时，大部分计算都是 **矩阵乘法**：把很大的数字表格相乘。在 NVIDIA GPU 上，这些乘法跑在一种叫 **Tensor Core** 的专用单元上，它用位数更少（精度更低）的数来换取更快的速度。
+
+这一篇讲一条 Tensor Core 指令到底算了什么，以及用更精确的 FP32 格式把结果加起来，能解决什么、不能解决什么。注意力是怎么围绕这些乘法切成小块的，见 [[llm-flashattention-and-online-softmax_zh|I-B-06 FlashAttention 与在线 softmax]]。
 
 ## 1. Tensor Core 指令计算什么
 

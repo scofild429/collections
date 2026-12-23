@@ -6,7 +6,9 @@ permalink: ai/llm_training/llm_training_overview_zh
 
 [[llm-training-overview_en|I-B-01 English]] · [[artificial-intelligence/llm-training/index|I-B LLM 训练]]
 
-**大语言模型**（large language model，LLM）写文字的方式，是一遍又一遍地猜下一小段文字（下一个 **token**）应该是什么。这组笔记讲它怎样把文字变成这个猜测，怎样让海量的计算变快，以及之后怎样用打分或人的偏好来改进模型。这一篇跟着一个 token 走完整个模型，比较主训练之后用的各种方法，并建议一个阅读顺序。从奖励中学习（强化学习）的背景知识见 [[artificial-intelligence/reinforcement-learning/index|I-A 强化学习]]。
+**大语言模型**（large language model，LLM）写文字的方式，是一遍又一遍地猜下一小段文字（下一个 **token**）应该是什么。
+
+这组笔记讲它怎样把文字变成这个猜测，怎样让海量的计算变快，以及之后怎样用打分或人的偏好来改进模型。这一篇跟着一个 token 走完整个模型，比较主训练之后用的各种方法，并建议一个阅读顺序。从奖励中学习（强化学习）的背景知识见 [[artificial-intelligence/reinforcement-learning/index|I-A 强化学习]]。
 
 ## 1. 从文本到预测的路径
 
@@ -43,8 +45,20 @@ flowchart LR
 
 ### 2.1 同策略蒸馏（待研究的主题）
 
-这是我还想深入研究的主题。思路是：让学生模型先写出一些回答的开头，然后训练它去贴近教师模型在这些地方接下来会写的内容，或者教师给每个 token 的概率。这样教师给出的建议，正好针对学生自己真正会走到的那些情形。一个完整的方法必须确定几件事：学生的文字怎么采样，两个模型之间的差别从哪个方向来衡量，按 token 还是按整个回答加权，能以什么方式使用教师模型，以及采样对训练的影响是估算出来还是直接忽略。本节并没有描述某个具体的已发表方法，也不是测试过的训练方案。
+这是我还想深入研究的主题。思路是：让学生模型先写出一些回答的开头，然后训练它去贴近教师模型在这些地方接下来会写的内容，或者教师给每个 token 的概率。这样教师给出的建议，正好针对学生自己真正会走到的那些情形。
+
+一个完整的方法必须确定几件事：
+
+- 学生的文字怎么采样；
+- 两个模型之间的差别从哪个方向来衡量；
+- 按 token 还是按整个回答加权；
+- 能以什么方式使用教师模型；
+- 采样对训练的影响是估算出来，还是直接忽略。
+
+本节并没有描述某个具体的已发表方法，也不是测试过的训练方案。
 
 ## 3. 阅读顺序
 
-讲模型怎么搭起来的笔记，按第 1 节表格的顺序读；Tensor Core 那篇什么时候读都行。后训练方法部分先读 [[rl-policy-gradient-and-actor-critic_zh|I-A-04 策略梯度与 Actor-Critic]]，再读 PPO，然后是 GRPO（PPO 的一个变体），最后是 DPO：它把整个从奖励中学习的循环，换成了一个更简单的偏好损失。
+第 1 节的表格按 token 在模型里经过的路径排列。读笔记时，按编号的顺序读就好。从 [[llm-tokenizers-and-embeddings_zh|I-B-02 LLM 的分词器与词元嵌入]] 到 [[llm-multi-token-prediction_zh|I-B-05 多 token 预测]]，讲的是模型的结构。[[llm-flashattention-and-online-softmax_zh|I-B-06 FlashAttention]] 和 [[llm-tensor-cores-and-mixed-precision_zh|I-B-07 Tensor Core]] 讲的是 GPU 怎样让它运行得更快，这两篇什么时候读都可以。
+
+后训练方法部分先读 [[rl-policy-gradient-and-actor-critic_zh|I-A-04 策略梯度与 Actor-Critic]]，再读 PPO，然后是 GRPO（PPO 的一个变体），最后是 DPO：它把整个从奖励中学习的循环，换成了一个更简单的偏好损失。

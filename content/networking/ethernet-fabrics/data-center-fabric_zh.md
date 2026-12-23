@@ -6,7 +6,9 @@ permalink: infra/rdma_and_roce/data_center_fabric_zh
 
 [[data-center-fabric_en|IV-K-02 English]] · [[networking/ethernet-fabrics/index|IV-K 以太网交换网络]] · [[rdma-roce-overview_zh|IV-L-01 RDMA 与 RoCE 总览]]
 
-这一篇把视野从一台交换机拉远到一个大型计算集群的整张网络。它讲 AI 和超级计算（HPC）集群怎样用 **Leaf-Spine Fabric** 把许多服务器连在一起，**ECMP** 怎样把流量分散到许多条路上，以及网络堵车（**拥塞**，congestion）从哪里来：上行容量不够（超额订阅）、个别路径负担过重（热点），以及许多发送端同时冲向一个接收端（Incast）。单台交换机怎样给包排队，见 [[ethernet-switch-internals_zh|IV-K-01 Ethernet 交换机内部]]；网络怎样应对拥塞，见 [[roce-congestion-control_zh|IV-L-05 RoCE 拥塞控制]]。站点网络的其余部分（地址、VLAN、网关和防火墙）怎样规划，见[[site-network-design_zh|IV-E-01 站点网络设计]]。
+这一篇把视野从一台交换机拉远到一个大型计算集群的整张网络。它讲 AI 和超级计算（HPC）集群怎样用 **Leaf-Spine Fabric** 把许多服务器连在一起，**ECMP** 怎样把流量分散到许多条路上，以及网络堵车（**拥塞**，congestion）从哪里来：上行容量不够（超额订阅）、个别路径负担过重（热点），以及许多发送端同时冲向一个接收端（Incast）。
+
+单台交换机怎样给包排队，见 [[ethernet-switch-internals_zh|IV-K-01 Ethernet 交换机内部]]；网络怎样应对拥塞，见 [[roce-congestion-control_zh|IV-L-05 RoCE 拥塞控制]]。站点网络的其余部分（地址、VLAN、网关和防火墙）怎样规划，见[[site-network-design_zh|IV-G-01 站点网络设计]]。
 
 ## 1. 南北向与东西向流量
 

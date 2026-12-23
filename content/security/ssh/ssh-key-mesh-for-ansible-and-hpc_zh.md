@@ -6,11 +6,15 @@ permalink: infra/ssh_freeipa_and_kubernetes/ssh_key_mesh_for_ansible_and_hpc_zh
 
 [[ssh-key-mesh-for-ansible-and-hpc_en|VI-D-03 English]] · [[security/ssh/index|VI-D SSH]] · [[identity-and-pki-overview_zh|VI-A-01 身份与 PKI 总览]]
 
-一个小型计算集群通常需要两种 SSH 信任。Ansible 控制机（运行配置脚本的那台机器）以管理员身份登录每个节点；一个共用的集群账户则从每个节点登录其他每个节点，MPI 和作业启动器这类程序需要这样。这一篇规划这些密钥，统计最后有多少个密钥对，并演示怎样安全地建立初始信任。整个过程都不关闭“这真是那台服务器吗？”的检查（主机密钥检查）。最后给出一个测试过、可以放心反复运行（**幂等**，idempotent）的 Ansible playbook。SSH 本身的机制（主机密钥、用户密钥、`known_hosts`、`authorized_keys`）见 [[ssh-host-and-user-keys_zh|VI-D-01 SSH：主机密钥、用户密钥与 SSH 证书]]；为单台机器手工设置密钥登录，见[[linux-ssh-client-and-server_zh#1. 密钥与免密登录|VI-D-02 SSH 客户端与服务器第 1 节]]。
+一个小型计算集群通常需要两种 SSH 信任。Ansible 控制机（运行配置脚本的那台机器）以管理员身份登录每个节点；一个共用的集群账户则从每个节点登录其他每个节点，MPI 和作业启动器这类程序需要这样。
+
+这一篇规划这些密钥，统计最后有多少个密钥对，并演示怎样安全地建立初始信任。整个过程都不关闭“这真是那台服务器吗？”的检查（主机密钥检查）。最后给出一个测试过、可以放心反复运行（**幂等**，idempotent）的 Ansible playbook。
+
+SSH 本身的机制（主机密钥、用户密钥、`known_hosts`、`authorized_keys`）见 [[ssh-host-and-user-keys_zh|VI-D-01 SSH：主机密钥、用户密钥与 SSH 证书]]；为单台机器手工设置密钥登录，见[[linux-ssh-client-and-server_zh#1. 密钥与免密登录|VI-D-02 SSH 客户端与服务器第 1 节]]。
 
 在 FreeIPA 域里，这些大多已经就绪：已加入域的机器从 IdM 获取彼此的主机密钥，IdM 用户可以用 Kerberos 票据登录（见 [[ssh-host-and-user-keys_zh#8. FreeIPA 域中的 SSH|VI-D-01 FreeIPA 域中的 SSH]]）。下面的网状信任适用于不由 IdM 管理的集群或本地服务账户。
 
-![VI-A-03 海报面板 ⑦（密钥架构）和面板 ⑧（Ansible 各阶段）（英文）](cryptography_ssh_workflow_a3.svg)
+![VI-A-03 海报面板 ④（密钥架构）和面板 ⑤（Ansible 各阶段）（英文）](cryptography_ssh_workflow_a3.svg)
 
 ## 1. 三种相互独立的密钥角色
 

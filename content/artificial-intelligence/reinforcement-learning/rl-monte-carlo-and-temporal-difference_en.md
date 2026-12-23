@@ -5,7 +5,9 @@ permalink: ai/reinforcement_learning/rl_monte_carlo_and_temporal_difference_en
 
 [[rl-monte-carlo-and-temporal-difference_zh|I-A-03 中文版]] · [[artificial-intelligence/reinforcement-learning/index|I-A Reinforcement learning]]
 
-Usually you don't know exactly how the world works, so you can't just calculate the values. **Model-free** methods learn them from experience instead. **Monte Carlo** (MC) plays each episode to the end and learns from the total reward it actually got. **Temporal-difference** (TD) learning doesn't wait: after each step, it updates its guess using its own guess for the next state (**bootstrapping**). This page covers both, shows how each update comes from a Bellman equation, and goes on to the family of methods for action values, from Sarsa to Q-learning and deep Q-learning (DQN). The Bellman equations these methods approximate are in [[rl-mdp-and-bellman-equations_en#4. Bellman expectation equations|I-A-01 Bellman expectation equations]].
+Usually you don't know exactly how the world works, so you can't just calculate the values. **Model-free** methods learn them from experience instead. **Monte Carlo** (MC) plays each episode to the end and learns from the total reward it actually got. **Temporal-difference** (TD) learning doesn't wait: after each step, it updates its guess using its own guess for the next state (**bootstrapping**).
+
+This page covers both, shows how each update comes from a Bellman equation, and goes on to the family of methods for action values, from Sarsa to Q-learning and deep Q-learning (DQN). The Bellman equations these methods approximate are in [[rl-mdp-and-bellman-equations_en#4. Bellman expectation equations|I-A-01 Bellman expectation equations]].
 
 ## 1. Monte Carlo estimation
 

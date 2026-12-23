@@ -6,7 +6,9 @@ permalink: ceph/ceph_cluster_operations_zh
 
 [[ceph-cluster-operations_en|III-E-17 English]] · [[infrastructure/ceph/index|III-E Ceph]] · [[ceph-overview_zh|III-E-01 Ceph 总览]]
 
-这一篇是一份命令参考，用来日复一日地照看一个 Ceph 集群；这个集群用 **cephadm**（Ceph 自带的安装工具，把每个服务放在容器里运行）安装和管理。内容包括：检查集群健康；每台机器上的 `cephadm` 工具；监视器、管理器和集中设置；机器以及分布在上面的服务；维护开关和升级；监控和速度测试。最后是两份一步步的检查清单（**操作手册**，runbook）。这一篇对应 *Ceph administration* 速查表的第 01–04、15、16 节和四个操作手册中的两个。在速查表上，橙色条表示这条命令会改动集群，红色条表示它会销毁数据（下文写作 **销毁数据**）。占位符的含义见[[ceph-overview_zh#3. 三张海报|III-E-01 总览]]。磁盘、池、PG 和 CRUSH 另有专门的笔记：[[ceph-osd-pool-and-pg-administration_zh|III-E-18 OSD、池与 PG 管理]]。
+这一篇是一份命令参考，用来日复一日地照看一个 Ceph 集群；这个集群用 **cephadm**（Ceph 自带的安装工具，把每个服务放在容器里运行）安装和管理。内容包括：检查集群健康；每台机器上的 `cephadm` 工具；监视器、管理器和集中设置；机器以及分布在上面的服务；维护开关和升级；监控和速度测试。最后是两份一步步的检查清单（**操作手册**，runbook）。
+
+这一篇对应 *Ceph administration* 速查表的第 01–04、15、16 节和四个操作手册中的两个。在速查表上，橙色条表示这条命令会改动集群，红色条表示它会销毁数据（下文写作 **销毁数据**）。占位符的含义见[[ceph-overview_zh#3. 三张海报|III-E-01 总览]]。磁盘、池、PG 和 CRUSH 另有专门的笔记：[[ceph-osd-pool-and-pg-administration_zh|III-E-18 OSD、池与 PG 管理]]。
 
 ![III-E-15 Ceph administration 速查表（英文）：控制平面与第 01–04 节（第 1 页），第 15–16 节与操作手册（第 2 页）](ceph_commands.svg)
 
@@ -69,7 +71,7 @@ permalink: ceph/ceph_cluster_operations_zh
 | `ceph config set WHO OPTION VALUE` | 长久保存一个设置；可以用掩码缩小范围：`osd/class:ssd`、`osd/host:H`。用 `ceph config rm WHO OPTION` 撤销 |
 | `ceph config help OPTION` | 解释一个设置：类型、默认值、能不能在运行时改 |
 | `ceph config log 10` | 改动历史；用 `ceph config reset NUM` 撤销其中一次 |
-| `ceph tell osd.N config set OPTION VALUE` | 对一个正在运行的服务临时改一下；它一重启就没了 |
+| `ceph tell osd.N config set OPTION VALUE` | 对一个正在运行的服务临时改一下；它一重启，这个改动就失效 |
 
 ## 4. 主机与编排服务
 
@@ -93,7 +95,7 @@ permalink: ceph/ceph_cluster_operations_zh
 
 ## 5. 维护标志、恢复与升级
 
-第 15 节：打开开关，干活，再把开关关上。
+第 15 节：打开开关，完成维护，再把开关关上。
 
 | 命令 | 效果 |
 |---|---|

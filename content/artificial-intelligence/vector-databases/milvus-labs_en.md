@@ -85,9 +85,7 @@ docker compose up -d
 
 ## 2. Diagnose a running server
 
-An older check used PyMilvus's older style of calls: `connections.connect("default", host="localhost", port="19530", timeout=5)`, `utility.get_server_version()` and `utility.list_collections()`, and then created a collection with four-number vectors, an `INT64` ID and a `FLOAT_VECTOR` field. Those calls test that you can connect, get the version, list collections and write. None of them on its own tells you that a particular helper service behind Milvus is healthy. The check below uses the newer client style and keeps the connect, list and write tests.
-
-When a request fails, the error doesn't tell you which helper failed. Look at the service addresses, the login, the time limits, the Kubernetes pod events and the server logs. Listing collections isn't a direct test of etcd, and a failed create doesn't prove Kafka is down. The check creates a temporary collection with a unique name and deletes only that one.
+This check tests three things in turn: that you can connect, that you can list the collections and that you can write. It creates a temporary collection with a unique name and deletes only that one.
 
 ```python
 from uuid import uuid4
@@ -117,6 +115,10 @@ if __name__ == "__main__":
 ```
 
 A request can time out even though the server finished it. If creating the collection times out, look up the printed test name before cleaning up; a timeout alone doesn't tell you whether it worked.
+
+When a request fails, the error doesn't tell you which of the helper services behind Milvus failed. Look at the service addresses, the login, the time limits, the Kubernetes pod events and the server logs. Listing collections isn't a direct test of etcd, and a failed create doesn't prove Kafka is down.
+
+You may still meet PyMilvus's older style of calls: `connections.connect("default", host="localhost", port="19530", timeout=5)`, `utility.get_server_version()` and `utility.list_collections()`, followed by creating a collection with four-number vectors, an `INT64` ID and a `FLOAT_VECTOR` field. They run the same tests and also get the server version. None of them on its own tells you that a particular helper service is healthy.
 
 ## 3. Insert and search smoke test
 

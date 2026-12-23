@@ -19,11 +19,11 @@ The examples use the computer `192.168.1.100/24`, the neighbor `192.168.1.20`, t
 | Policy routing | `ip rule show` | Which rules pick which routing table | [[routing-tables-and-route-selection_en#6. Policy routing: ip rule\|IV-C-01 Routing Tables §6]] |
 | Routes | `ip route`, `ip -6 route` | The main IPv4 / IPv6 routing tables, including connected and default routes | [[routing-tables-and-route-selection_en\|IV-C-01 Routing Tables]] |
 | Route decision | `ip route get DEST_IP` | The next hop, connection and sender address Linux picks for one destination | [[routing-tables-and-route-selection_en#7. Route first, then deliver directly or via a gateway\|IV-C-01 Routing Tables §7]] |
-| Neighbors | `ip neigh` | The neighbor table; for IPv4, the ARP entries and their state | [[arp-and-neighbor-table_en#4. Reading the neighbor table\|IV-C-03 ARP §4]] |
+| Neighbors | `ip neigh` | The neighbor table; for IPv4, the ARP entries and their state | [[arp-and-neighbor-table_en#4. Reading the neighbor table\|IV-C-02 ARP §4]] |
 | Name lookup | `getent ahosts NAME`, `dig NAME` | What the system finds (through NSS); what DNS alone says | [[dns-and-name-resolution_en#6. Checking name resolution\|IV-I-01 DNS §6]] |
 | DNS settings | `resolvectl status` | DNS settings for each connection, on systems using systemd-resolved | [[dns-and-name-resolution_en#5. systemd-resolved\|IV-I-01 DNS §5]] |
 | Can I reach it? | `ping -c 3 DEST_IP` | Whether a ping (ICMP Echo) gets a reply | Section 4 |
-| Path | `traceroute DEST_IP`, `tracepath DEST_IP` | A rough list of the routers along the way; `tracepath` also helps find the largest packet size the path allows (path MTU) | [[ip-forwarding-hop-by-hop_en#3. TTL and ICMP Time Exceeded\|IV-C-06 IP Forwarding §3]] |
+| Path | `traceroute DEST_IP`, `tracepath DEST_IP` | A rough list of the routers along the way; `tracepath` also helps find the largest packet size the path allows (path MTU) | [[ip-forwarding-hop-by-hop_en#3. TTL and ICMP Time Exceeded\|IV-C-05 IP Forwarding §3]] |
 | Service | `sudo ss -ltnp` (run on the server) | Which programs are listening on which TCP ports | [[network-building-blocks_en#4. Ports, TCP and UDP\|IV-A-02 Building Blocks §4]] |
 
 MTU (Maximum Transmission Unit) is the largest packet a link can carry. For now it's enough to know that data can't always fit into one packet all the way along the path, whatever its size.
@@ -66,7 +66,7 @@ With the example setup, the important part looks roughly like this; your system 
 
 The first is delivered directly; the second goes `via` the gateway. Give `ip route get` a real IP address, not a name.
 
-Finally, `ip neigh` lists the gateway's MAC and the entry's state; how to read the states is in [[arp-and-neighbor-table_en#4. Reading the neighbor table|IV-C-03 ARP, section 4]].
+Finally, `ip neigh` lists the gateway's MAC and the entry's state; how to read the states is in [[arp-and-neighbor-table_en#4. Reading the neighbor table|IV-C-02 ARP, section 4]].
 
 ## 3. Narrowing down a fault
 
@@ -87,8 +87,8 @@ flowchart TD
 | 7. The service itself | A browser or the program's own client; `sudo ss -ltnp` on the server | Is the service listening on the right port, and does the firewall allow it? |
 
 - If a known IP address works but names don't, check DNS first.
-- If routes and ARP look fine but the program still fails, move on to firewalls, NAT, the route back and whether the service is running; see [[firewalls-and-dmz_en#2. A route is not permission|IV-H-01 Firewalls, section 2]].
-- If a connection never gets an address from DHCP, follow the bottom-up method in [[vlan-interface-dhcp-troubleshooting_en|IV-G-06 Troubleshooting a VLAN Interface That Gets No DHCP Address]]: labelled (tagged) frames, then the DHCP conversation, then a test with a fixed address.
+- If routes and ARP look fine but the program still fails, move on to firewalls, NAT, the route back and whether the service is running; see [[firewalls-and-dmz_en#2. A route is not permission|IV-F-01 Firewalls, section 2]].
+- If a connection never gets an address from DHCP, follow the bottom-up method in [[vlan-interface-dhcp-troubleshooting_en|IV-E-05 Troubleshooting a VLAN Interface That Gets No DHCP Address]]: labelled (tagged) frames, then the DHCP conversation, then a test with a fixed address.
 
 ## 4. Reading the results correctly
 

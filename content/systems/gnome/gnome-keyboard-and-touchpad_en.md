@@ -5,7 +5,7 @@ permalink: notes/linux_handbook/gnome_keyboard_and_touchpad_en
 
 [[gnome-keyboard-and-touchpad_zh|VII-F-01 中文版]] · [[systems/gnome/index|VII-F GNOME desktop]] · [[linux-handbook-overview_en|VII-A-01 Linux Handbook]]
 
-This page covers keyboard and touchpad settings on GNOME with Wayland. It shows how to swap keys such as Caps Lock, Ctrl, Alt and Super (the Windows key), how to stop the keyboard layout from resetting at every login, my shortcuts and the touchpad options. Typing Chinese with Fcitx5 is in [[ubuntu-chinese-language-support_en#2. Chinese input with Fcitx5|VII-F-02 Chinese Language Support §2]]. The older X11 tools that do the same jobs (`setxkbmap`, `xinput`) are in [[linux-legacy-x11-tips_en|VII-F-05 Legacy X11 Tips]].
+This page covers keyboard and touchpad settings on GNOME with Wayland. It shows how to swap keys such as Caps Lock, Ctrl, Alt and Super (the Windows key), how to stop the keyboard layout from resetting at every login, my shortcuts and the touchpad options. Typing Chinese with Fcitx5 is in [[ubuntu-chinese-language-support_en#2. Chinese input with Fcitx5|VII-F-02 Chinese Language Support §2]]. The older X11 tools that do the same jobs (`setxkbmap`, `xinput`) are in [[linux-legacy-x11-tips_en|VII-F-06 Legacy X11 Tips]].
 
 ## 1. Remap modifier keys
 
@@ -35,7 +35,9 @@ gsettings reset org.gnome.desktop.input-sources xkb-options     # back to defaul
 
 **Environment:** Ubuntu · GNOME · Wayland · Fcitx5
 
-**Problem.** I set the keyboard to German (`de`), but every time I logged out and back in, GNOME had switched it back to English (`us`). Changing the setting in AccountsService (where GNOME stores account details) didn't help. Something kept overwriting it during login.
+### 2.1 Symptom
+
+I set the keyboard to German (`de`), but every time I logged out and back in, GNOME had switched it back to English (`us`). Changing the setting in AccountsService (where GNOME stores account details) didn't help. Something kept overwriting it during login.
 
 First, check the current values:
 
@@ -44,7 +46,9 @@ gsettings get org.gnome.desktop.input-sources sources     # GNOME session layout
 localectl status                                          # system / login-screen layout
 ```
 
-**Solution: a system-wide default plus a lock.** GNOME stores its settings in a database called **dconf**. An administrator can set a default there and lock it, and then nothing in your session can change it, including whatever was overwriting it. (The lock fixes the symptom. It doesn't tell you which program was doing the overwriting.)
+### 2.2 Set a system-wide default and lock it
+
+GNOME stores its settings in a database called **dconf**. An administrator can set a default there and lock it, and then nothing in your session can change it, including whatever was overwriting it. (The lock fixes the symptom. It doesn't tell you which program was doing the overwriting.)
 
 ```mermaid
 flowchart LR
@@ -89,7 +93,9 @@ flowchart LR
    gsettings writable org.gnome.desktop.input-sources sources   # expect false = locked
    ```
 
-**Result on this machine:** GNOME keeps the German QWERTZ layout after login, and Fcitx5 handles Pinyin:
+### 2.3 Result and how to undo it
+
+On this machine, GNOME now keeps the German QWERTZ layout after login, and Fcitx5 handles Pinyin:
 
 ```text
 GNOME input source:  German (de, QWERTZ)   ← locked by dconf
@@ -99,7 +105,9 @@ Fcitx5 input methods:
 └── others
 ```
 
-**Side effect:** while the lock is on, you can't add or switch keyboard layouts in GNOME Settings. **To undo:** delete that line from the lock file, run `sudo dconf update` and log in again. See the [GNOME dconf lockdown guide](https://help.gnome.org/system-admin-guide/dconf-lockdown.html).
+**Side effect:** while the lock is on, you can't add or switch keyboard layouts in GNOME Settings.
+
+**To undo:** delete that line from the lock file, run `sudo dconf update` and log in again. See the [GNOME dconf lockdown guide](https://help.gnome.org/system-admin-guide/dconf-lockdown.html).
 
 ## 3. Keyboard shortcuts
 

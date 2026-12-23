@@ -5,7 +5,9 @@ permalink: notes/linux_handbook/linux_dropbox_ignore_with_attr_en
 
 [[linux-dropbox-ignore-with-attr_zh|VII-E-05 中文版]] · [[systems/linux-shell/index|VII-E Linux shell]] · [[linux-handbook-overview_en|VII-A-01 Linux Handbook]]
 
-Some folders, such as `node_modules`, should stay on this computer but have no business in Dropbox. They're huge, and the computer can rebuild them at any time. You can tell Dropbox to leave such a folder alone by sticking a label on it: a Linux **extended attribute** named `com.dropbox.ignored`. This page explains what extended attributes are, the `attr` tools that set them, what Dropbox does when it sees the label, and how this differs from selective sync. inotify, the feature Dropbox uses to notice the label, is covered in [[linux-inotify-watch-limit_en|VII-A-04 inotify: File Watcher Limit]].
+Some folders, such as `node_modules`, should stay on this computer but have no business in Dropbox. They're huge, and the computer can rebuild them at any time. You can tell Dropbox to leave such a folder alone by sticking a label on it: a Linux **extended attribute** named `com.dropbox.ignored`.
+
+This page explains what extended attributes are, the `attr` tools that set them, what Dropbox does when it sees the label, and how this differs from selective sync. inotify, the feature Dropbox uses to notice the label, is covered in [[linux-inotify-watch-limit_en|VII-A-04 inotify: File Watcher Limit]].
 
 ![VII-E-06 Dropbox ignore flag: ① what a file carries, ② how Dropbox learns about the flag, ③ ignore compared with selective sync](dropbox_ignore_flag.svg)
 

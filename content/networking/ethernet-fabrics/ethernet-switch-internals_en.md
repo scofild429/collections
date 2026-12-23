@@ -5,7 +5,9 @@ permalink: infra/rdma_and_roce/ethernet_switch_internals_en
 
 [[ethernet-switch-internals_zh|IV-K-01 中文版]] · [[networking/ethernet-fabrics/index|IV-K Ethernet fabrics]] · [[rdma-roce-overview_en|IV-L-01 RDMA and RoCE Overview]]
 
-This page follows one packet through one data center switch: how the switch reads it and sorts it, where it waits, how the switch's memory is shared out and how the switch decides what to send next. A switch works a lot like a busy post sorting office: read the label, decide the exit and the priority, queue it, then send it when the exit is free. Everything here applies to Ethernet in general; RoCE traffic is used as the example. The mechanisms that deal with traffic jams in these queues (ECN, CNP, DCQCN and PFC) are in [[roce-congestion-control_en|IV-L-05 RoCE Congestion Control]]; how many switches form a network is in [[data-center-fabric_en|IV-K-02 Data Center Fabric]].
+This page follows one packet through one data center switch: how the switch reads it and sorts it, where it waits, how the switch's memory is shared out and how the switch decides what to send next. A switch works a lot like a busy post sorting office: read the label, decide the exit and the priority, queue it, then send it when the exit is free.
+
+Everything here applies to Ethernet in general; RoCE traffic is used as the example. The mechanisms that deal with traffic jams in these queues (ECN, CNP, DCQCN and PFC) are in [[roce-congestion-control_en|IV-L-05 RoCE Congestion Control]]; how many switches form a network is in [[data-center-fabric_en|IV-K-02 Data Center Fabric]].
 
 ## 1. The ASIC and the packet path
 
@@ -50,7 +52,7 @@ A RoCEv2 packet is `Ethernet → IP → UDP → RoCEv2`, so all of these fields 
 | Where does it go? (forwarding lookup) | Destination MAC / IP, routing table, ECMP hash | Next hop, way-out port, what to do with it |
 | How important is it? (QoS classification) | DSCP, PCP, port settings, sorting rules | Internal priority, priority group on the way in, traffic class / queue on the way out |
 
-For example: destination IP → routing table → way out on Port 8; and at the same time DSCP 26 → QoS sorting → RoCE priority → RoCE queue. These describe what depends on what; not every chip does them in the same strict order. How the MAC table behind the Layer 2 lookup is learned is in [[ethernet-switching-and-mac-tables_en|IV-C-04 Ethernet Switching]], and how a routing table picks the longest matching prefix in [[routing-tables-and-route-selection_en#5. Longest prefix match|IV-C-01 Routing Tables, section 5]].
+For example: destination IP → routing table → way out on Port 8; and at the same time DSCP 26 → QoS sorting → RoCE priority → RoCE queue. These describe what depends on what; not every chip does them in the same strict order. How the MAC table behind the Layer 2 lookup is learned is in [[ethernet-switching-and-mac-tables_en|IV-C-03 Ethernet Switching]], and how a routing table picks the longest matching prefix in [[routing-tables-and-route-selection_en#5. Longest prefix match|IV-C-01 Routing Tables, section 5]].
 
 ## 4. The switching fabric
 

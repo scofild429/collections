@@ -5,7 +5,9 @@ permalink: ai/llm_training/llm_grpo_en
 
 [[llm-grpo_zh|I-B-09 中文版]] · [[artificial-intelligence/llm-training/index|I-B LLM training]] · [[llm-training-overview_en|I-B-01 LLM Training Overview]]
 
-**GRPO** (Group Relative Policy Optimization) improves a language model using scores, without training a separate model (a critic) to predict those scores. For each prompt, it lets the model write a group of answers, scores them all, and rates each answer by how it compares with the rest of its group. It's like grading on a curve. This page covers the group-relative **advantage** (how much better than average an answer is), the training goal, and what dropping the critic does and doesn't change. GRPO is a variation on PPO, which is covered in [[llm-rl-fine-tuning-with-ppo_en|I-B-08 RL Fine-Tuning of LLMs with PPO]].
+**GRPO** (Group Relative Policy Optimization) improves a language model using scores, without training a separate model (a critic) to predict those scores. For each prompt, it lets the model write a group of answers, scores them all, and rates each answer by how it compares with the rest of its group. It's like grading on a curve.
+
+This page covers the group-relative **advantage** (how much better than average an answer is), the training goal, and what dropping the critic does and doesn't change. GRPO is a variation on PPO, which is covered in [[llm-rl-fine-tuning-with-ppo_en|I-B-08 RL Fine-Tuning of LLMs with PPO]].
 
 ```mermaid
 flowchart LR

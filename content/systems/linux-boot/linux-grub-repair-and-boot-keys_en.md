@@ -5,7 +5,9 @@ permalink: notes/linux_handbook/linux_grub_repair_and_boot_keys_en
 
 [[linux-grub-repair-and-boot-keys_zh|VII-B-03 中文版]] · [[systems/linux-boot/index|VII-B Boot and recovery]] · [[linux-handbook-overview_en|VII-A-01 Linux Handbook]]
 
-When you switch on a Linux computer, a small program called **GRUB** (the boot loader) runs first and starts Linux. If GRUB breaks, Linux won't start. This page shows three ways back in: start Linux once by hand from the `grub>` prompt, reinstall GRUB from the running system, or repair it from a live USB stick. It also lists the keys that open the boot menu and the firmware settings on common laptops. How to make the live USB stick is in [[linux-disks-and-bootable-usb_en#2. Create a bootable USB stick|VII-B-01 Disks §2]].
+When you switch on a Linux computer, a small program called **GRUB** (the boot loader) runs first and starts Linux. If GRUB breaks, Linux won't start.
+
+This page shows three ways back in: start Linux once by hand from the `grub>` prompt, reinstall GRUB from the running system, or repair it from a live USB stick. It also lists the keys that open the boot menu and the firmware settings on common laptops. How to make the live USB stick is in [[linux-disks-and-bootable-usb_en#2. Create a bootable USB stick|VII-B-01 Disks §2]].
 
 ## 1. Which repair do you need?
 

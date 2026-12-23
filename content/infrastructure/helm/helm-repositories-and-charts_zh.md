@@ -6,7 +6,9 @@ permalink: infra/helm/helm_repositories_and_charts_zh
 
 [[helm-repositories-and-charts_en|III-D-04 English]] · [[infrastructure/helm/index|III-D Helm]] · [[helm-overview_zh|III-D-01 Helm 总览]]
 
-**chart** 是 Helm 安装的软件包，就像应用商店里的一个应用。**仓库**（repository）就是那个商店：发布 chart 和它所有版本的地方。这一篇讲仓库提供什么、chart 里面有什么（用真实的 `jupyterhub` 4.4.3 chart 举例）、怎样把仓库加到 Helm 里，以及在用某个 chart 版本之前怎样找到并查看它。这一篇对应工作流程海报的步骤 ③ 和 ④。这些命令都不会碰 Kubernetes 集群。
+**chart** 是 Helm 安装的软件包，就像应用商店里的一个应用。**仓库**（repository）就是那个商店：发布 chart 和它所有版本的地方。
+
+这一篇讲仓库提供什么、chart 里面有什么（用真实的 `jupyterhub` 4.4.3 chart 举例）、怎样把仓库加到 Helm 里，以及在用某个 chart 版本之前怎样找到并查看它。这一篇对应工作流程海报的步骤 ③ 和 ④。这些命令都不会碰 Kubernetes 集群。
 
 ![III-D-02 Helm 工作流程海报（英文）：步骤 ③ 和 ④，注册仓库并查看版本](helm-workflow-a3.svg)
 

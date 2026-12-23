@@ -8,7 +8,11 @@ permalink: infra/cryptography_and_certificates/pki_and_x509_certificates_en
 
 [[pki-and-x509-certificates_zh|VI-A-04 中文版]] · [[security/pki/index|VI-A Cryptography and PKI]] · [[identity-and-pki-overview_en|VI-A-01 Identity and PKI Overview]]
 
-A signature proves that *some* key signed something ([[cryptography-fundamentals_en|VI-A-02 Cryptography Fundamentals]]). This page answers the next question: **why should anyone believe a public key belongs to a particular server, person or service?** The answer is a **certificate**: a signed card, like an ID card, that says "this key belongs to this name". The page covers who issues them (certificate authorities), what's inside an X.509 certificate, how one is issued from a request (CSR), chains and how they're checked, lists of trusted issuers, cancelling certificates, file formats, and the OpenSSL commands to look at all of it. How a certificate then gets used on a real connection is in [[tls-handshake-and-verification_en|VI-B-01 TLS Handshake and Verification]]; the FreeIPA CA that issues certificates in our environment is in [[freeipa-certificate-authority_en|VI-E-08 FreeIPA Certificate Authority]].
+A signature proves that *some* key signed something ([[cryptography-fundamentals_en|VI-A-02 Cryptography Fundamentals]]).
+
+This page answers the next question: **why should anyone believe a public key belongs to a particular server, person or service?** The answer is a **certificate**: a signed card, like an ID card, that says "this key belongs to this name".
+
+The page covers who issues them (certificate authorities), what's inside an X.509 certificate, how one is issued from a request (CSR), chains and how they're checked, lists of trusted issuers, cancelling certificates, file formats, and the OpenSSL commands to look at all of it. How a certificate then gets used on a real connection is in [[tls-handshake-and-verification_en|VI-B-01 TLS Handshake and Verification]]; the FreeIPA CA that issues certificates in our environment is in [[freeipa-certificate-authority_en|VI-E-08 FreeIPA Certificate Authority]].
 
 ## 1. Why a public key alone is not enough
 
@@ -51,9 +55,9 @@ Remember: **a certificate isn't a signature.** It's a document that *contains* o
 
 ## 3. Issuance, step by step
 
-The diagram below shows every key, message (M) and signature (σ) exactly once. The numbers ① to ⑫ give the order; this section walks through ① to ⑩, and ⑪–⑫ (the TLS handshake) carry on in [[tls-handshake-and-verification_en#2. The TLS 1.3 handshake|VI-B-01 the TLS note]].
+The diagram below shows every key, message (M) and signature (σ) exactly once, in three parts. This section walks through part A, the certificate: steps ① to ⑨ and the client's check, T6. Part B carries on with the TLS handshake, steps T1 to T9 ([[tls-handshake-and-verification_en#2. The TLS 1.3 handshake|VI-B-01 TLS Handshake §2]]). Part C shows an SSH login, steps S1 to S9 ([[ssh-host-and-user-keys_en#2. Session establishment, step by step|VI-D-01 the SSH note]]).
 
-![VI-A-05 PKI in one picture: keys, signatures, CSR, certificates and TLS, steps ① to ⑫](pki_keys_signatures_certificates.svg)
+![VI-A-05 PKI, TLS and SSH in one picture: part A the certificate ①–⑨, part B the TLS 1.3 handshake T1–T9, part C an SSH login S1–S9](pki_keys_signatures_certificates.svg)
 
 | Step | Who | What happens | Lab command |
 |---|---|---|---|
@@ -65,13 +69,14 @@ The diagram below shows every key, message (M) and signature (σ) exactly once. 
 | ⑥ | CA | Checks the CSR signature: **proof that the requester holds** `server.key`, nothing more. The CSR signature isn't copied into the certificate | `openssl req -in server.csr -verify -noout` |
 | ⑦ | CA | **Identity and rules check**: is the requester allowed this name and SAN? A real CA checks the domain or organisation; FreeIPA checks the Kerberos principal; the lab skips it | (policy) |
 | ⑧ | CA | Builds a **new** `TBSCertificate` M₂: serial, dates, issuer = CA subject, AKI = CA SKI, subject and public key copied from the CSR, extensions chosen by the CA | `-CAcreateserial -days -extfile` |
-| ⑨ | CA | Signs M₂ with the CA private key: `server.crt` | `-CA ca.crt -CAkey ca.key` |
-| ⑩ | Client | Checks σ₂ with the CA public key from its trusted list, then the rest of the chain checks (section 5) | `openssl verify -CAfile ca.crt server.crt` |
+| ⑨ | CA | Signs M₂ with the CA private key: `server.crt`, which goes back to the server | `-CA ca.crt -CAkey ca.key` |
+| T6 | Client | Checks the CA's signature on M₂ with the CA public key from its trusted list, then the rest of the chain checks (section 5) | `openssl verify -CAfile ca.crt server.crt` |
 
-Two points the diagram makes clear:
+Three points the diagram makes clear:
 
 - **⑥ proves who holds the key, ⑦ decides the identity.** Anybody can make a valid CSR for any name. Only the CA's check stops them, just as anyone can fill in a passport form but the office checks your birth certificate.
 - **The CA decides what goes in the certificate.** `openssl x509 -req` ignores the extensions requested in the CSR unless you pass `-copy_extensions`; FreeIPA likewise rewrites the subject (section 4).
+- **Two signatures go on, and a TLS client checks two on the way back.** The server signs its request (⑤), then the CA signs the certificate (⑨). In the handshake the client first checks the CA's signature (T6), which gives it a server public key it can trust, and then checks the server's signature with that key (T7). The second one isn't the CSR signature, which the CA already used in ⑥: the server makes a new one in every handshake (T5), with the same private key. SSH has no certificate to check first, so one signature and one check in each direction are enough (S4 and S5 for the server, S7 and S8 for the user).
 
 ### 3.1 Lab: a private CA and one server certificate in OpenSSL
 
@@ -106,7 +111,7 @@ EOF
 openssl x509 -req -in server.csr -CA ca.crt -CAkey ca.key -CAcreateserial \
   -days 365 -sha256 -extfile server.ext -out server.crt
 
-# ⑩ verification against ONLY this root, with purpose and name
+# T6 verification against ONLY this root, with purpose and name
 openssl verify -no-CApath -no-CAstore -CAfile ca.crt \
   -purpose sslserver -verify_hostname ipa.idm.example.com server.crt     # server.crt: OK
 openssl verify -no-CApath -no-CAstore -CAfile ca.crt \
@@ -148,7 +153,7 @@ Leaf / end-entity certificate (CA:FALSE, EKU serverAuth or emailProtection)
    └─ identity (SAN) + holder's public key
 ```
 
-A root usually signs intermediates, and intermediates sign the end certificates (leaves). A private CA such as the FreeIPA root often signs leaves directly. It works like a chain of introductions: you trust the root, the root vouches for the middle, and the middle vouches for the server.
+A root usually signs intermediates, and intermediates sign the end certificates (leaves). A private CA such as the FreeIPA root often signs leaves directly. It works like a chain of introductions: you trust the root, the root vouches for the middle, and the middle vouches for the server. The diagram in section 3 draws this longer chain under T4.
 
 The checking side **builds** a path from the leaf to a trusted root it already has (servers send the leaf and the intermediates; roots come from the local list) and **checks** it (RFC 5280):
 

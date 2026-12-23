@@ -6,7 +6,9 @@ permalink: infra/ansible/ansible_roles_zh
 
 [[ansible-roles_en|III-A-11 English]] · [[infrastructure/ansible/index|III-A Ansible]] · [[ansible-overview_zh|III-A-01 Ansible 总览]]
 
-**角色**（role）是为一项工作准备好的一整包东西，比如“搭一台网站服务器”：任务，加上它们需要的变量、handler、模板和文件。就像一份菜谱可以用在很多顿饭里，一个角色也可以被很多 play 和项目使用。这一篇讲角色的文件夹怎样排布、在 play 里用角色的三种方式、导入（import）和包含（include）有什么不同、一个完整的示例角色，以及使用其他角色的角色。这一篇对应海报面板 O 中关于角色的那一半；把角色打包进集合见 [[ansible-collections_zh|III-A-12 集合]]。
+**角色**（role）是为一项工作准备好的一整包东西，比如“搭一台网站服务器”：任务，加上它们需要的变量、handler、模板和文件。就像一份菜谱可以用在很多顿饭里，一个角色也可以被很多 play 和项目使用。
+
+这一篇讲角色的文件夹怎样排布、在 play 里用角色的三种方式、导入（import）和包含（include）有什么不同、一个完整的示例角色，以及使用其他角色的角色。这一篇对应海报面板 O 中关于角色的那一半；把角色打包进集合见 [[ansible-collections_zh|III-A-12 集合]]。
 
 ![III-A-07 海报面板 O：角色、include 与集合（英文）](ansible_summary_a3_page2.svg)
 

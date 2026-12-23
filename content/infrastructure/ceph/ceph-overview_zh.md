@@ -6,7 +6,9 @@ permalink: ceph/ceph_overview_zh
 
 [[ceph-overview_en|III-E-01 English]] · [[infrastructure/ceph/index|III-E Ceph]]
 
-**Ceph** 把许多普通服务器上的磁盘变成一个大的、会自己修复的存储池。一块磁盘甚至一整台服务器坏了，你的数据也还在，因为 Ceph 在别的机器上存着副本。它底下是一个对象存储，叫 **RADOS**；在它上面，Ceph 提供三种用这些空间的方式：虚拟磁盘（**RBD**）、许多机器可以同时用的共享文件系统（**CephFS**），以及通过网络访问的 S3 式对象存储（**RGW**）。这一篇给出全局图景：三种入口、后台程序（**守护进程**，daemon）以及谁和谁打交道、这个文件夹里的三张海报和它们的读法，以及读其他 Ceph 笔记的顺序。
+**Ceph** 把许多普通服务器上的磁盘变成一个大的、会自己修复的存储池。一块磁盘甚至一整台服务器坏了，你的数据也还在，因为 Ceph 在别的机器上存着副本。它底下是一个对象存储，叫 **RADOS**；在它上面，Ceph 提供三种用这些空间的方式：虚拟磁盘（**RBD**）、许多机器可以同时用的共享文件系统（**CephFS**），以及通过网络访问的 S3 式对象存储（**RGW**）。
+
+这一篇给出全局图景：三种入口、后台程序（**守护进程**，daemon）以及谁和谁打交道、这个文件夹里的三张海报和它们的读法，以及读其他 Ceph 笔记的顺序。
 
 ![III-E-08 Ceph Overview 海报第 01–14 节（英文）：存储基础、架构、访问与 Kubernetes CSI](ceph_storage.svg)
 
@@ -45,13 +47,17 @@ flowchart TD
 
 | 守护进程 | 作用 | 命令 |
 |---|---|---|
-| **MON**（监视器），集群的记录员 | 一组必须意见一致的监视器（**法定人数**，quorum）保管集群的正式地图（OSDMap：池、`pg_num`、副本数、哪些 OSD 是 up/in；CRUSH map：机器、机架、规则；MONMap、FSMap、MGRMap）、集中的设置，以及所有 CephX 密钥和票据。端口 3300 / 6789。**你的数据从不经过它。** | `ceph mon`、`ceph auth`、`ceph config` |
+| **MON**（监视器），集群的记录员 | 保管集群的正式地图、集中的设置，以及所有 CephX 密钥和票据。端口 3300 / 6789 | `ceph mon`、`ceph auth`、`ceph config` |
 | **MGR**（管理器），附加模块 | 编排器、均衡器、PG 自动伸缩、dashboard、监控数字，以及管理 CephFS 子卷的 volumes 模块 | `ceph mgr`、`ceph orch`、`ceph balancer` |
 | **cephadm**，安装守护进程 | 一个 MGR 模块，通过 SSH 登录每台机器，把每个守护进程放在容器里运行；负责安装、重启和升级它们 | `cephadm shell`、`ls`、`logs`、`enter` |
 | **OSD**，每块磁盘一个 | 用 BlueStore 存对象；保存副本、修复、检查 | `ceph osd` |
-| **MDS**（元数据服务器），只用于 CephFS | 关于文件的信息（inode 编号、路径、权限、谁可以缓存什么）；它的日志和记录存在 CephFS 元数据池里；每个文件系统一个活动 MDS 加备用；执行 mds caps 和普通的文件权限。RBD 和 RGW 不用它。 | `ceph fs`、`ceph mds` |
+| **MDS**（元数据服务器），只用于 CephFS | 保管关于文件的信息（inode 编号、路径、权限、谁可以缓存什么）。RBD 和 RGW 不用它 | `ceph fs`、`ceph mds` |
 | **RGW**，S3 和 Swift | 自己什么都不存的网关；要扛更多流量，就在负载均衡器后面多加几个 | `radosgw-admin` |
 | 辅助服务 | NFS、rbd-mirror、崩溃报告、ingress、Prometheus、Grafana、告警 | `ceph orch apply …` |
+
+**关于监视器。** 几个监视器组成一组，必须意见一致（**法定人数**，quorum）。它们保管的地图有 OSDMap（池、`pg_num`、副本数、哪些 OSD 是 up/in）、CRUSH map（机器、机架、规则）、MONMap、FSMap 和 MGRMap。**你的数据从不经过监视器。**
+
+**关于 MDS。** 每个文件系统有一个活动 MDS，另有备用。它的日志和记录存在 CephFS 元数据池里。它负责执行 mds caps 和普通的文件权限。
 
 每台机器都先在一个监视器上登录、拿到地图，然后 **直接** 和 MGR、MDS 或 OSD 打交道；数据从不经过监视器（[[ceph-access-control-and-cephx_zh#4. 谁与哪个守护进程通信|III-E-07 谁与哪个守护进程通信]]）。对象如何找到它的 OSD，见 [[ceph-data-placement_zh|III-E-05 数据放置]]。
 
@@ -59,7 +65,7 @@ flowchart TD
 
 | 海报 | 文件 | 内容 |
 |---|---|---|
-| **Ceph at a glance** | `ceph_structure.svg`（第 1 页）、[[ceph_structure.pdf\|III-E-03 ceph_structure.pdf]]（第 1、2 页） | 第 1 页：面板 ① 数据路径、② CephFS 的三种视图、③ 副本与纠删码、④ 一台主机挂了、⑦ 访问控制。第 2 页：⑤ 后端上的 CephFS、⑥ 故障与恢复、⑧ 命名空间与 PG、⑨ 挂载、⑩ 权限、⑪–⑭ Ceph CSI、⑮ 命令参考 |
+| **Ceph at a glance** | `ceph_structure.svg`（第 1 页）、[[ceph_structure.pdf\|III-E-03 ceph_structure.pdf]]（第 1、2 页） | 第 1 页：面板 ① 数据路径、② CephFS 的三种视图、③ 副本与纠删码、④ 一台主机停机、⑦ 访问控制。第 2 页：⑤ 后端上的 CephFS、⑥ 故障与恢复、⑧ 命名空间与 PG、⑨ 挂载、⑩ 权限、⑪–⑭ Ceph CSI、⑮ 命令参考 |
 | **Ceph Overview** | `ceph_storage.svg`、[[ceph_storage.pdf\|III-E-09 ceph_storage.pdf]] | 第 1 页：第 01–05 节，存储基础与架构。第 2 页：第 06–14 节，访问、CephX 与 Kubernetes CSI |
 | **Ceph administration** | `ceph_commands.svg`、[[ceph_commands.pdf\|III-E-16 ceph_commands.pdf]] | 第 1 页：第 01–08 节，集群核心与数据放置，附状态表。第 2 页：第 09–16 节，存储服务、安全与运维，另有四个操作手册 |
 
@@ -69,11 +75,29 @@ flowchart TD
 
 ![[ceph_structure.pdf|III-E-03 ceph_structure.pdf]]
 
-**怎样读管理速查表。**每一行是 *命令 · 它做什么 · 提示或警告*。`大写` 的部分要换成你自己的值。橙色条标出会改动集群的命令，红色条标出会销毁数据的命令。占位符：`H` 机器（主机）· `N` OSD 编号 · `FS` 文件系统 · `POOL` 池 · `IMG` 镜像 · `SUB` 子卷 · `PGID` 归置组（比如 `2.1f`）· `USER` 不带 `client.` 前缀的用户名 · `FSID` 集群独一无二的 ID。速查表针对 cephadm 管理的集群，适用于 Reef（18）及更新的版本。命令细节在各版本之间会变，所以用 `COMMAND --help` 查一下。来源：docs.ceph.com（cephadm、RADOS、CephFS、RBD、RGW）。
+**怎样读管理速查表。**每一行是 *命令 · 它做什么 · 提示或警告*。橙色条标出会改动集群的命令，红色条标出会销毁数据的命令。`大写` 的部分要换成你自己的值：
+
+| 占位符 | 代表 |
+|---|---|
+| `H` | 机器（主机） |
+| `N` | OSD 编号 |
+| `FS`、`POOL`、`IMG`、`SUB` | 文件系统、池、镜像、子卷 |
+| `PGID` | 归置组，比如 `2.1f` |
+| `USER` | 不带 `client.` 前缀的用户名 |
+| `FSID` | 集群独一无二的 ID |
+
+速查表针对 cephadm 管理的集群，适用于 Reef（18）及更新的版本。命令细节在各版本之间会变，所以用 `COMMAND --help` 查一下。来源：docs.ceph.com（cephadm、RADOS、CephFS、RBD、RGW）。
 
 ![III-E-15 Ceph administration 速查表（英文）：第 01–16 节与操作手册](ceph_commands.svg)
 
-**海报上的默认值和示例名字。**对象大小 4 MB · 3 份副本（size 3），至少要 2 份才能继续工作（min_size 2）· 纠删码 min_size k+1 · 一个停掉的 OSD 在 600 秒后被移出（`mon_osd_down_out_interval`）· 目标是每个 OSD 大约 100 个 PG。文件系统 `labfs` / `cephfs` · 池 `labpool` · 命名空间 `team1` · Ceph 用户 `client.bb`、`client.csi-cephfs` · Linux 用户 `aa`。
+**海报上的默认值：**
+
+- 对象大小是 4 MB。
+- 每份数据有 3 份副本（size 3），至少要有 2 份才能继续工作（min_size 2）。使用纠删码时，min_size 是 k+1。
+- 停掉的 OSD 会在 600 秒后被移出（`mon_osd_down_out_interval`）。
+- 目标是每个 OSD 大约 100 个 PG。
+
+**海报上的示例名字：**文件系统 `labfs` / `cephfs`，池 `labpool`，命名空间 `team1`，Ceph 用户 `client.bb` 和 `client.csi-cephfs`，Linux 用户 `aa`。
 
 ## 4. 各面板在哪里讲解
 

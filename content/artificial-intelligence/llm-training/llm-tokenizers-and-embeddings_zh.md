@@ -6,7 +6,9 @@ permalink: ai/llm_training/llm_tokenizers_and_embeddings_zh
 
 [[llm-tokenizers-and-embeddings_en|I-B-02 English]] · [[artificial-intelligence/llm-training/index|I-B LLM 训练]] · [[llm-training-overview_zh|I-B-01 LLM 训练总览]]
 
-语言模型其实从来没有看到过文字。首先，**分词器**（tokenizer）把文字切成小块（token），再把每一块换成一个 ID 编号。编号来自分词器认识的小块清单，这个清单叫 **词表**（vocabulary）。然后，**嵌入表**（embedding table）把每个 ID 换成一串模型能拿来计算的数字（一个 **向量**）。这一篇讲五件事：BPE 分词器怎么训练；词表变大或变小有什么不同；数据从文字到模型，一路上是什么形状；嵌入表本身什么时候参与训练；嵌入的宽度和模型其余部分、和计算开销有什么关系。每个 token 在文字里的位置是另外加进去的，见 [[llm-position-encoding-rope-and-yarn_zh|I-B-03 位置编码：RoPE 与 YaRN]]。
+语言模型其实从来没有看到过文字。首先，**分词器**（tokenizer）把文字切成小块（token），再把每一块换成一个 ID 编号。编号来自分词器认识的小块清单，这个清单叫 **词表**（vocabulary）。然后，**嵌入表**（embedding table）把每个 ID 换成一串模型能拿来计算的数字（一个 **向量**）。
+
+这一篇讲五件事：BPE 分词器怎么训练；词表变大或变小有什么不同；数据从文字到模型，一路上是什么形状；嵌入表本身什么时候参与训练；嵌入的宽度和模型其余部分、和计算开销有什么关系。每个 token 在文字里的位置是另外加进去的，见 [[llm-position-encoding-rope-and-yarn_zh|I-B-03 位置编码：RoPE 与 YaRN]]。
 
 ```mermaid
 flowchart LR

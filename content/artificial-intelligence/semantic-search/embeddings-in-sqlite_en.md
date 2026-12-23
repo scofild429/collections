@@ -5,7 +5,9 @@ permalink: ai/ai_engineering/embeddings_in_sqlite_en
 
 [[embeddings-in-sqlite_zh|I-D-04 中文版]] · [[artificial-intelligence/semantic-search/index|I-D Semantic search]] · [[ai-engineering-overview_en|I-C-01 AI Engineering Overview]]
 
-You don't need a special database to keep embeddings. **SQLite**, a small database that lives in a single file, can store each vector as raw bytes (a **blob**). The catch: your program has to turn vectors into bytes and back the same way every time (**serialization**), and it has to do the searching itself. This page walks through an example that turns text into vectors with OpenAI's service and stores them. It explains why the saved output from that run is garbled, and shows a way to store vectors that reads back correctly. Cosine similarity is explained in [[embeddings-and-semantic-similarity_en#2. Cosine similarity|I-D-01 Embeddings and Semantic Similarity]].
+You don't need a special database to keep embeddings. **SQLite**, a small database that lives in a single file, can store each vector as raw bytes (a **blob**). The catch: your program has to turn vectors into bytes and back the same way every time (**serialization**), and it has to do the searching itself.
+
+This page walks through an example that turns text into vectors with OpenAI's service and stores them. It explains why the saved output from that run is garbled, and shows a way to store vectors that reads back correctly. Cosine similarity is explained in [[embeddings-and-semantic-similarity_en#2. Cosine similarity|I-D-01 Embeddings and Semantic Similarity]].
 
 ## 1. Vectorization and persistence workflow
 

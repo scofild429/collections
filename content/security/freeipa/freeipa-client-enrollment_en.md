@@ -7,7 +7,9 @@ permalink: infra/ssh_freeipa_and_kubernetes/freeipa_client_enrollment_en
 
 [[freeipa-client-enrollment_zh|VI-E-05 中文版]] · [[security/freeipa/index|VI-E FreeIPA]] · [[identity-and-pki-overview_en|VI-A-01 Identity and PKI Overview]]
 
-**Enrolment** means joining a Linux machine to the IdM domain, much like a laptop joining a company network. After joining, the machine has its own Kerberos identity, trusts the IdM CA, and can look up and log in IdM users through SSSD. This page joins Rocky Linux 10 machines, the Kubernetes nodes and a personal Ubuntu workstation, and covers automatic mounts and joining again. Who may log in where is decided by the rules in [[freeipa-users-groups-and-policy_en|VI-E-06 Users, Groups and Access Policy]]; what happens inside SSSD at login is explained in [[linux-identity-sssd-nss-pam_en|VI-I-01 Linux Identity: SSSD, NSS and PAM]].
+**Enrolment** means joining a Linux machine to the IdM domain, much like a laptop joining a company network. After joining, the machine has its own Kerberos identity, trusts the IdM CA, and can look up and log in IdM users through SSSD.
+
+This page joins Rocky Linux 10 machines, the Kubernetes nodes and a personal Ubuntu workstation, and covers automatic mounts and joining again. Who may log in where is decided by the rules in [[freeipa-users-groups-and-policy_en|VI-E-06 Users, Groups and Access Policy]]; what happens inside SSSD at login is explained in [[linux-identity-sssd-nss-pam_en|VI-I-01 Linux Identity: SSSD, NSS and PAM]].
 
 ## 1. What enrolment does
 
@@ -52,7 +54,7 @@ sudo ipa-client-install --unattended --mkhomedir --password='ONE-TIME-PASSWORD' 
 | `--principal=… --password=…` | Join using an allowed user's name and password instead of a one-time password |
 | `--enable-dns-updates` | The client updates its own A/PTR records (GSS-TSIG; built-in DNS only) |
 | `--mkhomedir` | Create home folders at first login (`oddjob-mkhomedir`) |
-| `--server` | Ties the client to fixed servers and switches off finding them through DNS: avoid ([[freeipa-replicas-and-topology_en#5. How clients learn about a new server\|VI-E-04 why]]) |
+| `--server` | Ties the client to fixed servers and switches off finding them through DNS: avoid it; see [[freeipa-replicas-and-topology_en#5. How clients learn about a new server\|VI-E-04 Replicas §5]] |
 | `--ntp-server`, `-N` | Time settings |
 | `--force-join` | Join again over an existing host entry |
 | `--keytab=/etc/krb5.keytab` | Join again without typing anything, using the existing host keytab |

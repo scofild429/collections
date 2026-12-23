@@ -6,7 +6,9 @@ permalink: notes/kubernetes_and_docker/k8s_milvus_on_kind_with_helm_zh
 
 [[k8s-milvus-on-kind-with-helm_en|I-E-03 English]] · [[artificial-intelligence/vector-databases/index|I-E 向量数据库]] · [[kubernetes-and-docker-overview_zh|III-C-01 Kubernetes 与 Docker 总览]]
 
-这一篇是一个从头到尾的完整示例。**kind**（“Kubernetes in Docker”）在一台机器上运行一个小型 Kubernetes 集群，办法是把每个 Docker 容器假装成一台单独的电脑。你会创建一个有好几个“节点”的这种集群，然后用 Kubernetes 的软件包安装工具 **Helm** 把 Milvus 向量数据库装进去。安装之前，你会把软件包固定在一个确切的版本，并先读一遍它的设置。Helm 本身（chart、release、values）的讲解见 [[helm-overview_zh|III-D-01 Helm 笔记]]。这个软件包创建的存储申请（PVC）见 [[k8s-volumes-and-persistent-storage_zh|III-C-13 卷与持久存储]]。使用装好的服务器的 Python 示例见 [[milvus-labs_zh|I-E-01 Milvus 实验]]。
+这一篇是一个从头到尾的完整示例。**kind**（“Kubernetes in Docker”）在一台机器上运行一个小型 Kubernetes 集群，办法是把每个 Docker 容器假装成一台单独的电脑。你会创建一个有好几个“节点”的这种集群，然后用 Kubernetes 的软件包安装工具 **Helm** 把 Milvus 向量数据库装进去。安装之前，你会把软件包固定在一个确切的版本，并先读一遍它的设置。
+
+Helm 本身（chart、release、values）的讲解见 [[helm-overview_zh|III-D-01 Helm 笔记]]。这个软件包创建的存储申请（PVC）见 [[k8s-volumes-and-persistent-storage_zh|III-C-13 卷与持久存储]]。使用装好的服务器的 Python 示例见 [[milvus-labs_zh|I-E-01 Milvus 实验]]。
 
 ```mermaid
 flowchart LR
@@ -77,7 +79,7 @@ kind create cluster --config cluster.yaml
 
 ## 2. 检查并固定 Helm chart 版本
 
-Milvus 依赖什么、它的 chart 接受哪些设置，每个 chart 版本都可能不一样。这个实验的早期版本装的是当时最新的 chart 版本，并改了这些设置：`cluster.enabled=true`、`etcd.replicaCount=3`、`pulsar.enabled=false`、`pulsarv3.enabled=false`、`kafka.enabled=true`、`kafka.replicaCount=3` 和 `minio.mode=distributed`，也就是打开 Kafka、关掉两种 Pulsar。不要不检查就把这些设置照搬到别的版本。现在的文档用 Woodpecker 作为默认的 **消息队列**（message queue，Milvus 各部分之间传消息用的服务），而且 Milvus 并不总是需要 Kafka。请按所选版本的 [Milvus Helm 安装指南](https://milvus.io/docs/install_cluster-helm.md) 操作。
+Milvus 依赖什么、它的 chart 接受哪些设置，每个 chart 版本都可能不一样。所以先选定一个版本，读懂它的设置，然后一直用这个版本。请按所选版本的 [Milvus Helm 安装指南](https://milvus.io/docs/install_cluster-helm.md) 操作。
 
 ```bash
 helm repo add milvus https://zilliztech.github.io/milvus-helm/
@@ -89,7 +91,9 @@ helm search repo milvus/milvus --versions
 helm show values milvus/milvus --version "$CHART_VERSION" > milvus-values.yaml
 ```
 
-安装之前，把 `milvus-values.yaml` 从头到尾读一遍。看看集群模式、它要多少 CPU 和内存、数据是否保存在磁盘上、etcd 运行几份、对象存储和消息队列。如果选 Kafka，要查清楚你这个 chart 版本用的确切设置，以及 Milvus 针对这个队列的设置。较新的 chart 可能会悄悄忽略旧的 `kafka.replicaCount` 设置。
+安装之前，把 `milvus-values.yaml` 从头到尾读一遍。看看集群模式、它要多少 CPU 和内存、数据是否保存在磁盘上、etcd 运行几份、对象存储和消息队列。**消息队列**（message queue）是 Milvus 各部分之间传消息用的服务。现在的文档默认使用 Woodpecker，所以 Milvus 并不总是需要 Kafka。如果选 Kafka，要查清楚你这个 chart 版本用的确切设置，以及 Milvus 针对这个队列的设置。较新的 chart 可能会悄悄忽略旧的 `kafka.replicaCount` 设置。
+
+这个实验的早期版本打开了 Kafka，关掉了两种 Pulsar，用的是这些设置：`cluster.enabled=true`、`etcd.replicaCount=3`、`pulsar.enabled=false`、`pulsarv3.enabled=false`、`kafka.enabled=true`、`kafka.replicaCount=3` 和 `minio.mode=distributed`。把它们用到别的 chart 版本之前，一定要先检查。
 
 ## 3. 渲染并安装
 

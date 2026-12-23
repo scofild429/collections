@@ -76,9 +76,19 @@ Zhang San is in developers, and developers is in engineering, so Zhang San belon
 
 | Server | How to follow groups inside groups |
 |---|---|
-| Active Directory | The matching rule `1.2.840.113556.1.4.1941` (LDAP_MATCHING_RULE_IN_CHAIN) makes the server follow the chain all the way down. Searching the groups' branch with `(member:1.2.840.113556.1.4.1941:=<user DN>)` gives all of the user's groups. Searching the user's DN with scope `base` and `(memberOf:1.2.840.113556.1.4.1941:=<group DN>)` tells you whether the user belongs to that group indirectly. These queries are slow in large directories, so keep the results for a while. |
-| Active Directory, the other way | Read the user's `tokenGroups`. The server builds it on request, and only returns it when the user entry is read with scope `base`. It holds the security IDs (SIDs) of all the user's permission groups, including groups inside groups and the primary group, which then have to be turned back into groups. |
+| Active Directory | Ask with the matching rule `1.2.840.113556.1.4.1941`, or read the user's `tokenGroups` |
 | Other servers | The application follows the levels itself, as in the diagram below |
+
+**The matching rule** (LDAP_MATCHING_RULE_IN_CHAIN) makes the server follow the chain all the way down. You can ask it two questions:
+
+| Question | Search from | Filter |
+|---|---|---|
+| Which groups does this user belong to? | The groups' branch | `(member:1.2.840.113556.1.4.1941:=<user DN>)` |
+| Does this user belong to that group? | The user's DN, scope `base` | `(memberOf:1.2.840.113556.1.4.1941:=<group DN>)` |
+
+These queries are slow in large directories, so keep the results for a while.
+
+**`tokenGroups`** is the other way. The server builds it on request, and only returns it when the user entry is read with scope `base`. It holds the security IDs (SIDs) of all the user's permission groups, including groups inside groups and the primary group. Your application then has to turn those SIDs back into groups.
 
 Following groups inside groups in the application:
 
@@ -119,11 +129,16 @@ Use this ID to link the application's own user records to the directory. User na
 
 ## 8. Account status
 
-| Server | How to tell |
+| Server | Disabled or locked when |
 |---|---|
-| Active Directory | A `userAccountControl` value with bit 2 switched on means the account is disabled. Whether it's locked right now is in `msDS-User-Account-Control-Computed`, which the server works out on request. `accountExpires` counts 100-nanosecond steps since 1601; 0 or 9223372036854775807 means the account never expires |
-| OpenLDAP (ppolicy) | A `pwdAccountLockedTime` attribute means the account is locked |
-| 389 DS, FreeIPA | `nsAccountLock: TRUE` means the account is switched off |
+| Active Directory | `userAccountControl` has bit 2 switched on (disabled) |
+| OpenLDAP (ppolicy) | The entry has a `pwdAccountLockedTime` attribute (locked) |
+| 389 DS, FreeIPA | `nsAccountLock: TRUE` (switched off) |
+
+Active Directory has two more attributes to know:
+
+- `msDS-User-Account-Control-Computed` tells you whether the account is locked right now. The server works it out on request.
+- `accountExpires` counts 100-nanosecond steps since 1601. A value of 0 or 9223372036854775807 means the account never expires.
 
 A switched-off or locked account can't Bind, so the login itself needs no extra check. A sync job, though, has to use these attributes to switch off the matching users in the application ([[ldap-app-integration_en#5. Account lifecycle|VI-G-16 App Integration §5]]). The password policies that lock accounts are in [[ldap-security_en#5. Password storage and policy|VI-G-10 Security §5]].
 

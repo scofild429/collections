@@ -6,7 +6,7 @@ permalink: notes/linux_handbook/ubuntu_nvidia_drivers_zh
 
 [[ubuntu-nvidia-drivers_en|VII-C-02 English]] · [[systems/linux-hardware/index|VII-C 硬件驱动]] · [[linux-handbook-overview_zh|VII-A-01 Linux 手册]]
 
-显卡（**GPU**）要先安装好 **驱动**（driver），Linux 才能使用它。驱动是一个小程序，让操作系统能和某一类硬件通信。这一篇讲怎样安装 Ubuntu 推荐的 NVIDIA 驱动、让它通过安全启动，以及检查 GPU 是否正常工作。要在 Docker 容器里用 GPU，见 [[docker-engine-setup-and-usage_zh#4. 容器中的 GPU|III-B-02 Docker §4]]。要查看系统给某个设备选了哪个驱动，见 [[linux-hardware-devices-and-drivers_zh#1. 列出 PCIe 设备及其驱动|VII-C-01 PCIe 设备与驱动 §1]]。
+显卡（**GPU**）要先安装好 **驱动**（driver），Linux 才能使用它。驱动是一个小程序，让操作系统能和某一类硬件通信。这一篇讲怎样安装 Ubuntu 推荐的 NVIDIA 驱动、让它通过安全启动，以及检查 GPU 是否正常工作。要在 Docker 容器里用 GPU，见 [[docker-engine-setup-and-usage_zh#4. 容器中的 GPU|III-B-01 Docker §4]]。要查看系统给某个设备选了哪个驱动，见 [[linux-hardware-devices-and-drivers_zh#1. 列出 PCIe 设备及其驱动|VII-C-01 PCIe 设备与驱动 §1]]。
 
 ## 1. 安装推荐的驱动
 

@@ -6,7 +6,9 @@ permalink: ai/reinforcement_learning/rl_mdp_and_bellman_equations_zh
 
 [[rl-mdp-and-bellman-equations_en|I-A-01 English]] · [[artificial-intelligence/reinforcement-learning/index|I-A 强化学习]]
 
-**强化学习**（reinforcement learning，RL）讲的是通过反复试错来学习。一个 **智能体**（agent，比如机器人、玩游戏的人、一个程序）看看自己所处的情况（**状态**，state），挑一个 **动作**（action），然后得到一个分数（**奖励**，reward）。时间长了，它应该学会哪些动作划算。这一篇介绍基本概念：马尔可夫决策过程（Markov decision process，MDP）、**回报**（return，总奖励）、价值函数，以及后面所有方法要求解或近似的贝尔曼方程（Bellman equation）。它也一步一步地说明每个方程是怎么从定义推出来的。为了好读，公式用可数的状态和动作；如果是连续的，就把求和换成积分。知道世界怎么运作时，怎样求解这些方程见 [[rl-dynamic-programming_zh|I-A-02 动态规划]]；怎样从经验中学出它们见 [[rl-monte-carlo-and-temporal-difference_zh|I-A-03 蒙特卡洛与时序差分学习]]。
+**强化学习**（reinforcement learning，RL）讲的是通过反复试错来学习。一个 **智能体**（agent，比如机器人、玩游戏的人、一个程序）看看自己所处的情况（**状态**，state），挑一个 **动作**（action），然后得到一个分数（**奖励**，reward）。时间长了，它应该学会哪些动作划算。
+
+这一篇介绍基本概念：马尔可夫决策过程（Markov decision process，MDP）、**回报**（return，总奖励）、价值函数，以及后面所有方法要求解或近似的贝尔曼方程（Bellman equation）。它也一步一步地说明每个方程是怎么从定义推出来的。为了好读，公式用可数的状态和动作；如果是连续的，就把求和换成积分。知道世界怎么运作时，怎样求解这些方程见 [[rl-dynamic-programming_zh|I-A-02 动态规划]]；怎样从经验中学出它们见 [[rl-monte-carlo-and-temporal-difference_zh|I-A-03 蒙特卡洛与时序差分学习]]。
 
 ## 1. 马尔可夫决策过程
 

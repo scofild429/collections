@@ -7,11 +7,15 @@ permalink: infra/ssh_freeipa_and_kubernetes/ssh_key_mesh_for_ansible_and_hpc_en
 
 [[ssh-key-mesh-for-ansible-and-hpc_zh|VI-D-03 中文版]] · [[security/ssh/index|VI-D SSH]] · [[identity-and-pki-overview_en|VI-A-01 Identity and PKI Overview]]
 
-A small computing cluster usually needs two kinds of SSH trust. The Ansible controller (the machine that runs setup scripts) logs in to every node as an administrator, and a shared cluster account logs in from every node to every other node, which programs like MPI and job launchers need. This page plans out those keys, counts how many key pairs you end up with, shows how to set up the first trust safely without ever switching off the "is this really the right server?" check (host-key checking), and gives a tested Ansible playbook that's safe to run again and again (**idempotent**). The SSH mechanics (host keys, user keys, `known_hosts`, `authorized_keys`) are in [[ssh-host-and-user-keys_en|VI-D-01 SSH: Host Keys, User Keys and SSH Certificates]]; setting up key login by hand for a single machine is in [[linux-ssh-client-and-server_en#1. Keys and passwordless login|VI-D-02 SSH Client and Server, section 1]].
+A small computing cluster usually needs two kinds of SSH trust. The Ansible controller (the machine that runs setup scripts) logs in to every node as an administrator, and a shared cluster account logs in from every node to every other node, which programs like MPI and job launchers need.
+
+This page plans out those keys, counts how many key pairs you end up with, shows how to set up the first trust safely without ever switching off the "is this really the right server?" check (host-key checking), and gives a tested Ansible playbook that's safe to run again and again (**idempotent**).
+
+The SSH mechanics (host keys, user keys, `known_hosts`, `authorized_keys`) are in [[ssh-host-and-user-keys_en|VI-D-01 SSH: Host Keys, User Keys and SSH Certificates]]; setting up key login by hand for a single machine is in [[linux-ssh-client-and-server_en#1. Keys and passwordless login|VI-D-02 SSH Client and Server, section 1]].
 
 In a FreeIPA domain much of this comes for free: machines that have joined get each other's host keys from IdM, and IdM users can log in with Kerberos tickets ([[ssh-host-and-user-keys_en#8. SSH in a FreeIPA domain|VI-D-01 SSH in a FreeIPA domain]]). The mesh below is for clusters, or local service accounts, that IdM doesn't manage.
 
-![VI-A-03 Panels ⑦ (key architecture) and ⑧ (Ansible phases) of the poster](cryptography_ssh_workflow_a3.svg)
+![VI-A-03 Panels ④ (key architecture) and ⑤ (Ansible phases) of the poster](cryptography_ssh_workflow_a3.svg)
 
 ## 1. Three independent key roles
 
@@ -71,7 +75,7 @@ U and H only mean **public** keys here. Details that matter:
 
 Ansible's `host_key_checking` is **on by default and must stay on**. Before the playbook can run:
 
-1. **H1–H3 are trusted on the controller.** Get each fingerprint (a short summary of the key) from a **source you can trust** (the install or cloud-init log, the separate management console, or a host key you made in advance and put on the machine yourself), compare it with `ssh-keyscan … | ssh-keygen -lf -`, and only then add it to the controller's `known_hosts`.
+1. **H1–H3 are trusted on the controller.** Get each fingerprint (a short summary of the key) from a **source you can trust**: the install or cloud-init log, the separate management console, or a host key you made in advance and put on the machine yourself. Compare it with `ssh-keyscan … | ssh-keygen -lf -`, and only then add it to the controller's `known_hosts`.
 2. **C is allowed into each node's admin account**, put there when the machine is installed (kickstart, cloud-init `ssh_authorized_keys`) or with a one-time `ssh-copy-id` over a password login whose host key you checked in step 1.
 
 From then on **both sides of every Ansible connection have proved who they are**: the node proved H*i* and the controller proved C. So reading `/etc/ssh/ssh_host_ed25519_key.pub` *through Ansible* is a **trustworthy** way to collect host keys, safer than letting nodes `ssh-keyscan` each other (which anyone in the middle could fake). That's why phase B below collects identities over Ansible.

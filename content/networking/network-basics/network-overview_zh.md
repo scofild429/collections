@@ -6,7 +6,9 @@ permalink: network/network_overview_zh
 
 [[network-overview_en|IV-A-01 English]] · [[networking/network-basics/index|IV-A 网络基础]]
 
-如果你想弄懂电脑之间怎样通信，从你的笔记本到地球另一边的一个网站，就从这里开始。这一页是[[networking/index|IV 网络笔记]]的入口。它说明这些笔记讲什么、共用哪些示例地址、哪篇笔记回答哪个问题。它还从头到尾跟踪一次网站访问，并列出每个概念和缩写，链接到讲解它的笔记。每篇笔记都可以单独读：它只讲自己的主题，其他内容都通过链接给出。
+如果你想弄懂电脑之间怎样通信，从你的笔记本到地球另一边的一个网站，就从这里开始。
+
+这一页是[[networking/index|IV 网络笔记]]的入口。它说明这些笔记讲什么、共用哪些示例地址、哪篇笔记回答哪个问题。它还从头到尾跟踪一次网站访问，并列出每个概念和缩写，链接到讲解它的笔记。每篇笔记都可以单独读：它只讲自己的主题，其他内容都通过链接给出。
 
 ## 1. 范围与示例约定
 
@@ -25,7 +27,7 @@ permalink: network/network_overview_zh
 | 远方的网站服务器（虚构） | `198.51.100.80` |
 | 家里电脑的无线接口 | `wlan0` |
 
-`203.0.113.0/24`、`198.51.100.0/24` 和 `192.0.2.0/24` 是专门留给文档举例用的，所以永远不属于真实的服务器，参见 [RFC 5737](https://www.rfc-editor.org/rfc/rfc5737)。`8.8.8.8` 只代表“互联网上的某个地方”。计算集群的例子用的是 [[site-network-design_zh#2. HPC 与 AI 集群的地址规划|IV-E-01 站点网络设计第 2 节]]里基于私有 `10.0.0.0/8` 的规划。
+`203.0.113.0/24`、`198.51.100.0/24` 和 `192.0.2.0/24` 是专门留给文档举例用的，所以永远不属于真实的服务器，参见 [RFC 5737](https://www.rfc-editor.org/rfc/rfc5737)。`8.8.8.8` 只代表“互联网上的某个地方”。计算集群的例子用的是 [[site-network-design_zh#2. HPC 与 AI 集群的地址规划|IV-G-01 站点网络设计第 2 节]]里基于私有 `10.0.0.0/8` 的规划。
 
 ## 2. 笔记地图与阅读顺序
 
@@ -56,17 +58,17 @@ flowchart LR
 | 3 | [[ipv4-subnetting-and-cidr_zh\|IV-B-02 IPv4 子网划分与 CIDR]] | `192.168.10.25/21` 是什么意思？一个网络的第一个和最后一个地址怎么算？ |
 | 4 | [[ipv4-broadcast_zh\|IV-B-03 IPv4 广播]] | 发给所有人的消息（广播）用来干什么？能传多远？ |
 | 5 | [[routing-tables-and-route-selection_zh\|IV-C-01 路由表与路由选择]] | 电脑怎样读它的路由清单，并挑出一条？ |
-| 6 | [[arp-and-neighbor-table_zh\|IV-C-03 ARP 与邻居表]] | 电脑怎样找到路上下一台设备的硬件地址？ |
-| 7 | [[ethernet-switching-and-mac-tables_zh\|IV-C-04 以太网交换]] | 交换机怎样决定数据从哪个插口发出去？ |
-| 8 | [[packet-delivery_zh\|IV-C-05 本地网络中的数据包交付]] | 路由、ARP 和交换机怎样配合，发出一个包？ |
-| 9 | [[ip-forwarding-hop-by-hop_zh\|IV-C-06 IP 逐跳转发]] | 路由器怎样处理一个包？每一步改变了什么？ |
-| 10 | [[host-network-configuration-and-dhcp_zh\|IV-F-01 主机配置与 DHCP]] | 一台电脑需要哪些设置？DHCP 怎样把它们发下去？ |
-| 11 | [[vlans-and-inter-vlan-routing_zh\|IV-G-01 VLAN 与 VLAN 间路由]] | 怎样把交换机分成几个独立的本地网络？每个网络的网关在哪里？ |
-| 12 | [[firewalls-and-dmz_zh\|IV-H-01 防火墙与 DMZ]] | 哪些流量允许通过？为什么有路由不等于允许通过？ |
-| 13 | [[site-network-design_zh\|IV-E-01 站点网络设计]] | 管理员怎样规划地址和布局？一个站点按什么顺序搭起来？ |
-| 14 | [[public-ip-allocation_zh\|IV-D-01 公网 IP 分配]] | 公网地址从哪里来？ |
-| 15 | [[nat-and-pat_zh\|IV-D-02 NAT 与 PAT]] | 私有地址怎样上互联网？回答怎样找回来？ |
-| 16 | [[internet-routing-isps-as-and-bgp_zh\|IV-D-03 互联网路由：ISP、AS 与 BGP]] | 成千上万个各自管理的网络，怎样连成一个互联网？ |
+| 6 | [[arp-and-neighbor-table_zh\|IV-C-02 ARP 与邻居表]] | 电脑怎样找到路上下一台设备的硬件地址？ |
+| 7 | [[ethernet-switching-and-mac-tables_zh\|IV-C-03 以太网交换]] | 交换机怎样决定数据从哪个插口发出去？ |
+| 8 | [[packet-delivery_zh\|IV-C-04 本地网络中的数据包交付]] | 路由、ARP 和交换机怎样配合，发出一个包？ |
+| 9 | [[ip-forwarding-hop-by-hop_zh\|IV-C-05 IP 逐跳转发]] | 路由器怎样处理一个包？每一步改变了什么？ |
+| 10 | [[host-network-configuration-and-dhcp_zh\|IV-D-01 主机配置与 DHCP]] | 一台电脑需要哪些设置？DHCP 怎样把它们发下去？ |
+| 11 | [[vlans-and-inter-vlan-routing_zh\|IV-E-01 VLAN 与 VLAN 间路由]] | 怎样把交换机分成几个独立的本地网络？每个网络的网关在哪里？ |
+| 12 | [[firewalls-and-dmz_zh\|IV-F-01 防火墙与 DMZ]] | 哪些流量允许通过？为什么有路由不等于允许通过？ |
+| 13 | [[site-network-design_zh\|IV-G-01 站点网络设计]] | 管理员怎样规划地址和布局？一个站点按什么顺序搭起来？ |
+| 14 | [[public-ip-allocation_zh\|IV-H-01 公网 IP 分配]] | 公网地址从哪里来？ |
+| 15 | [[nat-and-pat_zh\|IV-H-02 NAT 与 PAT]] | 私有地址怎样上互联网？回答怎样找回来？ |
+| 16 | [[internet-routing-isps-as-and-bgp_zh\|IV-H-03 互联网路由：ISP、AS 与 BGP]] | 成千上万个各自管理的网络，怎样连成一个互联网？ |
 | 17 | [[dns-and-name-resolution_zh\|IV-I-01 DNS 与名称解析]] | 在 Linux 上，网站那样的名字怎样变成地址？ |
 | 18 | [[linux-network-troubleshooting_zh\|IV-J-01 Linux 网络查看与排障]] | 每一层用哪个命令查？找故障按什么顺序？ |
 
@@ -77,14 +79,14 @@ flowchart LR
 | 如果你想…… | 读 |
 |---|---|
 | 算出一个子网的地址范围和广播地址 | [[ipv4-subnetting-and-cidr_zh#4. 完整计算一个非整字节前缀\|IV-B-02 子网划分的完整计算]] |
-| 弄懂为什么电脑能连上邻居，却上不了互联网 | [[packet-delivery_zh\|IV-C-05 数据包交付]]，然后 [[linux-network-troubleshooting_zh#3. 按顺序缩小故障范围\|IV-J-01 排障第 3 节]] |
-| 知道家用路由器到底做了什么 | [[network-building-blocks_zh#1. 网络由什么组成\|IV-A-02 网络基本组成]]、[[host-network-configuration-and-dhcp_zh\|IV-F-01 DHCP]]、[[nat-and-pat_zh\|IV-D-02 NAT 与 PAT]] |
-| 为集群规划地址和 VLAN | [[site-network-design_zh\|IV-E-01 站点网络设计]]，然后读它链接的笔记 |
+| 弄懂为什么电脑能连上邻居，却上不了互联网 | [[packet-delivery_zh\|IV-C-04 数据包交付]]，然后 [[linux-network-troubleshooting_zh#3. 按顺序缩小故障范围\|IV-J-01 排障第 3 节]] |
+| 知道家用路由器到底做了什么 | [[network-building-blocks_zh#1. 网络由什么组成\|IV-A-02 网络基本组成]]、[[host-network-configuration-and-dhcp_zh\|IV-D-01 DHCP]]、[[nat-and-pat_zh\|IV-H-02 NAT 与 PAT]] |
+| 为集群规划地址和 VLAN | [[site-network-design_zh\|IV-G-01 站点网络设计]]，然后读它链接的笔记 |
 | 查出为什么一个名字变不成地址 | [[dns-and-name-resolution_zh#6. 检查名称解析\|IV-I-01 DNS 第 6 节]] |
 
 其他文件夹里建立在这些笔记之上的笔记：
 
-- [[vlan3032-case-report_zh|IV-G-02 VLAN 3032 案例报告]]：把 VLAN、802.1Q 标签、有几个网络接口时的路由、DHCP 中继和排障，用在一个真实问题上。
+- [[vlan3032-case-report_zh|IV-E-06 VLAN 3032 案例报告]]：把 VLAN、802.1Q 标签、有几个网络接口时的路由、DHCP 中继和排障，用在一个真实问题上。
 - [[ethernet-switch-internals_zh|IV-K-01 Ethernet 交换机内部]]：越过 MAC 表，深入交换机怎样处理、排队和区分流量的轻重缓急（QoS、缓冲区、调度）。
 - [[data-center-fabric_zh|IV-K-02 数据中心 Fabric]]：大型数据中心怎样把交换机连起来（Leaf-Spine），怎样把流量分到几条路上（ECMP），以及为什么会堵车（超额订阅、Incast）。
 - [[rdma-roce-overview_zh|IV-L-01 RDMA 与 RoCE 总览]]：AI 和超级计算集群里电脑之间用的超快网络，建立在这里讲的以太网和 IP 基础之上。
@@ -117,14 +119,14 @@ sequenceDiagram
 
 1. **查名字。**程序（比如你的浏览器）从缓存里取出网站的地址，或者去问 DNS 这本互联网电话簿。这次 DNS 查询本身也和其他流量一样，要通过网络发出去。→ [[dns-and-name-resolution_zh#1. 名称解析与路由是两件事|IV-I-01 DNS 第 1 节]]
 2. **选路。**服务器不在本地网络（`/24`）里，也没有更具体的路由对得上，所以电脑用默认路由：“其他一切都交给网关”。→ [[routing-tables-and-route-selection_zh#3. 默认路由与默认网关|IV-C-01 路由表第 3 节]]
-3. **找路上的下一台设备。**电脑需要网关的硬件地址（它的 **MAC 地址**）。它先查邻居表；如果那里没有，就先用一个 ARP 请求问本地网络（“谁是 `192.168.1.1`？”）。→ [[arp-and-neighbor-table_zh#2. ARP 交换过程|IV-C-03 ARP 第 2 节]]
-4. **走出第一步。**外面的信封（**帧**）写的是网关的 MAC，里面的信（**IP 包**）写的仍然是 `198.51.100.80`。→ [[packet-delivery_zh#3. 远程通信的第一跳|IV-C-05 数据包交付第 3 节]]
-5. **离开家里的网络。**家用路由器把包转发出去，并按它的设置，把私有的发送方地址 `192.168.1.100:50000` 换成它自己的公网地址 `203.0.113.27:62001`。→ [[nat-and-pat_zh#1. 为什么家庭网络常用 NAT|IV-D-02 NAT 与 PAT 第 1 节]]
-6. **穿过互联网。**先是你的网络服务商的路由器，然后是其他各自管理的网络（**AS**）里的路由器，每一台都查一下下一步往哪送。它们沿着事先通过 BGP 学到的路径，一步一步把包送到服务器所在的服务商或数据中心。→ [[ip-forwarding-hop-by-hop_zh#1. 路由器怎样处理一个包|IV-C-06 IP 逐跳转发第 1 节]]、[[internet-routing-isps-as-and-bgp_zh#3. BGP 交换的是可达性信息|IV-D-03 互联网路由第 3 节]]
+3. **找路上的下一台设备。**电脑需要网关的硬件地址（它的 **MAC 地址**）。它先查邻居表；如果那里没有，就先用一个 ARP 请求问本地网络（“谁是 `192.168.1.1`？”）。→ [[arp-and-neighbor-table_zh#2. ARP 交换过程|IV-C-02 ARP 第 2 节]]
+4. **走出第一步。**外面的信封（**帧**）写的是网关的 MAC，里面的信（**IP 包**）写的仍然是 `198.51.100.80`。→ [[packet-delivery_zh#3. 远程通信的第一跳|IV-C-04 数据包交付第 3 节]]
+5. **离开家里的网络。**家用路由器把包转发出去，并按它的设置，把私有的发送方地址 `192.168.1.100:50000` 换成它自己的公网地址 `203.0.113.27:62001`。→ [[nat-and-pat_zh#1. 为什么家庭网络常用 NAT|IV-H-02 NAT 与 PAT 第 1 节]]
+6. **穿过互联网。**先是你的网络服务商的路由器，然后是其他各自管理的网络（**AS**）里的路由器，每一台都查一下下一步往哪送。它们沿着事先通过 BGP 学到的路径，一步一步把包送到服务器所在的服务商或数据中心。→ [[ip-forwarding-hop-by-hop_zh#1. 路由器怎样处理一个包|IV-C-05 IP 逐跳转发第 1 节]]、[[internet-routing-isps-as-and-bgp_zh#3. BGP 交换的是可达性信息|IV-H-03 互联网路由第 3 节]]
 7. **到达服务器。**最后一台路由器把包送进服务器自己的网络；如果那个网络是 IPv4 以太网，就用 ARP 找到服务器的 MAC。服务器的操作系统把数据交给在目的 **端口**（一台机器上某个服务的“房间号”）上等着的程序。→ [[network-building-blocks_zh#4. 端口、TCP 与 UDP|IV-A-02 基本组成第 4 节]]
-8. **把回答送回来。**服务器回复给 `203.0.113.27:62001`。回答穿过互联网到达你家的路由器，路由器查一下它的记录（NAT 表），换回 `192.168.1.100:50000`，交给你的电脑。→ [[nat-and-pat_zh#4. NAT 表与返回流量|IV-D-02 NAT 与 PAT 第 4 节]]
+8. **把回答送回来。**服务器回复给 `203.0.113.27:62001`。回答穿过互联网到达你家的路由器，路由器查一下它的记录（NAT 表），换回 `192.168.1.100:50000`，交给你的电脑。→ [[nat-and-pat_zh#4. NAT 表与返回流量|IV-H-02 NAT 与 PAT 第 4 节]]
 
-真实的一次交流要用很多个包：建立连接、发出请求、送回网页。回答自己找路回来，在互联网上不一定走同一条路，但它必须回到记着 NAT 记录的那台路由器（第 8 步）。即使每条路由都对，请求也还是可能失败：防火墙得放行，服务也得在运行。见 [[firewalls-and-dmz_zh#2. 有路由不等于允许|IV-H-01 防火墙第 2 节]]。
+真实的一次交流要用很多个包：建立连接、发出请求、送回网页。回答自己找路回来，在互联网上不一定走同一条路，但它必须回到记着 NAT 记录的那台路由器（第 8 步）。即使每条路由都对，请求也还是可能失败：防火墙得放行，服务也得在运行。见 [[firewalls-and-dmz_zh#2. 有路由不等于允许|IV-F-01 防火墙第 2 节]]。
 
 ## 4. 概念索引
 
@@ -135,20 +137,20 @@ sequenceDiagram
 | 网络地址 / 前缀 | 一整个 IP 网络的名字；路由清单（包括互联网的）都按它们来组织 | [[ipv4-subnetting-and-cidr_zh#3. 网络地址、主机地址和广播地址\|IV-B-02 子网划分 §3]] |
 | 广播地址 | 一次发给子网里的每一台设备 | [[ipv4-subnetting-and-cidr_zh#5. 更多网络地址与广播地址的例子\|IV-B-02 子网划分 §5]]、[[ipv4-broadcast_zh#2. 二层广播与 IPv4 广播\|IV-B-03 广播 §2]] |
 | 端口 | 挑出一台机器上的某个服务，就像一个房间号 | [[network-building-blocks_zh#4. 端口、TCP 与 UDP\|IV-A-02 基本组成 §4]] |
-| DHCP | 自动发下 IP 地址、前缀、网关和 DNS 设置 | [[host-network-configuration-and-dhcp_zh#3. DHCP：自动领取配置\|IV-F-01 主机配置 §3]] |
-| VLAN | 把交换机分成几个独立的本地网络 | [[vlans-and-inter-vlan-routing_zh#1. VLAN 是什么\|IV-G-01 VLAN §1]] |
+| DHCP | 自动发下 IP 地址、前缀、网关和 DNS 设置 | [[host-network-configuration-and-dhcp_zh#3. DHCP：自动领取配置\|IV-D-01 主机配置 §3]] |
+| VLAN | 把交换机分成几个独立的本地网络 | [[vlans-and-inter-vlan-routing_zh#1. VLAN 是什么\|IV-E-01 VLAN §1]] |
 | DNS / 名称解析 | 回答“这个名字对应哪个地址？” | [[dns-and-name-resolution_zh\|IV-I-01 DNS 与名称解析]] |
 | 路由表 | 回答“从哪个接口出去，下一台设备是谁？” | [[routing-tables-and-route-selection_zh\|IV-C-01 路由表]] |
 | 默认网关 | 没有更具体的路由对得上时用的路由器：出去的那扇门 | [[routing-tables-and-route-selection_zh#3. 默认路由与默认网关\|IV-C-01 路由表 §3]] |
-| ARP | 在本地网络上，为一个 IPv4 地址找到它的硬件（MAC）地址 | [[arp-and-neighbor-table_zh\|IV-C-03 ARP]] |
+| ARP | 在本地网络上，为一个 IPv4 地址找到它的硬件（MAC）地址 | [[arp-and-neighbor-table_zh\|IV-C-02 ARP]] |
 | MAC 地址 | 硬件地址；只在本地网络上有意义 | [[network-building-blocks_zh#2. 分层\|IV-A-02 基本组成 §2]] |
-| 交换机 | 在一个本地网络里按 MAC 地址转发帧 | [[ethernet-switching-and-mac-tables_zh\|IV-C-04 以太网交换]] |
-| 路由器 | 按目的 IP 在网络之间转发包，一次一步 | [[ip-forwarding-hop-by-hop_zh\|IV-C-06 IP 逐跳转发]] |
-| NAT / PAT | 在私有地址和公网地址（及端口）之间互换 | [[nat-and-pat_zh\|IV-D-02 NAT 与 PAT]] |
-| 防火墙 | 决定哪些流量允许通过；和 NAT 是两回事 | [[firewalls-and-dmz_zh\|IV-H-01 防火墙与 DMZ]] |
-| ISP | 你的网络服务商，把你的网络连上互联网 | [[internet-routing-isps-as-and-bgp_zh#1. 数据进入 ISP 后会怎样\|IV-D-03 互联网路由 §1]] |
-| AS / ASN | 互联网上由一个组织管理的一个网络，以及它的编号 | [[internet-routing-isps-as-and-bgp_zh#2. 自治系统与 ASN\|IV-D-03 互联网路由 §2]] |
-| BGP | 这些网络互相告诉对方自己能到达哪些地址；包并不“经过”BGP | [[internet-routing-isps-as-and-bgp_zh#3. BGP 交换的是可达性信息\|IV-D-03 互联网路由 §3]] |
+| 交换机 | 在一个本地网络里按 MAC 地址转发帧 | [[ethernet-switching-and-mac-tables_zh\|IV-C-03 以太网交换]] |
+| 路由器 | 按目的 IP 在网络之间转发包，一次一步 | [[ip-forwarding-hop-by-hop_zh\|IV-C-05 IP 逐跳转发]] |
+| NAT / PAT | 在私有地址和公网地址（及端口）之间互换 | [[nat-and-pat_zh\|IV-H-02 NAT 与 PAT]] |
+| 防火墙 | 决定哪些流量允许通过；和 NAT 是两回事 | [[firewalls-and-dmz_zh\|IV-F-01 防火墙与 DMZ]] |
+| ISP | 你的网络服务商，把你的网络连上互联网 | [[internet-routing-isps-as-and-bgp_zh#1. 数据进入 ISP 后会怎样\|IV-H-03 互联网路由 §1]] |
+| AS / ASN | 互联网上由一个组织管理的一个网络，以及它的编号 | [[internet-routing-isps-as-and-bgp_zh#2. 自治系统与 ASN\|IV-H-03 互联网路由 §2]] |
+| BGP | 这些网络互相告诉对方自己能到达哪些地址；包并不“经过”BGP | [[internet-routing-isps-as-and-bgp_zh#3. BGP 交换的是可达性信息\|IV-H-03 互联网路由 §3]] |
 
 简单来说：
 

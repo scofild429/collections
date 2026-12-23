@@ -26,12 +26,10 @@ These numbers are rough. Real ones depend on the drive, on how many requests are
 
 ## 3. Why NVMe is faster than SATA
 
-It's not just the faster connection:
+It's not just the faster connection. There are two more reasons:
 
-| Reason | Detail |
-|---|---|
-| **Queues** | SATA (with its AHCI rules) has a single line of requests, 32 places long. NVMe allows up to ~64 K lines with up to ~64 K places each, usually one line per processor core. So the cores don't have to wait for each other to hand in requests. |
-| **Simpler rules** | Each request needs less back-and-forth with the drive. See [why NVMe has lower latency](https://nvmexpress.org/faq-items/why-does-nvme-technology-have-lower-latency-than-sata-or-sas/). |
+- **More queues.** SATA (with its AHCI rules) has a single line of requests, 32 places long. NVMe allows up to ~64 K lines with up to ~64 K places each, usually one line per processor core. So the cores don't have to wait for each other to hand in requests.
+- **Simpler rules.** Each request needs less back-and-forth with the drive. See [why NVMe has lower latency](https://nvmexpress.org/faq-items/why-does-nvme-technology-have-lower-latency-than-sata-or-sas/).
 
 The drive copies data straight into memory by itself, without the processor's help (**DMA**, direct memory access). But it's still **block storage**: data is read and written in fixed-size blocks, not one number at a time like RAM. It also still needs a driver and some work from the processor.
 

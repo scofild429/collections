@@ -5,7 +5,9 @@ unlisted: true
 
 [[binary-compatibility-and-abi_en|VII-I-04 English]] · [[systems/cpu-architecture/index|VII-I CPU 架构]] · [[cpu-architecture-overview_zh|VII-I-01 CPU 架构]]
 
-一个程序即使和处理器匹配，也可能运行不起来。Windows x64 的 `.exe` 在 Linux x86-64 上启动不了；一个 Ubuntu 的二进制程序，在 CPU 相同但版本较老的 Rocky Linux 上也可能失败。这一篇讲编译好的程序除了指令集还依赖哪几层，给出“这个程序能在这里运行吗？”的检查清单，比较运行“为其他环境构建的程序”的几种办法，并列出常见的错误信息和最先该查的地方。清单的第一项是 CPU 扩展指令，见 [[cpu-instruction-set-extensions_zh|VII-I-03 CPU 扩展指令]]。
+一个程序即使和处理器匹配，也可能运行不起来。Windows x64 的 `.exe` 在 Linux x86-64 上启动不了；一个 Ubuntu 的二进制程序，在 CPU 相同但版本较老的 Rocky Linux 上也可能失败。
+
+这一篇讲编译好的程序除了指令集还依赖哪几层，给出“这个程序能在这里运行吗？”的检查清单，比较运行“为其他环境构建的程序”的几种办法，并列出常见的错误信息和最先该查的地方。清单的第一项是 CPU 扩展指令，见 [[cpu-instruction-set-extensions_zh|VII-I-03 CPU 扩展指令]]。
 
 ## 1. ABI 是什么
 

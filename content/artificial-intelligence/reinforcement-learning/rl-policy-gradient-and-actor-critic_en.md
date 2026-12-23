@@ -5,7 +5,9 @@ permalink: ai/reinforcement_learning/rl_policy_gradient_and_actor_critic_en
 
 [[rl-policy-gradient-and-actor-critic_zh|I-A-04 中文版]] · [[artificial-intelligence/reinforcement-learning/index|I-A Reinforcement learning]]
 
-The methods so far learn values first and then pick the best-looking action. **Policy-gradient** methods skip that step. The policy $\pi_\theta$ is a function with adjustable numbers $\theta$ (for example a neural network), and they tweak those numbers directly in the direction that raises the expected return. This page covers what exactly is being maximized, the exact gradient and how it follows from the probabilities of whole runs, the REINFORCE method with a baseline, and **actor-critic** methods, which also learn a value estimate to make the updates less noisy. Value functions and the advantage are defined in [[rl-mdp-and-bellman-equations_en#3. Value functions and advantage|I-A-01 value functions and advantage]]. Using these methods to fine-tune language models is covered in [[llm-rl-fine-tuning-with-ppo_en|I-B-08 RL Fine-Tuning of LLMs with PPO]].
+The methods so far learn values first and then pick the best-looking action. **Policy-gradient** methods skip that step. The policy $\pi_\theta$ is a function with adjustable numbers $\theta$ (for example a neural network), and they tweak those numbers directly in the direction that raises the expected return.
+
+This page covers what exactly is being maximized, the exact gradient and how it follows from the probabilities of whole runs, the REINFORCE method with a baseline, and **actor-critic** methods, which also learn a value estimate to make the updates less noisy. Value functions and the advantage are defined in [[rl-mdp-and-bellman-equations_en#3. Value functions and advantage|I-A-01 value functions and advantage]]. Using these methods to fine-tune language models is covered in [[llm-rl-fine-tuning-with-ppo_en|I-B-08 RL Fine-Tuning of LLMs with PPO]].
 
 ## 1. Discounted and average-reward objectives
 

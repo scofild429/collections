@@ -6,7 +6,9 @@ permalink: ai/llm_training/llm_rl_fine_tuning_with_ppo_zh
 
 [[llm-rl-fine-tuning-with-ppo_en|I-B-08 English]] · [[artificial-intelligence/llm-training/index|I-B LLM 训练]] · [[llm-training-overview_zh|I-B-01 LLM 训练总览]]
 
-**强化学习**（reinforcement learning，RL）靠尝试和奖励来教：试一下，拿一个分数，多做拿高分的事。它可以用来改进语言模型。模型写出的每个 token 算一个 **动作**（action），写完的回答得到一个分数（**奖励**，reward）。这一篇先建立这种看问题的方式，然后依次讲：怎样估计哪些 token 起了作用（优势和 GAE）；预测分数的 critic 从什么中学习；方法怎样从基本的策略梯度经过 TRPO 发展到 **PPO**（Proximal Policy Optimization，近端策略优化）；完整的一轮 PPO 怎样进行；最后给出 PPO 损失的 PyTorch 代码。一般的强化学习背景见 [[rl-policy-gradient-and-actor-critic_zh|I-A-04 策略梯度与 Actor-Critic]]；[[llm-grpo_zh|I-B-09 GRPO]] 去掉了 critic，[[llm-dpo_zh|I-B-10 DPO]] 则不用强化学习，直接从偏好对中学习。
+**强化学习**（reinforcement learning，RL）靠尝试和奖励来教：试一下，拿一个分数，多做拿高分的事。它可以用来改进语言模型。模型写出的每个 token 算一个 **动作**（action），写完的回答得到一个分数（**奖励**，reward）。
+
+这一篇先建立这种看问题的方式，然后依次讲：怎样估计哪些 token 起了作用（优势和 GAE）；预测分数的 critic 从什么中学习；方法怎样从基本的策略梯度经过 TRPO 发展到 **PPO**（Proximal Policy Optimization，近端策略优化）；完整的一轮 PPO 怎样进行；最后给出 PPO 损失的 PyTorch 代码。一般的强化学习背景见 [[rl-policy-gradient-and-actor-critic_zh|I-A-04 策略梯度与 Actor-Critic]]；[[llm-grpo_zh|I-B-09 GRPO]] 去掉了 critic，[[llm-dpo_zh|I-B-10 DPO]] 则不用强化学习，直接从偏好对中学习。
 
 ## 1. 把 token 当作动作
 
@@ -25,7 +27,11 @@ J(\theta)=\mathbb E_{\tau\sim\pi_\theta}[R(\tau)],\qquad
 \nabla_\theta\log P_\theta(\tau)=\sum_{t=0}^{T-1}\nabla_\theta\log\pi_\theta(a_t\mid s_t).
 $$
 
-$J(\theta)$ 是平均奖励，也就是要尽量增大的那个量。这里 $T$ 是这条轨迹里的动作个数，不是可选动作的个数。取对数再求梯度时，和 $\theta$ 无关的项都掉了，所以只剩下策略自己的概率。因此只要奖励本身和 $\theta$ 无关，就有 $\nabla_\theta\mathbb E[R(\tau)]=\mathbb E[R(\tau)\nabla_\theta\log P_\theta(\tau)]$；每一步的推导见 [[rl-policy-gradient-and-actor-critic_zh#3.1 从目标函数到估计量|I-A-04 推导]]。如果奖励中有一部分直接依赖 $\theta$，它的导数得单独处理。对语言模型的回答来说，回答总会结束，所以折扣 $\gamma=1$（不打折扣）很常见，但不是规定。
+$J(\theta)$ 是平均奖励，也就是要尽量增大的那个量。这里 $T$ 是这条轨迹里的动作个数，不是可选动作的个数。
+
+取对数再求梯度时，和 $\theta$ 无关的项都消失了，所以只剩下策略自己的概率。因此只要奖励本身和 $\theta$ 无关，就有 $\nabla_\theta\mathbb E[R(\tau)]=\mathbb E[R(\tau)\nabla_\theta\log P_\theta(\tau)]$；每一步的推导见 [[rl-policy-gradient-and-actor-critic_zh#3.1 从目标函数到估计量|I-A-04 推导]]。
+
+如果奖励中有一部分直接依赖 $\theta$，它的导数得单独处理。对语言模型的回答来说，回答总会结束，所以折扣 $\gamma=1$（不打折扣）很常见，但不是规定。
 
 ## 2. 优势估计与 GAE
 

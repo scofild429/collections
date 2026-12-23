@@ -5,7 +5,9 @@ permalink: infra/ansible/ansible_modules_en
 
 [[ansible-modules_zh|III-A-05 中文版]] · [[infrastructure/ansible/index|III-A Ansible]] · [[ansible-overview_en|III-A-01 Ansible Overview]]
 
-A **module** is the piece that does the actual work: install a package, write a file from a template, restart a service. Think of modules as the tools in Ansible's toolbox; every task picks exactly one. This page covers how modules are named, the built-in ones grouped by job, the dozen worth learning first, how to read a module's help with `ansible-doc` and the ATTRIBUTES section that says what a module can and can't do. It follows panels F, G and H on page 2 of the poster and the attribute table in panel D.
+A **module** is the piece that does the actual work: install a package, write a file from a template, restart a service. Think of modules as the tools in Ansible's toolbox; every task picks exactly one.
+
+This page covers how modules are named, the built-in ones grouped by job, the dozen worth learning first, how to read a module's help with `ansible-doc` and the ATTRIBUTES section that says what a module can and can't do. It follows panels F, G and H on page 2 of the poster and the attribute table in panel D.
 
 ![III-A-07 Panels F–H of the poster: modules, high-value modules and ansible-doc](ansible_summary_a3_page2.svg)
 

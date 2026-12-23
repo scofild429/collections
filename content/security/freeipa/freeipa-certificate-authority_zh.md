@@ -6,7 +6,9 @@ permalink: infra/ssh_freeipa_and_kubernetes/freeipa_certificate_authority_zh
 
 [[freeipa-certificate-authority_en|VI-E-08 English]] · [[security/freeipa/index|VI-E FreeIPA]] · [[identity-and-pki-overview_zh|VI-A-01 身份与 PKI 总览]]
 
-FreeIPA 集成的**证书颁发机构（CA）**，也就是像护照办公室一样签发证书的那部分，是一个 Dogtag PKI 实例，运行在每台装了 CA 角色的 IdM 服务器上。这一篇讲安装程序搭了什么、其他机器怎样信任它、怎样签发、限制、续期和吊销证书，以及证书过期之后怎样恢复。通用的概念（CSR、证书链、信任名单、吊销）见 [[pki-and-x509-certificates_zh|VI-A-04 PKI 与 X.509 证书]]；CA 的安装见[[freeipa-server-installation_zh|VI-E-03 服务器安装]]；把它的证书分发到 Kubernetes 见 [[kubernetes-trust-freeipa-ca_zh|VI-F-01 Kubernetes：信任 FreeIPA CA]]。
+FreeIPA 集成的**证书颁发机构（CA）**，也就是像护照办公室一样签发证书的那部分，是一个 Dogtag PKI 实例，运行在每台装了 CA 角色的 IdM 服务器上。
+
+这一篇讲安装程序搭了什么、其他机器怎样信任它、怎样签发、限制、续期和吊销证书，以及证书过期之后怎样恢复。通用的概念（CSR、证书链、信任名单、吊销）见 [[pki-and-x509-certificates_zh|VI-A-04 PKI 与 X.509 证书]]；CA 的安装见[[freeipa-server-installation_zh|VI-E-03 服务器安装]]；把它的证书分发到 Kubernetes 见 [[kubernetes-trust-freeipa-ca_zh|VI-F-01 Kubernetes：信任 FreeIPA CA]]。
 
 ![VI-E-09 FreeIPA CA 到 Kubernetes 的工作流程（A3，英文）。阶段 2–4（创建 CA、验证 CA、建立初始信任）以及 B 区的生命周期循环是本篇的主题](freeipa_ca_kubernetes_workflow_a3.svg)
 
@@ -88,6 +90,8 @@ openssl crl2pkcs7 -nocrl -certfile /etc/ipa/ca.crt | openssl pkcs7 -print_certs 
 
 **恰好一台** CA 服务器是 **CA 续期服务器**，也应该恰好一台发布 **CRL**（已吊销证书的列表）。除非你把它们挪走，这两个角色都属于第一台 CA 服务器。续期服务器必须在运行、并且在复制数据：如果它错过了续期的时间窗口，其他 CA 服务器会一遍遍重装那些快过期的证书，直到它们真的过期，然后 IdM 就停了。
 
+### 4.1 查看和迁移角色
+
 ```bash
 # 角色在谁那里？
 ipa server-role-find --role='CA server'
@@ -106,7 +110,7 @@ sudo ipa-crlgen-manage enable                                   # 在新的发�
 
 CRL 每四小时重新生成一次。要在 CRL 发布者上改这个间隔：停止 `pki-tomcatd@pki-tomcat`，在 `/var/lib/pki/pki-tomcat/conf/ca/CS.cfg` 里设置 `ca.crl.MasterCRL.autoUpdateInterval=60`（分钟），然后再启动它。
 
-**让同时拿着两个角色的服务器退役：**
+### 4.2 让同时承担两个角色的服务器退役
 
 ```bash
 kinit admin
@@ -155,7 +159,7 @@ echo "curl exit code: $?"
 | 方式 | 密钥在哪里生成 | 续期 | 用在哪里 |
 |---|---|---|---|
 | certmonger（`ipa-getcert`） | 加入域的机器上 | 自动 | 加入域的机器上的服务 |
-| CSR + `ipa cert-request` | 密钥将来所在的地方 | **手动**：自己盯着到期时间 | 设备、没加入域的机器、一次性的应用 |
+| CSR + `ipa cert-request` | 密钥将来所在的地方 | **手动**：自己记着到期时间 | 设备、没加入域的机器、一次性的应用 |
 | ACME（第 9 节） | 由 ACME 客户端生成 | 自动（由客户端） | 网页服务器、Kubernetes 里的 cert-manager |
 
 ### 6.1 已注册主机上的服务（certmonger）
@@ -225,13 +229,13 @@ ipa cert-remove-hold 0x1F4A9C3D                    # 仅适用于原因 6
 | 3 | 转到了另一个组织 | 9 | 权限被收回 |
 | 4 | 已被替换 | 10 | 属性机构泄露 |
 
-吊销信息通过 CRL 和 OCSP 发布（第 2 节），所以检查吊销的程序需要能查到 `ipa-ca` 的 DNS，并能访问 80 端口。程序是不是真的拒绝已吊销的证书，取决于它的库和设置；吊销既不能代替盯着到期时间，也不能代替密钥泄露后该有的应对。
+吊销信息通过 CRL 和 OCSP 发布（第 2 节），所以检查吊销的程序需要能查到 `ipa-ca` 的 DNS，并能访问 80 端口。程序是不是真的拒绝已吊销的证书，取决于它的库和设置；吊销既不能代替检查到期时间，也不能代替密钥泄露后该有的应对。
 
 ## 7. 证书配置文件与 CA ACL
 
 **配置文件**（profile）是证书长什么样的模板：能用多久、密钥用途、扩展密钥用途、扩展。**CA ACL** 决定谁能在哪个 CA 上用哪个配置文件。内置的配置文件有 `caIPAserviceCert`（TLS 服务器/客户端）、`IECUserRoles`、`KDCs_PKINIT_Certs` 和 `acmeIPAServerCert`（ACME 用）。
 
-例子：给一组服务做一个 90 天的 TLS 配置文件。
+### 7.1 例子：给一组服务做一个 90 天的 TLS 配置文件
 
 ```bash
 ipa certprofile-show caIPAserviceCert --out=svc90d.cfg
@@ -251,7 +255,9 @@ ipa caacl-show svc90d_acl
 ipa cert-request app.csr --principal=HTTP/app.idm.example.com --profile-id=svc90d
 ```
 
-例子：S/MIME 用户证书（[[smime-email-encryption_zh|VI-A-06 S/MIME]]）。复制一个配置文件，把扩展密钥用途改成电子邮件保护（`policyset.serverCertSet.7.default.params.exKeyUsageOIDs=1.3.6.1.5.5.7.3.4`），以 `smime` 为名导入，再授权给一个组：
+### 7.2 例子：给用户签发 S/MIME 证书
+
+[[smime-email-encryption_zh|VI-A-06 S/MIME]] 用这种证书给邮件签名和加密。复制一个配置文件，把扩展密钥用途改成电子邮件保护（`policyset.serverCertSet.7.default.params.exKeyUsageOIDs=1.3.6.1.5.5.7.3.4`），以 `smime` 为名导入，再授权给一个组：
 
 ```bash
 ipa caacl-add smime_acl
@@ -259,6 +265,8 @@ ipa caacl-add-user smime_acl --group=smime_users
 ipa caacl-add-profile smime_acl --certprofile=smime
 ipa cert-request user.csr --principal=alice --profile-id=smime
 ```
+
+### 7.3 修改或停用配置文件
 
 - 用 `ipa certprofile-mod svc90d --file=svc90d.cfg` 原地更新配置文件。
 - `admin`，以及有 *Request Certificate ignoring CA ACLs* 权限的用户，会跳过 CA ACL 检查。
@@ -452,7 +460,7 @@ ipa vault-retrieve db-secret --out=db-password.txt
 ipa vault-add-member db-secret --users=bob
 ```
 
-至少在两台服务器上装 KRA，并把一台 KRA 服务器放进快照和备份：最后一台 KRA 没了，存储密钥和所有保险库也就跟着没了。
+至少在两台服务器上装 KRA，并把一台 KRA 服务器放进快照和备份：一旦失去最后一台 KRA，存储密钥和所有保险库也会一起丢失。
 
 ## 16. 参考资料
 

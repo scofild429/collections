@@ -7,9 +7,11 @@ permalink: infra/cryptography_and_certificates/smime_email_encryption_en
 
 [[smime-email-encryption_zh|VI-A-06 中文版]] · [[security/pki/index|VI-A Cryptography and PKI]] · [[identity-and-pki-overview_en|VI-A-01 Identity and PKI Overview]]
 
-S/MIME applies the building blocks from [[cryptography-fundamentals_en|VI-A-02 Cryptography Fundamentals]] (signatures and hybrid encryption) and [[pki-and-x509-certificates_en|VI-A-04 X.509 certificates]] to email. **S/MIME** lets you sign an email (so the reader can check it really came from you and wasn't changed) and encrypt it (so only the intended reader can open it). This page explains signing and encryption, what stays visible anyway, a hands-on test with `openssl cms`, and setting up a university email certificate in Thunderbird. Unlike TLS and SSH, S/MIME protects messages *while they're stored*, not just while they travel, which is why it has no forward secrecy.
+S/MIME applies the building blocks from [[cryptography-fundamentals_en|VI-A-02 Cryptography Fundamentals]] (signatures and hybrid encryption) and [[pki-and-x509-certificates_en|VI-A-04 X.509 certificates]] to email. **S/MIME** lets you sign an email (so the reader can check it really came from you and wasn't changed) and encrypt it (so only the intended reader can open it).
 
-![VI-A-03 Panel ⑤ of the poster: S/MIME signing, encryption and Thunderbird setup](cryptography_ssh_workflow_a3.svg)
+This page explains signing and encryption, what stays visible anyway, a hands-on test with `openssl cms`, and setting up a university email certificate in Thunderbird. Unlike TLS and SSH, S/MIME protects messages *while they're stored*, not just while they travel, which is why it has no forward secrecy.
+
+![VI-A-03 Panel ③ of the poster: S/MIME signing, encryption and Thunderbird setup](cryptography_ssh_workflow_a3.svg)
 
 ## 1. What S/MIME is
 
@@ -78,9 +80,9 @@ openssl cms -verify -CAfile root.pem -in dec.eml
 
 ## 6. A university e-mail certificate in Thunderbird
 
-The university gave me a certificate, a private key, the chain, a combined certificate-plus-chain file and a `.p12`. Because the provider handed over the private key, the provider made it ([[pki-and-x509-certificates_en#4. The CSR and who generates the key|VI-A-04 consequences]]).
+The university gave me a certificate, a private key, the chain, a combined certificate-plus-chain file and a `.p12`. Because the provider handed over the private key, the provider made it (what that means is in [[pki-and-x509-certificates_en#4. The CSR and who generates the key|VI-A-04 PKI and X.509 §4]]).
 
-**1. Check the material before importing.**
+### 6.1 Check the material before importing
 
 ```bash
 openssl pkey -in private-key.pem -pubout | openssl sha256      # must match ↓
@@ -89,7 +91,9 @@ openssl x509 -in certificate.pem -noout -subject -ext subjectAltName,extendedKey
 #   expect: email:<your university address>, E-mail Protection, a future notAfter
 ```
 
-**2. Use the supplied `.p12`, or build one from the PEM files.**
+### 6.2 Get a `.p12` file
+
+Use the supplied `.p12`, or build one from the PEM files:
 
 ```bash
 umask 077
@@ -100,7 +104,9 @@ openssl pkcs12 -export -name "University S/MIME" \
 
 OpenSSL 3 writes AES-256-CBC with PBKDF2 and a SHA-256 MAC, which current Thunderbird can import. Only add `-legacy` if an *old* program refuses the file.
 
-**3. Thunderbird** (menu names vary slightly between versions):
+### 6.3 Import it into Thunderbird
+
+Menu names vary slightly between versions.
 
 1. ≡ → **Settings → Privacy & Security → Certificates → Manage Certificates**. The same dialog opens from Account Settings → End-To-End Encryption → **Manage S/MIME Certificates**.
 2. **Your Certificates → Import…** → choose the `.p12` → enter its password.
@@ -109,7 +115,9 @@ OpenSSL 3 writes AES-256-CBC with PBKDF2 and a SHA-256 MAC, which current Thunde
 5. If you like, sign by default. When writing, use the Security / Encrypt toolbar options; choose S/MIME if OpenPGP is also set up.
 6. **Test:** send a *signed* mail to a colleague whose mail program supports S/MIME, check the signature shows as valid, and ask them to reply *signed*. Now each of you has the other's certificate (Certificate Manager → **People**) and you can send *encrypted* mail.
 
-**Gmail.** S/MIME is done by your mail program, not the mail provider:
+### 6.4 What about Gmail?
+
+S/MIME is done by your mail program, not the mail provider:
 
 - Thunderbird can sign and encrypt over **any** IMAP/SMTP account, Gmail included.
 - The university certificate is tied to your **university address**. Signing mail sent *from* a Gmail address with it gives the recipient an "address doesn't match" warning; use it from your university address.

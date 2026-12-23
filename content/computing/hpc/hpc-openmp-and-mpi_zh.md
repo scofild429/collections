@@ -6,7 +6,7 @@ permalink: notes/hpc/hpc_openmp_and_mpi_zh
 
 [[hpc-openmp-and-mpi_en|II-A-06 English]] · [[computing/hpc/index|II-A HPC]] · [[hpc-overview_zh|II-A-01 HPC 总览]]
 
-一个大计算，让很多处理器核心同时干，就能更快算完。这一篇比较几种常用的分工方式：在一台电脑（节点）的各个核心之间分，以及在很多节点之间分。最后给出一个把两者混在一起、用 Slurm 作业调度器运行的例子。怎么让每个干活的线程或进程靠近它的内存，见 [[hpc-numa-and-cache-coherence_zh#4. 实践中的 NUMA|II-A-05 NUMA §4]]。
+一个大计算，让很多处理器核心同时干，就能更快算完。这一篇比较几种常用的分工方式：在一台电脑（节点）的各个核心之间分，以及在很多节点之间分。最后给出一个把两者混在一起、用 Slurm 作业调度器运行的例子。怎么让每个工作的线程或进程靠近它的内存，见 [[hpc-numa-and-cache-coherence_zh#4. 实践中的 NUMA|II-A-05 NUMA §4]]。
 
 ## 1. 选择编程模型
 

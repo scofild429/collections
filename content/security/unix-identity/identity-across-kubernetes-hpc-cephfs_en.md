@@ -8,7 +8,9 @@ permalink: infra/web_and_cross_system_identity/identity_across_kubernetes_hpc_ce
 
 [[identity-across-kubernetes-hpc-cephfs_zh|VI-I-03 中文版]] · [[security/unix-identity/index|VI-I Unix identity]] · [[identity-and-pki-overview_en|VI-A-01 Identity and PKI Overview]]
 
-One person, alice, shows up under many names: an OIDC subject on the web, a Kerberos principal and a UID number on Linux, a Kubernetes user name, the owner of Slurm jobs and the owner of files on CephFS. It's like one person having a passport, a staff badge and a library card. This page shows how those identities line up, who's allowed to translate one into another, and where each system's say ends. It builds on [[oauth2-oidc-and-jwt_en|VI-H-01 OAuth 2.0 and OIDC]], [[sso-and-keycloak_en|VI-H-02 SSO and Keycloak]] and [[linux-identity-sssd-nss-pam_en|VI-I-01 Linux Identity]].
+One person, alice, shows up under many names: an OIDC subject on the web, a Kerberos principal and a UID number on Linux, a Kubernetes user name, the owner of Slurm jobs and the owner of files on CephFS. It's like one person having a passport, a staff badge and a library card.
+
+This page shows how those identities line up, who's allowed to translate one into another, and where each system's say ends. It builds on [[oauth2-oidc-and-jwt_en|VI-H-01 OAuth 2.0 and OIDC]], [[sso-and-keycloak_en|VI-H-02 SSO and Keycloak]] and [[linux-identity-sssd-nss-pam_en|VI-I-01 Linux Identity]].
 
 ![VI-I-02 Unified identity workflow (A3). Band F, workloads and shared storage (F1–F7), and band P, provisioning (P1–P7), are the subject of this note; the "Tokens, tickets and caches" table is the basis of section 9](identity_workflow_a3.svg)
 
@@ -69,10 +71,14 @@ Put SSSD where Linux really needs to look up central accounts or check logins, n
 | Kubernetes control plane | Not for API logins (the API server checks OIDC tokens itself); only for central SSH logins to the machines ([[freeipa-client-enrollment_en#3. Kubernetes nodes\|VI-E-05 enrolling nodes]]) |
 | Kubernetes worker | Depends on machine logins and on whether apps rely on the machine's user lookups |
 | Slurm login node | Yes, if FreeIPA manages Linux logins |
-| Slurm compute node | The same UID/GID and group lookups are needed on every node because `slurmd` starts job steps as the user. SSSD is the usual answer; the other options are Slurm's `nss_slurm` module or files kept in sync. On big clusters avoid floods of lookups for every job (Slurm can send the user's group list with the job) |
+| Slurm compute node | Usually yes; see below |
 | Login Pod for one person | Depends on SSH, PAM and live lookups (section 4) |
-| JupyterHub | Not for the OIDC login itself; yes (or another NSS source) if it starts local programs as Linux users (LocalProcessSpawner, SystemdSpawner, batchspawner). KubeSpawner sets UID/GID in the Pod spec instead |
+| JupyterHub | Not for the OIDC login itself; it depends on the spawner, see below |
 | Ceph servers | No: CephX checks clients, and the MDS only works with UID/GID numbers |
+
+**Slurm compute nodes** need the same UID/GID and group lookups on every node, because `slurmd` starts job steps as the user. SSSD is the usual answer; the other options are Slurm's `nss_slurm` module or files kept in sync. On big clusters avoid floods of lookups for every job (Slurm can send the user's group list with the job).
+
+**JupyterHub** needs SSSD, or another NSS source, only if it starts local programs as Linux users (LocalProcessSpawner, SystemdSpawner, batchspawner). KubeSpawner sets UID/GID in the Pod spec instead.
 
 ## 4. Identity inside a Pod
 
@@ -134,7 +140,7 @@ The web knows alice by `(iss, sub)`; Linux knows programs and file owners by num
 | Home | `/home/alice` | `/home/bob` |
 
 - The web application or resource manager must keep a **clear, protected list** that matches one to the other. Never trust a UID/GID the user sends in, or just any claim in a token.
-- Best: look the UID/GID up in FreeIPA, using an ID that never changes ([[sso-and-keycloak_en#7. Application user records|VI-H-02 why `sub` alone is not stable]]).
+- Best: look the UID/GID up in FreeIPA, using an ID that never changes (`sub` alone isn't stable; see [[sso-and-keycloak_en#7. Application user records|VI-H-02 SSO and Keycloak §7]]).
 - If UID/GID travel as claims in a token (a Keycloak LDAP attribute mapper for `uidNumber`), the attribute must be read-only all the way: read-only LDAP mapper, admin-only in the Keycloak user profile, unmanaged attributes switched off. Otherwise users could change their own UID in the account page.
 
 ## 6. Kubernetes API access with Keycloak

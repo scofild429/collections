@@ -5,7 +5,9 @@ permalink: ldap/ldap_distribution_and_replication_en
 
 [[ldap-distribution-and-replication_zh|VI-G-09 中文版]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_en|VI-G-01 LDAP Overview]]
 
-One directory tree can be split across several servers, and each part can be copied to several other servers (**replicas**). The split parts are joined up again with **referrals** ("ask that server instead") or **chaining** (the server asks for you). The copies catch up with each other only after a short delay, so changes need some extra thought. This page covers naming contexts, referrals and chaining, how Active Directory (AD) does both, the two ways of copying data and how the main servers do it, and what all this means for an application.
+One directory tree can be split across several servers, and each part can be copied to several other servers (**replicas**). The split parts are joined up again with **referrals** ("ask that server instead") or **chaining** (the server asks for you). The copies catch up with each other only after a short delay, so changes need some extra thought.
+
+This page covers naming contexts, referrals and chaining, how Active Directory (AD) does both, the two ways of copying data and how the main servers do it, and what all this means for an application.
 
 ## 1. Naming contexts and suffixes
 

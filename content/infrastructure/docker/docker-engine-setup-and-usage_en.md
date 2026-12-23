@@ -1,11 +1,11 @@
 ---
-title: "III-B-02 Docker Engine"
+title: "III-B-01 Docker Engine"
 permalink: notes/kubernetes_and_docker/docker_engine_setup_and_usage_en
 ---
 
-[[docker-engine-setup-and-usage_zh|III-B-02 中文版]] · [[infrastructure/docker/index|III-B Docker]] · [[kubernetes-and-docker-overview_en|III-C-01 Kubernetes and Docker Overview]]
+[[docker-engine-setup-and-usage_zh|III-B-01 中文版]] · [[infrastructure/docker/index|III-B Docker]] · [[kubernetes-and-docker-overview_en|III-C-01 Kubernetes and Docker Overview]]
 
-**Docker** runs programs in **containers**: sealed boxes that carry the program together with everything it needs, so it runs the same on any machine. This page compares the two ways to install Docker on Ubuntu, then shows how to install Docker Engine, use it without `sudo`, run the everyday commands, free up disk space and give containers access to a graphics card (GPU). Building your own images is in [[docker-images-and-dockerfiles_en|III-B-01 Docker Images and Dockerfiles]].
+**Docker** runs programs in **containers**: sealed boxes that carry the program together with everything it needs, so it runs the same on any machine. This page compares the two ways to install Docker on Ubuntu, then shows how to install Docker Engine, use it without `sudo`, run the everyday commands, free up disk space and give containers access to a graphics card (GPU). Building your own images is in [[docker-images-and-dockerfiles_en|III-B-02 Docker Images and Dockerfiles]].
 
 ## 1. Install and run without sudo
 
@@ -96,4 +96,4 @@ docker run --rm --gpus all ubuntu nvidia-smi   # test
 
 ## 5. Published ports and the firewall
 
-Watch out: ports you open with `-p` can be reached from the network even if your UFW firewall says they're blocked. How to avoid that is in [[linux-firewall-ufw-and-firewalld_en#4. Docker bypasses UFW|IV-H-02 Firewall §4]].
+Watch out: ports you open with `-p` can be reached from the network even if your UFW firewall says they're blocked. How to avoid that is in [[linux-firewall-ufw-and-firewalld_en#4. Docker bypasses UFW|IV-F-02 Firewall §4]].

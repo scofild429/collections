@@ -6,7 +6,9 @@ permalink: ai/reinforcement_learning/rl_monte_carlo_and_temporal_difference_zh
 
 [[rl-monte-carlo-and-temporal-difference_en|I-A-03 English]] · [[artificial-intelligence/reinforcement-learning/index|I-A 强化学习]]
 
-通常你并不确切知道世界是怎么运作的，所以没法直接把价值算出来。**无模型**（model-free）方法改为从经验中学习价值。**蒙特卡洛**（Monte Carlo，MC）把每个回合玩到底，从实际拿到的总奖励中学习。**时序差分**（temporal-difference，TD）学习不等：每走一步，它就用自己对下一个状态的猜测来更新当前的猜测（**自举**，bootstrapping）。这一篇讲这两种方法，说明每个更新是怎么从贝尔曼方程来的，再讲针对动作价值的一族方法，从 Sarsa 到 Q-learning，再到深度 Q 学习（DQN）。这些方法所近似的贝尔曼方程见 [[rl-mdp-and-bellman-equations_zh#4. 贝尔曼期望方程|I-A-01 贝尔曼期望方程]]。
+通常你并不确切知道世界是怎么运作的，所以没法直接把价值算出来。**无模型**（model-free）方法改为从经验中学习价值。**蒙特卡洛**（Monte Carlo，MC）把每个回合玩到底，从实际拿到的总奖励中学习。**时序差分**（temporal-difference，TD）学习不等：每走一步，它就用自己对下一个状态的猜测来更新当前的猜测（**自举**，bootstrapping）。
+
+这一篇讲这两种方法，说明每个更新是怎么从贝尔曼方程来的，再讲针对动作价值的一族方法，从 Sarsa 到 Q-learning，再到深度 Q 学习（DQN）。这些方法所近似的贝尔曼方程见 [[rl-mdp-and-bellman-equations_zh#4. 贝尔曼期望方程|I-A-01 贝尔曼期望方程]]。
 
 ## 1. 蒙特卡洛估计
 

@@ -5,7 +5,9 @@ permalink: ceph/cephfs_mounting_and_permissions_en
 
 [[cephfs-mounting-and-permissions_zh|III-E-11 中文版]] · [[infrastructure/ceph/index|III-E Ceph]] · [[ceph-overview_en|III-E-01 Ceph Overview]]
 
-**CephFS** is Ceph's shared file system: many computers can use the same folders at once. **Mounting** attaches a CephFS folder to a folder on a Linux machine, so it works like any normal folder. Two separate layers then decide who gets in. The Ceph user (with its CephX permissions, called **caps**) decides *whether* a machine may mount a path at all. Ordinary Linux ownership then decides *who* may do what with each file. This page covers what can be mounted, the two kinds of client (kernel and FUSE), a restricted mount step by step, mounting at startup, sharing over NFS and how ownership behaves once mounted. It follows panels ⑨, ⑩ and ⑮ (client side) on page 2 of *Ceph at a glance* (`ceph_structure.pdf`) and section 09 B of the *Ceph Overview* poster. Mounting through Kubernetes is in [[ceph-csi-on-kubernetes_en|III-E-14 Ceph CSI on Kubernetes]].
+**CephFS** is Ceph's shared file system: many computers can use the same folders at once. **Mounting** attaches a CephFS folder to a folder on a Linux machine, so it works like any normal folder. Two separate layers then decide who gets in. The Ceph user (with its CephX permissions, called **caps**) decides *whether* a machine may mount a path at all. Ordinary Linux ownership then decides *who* may do what with each file.
+
+This page covers what can be mounted, the two kinds of client (kernel and FUSE), a restricted mount step by step, mounting at startup, sharing over NFS and how ownership behaves once mounted. It follows panels ⑨, ⑩ and ⑮ (client side) on page 2 of *Ceph at a glance* (`ceph_structure.pdf`) and section 09 B of the *Ceph Overview* poster. Mounting through Kubernetes is in [[ceph-csi-on-kubernetes_en|III-E-14 Ceph CSI on Kubernetes]].
 
 ![III-E-08 Ceph Overview poster, section 09: Linux clients, CLI and CephFS mount](ceph_storage.svg)
 

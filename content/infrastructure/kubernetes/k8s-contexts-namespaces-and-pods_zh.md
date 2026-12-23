@@ -35,25 +35,16 @@ Pod 是 Kubernetes 运行的最小单位：一个或多个总是在同一台机�
 | 任务 | 命令 |
 |---|---|
 | 从清单创建 | `kubectl apply -f pod.yaml` |
-| 列出 | `kubectl get pods`、`kubectl get pods -o wide` |
+| 列出 | `kubectl get pods` |
+| 列出，并显示所在节点和 IP 地址 | `kubectl get pods -o wide` |
 | 详情与事件 | `kubectl describe pod POD` |
-| 日志 | `kubectl logs POD`（加 `-c CONTAINER` 看某一个容器，`-f` 持续跟着看，`--previous` 看上一次崩溃的那个实例） |
-| 在里面开一个 shell | `kubectl exec -it POD -- /bin/sh`（可加 `-c CONTAINER`） |
+| 日志 | `kubectl logs POD` |
+| 某一个容器的日志 | `kubectl logs POD -c CONTAINER` |
+| 持续查看新日志 | `kubectl logs -f POD` |
+| 上一次崩溃的那个实例的日志 | `kubectl logs POD -c CONTAINER --previous` |
+| 在里面开一个 shell | `kubectl exec -it POD -- /bin/sh` |
+| 在某一个容器里开一个 shell | `kubectl exec -it POD -c CONTAINER -- /bin/sh` |
 | 删除 | `kubectl delete pod POD` |
-
-```bash
-kubectl apply -f pod.yaml
-kubectl get pods
-kubectl get pods -o wide
-kubectl describe pod POD
-kubectl logs POD
-kubectl logs POD -c CONTAINER
-kubectl logs -f POD
-kubectl logs POD -c CONTAINER --previous
-kubectl exec -it POD -- /bin/sh
-kubectl exec -it POD -c CONTAINER -- /bin/sh
-kubectl delete pod POD
-```
 
 - 你要的 shell 必须在镜像里存在。很小的镜像可能根本没有 shell。
 - 如果有控制器在管这个 Pod（比如一个 Deployment），你删掉它之后，控制器可能直接再起一个新的（见 [[k8s-workloads-and-rollouts_zh|III-C-05 工作负载与滚动发布]]）。

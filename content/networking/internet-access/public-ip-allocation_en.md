@@ -1,11 +1,11 @@
 ---
-title: "IV-D-01 Public IP Allocation"
+title: "IV-H-01 Public IP Allocation"
 permalink: network/public_ip_allocation_en
 ---
 
-[[public-ip-allocation_zh|IV-D-01 中文版]] · [[networking/internet-access/index|IV-D Internet access]] · [[network-overview_en|IV-A-01 Networking Overview]]
+[[public-ip-allocation_zh|IV-H-01 中文版]] · [[networking/internet-access/index|IV-H Internet access]] · [[network-overview_en|IV-A-01 Networking Overview]]
 
-You can't just pick a public IPv4 address for yourself. They're handed out through a worldwide system of registries, a bit like phone numbers. This page shows that chain, and why owning an address isn't the same as being reachable at it. What a public address is, compared with private and special-purpose ones, is in [[ipv4-addresses_en|IV-B-01 IPv4 Addresses]]; how internal (private) addresses are planned is in [[site-network-design_en|IV-E-01 Site Network Design]].
+You can't just pick a public IPv4 address for yourself. They're handed out through a worldwide system of registries, a bit like phone numbers. This page shows that chain, and why owning an address isn't the same as being reachable at it. What a public address is, compared with private and special-purpose ones, is in [[ipv4-addresses_en|IV-B-01 IPv4 Addresses]]; how internal (private) addresses are planned is in [[site-network-design_en|IV-G-01 Site Network Design]].
 
 ## 1. The allocation hierarchy
 
@@ -42,9 +42,9 @@ Having the right to use an address and other people being able to reach it are t
 
 | Requirement | Where it is explained |
 |---|---|
-| A connection to an Internet provider | [[internet-routing-isps-as-and-bgp_en#1. Inside the ISP\|IV-D-03 Internet Routing, section 1]] |
-| An announcement to the rest of the Internet that this block can be reached here | [[internet-routing-isps-as-and-bgp_en#3. BGP exchanges reachability\|IV-D-03 Internet Routing, section 3]] |
-| Every router along the way passing traffic on correctly | [[ip-forwarding-hop-by-hop_en\|IV-C-06 IP Forwarding Hop by Hop]] |
+| A connection to an Internet provider | [[internet-routing-isps-as-and-bgp_en#1. Inside the ISP\|IV-H-03 Internet Routing, section 1]] |
+| An announcement to the rest of the Internet that this block can be reached here | [[internet-routing-isps-as-and-bgp_en#3. BGP exchanges reachability\|IV-H-03 Internet Routing, section 3]] |
+| Every router along the way passing traffic on correctly | [[ip-forwarding-hop-by-hop_en\|IV-C-05 IP Forwarding Hop by Hop]] |
 
 ## 4. Common misconceptions
 

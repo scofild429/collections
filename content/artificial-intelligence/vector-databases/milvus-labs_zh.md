@@ -86,9 +86,7 @@ docker compose up -d
 
 ## 2. 诊断正在运行的服务器
 
-以前的检查用的是 PyMilvus 旧式的调用：`connections.connect("default", host="localhost", port="19530", timeout=5)`、`utility.get_server_version()` 和 `utility.list_collections()`，然后创建一个集合，里面有一个 `INT64` ID 字段和一个四维的 `FLOAT_VECTOR` 字段。这些调用分别测试能不能连上、拿到版本、列出集合和写入。单靠其中任何一项，都没法说明 Milvus 背后某个具体的帮手服务是健康的。下面的检查用的是新式的客户端写法，保留了连接、列举和写入三项测试。
-
-请求失败时，错误信息不会告诉你是哪个帮手出了问题。要去看服务地址、登录、超时设置、Kubernetes Pod 事件和服务器日志。列出集合并不能直接测试 etcd，创建失败也不能证明 Kafka 挂了。这个检查会创建一个名字唯一的临时集合，并且只删除这一个。
+这个检查依次测试三件事：能不能连上、能不能列出集合、能不能写入。它会创建一个名字唯一的临时集合，并且只删除这一个。
 
 ```python
 from uuid import uuid4
@@ -118,6 +116,10 @@ if __name__ == "__main__":
 ```
 
 请求可能已经在服务器上完成，客户端却仍然报告超时。如果创建集合超时了，清理之前先按打印出来的测试名称查一下；光凭超时，你不知道它到底成功了没有。
+
+请求失败时，错误信息不会告诉你 Milvus 背后的哪个辅助服务出了问题。要去看服务地址、登录、超时设置、Kubernetes Pod 事件和服务器日志。列出集合并不能直接测试 etcd，创建失败也不能证明 Kafka 出了故障。
+
+你可能还会见到 PyMilvus 旧式的调用：`connections.connect("default", host="localhost", port="19530", timeout=5)`、`utility.get_server_version()` 和 `utility.list_collections()`，然后创建一个集合，里面有一个 `INT64` ID 字段和一个四维的 `FLOAT_VECTOR` 字段。它们做的是同样的测试，另外还能拿到服务器版本。单靠其中任何一项，都没法说明某个具体的辅助服务是健康的。
 
 ## 3. 插入与搜索的冒烟测试
 

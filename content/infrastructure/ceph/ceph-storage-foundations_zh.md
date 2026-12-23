@@ -6,7 +6,9 @@ permalink: ceph/ceph_storage_foundations_zh
 
 [[ceph-storage-foundations_en|III-E-04 English]] · [[infrastructure/ceph/index|III-E Ceph]] · [[ceph-overview_zh|III-E-01 Ceph 总览]]
 
-这一篇在讲 Ceph 本身之前先交代背景。它讲 Ceph 在各种存数据的方式中处在什么位置，单台服务器上的存储层做什么，让许多台机器看到同样的文件需要什么，以及在真实应用里谁来避免写入互相打架。这一篇对应 *Ceph Overview* 海报的第 01、02、03 和 05 节。可以把存储想成一叠层，从下往上是：物理磁盘 → 每台服务器上的存储层（本地后端）→ 跨服务器管理数据的软件 → 程序使用它的方式（文件、块设备或对象）→ 应用。海报上的箭头表示谁用谁，不表示谁更快。
+这一篇在讲 Ceph 本身之前先交代背景。它讲 Ceph 在各种存数据的方式中处在什么位置，单台服务器上的存储层做什么，让许多台机器看到同样的文件需要什么，以及在真实应用里谁来避免写入互相打架。这一篇对应 *Ceph Overview* 海报的第 01、02、03 和 05 节。
+
+可以把存储想成一叠层，从下往上是：物理磁盘 → 每台服务器上的存储层（本地后端）→ 跨服务器管理数据的软件 → 程序使用它的方式（文件、块设备或对象）→ 应用。海报上的箭头表示谁用谁，不表示谁更快。
 
 ![III-E-08 Ceph Overview 海报第 01–05 节（英文）](ceph_storage.svg)
 
@@ -84,10 +86,10 @@ sequenceDiagram
 
 ## 4. 应用：谁协调什么
 
-第 05 节：
+第 05 节讲三种场景：
 
-| 场景 | 由谁协调 |
-|---|---|
-| **HPC / Slurm** | 由程序决定谁写哪里。在共享文件系统上用 MPI-IO 或 Parallel HDF5 时，四个进程（rank 0–3）写一个 100 GB 的文件，各自写自己那 25 GB。程序安排布局；文件系统处理共享访问（[[hpc-openmp-and-mpi_zh\|II-A-06 OpenMP 与 MPI]]）。 |
-| **Kubernetes / Ceph** | 选对存储的种类。CephFS + CSI 提供很多 Pod 共享的文件夹（RWX）。RBD + CSI 提供一块虚拟磁盘，上面放 ext4 / XFS，一次只给一台机器用（RWO）。**永远不要在几台机器上以读写方式挂载同一个 ext4 RBD 镜像。**（[[ceph-csi-on-kubernetes_zh#6. 通过 CSI 使用 CephFS 和 RBD\|III-E-14 通过 CSI 使用 CephFS 和 RBD]]） |
-| **挑选和检查存储** | 用你真实的文件大小、用户数和网络来测试。如果你已经有 Ceph 集群，先试试 CephFS 和 RBD，再考虑换别的。`lsblk -f` 列出磁盘；`df -Th` 列出已挂载的文件系统。 |
+**HPC / Slurm。** 由程序决定谁写哪里。在共享文件系统上用 MPI-IO 或 Parallel HDF5 时，四个进程（rank 0–3）写一个 100 GB 的文件，各自写自己那 25 GB。程序安排布局；文件系统处理共享访问（[[hpc-openmp-and-mpi_zh|II-A-06 OpenMP 与 MPI]]）。
+
+**Kubernetes / Ceph。** 选对存储的种类。CephFS + CSI 提供很多 Pod 共享的文件夹（RWX）。RBD + CSI 提供一块虚拟磁盘，上面放 ext4 / XFS，一次只给一台机器用（RWO）。**永远不要在几台机器上以读写方式挂载同一个 ext4 RBD 镜像。**（[[ceph-csi-on-kubernetes_zh#6. 通过 CSI 使用 CephFS 和 RBD|III-E-14 通过 CSI 使用 CephFS 和 RBD]]）
+
+**挑选和检查存储。** 用你真实的文件大小、用户数和网络来测试。如果你已经有 Ceph 集群，先试试 CephFS 和 RBD，再考虑换别的。`lsblk -f` 列出磁盘；`df -Th` 列出已挂载的文件系统。

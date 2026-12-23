@@ -6,9 +6,11 @@ permalink: infra/cryptography_and_certificates/smime_email_encryption_zh
 
 [[smime-email-encryption_en|VI-A-06 English]] · [[security/pki/index|VI-A 密码学与 PKI]] · [[identity-and-pki-overview_zh|VI-A-01 身份与 PKI 总览]]
 
-S/MIME 把[[cryptography-fundamentals_zh|VI-A-02 密码学基础]]里的基本构件（签名和混合加密）以及 [[pki-and-x509-certificates_zh|VI-A-04 X.509 证书]]用到电子邮件上。**S/MIME** 让你给邮件签名（这样读者能检查它确实来自你、没被改过），也能给它加密（这样只有指定的读者能打开）。这一篇讲签名和加密、哪些信息始终可见、用 `openssl cms` 动手试一试，以及在 Thunderbird 里设置大学邮件证书。和 TLS、SSH 不同，S/MIME 保护的是*存储中*的消息，而不只是传输途中的消息，这也是它没有前向保密的原因。
+S/MIME 把[[cryptography-fundamentals_zh|VI-A-02 密码学基础]]里的基本构件（签名和混合加密）以及 [[pki-and-x509-certificates_zh|VI-A-04 X.509 证书]]用到电子邮件上。**S/MIME** 让你给邮件签名（这样读者能检查它确实来自你、没被改过），也能给它加密（这样只有指定的读者能打开）。
 
-![VI-A-03 海报面板 ⑤：S/MIME 签名、加密与 Thunderbird 配置（英文）](cryptography_ssh_workflow_a3.svg)
+这一篇讲签名和加密、哪些信息始终可见、用 `openssl cms` 动手试一试，以及在 Thunderbird 里设置大学邮件证书。和 TLS、SSH 不同，S/MIME 保护的是*存储中*的消息，而不只是传输途中的消息，这也是它没有前向保密的原因。
+
+![VI-A-03 海报面板 ③：S/MIME 签名、加密与 Thunderbird 配置（英文）](cryptography_ssh_workflow_a3.svg)
 
 ## 1. S/MIME 是什么
 
@@ -77,9 +79,9 @@ openssl cms -verify -CAfile root.pem -in dec.eml
 
 ## 6. 在 Thunderbird 中使用大学邮件证书
 
-大学给了我一张证书、一把私钥、证书链、一个“证书加证书链”的合并文件，以及一个 `.p12`。既然提供方把私钥交了过来，私钥就是提供方生成的（[[pki-and-x509-certificates_zh#4. CSR，以及由谁生成密钥|VI-A-04 这意味着什么]]）。
+大学给了我一张证书、一把私钥、证书链、一个“证书加证书链”的合并文件，以及一个 `.p12`。既然提供方把私钥交了过来，私钥就是提供方生成的（影响见 [[pki-and-x509-certificates_zh#4. CSR，以及由谁生成密钥|VI-A-04 PKI 与证书 §4]]）。
 
-**1. 导入前先检查材料。**
+### 6.1 导入前先检查材料
 
 ```bash
 openssl pkey -in private-key.pem -pubout | openssl sha256      # 必须与下一行相同 ↓
@@ -88,7 +90,9 @@ openssl x509 -in certificate.pem -noout -subject -ext subjectAltName,extendedKey
 #   应看到：email:<你的大学邮箱>、E-mail Protection、未来的 notAfter
 ```
 
-**2. 使用提供的 `.p12`，或者用 PEM 文件自己生成一个。**
+### 6.2 准备 `.p12` 文件
+
+使用提供的 `.p12`，或者用 PEM 文件自己生成一个：
 
 ```bash
 umask 077
@@ -99,7 +103,9 @@ openssl pkcs12 -export -name "University S/MIME" \
 
 OpenSSL 3 写出来的是 PBKDF2 加 AES-256-CBC、带 SHA-256 MAC 的文件，现在的 Thunderbird 能导入。只有*旧*程序无法识别这个文件时，才加 `-legacy`。
 
-**3. Thunderbird**（不同版本的菜单名字略有不同）：
+### 6.3 导入 Thunderbird
+
+不同版本的菜单名字略有不同。
 
 1. ≡ → **设置 → 隐私与安全 → 证书 → 管理证书**。也可以从账户设置 → 端到端加密 → **管理 S/MIME 证书**打开同一个对话框。
 2. **您的证书 → 导入…** → 选择 `.p12` → 输入口令。
@@ -108,7 +114,9 @@ OpenSSL 3 写出来的是 PBKDF2 加 AES-256-CBC、带 SHA-256 MAC 的文件，�
 5. 如果愿意，可以设置为默认签名。写邮件时用工具栏上的安全 / 加密选项；如果也设置了 OpenPGP，就选 S/MIME。
 6. **测试：**给一位邮件程序支持 S/MIME 的同事发一封*签了名*的邮件，看签名是否显示有效，再请对方*签名*回复。这样你们就都有了对方的证书（证书管理器 → **个人**），可以互发*加密*邮件了。
 
-**关于 Gmail。**S/MIME 由你的邮件程序实现，而不是由邮件服务商实现：
+### 6.4 Gmail 能用吗？
+
+S/MIME 由你的邮件程序实现，而不是由邮件服务商实现：
 
 - Thunderbird 可以在**任何** IMAP/SMTP 账户上签名和加密，包括 Gmail。
 - 大学证书绑定的是你的**大学邮箱地址**。用它给*从* Gmail 地址发出的邮件签名，收件人会看到“地址不匹配”的警告；请只在大学邮箱地址下使用它。

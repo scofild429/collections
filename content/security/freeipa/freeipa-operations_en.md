@@ -126,9 +126,9 @@ A port forward such as `ssh -L 8443:ipa01.idm.example.com:443` does **not** work
 - A **hidden replica** with every role, kept just for backups, is a good backup machine, because stopping its services affects no client ([[freeipa-replicas-and-topology_en#4.1 Replica variants|VI-E-04 hidden replica]]).
 - If `/tmp` is too small: `TMPDIR=/srv/ipa-backup-tmp ipa-backup` as root. Uninstalling IdM doesn't delete backups.
 
-### 3.3 One-time setup on ipa03
+### 3.3 One-time setup on ipa03: the encryption key
 
-**Encryption key.** `ipa-backup` locks backups with it without needing the passphrase; a restore needs both the key and the passphrase.
+`ipa-backup` locks backups with it without needing the passphrase; a restore needs both the key and the passphrase.
 
 ```bash
 sudo -i
@@ -142,7 +142,9 @@ exit
 
 Store `/root/idm-backup-secret-key.asc` with the passphrase (password manager or offline media: [[freeipa-overview-and-planning_en#5.2 Management accounts and passwords|VI-E-01 parameter sheet]] row 6), then remove it from the server: `sudo shred -u /root/idm-backup-secret-key.asc`.
 
-**Copy kept somewhere else.** Create a root SSH key on `ipa03` (`sudo ssh-keygen -t ed25519`), allow it on `backup01` for a user with limited rights, then install the copy script:
+### 3.4 Keep a copy on another server
+
+Create a root SSH key on `ipa03` (`sudo ssh-keygen -t ed25519`), allow it on `backup01` for a user with limited rights, then install the copy script:
 
 ```bash
 sudo tee /usr/local/sbin/ipa-backup-offsite >/dev/null <<'EOF'
@@ -155,7 +157,9 @@ EOF
 sudo chmod 0700 /usr/local/sbin/ipa-backup-offsite
 ```
 
-**systemd units:**
+### 3.5 Run the backups on a schedule
+
+These systemd units make a data backup every night and a full backup every Sunday:
 
 ```ini
 # /etc/systemd/system/ipa-backup-data.service
@@ -220,7 +224,9 @@ systemctl list-timers 'ipa-*'
 
 Before a risky change, back up by hand: `sudo -i`, then `GNUPGHOME=/root/ipa-backup-gnupg ipa-backup --gpg`.
 
-**Proxmox:** back up the `ipa03` VM weekly in stop mode (`vzdump VMID --mode stop --storage STORAGE`). Only use that image when everything is lost, or refresh it from a healthy server: an old copy started up among running servers can push old data back in.
+### 3.6 Proxmox image of the VM
+
+Back up the `ipa03` VM weekly in stop mode (`vzdump VMID --mode stop --storage STORAGE`). Only use that image when everything is lost, or refresh it from a healthy server: an old copy started up among running servers can push old data back in.
 
 ## 4. Restore and disaster recovery
 

@@ -7,11 +7,15 @@ permalink: infra/cryptography_and_certificates/tls_handshake_and_verification_en
 
 [[tls-handshake-and-verification_zh|VI-B-01 中文版]] · [[security/tls/index|VI-B TLS]] · [[identity-and-pki-overview_en|VI-A-01 Identity and PKI Overview]]
 
-**TLS** is the padlock in your browser: it's where certificates get used on a real connection. This page follows one HTTPS connection (a browser reaching the FreeIPA web page at `ipa01.idm.example.com`) through the TLS 1.3 **handshake**, the short greeting where both sides agree on keys. It lists exactly what the connecting side checks, compares one-way TLS with two-way (mutual) TLS, and shows how to test and debug with `openssl s_client` and `curl`. It builds on [[cryptography-fundamentals_en|VI-A-02 key agreement and signatures]] and [[pki-and-x509-certificates_en|VI-A-04 certificates and path validation]].
+**TLS** is the padlock in your browser: it's where certificates get used on a real connection.
 
-![VI-A-03 Panel ④ of the poster: the TLS 1.3 handshake](cryptography_ssh_workflow_a3.svg)
+This page follows one HTTPS connection (a browser reaching the FreeIPA web page at `ipa01.idm.example.com`) through the TLS 1.3 **handshake**, the short greeting where both sides agree on keys. It lists exactly what the connecting side checks, compares one-way TLS with two-way (mutual) TLS, and shows how to test and debug with `openssl s_client` and `curl`. It builds on [[cryptography-fundamentals_en|VI-A-02 key agreement and signatures]] and [[pki-and-x509-certificates_en|VI-A-04 certificates and path validation]].
+
+![VI-A-05 Part B of the poster: the TLS 1.3 handshake, steps T1 to T9](pki_keys_signatures_certificates.svg)
 
 ## 1. What TLS gives you, and what it does not
+
+TLS stands for Transport Layer Security. It replaced **SSL**, which is obsolete, though people still say "SSL certificate" when they mean a TLS certificate.
 
 TLS gives a connection three things:
 
@@ -21,7 +25,11 @@ TLS gives a connection three things:
 
 **TLS doesn't decide what you're allowed to do.** A checked HTTPS or LDAPS connection only tells you *which server* you reached and that nobody can read or change the traffic. The server may still turn you away: who the *user* is and what they may do is decided separately, by passwords, Kerberos tickets or OIDC tokens ([[oauth2-oidc-and-jwt_en|VI-H-01 OAuth 2.0 and OIDC]], [[freeipa-ldap-and-kerberos_en|VI-E-07 LDAP and Kerberos]]). A working TLS connection doesn't prove that the person connecting is a FreeIPA user, a member of a project or allowed to read storage.
 
+SSH protects a connection with the same building blocks, but it trusts server keys and logs users in differently. [[ssh-host-and-user-keys_en#10. SSH and TLS side by side|VI-D-01 SSH and TLS side by side]] compares the two.
+
 ## 2. The TLS 1.3 handshake
+
+Part B of the poster above draws these messages as steps T1 to T9 and shows which key signs and which key checks.
 
 ```text
 Client                                                            Server (certificate + private key)
@@ -38,12 +46,14 @@ Client: validate the chain to a trust anchor, check the host name in the SAN,
 <═══════════════ application data under AEAD session keys ═══════════════>
 ```
 
-- **The certificate's private key only signs.** `CertificateVerify` is a signature over the record of the handshake so far (M₃ in the PKI diagram, steps ⑪ and ⑫). It proves that the server holds the private key that matches the certificate, and it ties the one-time key exchange to that identity, which stops anyone sitting in the middle. The record is different for every handshake, so the signature can't be copied and reused.
-- **The keys for the conversation come from a one-time (ephemeral) exchange**, not from the certificate key, which gives forward secrecy: stealing the server's key later doesn't unlock old traffic ([[cryptography-fundamentals_en#6.3 Interactive protocols use ephemeral key agreement instead|VI-A-02 why]]).
+- **The certificate's private key only signs.** `CertificateVerify` is a signature over the record of the handshake so far (M₃ on the poster, steps T5 and T7). It proves that the server holds the private key that matches the certificate, and it ties the one-time key exchange to that identity, which stops anyone sitting in the middle. The record is different for every handshake, so the signature can't be copied and reused.
+- **The keys for the conversation come from a one-time (ephemeral) exchange**, not from the certificate key, which gives forward secrecy: stealing the server's key later doesn't unlock old traffic ([[cryptography-fundamentals_en#6.3 Interactive protocols use ephemeral key agreement instead|VI-A-02 Cryptography §6.3]]).
 - With OpenSSL 3.5 the two sides agree on `TLSv1.3`, `TLS_AES_256_GCM_SHA384` and the hybrid group **`X25519MLKEM768`**, which is designed to resist future quantum computers, by default.
 - **Nobody contacts the CA.** The CA's private key never leaves the CA, and one CA certificate in the connecting side's trusted list is enough to check every server certificate that CA has issued.
 
-The server has proved who it is only when **both** checks pass: the certificate ties the name to the public key (step ⑩), and `CertificateVerify` proves the server holds the matching private key (step ⑫).
+The server has proved who it is only when **both** checks pass: the certificate ties the name to the public key (step T6), and `CertificateVerify` proves the server holds the matching private key (step T7).
+
+The two checks use different public keys. The signature on the certificate is checked with the public key of the CA that issued it, not with the server's own. `CertificateVerify` is checked with the server's public key, taken from that certificate. The server sends `CertificateVerify` as part of the handshake; the client doesn't have to ask for it.
 
 ## 3. What the client checks on every connection
 

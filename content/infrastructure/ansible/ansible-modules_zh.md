@@ -6,7 +6,9 @@ permalink: infra/ansible/ansible_modules_zh
 
 [[ansible-modules_en|III-A-05 English]] · [[infrastructure/ansible/index|III-A Ansible]] · [[ansible-overview_zh|III-A-01 Ansible 总览]]
 
-**模块**（module）是真正干活的那一块：装一个软件包、用模板写一个文件、重启一个服务。可以把模块想成 Ansible 工具箱里的工具；每个任务恰好挑一件。这一篇讲模块怎样命名、按用途分组的内置模块、最值得先学的那十几个、怎样用 `ansible-doc` 读模块的帮助，以及说明一个模块能做什么、不能做什么的 ATTRIBUTES 部分。这一篇对应海报第 2 页的面板 F、G、H，以及面板 D 中的属性表。
+**模块**（module）是真正做事的那一部分：装一个软件包、用模板写一个文件、重启一个服务。可以把模块想成 Ansible 工具箱里的工具；每个任务恰好挑一件。
+
+这一篇讲模块怎样命名、按用途分组的内置模块、最值得先学的那十几个、怎样用 `ansible-doc` 读模块的帮助，以及说明一个模块能做什么、不能做什么的 ATTRIBUTES 部分。这一篇对应海报第 2 页的面板 F、G、H，以及面板 D 中的属性表。
 
 ![III-A-07 海报面板 F–H：模块、高价值模块与 ansible-doc（英文）](ansible_summary_a3_page2.svg)
 

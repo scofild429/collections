@@ -5,7 +5,9 @@ permalink: ceph/ceph_rgw_and_rados_en
 
 [[ceph-rgw-and-rados_zh|III-E-13 中文版]] · [[infrastructure/ceph/index|III-E Ceph]] · [[ceph-overview_en|III-E-01 Ceph Overview]]
 
-**Object storage** keeps files as whole objects in "buckets" that programs reach over the web, the way Amazon S3 works. **RGW** (the RADOS Gateway) gives a Ceph cluster that kind of S3 (and Swift) storage over HTTP. Its programs are simple gateways that remember nothing themselves: all data lives in Ceph's storage pools (RADOS). Its users are S3 users with access keys, **not** CephX identities. This page covers setting up gateways, managing S3 users, keys, quotas and buckets, copying data between sites (multisite) and the `rados` tool for raw objects. It follows section 13 of the *Ceph administration* sheet.
+**Object storage** keeps files as whole objects in "buckets" that programs reach over the web, the way Amazon S3 works. **RGW** (the RADOS Gateway) gives a Ceph cluster that kind of S3 (and Swift) storage over HTTP. Its programs are simple gateways that remember nothing themselves: all data lives in Ceph's storage pools (RADOS). Its users are S3 users with access keys, **not** CephX identities.
+
+This page covers setting up gateways, managing S3 users, keys, quotas and buckets, copying data between sites (multisite) and the `rados` tool for raw objects. It follows section 13 of the *Ceph administration* sheet.
 
 ![III-E-15 Ceph administration sheet, section 13: RGW / S3 gateway and raw RADOS](ceph_commands.svg)
 

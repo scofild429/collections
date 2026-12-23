@@ -6,7 +6,9 @@ permalink: ai/reinforcement_learning/rl_dynamic_programming_zh
 
 [[rl-dynamic-programming_en|I-A-02 English]] · [[artificial-intelligence/reinforcement-learning/index|I-A 强化学习]]
 
-如果你确切知道世界是怎么运作的，也就是每个下一状态和奖励出现的概率（**模型**，model），你就不需要反复试错。你可以一遍又一遍地把所有状态过一遍（**扫描**，sweep），每次改进一下估计，以此求解贝尔曼方程。这叫 **动态规划**（dynamic programming）。这一篇讲为什么反复扫描会稳定在正确答案上，然后介绍价值迭代、策略迭代，以及介于两者之间的截断版本。方程的定义见 [[rl-mdp-and-bellman-equations_zh|I-A-01 马尔可夫决策过程与贝尔曼方程]]。不需要模型的学习方法见 [[rl-monte-carlo-and-temporal-difference_zh|I-A-03 蒙特卡洛与时序差分学习]]。
+如果你确切知道世界是怎么运作的，也就是每个下一状态和奖励出现的概率（**模型**，model），你就不需要反复试错。你可以一遍又一遍地把所有状态过一遍（**扫描**，sweep），每次改进一下估计，以此求解贝尔曼方程。这叫 **动态规划**（dynamic programming）。
+
+这一篇讲为什么反复扫描会稳定在正确答案上，然后介绍价值迭代、策略迭代，以及介于两者之间的截断版本。方程的定义见 [[rl-mdp-and-bellman-equations_zh|I-A-01 马尔可夫决策过程与贝尔曼方程]]。不需要模型的学习方法见 [[rl-monte-carlo-and-temporal-difference_zh|I-A-03 蒙特卡洛与时序差分学习]]。
 
 ## 1. 迭代为什么收敛
 

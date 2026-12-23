@@ -6,7 +6,9 @@ permalink: notes/hpc/hpc_floating_point_precision_zh
 
 [[hpc-floating-point-precision_en|II-A-02 English]] · [[computing/hpc/index|II-A HPC]] · [[hpc-overview_zh|II-A-01 HPC 总览]]
 
-电脑用一种叫 **浮点**（floating point）的格式来存 3.14 这样的小数。它的原理和科学计数法（3.14 × 10⁰）一样：固定位数的数字，再加一个说明小数点放在哪里的指数。位数越多，正确的数字越多，但也越占内存、越费时间。这一篇比较科学计算和 AI 程序用的几种格式，看看每种能存什么，并具体讲清楚位数少了会怎样算错。位数还决定处理器一步能同时处理多少个数，从而影响速度，这部分见 [[hpc-peak-flops-and-roofline_zh#1. SIMD 与向量宽度|II-A-03 峰值 FLOP/s §1]]。
+电脑用一种叫 **浮点**（floating point）的格式来存 3.14 这样的小数。它的原理和科学计数法（3.14 × 10⁰）一样：固定位数的数字，再加一个说明小数点放在哪里的指数。位数越多，正确的数字越多，但也越占内存、越费时间。
+
+这一篇比较科学计算和 AI 程序用的几种格式，看看每种能存什么，并具体讲清楚位数少了会怎样算错。位数还决定处理器一步能同时处理多少个数，从而影响速度，这部分见 [[hpc-peak-flops-and-roofline_zh#1. SIMD 与向量宽度|II-A-03 峰值 FLOP/s §1]]。
 
 ## 1. 浮点格式
 

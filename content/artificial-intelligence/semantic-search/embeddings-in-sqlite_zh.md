@@ -6,7 +6,9 @@ permalink: ai/ai_engineering/embeddings_in_sqlite_zh
 
 [[embeddings-in-sqlite_en|I-D-04 English]] · [[artificial-intelligence/semantic-search/index|I-D 语义检索]] · [[ai-engineering-overview_zh|I-C-01 AI 工程总览]]
 
-保存嵌入不一定需要专门的数据库。**SQLite** 是一个装在单个文件里的小数据库，它可以把每个向量当作原始字节（一个 **blob**）存起来。问题在于：你的程序每次都得用同样的方式把向量变成字节、再变回来（**序列化**，serialization），而且得自己做搜索。这一篇看一个示例：用 OpenAI 的服务把文字变成向量，再存起来。然后解释为什么那次运行保存下来的输出是乱的，并给出一种能正确读回来的存法。余弦相似度的解释见 [[embeddings-and-semantic-similarity_zh#2. 余弦相似度|I-D-01 嵌入与语义相似度]]。
+保存嵌入不一定需要专门的数据库。**SQLite** 是一个装在单个文件里的小数据库，它可以把每个向量当作原始字节（一个 **blob**）存起来。问题在于：你的程序每次都得用同样的方式把向量变成字节、再变回来（**序列化**，serialization），而且得自己做搜索。
+
+这一篇看一个示例：用 OpenAI 的服务把文字变成向量，再存起来。然后解释为什么那次运行保存下来的输出是乱的，并给出一种能正确读回来的存法。余弦相似度的解释见 [[embeddings-and-semantic-similarity_zh#2. 余弦相似度|I-D-01 嵌入与语义相似度]]。
 
 ## 1. 向量化与持久化流程
 

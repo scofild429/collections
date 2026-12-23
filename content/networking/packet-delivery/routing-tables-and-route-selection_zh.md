@@ -6,7 +6,9 @@ permalink: network/routing_tables_and_route_selection_zh
 
 [[routing-tables-and-route-selection_en|IV-C-01 English]] · [[networking/packet-delivery/index|IV-C 数据包转发]] · [[network-overview_zh|IV-A-01 网络总览]]
 
-一台电脑的 **路由表**（routing table）就是它的指路清单：对每个目的地，数据该往哪边送。它是电脑发一个包时要查的三张表里的第一张（见[[packet-delivery_zh#1. 三个问题，三张表|IV-C-05 数据包交付第 1 节]]）。这一篇讲怎样读 Linux 路由表、有好几条路由都对得上时 Linux 怎样挑（最具体的匹配、metric、策略路由），以及为什么先查路由，再决定直接送还是交给网关。示例沿用[[network-overview_zh#1. 范围与示例约定|IV-A-01 共用示例地址]]；前缀计算见 [[ipv4-subnetting-and-cidr_zh|IV-B-02 IPv4 子网划分与 CIDR]]。
+一台电脑的 **路由表**（routing table）就是它的指路清单：对每个目的地，数据该往哪边送。它是电脑发一个包时要查的三张表里的第一张（见[[packet-delivery_zh#1. 三个问题，三张表|IV-C-04 数据包交付第 1 节]]）。
+
+这一篇讲怎样读 Linux 路由表、有好几条路由都对得上时 Linux 怎样挑（最具体的匹配、metric、策略路由），以及为什么先查路由，再决定直接送还是交给网关。示例沿用[[network-overview_zh#1. 范围与示例约定|IV-A-01 共用示例地址]]；前缀计算见 [[ipv4-subnetting-and-cidr_zh|IV-B-02 IPv4 子网划分与 CIDR]]。
 
 ## 1. 路由表回答什么问题
 
@@ -63,7 +65,7 @@ default via 192.168.1.1 dev wlan0
 电脑 → 192.168.1.1（默认网关）→ ISP → Internet → 8.8.8.8
 ```
 
-在普通的有线或 Wi-Fi 设置里，默认网关有一个接口在电脑自己的子网里，可以直接到达。默认路由既能送往私有目的地，也能送往公网目的地；NAT（换地址）是路由器可能额外做的另一件事，不是路由所必需的，见[[nat-and-pat_zh#2. 什么时候不需要 NAT|IV-D-02 NAT 与 PAT 第 2 节]]。
+在普通的有线或 Wi-Fi 设置里，默认网关有一个接口在电脑自己的子网里，可以直接到达。默认路由既能送往私有目的地，也能送往公网目的地；NAT（换地址）是路由器可能额外做的另一件事，不是路由所必需的，见[[nat-and-pat_zh#2. 什么时候不需要 NAT|IV-H-02 NAT 与 PAT 第 2 节]]。
 
 **远方的目的地不一定都走默认网关**：如果有一条通往那个网络的更具体的路由，就用那一条（第 5 节）。默认网关只是兜底。如果一条路由都对不上，连默认路由都没有，电脑就发不出这个包。
 
@@ -80,7 +82,7 @@ default via 192.168.1.1 dev eth0
 
 这里，除非有更具体的路由或策略规则另有规定，`10.0.0.5` 走 `ib0`（一个 IP-over-InfiniBand 接口）。**光有接口名不能证明你能到达任何地方**：在那个网络上送达，还需要它的地址查找（ARP 之类）正常工作。每个字段的说明见 `man ip-route` 或 [ip-route(8)](https://man7.org/linux/man-pages/man8/ip-route.8.html)。
 
-一台电脑连着两个网络（主接口旁边还有一个 VLAN 接口）的完整例子见[[multi-homed-route-selection_zh|IV-C-02 多宿主主机的路由选择]]：为什么第二个网络不能带来第二条默认路由，以及反向路径过滤怎样丢掉从另一条路回来的流量。
+一台电脑连着两个网络（主接口旁边还有一个 VLAN 接口）的完整例子见[[multi-homed-route-selection_zh|IV-C-06 多宿主主机的路由选择]]：为什么第二个网络不能带来第二条默认路由，以及反向路径过滤怎样丢掉从另一条路回来的流量。
 
 ## 5. 最长前缀匹配
 
@@ -109,7 +111,7 @@ default via 192.168.1.1 dev eth0
 - 在同样具体的路由之间，`metric`（一种代价；通常越低越优先）这类设置可以决定选哪条，但一条低 metric 的 `/0` 永远胜不过一条对得上的 `/24`。
 - 多路径（multipath）设置也可以把流量分散到同样好的几条路由上。
 
-路由器以及整个互联网上的路由，也用同样的最长前缀匹配，见[[internet-routing-isps-as-and-bgp_zh#4. 为什么互联网按前缀路由|IV-D-03 互联网路由第 4 节]]。
+路由器以及整个互联网上的路由，也用同样的最长前缀匹配，见[[internet-routing-isps-as-and-bgp_zh#4. 为什么互联网按前缀路由|IV-H-03 互联网路由第 4 节]]。
 
 ## 6. 策略路由：ip rule
 
@@ -140,7 +142,7 @@ ip route get 192.168.1.20
 ip route get 8.8.8.8
 ```
 
-这些命令只是问 Linux 它会怎么做；它们不往目的地发任何东西。输出示例和怎样读，见[[linux-network-troubleshooting_zh#2. 一个只读观察练习|IV-J-01 排障第 2 节]]。下一步是找到下一跳的 MAC，见 [[arp-and-neighbor-table_zh|IV-C-03 ARP 与邻居表]]。
+这些命令只是问 Linux 它会怎么做；它们不往目的地发任何东西。输出示例和怎样读，见[[linux-network-troubleshooting_zh#2. 一个只读观察练习|IV-J-01 排障第 2 节]]。下一步是找到下一跳的 MAC，见 [[arp-and-neighbor-table_zh|IV-C-02 ARP 与邻居表]]。
 
 ## 8. 自测与易错点
 

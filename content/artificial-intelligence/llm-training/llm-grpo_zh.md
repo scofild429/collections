@@ -6,7 +6,9 @@ permalink: ai/llm_training/llm_grpo_zh
 
 [[llm-grpo_en|I-B-09 English]] · [[artificial-intelligence/llm-training/index|I-B LLM 训练]] · [[llm-training-overview_zh|I-B-01 LLM 训练总览]]
 
-**GRPO**（Group Relative Policy Optimization，组相对策略优化）靠打分来改进语言模型，但不用另外训练一个预测分数的模型（critic）。对每个 prompt，它让模型写出一组回答，给它们全部打分，再看每个回答和同组其他回答相比怎么样。这就像按全班成绩排名来给分。这一篇讲组相对的 **优势**（advantage，一个回答比平均好多少）、训练目标，以及去掉 critic 改变了什么、没有改变什么。GRPO 是 PPO 的一个变体，PPO 见 [[llm-rl-fine-tuning-with-ppo_zh|I-B-08 用 PPO 对 LLM 做强化学习微调]]。
+**GRPO**（Group Relative Policy Optimization，组相对策略优化）靠打分来改进语言模型，但不用另外训练一个预测分数的模型（critic）。对每个 prompt，它让模型写出一组回答，给它们全部打分，再看每个回答和同组其他回答相比怎么样。这就像按全班成绩排名来给分。
+
+这一篇讲组相对的 **优势**（advantage，一个回答比平均好多少）、训练目标，以及去掉 critic 改变了什么、没有改变什么。GRPO 是 PPO 的一个变体，PPO 见 [[llm-rl-fine-tuning-with-ppo_zh|I-B-08 用 PPO 对 LLM 做强化学习微调]]。
 
 ```mermaid
 flowchart LR

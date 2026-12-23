@@ -6,7 +6,9 @@ permalink: ceph/ceph_osd_pool_and_pg_administration_zh
 
 [[ceph-osd-pool-and-pg-administration_en|III-E-18 English]] · [[infrastructure/ceph/index|III-E Ceph]] · [[ceph-overview_zh|III-E-01 Ceph 总览]]
 
-这一篇是一份命令参考，用来管理 Ceph 把数据放在哪里。它讲磁盘（OSD）、池和纠删码、归置组以及对它们的检查（scrub）和修复，还有放置地图（CRUSH）、均衡器和“磁盘满了”的各道线。最后是两份一步步的检查清单（**操作手册**，runbook）：一块磁盘坏了，以及集群满了。这一篇对应 *Ceph administration* 速查表的第 05–08 节和四个操作手册中的两个。这些命令背后的道理见 [[ceph-data-placement_zh|III-E-05 数据放置]]和 [[ceph-failure-and-recovery_zh|III-E-06 故障与恢复]]。标为 **销毁数据** 的命令在速查表上带红色条；运行之前读两遍。
+这一篇是一份命令参考，用来管理 Ceph 把数据放在哪里。它讲磁盘（OSD）、池和纠删码、归置组以及对它们的检查（scrub）和修复，还有放置地图（CRUSH）、均衡器和“磁盘满了”的各道线。最后是两份一步步的检查清单（**操作手册**，runbook）：一块磁盘坏了，以及集群满了。
+
+这一篇对应 *Ceph administration* 速查表的第 05–08 节和四个操作手册中的两个。这些命令背后的道理见 [[ceph-data-placement_zh|III-E-05 数据放置]]和 [[ceph-failure-and-recovery_zh|III-E-06 故障与恢复]]。标为 **销毁数据** 的命令在速查表上带红色条；运行之前读两遍。
 
 ![III-E-15 Ceph administration 速查表第 1 页（英文）：第 05–08 节与状态表](ceph_commands.svg)
 

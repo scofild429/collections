@@ -45,11 +45,26 @@ helm version                       # Helm CLI 版本（以及它编译时所用�
 | 关系 | 兼容性规则 |
 |---|---|
 | kubectl ↔ Kubernetes | 按官方说法，kubectl 可以比 `kube-apiserver` **旧或新一个次版本**。如果集群里有好几个版本不同的 API 服务器，这个范围会变窄。最好用相同的次版本。 |
-| Helm ↔ Kubernetes | Helm 能配合它编译时针对的 Kubernetes 版本 **以及之前的三个版本**（`n-3`）。对比编译目标 *更新* 的 Kubernetes，它不做任何保证，所以不要这样搭配。官方对照表中的几行：**4.3.x → 1.37–1.34，4.2.x → 1.36–1.33，4.1.x → 1.35–1.32，4.0.x → 1.34–1.31**。作为对比，Helm 3：3.22.x → 1.37–1.34，3.20.x → 1.35–1.32。Helm 3 已经到了支持期的末尾，新项目选它之前先查一下它的状况。 |
+| Helm ↔ Kubernetes | Helm 能配合它编译时针对的 Kubernetes 版本 **以及之前的三个版本**（`n-3`）。对更新的版本，它不做任何保证。 |
 | Helm ↔ chart | Helm 必须看得懂 chart 的格式（`apiVersion: v2` 在 Helm 3 和 4 上都能用），以及 chart 用到的模板函数。chart 没有正式的“至少需要 Helm X”字段，所以要读 chart 的文档。 |
 | Chart ↔ Kubernetes | 如果集群不满足 `Chart.yaml` 里的 `kubeVersion`，Helm 在安装、升级和 template 时都会 **拒绝** 继续。模板用到的那些 Kubernetes 对象种类，也必须在你的集群里存在。 |
 | Chart ↔ 应用 | chart 的默认 values 决定了运行哪些容器镜像。好几个 chart 版本可以带同一个应用版本。 |
 | 配置 ↔ chart | 允许的设置、默认值和 schema 会随 chart 版本变化。读一读更新列表和升级说明，并重新检查你的 values（[[helm-values-and-rendering_zh#4. Schema 校验\|III-D-05 schema 校验]]）。 |
+
+不要让 Helm 搭配比编译目标 *更新* 的 Kubernetes。官方对照表列出了这些范围：
+
+| Helm | Kubernetes |
+|---|---|
+| **4.3.x** | 1.37–1.34 |
+| **4.2.x** | 1.36–1.33 |
+| **4.1.x** | 1.35–1.32 |
+| **4.0.x** | 1.34–1.31 |
+| 3.22.x | 1.37–1.34 |
+| 3.20.x | 1.35–1.32 |
+
+Helm 3 已经到了支持期的末尾，新项目选它之前先查一下它的状况。
+
+下图以 JupyterHub 为例，展示能互相配合的一组版本：
 
 ```mermaid
 flowchart LR

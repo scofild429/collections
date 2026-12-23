@@ -6,7 +6,11 @@ permalink: ceph/ceph_csi_on_kubernetes_zh
 
 [[ceph-csi-on-kubernetes_en|III-E-14 English]] · [[infrastructure/ceph/index|III-E Ceph]] · [[ceph-overview_zh|III-E-01 Ceph 总览]]
 
-Kubernetes 在容器里运行程序（容器又组成 **Pod**），这些程序常常需要比它们活得更久的存储。**Ceph CSI** 驱动是一个插件，让 Kubernetes 在有人申请时自动创建 Ceph 存储。应用用一个 **PVC** 来要存储（一个申请：“我要 10 GiB”）。PVC 指定一个 **StorageClass**（菜单上的一项，说明要哪种存储）。然后驱动创建一个 CephFS 子卷或一个 RBD 镜像，并把它接到 Pod 上。链条是 **PVC → StorageClass → ClientProfile + Secret → 一个 CephFS 子卷**，规则是一个 PVC = 一个子卷（或一个镜像）。这一篇先比较 CSI 和手动挂载，然后讲：Kubernetes 和 Ceph 的各个部件怎样连起来；谁拿着哪个密码；从申请到 Pod 运行的十个步骤；StorageClass 的设置；以及两种配置方式。这一篇对应 *Ceph at a glance* 第 2 页的面板 ⑪–⑮ 和 *Ceph Overview* 海报的第 10–13 节。PV、PVC 和 StorageClass 的一般概念见 [[k8s-volumes-and-persistent-storage_zh#2. PersistentVolume、PersistentVolumeClaim 与 StorageClass|III-C-13 Kubernetes 卷]]。
+Kubernetes 在容器里运行程序（容器又组成 **Pod**），这些程序常常需要比它们活得更久的存储。**Ceph CSI** 驱动是一个插件，让 Kubernetes 在有人申请时自动创建 Ceph 存储。
+
+应用用一个 **PVC** 来要存储（一个申请：“我要 10 GiB”）。PVC 指定一个 **StorageClass**（菜单上的一项，说明要哪种存储）。然后驱动创建一个 CephFS 子卷或一个 RBD 镜像，并把它接到 Pod 上。链条是 **PVC → StorageClass → ClientProfile + Secret → 一个 CephFS 子卷**，规则是一个 PVC = 一个子卷（或一个镜像）。
+
+这一篇先比较 CSI 和手动挂载，然后讲：Kubernetes 和 Ceph 的各个部件怎样连起来；谁拿着哪个密码；从申请到 Pod 运行的十个步骤；StorageClass 的设置；以及两种配置方式。这一篇对应 *Ceph at a glance* 第 2 页的面板 ⑪–⑮ 和 *Ceph Overview* 海报的第 10–13 节。PV、PVC 和 StorageClass 的一般概念见 [[k8s-volumes-and-persistent-storage_zh#2. PersistentVolume、PersistentVolumeClaim 与 StorageClass|III-C-13 Kubernetes 卷]]。
 
 ![III-E-08 Ceph Overview 海报第 10–13 节（英文）：Kubernetes CSI](ceph_storage.svg)
 

@@ -6,7 +6,9 @@ permalink: notes/linux_handbook/c_makefiles_zh
 
 [[c-makefiles_en|V-A-02 English]] · [[programming/c/index|V-A C 系统编程]] · [[linux-handbook-overview_zh|VII-A-01 Linux 手册]]
 
-把 C 源代码变成程序要经过好几步，每改一点就把所有步骤重做一遍很浪费时间。`make` 记得各部分之间谁依赖谁，只重做那些输入变了的步骤。这些指令写在一个叫 **Makefile** 的文件里。这一篇用三种方式构建同一个小小的 C 程序，从最简单的 Makefile，到能自己找到源文件、自己跟踪头文件的版本。编译器命令本身见 [[c-gcc-and-libraries_zh|V-A-01 GCC 与库]]。
+把 C 源代码变成程序要经过好几步，每改一点就把所有步骤重做一遍很浪费时间。`make` 记得各部分之间谁依赖谁，只重做那些输入变了的步骤。这些指令写在一个叫 **Makefile** 的文件里。
+
+这一篇用三种方式构建同一个小小的 C 程序，从最简单的 Makefile，到能自己找到源文件、自己跟踪头文件的版本。编译器命令本身见 [[c-gcc-and-libraries_zh|V-A-01 GCC 与库]]。
 
 ## 1. 规则
 

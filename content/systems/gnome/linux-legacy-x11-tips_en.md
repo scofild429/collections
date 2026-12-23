@@ -1,9 +1,9 @@
 ---
-title: "VII-F-05 Legacy X11 Tips"
+title: "VII-F-06 Legacy X11 Tips"
 permalink: notes/linux_handbook/linux_legacy_x11_tips_en
 ---
 
-[[linux-legacy-x11-tips_zh|VII-F-05 中文版]] · [[systems/gnome/index|VII-F GNOME desktop]] · [[linux-handbook-overview_en|VII-A-01 Linux Handbook]]
+[[linux-legacy-x11-tips_zh|VII-F-06 中文版]] · [[systems/gnome/index|VII-F GNOME desktop]] · [[linux-handbook-overview_en|VII-A-01 Linux Handbook]]
 
 Linux has two systems for drawing windows on the screen: the older **X11** and the newer **Wayland**. The tools on this page only work in an **X11 session**, such as on older releases like Ubuntu 24.04 or on a desktop other than GNOME. They do nothing on GNOME with Wayland, which is what this machine uses. Each section links to the Wayland way of doing the same thing.
 

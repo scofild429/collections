@@ -5,7 +5,9 @@ permalink: ldap/ldap_overview_en
 
 [[ldap-overview_zh|VI-G-01 中文版]] · [[security/ldap/index|VI-G LDAP]]
 
-A **directory service** is a company's central list of people, groups, computers and service accounts, a bit like an electronic phone book that every system can look things up in. **LDAP** is the standard way programs talk to it. Almost every system that has to answer "who are you, and which groups are you in?" ends up reading it. These notes cover where LDAP came from and how it's designed, what it's used for and how to work with it day to day, how to connect your own application, and how LDAP shares the work with Kerberos, RADIUS, SAML, OIDC and SCIM. This overview gives the big picture, five ideas to keep in mind, and a reading order.
+A **directory service** is a company's central list of people, groups, computers and service accounts, a bit like an electronic phone book that every system can look things up in. **LDAP** is the standard way programs talk to it. Almost every system that has to answer "who are you, and which groups are you in?" ends up reading it.
+
+These notes cover where LDAP came from and how it's designed, what it's used for and how to work with it day to day, how to connect your own application, and how LDAP shares the work with Kerberos, RADIUS, SAML, OIDC and SCIM. This overview gives the big picture, five ideas to keep in mind, and a reading order.
 
 ## 1. Where LDAP sits in company IT
 
@@ -71,9 +73,25 @@ flowchart TD
   REF["Reference<br/>learning path, glossary"] -.-> F
 ```
 
-Each topic is explained in exactly one note. Other notes give at most a one-line summary and link to the section with the detail. All examples use the same [[ldap-sample-directory_en|VI-G-11 example directory]], and every term is defined once in the [[ldap-glossary_en|VI-G-28 glossary]]. FreeIPA, which combines an LDAP directory with Kerberos and a certificate authority (CA), is set up and run in [[freeipa-overview-and-planning_en|VI-E-01 FreeIPA Overview and Planning]]; how a directory identity reaches web applications and Linux (OAuth 2.0, OIDC, Keycloak, SSSD), and the TLS underneath, are mapped in the [[identity-and-pki-overview_en|VI-A-01 Identity and PKI Overview]].
+Each topic is explained in exactly one note. Other notes give at most a one-line summary and link to the section with the detail. All examples use the same [[ldap-sample-directory_en|VI-G-11 example directory]], and every term is defined once in the [[ldap-glossary_en|VI-G-28 glossary]].
+
+Two neighboring subjects have their own notes. FreeIPA, which combines an LDAP directory with Kerberos and a certificate authority (CA), is set up and run in [[freeipa-overview-and-planning_en|VI-E-01 FreeIPA Overview and Planning]]. How a directory identity reaches web applications and Linux (OAuth 2.0, OIDC, Keycloak, SSSD), and the TLS underneath, are mapped in the [[identity-and-pki-overview_en|VI-A-01 Identity and PKI Overview]].
 
 ## 4. Reading order
+
+### 4.1 If you only need one thing
+
+These notes are enough:
+
+| If you want to | Read |
+|---|---|
+| Understand what LDAP is | [[ldap-directory-concepts_en\|VI-G-02 Directory Concepts]], then [[ldap-data-model_en\|VI-G-12 Data Model]] |
+| Log users in to your own application | [[ldap-app-integration_en\|VI-G-16 App Integration]], [[ldap-code-examples_en\|VI-G-17 Code Examples]], [[ldap-go-live-checklist_en\|VI-G-19 Go-Live Checklist]] |
+| Connect ready-made software or Linux servers | [[ldap-software-integration_en\|VI-G-25 Common Software]], [[ldap-linux-integration_en\|VI-G-24 Linux and LDAP]] |
+| Put single sign-on in front of the directory | [[ldap-identity-ecosystem_en\|VI-G-21 Identity Ecosystem]], [[ldap-identity-providers_en\|VI-G-22 Identity Providers]] |
+| Look up an unfamiliar term | [[ldap-glossary_en\|VI-G-28 Glossary]] |
+
+### 4.2 All notes in order
 
 **Foundations**
 
@@ -119,16 +137,6 @@ Each topic is explained in exactly one note. Other notes give at most a one-line
 
 26. [[ldap-learning-path-and-references_en|VI-G-27 Learning Path and References]]: five stages with a check for each, and original sources.
 27. [[ldap-glossary_en|VI-G-28 Glossary]]: every term in one line, linked to its details.
-
-**Shortcuts.** If you only need one thing, these notes are enough:
-
-| If you want to | Read |
-|---|---|
-| Understand what LDAP is | [[ldap-directory-concepts_en\|VI-G-02 Directory Concepts]], then [[ldap-data-model_en\|VI-G-12 Data Model]] |
-| Log users in to your own application | [[ldap-app-integration_en\|VI-G-16 App Integration]], [[ldap-code-examples_en\|VI-G-17 Code Examples]], [[ldap-go-live-checklist_en\|VI-G-19 Go-Live Checklist]] |
-| Connect ready-made software or Linux servers | [[ldap-software-integration_en\|VI-G-25 Common Software]], [[ldap-linux-integration_en\|VI-G-24 Linux and LDAP]] |
-| Put single sign-on in front of the directory | [[ldap-identity-ecosystem_en\|VI-G-21 Identity Ecosystem]], [[ldap-identity-providers_en\|VI-G-22 Identity Providers]] |
-| Look up an unfamiliar term | [[ldap-glossary_en\|VI-G-28 Glossary]] |
 
 ## 5. Conventions in these notes
 

@@ -1,11 +1,13 @@
 ---
-title: "IV-C-06 IP Forwarding"
+title: "IV-C-05 IP Forwarding"
 permalink: network/ip_forwarding_hop_by_hop_en
 ---
 
-[[ip-forwarding-hop-by-hop_zh|IV-C-06 中文版]] · [[networking/packet-delivery/index|IV-C Packet delivery]] · [[network-overview_en|IV-A-01 Networking Overview]]
+[[ip-forwarding-hop-by-hop_zh|IV-C-05 中文版]] · [[networking/packet-delivery/index|IV-C Packet delivery]] · [[network-overview_en|IV-A-01 Networking Overview]]
 
-A **router** joins different networks together and passes packets from one to the next, like a sorting office passing letters along. Routers work at Layer 3 (the network layer, where IP addresses live). This page explains what a router does with each packet, which parts of the packet's label (**header**) change at each step (**hop**), what TTL is for and how learning routes differs from actually passing packets on. How a host sends the packet to its first router is in [[packet-delivery_en|IV-C-05 Packet Delivery]]; how routes between networks on the Internet are learned is in [[internet-routing-isps-as-and-bgp_en|IV-D-03 Internet Routing: ISPs, AS and BGP]].
+A **router** joins different networks together and passes packets from one to the next, like a sorting office passing letters along. Routers work at Layer 3 (the network layer, where IP addresses live).
+
+This page explains what a router does with each packet, which parts of the packet's label (**header**) change at each step (**hop**), what TTL is for and how learning routes differs from actually passing packets on. How a host sends the packet to its first router is in [[packet-delivery_en|IV-C-04 Packet Delivery]]; how routes between networks on the Internet are learned is in [[internet-routing-isps-as-and-bgp_en|IV-H-03 Internet Routing: ISPs, AS and BGP]].
 
 ## 1. What a router does with a packet
 
@@ -33,7 +35,7 @@ Each router decides the next hop for itself; packets don't carry a list of all t
 
 | Information | During ordinary routed forwarding |
 |---|---|
-| Sender and destination IP | Normally unchanged: they identify the two ends of the conversation; NAT and similar features may change them ([[nat-and-pat_en\|IV-D-02 NAT and PAT]]) |
+| Sender and destination IP | Normally unchanged: they identify the two ends of the conversation; NAT and similar features may change them ([[nat-and-pat_en\|IV-H-02 NAT and PAT]]) |
 | TCP / UDP ports | Normally unchanged; PAT and similar features may change them |
 | Ethernet sender / destination MAC | Rewritten for each new Ethernet link the packet enters after a router (a fresh envelope at each sorting office) |
 | IPv4 TTL | Each router takes one off; when it reaches zero, the packet is thrown away, so packets can't go round in circles forever |

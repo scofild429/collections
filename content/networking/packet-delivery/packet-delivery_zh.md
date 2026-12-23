@@ -1,12 +1,14 @@
 ---
-title: "IV-C-05 本地数据包交付"
+title: "IV-C-04 本地数据包交付"
 unlisted: true
 permalink: network/packet_delivery_zh
 ---
 
-[[packet-delivery_en|IV-C-05 English]] · [[networking/packet-delivery/index|IV-C 数据包转发]] · [[network-overview_zh|IV-A-01 网络总览]]
+[[packet-delivery_en|IV-C-04 English]] · [[networking/packet-delivery/index|IV-C 数据包转发]] · [[network-overview_zh|IV-A-01 网络总览]]
 
-发一个包要查三次，查三张不同的表：电脑的路由清单（**路由表**）、它记着的邻居硬件地址清单（**邻居表**），以及交换机上哪个设备在哪个插口后面的清单（**MAC 表**）。这一篇把它们放在一起，跟着一个包从程序走到线路上：一次发给同一个本地网络里的电脑，一次发往一个远方目标的第一步。每张表都有自己的笔记；第一台路由器之后发生什么，见 [[ip-forwarding-hop-by-hop_zh|IV-C-06 IP 逐跳转发]]。示例沿用：电脑 `192.168.1.100/24`、本地对端 `192.168.1.20/24`、网关 `192.168.1.1`。
+发一个包要查三次，查三张不同的表：电脑的路由清单（**路由表**）、它记着的邻居硬件地址清单（**邻居表**），以及交换机上哪个设备在哪个插口后面的清单（**MAC 表**）。
+
+这一篇把它们放在一起，跟着一个包从程序走到线路上：一次发给同一个本地网络里的电脑，一次发往一个远方目标的第一步。每张表都有自己的笔记；第一台路由器之后发生什么，见 [[ip-forwarding-hop-by-hop_zh|IV-C-05 IP 逐跳转发]]。示例沿用：电脑 `192.168.1.100/24`、本地对端 `192.168.1.20/24`、网关 `192.168.1.1`。
 
 ## 1. 三个问题，三张表
 
@@ -15,8 +17,8 @@ permalink: network/packet_delivery_zh
 | 问题 | 查哪张表 | 表中保存什么 | 在哪里 | 详见 |
 |---|---|---|---|---|
 | 走哪条路（第 3 层）？从哪个接口出去，交给哪台设备？ | 路由表 | 目标 IP 范围 → 接口 / 下一跳 | 电脑、路由器 | [[routing-tables-and-route-selection_zh\|IV-C-01 路由表]] |
-| 帧应该发给哪个硬件地址（第 2 层）？ | ARP / 邻居表 | 下一跳 IP → MAC | 电脑、路由器 | [[arp-and-neighbor-table_zh\|IV-C-03 ARP]] |
-| 帧应该从交换机的哪个插口（端口）出去？ | MAC 地址表 | VLAN + MAC → 端口 | 交换机 | [[ethernet-switching-and-mac-tables_zh\|IV-C-04 以太网交换]] |
+| 帧应该发给哪个硬件地址（第 2 层）？ | ARP / 邻居表 | 下一跳 IP → MAC | 电脑、路由器 | [[arp-and-neighbor-table_zh\|IV-C-02 ARP]] |
+| 帧应该从交换机的哪个插口（端口）出去？ | MAC 地址表 | VLAN + MAC → 端口 | 交换机 | [[ethernet-switching-and-mac-tables_zh\|IV-C-03 以太网交换]] |
 
 ## 2. 交付给同一子网的主机
 

@@ -6,7 +6,9 @@ permalink: ai/ai_engineering/vector_search_and_vector_databases_zh
 
 [[vector-search-and-vector-databases_en|I-D-02 English]] · [[artificial-intelligence/semantic-search/index|I-D 语义检索]] · [[ai-engineering-overview_zh|I-C-01 AI 工程总览]]
 
-**向量搜索**（vector search）找出意思和一个问题最接近的那些存储条目。每个条目和问题都被变成向量（嵌入），再按条目的向量离问题的向量有多近来排序。这一篇看两个例子：一个用 FAISS 做的电影推荐，以及一个还能按主题这类标签过滤的 Milvus 数据库。然后比较这些笔记存向量的几种方式，并列出常见的向量搜索系统有什么不同。嵌入本身见 [[embeddings-and-semantic-similarity_zh|I-D-01 嵌入与语义相似度]]。自己运行 Milvus 和 Qdrant 见 [[milvus-labs_zh|I-E-01 Milvus 实验]] 和 [[qdrant-distributed-labs_zh|I-E-02 Qdrant 分布式实验]]。要给向量搜索加上精确的关键词匹配，见 [[hybrid-search-bm25-and-rrf_zh|I-D-03 混合检索]]。
+**向量搜索**（vector search）找出意思和一个问题最接近的那些存储条目。每个条目和问题都被变成向量（嵌入），再按条目的向量离问题的向量有多近来排序。
+
+这一篇看两个例子：一个用 FAISS 做的电影推荐，以及一个还能按主题这类标签过滤的 Milvus 数据库。然后比较这些笔记存向量的几种方式，并列出常见的向量搜索系统有什么不同。嵌入本身见 [[embeddings-and-semantic-similarity_zh|I-D-01 嵌入与语义相似度]]。自己运行 Milvus 和 Qdrant 见 [[milvus-labs_zh|I-E-01 Milvus 实验]] 和 [[qdrant-distributed-labs_zh|I-E-02 Qdrant 分布式实验]]。要给向量搜索加上精确的关键词匹配，见 [[hybrid-search-bm25-and-rrf_zh|I-D-03 混合检索]]。
 
 ## 1. FAISS 电影推荐
 

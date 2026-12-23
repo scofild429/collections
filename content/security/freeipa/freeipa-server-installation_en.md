@@ -7,7 +7,9 @@ permalink: infra/ssh_freeipa_and_kubernetes/freeipa_server_installation_en
 
 [[freeipa-server-installation_zh|VI-E-03 中文版]] · [[security/freeipa/index|VI-E FreeIPA]] · [[identity-and-pki-overview_en|VI-A-01 Identity and PKI Overview]]
 
-This page installs the **first** IdM server of our domain, using a separate DNS server and IdM's own built-in root CA, which signs its own certificate. It prepares the Rocky Linux 10 VM, opens the firewall, runs the installer with the values from the [[freeipa-overview-and-planning_en#5. Parameter sheet: settings and passwords|VI-E-01 parameter sheet]], checks the result and applies the first-day settings. Section 8 covers the other ways to install (built-in DNS, a CA signed by an outside CA, no CA, keys on an HSM, encrypted DNS). Publishing the DNS records the installer generates is in [[freeipa-dns-records_en|VI-E-02 DNS Records]]; more servers are in [[freeipa-replicas-and-topology_en|VI-E-04 Replicas and Topology]].
+This page installs the **first** IdM server of our domain, using a separate DNS server and IdM's own built-in root CA, which signs its own certificate. It prepares the Rocky Linux 10 VM, opens the firewall, runs the installer with the values from the [[freeipa-overview-and-planning_en#5. Parameter sheet: settings and passwords|VI-E-01 parameter sheet]], checks the result and applies the first-day settings.
+
+Section 8 covers the other ways to install (built-in DNS, a CA signed by an outside CA, no CA, keys on an HSM, encrypted DNS). Publishing the DNS records the installer generates is in [[freeipa-dns-records_en|VI-E-02 DNS Records]]; more servers are in [[freeipa-replicas-and-topology_en|VI-E-04 Replicas and Topology]].
 
 ![VI-E-09 FreeIPA CA to Kubernetes workflow (A3). Band A phases 0–3 on the left show this note: decide the CA model, prepare the VM, install, verify](freeipa_ca_kubernetes_workflow_a3.svg)
 

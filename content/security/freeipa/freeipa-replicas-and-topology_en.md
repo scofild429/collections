@@ -7,7 +7,9 @@ permalink: infra/ssh_freeipa_and_kubernetes/freeipa_replicas_and_topology_en
 
 [[freeipa-replicas-and-topology_zh|VI-E-04 中文版]] · [[security/freeipa/index|VI-E FreeIPA]] · [[identity-and-pki-overview_en|VI-A-01 Identity and PKI Overview]]
 
-A **replica** is a full IdM server with its own copy of the LDAP database. Replicas keep things running when a server fails, share the work, and keep a copy of the CA keys in case a server is lost. Think of branch offices that each keep a full copy of the records. This page adds `ipa02` and `ipa03` to the first server, connects them, and removes or replaces servers. Every new server is prepared like the first one ([[freeipa-server-installation_en#1. Prepare the Rocky Linux 10 VM|VI-E-03 Server Installation §1–2]]); *client* machines only need to join ([[freeipa-client-enrollment_en|VI-E-05 Client Enrollment]]).
+A **replica** is a full IdM server with its own copy of the LDAP database. Replicas keep things running when a server fails, share the work, and keep a copy of the CA keys in case a server is lost. Think of branch offices that each keep a full copy of the records.
+
+This page adds `ipa02` and `ipa03` to the first server, connects them, and removes or replaces servers. Every new server is prepared like the first one ([[freeipa-server-installation_en#1. Prepare the Rocky Linux 10 VM|VI-E-03 Server Installation §1–2]]); *client* machines only need to join ([[freeipa-client-enrollment_en|VI-E-05 Client Enrollment]]).
 
 ```mermaid
 flowchart LR

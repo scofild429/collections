@@ -6,7 +6,9 @@ permalink: notes/kubernetes_and_docker/k8s_labels_selectors_and_annotations_zh
 
 [[k8s-labels-selectors-and-annotations_en|III-C-03 English]] · [[infrastructure/kubernetes/index|III-C Kubernetes]] · [[kubernetes-and-docker-overview_zh|III-C-01 Kubernetes 与 Docker 总览]]
 
-**标签**（label）是贴在 Kubernetes 对象上的简短名牌，比如 `app: web`。对象之间就是靠它找到彼此的：Deployment 找到它的 Pod，Service 找到要把流量发给哪些 Pod，Pod 找到合适的机器（节点）。**选择器**（selector）是按标签挑对象的搜索规则。这一篇讲标签、两种选择器写法和它们的运算符，以及 **注解**（annotation），也就是附在对象上的备注。为 Pod 选择 **节点** 见 [[k8s-scheduling-and-node-placement_zh|III-C-08 调度与节点放置]]。
+**标签**（label）是贴在 Kubernetes 对象上的简短名牌，比如 `app: web`。对象之间就是靠它找到彼此的：Deployment 找到它的 Pod，Service 找到要把流量发给哪些 Pod，Pod 找到合适的机器（节点）。**选择器**（selector）是按标签挑对象的搜索规则。
+
+这一篇讲标签、两种选择器写法和它们的运算符，以及 **注解**（annotation），也就是附在对象上的备注。为 Pod 选择 **节点** 见 [[k8s-scheduling-and-node-placement_zh|III-C-08 调度与节点放置]]。
 
 ## 1. 标签
 

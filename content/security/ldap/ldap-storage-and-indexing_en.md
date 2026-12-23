@@ -5,7 +5,9 @@ permalink: ldap/ldap_storage_and_indexing_en
 
 [[ldap-storage-and-indexing_zh|VI-G-08 中文版]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_en|VI-G-01 LDAP Overview]]
 
-An LDAP directory answers lookups fast for two reasons: it keeps its data where it can be read almost like memory, and it builds **indexes** for the searches people actually run, the way a book's index saves you reading every page. LDAP only defines how programs talk to the server, not how data is stored, so every server has its own storage engine; all of them are built for reading. This page covers the engines, the kinds of index, and how indexes are set up.
+An LDAP directory answers lookups fast for two reasons: it keeps its data where it can be read almost like memory, and it builds **indexes** for the searches people actually run, the way a book's index saves you reading every page. LDAP only defines how programs talk to the server, not how data is stored, so every server has its own storage engine; all of them are built for reading.
+
+This page covers the engines, the kinds of index, and how indexes are set up.
 
 ## 1. Storage engines
 

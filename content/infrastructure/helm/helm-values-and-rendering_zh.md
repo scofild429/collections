@@ -6,7 +6,7 @@ permalink: infra/helm/helm_values_and_rendering_zh
 
 [[helm-values-and-rendering_en|III-D-05 English]] · [[infrastructure/helm/index|III-D Helm]] · [[helm-overview_zh|III-D-01 Helm 总览]]
 
-chart 是一套填空模板。**values** 就是 Helm 拿来填空的东西：chart 自己的默认值，加上你改的设置（你的 **覆盖值**，override）。这一篇讲怎样写你的 values 文件、同一个设置给了两次时谁说了算、升级时控制 values 的选项、对 values 的自动检查，以及在安装任何东西之前怎样预览或检查结果。这一篇对应工作流程海报的步骤 ⑤ 和 ⑥。
+chart 是一套填空模板。**values** 就是 Helm 拿来填空的东西：chart 自己的默认值，加上你改的设置（你的 **覆盖值**，override）。这一篇讲怎样写你的 values 文件、同一个设置给了两次时以哪个为准、升级时控制 values 的选项、对 values 的自动检查，以及在安装任何东西之前怎样预览或检查结果。这一篇对应工作流程海报的步骤 ⑤ 和 ⑥。
 
 ![III-D-02 Helm 工作流程海报（英文）：步骤 ⑤ 只写你的覆盖值，步骤 ⑥ 渲染与试运行](helm-workflow-a3.svg)
 

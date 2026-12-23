@@ -5,7 +5,9 @@ permalink: infra/ansible/ansible_task_keywords_and_error_handling_en
 
 [[ansible-task-keywords-and-error-handling_zh|III-A-08 中文版]] · [[infrastructure/ansible/index|III-A Ansible]] · [[ansible-overview_en|III-A-01 Ansible Overview]]
 
-Besides saying *what* to do, a task can say on which machines, when, how and as which user it runs, and what to do with its result. Those extra settings are **task keywords**, part 3 of the [[ansible-playbook-anatomy_en#3. The four-part model|III-A-04 four-part model]]. This page lists all 42 task keywords grouped by what they're for (panel I of the poster), and shows how to deal with failures using `block`, `rescue` and `always` (panel J). Which keywords are also valid on plays and blocks is in [[ansible-playbook-anatomy_en#2. Which keyword is valid at which level|III-A-04 keyword levels]].
+Besides saying *what* to do, a task can say on which machines, when, how and as which user it runs, and what to do with its result. Those extra settings are **task keywords**, part 3 of the [[ansible-playbook-anatomy_en#3. The four-part model|III-A-04 four-part model]].
+
+This page lists all 42 task keywords grouped by what they're for (panel I of the poster), and shows how to deal with failures using `block`, `rescue` and `always` (panel J). Which keywords are also valid on plays and blocks is in [[ansible-playbook-anatomy_en#2. Which keyword is valid at which level|III-A-04 keyword levels]].
 
 ![III-A-07 Panels I and J of the poster: task keywords and error handling](ansible_summary_a3_page2.svg)
 

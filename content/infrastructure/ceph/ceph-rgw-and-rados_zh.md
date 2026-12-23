@@ -6,7 +6,9 @@ permalink: ceph/ceph_rgw_and_rados_zh
 
 [[ceph-rgw-and-rados_en|III-E-13 English]] · [[infrastructure/ceph/index|III-E Ceph]] · [[ceph-overview_zh|III-E-01 Ceph 总览]]
 
-**对象存储**（object storage）把文件作为一个个完整的对象放进“存储桶”（bucket），程序通过网络来取，就像 Amazon S3 那样。**RGW**（RADOS Gateway）让 Ceph 集群通过 HTTP 提供这种 S3（和 Swift）存储。RGW 程序只是网关，自己不保存任何数据：所有数据都放在 Ceph 的存储池（RADOS）里。它的用户是带访问密钥的 S3 用户，**不是** CephX 身份。这一篇讲怎样部署网关；怎样管理 S3 用户、密钥、配额和存储桶；怎样在站点之间复制数据（多站点）；以及操作原始对象的 `rados` 工具。这一篇对应 *Ceph administration* 速查表的第 13 节。
+**对象存储**（object storage）把文件作为一个个完整的对象放进“存储桶”（bucket），程序通过网络来取，就像 Amazon S3 那样。**RGW**（RADOS Gateway）让 Ceph 集群通过 HTTP 提供这种 S3（和 Swift）存储。RGW 程序只是网关，自己不保存任何数据：所有数据都放在 Ceph 的存储池（RADOS）里。它的用户是带访问密钥的 S3 用户，**不是** CephX 身份。
+
+这一篇讲怎样部署网关；怎样管理 S3 用户、密钥、配额和存储桶；怎样在站点之间复制数据（多站点）；以及操作原始对象的 `rados` 工具。这一篇对应 *Ceph administration* 速查表的第 13 节。
 
 ![III-E-15 Ceph administration 速查表第 13 节（英文）：RGW / S3 网关与原始 RADOS](ceph_commands.svg)
 

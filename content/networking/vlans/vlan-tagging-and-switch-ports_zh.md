@@ -1,12 +1,16 @@
 ---
-title: "IV-G-03 VLAN 标签与端口"
+title: "IV-E-02 VLAN 标签与端口"
 unlisted: true
 permalink: vlan/vlan_tagging_and_switch_ports_zh
 ---
 
-[[vlan-tagging-and-switch-ports_en|IV-G-03 English]] · [[networking/vlans/index|IV-G VLAN]]
+[[vlan-tagging-and-switch-ports_en|IV-E-02 English]] · [[networking/vlans/index|IV-E VLAN]]
 
-VLAN 是一个独立的本地网络（第 2 层），和其他 VLAN 共用交换机硬件。帧在交换机之间走的时候，一个小标签，也就是 **802.1Q 标签**（tag），说明它属于哪个 VLAN。这一篇讲这个标签放在哪里、交换机怎样把每个 VLAN 的帧分开、为什么直接通信既要同一个 VLAN *又* 要同一个子网、为什么标签在每根线上可以不一样，以及交换机的哪些信息是管理员设置的、哪些是自己学到的。Linux 主机怎样加入 VLAN，见 [[netplan-vlan-interface_zh|IV-G-05 Netplan VLAN 接口]]；怎样测试两台主机是否在同一个 VLAN，见[[connecting-two-subnets_zh#2. 测试两个子网是否共享二层|IV-G-04 连接两个子网第 2 节]]。一般概念（VLAN 是什么、它和子网有什么不同、VLAN 之间的流量怎样路由）见 [[vlans-and-inter-vlan-routing_zh|IV-G-01 VLAN 与 VLAN 间路由]]。
+VLAN 是一个独立的本地网络（第 2 层），和其他 VLAN 共用交换机硬件。帧在交换机之间走的时候，一个小标签，也就是 **802.1Q 标签**（tag），说明它属于哪个 VLAN。
+
+这一篇讲这个标签放在哪里、交换机怎样把每个 VLAN 的帧分开、为什么直接通信既要同一个 VLAN *又* 要同一个子网、为什么标签在每根线上可以不一样，以及交换机的哪些信息是管理员设置的、哪些是自己学到的。
+
+Linux 主机怎样加入 VLAN，见 [[netplan-vlan-interface_zh|IV-E-04 Netplan VLAN 接口]]；怎样测试两台主机是否在同一个 VLAN，见[[connecting-two-subnets_zh#2. 测试两个子网是否共享二层|IV-E-03 连接两个子网第 2 节]]。一般概念（VLAN 是什么、它和子网有什么不同、VLAN 之间的流量怎样路由）见 [[vlans-and-inter-vlan-routing_zh|IV-E-01 VLAN 与 VLAN 间路由]]。
 
 ## 1. 标签位于以太网帧中
 
@@ -47,9 +51,9 @@ VLAN   MAC                 Port
 2. **只在这个 VLAN 的表里** 查目的 MAC，并且只把帧发给这个 VLAN 的端口。
 3. 广播（ARP、DHCP Discover）**只在这个 VLAN 里** 复制。
 
-第 2、3 步就是[[ethernet-switching-and-mac-tables_zh|IV-C-04 以太网交换]]里普通的学习、转发和泛洪规则，只是一次只对一个 VLAN。
+第 2、3 步就是[[ethernet-switching-and-mac-tables_zh|IV-C-03 以太网交换]]里普通的学习、转发和泛洪规则，只是一次只对一个 VLAN。
 
-所以一个 VLAN 就像 **共用同一套硬件的一台独立交换机**。只要交换机之间的 trunk 带着它的编号，它就能跨越许多台交换机。**不同的 VLAN 在任何交换机上都看不到彼此的帧。**它们只在路由器那里碰面，这个路由器常常是三层交换机上的 SVI（见[[vlans-and-inter-vlan-routing_zh#3. VLAN 之间的路由：三层交换机与 SVI|IV-G-01 VLAN 间路由第 3 节]]）。
+所以一个 VLAN 就像 **共用同一套硬件的一台独立交换机**。只要交换机之间的 trunk 带着它的编号，它就能跨越许多台交换机。**不同的 VLAN 在任何交换机上都看不到彼此的帧。**它们只在路由器那里碰面，这个路由器常常是三层交换机上的 SVI（见[[vlans-and-inter-vlan-routing_zh#3. VLAN 之间的路由：三层交换机与 SVI|IV-E-01 VLAN 间路由第 3 节]]）。
 
 | 通信 | 路径 | 会经过防火墙吗？ |
 |---|---|---|
@@ -62,10 +66,10 @@ VLAN   MAC                 Port
 
 | 层 | 条件 | 谁来判断 |
 |---|---|---|
-| 三层（IP） | 两个 IP 地址在同一个子网 | 电脑：“是本地的 → 不经网关，直接发”（见[[multi-homed-route-selection_zh#2. 最长前缀匹配\|IV-C-02 路由选择第 2 节]]） |
+| 三层（IP） | 两个 IP 地址在同一个子网 | 电脑：“是本地的 → 不经网关，直接发”（见[[multi-homed-route-selection_zh#2. 最长前缀匹配\|IV-C-06 路由选择第 2 节]]） |
 | 二层（VLAN） | 两个端口在同一个 VLAN | 交换机：“同一个 VLAN → 送出这个帧” |
 
-同一个子网、不同的 VLAN，结果就是一片沉默：ARP 请求永远到不了另一台电脑。这正是 [[vlan3032-case-report_zh#5.1 诊断（第 1 至 2 步）|IV-G-02 VLAN 3032 案例]]一开始 `arping` 失败的原因。
+同一个子网、不同的 VLAN，结果就是一片沉默：ARP 请求永远到不了另一台电脑。这正是 [[vlan3032-case-report_zh#5.1 诊断（第 1 至 2 步）|IV-E-06 VLAN 3032 案例]]一开始 `arping` 失败的原因。
 
 ## 4. 每个端口以自己的方式承载 VLAN
 
@@ -89,11 +93,11 @@ flowchart LR
 | 接入（access） | “这个端口属于 VLAN 3032” | VLAN 3032（帧到达时不带标签） |
 | 干道（trunk） | “允许：30、3032；本征：30” | 标签标明的 VLAN；没有标签时归入本征 VLAN |
 
-带本征 VLAN 的 trunk，就是一根线能同时承载一个不带标签的网络和另一个带标签的 VLAN 的办法，就像[[vlan3032-case-report_zh#5.3 隔离故障（第 7 至 10 步）|IV-G-02 案例第 7 步]]中 node01 的端口那样。
+带本征 VLAN 的 trunk，就是一根线能同时承载一个不带标签的网络和另一个带标签的 VLAN 的办法，就像[[vlan3032-case-report_zh#5.3 隔离故障（第 7 至 10 步）|IV-E-06 案例第 7 步]]中 node01 的端口那样。
 
 ## 6. 交换机如何学习 MAC 地址
 
-交换机 **自己** 学到的是 MAC 地址，规则见[[ethernet-switching-and-mac-tables_zh#1. 学习：源 MAC 对应端口|IV-C-04 以太网交换第 1 节]]。跨过两台交换机和一条 trunk，node01 和 server 1 的第一次接触是这样的：
+交换机 **自己** 学到的是 MAC 地址，规则见[[ethernet-switching-and-mac-tables_zh#1. 学习：源 MAC 对应端口|IV-C-03 以太网交换第 1 节]]。跨过两台交换机和一条 trunk，node01 和 server 1 的第一次接触是这样的：
 
 1. node01 不知道 server 1 的 MAC，于是从 `vlan3032` 发出一个 ARP 广播，贴着 3032 标签。
 2. 交换机 2 把它复制到自己所有 VLAN 3032 端口，包括通往交换机 1 的那根线（**上联**，uplink），并记下“node01 的 MAC：VLAN 3032，在这个端口后面”。

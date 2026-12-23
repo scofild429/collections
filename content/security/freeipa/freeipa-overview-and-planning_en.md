@@ -225,20 +225,35 @@ Decide and write down every value before running the installer. Values marked **
 
 ### 5.2 Management accounts and passwords
 
-Make each secret in the password manager. The last column is the only thing to write down here.
+Make each secret in the password manager. The "Stored as" column is the only thing to write down here.
 
-| # | Account or secret | Identity | Set by | Used for | Rules and notes | Stored as |
-|---|---|---|---|---|---|---|
-| 1 | **Directory Manager** password | `cn=Directory Manager`: LDAP superuser, skips all access rules, **not** a Kerberos principal | `ipa-server-install` asks | `ipa-restore`, `ipa-ca-install`, `ipa-kra-install`, `ipa-server-certinstall`, `ldapmodify` on `cn=config`. It also locks `/root/cacert.p12` (backup of the root CA key) and `/root/ca-agent.p12` | 8 to **63** characters (longer breaks the CA install). Replicas copy it when installed; a later change must be repeated on every server | Vault `ipadm_password`; PW manager "IdM / Directory Manager" |
-| 2 | **`admin`** password | `admin@IDM.EXAMPLE.COM`, `uid=admin,cn=users,cn=accounts,dc=idm,dc=example,dc=com`, member of `admins` | `ipa-server-install` asks | Full IdM admin: web page, `ipa` command, joining machines, installing replicas | At least 8 characters. Emergency account; the password rules apply to it, so check when it expires (`ipa user-show admin --all`) | Vault `ipaadmin_password`; PW manager "IdM / admin" |
-| 3 | Named administrators | for example `alice-adm@IDM.EXAMPLE.COM` in group `admins` | `ipa user-add` (first-day settings) | Everyday admin work, traceable to each person | Personal; optional one-time code as a second factor | Each admin's own password manager |
-| 4 | One-time passwords for machines | host entry, for example `k8s-w01.idm.example.com` | `ipa host-add FQDN --random` | Joining a client or replica without handing out the admin password | Works once; stops working once the machine has joined. Don't store | – |
-| 5 | Application login accounts | `uid=jupyterhub,cn=sysaccounts,cn=etc,dc=idm,dc=example,dc=com` | `ipa sysaccount-add jupyterhub --random` | LDAP logins by JupyterHub, Keycloak, Grafana and similar | One per application; read-only by default; change regularly | Kubernetes Secret or outside password vault |
-| 6 | Backup encryption key | GPG key "IdM backup" on `ipa03` | `gpg --quick-generate-key` | `ipa-backup --gpg` locks backups with it; restores need the key and passphrase | Keep an exported copy off the server, or the backups can't be read after losing `ipa03` | PW manager "IdM / backup GPG" + offline key file |
-| 7 | Login for the copy kept elsewhere | root SSH key on `ipa03` for `backup01` | `ssh-keygen` | `rsync` of backups to the backup server | Limit it on `backup01` to the backup folder | Key kept on the server |
-| 8 | Local root / console access | `root` (or a local admin with sudo) on each server | OS install | Logging in when IdM is down (Proxmox console) | Not managed by IdM | PW manager "ipa0X / root" |
-| 9 | Login for DNS updates | PowerDNS account, API key or TSIG key | DNS team | Publishing the IdM records | Belongs to the DNS team | DNS team |
-| – | Kerberos master key | KDC database master key | made automatically | Locks the Kerberos keys stored in LDAP | Nothing to write down (`--master-password` is outdated) | – |
+| # | Account or secret | Identity | Set by | Stored as |
+|---|---|---|---|---|
+| 1 | **Directory Manager** password | `cn=Directory Manager`: LDAP superuser, skips all access rules, **not** a Kerberos principal | `ipa-server-install` asks | Vault `ipadm_password`; PW manager "IdM / Directory Manager" |
+| 2 | **`admin`** password | `admin@IDM.EXAMPLE.COM`, `uid=admin,cn=users,cn=accounts,dc=idm,dc=example,dc=com`, member of `admins` | `ipa-server-install` asks | Vault `ipaadmin_password`; PW manager "IdM / admin" |
+| 3 | Named administrators | for example `alice-adm@IDM.EXAMPLE.COM` in group `admins` | `ipa user-add` (first-day settings) | Each admin's own password manager |
+| 4 | One-time passwords for machines | host entry, for example `k8s-w01.idm.example.com` | `ipa host-add FQDN --random` | – |
+| 5 | Application login accounts | `uid=jupyterhub,cn=sysaccounts,cn=etc,dc=idm,dc=example,dc=com` | `ipa sysaccount-add jupyterhub --random` | Kubernetes Secret or outside password vault |
+| 6 | Backup encryption key | GPG key "IdM backup" on `ipa03` | `gpg --quick-generate-key` | PW manager "IdM / backup GPG" + offline key file |
+| 7 | Login for the copy kept elsewhere | root SSH key on `ipa03` for `backup01` | `ssh-keygen` | Key kept on the server |
+| 8 | Local root / console access | `root` (or a local admin with sudo) on each server | OS install | PW manager "ipa0X / root" |
+| 9 | Login for DNS updates | PowerDNS account, API key or TSIG key | DNS team | DNS team |
+| – | Kerberos master key | KDC database master key | made automatically | – |
+
+What each one is for, with the same row numbers:
+
+| # | Account or secret | Used for | Rules and notes |
+|---|---|---|---|
+| 1 | **Directory Manager** password | `ipa-restore`, `ipa-ca-install`, `ipa-kra-install`, `ipa-server-certinstall`, `ldapmodify` on `cn=config`. It also locks `/root/cacert.p12` (backup of the root CA key) and `/root/ca-agent.p12` | 8 to **63** characters (longer breaks the CA install). Replicas copy it when installed; a later change must be repeated on every server |
+| 2 | **`admin`** password | Full IdM admin: web page, `ipa` command, joining machines, installing replicas | At least 8 characters. Emergency account; the password rules apply to it, so check when it expires (`ipa user-show admin --all`) |
+| 3 | Named administrators | Everyday admin work, traceable to each person | Personal; optional one-time code as a second factor |
+| 4 | One-time passwords for machines | Joining a client or replica without handing out the admin password | Works once; stops working once the machine has joined. Don't store |
+| 5 | Application login accounts | LDAP logins by JupyterHub, Keycloak, Grafana and similar | One per application; read-only by default; change regularly |
+| 6 | Backup encryption key | `ipa-backup --gpg` locks backups with it; restores need the key and passphrase | Keep an exported copy off the server, or the backups can't be read after losing `ipa03` |
+| 7 | Login for the copy kept elsewhere | `rsync` of backups to the backup server | Limit it on `backup01` to the backup folder |
+| 8 | Local root / console access | Logging in when IdM is down (Proxmox console) | Not managed by IdM |
+| 9 | Login for DNS updates | Publishing the IdM records | Belongs to the DNS team |
+| – | Kerberos master key | Locks the Kerberos keys stored in LDAP | Nothing to write down (`--master-password` is outdated) |
 
 ### 5.3 The same values as Ansible variables
 

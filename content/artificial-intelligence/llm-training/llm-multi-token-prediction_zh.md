@@ -6,7 +6,9 @@ permalink: ai/llm_training/llm_multi_token_prediction_zh
 
 [[llm-multi-token-prediction_en|I-B-05 English]] · [[artificial-intelligence/llm-training/index|I-B LLM 训练]] · [[llm-training-overview_zh|I-B-01 LLM 训练总览]]
 
-语言模型平常只被训练去猜下一个 token。**多 token 预测**（multi-token prediction，MTP）训练它把接下来的几个 token 也一起猜。这一篇先区分 MTP 和一个听起来相似的提速技巧：推测解码。然后介绍一个没有测试过的研究设想：在同一个共享模型上，同时放 MTP 和一个估计“当前局面有多好”的价值头。最后讲这个设想需要怎样检验。策略和 critic 共用一个模型的一般讨论见 [[rl-policy-gradient-and-actor-critic_zh#6. 共享网络还是分离网络|I-A-04 策略梯度与 Actor-Critic]]。
+语言模型平常只被训练去猜下一个 token。**多 token 预测**（multi-token prediction，MTP）训练它把接下来的几个 token 也一起猜。
+
+这一篇先区分 MTP 和一个听起来相似的提速技巧：推测解码。然后介绍一个没有测试过的研究设想：在同一个共享模型上，同时放 MTP 和一个估计“当前局面有多好”的价值头。最后讲这个设想需要怎样检验。策略和 critic 共用一个模型的一般讨论见 [[rl-policy-gradient-and-actor-critic_zh#6. 共享网络还是分离网络|I-A-04 策略梯度与 Actor-Critic]]。
 
 ## 1. MTP 与推测解码
 

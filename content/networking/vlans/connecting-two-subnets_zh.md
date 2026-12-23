@@ -1,16 +1,18 @@
 ---
-title: "IV-G-04 连接两个子网"
+title: "IV-E-03 连接两个子网"
 unlisted: true
 permalink: vlan/connecting_two_subnets_zh
 ---
 
-[[connecting-two-subnets_en|IV-G-04 English]] · [[networking/vlans/index|IV-G VLAN]]
+[[connecting-two-subnets_en|IV-E-03 English]] · [[networking/vlans/index|IV-E VLAN]]
 
-你有两台在不同 IP 子网里的电脑，想让它们互相通信。挑办法之前，先弄清一件事：它们底下是不是在同一个本地网络上（同一个 **二层网段**，通常就是同一个 VLAN）？就这一个事实，决定了哪些办法行得通。这一篇讲怎样测试它，列出连接两个子网的所有办法，并在防火墙挡住经过路由器的路径之后，比较剩下的两种办法。实际用在哪里，见 [[vlan3032-case-report_zh#5.1 诊断（第 1 至 2 步）|IV-G-02 VLAN 3032 案例报告]]；VLAN 怎样把一台交换机分成几台，见 [[vlan-tagging-and-switch-ports_zh|IV-G-03 VLAN 标签与交换机端口]]。
+你有两台在不同 IP 子网里的电脑，想让它们互相通信。挑办法之前，先弄清一件事：它们底下是不是在同一个本地网络上（同一个 **二层网段**，通常就是同一个 VLAN）？就这一个事实，决定了哪些办法行得通。
+
+这一篇讲怎样测试它，列出连接两个子网的所有办法，并在防火墙挡住经过路由器的路径之后，比较剩下的两种办法。实际用在哪里，见 [[vlan3032-case-report_zh#5.1 诊断（第 1 至 2 步）|IV-E-06 VLAN 3032 案例报告]]；VLAN 怎样把一台交换机分成几台，见 [[vlan-tagging-and-switch-ports_zh|IV-E-02 VLAN 标签与交换机端口]]。
 
 ## 1. 为什么先检查二层
 
-一台电脑只会把包 *直接* 发给它认为是 **直连**（on-link）的地址，也就是在它自己某个子网里的地址。其他一切都交给它的 **网关**（见[[multi-homed-route-selection_zh#2. 最长前缀匹配|IV-C-02 最长前缀匹配]]）。两个不同的 IP 子网 *可以* 共用一个本地网络（一个 VLAN）。这时只在电脑上动手的简单办法就能行。如果它们在不同的 VLAN 里，就只有路由器能把它们连起来。
+一台电脑只会把包 *直接* 发给它认为是 **直连**（on-link）的地址，也就是在它自己某个子网里的地址。其他一切都交给它的 **网关**（见[[multi-homed-route-selection_zh#2. 最长前缀匹配|IV-C-06 最长前缀匹配]]）。两个不同的 IP 子网 *可以* 共用一个本地网络（一个 VLAN）。这时只在电脑上动手的简单办法就能行。如果它们在不同的 VLAN 里，就只有路由器能把它们连起来。
 
 “同一台物理交换机” **不** 等于“同一个本地网络”。VLAN 会把一台交换机分成几台互相独立的交换机。
 
@@ -51,7 +53,7 @@ VLAN 3032 案例里考虑过的所有办法（网络 C → 网络 A，路由器�
 | 防火墙/ACL 规则 | 网络团队在需要的端口上放行 C → A | ✅ 没问题，但要靠网络团队 |
 | **加入网络 A 的 VLAN** | node01 得到一个 VLAN 3032 接口和一个 `10.107.32.x` 里的 IP | ✅ **选了这个** |
 
-最后两种的比较见[[#4. 经网关路由还是加入 VLAN|IV-G-04 第 4 节]]。选中的办法怎样设置，见 [[netplan-vlan-interface_zh|IV-G-05 Netplan VLAN 接口]]。
+最后两种的比较见[[#4. 经网关路由还是加入 VLAN|IV-E-03 第 4 节]]。选中的办法怎样设置，见 [[netplan-vlan-interface_zh|IV-E-04 Netplan VLAN 接口]]。
 
 ## 4. 经网关路由还是加入 VLAN
 
@@ -71,5 +73,5 @@ VLAN 3032 案例里考虑过的所有办法（网络 C → 网络 A，路由器�
 **不管选哪种办法，都别忘了：**
 
 - **防火墙：**电脑上的 iptables、nftables、firewalld 和 ufw，以及中间路由器上的任何防火墙或 ACL。
-- **反向路径过滤：**严格模式的 `rp_filter` 会在有几个网络接口的电脑上，悄悄扔掉从另一条路回来的包。见[[multi-homed-route-selection_zh#6. 反向路径过滤|IV-C-02 路由选择第 6 节]]。
+- **反向路径过滤：**严格模式的 `rp_filter` 会在有几个网络接口的电脑上，悄悄扔掉从另一条路回来的包。见[[multi-homed-route-selection_zh#6. 反向路径过滤|IV-C-06 路由选择第 6 节]]。
 - **Kubernetes 网络（CNI）：**如果机器在不同子网里，CNI 插件可能需要知道这一点。比如 Calico 在 `CrossSubnet` 模式下用 IP-in-IP 或 VXLAN 把流量包起来。

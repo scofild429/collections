@@ -1,12 +1,14 @@
 ---
-title: "IV-D-03 互联网路由"
+title: "IV-H-03 互联网路由"
 unlisted: true
 permalink: network/internet_routing_isps_as_and_bgp_zh
 ---
 
-[[internet-routing-isps-as-and-bgp_en|IV-D-03 English]] · [[networking/internet-access/index|IV-D 互联网接入]] · [[network-overview_zh|IV-A-01 网络总览]]
+[[internet-routing-isps-as-and-bgp_en|IV-H-03 English]] · [[networking/internet-access/index|IV-H 互联网接入]] · [[network-overview_zh|IV-A-01 网络总览]]
 
-没有谁在管整个互联网。它是成千上万个各自独立的网络，由网络服务商、公司和大学运营，大家约好互相转发对方的流量。一个包离开你的家或办公室后，就进入你的服务商的网络，通常还要经过另外几个网络。这一篇讲进了网络服务商（ISP）之后会发生什么、自治系统和它们的编号（ASN）是什么、BGP 怎样让所有这些网络找到彼此，以及为什么互联网按地址块（前缀）来路由。每台路由器怎样转发一个包，见 [[ip-forwarding-hop-by-hop_zh|IV-C-06 IP 逐跳转发]]；公网地址从哪里来，见 [[public-ip-allocation_zh|IV-D-01 公网 IP 分配]]。
+没有谁在管整个互联网。它是成千上万个各自独立的网络，由网络服务商、公司和大学运营，大家约好互相转发对方的流量。一个包离开你的家或办公室后，就进入你的服务商的网络，通常还要经过另外几个网络。
+
+这一篇讲进了网络服务商（ISP）之后会发生什么、自治系统和它们的编号（ASN）是什么、BGP 怎样让所有这些网络找到彼此，以及为什么互联网按地址块（前缀）来路由。每台路由器怎样转发一个包，见 [[ip-forwarding-hop-by-hop_zh|IV-C-05 IP 逐跳转发]]；公网地址从哪里来，见 [[public-ip-allocation_zh|IV-H-01 公网 IP 分配]]。
 
 ## 1. 数据进入 ISP 后会怎样
 
@@ -42,7 +44,7 @@ flowchart LR
     Y -->|"按自己的策略继续传递路由"| Z["家庭用户的 ISP"]
 ```
 
-BGP 是用来学习路由的。包并不“经过”BGP，也不会为每个请求去问它一次。学习路由和转发包的区别见[[ip-forwarding-hop-by-hop_zh#4. 学习路由与转发数据包：RIB 与 FIB|IV-C-06 IP 逐跳转发第 4 节]]。服务商在自己的网络里也可以用别的路由方法，并不是每个路由器都做一样的 BGP 工作。
+BGP 是用来学习路由的。包并不“经过”BGP，也不会为每个请求去问它一次。学习路由和转发包的区别见[[ip-forwarding-hop-by-hop_zh#4. 学习路由与转发数据包：RIB 与 FIB|IV-C-05 IP 逐跳转发第 4 节]]。服务商在自己的网络里也可以用别的路由方法，并不是每个路由器都做一样的 BGP 工作。
 
 ## 4. 为什么互联网按前缀路由
 

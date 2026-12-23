@@ -6,7 +6,9 @@ permalink: infra/rdma_and_roce/rdma_roce_overview_zh
 
 [[rdma-roce-overview_en|IV-L-01 English]] · [[networking/rdma/index|IV-L 以太网上的 RDMA]]
 
-平常一台电脑给另一台发数据时，两边的处理器（CPU）都要做大量复制和记账。**RDMA**（Remote Direct Memory Access，远程直接内存访问）让网卡直接写进另一台电脑的内存，不用麻烦任何一边的 CPU。这让它非常快，所以 AI 和超级计算集群都靠它。**RoCE** 就是跑在普通以太网上的 RDMA。这一页是 [[networking/index|IV 网络]]里 RDMA 笔记的入口。它指出哪篇笔记回答哪个问题，摆出全貌（哪一部分做什么、在哪一层），然后跟着一次 RDMA WRITE，从发送端的内存一路走到接收端的内存，把所有内容串起来。每篇笔记都可以单独读，需要时会链接到其他笔记。
+平常一台电脑给另一台发数据时，两边的处理器（CPU）都要做大量复制和记账。**RDMA**（Remote Direct Memory Access，远程直接内存访问）让网卡直接写进另一台电脑的内存，不用麻烦任何一边的 CPU。这让它非常快，所以 AI 和超级计算集群都靠它。**RoCE** 就是跑在普通以太网上的 RDMA。
+
+这一页是 [[networking/index|IV 网络]]里 RDMA 笔记的入口。它指出哪篇笔记回答哪个问题，摆出全貌（哪一部分做什么、在哪一层），然后跟着一次 RDMA WRITE，从发送端的内存一路走到接收端的内存，把所有内容串起来。每篇笔记都可以单独读，需要时会链接到其他笔记。
 
 ## 1. 范围与示例约定
 
@@ -273,6 +275,4 @@ sequenceDiagram
 | XOFF / XON | — | PFC 的暂停 / 恢复水位线 | [[roce-congestion-control_zh\|IV-L-05 拥塞控制]] |
 | DCB | Data Center Bridging | IEEE 对以太网的一组补充，包括 PFC 和 ETS | [[roce-congestion-control_zh\|IV-L-05 拥塞控制]] |
 
----
-
-这些笔记在 2026-12-03 由四篇早先的笔记（`RoCE.md`、`Switch.md`、`PFC+DCQCN.md` 和 `RoCE_RDMA.md`，最后一篇已经把前三篇合成了一篇长文）和 A3 海报 `rdma_network_a3.svg` / `rdma_network_a3.pdf` 重新整理而成。内容按主题拆开，有英文和中文两个版本。
+<!-- 这些笔记在 2026-12-03 由四篇早先的笔记（`RoCE.md`、`Switch.md`、`PFC+DCQCN.md` 和 `RoCE_RDMA.md`，最后一篇已经把前三篇合成了一篇长文）和 A3 海报 `rdma_network_a3.svg` / `rdma_network_a3.pdf` 重新整理而成。内容按主题拆开，有英文和中文两个版本。 -->

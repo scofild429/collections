@@ -5,7 +5,9 @@ permalink: notes/hpc/hpc_floating_point_precision_en
 
 [[hpc-floating-point-precision_zh|II-A-02 中文版]] · [[computing/hpc/index|II-A HPC]] · [[hpc-overview_en|II-A-01 HPC Overview]]
 
-Computers store decimal numbers such as 3.14 in a format called **floating point**. It works like scientific notation (3.14 × 10⁰): a fixed number of digits plus an exponent that says where the decimal point goes. More bits give more correct digits but take more memory and time. This page compares the formats that scientific and AI programs use, shows what each can hold, and explains exactly how fewer bits can give wrong answers. The number of bits also decides how many numbers the processor can work on in one step, which affects speed. That's covered in [[hpc-peak-flops-and-roofline_en#1. SIMD and vector width|II-A-03 Peak FLOP/s §1]].
+Computers store decimal numbers such as 3.14 in a format called **floating point**. It works like scientific notation (3.14 × 10⁰): a fixed number of digits plus an exponent that says where the decimal point goes. More bits give more correct digits but take more memory and time.
+
+This page compares the formats that scientific and AI programs use, shows what each can hold, and explains exactly how fewer bits can give wrong answers. The number of bits also decides how many numbers the processor can work on in one step, which affects speed. That's covered in [[hpc-peak-flops-and-roofline_en#1. SIMD and vector width|II-A-03 Peak FLOP/s §1]].
 
 ## 1. The formats
 

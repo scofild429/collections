@@ -6,9 +6,13 @@ permalink: infra/ssh_freeipa_and_kubernetes/ssh_host_and_user_keys_zh
 
 [[ssh-host-and-user-keys_en|VI-D-01 English]] · [[security/ssh/index|VI-D SSH]] · [[identity-and-pki-overview_zh|VI-A-01 身份与 PKI 总览]]
 
-SSH 是通过网络登录另一台电脑的工具，它**用两个不同的密钥对检查两件不同的事**：服务器是不是你要连的那台（它的**主机密钥**），以及你是不是你说的那个人（你的**用户密钥**、密码或 Kerberos 票据）。可以想成在门口见面：你看对方的工牌，对方也看你的。这一篇讲一条 SSH 连接怎样建立、双方各自怎样获得信任、`known_hosts` 和 `authorized_keys` 有什么不同、计算集群（HPC）上用的其他办法（基于主机的登录、Kerberos、SSH 证书），以及怎样排错。用 Ansible 在集群里分发密钥，见 [[ssh-key-mesh-for-ansible-and-hpc_zh|VI-D-03 面向 Ansible 与 HPC 的 SSH 密钥网格]]；基础构件见[[cryptography-fundamentals_zh|VI-A-02 密码学基础]]。单台机器上的日常设置（密钥登录、主机别名、agent、给 `sshd` 加固）见 [[linux-ssh-client-and-server_zh|VI-D-02 SSH 客户端与服务器]]。
+SSH 是通过网络登录另一台电脑的工具，它**用两个不同的密钥对检查两件不同的事**：服务器是不是你要连的那台（它的**主机密钥**），以及你是不是你说的那个人（你的**用户密钥**、密码或 Kerberos 票据）。可以想成在门口见面：你看对方的工牌，对方也看你的。
 
-![VI-A-03 海报面板 ⑥（SSH 的两种身份）和面板 ⑨（SSH 证书与排错）（英文）](cryptography_ssh_workflow_a3.svg)
+这一篇讲一条 SSH 连接怎样建立、双方各自怎样获得信任、`known_hosts` 和 `authorized_keys` 有什么不同、计算集群（HPC）上用的其他办法（基于主机的登录、Kerberos、SSH 证书）、怎样排错，以及 SSH 和 TLS 有什么异同。
+
+用 Ansible 在集群里分发密钥，见 [[ssh-key-mesh-for-ansible-and-hpc_zh|VI-D-03 面向 Ansible 与 HPC 的 SSH 密钥网格]]；基础构件见[[cryptography-fundamentals_zh|VI-A-02 密码学基础]]。单台机器上的日常设置（密钥登录、主机别名、agent、给 `sshd` 加固）见 [[linux-ssh-client-and-server_zh|VI-D-02 SSH 客户端与服务器]]。
+
+![VI-A-05 海报 C 部分：一次 SSH 登录，步骤 S1 到 S9（英文）](pki_keys_signatures_certificates.svg)
 
 ## 1. 两种身份
 
@@ -26,6 +30,8 @@ SSH 客户端                                                     SSH 服务器
     │                                     服务器：该密钥在此用户的 authorized_keys 中吗？签名有效吗？
   ⑥ 通道：shell / exec / sftp / 端口转发，全部使用会话密钥
 ```
+
+上面海报的 C 部分画的是同一次登录，用的是它自己的步骤编号 S1 到 S9：先由服务器签名、客户端检查（S4、S5），再由用户签名、服务器检查（S7、S8）。
 
 ## 2. 会话建立的每一步
 
@@ -51,6 +57,16 @@ SSH 客户端                                                     SSH 服务器
 ```
 
 客户端在这些地方找它信任的主机密钥：`~/.ssh/known_hosts`、整台机器共用的 `/etc/ssh/ssh_known_hosts`、`@cert-authority` 行（第 9 节）、用 DNSSEC 签过名的 **SSHFP** 记录（`VerifyHostKeyDNS yes`），以及在 FreeIPA 客户端上存在 IdM 里的主机密钥（第 8 节）。
+
+如果这些地方都没有这台服务器的密钥（第一次连接时通常如此），客户端会给你看这把密钥的**指纹**（fingerprint，主机公钥的一个简短哈希），并问你类似这样的问题：
+
+```text
+The authenticity of host 'node01 (10.0.0.11)' can't be established.
+ED25519 key fingerprint is SHA256:…
+Are you sure you want to continue connecting (yes/no/[fingerprint])?
+```
+
+输入 `yes` 之前先核对指纹：用下面第一条命令在服务器控制台上看，或者通过另一条你信得过的渠道向管理员要。如果看都不看就接受，截住这第一次连接的攻击者就能换上自己的密钥，而你会把它当成可信的存下来。正确的密钥存好以后，再连接就不会再问了。
 
 ```bash
 # 在服务器上（或其控制台）：权威指纹
@@ -87,6 +103,8 @@ ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes user@node01
 
 服务器上的 `~/.ssh/authorized_keys` 列出允许**以这个账户**登录的公钥，就像门口的宾客名单。你可以更改它的位置，或者用 `AuthorizedKeysCommand`（FreeIPA 就这样做，第 8 节）或证书（第 9 节）代替它。私钥从不离开你的机器。
 
+服务器不会把这份名单念给你听，也不会拿名单上的每把密钥来考你。你的客户端提出一把密钥，服务器在名单里找它，客户端再用签名证明自己持有配对的私钥（第 2 节第 6 步）。如果你有好几把密钥，客户端可能会一把接一把地试。只要有一把在名单上、签名也有效，就够了，除非服务器设置成还要别的证明。
+
 **`authorized_keys` 选项**限制一把密钥能做什么。给脚本用的密钥一定要加：
 
 ```text
@@ -120,10 +138,12 @@ expiry-time="20270331" ssh-ed25519 AAAA… contractor@laptop
 
 | 方法 | 怎样工作 | 什么时候用 |
 |---|---|---|
-| **基于主机的登录** | 客户端*机器*用**它的主机密钥**签名（通过带额外权限运行的辅助程序 `ssh-keysign`）。服务器接受来自 `/etc/ssh/shosts.equiv` 所列机器、且主机密钥在它的 `/etc/ssh/ssh_known_hosts` 里的用户。双方都需要 `HostbasedAuthentication yes`，客户端还需要 `EnableSSHKeysign yes` | 不用每人一把密钥，就能让**所有**用户在集群里免密码 SSH。信任以机器为单位：一个节点被入侵，攻击者就能在上面冒充任何用户 |
+| **基于主机的登录** | 客户端*机器*用**它的主机密钥**签名，细节见下文 | 不用每人一把密钥，就能让**所有**用户在集群里免密码 SSH |
 | **Kerberos / GSSAPI** | 用户用 Kerberos 票据登录（`gssapi-with-mic`） | 有 Kerberos 领域的地方，比如 FreeIPA 域（第 8 节） |
 | **SSH 证书** | 第 9 节 | 机器很多，或者需要短期有效的登录凭据 |
 | **每人一把密钥** | [[ssh-key-mesh-for-ansible-and-hpc_zh\|VI-D-03 SSH 密钥网格]] | 节点很少，或者每个节点必须有自己的身份 |
+
+**基于主机的登录怎样工作。**客户端机器通过辅助程序 `ssh-keysign` 签名，这个程序带额外权限运行。服务器接受来自 `/etc/ssh/shosts.equiv` 所列机器、且主机密钥在它的 `/etc/ssh/ssh_known_hosts` 里的用户。双方都需要 `HostbasedAuthentication yes`，客户端还需要 `EnableSSHKeysign yes`。信任以机器为单位：一个节点被入侵，攻击者就能在上面冒充任何用户。
 
 ## 7. 故障排查
 
@@ -177,7 +197,7 @@ sudo restorecon -Rv ~user/.ssh      # SELinux：修复文件标签
 
 ## 9. SSH 证书
 
-普通的 OpenSSH 密钥登录不需要 CA：每把密钥都单独信任。OpenSSH 还有**自己的证书格式**，它不是 X.509（更简单：没有证书链，附加内容很少）。你不用把每把密钥加进每份宾客名单，而是信任一个签发者，很像酒店前台信任它自己发出的任何一张房卡。
+普通的 OpenSSH 密钥登录不需要 CA：每把密钥都单独信任。OpenSSH 还有**自己的证书格式**，它不是 X.509（更简单：没有证书链，附加内容很少）。你不用把每把密钥加进每份宾客名单，而是信任一个签发者，很像酒店前台信任它自己发出的任何一张房卡。[VI-A-03 密码学、S/MIME 与 SSH 密钥](cryptography_ssh_workflow_a3.svg) 的面板 ⑥ 画的就是这个，旁边还有第 7 节排错表的简短版。
 
 | 特性 | X.509 PKI | 普通 SSH 密钥信任 | OpenSSH 证书 |
 |---|---|---|---|
@@ -211,7 +231,21 @@ ssh-keygen -L -f ~/.ssh/id_ed25519-cert.pub     # 查看 principal 和有效期
 
 SSH 证书让你不用分发每一把主机密钥和用户密钥。但它们**不能**取代账户权限（principal 必须与账户匹配），也不能免去对 CA 密钥的保护（用户 CA 一旦被盗，攻击者就能为每个 principal 伪造登录凭据），也不能免去吊销证书的计划。
 
-## 10. 小结
+## 10. SSH 与 TLS 对照
+
+SSH 和 [[tls-handshake-and-verification_zh|VI-B-01 TLS]] 用同样的三种零件保护连接：一次性密钥交换让双方得到一个共享秘密，签名证明服务器持有自己的私钥，之后的数据由快速的共享密钥加密来保护。两者的区别在于客户端怎样决定信任哪把服务器密钥，以及由谁来让用户登录。
+
+| 问题 | SSH | 使用服务器证书的 TLS |
+|---|---|---|
+| 客户端信任哪把服务器密钥？ | 存在 `known_hosts` 里的那把，最好是你核对过指纹的（第 3 节） | 服务器证书里的那把，前提是证书上写着这台服务器的名字，并且能追溯到客户端信任的 CA |
+| 服务器怎样证明自己持有私钥？ | 用主机私钥对交换哈希 `H` 签名 | 用和证书配对的私钥对握手记录签名（`CertificateVerify`） |
+| 会话密钥从哪里来？ | 一次性密钥交换，比如 `mlkem768x25519-sha256` | 一次性密钥交换，比如 `X25519MLKEM768` |
+| 之后的数据由什么保护？ | 带防篡改检查的共享密钥加密，比如 ChaCha20-Poly1305 或 AES-GCM | 一样 |
+| 用户怎样登录？ | 在 SSH 里完成：用 `authorized_keys` 里列出的密钥、密码或 Kerberos | 通常在应用里完成：用密码、令牌或 LDAP 绑定。双向 TLS 时，客户端也要出示证书 |
+
+SSH 证书（第 9 节）让 SSH 更接近 TLS 的做法：客户端信任一个签发者，而不是逐个信任主机密钥。
+
+## 11. 小结
 
 ```text
 SSH 主机密钥   = 服务器身份            → 客户端的 known_hosts / @cert-authority / 经 SSSD 从 IdM 获取

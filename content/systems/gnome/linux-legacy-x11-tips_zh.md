@@ -1,10 +1,10 @@
 ---
-title: "VII-F-05 旧版 X11 技巧"
+title: "VII-F-06 旧版 X11 技巧"
 unlisted: true
 permalink: notes/linux_handbook/linux_legacy_x11_tips_zh
 ---
 
-[[linux-legacy-x11-tips_en|VII-F-05 English]] · [[systems/gnome/index|VII-F GNOME 桌面]] · [[linux-handbook-overview_zh|VII-A-01 Linux 手册]]
+[[linux-legacy-x11-tips_en|VII-F-06 English]] · [[systems/gnome/index|VII-F GNOME 桌面]] · [[linux-handbook-overview_zh|VII-A-01 Linux 手册]]
 
 Linux 有两套在屏幕上绘制窗口的显示系统：较老的 **X11** 和较新的 **Wayland**。这一篇里的工具只在 **X11 会话**里有用，比如 Ubuntu 24.04 这样的较老版本，或者 GNOME 以外的桌面。在本机用的 GNOME + Wayland 上，它们不起作用。每一节都附有链接，指向在 Wayland 下完成同一件事的方法。
 

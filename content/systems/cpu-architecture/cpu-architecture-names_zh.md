@@ -93,7 +93,7 @@ ldd --version | head -n 1
 dpkg-deb -f application.deb Architecture
 ```
 
-在软件源的配置行里也会看到架构。在 Docker 的 APT 软件源配置里，`$(dpkg --print-architecture)` 是 shell 的 **命令替换**（command substitution）：shell 先运行这条命令，再用它的输出替换原处的内容。在常见的 Intel/AMD Ubuntu 系统上它输出 `amd64`，在 ARM64 Ubuntu 系统上输出 `arm64`。完整的配置步骤见 [[docker-engine-setup-and-usage_zh#1.2 从 Docker 的软件源安装|III-B-02 Docker Engine 第 1.2 节]]。
+在软件源的配置行里也会看到架构。在 Docker 的 APT 软件源配置里，`$(dpkg --print-architecture)` 是 shell 的 **命令替换**（command substitution）：shell 先运行这条命令，再用它的输出替换原处的内容。在常见的 Intel/AMD Ubuntu 系统上它输出 `amd64`，在 ARM64 Ubuntu 系统上输出 `arm64`。完整的配置步骤见 [[docker-engine-setup-and-usage_zh#1.2 从 Docker 的软件源安装|III-B-01 Docker Engine 第 1.2 节]]。
 
 ## 5. Multiarch：装第二种架构的软件包
 

@@ -5,7 +5,9 @@ permalink: ai/llm_training/llm_position_encoding_rope_and_yarn_en
 
 [[llm-position-encoding-rope-and-yarn_zh|I-B-03 中文版]] · [[artificial-intelligence/llm-training/index|I-B LLM training]] · [[llm-training-overview_en|I-B-01 LLM Training Overview]]
 
-Word order matters: "dog bites man" isn't "man bites dog". But attention, on its own, treats the text like a bag of tokens with no order. So models add information about where each token sits. This page explains why that's needed, compares the common methods and their limits, works through the maths of **RoPE** (rotary position embedding) with a reference implementation, and covers **YaRN**, which lets a RoPE model handle longer texts than it was trained on (a longer **context window**). Tokens and embeddings are covered in [[llm-tokenizers-and-embeddings_en|I-B-02 Tokenizers and Token Embeddings]].
+Word order matters: "dog bites man" isn't "man bites dog". But attention, on its own, treats the text like a bag of tokens with no order. So models add information about where each token sits.
+
+This page explains why that's needed, compares the common methods and their limits, works through the maths of **RoPE** (rotary position embedding) with a reference implementation, and covers **YaRN**, which lets a RoPE model handle longer texts than it was trained on (a longer **context window**). Tokens and embeddings are covered in [[llm-tokenizers-and-embeddings_en|I-B-02 Tokenizers and Token Embeddings]].
 
 ## 1. Why position information is needed
 

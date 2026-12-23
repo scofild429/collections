@@ -6,7 +6,11 @@ permalink: notes/quantum_computation/quantum_teleportation_zh
 
 [[quantum-teleportation_en|II-B-05 English]] · [[computing/quantum-computing/index|II-B 量子计算]] · [[quantum-computation-overview_zh|II-B-01 量子计算]]
 
-Alice 有一个量子比特，处于一个她自己也不知道的状态，她想让 Bob 最终得到一模一样的状态。她不能直接看一眼，因为一测量，状态就毁了。**量子隐形传态**（quantum teleportation）解决了这个问题。Alice 和 Bob 事先共享一对纠缠的量子比特（一个 Bell 对），然后 Alice 给 Bob 发两个普通的比特，比如打个电话告诉他。没有任何东西比光还快，也没有任何物质移动，移动的只是状态。这些步骤用到 [[quantum-two-qubit-gates-and-entanglement_zh|II-B-04 双量子比特门与纠缠]] 中的 Bell 态和 CNOT，以及 [[quantum-single-qubit-gates-and-measurement_zh#1. Pauli 门|II-B-03 单量子比特门 §1]] 中用来纠正的 Pauli 门。
+Alice 有一个量子比特，处于一个她自己也不知道的状态，她想让 Bob 最终得到一模一样的状态。她不能直接看一眼，因为一测量，状态就毁了。
+
+**量子隐形传态**（quantum teleportation）解决了这个问题。Alice 和 Bob 事先共享一对纠缠的量子比特（一个 Bell 对），然后 Alice 给 Bob 发两个普通的比特，比如打个电话告诉他。没有任何东西比光还快，也没有任何物质移动，移动的只是状态。
+
+这些步骤用到 [[quantum-two-qubit-gates-and-entanglement_zh|II-B-04 双量子比特门与纠缠]] 中的 Bell 态和 CNOT，以及 [[quantum-single-qubit-gates-and-measurement_zh#1. Pauli 门|II-B-03 单量子比特门 §1]] 中用来纠正的 Pauli 门。
 
 ```mermaid
 sequenceDiagram

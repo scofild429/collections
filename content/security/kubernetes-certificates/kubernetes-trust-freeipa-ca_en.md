@@ -7,7 +7,9 @@ permalink: infra/ssh_freeipa_and_kubernetes/kubernetes_trust_freeipa_ca_en
 
 [[kubernetes-trust-freeipa-ca_zh|VI-F-01 中文版]] · [[security/kubernetes-certificates/index|VI-F Kubernetes certificates]] · [[identity-and-pki-overview_en|VI-A-01 Identity and PKI Overview]]
 
-The most common need in our cluster: a Pod (a running app container) connects to FreeIPA outside Kubernetes (HTTPS API, LDAPS) and has to check FreeIPA's certificate. The Pod needs exactly one thing from FreeIPA: the **public CA certificate**, fetched through a channel you can trust ([[freeipa-certificate-authority_en#5. Bootstrap trust in the IdM CA|VI-E-08 bootstrap trust]]). This page hands it out through a ConfigMap, proves with a test Pod that it works, makes real applications use it, opens the network path, and replaces it later. A Kubernetes app that needs its *own* IdM certificate is the opposite case: [[kubernetes-workload-certificates_en|VI-F-02 Kubernetes Workload Certificates]].
+The most common need in our cluster: a Pod (a running app container) connects to FreeIPA outside Kubernetes (HTTPS API, LDAPS) and has to check FreeIPA's certificate. The Pod needs exactly one thing from FreeIPA: the **public CA certificate**, fetched through a channel you can trust ([[freeipa-certificate-authority_en#5. Bootstrap trust in the IdM CA|VI-E-08 bootstrap trust]]).
+
+This page hands it out through a ConfigMap, proves with a test Pod that it works, makes real applications use it, opens the network path, and replaces it later. A Kubernetes app that needs its *own* IdM certificate is the opposite case: [[kubernetes-workload-certificates_en|VI-F-02 Kubernetes Workload Certificates]].
 
 ![VI-E-09 FreeIPA CA to Kubernetes workflow (A3). Phases 5–6 (distribute trust, Pod as TLS client) and bands C1–C4 (application settings, client checks, trust domains, failures by layer) are the subject of this note](freeipa_ca_kubernetes_workflow_a3.svg)
 
@@ -152,7 +154,9 @@ The check passes and the HTTP server answers. Seeing **both** the failure withou
 
 If a program needs public HTTPS **and** FreeIPA, keep its public roots and add the IdM CA, or use the CA file only for the FreeIPA connection. Never overwrite the whole system bundle with just the IdM CA.
 
-**Java:** start from a copy of the JDK's `cacerts`, so public roots stay available. The password comes from an environment variable, not the command line:
+### 4.1 Java
+
+Start from a copy of the JDK's `cacerts`, so public roots stay available. The password comes from an environment variable, not the command line:
 
 ```bash
 cp "$JAVA_HOME/lib/security/cacerts" ./truststore.p12
@@ -164,7 +168,7 @@ keytool -importcert -noprompt -alias freeipa-ca \
 
 The default `cacerts` password is the well-known `changeit`; if you keep it, the truststore is only protected by file permissions and by who can change its ConfigMap or Secret.
 
-**Python, adding to the defaults:**
+### 4.2 Python: add to the defaults
 
 ```python
 import ssl
@@ -176,7 +180,9 @@ with urllib.request.urlopen("https://ipa01.idm.example.com/ipa/ui/", context=con
     print(r.status)
 ```
 
-**Combined bundle built by an init container** (a helper that runs before the app starts), for settings that replace the defaults. Use the **same base image** as the application, so the system bundle path is right (`/etc/ssl/certs/ca-certificates.crt` on Debian, Ubuntu and Alpine; `/etc/pki/tls/certs/ca-bundle.crt` on RHEL, UBI and Rocky):
+### 4.3 A combined bundle from an init container
+
+Some settings replace the default roots. For those, let an **init container** (a helper that runs before the app starts) build one bundle with both. Use the **same base image** as the application, so the system bundle path is right (`/etc/ssl/certs/ca-certificates.crt` on Debian, Ubuntu and Alpine; `/etc/pki/tls/certs/ca-bundle.crt` on RHEL, UBI and Rocky):
 
 ```yaml
 initContainers:
@@ -261,13 +267,17 @@ The Pod must be able to look up FreeIPA's full name, reach the servers, and be l
 | `http://ipa-ca.idm.example.com` | 80/tcp | OCSP/CRL, only if the client checks for cancelled certificates |
 | Kerberos | 88, 464 | Not TLS; rarely needed in Pods |
 
-**DNS.** If the nodes' DNS servers don't already know `idm.example.com`, forward that zone yourself. With Kubespray: `coredns_external_zones`, or `nodelocaldns_external_zones` when NodeLocal DNSCache is on. Check from inside the cluster:
+### 6.1 DNS
+
+If the nodes' DNS servers don't already know `idm.example.com`, forward that zone yourself. With Kubespray: `coredns_external_zones`, or `nodelocaldns_external_zones` when NodeLocal DNSCache is on. Check from inside the cluster:
 
 ```bash
 kubectl -n pki-demo exec ca-test -- nslookup ipa01.idm.example.com
 ```
 
-**NetworkPolicy.** If outgoing traffic is blocked by default, allow DNS and only the FreeIPA ports the app needs. Kubespray's CoreDNS Pods carry `k8s-app: kube-dns`; NodeLocal DNSCache listens on a link-local address such as `169.254.25.10` and needs an `ipBlock` rule instead.
+### 6.2 NetworkPolicy
+
+If outgoing traffic is blocked by default, allow DNS and only the FreeIPA ports the app needs. Kubespray's CoreDNS Pods carry `k8s-app: kube-dns`; NodeLocal DNSCache listens on a link-local address such as `169.254.25.10` and needs an `ipBlock` rule instead.
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -302,7 +312,9 @@ spec:
 
 Once any outgoing-traffic policy picks a Pod, everything the policies don't list is blocked: add the app's other destinations too.
 
-**FreeIPA firewall.** Pod traffic usually leaves the cluster with the node's IP as its sender address (this depends on the CNI), so the FreeIPA servers must let in the **node** network, which our `idm` firewall zone does ([[freeipa-server-installation_en#2.2 Open the ports to known networks only (on every IdM server)|VI-E-03 firewall]]).
+### 6.3 The FreeIPA firewall
+
+Pod traffic usually leaves the cluster with the node's IP as its sender address (this depends on the CNI), so the FreeIPA servers must let in the **node** network, which our `idm` firewall zone does ([[freeipa-server-installation_en#2.2 Open the ports to known networks only (on every IdM server)|VI-E-03 firewall]]).
 
 ## 7. Keep the trust domains separate
 
@@ -378,7 +390,7 @@ Read failures from the bottom layer up (DNS → network → trust → name → t
 | Pod `CreateContainerConfigError: … image has non-numeric user` | Pod security context | Set a numeric `runAsUser` (section 3) |
 | Kubernetes API works, FreeIPA doesn't | Separate trust worlds | Give it the FreeIPA CA, not `kube-root-ca.crt` (section 7) |
 
-**Order of work for a new namespace or application:**
+### 9.1 Checklist for a new namespace or application
 
 - [ ] Bootstrap and verify `freeipa-ca.crt` ([[freeipa-certificate-authority_en#5. Bootstrap trust in the IdM CA|VI-E-08 CA §5]]).
 - [ ] Create the ConfigMap; compare its fingerprint; limit who can change it.

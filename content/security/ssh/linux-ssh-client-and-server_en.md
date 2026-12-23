@@ -5,7 +5,9 @@ permalink: notes/linux_handbook/linux_ssh_client_and_server_en
 
 [[linux-ssh-client-and-server_zh|VI-D-02 中文版]] · [[security/ssh/index|VI-D SSH]] · [[linux-handbook-overview_en|VII-A-01 Linux Handbook]]
 
-**SSH** is how you log in to another computer over the network and type commands on it as if you were sitting there. This page covers everyday SSH on Ubuntu: logging in with a key instead of a password, short nicknames for servers, the agent that remembers your key, making the SSH server (`sshd`) safer, and how I once got a GWDG cloud VM. Why SSH has host keys and user keys, and how SSH certificates work, is explained in [[ssh-host-and-user-keys_en|VI-D-01 SSH Host and User Keys]].
+**SSH** is how you log in to another computer over the network and type commands on it as if you were sitting there.
+
+This page covers everyday SSH on Ubuntu: logging in with a key instead of a password, short nicknames for servers, the agent that remembers your key, making the SSH server (`sshd`) safer, and how I once got a GWDG cloud VM. Why SSH has host keys and user keys, and how SSH certificates work, is explained in [[ssh-host-and-user-keys_en|VI-D-01 SSH Host and User Keys]].
 
 ## 1. Keys and passwordless login
 
@@ -68,7 +70,7 @@ sudo systemctl reload ssh
 ```
 
 - Ubuntu starts sshd only when someone connects (**socket activation**, `ssh.socket`). After changing `Port` or `ListenAddress`, run `sudo systemctl daemon-reload && sudo systemctl restart ssh.socket`.
-- If you use the UFW firewall, allow SSH before switching it on: [[linux-firewall-ufw-and-firewalld_en#2. UFW|IV-H-02 Firewall §2]].
+- If you use the UFW firewall, allow SSH before switching it on: [[linux-firewall-ufw-and-firewalld_en#2. UFW|IV-F-02 Firewall §2]].
 
 ## 5. Example: GWDG cloud server (historical)
 

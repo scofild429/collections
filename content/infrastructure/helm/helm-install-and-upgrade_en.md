@@ -5,7 +5,9 @@ permalink: infra/helm/helm_install_and_upgrade_en
 
 [[helm-install-and-upgrade_zh|III-D-07 中文版]] · [[infrastructure/helm/index|III-D Helm]] · [[helm-overview_en|III-D-01 Helm Overview]]
 
-`helm upgrade --install` is the one command you need, both for the first installation and for every change after it. This page explains each part of the command that z2jh (Zero to JupyterHub) recommends, the other options worth knowing and exactly what Helm does when you run it: what happens on a first install, what happens on an upgrade (steps ⓐ–ⓗ), and how success and failure look. It ends with how to check the result. It covers steps ⑦ and ⑧ of the workflow poster.
+`helm upgrade --install` is the one command you need, both for the first installation and for every change after it.
+
+This page explains each part of the command that z2jh (Zero to JupyterHub) recommends, the other options worth knowing and exactly what Helm does when you run it: what happens on a first install, what happens on an upgrade (steps ⓐ–ⓗ), and how success and failure look. It ends with how to check the result. It covers steps ⑦ and ⑧ of the workflow poster.
 
 ![III-D-02 Helm workflow poster: step ⑦ helm upgrade --install with steps ⓐ–ⓗ, and step ⑧ verify](helm-workflow-a3.svg)
 
@@ -40,7 +42,7 @@ The values file `config-prod.yaml` is shown in [[helm-values-and-rendering_en#1.
 | `helm` | `helm` | The Helm program on your machine |
 | `upgrade` | `upgrade` | Create a **new revision** of an existing release |
 | `--install` / `-i` | — | If there's no release with this name in the namespace yet, **install** it instead. So the same command works the first time and every time after, and running it twice does no harm. |
-| `--cleanup-on-fail` | — | If an **upgrade** fails, delete the things *that upgrade newly created*. It doesn't undo changes to things that already existed (that would be a rollback), and it does **nothing on a first install**, because `helm install` has no such option. |
+| `--cleanup-on-fail` | — | If an **upgrade** fails, delete the things *that upgrade newly created*. It does **nothing on a first install**. |
 | `RELEASE_NAME` (1st positional) | `jhub-prod` | The name you give this installation; use the same one in every later command ([[helm-release-identity-and-storage_en#1. What identifies a release\|III-D-06 release identity]]) |
 | `ALIAS/CHART` (2nd positional) | `jupyterhub/jupyterhub` | Which chart: your short name for the repository, then the chart's name in it. Could also be a local folder (`./jupyterhub`), a `.tgz` file, a URL or an `oci://` address. |
 | `--namespace` / `-n` | `jupyter-prod` | The release's namespace: where Helm keeps its records (as Secrets) and where the objects go (unless a template sets its own). Without it, Helm uses the namespace of your current kubectl context. |
@@ -48,14 +50,16 @@ The values file `config-prod.yaml` is shown in [[helm-values-and-rendering_en#1.
 | `--version` | `4.4.3` | The **chart** version, or a version range (`^4.4.0`, `~4.4`). Not the Helm version, and not the app's version. Leave it out and you get the newest stable version, which can change from one day to the next, so always pin it. |
 | `--values` / `-f` | `config-prod.yaml` | Your own settings; you can give several ([[helm-values-and-rendering_en#2. Values precedence\|III-D-05 values precedence]]) |
 
+`--cleanup-on-fail` isn't a rollback: it doesn't undo changes to things that already existed. It has no effect on a first install because `helm install` has no such option.
+
 ## 3. Other arguments you should know
 
 | Argument | Default | Meaning |
 |---|---|---|
-| `--timeout` | `5m0s` | Maximum time for **each** Kubernetes operation, such as a hook Job or `--wait`. z2jh runs a pre-install/pre-upgrade **image-puller hook** (`hook-image-puller` DaemonSet plus `hook-image-awaiter` Job) that waits until user images are pulled on all nodes. If images are big or networks slow, raise this, for example `--timeout 10m`. |
+| `--timeout` | `5m0s` | Maximum time for **each** Kubernetes operation, such as a hook Job or `--wait`. For big images, raise it: `--timeout 10m`. |
 | `--wait[=watcher\|legacy\|hookOnly]` | `hookOnly` | Helm 4: when the flag is omitted, Helm waits only for hooks. `--wait` alone (= `watcher`) also waits until Deployments, Pods, PVCs and Services are ready, up to `--timeout`. |
 | `--wait-for-jobs` | off | With `--wait`: also wait for Jobs to complete |
-| `--rollback-on-failure` | off | Helm 4 name of Helm 3's `--atomic` (the old name still works, with a warning). On failure: **install path** → uninstall the release; **upgrade path** → roll back to the last successful revision. It implies `--wait=watcher`. |
+| `--rollback-on-failure` | off | If the command fails, undo it. This is Helm 4's name for Helm 3's `--atomic`; the old name still works, with a warning. |
 | `--history-max` | `10` | Number of revisions kept. Older revision Secrets are deleted and can no longer be rolled back to. `0` means unlimited. |
 | `--server-side=true\|false\|auto` | install: `true`, upgrade: `auto` | Helm 4: apply objects with Kubernetes server-side apply. `auto` keeps the method used by the previous revision. |
 | `--force-conflicts` | off | With server-side apply: take over fields that another field manager (for example someone's `kubectl edit`) owns |
@@ -65,6 +69,10 @@ The values file `config-prod.yaml` is shown in [[helm-values-and-rendering_en#1.
 | `--kube-context`, `--kubeconfig` | current | **Global** flags: pin the target cluster explicitly. Strongly recommended in scripts. |
 | `--devel` | off | Allow pre-release chart versions when `--version` is not given |
 | `--repo URL` | — | Use a repository URL directly instead of an alias |
+
+**Why `--timeout` matters for z2jh.** The chart runs a pre-install/pre-upgrade **image-puller hook** (`hook-image-puller` DaemonSet plus `hook-image-awaiter` Job) that waits until user images are pulled on all nodes. If images are big or networks slow, 5 minutes may not be enough.
+
+**What `--rollback-on-failure` undoes.** On the **install path** it uninstalls the release. On the **upgrade path** it rolls back to the last successful revision. It implies `--wait=watcher`.
 
 The values flags (`--set*`, `--reuse-values`, `--reset-then-reuse-values`, `--reset-values`) are in [[helm-values-and-rendering_en#3. Values flags on upgrade|III-D-05 Values and Rendering]], and `--dry-run` in [[helm-values-and-rendering_en#7. Validate on the server with a dry run|III-D-05 server-side validation]]. Hooks are described in [Chart hooks](https://helm.sh/docs/topics/charts_hooks/); all flags in the [`helm upgrade` reference](https://helm.sh/docs/helm/helm_upgrade/).
 

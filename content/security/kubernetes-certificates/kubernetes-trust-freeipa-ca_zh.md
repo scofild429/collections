@@ -6,7 +6,9 @@ permalink: infra/ssh_freeipa_and_kubernetes/kubernetes_trust_freeipa_ca_zh
 
 [[kubernetes-trust-freeipa-ca_en|VI-F-01 English]] · [[security/kubernetes-certificates/index|VI-F Kubernetes 证书]] · [[identity-and-pki-overview_zh|VI-A-01 身份与 PKI 总览]]
 
-这是我们集群里最常见的需求：一个 Pod（一个正在运行的应用容器）要连接 Kubernetes 之外的 FreeIPA（HTTPS API、LDAPS），并且必须检查 FreeIPA 的证书。Pod 只需要 FreeIPA 的一样东西：通过你能信任的渠道拿到的**公开 CA 证书**（[[freeipa-certificate-authority_zh#5. 建立对 IdM CA 的初始信任|VI-E-08 建立初始信任]]）。这一篇讲怎样通过 ConfigMap 把它分发出去，用一个测试 Pod 证明它有效，让真实的应用用上它，打通网络路径，以及以后怎样更换它。需要*自己*的 IdM 证书的 Kubernetes 应用是相反的情况：见 [[kubernetes-workload-certificates_zh|VI-F-02 Kubernetes 工作负载证书]]。
+这是我们集群里最常见的需求：一个 Pod（一个正在运行的应用容器）要连接 Kubernetes 之外的 FreeIPA（HTTPS API、LDAPS），并且必须检查 FreeIPA 的证书。Pod 只需要 FreeIPA 的一样东西：通过你能信任的渠道拿到的**公开 CA 证书**（[[freeipa-certificate-authority_zh#5. 建立对 IdM CA 的初始信任|VI-E-08 建立初始信任]]）。
+
+这一篇讲怎样通过 ConfigMap 把它分发出去，用一个测试 Pod 证明它有效，让真实的应用用上它，打通网络路径，以及以后怎样更换它。需要*自己*的 IdM 证书的 Kubernetes 应用是相反的情况：见 [[kubernetes-workload-certificates_zh|VI-F-02 Kubernetes 工作负载证书]]。
 
 ![VI-E-09 FreeIPA CA 到 Kubernetes 的工作流程（A3，英文）。阶段 5–6（分发信任、Pod 作为 TLS 客户端）以及 C1–C4 区（应用设置、客户端检查、信任域、按层排障）是本篇的主题](freeipa_ca_kubernetes_workflow_a3.svg)
 
@@ -151,7 +153,9 @@ kubectl -n pki-demo exec ca-test -- \
 
 如果一个程序既要访问公共 HTTPS **又**要访问 FreeIPA，就保留它的公共根证书再加上 IdM CA，或者只给 FreeIPA 那条连接指定 CA 文件。绝不要只用 IdM CA 把整个系统证书包覆盖掉。
 
-**Java：**从 JDK `cacerts` 的一份副本开始，这样公共根证书仍然可用。密码来自环境变量，而不是命令行：
+### 4.1 Java
+
+从 JDK `cacerts` 的一份副本开始，这样公共根证书仍然可用。密码来自环境变量，而不是命令行：
 
 ```bash
 cp "$JAVA_HOME/lib/security/cacerts" ./truststore.p12
@@ -163,7 +167,7 @@ keytool -importcert -noprompt -alias freeipa-ca \
 
 `cacerts` 的默认密码是人人都知道的 `changeit`。如果不改，保护这个信任库的就只剩文件权限，以及对它的 ConfigMap 或 Secret 的修改权限。
 
-**Python，在默认值之外追加：**
+### 4.2 Python：在默认值之外追加
 
 ```python
 import ssl
@@ -175,7 +179,9 @@ with urllib.request.urlopen("https://ipa01.idm.example.com/ipa/ui/", context=con
     print(r.status)
 ```
 
-**用 init 容器（在应用启动前先运行的一个辅助容器）做一个合并证书包**，供那些会替换默认值的设置使用。用和应用**相同的基础镜像**，这样系统证书包的路径才对（Debian、Ubuntu 和 Alpine 上是 `/etc/ssl/certs/ca-certificates.crt`；RHEL、UBI 和 Rocky 上是 `/etc/pki/tls/certs/ca-bundle.crt`）：
+### 4.3 用 init 容器做一个合并证书包
+
+有些设置会替换默认的根证书。这时可以让一个 **init 容器**（在应用启动前先运行的辅助容器）把两者合成一个证书包。用和应用**相同的基础镜像**，这样系统证书包的路径才对（Debian、Ubuntu 和 Alpine 上是 `/etc/ssl/certs/ca-certificates.crt`；RHEL、UBI 和 Rocky 上是 `/etc/pki/tls/certs/ca-bundle.crt`）：
 
 ```yaml
 initContainers:
@@ -260,13 +266,17 @@ Pod 必须能解析 FreeIPA 的完整名字、连得上服务器，并且 Networ
 | `http://ipa-ca.idm.example.com` | 80/tcp | OCSP/CRL，只在客户端检查证书是否已吊销时需要 |
 | Kerberos | 88、464 | 不是 TLS；Pod 里很少需要 |
 
-**DNS。**如果节点的 DNS 服务器还不认识 `idm.example.com`，就自己把这个区域转发过去。用 Kubespray 时设置 `coredns_external_zones`；打开了 NodeLocal DNSCache 时，设置 `nodelocaldns_external_zones`。在集群里面检查：
+### 6.1 DNS
+
+如果节点的 DNS 服务器还不认识 `idm.example.com`，就自己把这个区域转发过去。用 Kubespray 时设置 `coredns_external_zones`；打开了 NodeLocal DNSCache 时，设置 `nodelocaldns_external_zones`。在集群里面检查：
 
 ```bash
 kubectl -n pki-demo exec ca-test -- nslookup ipa01.idm.example.com
 ```
 
-**NetworkPolicy。**如果出站流量默认被挡，只放行 DNS 和应用需要的那几个 FreeIPA 端口。Kubespray 的 CoreDNS Pod 带有 `k8s-app: kube-dns` 标签；NodeLocal DNSCache 监听 `169.254.25.10` 这样的链路本地地址，需要改用 `ipBlock` 规则。
+### 6.2 NetworkPolicy
+
+如果出站流量默认被挡，只放行 DNS 和应用需要的那几个 FreeIPA 端口。Kubespray 的 CoreDNS Pod 带有 `k8s-app: kube-dns` 标签；NodeLocal DNSCache 监听 `169.254.25.10` 这样的链路本地地址，需要改用 `ipBlock` 规则。
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -301,7 +311,9 @@ spec:
 
 一旦有任何出站策略选中了一个 Pod，策略里没列出的所有目的地都会被挡住，所以要把应用的其他目的地也加上。
 
-**FreeIPA 防火墙。**Pod 的流量离开集群时，发送方地址通常是节点的 IP（这取决于 CNI），所以 FreeIPA 服务器必须放行**节点**网络，我们的 `idm` 防火墙区域就是这样做的（[[freeipa-server-installation_zh#2.2 只向已知网络开放端口（每台 IdM 服务器）|VI-E-03 防火墙]]）。
+### 6.3 FreeIPA 防火墙
+
+Pod 的流量离开集群时，发送方地址通常是节点的 IP（这取决于 CNI），所以 FreeIPA 服务器必须放行**节点**网络，我们的 `idm` 防火墙区域就是这样做的（[[freeipa-server-installation_zh#2.2 只向已知网络开放端口（每台 IdM 服务器）|VI-E-03 防火墙]]）。
 
 ## 7. 保持信任域分离
 
@@ -377,7 +389,7 @@ kubectl -n pki-demo rollout status deployment/my-app
 | Pod `CreateContainerConfigError: … image has non-numeric user` | Pod 安全上下文 | 设置一个数字的 `runAsUser`（第 3 节） |
 | Kubernetes API 正常，FreeIPA 不行 | 各自的信任世界 | 给它 FreeIPA CA，而不是 `kube-root-ca.crt`（第 7 节） |
 
-**新命名空间或新应用的工作顺序：**
+### 9.1 新命名空间或新应用的检查清单
 
 - [ ] 建立并核实 `freeipa-ca.crt` 的初始信任（见 [[freeipa-certificate-authority_zh#5. 建立对 IdM CA 的初始信任|VI-E-08 CA 第 5 节]]）。
 - [ ] 创建 ConfigMap；比对它的指纹；限制谁能改它。

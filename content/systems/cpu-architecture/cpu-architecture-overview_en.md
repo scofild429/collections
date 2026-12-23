@@ -4,7 +4,9 @@ title: "VII-I-01 CPU Architecture"
 
 [[cpu-architecture-overview_zh|VII-I-01 中文版]] · [[systems/cpu-architecture/index|VII-I CPU architecture]]
 
-On 64-bit Ubuntu running on an Intel Core i7, `dpkg --print-architecture` answers `amd64`, as if the processor came from AMD. That's correct: the name tells you which **instruction set** the software is built for, not who made the chip. This page explains that answer, the layers between a program and the processor, and what "32-bit" and "64-bit" really mean. The rest of this topic shows how each tool names the architecture, what CPU extensions add, when a binary runs, how to build for another CPU and where GPUs fit in.
+On 64-bit Ubuntu running on an Intel Core i7, `dpkg --print-architecture` answers `amd64`, as if the processor came from AMD. That's correct: the name tells you which **instruction set** the software is built for, not who made the chip.
+
+This page explains that answer, the layers between a program and the processor, and what "32-bit" and "64-bit" really mean. The rest of this topic shows how each tool names the architecture, what CPU extensions add, when a binary runs, how to build for another CPU and where GPUs fit in.
 
 ## 1. Why an Intel i7 reports amd64
 

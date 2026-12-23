@@ -5,7 +5,9 @@ permalink: program/rust_trait_objects_en
 
 [[rust-trait-objects_zh|V-C-03 中文版]] · [[programming/rust/index|V-C Rust]] · [[programming/index|V Programming]]
 
-Sometimes one list has to hold values of different types, say buttons and labels, that all share an ability (a **trait**) such as "can be drawn". Rust handles this with **trait objects**: the program works out at run time which type's code to call, which is called **dynamic dispatch**. This page explains how trait objects differ from generics, and which traits can be used as `dyn Trait` (the rules are called dyn compatibility, formerly object safety). Deriving traits is covered in [[rust-ownership-and-types_en#4. Traits are not inherited from fields|V-C-02 Ownership and Types, section 4]].
+Sometimes one list has to hold values of different types, say buttons and labels, that all share an ability (a **trait**) such as "can be drawn". Rust handles this with **trait objects**: the program works out at run time which type's code to call, which is called **dynamic dispatch**.
+
+This page explains how trait objects differ from generics, and which traits can be used as `dyn Trait` (the rules are called dyn compatibility, formerly object safety). Deriving traits is covered in [[rust-ownership-and-types_en#4. Traits are not inherited from fields|V-C-02 Ownership and Types, section 4]].
 
 ## 1. Generics versus dynamic dispatch
 

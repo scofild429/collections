@@ -1,12 +1,12 @@
 ---
-title: "IV-F-01 主机网络配置"
+title: "IV-D-01 主机网络配置"
 unlisted: true
 permalink: network/host_network_configuration_and_dhcp_zh
 ---
 
-[[host-network-configuration-and-dhcp_en|IV-F-01 English]] · [[networking/dhcp/index|IV-F DHCP]] · [[network-overview_zh|IV-A-01 网络总览]]
+[[host-network-configuration-and-dhcp_en|IV-D-01 English]] · [[networking/dhcp/index|IV-D DHCP]] · [[network-overview_zh|IV-A-01 网络总览]]
 
-一台电脑要在网络上通信，先得有四项设置：地址、前缀、默认网关和 DNS 服务器。这一篇讲每一项是干什么的，以及电脑拿到它们的两种方式：手工填进去（**静态**），或者由 **DHCP** 自动发下来。主机发送时怎样使用它们，见 [[packet-delivery_zh|IV-C-05 数据包交付]] 和 [[dns-and-name-resolution_zh|IV-I-01 DNS 与名称解析]]；在 Linux 上怎样查看它们，见[[linux-network-troubleshooting_zh#2. 一个只读观察练习|IV-J-01 排障第 2 节]]。
+一台电脑要在网络上通信，先得有四项设置：地址、前缀、默认网关和 DNS 服务器。这一篇讲每一项是干什么的，以及电脑拿到它们的两种方式：手工填进去（**静态**），或者由 **DHCP** 自动发下来。主机发送时怎样使用它们，见 [[packet-delivery_zh|IV-C-04 数据包交付]] 和 [[dns-and-name-resolution_zh|IV-I-01 DNS 与名称解析]]；在 Linux 上怎样查看它们，见[[linux-network-troubleshooting_zh#2. 一个只读观察练习|IV-J-01 排障第 2 节]]。
 
 ## 1. 四项基本参数
 
@@ -30,7 +30,7 @@ Default Gateway:  10.20.0.1
 DNS Server:       10.10.0.53
 ```
 
-服务器、路由器以及交换机的管理接口，常常需要永远不变的地址。这里 DNS 服务器在管理子网里，所以这台计算机还需要一条通往那个子网的路由，并且规则必须允许 DNS 查询。固定地址和 DHCP 范围怎样错开，属于[[site-network-design_zh#2. HPC 与 AI 集群的地址规划|IV-E-01 地址规划]]的内容。
+服务器、路由器以及交换机的管理接口，常常需要永远不变的地址。这里 DNS 服务器在管理子网里，所以这台计算机还需要一条通往那个子网的路由，并且规则必须允许 DNS 查询。固定地址和 DHCP 范围怎样错开，属于[[site-network-design_zh#2. HPC 与 AI 集群的地址规划|IV-G-01 地址规划]]的内容。
 
 ## 3. DHCP：自动领取配置
 
@@ -50,7 +50,7 @@ sequenceDiagram
 - 它拿到的是一份 **租约**（lease）：地址是借给它一段时间的，之后要续借。
 - 续租不一定重走全部四步，也不是每条 DHCP 消息都是广播。
 
-每条消息带的地址和端口、续租计时器 T1 和 T2，以及为什么一台电脑能续租并不能证明新来的能得到回答，见[[dhcp-exchange-relay-and-scopes_zh#2. DORA 交互|IV-F-02 DHCP：交互过程、中继与作用域选择，第 2、3 节]]。
+每条消息带的地址和端口、续租计时器 T1 和 T2，以及为什么一台电脑能续租并不能证明新来的能得到回答，见[[dhcp-exchange-relay-and-scopes_zh#2. DORA 交互|IV-D-02 DHCP：交互过程、中继与作用域选择，第 2、3 节]]。
 
 ## 4. DHCP 中继
 
@@ -62,7 +62,7 @@ flowchart LR
     R -->|"单播给服务器"| S["其他子网中的 DHCP 服务器"]
 ```
 
-中继把自己在这台电脑所在 VLAN 里的地址写进 `giaddr` 字段，服务器用它挑出正确的那组地址（**作用域**，scope），见[[dhcp-exchange-relay-and-scopes_zh#4. 客户端如何找到正确的服务器和地址池|IV-F-02 DHCP 第 4 节]]。
+中继把自己在这台电脑所在 VLAN 里的地址写进 `giaddr` 字段，服务器用它挑出正确的那组地址（**作用域**，scope），见[[dhcp-exchange-relay-and-scopes_zh#4. 客户端如何找到正确的服务器和地址池|IV-D-02 DHCP 第 4 节]]。
 
 ## 5. 拿到租约不等于能通信
 

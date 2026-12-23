@@ -8,7 +8,9 @@ permalink: infra/ssh_freeipa_and_kubernetes/freeipa_certificate_authority_en
 
 [[freeipa-certificate-authority_zh|VI-E-08 中文版]] · [[security/freeipa/index|VI-E FreeIPA]] · [[identity-and-pki-overview_en|VI-A-01 Identity and PKI Overview]]
 
-FreeIPA's built-in **certificate authority (CA)**, the part that issues certificates like a passport office, is a Dogtag PKI instance that runs on every IdM server installed with the CA role. This page covers what the installer builds, how other machines come to trust it, how to issue, limit, renew and cancel certificates, and how to recover when certificates have run out. The general ideas (CSR, chain, trusted list, cancelling) are in [[pki-and-x509-certificates_en|VI-A-04 PKI and X.509 Certificates]]; installing the CA is in [[freeipa-server-installation_en|VI-E-03 Server Installation]]; distributing its certificate into Kubernetes is in [[kubernetes-trust-freeipa-ca_en|VI-F-01 Kubernetes: Trusting the FreeIPA CA]].
+FreeIPA's built-in **certificate authority (CA)**, the part that issues certificates like a passport office, is a Dogtag PKI instance that runs on every IdM server installed with the CA role.
+
+This page covers what the installer builds, how other machines come to trust it, how to issue, limit, renew and cancel certificates, and how to recover when certificates have run out. The general ideas (CSR, chain, trusted list, cancelling) are in [[pki-and-x509-certificates_en|VI-A-04 PKI and X.509 Certificates]]; installing the CA is in [[freeipa-server-installation_en|VI-E-03 Server Installation]]; distributing its certificate into Kubernetes is in [[kubernetes-trust-freeipa-ca_en|VI-F-01 Kubernetes: Trusting the FreeIPA CA]].
 
 ![VI-E-09 FreeIPA CA to Kubernetes workflow (A3). Phases 2–4 (create the CA, verify it, bootstrap trust) and the lifecycle loop in band B are the subject of this note](freeipa_ca_kubernetes_workflow_a3.svg)
 
@@ -90,6 +92,8 @@ openssl crl2pkcs7 -nocrl -certfile /etc/ipa/ca.crt | openssl pkcs7 -print_certs 
 
 Exactly **one** CA server is the **CA renewal server**, and exactly one should publish the **CRL** (the list of cancelled certificates). Both roles belong to the first CA server unless you move them. The renewal server must be running and copying data: if it misses the renewal window, the other CA servers keep reinstalling the nearly expired certificates until they run out, and IdM stops.
 
+### 4.1 See and move the roles
+
 ```bash
 # Who holds the roles?
 ipa server-role-find --role='CA server'
@@ -108,7 +112,7 @@ sudo ipa-crlgen-manage enable                                   # on the new pub
 
 The CRL is rebuilt every four hours. To change how often on the CRL publisher, stop `pki-tomcatd@pki-tomcat`, set `ca.crl.MasterCRL.autoUpdateInterval=60` (minutes) in `/var/lib/pki/pki-tomcat/conf/ca/CS.cfg`, and start it again.
 
-**Retiring the server that holds both roles:**
+### 4.2 Retire the server that holds both roles
 
 ```bash
 kinit admin
@@ -233,7 +237,7 @@ Cancellation is published through the CRL and OCSP (section 2), so a program tha
 
 A **profile** is a template for what a certificate looks like: how long it lasts, key usage, extended key usage, extensions. A **CA ACL** decides who may use which profile on which CA. Built-in profiles include `caIPAserviceCert` (TLS server/client), `IECUserRoles`, `KDCs_PKINIT_Certs` and `acmeIPAServerCert` (used by ACME).
 
-Example: a 90-day TLS profile for one group of services.
+### 7.1 Example: a 90-day TLS profile for one group of services
 
 ```bash
 ipa certprofile-show caIPAserviceCert --out=svc90d.cfg
@@ -253,7 +257,9 @@ ipa caacl-show svc90d_acl
 ipa cert-request app.csr --principal=HTTP/app.idm.example.com --profile-id=svc90d
 ```
 
-Example: S/MIME user certificates ([[smime-email-encryption_en|VI-A-06 S/MIME]]). Copy a profile, set the extended key usage to email protection (`policyset.serverCertSet.7.default.params.exKeyUsageOIDs=1.3.6.1.5.5.7.3.4`), import it as `smime`, then give it to a group:
+### 7.2 Example: S/MIME certificates for users
+
+These are the certificates that [[smime-email-encryption_en|VI-A-06 S/MIME]] uses for signed and encrypted mail. Copy a profile, set the extended key usage to email protection (`policyset.serverCertSet.7.default.params.exKeyUsageOIDs=1.3.6.1.5.5.7.3.4`), import it as `smime`, then give it to a group:
 
 ```bash
 ipa caacl-add smime_acl
@@ -261,6 +267,8 @@ ipa caacl-add-user smime_acl --group=smime_users
 ipa caacl-add-profile smime_acl --certprofile=smime
 ipa cert-request user.csr --principal=alice --profile-id=smime
 ```
+
+### 7.3 Change or switch off a profile
 
 - Update a profile in place with `ipa certprofile-mod svc90d --file=svc90d.cfg`.
 - `admin`, and users with the permission *Request Certificate ignoring CA ACLs*, skip CA ACL checks.

@@ -5,7 +5,9 @@ permalink: program/rust_modules_and_visibility_en
 
 [[rust-modules-and-visibility_zh|V-C-01 中文版]] · [[programming/rust/index|V-C Rust]] · [[programming/index|V Programming]]
 
-As a Rust program grows, you split it into **modules**, named sections that can live in separate files, a bit like chapters in a book. This page explains how modules map to files, which code can see which item, and how `use` and `pub use` give you shorter names for things. Six small projects build on each other, from a module inside one file to a package with both a library and a program. Types and ownership are covered in [[rust-ownership-and-types_en|V-C-02 Rust Ownership and Types]].
+As a Rust program grows, you split it into **modules**, named sections that can live in separate files, a bit like chapters in a book.
+
+This page explains how modules map to files, which code can see which item, and how `use` and `pub use` give you shorter names for things. Six small projects build on each other, from a module inside one file to a package with both a library and a program. Types and ownership are covered in [[rust-ownership-and-types_en|V-C-02 Rust Ownership and Types]].
 
 ## 1. Syntax and visibility rules
 

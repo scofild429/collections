@@ -5,7 +5,9 @@ permalink: notes/quantum_computation/quantum_oracles_and_hadamard_transform_en
 
 [[quantum-oracles-and-hadamard-transform_zh|II-B-06 中文版]] · [[computing/quantum-computing/index|II-B Quantum computing]] · [[quantum-computation-overview_en|II-B-01 Quantum Computation]]
 
-Some quantum algorithms are about finding out a property of a hidden function $f$ by asking it questions. They're called **query algorithms**, and they're built from two parts. The **oracle** is a black box inside the circuit that answers "what is $f(x)$?", where $f$ takes a string of bits and returns 0 or 1 (a **Boolean function**). The **Hadamard transform** puts a group of qubits (a **register**) into an equal mix of every possible input at once, and later helps read out the answer. The [[quantum-deutsch-jozsa-algorithm_en|II-B-07 Deutsch–Jozsa Algorithm]] combines the two.
+Some quantum algorithms are about finding out a property of a hidden function $f$ by asking it questions. They're called **query algorithms**, and they're built from two parts.
+
+The **oracle** is a black box inside the circuit that answers "what is $f(x)$?", where $f$ takes a string of bits and returns 0 or 1 (a **Boolean function**). The **Hadamard transform** puts a group of qubits (a **register**) into an equal mix of every possible input at once, and later helps read out the answer. The [[quantum-deutsch-jozsa-algorithm_en|II-B-07 Deutsch–Jozsa Algorithm]] combines the two.
 
 ## 1. Bit oracle and phase oracle
 

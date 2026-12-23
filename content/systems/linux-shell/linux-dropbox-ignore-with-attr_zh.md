@@ -6,7 +6,9 @@ permalink: notes/linux_handbook/linux_dropbox_ignore_with_attr_zh
 
 [[linux-dropbox-ignore-with-attr_en|VII-E-05 English]] · [[systems/linux-shell/index|VII-E Linux 命令行]] · [[linux-handbook-overview_zh|VII-A-01 Linux 手册]]
 
-有些文件夹，比如 `node_modules`，应该留在这台电脑上，但根本没必要放进 Dropbox。它们很大，而且电脑随时都能重新生成。你可以给这样的文件夹贴一个标签，让 Dropbox 忽略它：一个名为 `com.dropbox.ignored` 的 Linux **扩展属性**。这一篇讲扩展属性是什么、用来设置它的 `attr` 工具、Dropbox 看到这个标签会做什么，以及它和选择性同步有什么不同。Dropbox 用来发现标签的功能 inotify，见 [[linux-inotify-watch-limit_zh|VII-A-04 inotify：文件监视上限]]。
+有些文件夹，比如 `node_modules`，应该留在这台电脑上，但根本没必要放进 Dropbox。它们很大，而且电脑随时都能重新生成。你可以给这样的文件夹贴一个标签，让 Dropbox 忽略它：一个名为 `com.dropbox.ignored` 的 Linux **扩展属性**。
+
+这一篇讲扩展属性是什么、用来设置它的 `attr` 工具、Dropbox 看到这个标签会做什么，以及它和选择性同步有什么不同。Dropbox 用来发现标签的功能 inotify，见 [[linux-inotify-watch-limit_zh|VII-A-04 inotify：文件监视上限]]。
 
 ![VII-E-06 Dropbox 忽略标记（英文）：① 文件携带的内容，② Dropbox 如何得知标记，③ 忽略与选择性同步的对比](dropbox_ignore_flag.svg)
 

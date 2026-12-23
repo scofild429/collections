@@ -37,5 +37,5 @@ The network card links each node to the others. One fast kind of link, RoCE, is 
 
 ## 3. SMT and memory controllers
 
-- **SMT** (simultaneous multithreading) lets one core switch between two or more streams of work. Intel's version is called **Hyper-Threading**, usually with 2 threads per core. When one stream waits for data, the core works on the other, so less time is wasted. But the core doesn't get more math units, so it can't calculate twice as fast. For HPC programs that are limited by calculating speed, SMT is often switched off or left unused (see [[hpc-peak-flops-and-roofline_en#3. Theoretical peak FLOP/s|II-A-03 why it adds no peak FLOP/s]]).
+- **SMT** (simultaneous multithreading) lets one core switch between two or more streams of work. Intel's version is called **Hyper-Threading**, usually with 2 threads per core. When one stream waits for data, the core works on the other, so less time is wasted. But the core doesn't get more math units, so it can't calculate twice as fast. For HPC programs that are limited by calculating speed, SMT is often switched off or left unused (see [[hpc-peak-flops-and-roofline_en#3. Theoretical peak FLOP/s|II-A-03 FLOP/s and Roofline §3]]).
 - Modern processors have their **memory controllers built in**. The old design with a separate "northbridge" chip for memory is history.

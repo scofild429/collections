@@ -6,7 +6,9 @@ permalink: program/rust_trait_objects_zh
 
 [[rust-trait-objects_en|V-C-03 English]] · [[programming/rust/index|V-C Rust]] · [[programming/index|V 编程]]
 
-有时一个列表要装下不同类型的值，比如按钮和标签，它们都有同一种能力（一个 **trait**），比如“能被画出来”。Rust 用 **trait 对象**（trait object）来处理这种情况：程序在运行时才决定调用哪个类型的代码，这叫 **动态分发**（dynamic dispatch）。这一篇讲 trait 对象和泛型有什么不同，以及哪些 trait 能写成 `dyn Trait`（这些规则叫 dyn 兼容性，以前叫 object safety）。trait 的派生见 [[rust-ownership-and-types_zh#4. trait 不会从字段“继承”|V-C-02 所有权与类型第 4 节]]。
+有时一个列表要装下不同类型的值，比如按钮和标签，它们都有同一种能力（一个 **trait**），比如“能被画出来”。Rust 用 **trait 对象**（trait object）来处理这种情况：程序在运行时才决定调用哪个类型的代码，这叫 **动态分发**（dynamic dispatch）。
+
+这一篇讲 trait 对象和泛型有什么不同，以及哪些 trait 能写成 `dyn Trait`（这些规则叫 dyn 兼容性，以前叫 object safety）。trait 的派生见 [[rust-ownership-and-types_zh#4. trait 不会从字段“继承”|V-C-02 所有权与类型第 4 节]]。
 
 ## 1. 泛型与动态分发
 

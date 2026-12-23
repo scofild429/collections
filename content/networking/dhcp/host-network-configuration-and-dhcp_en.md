@@ -1,11 +1,11 @@
 ---
-title: "IV-F-01 Host Network Setup"
+title: "IV-D-01 Host Network Setup"
 permalink: network/host_network_configuration_and_dhcp_en
 ---
 
-[[host-network-configuration-and-dhcp_zh|IV-F-01 中文版]] · [[networking/dhcp/index|IV-F DHCP]] · [[network-overview_en|IV-A-01 Networking Overview]]
+[[host-network-configuration-and-dhcp_zh|IV-D-01 中文版]] · [[networking/dhcp/index|IV-D DHCP]] · [[network-overview_en|IV-A-01 Networking Overview]]
 
-Before a computer can talk on a network, it needs four settings: an address, a prefix, a default gateway and a DNS server. This page explains what each one is for and the two ways a computer gets them: typed in by hand (**static**), or handed out automatically by **DHCP**. How the host then uses them when sending is in [[packet-delivery_en|IV-C-05 Packet Delivery]] and [[dns-and-name-resolution_en|IV-I-01 DNS and Name Resolution]]; how to view them on Linux is in [[linux-network-troubleshooting_en#2. A read-only observation exercise|IV-J-01 Troubleshooting, section 2]].
+Before a computer can talk on a network, it needs four settings: an address, a prefix, a default gateway and a DNS server. This page explains what each one is for and the two ways a computer gets them: typed in by hand (**static**), or handed out automatically by **DHCP**. How the host then uses them when sending is in [[packet-delivery_en|IV-C-04 Packet Delivery]] and [[dns-and-name-resolution_en|IV-I-01 DNS and Name Resolution]]; how to view them on Linux is in [[linux-network-troubleshooting_en#2. A read-only observation exercise|IV-J-01 Troubleshooting, section 2]].
 
 ## 1. The four basic parameters
 
@@ -29,7 +29,7 @@ Default Gateway:  10.20.0.1
 DNS Server:       10.10.0.53
 ```
 
-Servers, routers and switches' management connections often need addresses that never change. Here the DNS server is in the management subnet, so the cluster computer also needs a route to that subnet, and the rules must allow DNS questions. How fixed addresses and DHCP ranges are kept apart is part of the [[site-network-design_en#2. An address plan for an HPC and AI cluster|IV-E-01 address plan]].
+Servers, routers and switches' management connections often need addresses that never change. Here the DNS server is in the management subnet, so the cluster computer also needs a route to that subnet, and the rules must allow DNS questions. How fixed addresses and DHCP ranges are kept apart is part of the [[site-network-design_en#2. An address plan for an HPC and AI cluster|IV-G-01 address plan]].
 
 ## 3. DHCP: automatic configuration
 
@@ -49,7 +49,7 @@ sequenceDiagram
 - What it gets is a **lease**: the address is lent for a limited time and has to be renewed later.
 - Renewing doesn't always repeat all four steps, and not every DHCP message is a broadcast.
 
-Each message with its addresses and ports, the renewal timers T1 and T2, and why a computer renewing its lease doesn't prove that newcomers get answers, are in [[dhcp-exchange-relay-and-scopes_en#2. The DORA exchange|IV-F-02 DHCP: Exchange, Relay and Scope Selection, sections 2 and 3]].
+Each message with its addresses and ports, the renewal timers T1 and T2, and why a computer renewing its lease doesn't prove that newcomers get answers, are in [[dhcp-exchange-relay-and-scopes_en#2. The DORA exchange|IV-D-02 DHCP: Exchange, Relay and Scope Selection, sections 2 and 3]].
 
 ## 4. DHCP relay
 
@@ -61,7 +61,7 @@ flowchart LR
     R -->|"unicast to the server"| S["DHCP server in another subnet"]
 ```
 
-The relay writes its own address in the computer's VLAN into the `giaddr` field, and the server uses that to pick the right set of addresses (the **scope**); see [[dhcp-exchange-relay-and-scopes_en#4. How a client reaches the right server and pool|IV-F-02 DHCP, section 4]].
+The relay writes its own address in the computer's VLAN into the `giaddr` field, and the server uses that to pick the right set of addresses (the **scope**); see [[dhcp-exchange-relay-and-scopes_en#4. How a client reaches the right server and pool|IV-D-02 DHCP, section 4]].
 
 ## 5. A lease is not connectivity
 

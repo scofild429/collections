@@ -5,7 +5,7 @@ unlisted: true
 
 [[docker-multi-platform-images_en|III-B-03 English]] · [[infrastructure/docker/index|III-B Docker]] · [[kubernetes-and-docker-overview_zh|III-C-01 容器总览]]
 
-一个镜像名，比如 `ubuntu:24.04`，可以同时服务 Intel/AMD 和 ARM 机器，Docker 会为它所在的机器挑出合适的版本。这一篇讲 Docker 怎样表示一个 **平台**（platform），一个标签怎样指向几个针对不同平台的镜像，怎样查看或强制指定平台，以及怎样为几个平台构建同一个镜像。各平台为什么不同，见 [[cpu-architecture-overview_zh|VII-I-01 CPU 架构]]；最基本的镜像构建见 [[docker-images-and-dockerfiles_zh|III-B-01 Docker 镜像]]。
+一个镜像名，比如 `ubuntu:24.04`，可以同时服务 Intel/AMD 和 ARM 机器，Docker 会为它所在的机器挑出合适的版本。这一篇讲 Docker 怎样表示一个 **平台**（platform），一个标签怎样指向几个针对不同平台的镜像，怎样查看或强制指定平台，以及怎样为几个平台构建同一个镜像。各平台为什么不同，见 [[cpu-architecture-overview_zh|VII-I-01 CPU 架构]]；最基本的镜像构建见 [[docker-images-and-dockerfiles_zh|III-B-02 Docker 镜像]]。
 
 ## 1. 平台
 

@@ -6,7 +6,9 @@ permalink: ai/ai_engineering/langgraph_interrupts_zh
 
 [[langgraph-interrupts_en|I-F-03 English]] · [[artificial-intelligence/ai-agents/index|I-F AI 智能体]] · [[ai-engineering-overview_zh|I-C-01 AI 工程总览]]
 
-**LangGraph** 把一个智能体的工作描述成一张 **图**（graph）：一组步骤（**节点**，node），用箭头连起来，表示下一步运行什么。图可以在运行到一半时停下来，等一个人或另一个系统（比如等人批准一个操作），然后凭着保存下来的状态，从停下的地方接着跑。这一篇比较三种暂停方式，讲清楚恢复时会重新运行什么，并给出一个测试过的审批步骤示例。检查点（checkpointer）和线程 ID 的介绍见 [[langchain-agents-tools-and-state_zh#4. 检查点与交互循环|I-F-01 LangChain 智能体、工具与状态]]。
+**LangGraph** 把一个智能体的工作描述成一张 **图**（graph）：一组步骤（**节点**，node），用箭头连起来，表示下一步运行什么。图可以在运行到一半时停下来，等一个人或另一个系统（比如等人批准一个操作），然后凭着保存下来的状态，从停下的地方接着跑。
+
+这一篇比较三种暂停方式，讲清楚恢复时会重新运行什么，并给出一个测试过的审批步骤示例。检查点（checkpointer）和线程 ID 的介绍见 [[langchain-agents-tools-and-state_zh#4. 检查点与交互循环|I-F-01 LangChain 智能体、工具与状态]]。
 
 ## 1. 三种暂停方式
 

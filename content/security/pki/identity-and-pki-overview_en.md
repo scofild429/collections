@@ -8,7 +8,9 @@ permalink: infra/cryptography_and_certificates/identity_and_pki_overview_en
 
 [[identity-and-pki-overview_zh|VI-A-01 中文版]] · [[security/pki/index|VI-A Cryptography and PKI]]
 
-These notes explain how computers and people prove who they are in our systems: the cryptography underneath, certificates and TLS (the padlock in the browser), SSH keys, FreeIPA on **Rocky Linux 10** as the central account system and the issuer of certificates, Kubernetes apps that trust it or get certificates from it, and web login through OIDC and Keycloak. Start here: this page gives the map, the order to read things in, and the few ideas that hold everything together. Every other note covers one topic and links to the others instead of repeating them.
+These notes explain how computers and people prove who they are in our systems. They start with the cryptography underneath, certificates and TLS (the padlock in the browser), and SSH keys. FreeIPA on **Rocky Linux 10** is the central account system and the issuer of certificates. Kubernetes apps trust it or get certificates from it, and web login goes through OIDC and Keycloak.
+
+Start here: this page gives the map, the order to read things in, and the few ideas that hold everything together. Every other note covers one topic and links to the others instead of repeating them.
 
 ## 1. The mental model
 
@@ -36,7 +38,13 @@ And five problems that are solved separately:
 
 ## 2. Map of the notes
 
-The reading guide covers the topics in [[security/index|VI Security]]. Start with [[security/pki/index|VI-A Cryptography and PKI]], [[security/tls/index|VI-B TLS]] and [[security/file-encryption/index|VI-C file encryption]] for the basics. Then see them used in [[security/ssh/index|VI-D SSH]], [[security/freeipa/index|VI-E FreeIPA]] and [[security/kubernetes-certificates/index|VI-F Kubernetes certificates]], then follow a user through [[security/web-sso/index|VI-H web single sign-on]] and [[security/unix-identity/index|VI-I Unix identity]]. The LDAP protocol itself, apart from FreeIPA and with Active Directory as the main example, is covered in the [[ldap-overview_en|VI-G-01 LDAP notes]].
+The reading guide covers the topics in [[security/index|VI Security]]:
+
+- **Basics first:** [[security/pki/index|VI-A Cryptography and PKI]], [[security/tls/index|VI-B TLS]] and [[security/file-encryption/index|VI-C file encryption]].
+- **Then see them used** in [[security/ssh/index|VI-D SSH]], [[security/freeipa/index|VI-E FreeIPA]] and [[security/kubernetes-certificates/index|VI-F Kubernetes certificates]].
+- **Then follow a user** through [[security/web-sso/index|VI-H web single sign-on]] and [[security/unix-identity/index|VI-I Unix identity]].
+
+The LDAP protocol itself, apart from FreeIPA and with Active Directory as the main example, is covered in the [[ldap-overview_en|VI-G-01 LDAP notes]].
 
 ```mermaid
 flowchart LR
@@ -77,11 +85,11 @@ flowchart LR
 | | [[pki-and-x509-certificates_en\|VI-A-04 PKI and X.509 Certificates]] | Certificates, how they're issued, CSR, chains, trusted lists vs CAs, cancelling, file formats, OpenSSL |
 | | [[tls-handshake-and-verification_en\|VI-B-01 TLS Handshake and Verification]] | TLS 1.3, what a client checks, mTLS, testing servers, reading failures layer by layer |
 | | [[smime-email-encryption_en\|VI-A-06 S/MIME Email Encryption]] | Signed and encrypted mail with CMS |
-| SSH | [[ssh-host-and-user-keys_en\|VI-D-01 SSH Host and User Keys]] | Server vs user identity, `known_hosts`, `authorized_keys`, SSH certificates, SSH in a FreeIPA domain |
+| SSH | [[ssh-host-and-user-keys_en\|VI-D-01 SSH Host and User Keys]] | Server vs user identity, `known_hosts`, `authorized_keys`, SSH certificates, SSH in a FreeIPA domain, SSH compared with TLS |
 | | [[ssh-key-mesh-for-ansible-and-hpc_en\|VI-D-03 SSH Key Mesh for Ansible and HPC]] | Planning keys for an Ansible controller and a cluster |
 | FreeIPA | [[freeipa-overview-and-planning_en\|VI-E-01 Overview and Planning]] | Parts, Rocky 10 versions, decisions you can't undo, our setup, settings sheet |
-| | [[freeipa-server-installation_en\|VI-E-03 Server Installation]] | Preparing the VM, firewall, first server, checks, first-day settings |
 | | [[freeipa-dns-records_en\|VI-E-02 DNS Records]] | A/PTR, SRV/TXT/`ipa-ca` on external DNS (PowerDNS), integrated DNS |
+| | [[freeipa-server-installation_en\|VI-E-03 Server Installation]] | Preparing the VM, firewall, first server, checks, first-day settings |
 | | [[freeipa-replicas-and-topology_en\|VI-E-04 Replicas and Topology]] | Copying data between servers, adding and removing servers |
 | | [[freeipa-client-enrollment_en\|VI-E-05 Client Enrollment]] | Rocky clients, Kubernetes nodes, Ubuntu workstation, automatic mounts |
 | | [[freeipa-users-groups-and-policy_en\|VI-E-06 Users, Groups and Policy]] | Users, groups, HBAC, sudo, RBAC, OTP/passkeys/external IdP, ID ranges |
@@ -166,8 +174,8 @@ The folders hold four drawings; the notes show them and point to their panel and
 
 | Poster | Explained in |
 |---|---|
-| [VI-A-05 PKI in one picture](pki_keys_signatures_certificates.svg): keys → signatures → CSR → certificates → TLS | [[pki-and-x509-certificates_en\|VI-A-04 PKI and X.509]] |
-| [VI-A-03 Cryptography, certificates, S/MIME and SSH](cryptography_ssh_workflow_a3.svg), panels ①–⑨ | Cryptography (①②), PKI (③), TLS (④), S/MIME (⑤), SSH keys (⑥⑨), SSH key mesh (⑦⑧) |
+| [VI-A-05 PKI, TLS and SSH in one picture](pki_keys_signatures_certificates.svg), parts A–C | [[pki-and-x509-certificates_en\|VI-A-04 PKI and X.509]] (A), [[tls-handshake-and-verification_en\|VI-B-01 TLS Handshake]] (B), [[ssh-host-and-user-keys_en\|VI-D-01 Host and User Keys]] (C) |
+| [VI-A-03 Cryptography, S/MIME and SSH keys](cryptography_ssh_workflow_a3.svg), panels ①–⑥ | [[cryptography-fundamentals_en\|VI-A-02 Cryptography Basics]] (①②), [[smime-email-encryption_en\|VI-A-06 S/MIME for E-mail]] (③), [[ssh-key-mesh-for-ansible-and-hpc_en\|VI-D-03 SSH Key Mesh]] (④⑤), [[ssh-host-and-user-keys_en\|VI-D-01 Host and User Keys]] (⑥) |
 | [VI-E-09 FreeIPA CA → Kubernetes workflow](freeipa_ca_kubernetes_workflow_a3.svg) | FreeIPA Server Installation and Certificate Authority (phases 0–4), Kubernetes trust (5–7, C1–C4), app certificates (8–9) |
 | [VI-I-02 Unified identity workflow](identity_workflow_a3.svg), bands A, B, F, P | OAuth/OIDC (A), SSO and Keycloak (A19–A24, P4–P5), Linux identity (B), identity across systems (F, P) |
 

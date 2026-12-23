@@ -6,7 +6,9 @@ permalink: infra/ansible/ansible_playbook_anatomy_zh
 
 [[ansible-playbook-anatomy_en|III-A-04 English]] · [[infrastructure/ansible/index|III-A Ansible]] · [[ansible-overview_zh|III-A-01 Ansible 总览]]
 
-**playbook** 是一个 YAML 文件，一步一步告诉 Ansible 要做什么。不过，里面的每一行起的作用并不一样。这一篇讲三件事：谁包含谁（playbook → play → block → task）；哪个关键字可以出现在哪一层；以及一个 **四部分模型**，它把任务里的每一行归入四类之一：标签、工作本身、怎么运行、模块能做什么。这一篇对应海报面板 C 和 D。playbook 运行时发生了什么，见 [[ansible-play-execution-and-results_zh|III-A-06 Play 执行与结果]]。
+**playbook** 是一个 YAML 文件，一步一步告诉 Ansible 要做什么。不过，里面的每一行起的作用并不一样。
+
+这一篇讲三件事：谁包含谁（playbook → play → block → task）；哪个关键字可以出现在哪一层；以及一个 **四部分模型**，它把任务里的每一行归入四类之一：标签、工作本身、怎么运行、模块能做什么。这一篇对应海报面板 C 和 D。playbook 运行时发生了什么，见 [[ansible-play-execution-and-results_zh|III-A-06 Play 执行与结果]]。
 
 ![III-A-02 海报面板 C 和 D：playbook 结构与四部分模型（英文）](ansible_summary_a3_page1.svg)
 

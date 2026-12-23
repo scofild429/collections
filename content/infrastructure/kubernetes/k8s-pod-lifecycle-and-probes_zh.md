@@ -80,7 +80,7 @@ spec:
 | `IfNotPresent` | 只有机器上还没有这个镜像时才下载 |
 | `Never` | 只用机器上已有的；没有就失败 |
 
-如果你不设置，`:latest` 标签或不带标签就是 `Always`，其他标签或摘要就是 `IfNotPresent`。这个默认值在对象创建时就定下了；之后你改了镜像名，它也不会自己变。参见 [容器镜像](https://kubernetes.io/docs/concepts/containers/images/)。镜像名和标签的构成见 [[docker-images-and-dockerfiles_zh#1. 镜像名|III-B-01 Docker 镜像 §1]]。
+如果你不设置，`:latest` 标签或不带标签就是 `Always`，其他标签或摘要就是 `IfNotPresent`。这个默认值在对象创建时就定下了；之后你改了镜像名，它也不会自己变。参见 [容器镜像](https://kubernetes.io/docs/concepts/containers/images/)。镜像名和标签的构成见 [[docker-images-and-dockerfiles_zh#1. 镜像名|III-B-02 Docker 镜像 §1]]。
 
 ## 5. 健康探针
 

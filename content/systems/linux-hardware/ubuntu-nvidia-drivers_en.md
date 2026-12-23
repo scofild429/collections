@@ -5,7 +5,7 @@ permalink: notes/linux_handbook/ubuntu_nvidia_drivers_en
 
 [[ubuntu-nvidia-drivers_zh|VII-C-02 中文版]] · [[systems/linux-hardware/index|VII-C Hardware drivers]] · [[linux-handbook-overview_en|VII-A-01 Linux Handbook]]
 
-A graphics card, or **GPU**, needs a **driver** before Linux can use it. A driver is a small program that lets the operating system talk to one kind of hardware. This page shows how to install the NVIDIA driver that Ubuntu recommends, get it past Secure Boot and check that the GPU works. To use the GPU inside Docker containers, see [[docker-engine-setup-and-usage_en#4. GPUs in containers|III-B-02 Docker §4]]. To see which driver the system picked for a device, see [[linux-hardware-devices-and-drivers_en#1. List PCIe devices and their drivers|VII-C-01 PCIe Devices and Drivers §1]].
+A graphics card, or **GPU**, needs a **driver** before Linux can use it. A driver is a small program that lets the operating system talk to one kind of hardware. This page shows how to install the NVIDIA driver that Ubuntu recommends, get it past Secure Boot and check that the GPU works. To use the GPU inside Docker containers, see [[docker-engine-setup-and-usage_en#4. GPUs in containers|III-B-01 Docker §4]]. To see which driver the system picked for a device, see [[linux-hardware-devices-and-drivers_en#1. List PCIe devices and their drivers|VII-C-01 PCIe Devices and Drivers §1]].
 
 ## 1. Install the recommended driver
 

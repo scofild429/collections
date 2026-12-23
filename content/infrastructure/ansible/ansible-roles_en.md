@@ -5,7 +5,9 @@ permalink: infra/ansible/ansible_roles_en
 
 [[ansible-roles_zh|III-A-11 中文版]] · [[infrastructure/ansible/index|III-A Ansible]] · [[ansible-overview_en|III-A-01 Ansible Overview]]
 
-A **role** is a ready-made bundle for one job, such as "set up a web server": the tasks plus the variables, handlers, templates and files they need. Like a recipe you can reuse in any meal, a role can be used by many plays and projects. This page covers how a role's folders are laid out, the three ways to use a role in a play, how importing differs from including, a complete example role and roles that use other roles. It follows the role half of panel O of the poster; packaging roles into collections is in [[ansible-collections_en|III-A-12 Collections]].
+A **role** is a ready-made bundle for one job, such as "set up a web server": the tasks plus the variables, handlers, templates and files they need. Like a recipe you can reuse in any meal, a role can be used by many plays and projects.
+
+This page covers how a role's folders are laid out, the three ways to use a role in a play, how importing differs from including, a complete example role and roles that use other roles. It follows the role half of panel O of the poster; packaging roles into collections is in [[ansible-collections_en|III-A-12 Collections]].
 
 ![III-A-07 Panel O of the poster: roles, includes and collections](ansible_summary_a3_page2.svg)
 

@@ -6,7 +6,9 @@ permalink: infra/ssh_freeipa_and_kubernetes/freeipa_replicas_and_topology_zh
 
 [[freeipa-replicas-and-topology_en|VI-E-04 English]] · [[security/freeipa/index|VI-E FreeIPA]] · [[identity-and-pki-overview_zh|VI-A-01 身份与 PKI 总览]]
 
-**副本**（replica）是一台完整的 IdM 服务器，有自己的一份 LDAP 数据库。一台服务器坏了，副本能让一切照常运行。副本还能分担工作，并各留一份 CA 密钥，以防丢了一台服务器。可以把它们想成各自保存全套档案的分公司。这一篇讲怎样在第一台服务器之外加上 `ipa02` 和 `ipa03`，怎样把它们连起来，以及怎样移除或替换服务器。每台新服务器都像第一台那样准备（[[freeipa-server-installation_zh#1. 准备 Rocky Linux 10 虚拟机|VI-E-03 服务器安装第 1–2 节]]）；*客户端*机器只需加入域（[[freeipa-client-enrollment_zh|VI-E-05 客户端注册]]）。
+**副本**（replica）是一台完整的 IdM 服务器，有自己的一份 LDAP 数据库。一台服务器坏了，副本能让一切照常运行。副本还能分担工作，并各留一份 CA 密钥，以防丢了一台服务器。可以把它们想成各自保存全套档案的分公司。
+
+这一篇讲怎样在第一台服务器之外加上 `ipa02` 和 `ipa03`，怎样把它们连起来，以及怎样移除或替换服务器。每台新服务器都像第一台那样准备（[[freeipa-server-installation_zh#1. 准备 Rocky Linux 10 虚拟机|VI-E-03 服务器安装第 1–2 节]]）；*客户端*机器只需加入域（[[freeipa-client-enrollment_zh|VI-E-05 客户端注册]]）。
 
 ```mermaid
 flowchart LR

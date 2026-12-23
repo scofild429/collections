@@ -8,7 +8,11 @@ permalink: infra/ssh_freeipa_and_kubernetes/freeipa_ldap_and_kerberos_en
 
 [[freeipa-ldap-and-kerberos_zh|VI-E-07 中文版]] · [[security/freeipa/index|VI-E FreeIPA]] · [[identity-and-pki-overview_en|VI-A-01 Identity and PKI Overview]]
 
-Inside every IdM server, two systems do most of the work: **LDAP** (389 Directory Server) is the address book of who exists and what the rules are, and **Kerberos** (MIT KDC) is the ticket office that proves who someone is. This page explains how the directory is laid out and looked after, how applications log in to it, how Kerberos tickets and keytabs work, and then follows real requests (an SSH login, single sign-on, the `ipa` command, an application in Kubernetes, a password change) through both. The things stored in the directory are managed as described in [[freeipa-users-groups-and-policy_en|VI-E-06 Users, Groups and Access Policy]]; the client side (SSSD, NSS, PAM) is in [[linux-identity-sssd-nss-pam_en|VI-I-01 Linux Identity: SSSD, NSS and PAM]]. The LDAP protocol itself, apart from FreeIPA, is covered in the [[ldap-overview_en|VI-G-01 LDAP notes]], and [[ldap-kerberos_en|VI-G-23 Kerberos and LDAP]] shows the same pairing in Active Directory.
+Inside every IdM server, two systems do most of the work: **LDAP** (389 Directory Server) is the address book of who exists and what the rules are, and **Kerberos** (MIT KDC) is the ticket office that proves who someone is.
+
+This page explains how the directory is laid out and looked after, how applications log in to it and how Kerberos tickets and keytabs work. Then it follows real requests through both systems: an SSH login, single sign-on, the `ipa` command, an application in Kubernetes and a password change.
+
+The things stored in the directory are managed as described in [[freeipa-users-groups-and-policy_en|VI-E-06 Users, Groups and Access Policy]]; the client side (SSSD, NSS, PAM) is in [[linux-identity-sssd-nss-pam_en|VI-I-01 Linux Identity: SSSD, NSS and PAM]]. The LDAP protocol itself, apart from FreeIPA, is covered in the [[ldap-overview_en|VI-G-01 LDAP notes]], and [[ldap-kerberos_en|VI-G-23 Kerberos and LDAP]] shows the same pairing in Active Directory.
 
 ## 1. Division of labour
 
@@ -99,6 +103,8 @@ Joined clients have `/etc/openldap/ldap.conf` with `URI`, `BASE` and `TLS_CACERT
 
 Applications that can't use Kerberos (JupyterHub's LDAP login, Keycloak reading users from LDAP, Grafana, network appliances) log in with their own **system account**. It isn't a POSIX user and can't log in to machines. Never let an application log in as a person or as Directory Manager.
 
+### 5.1 Create a system account
+
 ```bash
 kinit admin
 ipa -v sysaccount-add jupyterhub --random     # -v prints the bind DN; note the random password
@@ -109,7 +115,9 @@ ipa sysaccount-mod --help                     # options, including changing the 
 
 The login DN is `uid=jupyterhub,cn=sysaccounts,cn=etc,dc=idm,dc=example,dc=com`. Keep the password in a Kubernetes Secret or an outside password vault, use one account per application, and change the password regularly.
 
-**Extra rights through a role.** Example: a password-sync service that may set user passwords without forcing a change at next login:
+### 5.2 Extra rights through a role
+
+Example: a password-sync service that may set user passwords without forcing a change at next login:
 
 ```bash
 ipa sysaccount-add pwsync --random
@@ -123,7 +131,7 @@ ipa sysaccount-policy pwsync --privileged=true    # run against EACH server the 
 
 The "privileged" setting lives in the `ipa_pwd_extop` plug-in settings, which aren't copied: it only applies to the server where it was set (use `ipa --force-server=…` or run it on each server), and that server's Directory Server must be restarted. Password rules still apply.
 
-**Application settings:**
+### 5.3 Settings for the application
 
 | Setting | Value |
 |---|---|
@@ -137,7 +145,9 @@ The "privileged" setting lives in the `ipa_pwd_extop` plug-in settings, which ar
 
 If `EnforceLDAPOTP` is set, simple logins by users need a one-time code; system accounts are excused because they carry the `simpleSecurityObject` object class.
 
-**Test the TLS connections** from wherever the application runs (with the checked CA file):
+### 5.4 Test the TLS connections
+
+Run these from wherever the application runs, with the checked CA file:
 
 ```bash
 # LDAPS (636)
@@ -248,6 +258,8 @@ sequenceDiagram
     S->>S: decrypt with the keytab and verify (optional reply for mutual authentication)
 ```
 
+### 10.1 Everyday ticket commands
+
 ```bash
 kinit alice                 # get a TGT (after an admin reset, forces a password change)
 klist                       # tickets in the cache (KCM: by default)
@@ -255,7 +267,9 @@ kdestroy -A                 # remove all tickets
 kvno HTTP/web01.idm.example.com   # fetch a service ticket: tests the KDC and the principal
 ```
 
-**Service names and keytabs:**
+### 10.2 Service names and keytabs
+
+A service needs its own name (a **principal**) in IdM and a keytab on its machine:
 
 ```bash
 ipa service-add HTTP/web01.idm.example.com        # the host must exist in IdM
@@ -270,13 +284,17 @@ ipa service-allow-retrieve-keytab HTTP/web01.idm.example.com --hosts=web02.idm.e
 sudo ipa-getkeytab -r -s ipa01.idm.example.com -p HTTP/web01.idm.example.com -k /etc/httpd/conf/http.keytab   # on web02
 ```
 
-**How long tickets last** (defaults: 1 day, renewable for 7 days; clocks may differ by at most 5 minutes):
+### 10.3 How long tickets last
+
+By default a ticket lasts 1 day and can be renewed for 7 days. Clocks may differ by at most 5 minutes.
 
 ```bash
 ipa krbtpolicy-show
 ipa krbtpolicy-mod --maxlife=86400 --maxrenew=604800       # global
 ipa krbtpolicy-mod alice --maxlife=36000                   # per user
 ```
+
+### 10.4 Rules, logs and further reading
 
 - More topics are in the RHEL 10 manual *Managing IdM users, groups, hosts, and access control rules*: extra names for a principal (`ipa user-add-principal`), PKINIT (`kinit` with a certificate or smart card; Rocky 10 only supports Diffie-Hellman PKINIT), PAC information, constrained and resource-based delegation, and the KDC proxy (Kerberos over HTTPS).
 - Never change IdM principals with `kadmin.local`; use `ipa` commands, which keep the LDAP entries consistent.

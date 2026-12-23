@@ -6,7 +6,9 @@ permalink: ceph/ceph_access_control_and_cephx_zh
 
 [[ceph-access-control-and-cephx_en|III-E-07 English]] · [[infrastructure/ceph/index|III-E Ceph]] · [[ceph-overview_zh|III-E-01 Ceph 总览]]
 
-任何用 Ceph 的东西（一条命令、一个挂载的文件夹、一个 Kubernetes 驱动）都得先登录。Ceph 的登录系统叫 **CephX**。每个用户，也就是每个 **身份**（identity），要证明自己手里有一把密钥，就像门禁密码。附在这个身份上的权限叫 **caps**（capabilities 的缩写），它们决定这个身份在每个 Ceph 服务上能做什么。这一篇讲身份、caps、规则和现成的权限组合（认证配置，auth profile）；谁和哪个服务打交道；CephX 登录的六个步骤；常见的身份；管理它们的命令；以及一个请求要通过的所有权限关卡。这一篇对应 *Ceph at a glance* 的面板 ⑦、*Ceph Overview* 海报的第 06、07、08、09 A 和 14 节，以及 *Ceph administration* 速查表的第 14 节。
+任何用 Ceph 的东西（一条命令、一个挂载的文件夹、一个 Kubernetes 驱动）都得先登录。Ceph 的登录系统叫 **CephX**。每个用户，也就是每个 **身份**（identity），要证明自己手里有一把密钥，就像门禁密码。附在这个身份上的权限叫 **caps**（capabilities 的缩写），它们决定这个身份在每个 Ceph 服务上能做什么。
+
+这一篇讲身份、caps、规则和现成的权限组合（认证配置，auth profile）；谁和哪个服务打交道；CephX 登录的六个步骤；常见的身份；管理它们的命令；以及一个请求要通过的所有权限关卡。这一篇对应 *Ceph at a glance* 的面板 ⑦、*Ceph Overview* 海报的第 06、07、08、09 A 和 14 节，以及 *Ceph administration* 速查表的第 14 节。
 
 ![III-E-02 Ceph at a glance 面板 ⑦（英文）：访问控制](ceph_structure.svg)
 

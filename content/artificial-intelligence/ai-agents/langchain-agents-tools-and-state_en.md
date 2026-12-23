@@ -5,7 +5,9 @@ permalink: ai/ai_engineering/langchain_agents_tools_and_state_en
 
 [[langchain-agents-tools-and-state_zh|I-F-01 中文版]] · [[artificial-intelligence/ai-agents/index|I-F AI agents]] · [[ai-engineering-overview_en|I-C-01 AI Engineering Overview]]
 
-An **AI agent** is a language model that can do more than talk: it can decide to call **tools**, which are ordinary functions in your program, and use their results. **LangChain** is a Python library for building such agents. This page shows how an agent calls tools, keeps its own working values (its **state**) and remembers that state from one message to the next with a **checkpointer**. The running example is a calculator agent whose tools change two numbers. Controlling what happens around the tools (logging, permission checks, retries) is covered in [[langchain-agent-middleware_en|I-F-02 LangChain Agent Middleware]].
+An **AI agent** is a language model that can do more than talk: it can decide to call **tools**, which are ordinary functions in your program, and use their results. **LangChain** is a Python library for building such agents.
+
+This page shows how an agent calls tools, keeps its own working values (its **state**) and remembers that state from one message to the next with a **checkpointer**. The running example is a calculator agent whose tools change two numbers. Controlling what happens around the tools (logging, permission checks, retries) is covered in [[langchain-agent-middleware_en|I-F-02 LangChain Agent Middleware]].
 
 The example scripts aren't included in these notes. What follows describes them as they were written down at the time; I didn't run them again.
 

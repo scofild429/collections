@@ -34,4 +34,4 @@ Ubuntu no longer offers **KMPlayer**. Use mpv or VLC instead.
 | **OBS Studio** (`obs-studio`) | ✅ through PipeWire | For anything more advanced |
 | **SimpleScreenRecorder** (`simplescreenrecorder`) | ❌ X11 only | Can't record a GNOME desktop running on Wayland |
 
-**(personal)** On X11, the older display system, I used `alias ssr='simplescreenrecorder'` and set its hotkey to `Ctrl+Shift+Alt+V` to start and pause. Other tips that only apply to X11 are in [[linux-legacy-x11-tips_en|VII-F-05 Legacy X11 Tips]].
+**(personal)** On X11, the older display system, I used `alias ssr='simplescreenrecorder'` and set its hotkey to `Ctrl+Shift+Alt+V` to start and pause. Other tips that only apply to X11 are in [[linux-legacy-x11-tips_en|VII-F-06 Legacy X11 Tips]].

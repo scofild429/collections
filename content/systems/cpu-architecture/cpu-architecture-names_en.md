@@ -92,7 +92,7 @@ To read the architecture from the package itself rather than its name:
 dpkg-deb -f application.deb Architecture
 ```
 
-You'll also see the architecture in repository setup lines. In Docker's APT repository configuration, `$(dpkg --print-architecture)` is shell **command substitution**: the shell runs the command and puts its answer in its place. It gives `amd64` on typical Intel/AMD Ubuntu systems and `arm64` on ARM64 Ubuntu systems. The full setup is in [[docker-engine-setup-and-usage_en#1.2 Install from Docker's repository|III-B-02 Docker Engine §1.2]].
+You'll also see the architecture in repository setup lines. In Docker's APT repository configuration, `$(dpkg --print-architecture)` is shell **command substitution**: the shell runs the command and puts its answer in its place. It gives `amd64` on typical Intel/AMD Ubuntu systems and `arm64` on ARM64 Ubuntu systems. The full setup is in [[docker-engine-setup-and-usage_en#1.2 Install from Docker's repository|III-B-01 Docker Engine §1.2]].
 
 ## 5. Multiarch: packages for a second architecture
 

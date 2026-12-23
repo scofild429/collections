@@ -38,5 +38,5 @@ flowchart TD
 
 ## 3. SMT 与内存控制器
 
-- **SMT**（同时多线程，simultaneous multithreading）让一个核心在两条或更多条工作流之间来回切换。Intel 的版本叫 **超线程**（Hyper-Threading），通常每个核心 2 个线程。一条工作流等数据时，核心就去做另一条，浪费的时间少一些。但核心的运算单元并没有变多，所以算得并不会快一倍。对于受计算速度限制的 HPC 程序，SMT 常常被关掉或不用（见 [[hpc-peak-flops-and-roofline_zh#3. 理论峰值 FLOP/s|II-A-03 为什么它不增加峰值 FLOP/s]]）。
+- **SMT**（同时多线程，simultaneous multithreading）让一个核心在两条或更多条工作流之间来回切换。Intel 的版本叫 **超线程**（Hyper-Threading），通常每个核心 2 个线程。一条工作流等数据时，核心就去做另一条，浪费的时间少一些。但核心的运算单元并没有变多，所以算得并不会快一倍。对于受计算速度限制的 HPC 程序，SMT 常常被关掉或不用（见 [[hpc-peak-flops-and-roofline_zh#3. 理论峰值 FLOP/s|II-A-03 FLOP/s 与 Roofline §3]]）。
 - 现代处理器把 **内存控制器做在了芯片里**。以前用一块单独的“北桥”芯片管内存的设计已经成为历史。

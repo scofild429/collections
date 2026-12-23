@@ -114,7 +114,7 @@ The first Linux add-ons were two modules, nss_ldap and pam_ldap, which later gre
 
 ## 6. LDAP in the cloud era
 
-Websites and online services (SaaS) brought new needs: people log in to dozens of outside services in the browser, and applications run outside the company network. LDAP isn't safe to put straight on the Internet, so a series of new standards appeared: SAML 2.0 (2005) for single sign-on on the web, OAuth 2.0 (2012) for giving permission, OpenID Connect (2014) adding "who are you" on top of OAuth, and SCIM 2.0 (2015) for creating and removing accounts across systems. How they divide the work with LDAP is in [[ldap-identity-ecosystem_en|VI-G-21 LDAP in the Identity Ecosystem]].
+Websites and online services (SaaS) brought new needs: people log in to dozens of outside services in the browser, and applications run outside the company network. LDAP isn't safe to put straight on the Internet, so a series of new standards appeared. SAML 2.0 (2005) handles single sign-on on the web, and OAuth 2.0 (2012) handles giving permission. OpenID Connect (2014) adds "who are you" on top of OAuth. SCIM 2.0 (2015) creates and removes accounts across systems. How they divide the work with LDAP is in [[ldap-identity-ecosystem_en|VI-G-21 LDAP in the Identity Ecosystem]].
 
 Microsoft's cloud directory Entra ID (called Azure AD before 2023) offers the Microsoft Graph API plus OIDC and SAML, not LDAP. Older applications that need LDAP can move to the cloud with services run for you, such as Entra Domain Services and AWS Managed Microsoft AD, or with directory-as-a-service offerings such as JumpCloud and Google Secure LDAP ([[ldap-implementations_en#5. Deployment options|VI-G-04 Implementations §5]]).
 

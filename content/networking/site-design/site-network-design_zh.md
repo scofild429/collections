@@ -1,12 +1,14 @@
 ---
-title: "IV-E-01 站点网络设计"
+title: "IV-G-01 站点网络设计"
 unlisted: true
 permalink: network/site_network_design_zh
 ---
 
-[[site-network-design_en|IV-E-01 English]] · [[networking/site-design/index|IV-E 园区网络设计]] · [[network-overview_zh|IV-A-01 网络总览]]
+[[site-network-design_en|IV-G-01 English]] · [[networking/site-design/index|IV-G 园区网络设计]] · [[network-overview_zh|IV-A-01 网络总览]]
 
-这一篇从设计者的角度看一个完整的站点，比如一个公司网络，或者一个做超级计算和 AI 的计算机集群（**HPC/AI 集群**）。它讲内部地址怎样规划、各个部分怎样连成一张布局（**拓扑**，topology），以及一个站点按什么顺序上线。它用到的每个构件都有自己的笔记：[[vlans-and-inter-vlan-routing_zh|IV-G-01 VLAN]]、[[host-network-configuration-and-dhcp_zh|IV-F-01 主机配置与 DHCP]]、[[firewalls-and-dmz_zh|IV-H-01 防火墙与 DMZ]]、[[nat-and-pat_zh|IV-D-02 NAT]] 和 [[public-ip-allocation_zh|IV-D-01 公网 IP 分配]]。子网计算见 [[ipv4-subnetting-and-cidr_zh|IV-B-02 IPv4 子网划分与 CIDR]]。
+这一篇从设计者的角度看一个完整的站点，比如一个公司网络，或者一个做超级计算和 AI 的计算机集群（**HPC/AI 集群**）。它讲内部地址怎样规划、各个部分怎样连成一张布局（**拓扑**，topology），以及一个站点按什么顺序上线。
+
+它用到的每个构件都有自己的笔记：[[vlans-and-inter-vlan-routing_zh|IV-E-01 VLAN]]、[[host-network-configuration-and-dhcp_zh|IV-D-01 主机配置与 DHCP]]、[[firewalls-and-dmz_zh|IV-F-01 防火墙与 DMZ]]、[[nat-and-pat_zh|IV-H-02 NAT]] 和 [[public-ip-allocation_zh|IV-H-01 公网 IP 分配]]。子网计算见 [[ipv4-subnetting-and-cidr_zh|IV-B-02 IPv4 子网划分与 CIDR]]。
 
 ## 1. 规划时的四个问题
 
@@ -37,7 +39,7 @@ permalink: network/site_network_design_zh
 - DHCP 范围，
 - DNS 服务器。
 
-让固定地址和 DHCP 范围错开，这样不会有一个地址分给两台设备，见 [[host-network-configuration-and-dhcp_zh|IV-F-01 主机配置与 DHCP]]。公众能访问的服务可以放在单独的 DMZ 里，通过公网地址或 NAT 让外面访问到，见[[firewalls-and-dmz_zh#4. DMZ|IV-H-01 防火墙第 4 节]]。
+让固定地址和 DHCP 范围错开，这样不会有一个地址分给两台设备，见 [[host-network-configuration-and-dhcp_zh|IV-D-01 主机配置与 DHCP]]。公众能访问的服务可以放在单独的 DMZ 里，通过公网地址或 NAT 让外面访问到，见[[firewalls-and-dmz_zh#4. DMZ|IV-F-01 防火墙第 4 节]]。
 
 ## 3. 拓扑
 
@@ -60,13 +62,13 @@ flowchart TD
 
 | 组成部分 | 在本设计中的作用 | 详见 |
 |---|---|---|
-| 网络服务商与其他 AS | 在这个站点和互联网其他部分之间传送流量 | [[internet-routing-isps-as-and-bgp_zh\|IV-D-03 互联网路由]] |
-| Edge Router 出口路由器 | 把站点连到外部网络 | [[ip-forwarding-hop-by-hop_zh\|IV-C-06 IP 逐跳转发]] |
-| Firewall / NAT | 防火墙和 NAT 在这里执行；这两项功能可以在一台设备上，也可以分散在几台上 | [[firewalls-and-dmz_zh\|IV-H-01 防火墙]]、[[nat-and-pat_zh\|IV-D-02 NAT]] |
-| DMZ | 一块单独的区域，放公众能访问的服务 | [[firewalls-and-dmz_zh#4. DMZ\|IV-H-01 防火墙第 4 节]] |
-| 带 SVI 的路由交换机（L3） | 在 VLAN 之间路由，并给每个 VLAN 提供网关 | [[vlans-and-inter-vlan-routing_zh#3. VLAN 之间的路由：三层交换机与 SVI\|IV-G-01 VLAN 第 3 节]] |
-| VLAN 10 / 20 / 30 | 按通常做法，一个子网一个 VLAN | [[vlans-and-inter-vlan-routing_zh#2. VLAN 与子网是不同概念\|IV-G-01 VLAN 第 2 节]] |
-| 各 VLAN 下的接入交换机 | 按 MAC 地址转发帧 | [[ethernet-switching-and-mac-tables_zh\|IV-C-04 以太网交换]] |
+| 网络服务商与其他 AS | 在这个站点和互联网其他部分之间传送流量 | [[internet-routing-isps-as-and-bgp_zh\|IV-H-03 互联网路由]] |
+| Edge Router 出口路由器 | 把站点连到外部网络 | [[ip-forwarding-hop-by-hop_zh\|IV-C-05 IP 逐跳转发]] |
+| Firewall / NAT | 防火墙和 NAT 在这里执行；这两项功能可以在一台设备上，也可以分散在几台上 | [[firewalls-and-dmz_zh\|IV-F-01 防火墙]]、[[nat-and-pat_zh\|IV-H-02 NAT]] |
+| DMZ | 一块单独的区域，放公众能访问的服务 | [[firewalls-and-dmz_zh#4. DMZ\|IV-F-01 防火墙第 4 节]] |
+| 带 SVI 的路由交换机（L3） | 在 VLAN 之间路由，并给每个 VLAN 提供网关 | [[vlans-and-inter-vlan-routing_zh#3. VLAN 之间的路由：三层交换机与 SVI\|IV-E-01 VLAN 第 3 节]] |
+| VLAN 10 / 20 / 30 | 按通常做法，一个子网一个 VLAN | [[vlans-and-inter-vlan-routing_zh#2. VLAN 与子网是不同概念\|IV-E-01 VLAN 第 2 节]] |
+| 各 VLAN 下的接入交换机 | 按 MAC 地址转发帧 | [[ethernet-switching-and-mac-tables_zh\|IV-C-03 以太网交换]] |
 
 第 2 节的计算 `/16` 地址块可以再分成更多计算 VLAN；图里只画了一个 `/24`，管理和存储地址块也是同样的做法。
 
@@ -93,6 +95,6 @@ flowchart TD
 
 | 步骤 | 由谁负责 | 详见 |
 |---|---|---|
-| 公网地址 | IANA / RIR / 网络服务商这套体系 | [[public-ip-allocation_zh\|IV-D-01 公网 IP 分配]] |
+| 公网地址 | IANA / RIR / 网络服务商这套体系 | [[public-ip-allocation_zh\|IV-H-01 公网 IP 分配]] |
 | 内部地址规划、VLAN、路由、DHCP、DNS、防火墙、NAT | 管理员 | 第 1–3 节及其中链接的笔记 |
-| 使用这些设置 | 电脑；它们拿到设置之后，才开始按这些规则通信 | [[packet-delivery_zh\|IV-C-05 数据包交付]] |
+| 使用这些设置 | 电脑；它们拿到设置之后，才开始按这些规则通信 | [[packet-delivery_zh\|IV-C-04 数据包交付]] |

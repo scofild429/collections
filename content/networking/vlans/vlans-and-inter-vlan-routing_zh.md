@@ -1,12 +1,14 @@
 ---
-title: "IV-G-01 VLAN 与路由"
+title: "IV-E-01 VLAN 与路由"
 unlisted: true
 permalink: network/vlans_and_inter_vlan_routing_zh
 ---
 
-[[vlans-and-inter-vlan-routing_en|IV-G-01 English]] · [[networking/vlans/index|IV-G VLAN]] · [[network-overview_zh|IV-A-01 网络总览]]
+[[vlans-and-inter-vlan-routing_en|IV-E-01 English]] · [[networking/vlans/index|IV-E VLAN]] · [[network-overview_zh|IV-A-01 网络总览]]
 
-**VLAN** 让一组交换机变成好几个互相独立的本地网络，就像在开放式办公室里加上隔断。这一篇讲 VLAN 怎样把交换机分开、VLAN 和 IP 子网有什么不同，以及带 SVI 的路由交换机（三层交换机）怎样在 VLAN 之间传流量，并充当每个 VLAN 的默认网关。VLAN 在整个站点中的位置见[[site-network-design_zh#3. 拓扑|IV-E-01 站点网络设计第 3 节]]；交换机怎样在一个 VLAN 内转发帧见 [[ethernet-switching-and-mac-tables_zh|IV-C-04 以太网交换]]。
+**VLAN** 让一组交换机变成好几个互相独立的本地网络，就像在开放式办公室里加上隔断。
+
+这一篇讲 VLAN 怎样把交换机分开、VLAN 和 IP 子网有什么不同，以及带 SVI 的路由交换机（三层交换机）怎样在 VLAN 之间传流量，并充当每个 VLAN 的默认网关。VLAN 在整个站点中的位置见[[site-network-design_zh#3. 拓扑|IV-G-01 站点网络设计第 3 节]]；交换机怎样在一个 VLAN 内转发帧见 [[ethernet-switching-and-mac-tables_zh|IV-C-03 以太网交换]]。
 
 ## 1. VLAN 是什么
 
@@ -19,7 +21,7 @@ VLAN（Virtual Local Area Network，虚拟局域网）把一台或多台物理�
 └── VLAN 30 → Storage    → 10.30.0.0/24
 ```
 
-帧怎样在交换机之间带着自己的 VLAN 编号（802.1Q 标签），以及接入端口和干道端口怎样设置，见 [[vlan-tagging-and-switch-ports_zh|IV-G-03 VLAN 标签与交换机端口]]。
+帧怎样在交换机之间带着自己的 VLAN 编号（802.1Q 标签），以及接入端口和干道端口怎样设置，见 [[vlan-tagging-and-switch-ports_zh|IV-E-02 VLAN 标签与交换机端口]]。
 
 ## 2. VLAN 与子网是不同概念
 
@@ -28,7 +30,7 @@ VLAN（Virtual Local Area Network，虚拟局域网）把一台或多台物理�
 | VLAN | L2，本地网络 | 帧能交换多远、广播能传多远 |
 | Subnet，子网 | L3，IP 网络 | 哪些地址属于同一个 IP 范围（前缀） |
 
-网络常常设计成 **一个 VLAN 对应一个 IP 子网**，但它们是不同的东西，也没有什么强制它们一一对应。两台电脑只有在两样都相同时才直接通信：同一个 VLAN *并且* 同一个子网；如果只有一样相同，会出什么问题，见[[vlan-tagging-and-switch-ports_zh#3. 直接通信需要同一 VLAN 且同一子网|IV-G-03 VLAN 标签第 3 节]]。
+网络常常设计成 **一个 VLAN 对应一个 IP 子网**，但它们是不同的东西，也没有什么强制它们一一对应。两台电脑只有在两样都相同时才直接通信：同一个 VLAN *并且* 同一个子网；如果只有一样相同，会出什么问题，见[[vlan-tagging-and-switch-ports_zh#3. 直接通信需要同一 VLAN 且同一子网|IV-E-02 VLAN 标签第 3 节]]。
 
 ## 3. VLAN 之间的路由：三层交换机与 SVI
 
@@ -59,7 +61,7 @@ flowchart LR
 
 ## 5. VLAN 不是访问控制
 
-分开的 VLAN 让本地流量互不相干。但三层交换机在 VLAN 之间路由之后，哪些电脑可以互相通信，建 VLAN 本身并不会定下规则。那是防火墙的事，见[[firewalls-and-dmz_zh#5. 子网和 VLAN 本身不提供隔离|IV-H-01 防火墙第 5 节]]。
+分开的 VLAN 让本地流量互不相干。但三层交换机在 VLAN 之间路由之后，哪些电脑可以互相通信，建 VLAN 本身并不会定下规则。那是防火墙的事，见[[firewalls-and-dmz_zh#5. 子网和 VLAN 本身不提供隔离|IV-F-01 防火墙第 5 节]]。
 
 ## 6. 易错点
 

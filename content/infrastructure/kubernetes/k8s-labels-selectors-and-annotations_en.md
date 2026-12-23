@@ -5,7 +5,9 @@ permalink: notes/kubernetes_and_docker/k8s_labels_selectors_and_annotations_en
 
 [[k8s-labels-selectors-and-annotations_zh|III-C-03 中文版]] · [[infrastructure/kubernetes/index|III-C Kubernetes]] · [[kubernetes-and-docker-overview_en|III-C-01 Kubernetes and Docker Overview]]
 
-**Labels** are short name tags, like `app: web`, that you stick on Kubernetes objects. They're how objects find each other: a Deployment finds its Pods, a Service finds the Pods to send traffic to, and a Pod finds suitable machines (nodes). A **selector** is the search rule that picks objects by their labels. This page covers labels, the two styles of selector and their operators, and **annotations**, which are notes attached to objects. Selecting **nodes** for a Pod is in [[k8s-scheduling-and-node-placement_en|III-C-08 Scheduling and Node Placement]].
+**Labels** are short name tags, like `app: web`, that you stick on Kubernetes objects. They're how objects find each other: a Deployment finds its Pods, a Service finds the Pods to send traffic to, and a Pod finds suitable machines (nodes). A **selector** is the search rule that picks objects by their labels.
+
+This page covers labels, the two styles of selector and their operators, and **annotations**, which are notes attached to objects. Selecting **nodes** for a Pod is in [[k8s-scheduling-and-node-placement_en|III-C-08 Scheduling and Node Placement]].
 
 ## 1. Labels
 

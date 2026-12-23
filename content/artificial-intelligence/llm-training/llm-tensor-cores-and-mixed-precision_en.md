@@ -5,7 +5,9 @@ permalink: ai/llm_training/llm_tensor_cores_and_mixed_precision_en
 
 [[llm-tensor-cores-and-mixed-precision_zh|I-B-07 中文版]] · [[artificial-intelligence/llm-training/index|I-B LLM training]] · [[llm-training-overview_en|I-B-01 LLM Training Overview]]
 
-Most of the arithmetic in training a model and in running it (inference) is **matrix multiplication**: multiplying big grids of numbers. On NVIDIA GPUs this runs on special units called **Tensor Cores**, which take numbers stored with fewer bits (lower precision) to go faster. This page explains what a Tensor Core instruction actually computes, and what adding up the results in the more precise FP32 format does and doesn't fix. How attention is cut into tiles around these multiplications is covered in [[llm-flashattention-and-online-softmax_en|I-B-06 FlashAttention and Online Softmax]].
+Most of the arithmetic in training a model and in running it (inference) is **matrix multiplication**: multiplying big grids of numbers. On NVIDIA GPUs this runs on special units called **Tensor Cores**, which take numbers stored with fewer bits (lower precision) to go faster.
+
+This page explains what a Tensor Core instruction actually computes, and what adding up the results in the more precise FP32 format does and doesn't fix. How attention is cut into tiles around these multiplications is covered in [[llm-flashattention-and-online-softmax_en|I-B-06 FlashAttention and Online Softmax]].
 
 ## 1. What a Tensor Core instruction computes
 

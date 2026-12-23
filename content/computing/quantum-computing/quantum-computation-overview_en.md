@@ -8,7 +8,9 @@ permalink: notes/quantum_computation/quantum_computation_overview_en
 
 [[quantum-computation-overview_zh|II-B-01 中文版]] · [[computing/quantum-computing/index|II-B Quantum computing]]
 
-An ordinary computer stores information in **bits**, each either 0 or 1. A quantum computer uses **qubits**, which can be in a blend of 0 and 1 at the same time until you look at them. That, plus a link between qubits called **entanglement**, lets some problems be solved in fewer steps. These notes start from a single qubit and build up to a first quantum algorithm: qubit states, the operations (gates) that change them, measurement, entanglement, quantum teleportation, oracles and the Deutsch–Jozsa algorithm. This page shows how the notes build on each other and the order to read them in.
+An ordinary computer stores information in **bits**, each either 0 or 1. A quantum computer uses **qubits**, which can be in a blend of 0 and 1 at the same time until you look at them. That, plus a link between qubits called **entanglement**, lets some problems be solved in fewer steps.
+
+These notes start from a single qubit and build up to a first quantum algorithm: qubit states, the operations (gates) that change them, measurement, entanglement, quantum teleportation, oracles and the Deutsch–Jozsa algorithm. This page shows how the notes build on each other and the order to read them in.
 
 ## 1. Map of the notes
 

@@ -6,7 +6,9 @@ permalink: ai/llm_training/llm_mixture_of_experts_zh
 
 [[llm-mixture-of-experts_en|I-B-04 English]] · [[artificial-intelligence/llm-training/index|I-B LLM 训练]] · [[llm-training-overview_zh|I-B-01 LLM 训练总览]]
 
-普通的 Transformer 块让每个 token 都经过同一个前馈网络。**混合专家**（mixture of experts，MoE）层把这一个网络换成很多个更小的网络，叫 **专家**（expert），再加一个 **路由器**（router），把每个 token 只送到其中几个专家那里。这就像医院的分诊台，把每个病人分到合适的专科医生那里。这样模型就能装下多得多的知识，而每个 token 的计算量并不增加。这一篇讲路由和共享专家的作用，以及两种防止少数专家包揽所有工作的办法：额外加一个均衡惩罚（Switch Transformers），以及 DeepSeek-V3 用的不加惩罚的调整方法。
+普通的 Transformer 块让每个 token 都经过同一个前馈网络。**混合专家**（mixture of experts，MoE）层把这一个网络换成很多个更小的网络，叫 **专家**（expert），再加一个 **路由器**（router），把每个 token 只送到其中几个专家那里。这就像医院的分诊台，把每个病人分到合适的专科医生那里。这样模型就能装下多得多的知识，而每个 token 的计算量并不增加。
+
+这一篇讲路由和共享专家的作用，以及两种防止少数专家包揽所有工作的办法：额外加一个均衡惩罚（Switch Transformers），以及 DeepSeek-V3 用的不加惩罚的调整方法。
 
 ```mermaid
 flowchart LR

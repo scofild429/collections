@@ -1,11 +1,13 @@
 ---
-title: "IV-C-05 Local Delivery"
+title: "IV-C-04 Local Delivery"
 permalink: network/packet_delivery_en
 ---
 
-[[packet-delivery_zh|IV-C-05 中文版]] · [[networking/packet-delivery/index|IV-C Packet delivery]] · [[network-overview_en|IV-A-01 Networking Overview]]
+[[packet-delivery_zh|IV-C-04 中文版]] · [[networking/packet-delivery/index|IV-C Packet delivery]] · [[network-overview_en|IV-A-01 Networking Overview]]
 
-Sending one packet takes three lookups, in three different tables: the computer's route list (**routing table**), its list of neighbors' hardware addresses (**neighbor table**) and the switch's list of which device is behind which socket (**MAC table**). This page puts them together and follows one packet from the program to the wire: once to a computer on the same local network, and once to the first step toward a faraway destination. Each table has its own note; what happens after the first router is in [[ip-forwarding-hop-by-hop_en|IV-C-06 IP Forwarding Hop by Hop]]. Examples use the computer `192.168.1.100/24`, the local peer `192.168.1.20/24` and the gateway `192.168.1.1`.
+Sending one packet takes three lookups, in three different tables: the computer's route list (**routing table**), its list of neighbors' hardware addresses (**neighbor table**) and the switch's list of which device is behind which socket (**MAC table**).
+
+This page puts them together and follows one packet from the program to the wire: once to a computer on the same local network, and once to the first step toward a faraway destination. Each table has its own note; what happens after the first router is in [[ip-forwarding-hop-by-hop_en|IV-C-05 IP Forwarding Hop by Hop]]. Examples use the computer `192.168.1.100/24`, the local peer `192.168.1.20/24` and the gateway `192.168.1.1`.
 
 ## 1. Three questions, three tables
 
@@ -14,8 +16,8 @@ To send an ordinary IPv4 packet to one destination, a computer or router answers
 | Question | Table | What it maps | Where it lives | Detail |
 |---|---|---|---|---|
 | Which way (Layer 3)? Which connection and which next device? | Routing table | Destination IP range → connection / next hop | Computers, routers | [[routing-tables-and-route-selection_en\|IV-C-01 Routing Tables]] |
-| Which hardware address (Layer 2) should the frame go to? | ARP / neighbor table | Next-hop IP → MAC | Computers, routers | [[arp-and-neighbor-table_en\|IV-C-03 ARP]] |
-| Which switch socket (port) should the frame leave from? | MAC address table | VLAN + MAC → port | Switches | [[ethernet-switching-and-mac-tables_en\|IV-C-04 Ethernet Switching]] |
+| Which hardware address (Layer 2) should the frame go to? | ARP / neighbor table | Next-hop IP → MAC | Computers, routers | [[arp-and-neighbor-table_en\|IV-C-02 ARP]] |
+| Which switch socket (port) should the frame leave from? | MAC address table | VLAN + MAC → port | Switches | [[ethernet-switching-and-mac-tables_en\|IV-C-03 Ethernet Switching]] |
 
 ## 2. Delivering to a host on the same subnet
 

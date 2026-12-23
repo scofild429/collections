@@ -6,7 +6,9 @@ permalink: ceph/ceph_failure_and_recovery_zh
 
 [[ceph-failure-and-recovery_en|III-E-06 English]] · [[infrastructure/ceph/index|III-E Ceph]] · [[ceph-overview_zh|III-E-01 Ceph 总览]]
 
-Ceph 把你的数据在不同的机器上存好几份。一块磁盘或一整台机器坏掉时，Ceph 用剩下的副本继续读写，并悄悄地在别处做出新的副本。所有修复工作都是一个 **归置组**（placement group，PG，一组对象的集合）一个归置组地做。这一篇讲故障之后依次会发生什么、一个 PG 需要几份副本才能继续工作、为什么一台机器坏了只影响它自己的 PG、每类事件修复什么，以及集群、OSD 和 PG 各种状态的意思。这一篇对应 *Ceph at a glance* 海报的面板 ④、⑥ 和 *Ceph administration* 速查表中的状态表。放置相关的概念（PG、CRUSH、size、min_size）见 [[ceph-data-placement_zh|III-E-05 数据放置]]。
+Ceph 把你的数据在不同的机器上存好几份。一块磁盘或一整台机器坏掉时，Ceph 用剩下的副本继续读写，并悄悄地在别处做出新的副本。所有修复工作都是一个 **归置组**（placement group，PG，一组对象的集合）一个归置组地做。
+
+这一篇讲故障之后依次会发生什么、一个 PG 需要几份副本才能继续工作、为什么一台机器坏了只影响它自己的 PG、每类事件修复什么，以及集群、OSD 和 PG 各种状态的意思。这一篇对应 *Ceph at a glance* 海报的面板 ④、⑥ 和 *Ceph administration* 速查表中的状态表。放置相关的概念（PG、CRUSH、size、min_size）见 [[ceph-data-placement_zh|III-E-05 数据放置]]。
 
 ![III-E-02 Ceph at a glance 面板 ④（英文）：一台主机宕机，只影响它的 PG](ceph_structure.svg)
 
@@ -30,7 +32,7 @@ flowchart LR
 | 3 | active+clean | 正常 |
 | 2 | active+degraded | 读写照常；缺的那份副本正在重建 |
 | 1 | inactive | 这个 PG 的读写停下，直到有副本回来 |
-| 0 | down / incomplete | 这个 PG 里的数据丢了 |
+| 0 | down / incomplete | 这个 PG 里的数据都读不到。只有这些 OSD 一个也恢复不了时，数据才真的丢失 |
 
 ## 3. 一台主机宕机：只影响它的 PG
 

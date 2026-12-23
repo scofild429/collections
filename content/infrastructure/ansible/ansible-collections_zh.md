@@ -6,7 +6,9 @@ permalink: infra/ansible/ansible_collections_zh
 
 [[ansible-collections_en|III-A-12 English]] · [[infrastructure/ansible/index|III-A Ansible]] · [[ansible-overview_zh|III-A-01 Ansible 总览]]
 
-**集合**（collection）是一包 Ansible 附加内容，比如角色、模块和插件，用一个名字（`namespace.collection`）和一个版本号一起发布。大家就是用集合来分享 Ansible 内容的，有点像应用的安装包。这一篇依次讲：集合里装着什么，里面的东西怎样命名；Ansible 怎样弄清短名字指的是什么；怎样用 `ansible-galaxy` 安装集合和角色；不同集合的东西怎样拼在一起；最后是一个 HPC 集合的设计示例。这一篇对应海报面板 O 中讲集合的那一半。
+**集合**（collection）是一包 Ansible 附加内容，比如角色、模块和插件，用一个名字（`namespace.collection`）和一个版本号一起发布。大家就是用集合来分享 Ansible 内容的，有点像应用的安装包。
+
+这一篇依次讲：集合里装着什么，里面的东西怎样命名；Ansible 怎样弄清短名字指的是什么；怎样用 `ansible-galaxy` 安装集合和角色；不同集合的东西怎样拼在一起；最后是一个 HPC 集合的设计示例。这一篇对应海报面板 O 中讲集合的那一半。
 
 ![III-A-07 海报面板 O：角色、include 与集合（英文）](ansible_summary_a3_page2.svg)
 

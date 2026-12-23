@@ -6,7 +6,9 @@ permalink: infra/ansible/ansible_overview_zh
 
 [[ansible-overview_en|III-A-01 English]] · [[infrastructure/ansible/index|III-A Ansible]]
 
-手工配置十台服务器，就是把同样的命令敲十遍，也多了十次出错的机会。**Ansible** 从一台电脑，也就是 **控制节点**（control node），配置许多机器。你用 YAML 写下每台机器最后应该是什么样子，Ansible 通过 SSH 把小程序（**模块**，module）送到那些机器上运行，再把结果收回来。这一篇讲这些部分怎样组合在一起，以及每一部分在哪篇笔记里细讲。它还把两页 **Ansible Usage Summary** 海报的每个面板对应到讲解它的笔记。
+手工配置十台服务器，就是把同样的命令敲十遍，也多了十次出错的机会。**Ansible** 从一台电脑，也就是 **控制节点**（control node），配置许多机器。你用 YAML 写下每台机器最后应该是什么样子，Ansible 通过 SSH 把小程序（**模块**，module）送到那些机器上运行，再把结果收回来。
+
+这一篇讲这些部分怎样组合在一起，以及每一部分在哪篇笔记里细讲。它还把两页 **Ansible Usage Summary** 海报的每个面板对应到讲解它的笔记。
 
 ![III-A-02 Ansible 使用速览海报第 1 页：面板 A–E（英文）](ansible_summary_a3_page1.svg)
 
@@ -27,7 +29,7 @@ permalink: infra/ansible/ansible_overview_zh
 
 要临时做一件小事，不写 playbook 也能直接运行一个模块：`ansible kube_node -m ansible.builtin.ping`。
 
-**主命令 `ansible-playbook` 一步一步地干活**（海报上的编号 ① 到 ⑦）：
+**主命令 `ansible-playbook` 一步一步地工作**（海报上的编号 ① 到 ⑦）：
 
 1. 加载 **设置**：`ansible.cfg`、环境变量、命令行选项。
 2. 建好 **清单**，把每台机器的 **变量** 合并起来。
@@ -45,7 +47,7 @@ Ansible 有几种相关的构件，每种解决 **不同的问题**：
 
 | 概念 | 是什么 | 做什么 | 编程类比 |
 |---|---|---|---|
-| **模块（Module）** | 一件只干一种活的工具 | 干活（装软件包、复制文件、配置设备） | 一个函数 |
+| **模块（Module）** | 一件只做一种事的工具 | 做具体的工作（装软件包、复制文件、配置设备） | 一个函数 |
 | **任务（Task）** | 用一次模块，带上它的设置 | 描述你想做成的一件事 | 调用一次函数 |
 | **角色（Role）** | 一组可以重复使用、整理好的任务，以及它们需要的文件 | 完成一整套配置工作 | 一个可复用的组件 |
 | **集合（Collection）** | 一个有名字、有版本号的 Ansible 内容包 | 把模块、角色、插件等打包并分享出去 | 一个库或软件包 |
@@ -97,7 +99,7 @@ sequenceDiagram
 |---|---|---|
 | 协调 | Playbook、play、任务顺序 | 哪些机器干哪些活 |
 | 复用 | 角色 | 多步骤的配置怎样组织 |
-| 干活 | 模块 | 要做什么、改什么 |
+| 做具体的工作 | 模块 | 要做什么、改什么 |
 | 打包和命名 | 集合 | 相关的 Ansible 内容打包在哪里 |
 | 传输 | SSH、网络命令行、NETCONF、网页 API | 活怎样送到机器上 |
 | 受管系统 | Ubuntu 机器、以太网交换机、存储设备 | 改动真正发生的地方 |
@@ -132,24 +134,14 @@ sequenceDiagram
 4. [[ansible-play-execution-and-results_zh|III-A-06 Play 执行与结果]]：playbook 运行时会发生什么。
 5. [[ansible-task-keywords-and-error-handling_zh|III-A-08 任务关键字与错误处理]]：控制任务什么时候、怎样、以哪个用户运行。
 6. [[ansible-variables-jinja2-and-vault_zh|III-A-09 变量、Jinja2 与 Vault]]：每台机器各不相同的数据，以及机密。
-7. [[ansible-configuration_zh|III-A-10 配置]]：`ansible.cfg`，以及哪个设置说了算。
+7. [[ansible-configuration_zh|III-A-10 配置]]：`ansible.cfg`，以及以哪个设置为准。
 8. [[ansible-roles_zh|III-A-11 角色]]：可以重复使用的工作流程。
 9. [[ansible-collections_zh|III-A-12 集合]]：打包、安装和组合内容。
 10. [[ansible-command-line_zh|III-A-13 命令行]]：各个命令，以及每次改动都适用的稳妥流程。
 
 控制节点的 SSH 密钥怎样准备，见 [[ssh-key-mesh-for-ansible-and-hpc_zh|VI-D-03 用于 Ansible 与 HPC 的 SSH 密钥网]]。Helm release 也可以由 Ansible 来驱动，见 [[helm-automation-with-ansible_zh|III-D-09 用 Ansible 自动化 Helm]]（属于 [[helm-overview_zh|III-D-01 Helm 笔记]]）。
 
-## 6. 何时创建哪种构件
-
-| 你需要…… | 创建 / 使用…… | 原因 |
-|---|---|---|
-| 装一次软件包或配置一次服务 | **任务 + 现成的模块** | 最小的有用构件 |
-| 在许多服务器上重复一套多步骤配置 | **角色** | 重复使用步骤、变量、handler 和模板 |
-| 做一件现成模块都做不了的事 | **你自己的模块** | 加上一种新的、定义清楚的活 |
-| 在项目之间分享几个相关的角色或模块 | **集合** | 名字、版本号、依赖、发布 |
-| 按顺序把角色用到挑好的几组机器上 | **Playbook** | 协调整套配置 |
-
-建议的学习顺序：
+如果你刚接触 Ansible，可以边读边按这个顺序学习各个构件：
 
 1. **模块：**输入什么、输出什么、幂等，以及全名（FQCN）。
 2. **任务和 playbook：**`hosts`、`become`、清单、`when`、`register` 和 handler。
@@ -157,13 +149,23 @@ sequenceDiagram
 4. **集合：**装上你需要的，弄懂命名空间，打包你自己的内容。
 5. **组合起来：**角色依赖、`include_role`、`import_role` 和测试。
 
+## 6. 何时创建哪种构件
+
+| 你需要…… | 创建 / 使用…… | 原因 |
+|---|---|---|
+| 装一次软件包或配置一次服务 | **任务 + 现成的模块** | 最小的有用构件 |
+| 在许多服务器上重复一套多步骤配置 | **角色** | 重复使用步骤、变量、handler 和模板 |
+| 做一件现成模块都做不了的事 | **你自己的模块** | 增加一种新的、定义清楚的功能 |
+| 在项目之间分享几个相关的角色或模块 | **集合** | 名字、版本号、依赖、发布 |
+| 按顺序把角色用到挑好的几组机器上 | **Playbook** | 协调整套配置 |
+
 ## 7. 常见误解
 
 每一行给出更正；链接通往细节。
 
 | 误解 | 纠正 |
 |---|---|
-| “角色就是一个大模块。” | 不太对。**模块只干一件活**；**角色协调许多任务**，还带上它们需要的文件（[[ansible-roles_zh#1. 什么是角色\|III-A-11 角色]]）。 |
+| “角色就是一个大模块。” | 不太对。**一个模块只做一件事**；**角色协调许多任务**，还带上它们需要的文件（[[ansible-roles_zh#1. 什么是角色\|III-A-11 角色]]）。 |
 | “是集合在运行角色。” | 不是。**集合只负责打包和命名内容**；Ansible 运行的是 playbook 或角色指向的任务（第 2 节）。 |
 | “每个角色都必须放在集合里。” | 不是。单独的角色完全没问题，而且非常常见（[[ansible-collections_zh#3. 集合是必需的吗？\|III-A-12 集合]]）。 |
 | “模块只能被它所在集合里的角色使用。” | 不是。角色可以用任何已经装好、和你的版本合得来的集合里的模块，最好写全名（[[ansible-collections_zh#6. 跨集合组合内容\|III-A-12 组合]]）。 |
@@ -190,6 +192,4 @@ PLAYBOOK
 COLLECTION = 可以提供 ROLES + MODULES + PLUGINS 的包/命名空间
 ```
 
-**一句话：模块干活；角色把活组织起来；集合打包可以重复使用的 Ansible 内容；playbook 让这一切在你的机器上用起来。**
-
-这些笔记里的图用 Mermaid 写成，Mermaid 是一种用文字画图的格式，所以你仍然可以当文字来改；Quartz 和 Obsidian 会把它们画出来。
+**一句话：模块做具体的工作；角色把这些工作组织起来；集合打包可以重复使用的 Ansible 内容；playbook 让这一切在你的机器上用起来。**

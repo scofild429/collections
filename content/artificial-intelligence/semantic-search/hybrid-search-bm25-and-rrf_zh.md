@@ -5,7 +5,9 @@ unlisted: true
 
 [[hybrid-search-bm25-and-rrf_en|I-D-03 English]] · [[artificial-intelligence/semantic-search/index|I-D 语义检索]] · [[ai-engineering-overview_zh|I-C-01 AI 工程总览]]
 
-搜索文字主要有两种办法。**关键词搜索**（keyword search）能找到名称、ID、型号这类精确的词，但一段话如果换了说法讲同一件事，它就找不到。**向量搜索**（vector search）能找到意思相近的段落，但可能漏掉你问的那个精确细节。**混合检索**（hybrid search）两种都跑，再用 **倒数排名融合**（Reciprocal Rank Fusion，*RRF*）把两份结果列表合起来。这一篇一步一步搭出关键词分数，从 TF-IDF 到 BM25。然后说明为什么 RRF 合并的是每份列表里的名次而不是分数，最后给出一个手写的完整程序，用来搜索一个 Qdrant 数据库。单独的向量搜索见 [[vector-search-and-vector-databases_zh|I-D-02 向量搜索与向量数据库]]。
+搜索文字主要有两种办法。**关键词搜索**（keyword search）能找到名称、ID、型号这类精确的词，但一段话如果换了说法讲同一件事，它就找不到。**向量搜索**（vector search）能找到意思相近的段落，但可能漏掉你问的那个精确细节。**混合检索**（hybrid search）两种都跑，再用 **倒数排名融合**（Reciprocal Rank Fusion，*RRF*）把两份结果列表合起来。
+
+这一篇一步一步搭出关键词分数，从 TF-IDF 到 BM25。然后说明为什么 RRF 合并的是每份列表里的名次而不是分数，最后给出一个手写的完整程序，用来搜索一个 Qdrant 数据库。单独的向量搜索见 [[vector-search-and-vector-databases_zh|I-D-02 向量搜索与向量数据库]]。
 
 ```mermaid
 flowchart LR

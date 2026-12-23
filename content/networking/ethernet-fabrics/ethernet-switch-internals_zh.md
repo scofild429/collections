@@ -6,7 +6,9 @@ permalink: infra/rdma_and_roce/ethernet_switch_internals_zh
 
 [[ethernet-switch-internals_en|IV-K-01 English]] · [[networking/ethernet-fabrics/index|IV-K 以太网交换网络]] · [[rdma-roce-overview_zh|IV-L-01 RDMA 与 RoCE 总览]]
 
-这一篇跟着一个包穿过一台数据中心交换机：交换机怎样读它、给它分类，它在哪里等待，交换机的内存怎样分配，以及交换机怎样决定下一个发谁。交换机干活很像一个繁忙的邮件分拣中心：看标签，定出口和优先级，排队，等出口空了再发出去。这里的一切适用于以太网的一般情况；RoCE 流量只是拿来当例子。处理这些队列拥塞的机制（ECN、CNP、DCQCN 和 PFC）见 [[roce-congestion-control_zh|IV-L-05 RoCE 拥塞控制]]；许多台交换机怎样组成一张网，见 [[data-center-fabric_zh|IV-K-02 数据中心 Fabric]]。
+这一篇跟着一个包穿过一台数据中心交换机：交换机怎样读它、给它分类，它在哪里等待，交换机的内存怎样分配，以及交换机怎样决定下一个发谁。交换机的工作很像一个繁忙的邮件分拣中心：看标签，定出口和优先级，排队，等出口空了再发出去。
+
+这里的一切适用于以太网的一般情况；RoCE 流量只是拿来当例子。处理这些队列拥塞的机制（ECN、CNP、DCQCN 和 PFC）见 [[roce-congestion-control_zh|IV-L-05 RoCE 拥塞控制]]；许多台交换机怎样组成一张网，见 [[data-center-fabric_zh|IV-K-02 数据中心 Fabric]]。
 
 ## 1. ASIC 与数据包路径
 
@@ -51,7 +53,7 @@ RoCEv2 包是 `Ethernet → IP → UDP → RoCEv2`，所以这些字段都在。
 | 它去哪里？（转发查表） | 目的 MAC / IP、路由表、ECMP 哈希 | 下一跳、出口端口、怎么处理它 |
 | 它有多重要？（QoS 分类） | DSCP、PCP、端口设置、分类规则 | 内部优先级、入口的 priority group、出口的 traffic class / queue |
 
-比如：目的 IP → 路由表 → 从 Port 8 出去；同时 DSCP 26 → QoS 分类 → RoCE 优先级 → RoCE 队列。这里讲的是谁依赖谁；并不是每块芯片都严格按同样的先后顺序来做。二层查表所用的 MAC 表怎样学习，见[[ethernet-switching-and-mac-tables_zh|IV-C-04 以太网交换与 MAC 地址表]]；路由表怎样选出最长的匹配前缀，见[[routing-tables-and-route-selection_zh#5. 最长前缀匹配|IV-C-01 路由表第 5 节]]。
+比如：目的 IP → 路由表 → 从 Port 8 出去；同时 DSCP 26 → QoS 分类 → RoCE 优先级 → RoCE 队列。这里讲的是谁依赖谁；并不是每块芯片都严格按同样的先后顺序来做。二层查表所用的 MAC 表怎样学习，见[[ethernet-switching-and-mac-tables_zh|IV-C-03 以太网交换与 MAC 地址表]]；路由表怎样选出最长的匹配前缀，见[[routing-tables-and-route-selection_zh#5. 最长前缀匹配|IV-C-01 路由表第 5 节]]。
 
 ## 4. Switching Fabric
 
@@ -333,7 +335,7 @@ flowchart TD
     D -. "入口 PG / Buffer 达到 XOFF" .-> J["向相邻上游发送 PFC"]
 ```
 
-这是一个帮助理解的模型。真实设备可能有入口缓冲、出口缓冲、共享内存、VOQ 或好几层调度，而 ECN 在哪里判断、PFC 怎么计数，各块芯片也不一样。PFC 通常是由 **入口** 的 priority group / 缓冲区有多满来触发的，而不是由 ECN 盯着的那个出口队列。参考：[NVIDIA Cumulus Linux：Buffer 与队列管理](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-42/Layer-1-and-Switch-Ports/Buffer-and-Queue-Management/)。
+这是一个帮助理解的模型。真实设备可能有入口缓冲、出口缓冲、共享内存、VOQ 或好几层调度，而 ECN 在哪里判断、PFC 怎么计数，各块芯片也不一样。PFC 通常是由 **入口** 的 priority group / 缓冲区有多满来触发的，而不是由 ECN 监视的那个出口队列。参考：[NVIDIA Cumulus Linux：Buffer 与队列管理](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-42/Layer-1-and-Switch-Ports/Buffer-and-Queue-Management/)。
 
 ## 11. 常见误解
 

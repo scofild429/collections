@@ -60,6 +60,6 @@ flowchart LR
 | Import users, Sync | Whether to copy users into Keycloak's database, and whether to re-sync them regularly, all at once or just the changes | Import, full sync daily |
 | Mappers | Turn LDAP attributes and groups into Keycloak ones | group-ldap-mapper, role-ldap-mapper, msad-user-account-control-mapper |
 
-How Keycloak itself works (realms, clients, sessions and tokens) is in [[sso-and-keycloak_en|VI-H-02 SSO and Keycloak]]; the same settings filled in for a FreeIPA directory are in [[sso-and-keycloak_en#8.1 LDAP user federation (the usual way)|VI-H-02 its section 8.1]].
+How Keycloak itself works (realms, clients, sessions and tokens) is in [[sso-and-keycloak_en|VI-H-02 SSO and Keycloak]]; the same settings filled in for a FreeIPA directory are in [[sso-and-keycloak_en#8.1 LDAP user federation (the usual way)|VI-H-02 SSO and Keycloak §8.1]].
 
 Keycloak can also use Kerberos for SPNEGO, so a computer already logged in to the Windows domain is signed in as soon as it opens the page ([[ldap-kerberos_en#4. Browser single sign-on with SPNEGO|VI-G-23 Kerberos §4]]).

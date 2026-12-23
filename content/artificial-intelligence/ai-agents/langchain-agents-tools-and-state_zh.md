@@ -6,7 +6,9 @@ permalink: ai/ai_engineering/langchain_agents_tools_and_state_zh
 
 [[langchain-agents-tools-and-state_en|I-F-01 English]] · [[artificial-intelligence/ai-agents/index|I-F AI 智能体]] · [[ai-engineering-overview_zh|I-C-01 AI 工程总览]]
 
-**AI 智能体**（AI agent）是一个不只会聊天的语言模型：它可以决定去调用 **工具**（tool），也就是你程序里的普通函数，并使用它们的结果。**LangChain** 是一个用来搭建这种智能体的 Python 库。这一篇讲智能体怎么调用工具、怎么保存自己的工作数据（它的 **状态**，state），以及怎么用 **检查点**（checkpointer）把状态从一条消息带到下一条。全篇用一个计算器智能体做例子，它的工具会修改两个数。控制工具周围发生的事情（日志、权限检查、重试）见 [[langchain-agent-middleware_zh|I-F-02 LangChain 智能体中间件]]。
+**AI 智能体**（AI agent）是一个不只会聊天的语言模型：它可以决定去调用 **工具**（tool），也就是你程序里的普通函数，并使用它们的结果。**LangChain** 是一个用来搭建这种智能体的 Python 库。
+
+这一篇讲智能体怎么调用工具、怎么保存自己的工作数据（它的 **状态**，state），以及怎么用 **检查点**（checkpointer）把状态从一条消息带到下一条。全篇用一个计算器智能体做例子，它的工具会修改两个数。控制工具周围发生的事情（日志、权限检查、重试）见 [[langchain-agent-middleware_zh|I-F-02 LangChain 智能体中间件]]。
 
 示例脚本没有放进这些笔记。下面按当时记下来的内容描述它们；我没有再运行一遍。
 

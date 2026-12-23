@@ -5,7 +5,9 @@ permalink: notes/linux_handbook/linux_tls_certificates_in_practice_en
 
 [[linux-tls-certificates-in-practice_zh|VI-B-02 中文版]] · [[security/tls/index|VI-B TLS]] · [[linux-handbook-overview_en|VII-A-01 Linux Handbook]]
 
-A **TLS certificate** is what lets a browser show the padlock: it proves a website is who it says it is and lets the connection be encrypted. This page has the commands for getting, making, trusting and inspecting certificates on a Linux machine: Let's Encrypt for a public site, a self-signed certificate or `mkcert` for testing on your own computer, adding a certificate authority (CA) to the system's list of trusted ones, and reading a certificate. How certificates, chains and the TLS handshake work is explained in [[pki-and-x509-certificates_en|VI-A-04 PKI and X.509 Certificates]] and [[tls-handshake-and-verification_en|VI-B-01 TLS Handshake and Verification]].
+A **TLS certificate** is what lets a browser show the padlock: it proves a website is who it says it is and lets the connection be encrypted.
+
+This page has the commands for getting, making, trusting and inspecting certificates on a Linux machine: Let's Encrypt for a public site, a self-signed certificate or `mkcert` for testing on your own computer, adding a certificate authority (CA) to the system's list of trusted ones, and reading a certificate. How certificates, chains and the TLS handshake work is explained in [[pki-and-x509-certificates_en|VI-A-04 PKI and X.509 Certificates]] and [[tls-handshake-and-verification_en|VI-B-01 TLS Handshake and Verification]].
 
 ```mermaid
 flowchart TD
@@ -57,7 +59,7 @@ Browsers need a **Subject Alternative Name** (SAN) that matches the server's nam
 sudo cp my-root-ca.crt /usr/local/share/ca-certificates/
 sudo update-ca-certificates
 
-# Fedora/RHEL
+# Rocky Linux
 sudo cp my-root-ca.crt /etc/pki/ca-trust/source/anchors/
 sudo update-ca-trust
 ```

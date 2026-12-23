@@ -5,7 +5,9 @@ permalink: infra/ansible/ansible_playbook_anatomy_en
 
 [[ansible-playbook-anatomy_zh|III-A-04 中文版]] · [[infrastructure/ansible/index|III-A Ansible]] · [[ansible-overview_en|III-A-01 Ansible Overview]]
 
-A **playbook** is a YAML file that tells Ansible what to do, step by step. Not every line in it plays the same role, though. This page shows what sits inside what (playbook → play → block → task), which keywords are allowed at which level, and a **four-part model** that sorts every line of a task into one of four kinds: a label, the work itself, how it runs, or what the module can do. It follows panels C and D of the poster. What happens when the playbook runs is in [[ansible-play-execution-and-results_en|III-A-06 Play Execution and Results]].
+A **playbook** is a YAML file that tells Ansible what to do, step by step. Not every line in it plays the same role, though.
+
+This page shows what sits inside what (playbook → play → block → task), which keywords are allowed at which level, and a **four-part model** that sorts every line of a task into one of four kinds: a label, the work itself, how it runs, or what the module can do. It follows panels C and D of the poster. What happens when the playbook runs is in [[ansible-play-execution-and-results_en|III-A-06 Play Execution and Results]].
 
 ![III-A-02 Panels C and D of the poster: playbook anatomy and the four-part model](ansible_summary_a3_page1.svg)
 

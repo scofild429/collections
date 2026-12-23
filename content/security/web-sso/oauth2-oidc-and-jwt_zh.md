@@ -6,7 +6,9 @@ permalink: infra/web_and_cross_system_identity/oauth2_oidc_and_jwt_zh
 
 [[oauth2-oidc-and-jwt_en|VI-H-01 English]] · [[security/web-sso/index|VI-H Web 单点登录]] · [[identity-and-pki-overview_zh|VI-A-01 身份与 PKI 总览]]
 
-当你点击“用大学账号登录”时，网页应用把登录交给一个中央登录服务（**身份提供者**，identity provider），然后必须信任它返回的答复。这一篇讲这是怎么做到的，以及应用背后的 API 怎样也能信任这个答复。它涉及三个标准：**OAuth 2.0**（让一个应用带着有限的权限替你办事）、建立在它之上的 **OpenID Connect**（一层“谁登录了”的信息）和 **JWT**（它们之间传递的令牌的格式）。例子里的身份提供者是 Keycloak；Keycloak 本身和单点登录见 [[sso-and-keycloak_zh|VI-H-02 SSO 与 Keycloak]]，Linux 一侧的身份见 [[linux-identity-sssd-nss-pam_zh|VI-I-01 Linux 身份]]。
+当你点击“用大学账号登录”时，网页应用把登录交给一个中央登录服务（**身份提供者**，identity provider），然后必须信任它返回的答复。
+
+这一篇讲这是怎么做到的，以及应用背后的 API 怎样也能信任这个答复。它涉及三个标准：**OAuth 2.0**（让一个应用带着有限的权限替你办事）、建立在它之上的 **OpenID Connect**（一层“谁登录了”的信息）和 **JWT**（它们之间传递的令牌的格式）。例子里的身份提供者是 Keycloak；Keycloak 本身和单点登录见 [[sso-and-keycloak_zh|VI-H-02 SSO 与 Keycloak]]，Linux 一侧的身份见 [[linux-identity-sssd-nss-pam_zh|VI-I-01 Linux 身份]]。
 
 ![VI-I-02 统一身份工作流程（A3，英文）。A 区（Web 路径）是本篇的主题：步骤 A1–A15 是第 4 节的登录，A16–A18 是 API 调用，A25–A27 是刷新与登出。右下角的表列出了每种令牌及其生命周期](identity_workflow_a3.svg)
 
@@ -296,7 +298,7 @@ Keycloak 检查：客户端是真的；授权码没用过、没过期、是发�
 6. `nonce` 等于保存的值。
 7. 如果请求了 `max_age` 或 `acr_values`，检查 `auth_time` 和 `acr`。
 
-然后应用用 **`(iss, sub)`** 识别这个用户（原因见[[sso-and-keycloak_zh#7. 应用自己的用户记录|VI-H-02 这里]]），创建一个**新的**会话 ID（这样攻击者就没法预先种下一个，也就是会话固定），把令牌留在服务器上，只给浏览器一个随机 ID：
+然后应用用 **`(iss, sub)`** 识别这个用户（原因见 [[sso-and-keycloak_zh#7. 应用自己的用户记录|VI-H-02 单点登录与 Keycloak §7]]），创建一个**新的**会话 ID（这样攻击者就没法预先种下一个，也就是会话固定），把令牌留在服务器上，只给浏览器一个随机 ID：
 
 ```http
 Set-Cookie: __Host-portal_session=<random_id>; Path=/; Secure; HttpOnly; SameSite=Lax
@@ -340,7 +342,11 @@ Keycloak 的普通刷新令牌只在 SSO 会话仍然有效时可用，每刷新
 
 ## 5. JWT：令牌格式
 
-JWT（RFC 7519，常读作 “jot”）是一组紧凑的声明（claims），就像一份签了名的凭证。它要么是 **JWS**（签名或用 MAC 保护；三段），要么是 **JWE**（加密；五段）。签名的形式：
+JWT（RFC 7519，常读作 “jot”）是一组紧凑的声明（claims），就像一份签了名的凭证。
+
+### 5.1 三段内容，谁都能读
+
+JWT 要么是 **JWS**（签名或用 MAC 保护；三段），要么是 **JWE**（加密；五段）。签名的形式：
 
 ```text
 BASE64URL(Header) . BASE64URL(Payload) . BASE64URL(Signature)
@@ -352,6 +358,8 @@ Signature = Sign( private_key, ASCII( BASE64URL(Header) + "." + BASE64URL(Payloa
 ```
 
 头部和载荷只是**换了一种写法（编码），并没有加密**：拿到令牌的人都能读，就像明信片。绝不要把密码、秘密或用不着的个人数据放进声明，也不要把令牌写进日志。签名让任何有公钥的人都能检查头部和载荷确实来自密钥的所有者、而且没被改过（[[cryptography-fundamentals_zh|VI-A-02 数字签名]]）。
+
+### 5.2 ID 令牌和访问令牌示例
 
 签发给 `portal` 的 ID 令牌（`iat` = 2026-11-25 14:00:00 UTC）：
 
@@ -386,6 +394,8 @@ Signature = Sign( private_key, ASCII( BASE64URL(Header) + "." + BASE64URL(Payloa
 }
 ```
 
+### 5.3 各个声明的含义
+
 | 声明 | 含义 |
 |---|---|
 | `iss` | 签发者；必须和预期的地址完全一致 |
@@ -401,7 +411,7 @@ Signature = Sign( private_key, ASCII( BASE64URL(Header) + "." + BASE64URL(Payloa
 | `at_hash` | 访问令牌的哈希，把它和 ID 令牌绑在一起（只在部分流程里需要） |
 | `scope` | 给出的范围（访问令牌） |
 | `typ`（声明） | Keycloak 的令牌种类：`ID`、`Bearer`、`Refresh`、`Offline`；API 拒绝 `Bearer` 以外的所有类型 |
-| `preferred_username` | 可能会变，也不保证唯一：**绝不要拿它当主键** |
+| `preferred_username` | 可能会变，也不保证唯一：**绝不要把它用作主键** |
 | `email`、`email_verified` | 邮箱地址，以及 IdP 有没有核实过它 |
 | `realm_access.roles`、`resource_access.<client>.roles` | Keycloak 的领域角色和客户端角色 |
 | `groups` | 只有配了 *Group Membership* 映射器才有（如果打开了“Full group path”，是 `/researchers` 这样的完整路径） |

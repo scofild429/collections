@@ -6,7 +6,9 @@ permalink: notes/linux_handbook/linux_grub_repair_and_boot_keys_zh
 
 [[linux-grub-repair-and-boot-keys_en|VII-B-03 English]] · [[systems/linux-boot/index|VII-B 启动与恢复]] · [[linux-handbook-overview_zh|VII-A-01 Linux 手册]]
 
-打开一台 Linux 电脑时，最先运行的是一个叫 **GRUB** 的小程序（启动引导程序），由它来启动 Linux。GRUB 一旦损坏，Linux 就无法启动。这一篇讲三种重新进入系统的办法：从 `grub>` 提示符手动启动一次 Linux、在运行中的系统里重装 GRUB，或者用 Live U 盘修复。另外还列出了常见笔记本打开启动菜单和固件设置的按键。Live U 盘的制作方法见 [[linux-disks-and-bootable-usb_zh#2. 制作启动 U 盘|VII-B-01 磁盘 §2]]。
+打开一台 Linux 电脑时，最先运行的是一个叫 **GRUB** 的小程序（启动引导程序），由它来启动 Linux。GRUB 一旦损坏，Linux 就无法启动。
+
+这一篇讲三种重新进入系统的办法：从 `grub>` 提示符手动启动一次 Linux、在运行中的系统里重装 GRUB，或者用 Live U 盘修复。另外还列出了常见笔记本打开启动菜单和固件设置的按键。Live U 盘的制作方法见 [[linux-disks-and-bootable-usb_zh#2. 制作启动 U 盘|VII-B-01 磁盘 §2]]。
 
 ## 1. 需要哪种修复？
 

@@ -1,12 +1,16 @@
 ---
-title: "IV-G-06 VLAN 接口无 DHCP 租约"
+title: "IV-E-05 VLAN 接口无 DHCP 租约"
 unlisted: true
 permalink: vlan/vlan_interface_dhcp_troubleshooting_zh
 ---
 
-[[vlan-interface-dhcp-troubleshooting_en|IV-G-06 English]] · [[networking/vlans/index|IV-G VLAN]]
+[[vlan-interface-dhcp-troubleshooting_en|IV-E-05 English]] · [[networking/vlans/index|IV-E VLAN]]
 
-你加了一个新的 VLAN 接口，它就是拿不到地址。问题可能出在好几层：交换机可能没把这个 VLAN 送过来，DHCP 可能不回答，也可能地址到了却不能用。这一篇是一套自下而上找出原因的方法：读状态，检查带标签的帧有没有到，观察并解读 DHCP 对话，找到并检查服务器，用固定地址测试这条路，并在任何重启之前先收集证据。例子来自 [[vlan3032-case-report_zh|IV-G-02 VLAN 3032 案例]]；协议本身见 [[dhcp-exchange-relay-and-scopes_zh|IV-F-02 DHCP：交互过程、中继与作用域选择]]；所有命令汇总在一页[[vlan-networking-cheat-sheet_zh|IV-G-07 速查表]]里。适用于任何 Linux 机器的逐层检查命令，以及排查其他故障的顺序，见 [[linux-network-troubleshooting_zh|IV-J-01 Linux 网络查看与排障]]。
+你加了一个新的 VLAN 接口，它就是拿不到地址。问题可能出在好几层：交换机可能没把这个 VLAN 送过来，DHCP 可能不回答，也可能地址到了却不能用。
+
+这一篇是一套自下而上找出原因的方法：读状态，检查带标签的帧有没有到，观察并解读 DHCP 对话，找到并检查服务器，用固定地址测试这条路，并在任何重启之前先收集证据。
+
+例子来自 [[vlan3032-case-report_zh|IV-E-06 VLAN 3032 案例]]；协议本身见 [[dhcp-exchange-relay-and-scopes_zh|IV-D-02 DHCP：交互过程、中继与作用域选择]]；所有命令汇总在一页[[vlan-networking-cheat-sheet_zh|IV-E-07 速查表]]里。适用于任何 Linux 机器的逐层检查命令，以及排查其他故障的顺序，见 [[linux-network-troubleshooting_zh|IV-J-01 Linux 网络查看与排障]]。
 
 ## 1. 排查流程
 
@@ -30,12 +34,12 @@ flowchart TD
 
 | 步骤 | 章节 |
 |---|---|
-| 读状态 | [[#2. 读取接口状态\|IV-G-06 2]] |
-| 真实网卡（父接口）上的带标签帧 | [[#3. 检查带标签的帧是否到达\|IV-G-06 3]] |
-| DHCP 对话 | [[#4. 观察 DHCP 交互\|IV-G-06 4]] |
-| 固定 IP 测试 | [[#7. 静态 IP 隔离测试\|IV-G-06 7]] |
-| 证据与温和重置 | [[#9. 重启之前\|IV-G-06 9]] |
-| 检查一个正常工作的接口 | [[netplan-vlan-interface_zh#9. 验证结果\|IV-G-05 Netplan 第 9 节]] |
+| 读状态 | [[#2. 读取接口状态\|IV-E-05 2]] |
+| 真实网卡（父接口）上的带标签帧 | [[#3. 检查带标签的帧是否到达\|IV-E-05 3]] |
+| DHCP 对话 | [[#4. 观察 DHCP 交互\|IV-E-05 4]] |
+| 固定 IP 测试 | [[#7. 静态 IP 隔离测试\|IV-E-05 7]] |
+| 证据与温和重置 | [[#9. 重启之前\|IV-E-05 9]] |
+| 检查一个正常工作的接口 | [[netplan-vlan-interface_zh#9. 验证结果\|IV-E-04 Netplan 第 9 节]] |
 
 ## 2. 读取接口状态
 
@@ -120,7 +124,7 @@ sudo networkctl reconfigure vlan3032                  # 终端 2：触发一次�
 | `xid 0xfb147111` | 对话编号。回答会带着同一个 xid |
 | **`secs 64`** | **电脑开始尝试后过了多少秒：64 秒都没有回答** |
 | `Flags [none]` | 没设广播标志：电脑接受直接发到它 MAC 的回答 |
-| `DHCP-Message (53): Discover` | DHCP 对话的第一步（DORA，见 [[dhcp-exchange-relay-and-scopes_zh#2. DORA 交互\|IV-F-02 DHCP 第 2 节]]） |
+| `DHCP-Message (53): Discover` | DHCP 对话的第一步（DORA，见 [[dhcp-exchange-relay-and-scopes_zh#2. DORA 交互\|IV-D-02 DHCP 第 2 节]]） |
 | `Client-ID (61): ether 7c:c2:…` | `dhcp-identifier: mac` 的结果 |
 | `Parameter-Request (55)` | 电脑向服务器 **要** 的东西：掩码、网关、DNS、主机名、域名、MTU、时间服务器（NTP）……这些电脑自己不提供 |
 | `MSZ (57): 1472` | 电脑能接受的最大 DHCP 消息长度 |
@@ -135,14 +139,14 @@ tcpdump 看到进来的包，比机器自己的防火墙（netfilter：ufw、nft
 
 ## 5. 找到 DHCP 服务器
 
-电脑从来不指定 DHCP 服务器（见 [[dhcp-exchange-relay-and-scopes_zh#4. 客户端如何找到正确的服务器和地址池|IV-F-02 DHCP 第 4 节]]）。要知道现在是谁在为这个 VLAN 服务，就去看一台已经在那里拿到 DHCP 租约的机器：
+电脑从来不指定 DHCP 服务器（见 [[dhcp-exchange-relay-and-scopes_zh#4. 客户端如何找到正确的服务器和地址池|IV-D-02 DHCP 第 4 节]]）。要知道现在是谁在为这个 VLAN 服务，就去看一台已经在那里拿到 DHCP 租约的机器：
 
 ```bash
 sudo cat /run/systemd/netif/leases/*     # 在另一台节点上执行
 # ADDRESS=10.107.32.xx   NETMASK=…   SERVER_ADDRESS=…   ROUTER=…   DNS=…
 ```
 
-`SERVER_ADDRESS` 就是回答的那台服务器。另一台机器上有一个能用的租约，说明服务器有这个子网的作用域，而且从这个 VLAN 到服务器有某条路（服务器在 VLAN 里，或者网关上有中继）。但它不能证明 *新* 电脑也会得到回答：见 [[dhcp-exchange-relay-and-scopes_zh#3. 续租不能证明新客户端能得到服务|IV-F-02 DHCP 第 3 节]]。
+`SERVER_ADDRESS` 就是回答的那台服务器。另一台机器上有一个能用的租约，说明服务器有这个子网的作用域，而且从这个 VLAN 到服务器有某条路（服务器在 VLAN 里，或者网关上有中继）。但它不能证明 *新* 电脑也会得到回答：见 [[dhcp-exchange-relay-and-scopes_zh#3. 续租不能证明新客户端能得到服务|IV-D-02 DHCP 第 3 节]]。
 
 ## 6. 检查 DHCP 服务器
 
@@ -156,7 +160,7 @@ sudo cat /run/systemd/netif/leases/*     # 在另一台节点上执行
 
 | 日志里写着 | 意思 |
 |---|---|
-| “unknown client”“ignored”“no permitted pool”“filtered” | 需要一个保留，或者加进允许列表（写法见 [[dhcp-exchange-relay-and-scopes_zh#6. 保留地址\|IV-F-02 DHCP 第 6 节]]） |
+| “unknown client”“ignored”“no permitted pool”“filtered” | 需要一个保留，或者加进允许列表（写法见 [[dhcp-exchange-relay-and-scopes_zh#6. 保留地址\|IV-D-02 DHCP 第 6 节]]） |
 | “no free leases”“pool exhausted” | 地址范围满了 |
 | 一点关于这个 MAC 的记录都没有 | 请求根本没到服务器：检查中继，以及中继和服务器之间的 UDP 67/68 |
 
@@ -173,8 +177,8 @@ sudo ip addr del 10.107.32.FREE/PREFIX dev vlan3032     # 测试后删除
 
 | ping 结果 | 意思 |
 |---|---|
-| ✅ 通 | VLAN 两个方向都能走流量，直接穿过交换机的路是通的。只剩地址要解决：DHCP，或者固定地址（见 [[netplan-vlan-interface_zh#10. 地址分配，DHCP 还是静态\|IV-G-05 Netplan 第 10 节]]） |
-| ❌ 不通 | VLAN 或子网不对，或者交换机挡住了不是 DHCP 发的地址（见 [[netplan-vlan-interface_zh#10.3 DHCP Snooping 与 IP Source Guard\|IV-G-05 Netplan 第 10.3 节]]） |
+| ✅ 通 | VLAN 两个方向都能走流量，直接穿过交换机的路是通的。只剩地址要解决：DHCP，或者固定地址（见 [[netplan-vlan-interface_zh#10. 地址分配，DHCP 还是静态\|IV-E-04 Netplan 第 10 节]]） |
+| ❌ 不通 | VLAN 或子网不对，或者交换机挡住了不是 DHCP 发的地址（见 [[netplan-vlan-interface_zh#10.3 DHCP Snooping 与 IP Source Guard\|IV-E-04 Netplan 第 10.3 节]]） |
 
 这一个测试就能分清“路坏了”和“DHCP 坏了”。
 
@@ -215,7 +219,7 @@ sudo tcpdump -i enp1s0f0np0 -e -n '(port 67 or port 68) or (vlan and (port 67 or
 
 （过滤条件写两遍是故意的。在 `vlan` 这个词后面，tcpdump 会往后挪 4 个字节去读过滤条件的其余部分，所以带标签和不带标签的包需要各写一部分。）
 
-然后从电脑这边运行[[#8. 从客户端探测 DHCP 服务器|IV-G-06 第 8 节]]里的测试（nmap discover、`duid`、被动 tcpdump）。
+然后从电脑这边运行[[#8. 从客户端探测 DHCP 服务器|IV-E-05 第 8 节]]里的测试（nmap discover、`duid`、被动 tcpdump）。
 
 ### 9.3 逐层温和重置
 
@@ -240,4 +244,4 @@ sleep 15; networkctl status vlan3032
 
 ### 9.4 询问 DHCP 管理员
 
-可以的话，请 DHCP 管理员提供出故障那段时间里关于这台电脑 MAC（这里是 `7c:c2:55:42:72:98`）的日志。这些日志是什么意思，见[[#6. 检查 DHCP 服务器|IV-G-06 第 6 节]]。
+可以的话，请 DHCP 管理员提供出故障那段时间里关于这台电脑 MAC（这里是 `7c:c2:55:42:72:98`）的日志。这些日志是什么意思，见[[#6. 检查 DHCP 服务器|IV-E-05 第 6 节]]。

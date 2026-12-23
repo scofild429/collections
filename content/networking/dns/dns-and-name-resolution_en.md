@@ -5,7 +5,9 @@ permalink: network/dns_and_name_resolution_en
 
 [[dns-and-name-resolution_zh|IV-I-01 中文版]] · [[networking/dns/index|IV-I DNS]] · [[network-overview_en|IV-A-01 Networking Overview]]
 
-People use names like `google.com`; networks use numbers like `198.51.100.80`. **Name resolution** turns one into the other, and **DNS** is the Internet's phone book for doing it. This page explains where name lookup fits in, what DNS does and how programs on Linux turn a name into an address, using NSS, `/etc/hosts`, `/etc/resolv.conf` and systemd-resolved. A file-by-file reference, Ubuntu's defaults and how to change DNS servers permanently are in the Linux handbook note [[ubuntu-dns-resolver-configuration_en|IV-I-02 DNS Resolver Configuration on Ubuntu]]. The DNS records an IdM/FreeIPA domain needs are in [[freeipa-dns-records_en|VI-E-02 FreeIPA DNS Records]].
+People use names like `google.com`; networks use numbers like `198.51.100.80`. **Name resolution** turns one into the other, and **DNS** is the Internet's phone book for doing it.
+
+This page explains where name lookup fits in, what DNS does and how programs on Linux turn a name into an address, using NSS, `/etc/hosts`, `/etc/resolv.conf` and systemd-resolved. A file-by-file reference, Ubuntu's defaults and how to change DNS servers permanently are in the Linux handbook note [[ubuntu-dns-resolver-configuration_en|IV-I-02 DNS Resolver Configuration on Ubuntu]]. The DNS records an IdM/FreeIPA domain needs are in [[freeipa-dns-records_en|VI-E-02 FreeIPA DNS Records]].
 
 ## 1. Name resolution and routing are separate
 

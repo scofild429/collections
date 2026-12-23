@@ -6,7 +6,9 @@ permalink: notes/linux_handbook/linux_tls_certificates_in_practice_zh
 
 [[linux-tls-certificates-in-practice_en|VI-B-02 English]] · [[security/tls/index|VI-B TLS]] · [[linux-handbook-overview_zh|VII-A-01 Linux 手册]]
 
-**TLS 证书** 让浏览器能显示那把小锁：它证明一个网站确实是它自称的那个网站，并让连接可以加密。这一篇汇总在 Linux 机器上获取、生成、信任和查看证书的命令：公开网站用 Let's Encrypt；在自己电脑上测试时用自签名证书或 `mkcert`；把一个证书颁发机构（CA）加进系统信任的名单；以及读懂一张证书。证书、证书链和 TLS 握手怎样工作，见 [[pki-and-x509-certificates_zh|VI-A-04 PKI 与 X.509 证书]] 和 [[tls-handshake-and-verification_zh|VI-B-01 TLS 握手与验证]]。
+**TLS 证书** 让浏览器能显示那把小锁：它证明一个网站确实是它自称的那个网站，并让连接可以加密。
+
+这一篇汇总在 Linux 机器上获取、生成、信任和查看证书的命令：公开网站用 Let's Encrypt；在自己电脑上测试时用自签名证书或 `mkcert`；把一个证书颁发机构（CA）加进系统信任的名单；以及读懂一张证书。证书、证书链和 TLS 握手怎样工作，见 [[pki-and-x509-certificates_zh|VI-A-04 PKI 与 X.509 证书]] 和 [[tls-handshake-and-verification_zh|VI-B-01 TLS 握手与验证]]。
 
 ```mermaid
 flowchart TD
@@ -58,7 +60,7 @@ sudo certbot renew --dry-run              # 测试自动续期（systemd 定时�
 sudo cp my-root-ca.crt /usr/local/share/ca-certificates/
 sudo update-ca-certificates
 
-# Fedora/RHEL
+# Rocky Linux
 sudo cp my-root-ca.crt /etc/pki/ca-trust/source/anchors/
 sudo update-ca-trust
 ```

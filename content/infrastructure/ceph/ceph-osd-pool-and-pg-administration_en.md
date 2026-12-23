@@ -5,7 +5,9 @@ permalink: ceph/ceph_osd_pool_and_pg_administration_en
 
 [[ceph-osd-pool-and-pg-administration_zh|III-E-18 中文版]] · [[infrastructure/ceph/index|III-E Ceph]] · [[ceph-overview_en|III-E-01 Ceph Overview]]
 
-This page is a command reference for managing where Ceph keeps its data. It covers the disks (OSDs), pools and erasure coding, placement groups with their checks (scrub) and repairs, and the placement map (CRUSH), the balancer and the "disk full" limits. It ends with step-by-step checklists (**runbooks**) for a failed disk and a full cluster. It follows sections 05–08 and two of the four runbooks of the *Ceph administration* sheet. The ideas behind these commands are explained in [[ceph-data-placement_en|III-E-05 Data Placement]] and [[ceph-failure-and-recovery_en|III-E-06 Failure and Recovery]]. Commands marked **Destroys data** have a red bar on the sheet; read them twice before running them.
+This page is a command reference for managing where Ceph keeps its data. It covers the disks (OSDs), pools and erasure coding, placement groups with their checks (scrub) and repairs, and the placement map (CRUSH), the balancer and the "disk full" limits. It ends with step-by-step checklists (**runbooks**) for a failed disk and a full cluster.
+
+It follows sections 05–08 and two of the four runbooks of the *Ceph administration* sheet. The ideas behind these commands are explained in [[ceph-data-placement_en|III-E-05 Data Placement]] and [[ceph-failure-and-recovery_en|III-E-06 Failure and Recovery]]. Commands marked **Destroys data** have a red bar on the sheet; read them twice before running them.
 
 ![III-E-15 Ceph administration sheet, page 1: sections 05–08 and the state tables](ceph_commands.svg)
 

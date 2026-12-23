@@ -6,7 +6,9 @@ permalink: infra/web_and_cross_system_identity/identity_across_kubernetes_hpc_ce
 
 [[identity-across-kubernetes-hpc-cephfs_en|VI-I-03 English]] · [[security/unix-identity/index|VI-I Unix 身份]] · [[identity-and-pki-overview_zh|VI-A-01 身份与 PKI 总览]]
 
-同一个人 alice，会以多种身份出现：在网页上是一个 OIDC 主体，在 Linux 上是一个 Kerberos 主体和一个 UID 号码，在 Kubernetes 里是一个用户名，在 Slurm 里是作业的属主，在 CephFS 上是文件的属主。这就像一个人同时有护照、工牌和借书证。这一篇讲这些身份怎样对应起来、谁有权把一种转换成另一种，以及每个系统的权限范围到哪里为止。它建立在 [[oauth2-oidc-and-jwt_zh|VI-H-01 OAuth 2.0 与 OIDC]]、[[sso-and-keycloak_zh|VI-H-02 SSO 与 Keycloak]] 和 [[linux-identity-sssd-nss-pam_zh|VI-I-01 Linux 身份]]之上。
+同一个人 alice，会以多种身份出现：在网页上是一个 OIDC 主体，在 Linux 上是一个 Kerberos 主体和一个 UID 号码，在 Kubernetes 里是一个用户名，在 Slurm 里是作业的属主，在 CephFS 上是文件的属主。这就像一个人同时有护照、工牌和借书证。
+
+这一篇讲这些身份怎样对应起来、谁有权把一种转换成另一种，以及每个系统的权限范围到哪里为止。它建立在 [[oauth2-oidc-and-jwt_zh|VI-H-01 OAuth 2.0 与 OIDC]]、[[sso-and-keycloak_zh|VI-H-02 SSO 与 Keycloak]] 和 [[linux-identity-sssd-nss-pam_zh|VI-I-01 Linux 身份]]之上。
 
 ![VI-I-02 统一身份工作流程（A3，英文）。F 区（工作负载与共享存储，F1–F7）和 P 区（开通，P1–P7）是本篇的主题；“令牌、票据与缓存”表是第 9 节的基础](identity_workflow_a3.svg)
 
@@ -67,10 +69,14 @@ flowchart TD
 | Kubernetes 控制平面 | API 登录不需要（API 服务器自己检查 OIDC 令牌）；只在需要集中 SSH 登录这些机器时才需要（[[freeipa-client-enrollment_zh#3. Kubernetes 节点\|VI-E-05 注册节点]]） |
 | Kubernetes 工作节点 | 要看机器登录的需要，以及应用是否依赖这台机器上的用户查询 |
 | Slurm 登录节点 | 如果 Linux 登录由 FreeIPA 管理，就需要 |
-| Slurm 计算节点 | 每个节点都需要同样的 UID/GID 和组查询，因为 `slurmd` 以用户身份启动作业步骤。通常的答案是 SSSD；其他办法有 Slurm 的 `nss_slurm` 模块或保持同步的文件。大集群上要避免每个作业都引发大量查询（Slurm 可以随作业把用户的组列表一起发过去） |
+| Slurm 计算节点 | 通常需要，见下文 |
 | 一个人专用的登录 Pod | 要看 SSH、PAM 和实时查询的需要（第 4 节） |
-| JupyterHub | OIDC 登录本身不需要；如果它以 Linux 用户身份启动本地程序（LocalProcessSpawner、SystemdSpawner、batchspawner），就需要（或者别的 NSS 来源）。KubeSpawner 则是在 Pod 规格里设置 UID/GID |
+| JupyterHub | OIDC 登录本身不需要；其他情况要看用哪种 spawner，见下文 |
 | Ceph 服务器 | 不需要：CephX 检查客户端，MDS 只认 UID/GID 号码 |
+
+**Slurm 计算节点**上，每个节点都需要同样的 UID/GID 和组查询，因为 `slurmd` 以用户身份启动作业步骤。通常的办法是用 SSSD；也可以用 Slurm 的 `nss_slurm` 模块，或者让各节点上的文件保持同步。大集群上要避免每个作业都引发大量查询（Slurm 可以随作业把用户的组列表一起发过去）。
+
+**JupyterHub** 只有在以 Linux 用户身份启动本地程序时（LocalProcessSpawner、SystemdSpawner、batchspawner），才需要 SSSD 或别的 NSS 来源。KubeSpawner 则是在 Pod 规格里设置 UID/GID。
 
 ## 4. Pod 内的身份
 
@@ -132,7 +138,7 @@ spec:
 | 家目录 | `/home/alice` | `/home/bob` |
 
 - 网页应用或资源管理器必须保存一份**清楚的、受保护的对照表**，把两者对应起来。绝不要信任用户自己发来的 UID/GID，也不要随意信任令牌里的任意声明。
-- 最好的做法：用一个永远不变的 ID，在 FreeIPA 里查 UID/GID（为什么单靠 `sub` 不稳定，见[[sso-and-keycloak_zh#7. 应用自己的用户记录|VI-H-02 这里]]）。
+- 最好的做法：用一个永远不变的 ID，在 FreeIPA 里查 UID/GID（为什么单靠 `sub` 不稳定，见 [[sso-and-keycloak_zh#7. 应用自己的用户记录|VI-H-02 单点登录与 Keycloak §7]]）。
 - 如果 UID/GID 作为令牌里的声明传过来（Keycloak 给 `uidNumber` 用的 LDAP 属性映射器），这个属性在整条链路上都必须是只读的：只读的 LDAP 映射器、在 Keycloak 用户资料里只有管理员能改、关掉非托管属性。不然用户可能在账户页面里改掉自己的 UID。
 
 ## 6. 用 Keycloak 访问 Kubernetes API

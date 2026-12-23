@@ -8,9 +8,9 @@ permalink: infra/cryptography_and_certificates/cryptography_fundamentals_zh
 
 后面的每一篇笔记（证书、TLS、SSH、FreeIPA、OIDC 令牌）都建立在同样几种基础工具上：给数据用的锁、封印和指纹。这一篇讲这几种工具，以及每一种能保证什么、不能保证什么。下一步是公钥怎样和一个名字绑在一起，见[[pki-and-x509-certificates_zh|VI-A-04 PKI 与 X.509 证书]]。全部笔记的地图见[[identity-and-pki-overview_zh|VI-A-01 总览]]。
 
-下面海报的面板 ① 和 ② 画的就是这一篇。其余面板属于 TLS、S/MIME 和 SSH 那几篇。
+下面海报的面板 ① 和 ② 画的就是这一篇。其余面板属于 S/MIME 和 SSH 那几篇。证书、TLS 握手和 SSH 登录另有一张海报：[VI-A-05 一张图看懂 PKI、TLS 与 SSH](pki_keys_signatures_certificates.svg)。
 
-![VI-A-03 非对称密码学、证书、S/MIME 与 SSH：A3 海报（英文）。面板 ① 基础概念，面板 ② 加密与签名](cryptography_ssh_workflow_a3.svg)
+![VI-A-03 密码学、S/MIME 与 SSH 密钥：A3 海报（英文）。面板 ① 基础概念，面板 ② 加密与签名](cryptography_ssh_workflow_a3.svg)
 
 ## 1. 不同的问题，不同的机制
 
@@ -94,6 +94,7 @@ Alice：生成 (ek, dk)，发送 ek ─────────────►
 Alice：s = Decaps(dk, c)       双方都得到 s ─► KDF ─► 会话密钥
 ```
 
+- **Diffie-Hellman 既不是签名，也不是加密。**没有谁用对方的公钥锁上一段内容，再让对方打开。双方各自拿自己的秘密数和对方的公开数来算，算出的结果相同。
 - **前向保密**：会话结束后把一次性的值扔掉，以后就算长期密钥被偷，也还原不出过去的会话密钥。
 - **只靠密钥协商，证明不了任何人的身份。**攻击者可以站在中间，和 Alice 做一次交换，再和 Bob 做另一次。协议的对策是让服务器用客户端已经信任的长期密钥**对这次交换的记录签名**：TLS 证书密钥（[[tls-handshake-and-verification_zh|VI-B-01 TLS]]）或 SSH 主机密钥（[[ssh-host-and-user-keys_zh|VI-D-01 SSH]]）。
 - 为抵御量子计算机而设计的**混合**交换，同时运行 X25519 和 ML-KEM，再把两个秘密合起来。只要*任何一个*算法没被攻破，会话就安全。

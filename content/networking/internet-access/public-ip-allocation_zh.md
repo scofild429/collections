@@ -1,12 +1,12 @@
 ---
-title: "IV-D-01 公网 IP 地址分配"
+title: "IV-H-01 公网 IP 地址分配"
 unlisted: true
 permalink: network/public_ip_allocation_zh
 ---
 
-[[public-ip-allocation_en|IV-D-01 English]] · [[networking/internet-access/index|IV-D 互联网接入]] · [[network-overview_zh|IV-A-01 网络总览]]
+[[public-ip-allocation_en|IV-H-01 English]] · [[networking/internet-access/index|IV-H 互联网接入]] · [[network-overview_zh|IV-A-01 网络总览]]
 
-你不能自己随便挑公网 IPv4 地址。它们通过一套遍布全球的注册机构发下来，有点像电话号码。这一篇讲这条链，以及为什么拥有一个地址不等于别人能通过它找到你。公网地址与私有、特殊用途地址的区别见 [[ipv4-addresses_zh|IV-B-01 IPv4 地址]]；内部（私有）地址怎样规划见 [[site-network-design_zh|IV-E-01 站点网络设计]]。
+你不能自己随便挑公网 IPv4 地址。它们通过一套遍布全球的注册机构发下来，有点像电话号码。这一篇讲这条链，以及为什么拥有一个地址不等于别人能通过它找到你。公网地址与私有、特殊用途地址的区别见 [[ipv4-addresses_zh|IV-B-01 IPv4 地址]]；内部（私有）地址怎样规划见 [[site-network-design_zh|IV-G-01 站点网络设计]]。
 
 ## 1. 分配层级
 
@@ -43,9 +43,9 @@ flowchart TD
 
 | 条件 | 详见 |
 |---|---|
-| 一条通往网络服务商的连接 | [[internet-routing-isps-as-and-bgp_zh#1. 数据进入 ISP 后会怎样\|IV-D-03 互联网路由第 1 节]] |
-| 向互联网上其他地方宣布：这个地址块可以从这里到达 | [[internet-routing-isps-as-and-bgp_zh#3. BGP 交换的是可达性信息\|IV-D-03 互联网路由第 3 节]] |
-| 沿路的每个路由器都正确地把流量传下去 | [[ip-forwarding-hop-by-hop_zh\|IV-C-06 IP 逐跳转发]] |
+| 一条通往网络服务商的连接 | [[internet-routing-isps-as-and-bgp_zh#1. 数据进入 ISP 后会怎样\|IV-H-03 互联网路由第 1 节]] |
+| 向互联网上其他地方宣布：这个地址块可以从这里到达 | [[internet-routing-isps-as-and-bgp_zh#3. BGP 交换的是可达性信息\|IV-H-03 互联网路由第 3 节]] |
+| 沿路的每个路由器都正确地把流量传下去 | [[ip-forwarding-hop-by-hop_zh\|IV-C-05 IP 逐跳转发]] |
 
 ## 4. 易错点
 

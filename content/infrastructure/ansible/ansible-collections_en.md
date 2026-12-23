@@ -5,7 +5,9 @@ permalink: infra/ansible/ansible_collections_en
 
 [[ansible-collections_zh|III-A-12 中文版]] · [[infrastructure/ansible/index|III-A Ansible]] · [[ansible-overview_en|III-A-01 Ansible Overview]]
 
-A **collection** is a package of Ansible add-ons, such as roles, modules and plugins, shipped together under one name (`namespace.collection`) with a version number. It's how people share Ansible content, much like an app bundle. This page covers what a collection contains, how its contents are named, how Ansible works out short names, how to install collections and roles with `ansible-galaxy`, how pieces from different collections fit together, and an example design for an HPC collection. It follows the collection half of panel O of the poster.
+A **collection** is a package of Ansible add-ons, such as roles, modules and plugins, shipped together under one name (`namespace.collection`) with a version number. It's how people share Ansible content, much like an app bundle.
+
+This page covers what a collection contains, how its contents are named, how Ansible works out short names, how to install collections and roles with `ansible-galaxy`, how pieces from different collections fit together, and an example design for an HPC collection. It follows the collection half of panel O of the poster.
 
 ![III-A-07 Panel O of the poster: roles, includes and collections](ansible_summary_a3_page2.svg)
 

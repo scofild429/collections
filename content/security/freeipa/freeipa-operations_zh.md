@@ -101,12 +101,12 @@ ssh -D 1080 -N you@bastion.example.com
 |---|---|---|
 | 三台服务器都带 CA（互为副本） | 少了一台服务器 | 第一道防线：少掉的服务器**用一个新副本替换**，绝不恢复 |
 | `ipa-backup --data --online` | 一个错误的修改被复制到了所有地方（删了用户、规则坏了） | `ipa03`，每晚 02:30，加密 |
-| `ipa-backup`（完整） | 所有 CA 服务器都没了 | `ipa03`，每周日 01:00，加密；备份时 `ipa03` 上的 IdM 会停几分钟，这期间客户端会换到其他服务器 |
-| 存在别处的副本 | `ipa03` 或它的存储没了 | `rsync` 到 `backup01`；本地保留 14 天 |
-| `ipa03` 的 Proxmox 备份（stop 模式） | 一切都没了 | 每周 |
+| `ipa-backup`（完整） | 失去所有 CA 服务器 | `ipa03`，每周日 01:00，加密；备份时 `ipa03` 上的 IdM 会停几分钟，这期间客户端会换到其他服务器 |
+| 存在别处的副本 | 失去 `ipa03` 或它的存储 | `rsync` 到 `backup01`；本地保留 14 天 |
+| `ipa03` 的 Proxmox 备份（stop 模式） | 失去一切 | 每周 |
 | 恢复测试 | 从来没测过的备份 | 每三个月一次，在一个隔开的网络里 |
 
-如果**一切都没了**，也就是所有 CA 服务器都没了，又没有快照或备份，就没法恢复。一个不带 CA 的副本的快照，没法重建 CA。
+如果**失去了一切**，也就是所有 CA 服务器都已丢失，又没有快照或备份，就没法恢复。一个不带 CA 的副本的快照，没法重建 CA。
 
 ### 3.2 `ipa-backup`
 
@@ -125,9 +125,9 @@ ssh -D 1080 -N you@bastion.example.com
 - 一个带全部角色、只用来做备份的**隐藏副本**是很好的备份机，因为停掉它的服务不影响任何客户端（[[freeipa-replicas-and-topology_zh#4.1 副本的各种形式|VI-E-04 隐藏副本]]）。
 - 如果 `/tmp` 太小：以 root 身份运行 `TMPDIR=/srv/ipa-backup-tmp ipa-backup`。卸载 IdM 不会删掉备份。
 
-### 3.3 在 ipa03 上的一次性设置
+### 3.3 在 ipa03 上的一次性设置：加密密钥
 
-**加密密钥。**`ipa-backup` 用它锁住备份，这一步不需要口令；恢复时密钥和口令都需要。
+`ipa-backup` 用这把密钥锁住备份，这一步不需要口令；恢复时密钥和口令都需要。
 
 ```bash
 sudo -i
@@ -141,7 +141,9 @@ exit
 
 把 `/root/idm-backup-secret-key.asc` 和口令放在一起保存（密码管理器或离线介质：[[freeipa-overview-and-planning_zh#5.2 管理账户与密码|VI-E-01 参数表]]第 6 行），然后从服务器上删掉：`sudo shred -u /root/idm-backup-secret-key.asc`。
 
-**存在别处的副本。**在 `ipa03` 上为 root 建一把 SSH 密钥（`sudo ssh-keygen -t ed25519`），在 `backup01` 上把它授权给一个权限有限的用户，然后装上复制脚本：
+### 3.4 在另一台服务器上存一份副本
+
+在 `ipa03` 上为 root 建一把 SSH 密钥（`sudo ssh-keygen -t ed25519`），在 `backup01` 上把它授权给一个权限有限的用户，然后装上复制脚本：
 
 ```bash
 sudo tee /usr/local/sbin/ipa-backup-offsite >/dev/null <<'EOF'
@@ -154,7 +156,9 @@ EOF
 sudo chmod 0700 /usr/local/sbin/ipa-backup-offsite
 ```
 
-**systemd 单元：**
+### 3.5 定时运行备份
+
+下面的 systemd 单元每天夜里做一次数据备份，每周日做一次完整备份：
 
 ```ini
 # /etc/systemd/system/ipa-backup-data.service
@@ -219,7 +223,9 @@ systemctl list-timers 'ipa-*'
 
 做有风险的修改之前，先手动备份：`sudo -i`，然后 `GNUPGHOME=/root/ipa-backup-gnupg ipa-backup --gpg`。
 
-**Proxmox：**每周用 stop 模式备份 `ipa03` 虚拟机（`vzdump VMID --mode stop --storage STORAGE`）。这个镜像只在一切都没了时使用，否则要从一台健康的服务器刷新它。如果一份旧副本在其他正在运行的服务器之间启动起来，可能会把旧数据推回去。
+### 3.6 Proxmox 虚拟机镜像
+
+每周用 stop 模式备份 `ipa03` 虚拟机（`vzdump VMID --mode stop --storage STORAGE`）。这个镜像只在失去一切时使用，否则要从一台健康的服务器刷新它。如果一份旧副本在其他正在运行的服务器之间启动起来，可能会把旧数据推回去。
 
 ## 4. 恢复与灾难恢复
 
@@ -229,7 +235,7 @@ systemctl list-timers 'ipa-*'
 | CA 续期服务器丢了 | 让另一台 CA 服务器当续期服务器和 CRL 发布者（[[freeipa-certificate-authority_zh#4. CA 续期服务器与 CRL 发布者\|VI-E-08 CA 第 4 节]]），`ipa server-del`，装一个替代的 CA 副本 |
 | 丢了好几台服务器 | 如果续期服务器还在，按任意顺序替换其他服务器；否则先让一台幸存的 CA 服务器当续期服务器 |
 | 一个错误的修改被复制到了所有地方 | 在 `ipa03` 上做数据恢复，然后从它刷新其他服务器 |
-| 所有服务器（或所有 CA 服务器）都没了 | 重建 `ipa03`（相同的名字、IP 和软件包版本），完整恢复，然后从它安装新副本 |
+| 失去所有服务器（或所有 CA 服务器） | 重建 `ipa03`（相同的名字、IP 和软件包版本），完整恢复，然后从它安装新副本 |
 
 ```bash
 # 在 ipa03 上（重建的主机：Rocky 10，名字和 IP 相同，ipa-server 软件包版本与

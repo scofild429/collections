@@ -5,7 +5,9 @@ org_id: "462669B7-A8A7-44B7-827F-AC7ADBC4F936"
 
 [[hybrid-search-bm25-and-rrf_zh|I-D-03 中文版]] · [[artificial-intelligence/semantic-search/index|I-D Semantic search]] · [[ai-engineering-overview_en|I-C-01 AI Engineering]]
 
-There are two main ways to search text. **Keyword search** finds exact words such as names, IDs and model numbers, but misses a passage that says the same thing in other words. **Vector search** finds passages with a similar meaning, but can miss the exact detail you asked for. **Hybrid search** runs both and merges the two result lists with **Reciprocal Rank Fusion (RRF)**. This page builds up the keyword score step by step, from TF-IDF to BM25. It then shows why RRF merges the positions in each list rather than the scores, and ends with a complete hand-written program that searches a Qdrant database. Vector search on its own is covered in [[vector-search-and-vector-databases_en|I-D-02 Vector Search and DBs]].
+There are two main ways to search text. **Keyword search** finds exact words such as names, IDs and model numbers, but misses a passage that says the same thing in other words. **Vector search** finds passages with a similar meaning, but can miss the exact detail you asked for. **Hybrid search** runs both and merges the two result lists with **Reciprocal Rank Fusion (RRF)**.
+
+This page builds up the keyword score step by step, from TF-IDF to BM25. It then shows why RRF merges the positions in each list rather than the scores, and ends with a complete hand-written program that searches a Qdrant database. Vector search on its own is covered in [[vector-search-and-vector-databases_en|I-D-02 Vector Search and DBs]].
 
 ```mermaid
 flowchart LR

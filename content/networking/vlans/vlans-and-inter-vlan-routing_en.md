@@ -1,11 +1,13 @@
 ---
-title: "IV-G-01 VLANs and Routing"
+title: "IV-E-01 VLANs and Routing"
 permalink: network/vlans_and_inter_vlan_routing_en
 ---
 
-[[vlans-and-inter-vlan-routing_zh|IV-G-01 中文版]] · [[networking/vlans/index|IV-G VLANs]] · [[network-overview_en|IV-A-01 Networking Overview]]
+[[vlans-and-inter-vlan-routing_zh|IV-E-01 中文版]] · [[networking/vlans/index|IV-E VLANs]] · [[network-overview_en|IV-A-01 Networking Overview]]
 
-A **VLAN** lets one set of switches act as several separate local networks, like putting partitions in an open-plan office. This page explains how VLANs split switches up, how a VLAN differs from an IP subnet, and how a routing switch (Layer 3 switch) with SVIs passes traffic between VLANs and serves as each VLAN's default gateway. Where VLANs sit in a whole site is in [[site-network-design_en#3. Topology|IV-E-01 Site Network Design, section 3]]; how a switch forwards frames inside one VLAN is in [[ethernet-switching-and-mac-tables_en|IV-C-04 Ethernet Switching]].
+A **VLAN** lets one set of switches act as several separate local networks, like putting partitions in an open-plan office.
+
+This page explains how VLANs split switches up, how a VLAN differs from an IP subnet, and how a routing switch (Layer 3 switch) with SVIs passes traffic between VLANs and serves as each VLAN's default gateway. Where VLANs sit in a whole site is in [[site-network-design_en#3. Topology|IV-G-01 Site Network Design, section 3]]; how a switch forwards frames inside one VLAN is in [[ethernet-switching-and-mac-tables_en|IV-C-03 Ethernet Switching]].
 
 ## 1. What a VLAN is
 
@@ -18,7 +20,7 @@ Switch
 └── VLAN 30 → Storage    → 10.30.0.0/24
 ```
 
-How a frame carries its VLAN number from switch to switch (the 802.1Q tag), and how access and trunk ports are set up, is in [[vlan-tagging-and-switch-ports_en|IV-G-03 VLAN Tagging and Switch Ports]].
+How a frame carries its VLAN number from switch to switch (the 802.1Q tag), and how access and trunk ports are set up, is in [[vlan-tagging-and-switch-ports_en|IV-E-02 VLAN Tagging and Switch Ports]].
 
 ## 2. VLAN and subnet are different concepts
 
@@ -27,7 +29,7 @@ How a frame carries its VLAN number from switch to switch (the 802.1Q tag), and 
 | VLAN | L2, the local network | How far frames are switched and broadcasts reach |
 | Subnet | L3, the IP network | Which addresses belong to one IP range (prefix) |
 
-Networks are often designed with **one VLAN per IP subnet**, but they're different things, and nothing forces them to match one-to-one. Two computers only talk directly when both match: the same VLAN *and* the same subnet; what fails when only one matches is in [[vlan-tagging-and-switch-ports_en#3. Direct traffic needs the same VLAN and the same subnet|IV-G-03 VLAN Tagging, section 3]].
+Networks are often designed with **one VLAN per IP subnet**, but they're different things, and nothing forces them to match one-to-one. Two computers only talk directly when both match: the same VLAN *and* the same subnet; what fails when only one matches is in [[vlan-tagging-and-switch-ports_en#3. Direct traffic needs the same VLAN and the same subnet|IV-E-02 VLAN Tagging, section 3]].
 
 ## 3. Routing between VLANs: L3 switches and SVIs
 
@@ -58,7 +60,7 @@ flowchart LR
 
 ## 5. VLANs are not access control
 
-Separate VLANs keep local traffic apart, but creating them doesn't make any rule about which computers may talk once an L3 switch routes between them. That's the firewall's job; see [[firewalls-and-dmz_en#5. Subnets and VLANs do not isolate by themselves|IV-H-01 Firewalls, section 5]].
+Separate VLANs keep local traffic apart, but creating them doesn't make any rule about which computers may talk once an L3 switch routes between them. That's the firewall's job; see [[firewalls-and-dmz_en#5. Subnets and VLANs do not isolate by themselves|IV-F-01 Firewalls, section 5]].
 
 ## 6. Common misconceptions
 

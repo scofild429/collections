@@ -1,11 +1,13 @@
 ---
-title: "IV-D-02 NAT and PAT"
+title: "IV-H-02 NAT and PAT"
 permalink: network/nat_and_pat_en
 ---
 
-[[nat-and-pat_zh|IV-D-02 中文版]] · [[networking/internet-access/index|IV-D Internet access]] · [[network-overview_en|IV-A-01 Networking Overview]]
+[[nat-and-pat_zh|IV-H-02 中文版]] · [[networking/internet-access/index|IV-H Internet access]] · [[network-overview_en|IV-A-01 Networking Overview]]
 
-Your home devices have private addresses that the Internet can't route to. So your router swaps them for its own public address on the way out, and swaps back on the way in. This is **NAT**. It's like an office with one public phone number: the receptionist knows which desk each call belongs to. This page explains how private IPv4 devices reach the Internet through NAT and PAT, how replies find their way back to the right device, why connections coming in from outside need extra setup, and what CGNAT is. Private addresses are defined in [[ipv4-addresses_en#3. Private addresses|IV-B-01 IPv4 Addresses, section 3]]; why NAT is not a firewall is in [[firewalls-and-dmz_en#3. NAT is not access control|IV-H-01 Firewalls, section 3]]; what happens to the packet after it leaves your network is in [[internet-routing-isps-as-and-bgp_en|IV-D-03 Internet Routing]].
+Your home devices have private addresses that the Internet can't route to. So your router swaps them for its own public address on the way out, and swaps back on the way in. This is **NAT**. It's like an office with one public phone number: the receptionist knows which desk each call belongs to.
+
+This page explains how private IPv4 devices reach the Internet through NAT and PAT, how replies find their way back to the right device, why connections coming in from outside need extra setup, and what CGNAT is. Private addresses are defined in [[ipv4-addresses_en#3. Private addresses|IV-B-01 IPv4 Addresses, section 3]]; why NAT is not a firewall is in [[firewalls-and-dmz_en#3. NAT is not access control|IV-F-01 Firewalls, section 3]]; what happens to the packet after it leaves your network is in [[internet-routing-isps-as-and-bgp_en|IV-H-03 Internet Routing]].
 
 Examples use the computer `192.168.1.100`, the home router's public address `203.0.113.27` and the server `198.51.100.80` (the last two are documentation addresses).
 
@@ -70,7 +72,7 @@ The reply has to come back through the router that holds this table. The path ac
 
 ## 5. Inbound connections and port forwarding
 
-When a machine outside starts a new connection, there's no entry in the table yet, so the router doesn't know which device it's for. It usually needs **port forwarding** (a fixed rule like "anything on port 443 goes to this machine") plus firewall rules that allow the traffic; see [[firewalls-and-dmz_en#3. NAT is not access control|IV-H-01 Firewalls, section 3]].
+When a machine outside starts a new connection, there's no entry in the table yet, so the router doesn't know which device it's for. It usually needs **port forwarding** (a fixed rule like "anything on port 443 goes to this machine") plus firewall rules that allow the traffic; see [[firewalls-and-dmz_en#3. NAT is not access control|IV-F-01 Firewalls, section 3]].
 
 ## 6. CGNAT: NAT at the provider
 

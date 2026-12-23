@@ -1,12 +1,14 @@
 ---
-title: "IV-C-04 以太网交换"
+title: "IV-C-03 以太网交换"
 unlisted: true
 permalink: network/ethernet_switching_and_mac_tables_zh
 ---
 
-[[ethernet-switching-and-mac-tables_en|IV-C-04 English]] · [[networking/packet-delivery/index|IV-C 数据包转发]] · [[network-overview_zh|IV-A-01 网络总览]]
+[[ethernet-switching-and-mac-tables_en|IV-C-03 English]] · [[networking/packet-delivery/index|IV-C 数据包转发]] · [[network-overview_zh|IV-A-01 网络总览]]
 
-**交换机**（switch）就是那个有许多插口、把本地网络里的设备连在一起的盒子。普通的 Ethernet 交换机工作在第 2 层（本地网络这一层），按硬件（MAC）地址转发数据。这一篇讲交换机怎样学会哪个设备在哪个插口（**端口**，port）后面、它怎样转发或复制（**泛洪**，flood）帧，以及它和路由器有什么不同。VLAN 怎样划分交换机见 [[vlans-and-inter-vlan-routing_zh|IV-G-01 VLAN 与 VLAN 间路由]]；主机怎样得到要写进帧里的 MAC 见 [[arp-and-neighbor-table_zh|IV-C-03 ARP 与邻居表]]。
+**交换机**（switch）就是那个有许多插口、把本地网络里的设备连在一起的盒子。普通的 Ethernet 交换机工作在第 2 层（本地网络这一层），按硬件（MAC）地址转发数据。
+
+这一篇讲交换机怎样学会哪个设备在哪个插口（**端口**，port）后面、它怎样转发或复制（**泛洪**，flood）帧，以及它和路由器有什么不同。VLAN 怎样划分交换机见 [[vlans-and-inter-vlan-routing_zh|IV-E-01 VLAN 与 VLAN 间路由]]；主机怎样得到要写进帧里的 MAC 见 [[arp-and-neighbor-table_zh|IV-C-02 ARP 与邻居表]]。
 
 ## 1. 学习：源 MAC 对应端口
 
@@ -17,7 +19,7 @@ VLAN 10，MAC 02:00:00:00:00:10 → Port 1
 VLAN 10，MAC 02:00:00:00:00:20 → Port 5
 ```
 
-帧属于哪个 VLAN，由它进来的端口决定；在承载多个 VLAN 的链路（**trunk**）上，则由它的 802.1Q 标签（tag）决定，见[[vlan-tagging-and-switch-ports_zh#2. 交换机如何在 VLAN 内转发|IV-G-03 VLAN 标签第 2 节]]。
+帧属于哪个 VLAN，由它进来的端口决定；在承载多个 VLAN 的链路（**trunk**）上，则由它的 802.1Q 标签（tag）决定，见[[vlan-tagging-and-switch-ports_zh#2. 交换机如何在 VLAN 内转发|IV-E-02 VLAN 标签第 2 节]]。
 
 ## 2. 按目的 MAC 转发
 
@@ -43,9 +45,9 @@ flowchart LR
 
 ## 4. MAC 表与 ARP 表
 
-MAC 表不是靠对每个 IP 地址跑一遍 ARP 建起来的。ARP 表在电脑和路由器上，把 IP 对上 MAC；MAC 表在交换机上，把 VLAN + MAC 对上端口。它们解决的是不同的问题。发一个包要用到的三张表对比见[[packet-delivery_zh#1. 三个问题，三张表|IV-C-05 数据包交付第 1 节]]。
+MAC 表不是靠对每个 IP 地址跑一遍 ARP 建起来的。ARP 表在电脑和路由器上，把 IP 对上 MAC；MAC 表在交换机上，把 VLAN + MAC 对上端口。它们解决的是不同的问题。发一个包要用到的三张表对比见[[packet-delivery_zh#1. 三个问题，三张表|IV-C-04 数据包交付第 1 节]]。
 
-经过普通交换机时，发送方和目的 MAC 都不会变；路由器才会改它们（见[[ip-forwarding-hop-by-hop_zh#2. 每经过一个路由器，什么会变化|IV-C-06 IP 逐跳转发第 2 节]]）。
+经过普通交换机时，发送方和目的 MAC 都不会变；路由器才会改它们（见[[ip-forwarding-hop-by-hop_zh#2. 每经过一个路由器，什么会变化|IV-C-05 IP 逐跳转发第 2 节]]）。
 
 ## 5. 交换机与路由器
 

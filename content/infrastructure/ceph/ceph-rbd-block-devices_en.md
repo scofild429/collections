@@ -5,7 +5,9 @@ permalink: ceph/ceph_rbd_block_devices_en
 
 [[ceph-rbd-block-devices_zh|III-E-12 中文版]] · [[infrastructure/ceph/index|III-E Ceph]] · [[ceph-overview_en|III-E-01 Ceph Overview]]
 
-**RBD** (RADOS Block Device) turns a Ceph pool into virtual disks, called **images**. To the machine using it, an image looks like an ordinary hard disk. Under the hood it's made of 4 MiB objects, and it only takes up space as data is written (**thin provisioning**). You can take instant **snapshots** (frozen copies of a moment) and **clones** that share data with their parent until they change it (**copy-on-write**). Only the monitors (MON) and the storage daemons (OSD) are involved, plus rbd-mirror for disaster recovery. Machines use images through the kernel driver krbd, librbd (used by QEMU virtual machines), rbd-nbd or the Ceph CSI driver for Kubernetes. This page covers images, snapshots and clones, attaching an image to a Linux machine, backups and copying to a second cluster (mirroring). It follows sections 11 and 12 of the *Ceph administration* sheet.
+**RBD** (RADOS Block Device) turns a Ceph pool into virtual disks, called **images**. To the machine using it, an image looks like an ordinary hard disk. Under the hood it's made of 4 MiB objects, and it only takes up space as data is written (**thin provisioning**). You can take instant **snapshots** (frozen copies of a moment) and **clones** that share data with their parent until they change it (**copy-on-write**). Only the monitors (MON) and the storage daemons (OSD) are involved, plus rbd-mirror for disaster recovery. Machines use images through the kernel driver krbd, librbd (used by QEMU virtual machines), rbd-nbd or the Ceph CSI driver for Kubernetes.
+
+This page covers images, snapshots and clones, attaching an image to a Linux machine, backups and copying to a second cluster (mirroring). It follows sections 11 and 12 of the *Ceph administration* sheet.
 
 ![III-E-15 Ceph administration sheet, sections 11 and 12: RBD](ceph_commands.svg)
 

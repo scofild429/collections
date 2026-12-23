@@ -5,7 +5,9 @@ permalink: ai/ai_engineering/langchain_agent_middleware_en
 
 [[langchain-agent-middleware_zh|I-F-02 中文版]] · [[artificial-intelligence/ai-agents/index|I-F AI agents]] · [[ai-engineering-overview_en|I-C-01 AI Engineering Overview]]
 
-**Middleware** is code that sits between a LangChain agent and the things it calls, a bit like a security guard and a receptionist at a front desk. It decides what happens around each call to the model or a tool: which tools a user may use, how failures are retried or reported, and what gets written to the log. This page covers the kinds of hooks, the two ways to write middleware, the order in which the layers run, and a customer-support example with seven layers. Agents, tools and state are covered in [[langchain-agents-tools-and-state_en|I-F-01 LangChain Agents, Tools and State]].
+**Middleware** is code that sits between a LangChain agent and the things it calls, a bit like a security guard and a receptionist at a front desk. It decides what happens around each call to the model or a tool: which tools a user may use, how failures are retried or reported, and what gets written to the log.
+
+This page covers the kinds of hooks, the two ways to write middleware, the order in which the layers run, and a customer-support example with seven layers. Agents, tools and state are covered in [[langchain-agents-tools-and-state_en|I-F-01 LangChain Agents, Tools and State]].
 
 The example scripts aren't included in these notes. What follows describes them as they were written down at the time; I didn't run them again.
 

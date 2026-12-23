@@ -6,7 +6,9 @@ permalink: infra/ssh_freeipa_and_kubernetes/freeipa_users_groups_and_policy_zh
 
 [[freeipa-users-groups-and-policy_en|VI-E-06 English]] · [[security/freeipa/index|VI-E FreeIPA]] · [[identity-and-pki-overview_zh|VI-A-01 身份与 PKI 总览]]
 
-这一篇讲怎样管理 IdM 里的账号（用户、组、机器），以及决定它们能做什么的规则：密码规则、每个人能登录哪些机器（基于主机的访问控制，**HBAC**）、sudo 规则、分派管理权限、双因素登录、ID 视图和 ID 范围。这里的一切都存在 LDAP 里，并复制到每台服务器；加入域的机器通过 SSSD 拿到它们（[[freeipa-client-enrollment_zh|VI-E-05 客户端注册]]）。例子先用 `kinit alice-adm` 拿到票据，再运行 `ipa` 命令；网页界面也能做同样的事。
+这一篇讲怎样管理 IdM 里的账号（用户、组、机器），以及决定它们能做什么的规则：密码规则、每个人能登录哪些机器（基于主机的访问控制，**HBAC**）、sudo 规则、分派管理权限、双因素登录、ID 视图和 ID 范围。
+
+这里的一切都存在 LDAP 里，并复制到每台服务器；加入域的机器通过 SSSD 拿到它们（[[freeipa-client-enrollment_zh|VI-E-05 客户端注册]]）。例子先用 `kinit alice-adm` 拿到票据，再运行 `ipa` 命令；网页界面也能做同样的事。
 
 > [!tip] 一个选项的多个值
 > `ipa` 不按逗号拆分：`--users=alice,bob` 指的是一个叫“alice,bob”的用户。把选项重复写（`--users=alice --users=bob`），或者用 bash 的花括号（`--users={alice,bob}`）。

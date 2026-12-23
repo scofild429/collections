@@ -6,7 +6,11 @@ permalink: ceph/ceph_data_placement_zh
 
 [[ceph-data-placement_en|III-E-05 English]] · [[infrastructure/ceph/index|III-E Ceph]] · [[ceph-overview_zh|III-E-01 Ceph 总览]]
 
-不管你在 Ceph 里存的是文件、虚拟磁盘还是 S3 对象，它们都会被切成叫 **RADOS 对象** 的小块。每个对象都经过同一条链到达磁盘：**对象 → 池 → 归置组 → CRUSH → OSD → BlueStore → 磁盘**。**池**（pool）定规矩（存几份副本之类）。**归置组**（placement group，PG）是 Ceph 当作一个单位来管理的一捆对象。**CRUSH** 是决定一个 PG 放在哪些磁盘上的公式。**OSD** 是照看一块磁盘的程序。这一篇一步一步讲清楚。这一篇对应 *Ceph at a glance* 海报的面板 ①、③、⑧，以及 *Ceph administration* 速查表的“Data path”条带。
+不管你在 Ceph 里存的是文件、虚拟磁盘还是 S3 对象，它们都会被切成叫 **RADOS 对象** 的小块。每个对象都经过同一条链到达磁盘：**对象 → 池 → 归置组 → CRUSH → OSD → BlueStore → 磁盘**。
+
+**池**（pool）定规矩（存几份副本之类）。**归置组**（placement group，PG）是 Ceph 当作一个单位来管理的一捆对象。**CRUSH** 是决定一个 PG 放在哪些磁盘上的公式。**OSD** 是照看一块磁盘的程序。
+
+这一篇一步一步讲清楚。这一篇对应 *Ceph at a glance* 海报的面板 ①、③、⑧，以及 *Ceph administration* 速查表的“Data path”条带。
 
 ![III-E-02 Ceph at a glance（英文）：面板 ① 数据路径与面板 ③ 副本与纠删码](ceph_structure.svg)
 
@@ -40,7 +44,7 @@ flowchart TD
 - **`pg_num`**：PG 数量，由 PG 自动伸缩器调整；
 - 一个**应用**标签：`rbd`、`cephfs` 或 `rgw`。
 
-所有池共用全部 OSD；池并不把硬件分开。*Ceph Overview* 海报（第 04 节）在同样的六个 OSD 上并排画了四个示例池：`rgw.buckets.data`（RGW 数据池）、`rbd`（RBD 池）、`cephfs_metadata`（只能是副本池）和 `cephfs_data`，每个池都有自己的 PG（池 1 中的 PG 1.0、1.1 …，池 2 中的 PG 2.0 …，以此类推）、自己的 PG 数量、策略和 CRUSH 规则。创建和调整池的命令见 [[ceph-osd-pool-and-pg-administration_zh#2. 池、纠删码与配额|III-E-18 池相关命令]]。
+所有池共用全部 OSD；池并不把硬件分开。*Ceph Overview* 海报（第 04 节）在同样的六个 OSD 上并排画了四个示例池：`rgw.buckets.data`（RGW 数据池）、`rbd`（RBD 池）、`cephfs_metadata`（只能是副本池）和 `cephfs_data`。每个池都有自己的 PG（池 1 中的 PG 1.0、1.1 …，池 2 中的 PG 2.0 …，以此类推）、自己的 PG 数量、策略和 CRUSH 规则。创建和调整池的命令见 [[ceph-osd-pool-and-pg-administration_zh#2. 池、纠删码与配额|III-E-18 池相关命令]]。
 
 ## 4. 归置组
 

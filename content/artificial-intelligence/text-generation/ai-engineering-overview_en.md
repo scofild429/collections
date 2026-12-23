@@ -5,7 +5,9 @@ permalink: ai/ai_engineering/ai_engineering_overview_en
 
 [[ai-engineering-overview_zh|I-C-01 中文版]] · [[artificial-intelligence/text-generation/index|I-C Text generation]] · [[artificial-intelligence/index|I Artificial intelligence]]
 
-These notes are about building apps on top of **language models**, the AI systems behind chatbots such as ChatGPT. They cover writing good instructions (prompts), finding text by meaning (embeddings and vector search), the databases that store such data, and **agents**: programs where the model decides which tools to use, keeps track of what it has done and follows rules you set. This page shows how the topics fit together, the three kinds of "memory" they use, the order to read them in and the software versions of the examples. How the models themselves are trained is in [[artificial-intelligence/llm-training/index|I-B LLM Training]].
+These notes are about building apps on top of **language models**, the AI systems behind chatbots such as ChatGPT. They cover writing good instructions (prompts), finding text by meaning (embeddings and vector search), the databases that store such data, and **agents**: programs where the model decides which tools to use, keeps track of what it has done and follows rules you set.
+
+This page shows how the topics fit together, the three kinds of "memory" they use, the order to read them in and the software versions of the examples. How the models themselves are trained is in [[artificial-intelligence/llm-training/index|I-B LLM Training]].
 
 ## 1. How the topics connect
 
@@ -42,7 +44,7 @@ The **embedding notes** explain how to find the information that's relevant to a
 ## 3. Reading order
 
 1. [[prompting-and-generation-controls_en|I-C-02 Language Models, Prompting and Generation Controls]]: the basics of using a model.
-2. [[embeddings-and-semantic-similarity_en|I-D-01 Embeddings and Semantic Similarity]], then [[vector-search-and-vector-databases_en|I-D-02 Vector Search and Vector Databases]] and [[embeddings-in-sqlite_en|I-D-04 Storing Embeddings in SQLite]].
+2. [[embeddings-and-semantic-similarity_en|I-D-01 Embeddings and Semantic Similarity]], then [[vector-search-and-vector-databases_en|I-D-02 Vector Search and Vector Databases]], [[hybrid-search-bm25-and-rrf_en|I-D-03 Hybrid Search]] (keyword and vector results merged) and [[embeddings-in-sqlite_en|I-D-04 Storing Embeddings in SQLite]].
 3. [[milvus-labs_en|I-E-01 Milvus Labs]] and [[qdrant-distributed-labs_en|I-E-02 Qdrant Distributed Labs]], if you want to run a vector database yourself. Milvus on Kubernetes is in [[k8s-milvus-on-kind-with-helm_en|I-E-03 Milvus on a Local kind Cluster with Helm]].
 4. [[langchain-agents-tools-and-state_en|I-F-01 LangChain Agents, Tools and State]]: tools, custom state and checkpointing.
 5. [[langchain-agent-middleware_en|I-F-02 LangChain Agent Middleware]], ending with the combined customer-support example.

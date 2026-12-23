@@ -5,7 +5,9 @@ permalink: infra/rdma_and_roce/data_center_fabric_en
 
 [[data-center-fabric_zh|IV-K-02 中文版]] · [[networking/ethernet-fabrics/index|IV-K Ethernet fabrics]] · [[rdma-roce-overview_en|IV-L-01 RDMA and RoCE Overview]]
 
-This page zooms out from one switch to the whole network of a big computing cluster. It covers how AI and supercomputing (HPC) clusters wire many servers together in a **leaf-spine fabric**, how **ECMP** spreads traffic over the many paths, and where traffic jams (**congestion**) come from: too little uplink capacity (oversubscription), overloaded single paths (hotspots) and many senders hitting one receiver (incast). How a single switch queues packets is in [[ethernet-switch-internals_en|IV-K-01 Inside an Ethernet Switch]]; how the network reacts to congestion is in [[roce-congestion-control_en|IV-L-05 RoCE Congestion Control]]. How the rest of a site network is planned, with addresses, VLANs, gateways and firewalls, is in [[site-network-design_en|IV-E-01 Site Network Design]].
+This page zooms out from one switch to the whole network of a big computing cluster. It covers how AI and supercomputing (HPC) clusters wire many servers together in a **leaf-spine fabric**, how **ECMP** spreads traffic over the many paths, and where traffic jams (**congestion**) come from: too little uplink capacity (oversubscription), overloaded single paths (hotspots) and many senders hitting one receiver (incast).
+
+How a single switch queues packets is in [[ethernet-switch-internals_en|IV-K-01 Inside an Ethernet Switch]]; how the network reacts to congestion is in [[roce-congestion-control_en|IV-L-05 RoCE Congestion Control]]. How the rest of a site network is planned, with addresses, VLANs, gateways and firewalls, is in [[site-network-design_en|IV-G-01 Site Network Design]].
 
 ## 1. North-south and east-west traffic
 

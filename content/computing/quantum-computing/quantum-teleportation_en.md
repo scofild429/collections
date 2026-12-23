@@ -5,7 +5,11 @@ permalink: notes/quantum_computation/quantum_teleportation_en
 
 [[quantum-teleportation_zh|II-B-05 中文版]] · [[computing/quantum-computing/index|II-B Quantum computing]] · [[quantum-computation-overview_en|II-B-01 Quantum Computation]]
 
-Alice has a qubit in a state she doesn't know, and she wants Bob to end up with that exact state. She can't just look at it, because measuring would destroy it. **Quantum teleportation** solves this. Alice and Bob share one entangled pair (a Bell pair) in advance, and Alice sends Bob two ordinary bits, for example by phone. Nothing travels faster than light, and no matter moves; only the state moves. The steps use the Bell states and CNOT from [[quantum-two-qubit-gates-and-entanglement_en|II-B-04 Two-Qubit Gates and Entanglement]] and the Pauli fixes from [[quantum-single-qubit-gates-and-measurement_en#1. Pauli gates|II-B-03 Single-Qubit Gates §1]].
+Alice has a qubit in a state she doesn't know, and she wants Bob to end up with that exact state. She can't just look at it, because measuring would destroy it.
+
+**Quantum teleportation** solves this. Alice and Bob share one entangled pair (a Bell pair) in advance, and Alice sends Bob two ordinary bits, for example by phone. Nothing travels faster than light, and no matter moves; only the state moves.
+
+The steps use the Bell states and CNOT from [[quantum-two-qubit-gates-and-entanglement_en|II-B-04 Two-Qubit Gates and Entanglement]] and the Pauli fixes from [[quantum-single-qubit-gates-and-measurement_en#1. Pauli gates|II-B-03 Single-Qubit Gates §1]].
 
 ```mermaid
 sequenceDiagram

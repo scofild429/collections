@@ -5,7 +5,9 @@ permalink: ai/ai_engineering/embeddings_and_semantic_similarity_en
 
 [[embeddings-and-semantic-similarity_zh|I-D-01 中文版]] · [[artificial-intelligence/semantic-search/index|I-D Semantic search]] · [[ai-engineering-overview_en|I-C-01 AI Engineering Overview]]
 
-How can a computer tell that "It's sunny outside" and "The weather is lovely" mean nearly the same thing, even though they share no words? An **embedding model** turns each text into a list of numbers, a **vector**, so that texts with similar meanings get similar vectors. You can picture each vector as a point on a map of meanings: related texts sit close together. This page walks through a small example on your own computer with Sentence Transformers, explains cosine similarity (the usual way to compare vectors) and lists the embedding models these notes use. Searching through many vectors is covered in [[vector-search-and-vector-databases_en|I-D-02 Vector Search and Vector Databases]], and storing them in a database in [[embeddings-in-sqlite_en|I-D-04 Storing Embeddings in SQLite]].
+How can a computer tell that "It's sunny outside" and "The weather is lovely" mean nearly the same thing, even though they share no words? An **embedding model** turns each text into a list of numbers, a **vector**, so that texts with similar meanings get similar vectors. You can picture each vector as a point on a map of meanings: related texts sit close together.
+
+This page walks through a small example on your own computer with Sentence Transformers, explains cosine similarity (the usual way to compare vectors) and lists the embedding models these notes use. Searching through many vectors is covered in [[vector-search-and-vector-databases_en|I-D-02 Vector Search and Vector Databases]], and storing them in a database in [[embeddings-in-sqlite_en|I-D-04 Storing Embeddings in SQLite]].
 
 ## 1. Text becomes a numeric representation
 

@@ -5,7 +5,9 @@ permalink: notes/kubernetes_and_docker/k8s_milvus_on_kind_with_helm_en
 
 [[k8s-milvus-on-kind-with-helm_zh|I-E-03 中文版]] · [[artificial-intelligence/vector-databases/index|I-E Vector databases]] · [[kubernetes-and-docker-overview_en|III-C-01 Kubernetes and Docker Overview]]
 
-This page is a complete walk-through. **kind** ("Kubernetes in Docker") runs a small Kubernetes cluster on one machine by pretending each Docker container is a separate computer. You'll create such a cluster with several "nodes", then install the Milvus vector database into it with **Helm**, Kubernetes' package installer. You'll pin an exact package version and read its settings before installing. Helm itself (charts, releases, values) is explained in [[helm-overview_en|III-D-01 the Helm notes]]. The storage claims (PVCs) the package creates are covered in [[k8s-volumes-and-persistent-storage_en|III-C-13 Volumes and Persistent Storage]]. Python examples that use the installed server are in [[milvus-labs_en|I-E-01 Milvus Labs]].
+This page is a complete walk-through. **kind** ("Kubernetes in Docker") runs a small Kubernetes cluster on one machine by pretending each Docker container is a separate computer. You'll create such a cluster with several "nodes", then install the Milvus vector database into it with **Helm**, Kubernetes' package installer. You'll pin an exact package version and read its settings before installing.
+
+Helm itself (charts, releases, values) is explained in [[helm-overview_en|III-D-01 the Helm notes]]. The storage claims (PVCs) the package creates are covered in [[k8s-volumes-and-persistent-storage_en|III-C-13 Volumes and Persistent Storage]]. Python examples that use the installed server are in [[milvus-labs_en|I-E-01 Milvus Labs]].
 
 ```mermaid
 flowchart LR
@@ -76,7 +78,7 @@ kind create cluster --config cluster.yaml
 
 ## 2. Inspect and pin the Helm chart
 
-What Milvus depends on, and which settings its chart accepts, change from one chart version to the next. An earlier version of this lab installed whatever chart version was newest, with these settings changed: `cluster.enabled=true`, `etcd.replicaCount=3`, `pulsar.enabled=false`, `pulsarv3.enabled=false`, `kafka.enabled=true`, `kafka.replicaCount=3` and `minio.mode=distributed`, which turned Kafka on and both kinds of Pulsar off. Don't copy these settings to another version without checking. Today's documentation uses Woodpecker as the default **message queue** (the service Milvus parts use to pass messages), and Milvus doesn't always need Kafka. Follow the [Milvus Helm installation guide](https://milvus.io/docs/install_cluster-helm.md) for the selected release.
+What Milvus depends on, and which settings its chart accepts, change from one chart version to the next. So pick one version, read its settings and stay on it. Follow the [Milvus Helm installation guide](https://milvus.io/docs/install_cluster-helm.md) for the selected release.
 
 ```bash
 helm repo add milvus https://zilliztech.github.io/milvus-helm/
@@ -88,7 +90,9 @@ helm search repo milvus/milvus --versions
 helm show values milvus/milvus --version "$CHART_VERSION" > milvus-values.yaml
 ```
 
-Read through `milvus-values.yaml` before installing. Look at cluster mode, how much CPU and memory it asks for, whether data is kept on disk, how many etcd copies run, the object storage and the message queue. If you pick Kafka, check the exact settings your chart version uses and the Milvus settings for that queue. Newer charts may silently ignore an old `kafka.replicaCount` setting.
+Read through `milvus-values.yaml` before installing. Look at cluster mode, how much CPU and memory it asks for, whether data is kept on disk, how many etcd copies run, the object storage and the message queue. The **message queue** is the service Milvus parts use to pass messages. Today's documentation uses Woodpecker by default, so Milvus doesn't always need Kafka. If you do pick Kafka, check the exact settings your chart version uses and the Milvus settings for that queue. Newer charts may silently ignore an old `kafka.replicaCount` setting.
+
+An earlier version of this lab turned Kafka on and both kinds of Pulsar off, with these settings: `cluster.enabled=true`, `etcd.replicaCount=3`, `pulsar.enabled=false`, `pulsarv3.enabled=false`, `kafka.enabled=true`, `kafka.replicaCount=3` and `minio.mode=distributed`. Don't copy them to another chart version without checking.
 
 ## 3. Render and install
 

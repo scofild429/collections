@@ -5,7 +5,9 @@ permalink: ai/reinforcement_learning/rl_dynamic_programming_en
 
 [[rl-dynamic-programming_zh|I-A-02 中文版]] · [[artificial-intelligence/reinforcement-learning/index|I-A Reinforcement learning]]
 
-If you know exactly how the world works, meaning the chances of every next state and reward (the **model**), you don't need trial and error. You can solve the Bellman equations by going over all the states again and again (**sweeps**), improving the estimates each time. This is called **dynamic programming**. This page explains why the repeated sweeps settle on the right answer, then covers value iteration, policy iteration and the cut-down version in between. The equations are defined in [[rl-mdp-and-bellman-equations_en|I-A-01 Markov Decision Processes and Bellman Equations]]. Methods that learn without a model are in [[rl-monte-carlo-and-temporal-difference_en|I-A-03 Monte Carlo and Temporal-Difference Learning]].
+If you know exactly how the world works, meaning the chances of every next state and reward (the **model**), you don't need trial and error. You can solve the Bellman equations by going over all the states again and again (**sweeps**), improving the estimates each time. This is called **dynamic programming**.
+
+This page explains why the repeated sweeps settle on the right answer, then covers value iteration, policy iteration and the cut-down version in between. The equations are defined in [[rl-mdp-and-bellman-equations_en|I-A-01 Markov Decision Processes and Bellman Equations]]. Methods that learn without a model are in [[rl-monte-carlo-and-temporal-difference_en|I-A-03 Monte Carlo and Temporal-Difference Learning]].
 
 ## 1. Why the iterations converge
 

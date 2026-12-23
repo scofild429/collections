@@ -5,7 +5,9 @@ permalink: ai/llm_training/llm_rl_fine_tuning_with_ppo_en
 
 [[llm-rl-fine-tuning-with-ppo_zh|I-B-08 中文版]] · [[artificial-intelligence/llm-training/index|I-B LLM training]] · [[llm-training-overview_en|I-B-01 LLM Training Overview]]
 
-**Reinforcement learning** (RL) teaches by trial and reward: try something, get a score, do more of what scored well. It can be used to improve a language model. Each token the model writes counts as one **action**, and the finished answer gets a score (a **reward**). This page sets up that way of looking at it, then covers how to estimate which tokens helped (advantages and GAE), what the score-predicting critic learns from, how the methods developed from the basic policy gradient through TRPO to **PPO** (Proximal Policy Optimization), one full round of PPO and PyTorch code for its loss. General RL background is in [[rl-policy-gradient-and-actor-critic_en|I-A-04 Policy Gradient and Actor-Critic]]. [[llm-grpo_en|I-B-09 GRPO]] drops the critic, and [[llm-dpo_en|I-B-10 DPO]] learns from preference pairs without RL.
+**Reinforcement learning** (RL) teaches by trial and reward: try something, get a score, do more of what scored well. It can be used to improve a language model. Each token the model writes counts as one **action**, and the finished answer gets a score (a **reward**).
+
+This page sets up that way of looking at it. Then it covers how to estimate which tokens helped (advantages and GAE) and what the score-predicting critic learns from. It follows the methods from the basic policy gradient through TRPO to **PPO** (Proximal Policy Optimization), and ends with one full round of PPO and PyTorch code for its loss. General RL background is in [[rl-policy-gradient-and-actor-critic_en|I-A-04 Policy Gradient and Actor-Critic]]. [[llm-grpo_en|I-B-09 GRPO]] drops the critic, and [[llm-dpo_en|I-B-10 DPO]] learns from preference pairs without RL.
 
 ## 1. Tokens as actions
 
@@ -24,7 +26,11 @@ J(\theta)=\mathbb E_{\tau\sim\pi_\theta}[R(\tau)],\qquad
 \nabla_\theta\log P_\theta(\tau)=\sum_{t=0}^{T-1}\nabla_\theta\log\pi_\theta(a_t\mid s_t).
 $$
 
-$J(\theta)$ is the average reward, the thing to make as large as possible. Here $T$ is the number of actions in this trajectory, not the number of possible actions. The terms that don't depend on $\theta$ drop out when you take the log and the gradient, which is why only the policy's own probabilities remain. So $\nabla_\theta\mathbb E[R(\tau)]=\mathbb E[R(\tau)\nabla_\theta\log P_\theta(\tau)]$, as long as the reward itself doesn't depend on $\theta$; [[rl-policy-gradient-and-actor-critic_en#3.1 From the objective to the estimator|I-A-04 the derivation]] shows each step. If part of the reward does depend directly on $\theta$, its derivative has to be handled separately. For language model answers, which always end, the discount $\gamma=1$ (no discounting) is common, but not a rule.
+$J(\theta)$ is the average reward, the thing to make as large as possible. Here $T$ is the number of actions in this trajectory, not the number of possible actions.
+
+The terms that don't depend on $\theta$ drop out when you take the log and the gradient, which is why only the policy's own probabilities remain. So $\nabla_\theta\mathbb E[R(\tau)]=\mathbb E[R(\tau)\nabla_\theta\log P_\theta(\tau)]$, as long as the reward itself doesn't depend on $\theta$; [[rl-policy-gradient-and-actor-critic_en#3.1 From the objective to the estimator|I-A-04 the derivation]] shows each step.
+
+If part of the reward does depend directly on $\theta$, its derivative has to be handled separately. For language model answers, which always end, the discount $\gamma=1$ (no discounting) is common, but not a rule.
 
 ## 2. Advantage estimates and GAE
 

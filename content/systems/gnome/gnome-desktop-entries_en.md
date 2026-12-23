@@ -5,7 +5,9 @@ permalink: notes/linux_handbook/gnome_desktop_entries_en
 
 [[gnome-desktop-entries_zh|VII-F-03 中文版]] · [[systems/gnome/index|VII-F GNOME desktop]] · [[linux-handbook-overview_en|VII-A-01 Linux Handbook]]
 
-On Linux, each app in the menu comes from a small text file ending in `.desktop`. It tells the desktop the app's name, its icon and how to start it. Where you put the file decides whether the app shows up in the menu or starts by itself when you log in. This page covers those folders, two examples, the rules for the `Exec` line, and how to change a launcher that came with a package. For a real case where that's needed (adding a Wayland setting), see [[gnome-wayland-app-fixes_en#4. Make the flag permanent|VII-F-04 Wayland App Fixes §4]].
+On Linux, each app in the menu comes from a small text file ending in `.desktop`. It tells the desktop the app's name, its icon and how to start it. Where you put the file decides whether the app shows up in the menu or starts by itself when you log in.
+
+This page covers those folders, two examples, the rules for the `Exec` line, and how to change a launcher that came with a package. For a real case where that's needed (adding a Wayland setting), see [[gnome-wayland-app-fixes_en#4. Make the flag permanent|VII-F-04 Wayland App Fixes §4]].
 
 ## 1. Where a desktop file goes
 

@@ -35,4 +35,4 @@ Ubuntu 已经不再提供 **KMPlayer**，请改用 mpv 或 VLC。
 | **OBS Studio**（`obs-studio`） | ✅ 通过 PipeWire | 需要更高级的功能时用它 |
 | **SimpleScreenRecorder**（`simplescreenrecorder`） | ❌ 只支持 X11 | 无法录制运行在 Wayland 上的 GNOME 桌面 |
 
-**（个人）** 在较老的显示系统 X11 下，我用过 `alias ssr='simplescreenrecorder'`，并把它的快捷键设成 `Ctrl+Shift+Alt+V`，用来开始和暂停。其他只适用于 X11 的技巧见 [[linux-legacy-x11-tips_zh|VII-F-05 旧版 X11 技巧]]。
+**（个人）** 在较老的显示系统 X11 下，我用过 `alias ssr='simplescreenrecorder'`，并把它的快捷键设成 `Ctrl+Shift+Alt+V`，用来开始和暂停。其他只适用于 X11 的技巧见 [[linux-legacy-x11-tips_zh|VII-F-06 旧版 X11 技巧]]。

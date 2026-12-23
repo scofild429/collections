@@ -6,7 +6,9 @@ permalink: infra/ansible/ansible_task_keywords_and_error_handling_zh
 
 [[ansible-task-keywords-and-error-handling_en|III-A-08 English]] · [[infrastructure/ansible/index|III-A Ansible]] · [[ansible-overview_zh|III-A-01 Ansible 总览]]
 
-一个任务除了说明要做 *什么*，还可以说明在哪些机器上、什么时候、怎样、以哪个用户的身份运行，以及怎样处理它的结果。这些额外的设置就是 **任务关键字**（task keyword），是[[ansible-playbook-anatomy_zh#3. 四部分模型|III-A-04 四部分模型]]的第 3 部分。这一篇按用途列出全部 42 个任务关键字（海报面板 I），并演示怎样用 `block`、`rescue` 和 `always` 处理失败（面板 J）。哪些关键字也能用在 play 和 block 上，见 [[ansible-playbook-anatomy_zh#2. 哪个关键字在哪一层有效|III-A-04 关键字层级]]。
+一个任务除了说明要做 *什么*，还可以说明在哪些机器上、什么时候、怎样、以哪个用户的身份运行，以及怎样处理它的结果。这些额外的设置就是 **任务关键字**（task keyword），是[[ansible-playbook-anatomy_zh#3. 四部分模型|III-A-04 四部分模型]]的第 3 部分。
+
+这一篇按用途列出全部 42 个任务关键字（海报面板 I），并演示怎样用 `block`、`rescue` 和 `always` 处理失败（面板 J）。哪些关键字也能用在 play 和 block 上，见 [[ansible-playbook-anatomy_zh#2. 哪个关键字在哪一层有效|III-A-04 关键字层级]]。
 
 ![III-A-07 海报面板 I 和 J：任务关键字与错误处理（英文）](ansible_summary_a3_page2.svg)
 

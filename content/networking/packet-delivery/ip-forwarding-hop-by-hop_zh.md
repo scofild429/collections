@@ -1,12 +1,14 @@
 ---
-title: "IV-C-06 IP 逐跳转发"
+title: "IV-C-05 IP 逐跳转发"
 unlisted: true
 permalink: network/ip_forwarding_hop_by_hop_zh
 ---
 
-[[ip-forwarding-hop-by-hop_en|IV-C-06 English]] · [[networking/packet-delivery/index|IV-C 数据包转发]] · [[network-overview_zh|IV-A-01 网络总览]]
+[[ip-forwarding-hop-by-hop_en|IV-C-05 English]] · [[networking/packet-delivery/index|IV-C 数据包转发]] · [[network-overview_zh|IV-A-01 网络总览]]
 
-**路由器**（router）把不同的网络连在一起，把包从一个网络传到下一个，就像邮件分拣中心把信一站站往下传。路由器工作在第 3 层（网络层，IP 地址所在的那一层）。这一篇讲路由器对每个包做什么、包上的标签（**头部**，header）在每一步（**跳**，hop）会改哪些部分、TTL 是干什么的，以及学习路由和真正转发包有什么不同。主机怎样把包交给第一台路由器，见 [[packet-delivery_zh|IV-C-05 数据包交付]]；互联网中网络之间的路由怎样学习，见 [[internet-routing-isps-as-and-bgp_zh|IV-D-03 互联网路由：ISP、AS 与 BGP]]。
+**路由器**（router）把不同的网络连在一起，把包从一个网络传到下一个，就像邮件分拣中心把信一站站往下传。路由器工作在第 3 层（网络层，IP 地址所在的那一层）。
+
+这一篇讲路由器对每个包做什么、包上的标签（**头部**，header）在每一步（**跳**，hop）会改哪些部分、TTL 是干什么的，以及学习路由和真正转发包有什么不同。主机怎样把包交给第一台路由器，见 [[packet-delivery_zh|IV-C-04 数据包交付]]；互联网中网络之间的路由怎样学习，见 [[internet-routing-isps-as-and-bgp_zh|IV-H-03 互联网路由：ISP、AS 与 BGP]]。
 
 ## 1. 路由器怎样处理一个包
 
@@ -34,7 +36,7 @@ Router A → Router B → Router C → 目标网络 → Server
 
 | 信息 | 普通的路由转发时 |
 |---|---|
-| 发送方 IP、目的 IP | 通常不变：它们标明通信的两端；NAT 这类功能可能改它们（[[nat-and-pat_zh\|IV-D-02 NAT 与 PAT]]） |
+| 发送方 IP、目的 IP | 通常不变：它们标明通信的两端；NAT 这类功能可能改它们（[[nat-and-pat_zh\|IV-H-02 NAT 与 PAT]]） |
 | TCP / UDP 端口 | 通常不变；PAT 这类功能可能改它们 |
 | Ethernet 发送方 / 目的 MAC | 包每经过一个路由器进入一条新的 Ethernet 链路，就重写一次（每到一个分拣中心换一个新信封） |
 | IPv4 TTL | 每个路由器减一；减到零，包就被扔掉，这样包不会永远绕圈子 |

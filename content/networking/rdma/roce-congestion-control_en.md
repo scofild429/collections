@@ -463,4 +463,4 @@ DCQCN  → lowers the sending rate, then recovers it
 PFC    → pauses one priority on the previous hop if all of this is too slow
 ```
 
-> **QoS puts RoCE traffic into its own queue; the buffer soaks up short bursts; ECN marks packets once the queue starts to grow; the receiver sends CNPs back to the sender; DCQCN slows the sender down or speeds it up again based on that feedback; and if congestion grows faster than DCQCN can react, PFC is the last emergency brake, pausing that priority. Together they keep RoCE fast, with short delays and almost no lost packets.**
+> **QoS puts RoCE traffic into its own queue, and the buffer soaks up short bursts. ECN marks packets once the queue starts to grow, and the receiver sends CNPs back to the sender. DCQCN slows the sender down or speeds it up again based on that feedback. If congestion grows faster than DCQCN can react, PFC is the last emergency brake, pausing that priority. Together they keep RoCE fast, with short delays and almost no lost packets.**

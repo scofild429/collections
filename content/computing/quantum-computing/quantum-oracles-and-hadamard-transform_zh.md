@@ -6,7 +6,9 @@ permalink: notes/quantum_computation/quantum_oracles_and_hadamard_transform_zh
 
 [[quantum-oracles-and-hadamard-transform_en|II-B-06 English]] · [[computing/quantum-computing/index|II-B 量子计算]] · [[quantum-computation-overview_zh|II-B-01 量子计算]]
 
-有些量子算法向一个隐藏的函数 $f$ 提问，借此弄清它的某个性质。这类算法叫 **查询算法**（query algorithm），由两部分搭成。**预言机**（oracle）是线路里的一个黑盒子，回答“$f(x)$ 是多少？”，其中 $f$ 接收一串比特，返回 0 或 1（一个 **布尔函数**）。**Hadamard 变换** 把一组量子比特（一个 **寄存器**）一下子变成所有可能输入的均匀混合，之后还能帮忙读出答案。这两部分在 [[quantum-deutsch-jozsa-algorithm_zh|II-B-07 Deutsch–Jozsa 算法]] 中一起使用。
+有些量子算法向一个隐藏的函数 $f$ 提问，借此弄清它的某个性质。这类算法叫 **查询算法**（query algorithm），由两部分搭成。
+
+**预言机**（oracle）是线路里的一个黑盒子，回答“$f(x)$ 是多少？”，其中 $f$ 接收一串比特，返回 0 或 1（一个 **布尔函数**）。**Hadamard 变换** 把一组量子比特（一个 **寄存器**）一下子变成所有可能输入的均匀混合，之后还能帮忙读出答案。这两部分在 [[quantum-deutsch-jozsa-algorithm_zh|II-B-07 Deutsch–Jozsa 算法]] 中一起使用。
 
 ## 1. 比特预言机与相位预言机
 

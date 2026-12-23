@@ -44,11 +44,26 @@ The meaning of each term is in the [[helm-overview_en#3. Terminology|III-D-01 te
 | Relationship | Compatibility rule |
 |---|---|
 | kubectl ↔ Kubernetes | Officially, kubectl may be **one minor version older or newer** than `kube-apiserver`. In clusters with several API servers on different versions, the range gets narrower. Best to use the same minor version. |
-| Helm ↔ Kubernetes | Helm works with the Kubernetes version it was built for **and the three before it** (`n-3`). It makes no promises about newer ones, so don't use it with a Kubernetes *newer* than the one it was built for. Official rows: **4.3.x → 1.37–1.34, 4.2.x → 1.36–1.33, 4.1.x → 1.35–1.32, 4.0.x → 1.34–1.31**. For comparison, Helm 3: 3.22.x → 1.37–1.34, 3.20.x → 1.35–1.32. Helm 3 is at the end of its support, so check where it stands before choosing it for anything new. |
+| Helm ↔ Kubernetes | Helm works with the Kubernetes version it was built for **and the three before it** (`n-3`). It makes no promises about newer ones. |
 | Helm ↔ chart | Helm has to understand the chart's format (`apiVersion: v2` works with Helm 3 and 4) and any template functions the chart uses. Charts have no official "needs at least Helm X" field, so read the chart's documentation. |
 | Chart ↔ Kubernetes | Helm **refuses** to continue if the cluster doesn't satisfy `kubeVersion` in `Chart.yaml`, on install, upgrade and template. The kinds of Kubernetes object the templates use must also exist in your cluster. |
 | Chart ↔ application | The chart's default values fix which container images run. Several chart versions can contain the same app version. |
 | Configuration ↔ chart | The allowed settings, defaults and schema change between chart versions. Read the list of changes and the upgrade notes, and check your values again ([[helm-values-and-rendering_en#4. Schema validation\|III-D-05 schema validation]]). |
+
+Don't use Helm with a Kubernetes *newer* than the one it was built for. The official table lists these ranges:
+
+| Helm | Kubernetes |
+|---|---|
+| **4.3.x** | 1.37–1.34 |
+| **4.2.x** | 1.36–1.33 |
+| **4.1.x** | 1.35–1.32 |
+| **4.0.x** | 1.34–1.31 |
+| 3.22.x | 1.37–1.34 |
+| 3.20.x | 1.35–1.32 |
+
+Helm 3 is at the end of its support, so check where it stands before choosing it for anything new.
+
+This is how versions that work together line up, with JupyterHub as the example:
 
 ```mermaid
 flowchart LR

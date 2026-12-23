@@ -5,7 +5,11 @@ permalink: ceph/ceph_data_placement_en
 
 [[ceph-data-placement_zh|III-E-05 中文版]] · [[infrastructure/ceph/index|III-E Ceph]] · [[ceph-overview_en|III-E-01 Ceph Overview]]
 
-Whether you store files, virtual disks or S3 objects in Ceph, it's all cut into small pieces called **RADOS objects**. Every object reaches a disk through the same chain: **object → pool → placement group → CRUSH → OSDs → BlueStore → disk**. A **pool** sets the rules (how many copies, and so on). A **placement group** (PG) is the bundle of objects Ceph manages as one unit. **CRUSH** is the formula that decides which disks a PG goes on. An **OSD** is the program that looks after one disk. This page explains each step. This note follows panels ①, ③ and ⑧ of the *Ceph at a glance* poster and the "Data path" strip of the *Ceph administration* sheet.
+Whether you store files, virtual disks or S3 objects in Ceph, it's all cut into small pieces called **RADOS objects**. Every object reaches a disk through the same chain: **object → pool → placement group → CRUSH → OSDs → BlueStore → disk**.
+
+A **pool** sets the rules (how many copies, and so on). A **placement group** (PG) is the bundle of objects Ceph manages as one unit. **CRUSH** is the formula that decides which disks a PG goes on. An **OSD** is the program that looks after one disk.
+
+This page explains each step. This note follows panels ①, ③ and ⑧ of the *Ceph at a glance* poster and the "Data path" strip of the *Ceph administration* sheet.
 
 ![III-E-02 Ceph at a glance, panel ① the data path and panel ③ replicated vs erasure coding](ceph_structure.svg)
 
@@ -39,7 +43,7 @@ A pool is a named container with its own protection rules, usually one per use:
 - **`pg_num`**: the number of PGs, adjusted by the PG autoscaler;
 - one **application** label: `rbd`, `cephfs` or `rgw`.
 
-Pools share all the OSDs; they don't split the hardware up. The *Ceph Overview* poster (section 04) shows four example pools side by side on the same six OSDs: `rgw.buckets.data` (RGW data pool), `rbd` (RBD pool), `cephfs_metadata` (replicated only) and `cephfs_data`, each with its own PGs (PG 1.0, 1.1 … in pool 1, PG 2.0 … in pool 2, and so on), its own PG count, policy and CRUSH rule. Creating and tuning pools: [[ceph-osd-pool-and-pg-administration_en#2. Pools, erasure coding and quotas|III-E-18 pool commands]].
+Pools share all the OSDs; they don't split the hardware up. The *Ceph Overview* poster (section 04) shows four example pools side by side on the same six OSDs: `rgw.buckets.data` (RGW data pool), `rbd` (RBD pool), `cephfs_metadata` (replicated only) and `cephfs_data`. Each pool has its own PGs (PG 1.0, 1.1 … in pool 1, PG 2.0 … in pool 2, and so on), its own PG count, policy and CRUSH rule. Creating and tuning pools: [[ceph-osd-pool-and-pg-administration_en#2. Pools, erasure coding and quotas|III-E-18 pool commands]].
 
 ## 4. Placement groups
 

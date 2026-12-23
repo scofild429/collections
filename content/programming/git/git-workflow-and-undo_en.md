@@ -5,7 +5,9 @@ permalink: notes/linux_handbook/git_workflow_and_undo_en
 
 [[git-workflow-and-undo_zh|V-D-01 中文版]] · [[programming/git/index|V-D Git]] · [[linux-handbook-overview_en|VII-A-01 Linux Handbook]]
 
-**Git** keeps the full history of a project's files. Each saved snapshot is a **commit**, and you can go back to any of them. This page covers Git in the terminal: the one-time setup, the everyday save-and-upload routine, working on separate branches and joining them back, putting changes aside for later (stash) and undoing almost anything. The last section shows the same actions in Magit, Git's interface inside Emacs. Tips that are specific to GitHub, and automated build triggers, are in [[github-tips-and-actions-triggers_en|V-D-02 GitHub Tips and Actions Triggers]].
+**Git** keeps the full history of a project's files. Each saved snapshot is a **commit**, and you can go back to any of them.
+
+This page covers Git in the terminal: the one-time setup, the everyday save-and-upload routine, working on separate branches and joining them back, putting changes aside for later (stash) and undoing almost anything. The last section shows the same actions in Magit, Git's interface inside Emacs. Tips that are specific to GitHub, and automated build triggers, are in [[github-tips-and-actions-triggers_en|V-D-02 GitHub Tips and Actions Triggers]].
 
 ## 1. Setup
 

@@ -6,7 +6,9 @@ permalink: program/rust_ownership_and_types_zh
 
 [[rust-ownership-and-types_en|V-C-02 English]] · [[programming/rust/index|V-C Rust]] · [[programming/index|V 编程]]
 
-Rust 是一种编程语言，它在程序运行之前就检查内存用得是否安全。它的核心思想是 **所有权**（ownership）：每个值都只有一个主人，主人一离开，值就被清理掉。这一篇回答大多数人刚开始都会困惑的四个问题。`let b = a` 什么时候复制一个值，什么时候移动它？切片是什么？方法里的 `Self`、`self`、`&self` 和 `&mut self` 各是什么意思？为什么结构体不会自动拥有它字段的能力（trait）？模块见 [[rust-modules-and-visibility_zh|V-C-01 Rust 模块、可见性与导入]]，trait 对象见 [[rust-trait-objects_zh|V-C-03 Rust trait 对象]]。
+Rust 是一种编程语言，它在程序运行之前就检查内存用得是否安全。它的核心思想是 **所有权**（ownership）：每个值都只有一个主人，主人一离开，值就被清理掉。
+
+这一篇回答大多数人刚开始都会困惑的四个问题。`let b = a` 什么时候复制一个值，什么时候移动它？切片是什么？方法里的 `Self`、`self`、`&self` 和 `&mut self` 各是什么意思？为什么结构体不会自动拥有它字段的能力（trait）？模块见 [[rust-modules-and-visibility_zh|V-C-01 Rust 模块、可见性与导入]]，trait 对象见 [[rust-trait-objects_zh|V-C-03 Rust trait 对象]]。
 
 ## 1. Copy：复制与移动
 

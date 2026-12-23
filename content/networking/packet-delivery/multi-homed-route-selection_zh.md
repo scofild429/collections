@@ -1,16 +1,20 @@
 ---
-title: "IV-C-02 多宿主路由选择"
+title: "IV-C-06 多宿主路由选择"
 unlisted: true
 permalink: vlan/multi_homed_route_selection_zh
 ---
 
-[[multi-homed-route-selection_en|IV-C-02 English]] · [[networking/packet-delivery/index|IV-C 数据包转发]] · [[networking/vlans/index|IV-G VLAN 3032 笔记]]
+[[multi-homed-route-selection_en|IV-C-06 English]] · [[networking/packet-delivery/index|IV-C 数据包转发]] · [[networking/vlans/index|IV-E VLAN 3032 笔记]]
 
-一台电脑连着不止一个网络时（这里是主接口 `enp1s0f0np0` 加上 VLAN 接口 `vlan3032`），Linux 要为每个包决定从哪个接口出去。这样的电脑叫 **多宿主**（multi-homed）。这一篇讲 Linux 自己加上的那条路由、“最具体的匹配胜出”规则、怎样问 Linux 它会选哪条路，以及为什么额外的网络绝不能带来第二条默认路由。VLAN 接口的配置见 [[netplan-vlan-interface_zh|IV-G-05 Netplan VLAN 接口]]；帧随后怎样穿过交换机，见 [[vlan-tagging-and-switch-ports_zh|IV-G-03 VLAN 标签与交换机端口]]。适用于任何电脑的一般规则（直连路由和默认路由、最具体匹配规则、策略路由）见 [[routing-tables-and-route-selection_zh|IV-C-01 Linux 路由表与路由选择]]。
+一台电脑连着不止一个网络时（这里是主接口 `enp1s0f0np0` 加上 VLAN 接口 `vlan3032`），Linux 要为每个包决定从哪个接口出去。这样的电脑叫 **多宿主**（multi-homed）。
+
+这一篇讲 Linux 自己加上的那条路由、“最具体的匹配胜出”规则、怎样问 Linux 它会选哪条路，以及为什么额外的网络绝不能带来第二条默认路由。
+
+VLAN 接口的配置见 [[netplan-vlan-interface_zh|IV-E-04 Netplan VLAN 接口]]；帧随后怎样穿过交换机，见 [[vlan-tagging-and-switch-ports_zh|IV-E-02 VLAN 标签与交换机端口]]。适用于任何电脑的一般规则（直连路由和默认路由、最具体匹配规则、策略路由）见 [[routing-tables-and-route-selection_zh|IV-C-01 Linux 路由表与路由选择]]。
 
 ## 1. 直连路由自动出现
 
-当 `vlan3032` 拿到 `10.107.32.57/24`（示例）时，Linux 会 **自动** 为这个子网加一条路由，也就是 **直连路由**（connected route）。netplan 里的 `use-routes: false`（见 [[netplan-vlan-interface_zh#3. vlans 配置块|IV-G-05 Netplan 第 3 节]]）只扔掉 DHCP 提供的 *额外* 路由（网关）；这一条会留下：
+当 `vlan3032` 拿到 `10.107.32.57/24`（示例）时，Linux 会 **自动** 为这个子网加一条路由，也就是 **直连路由**（connected route）。netplan 里的 `use-routes: false`（见 [[netplan-vlan-interface_zh#3. vlans 配置块|IV-E-04 Netplan 第 3 节]]）只扔掉 DHCP 提供的 *额外* 路由（网关）；这一条会留下：
 
 ```text
 $ ip route                                         (example values)
@@ -62,7 +66,7 @@ flowchart LR
 
 ## 5. 只保留一条默认路由
 
-**为什么只能有一条默认路由：**如果 VLAN 的 DHCP 也加了一条默认路由，Linux 对“其他所有流量”就有两个候选。流量，包括对 SSH 登录的回复，可能从错误的接口出去。于是请求从一条路出去，回复从另一条路回来（**非对称路径**），包被 `rp_filter` 丢掉（[[#6. 反向路径过滤|IV-C-02 第 6 节]]），连接断掉。额外的网络应该只通过它的直连路由访问。
+**为什么只能有一条默认路由：**如果 VLAN 的 DHCP 也加了一条默认路由，Linux 对“其他所有流量”就有两个候选。流量，包括对 SSH 登录的回复，可能从错误的接口出去。于是请求从一条路出去，回复从另一条路回来（**非对称路径**），包被 `rp_filter` 丢掉（[[#6. 反向路径过滤|IV-C-06 第 6 节]]），连接断掉。额外的网络应该只通过它的直连路由访问。
 
 **对额外的网络，要地址，不要网关**（`use-routes: false`）。用 `ip route` 检查：必须恰好只有一行 `default via`。
 
@@ -72,4 +76,4 @@ flowchart LR
 
 ## 7. 使用对端在共享子网中的地址
 
-只有共享子网里的目的地址才走直连路由。另一台机器的任何其他 IP 地址（比如它在另一个网络里的地址）只能匹配默认路由，所以发给它的流量又会经过网关和网关的防火墙。因此主机名、`/etc/hosts` 条目和程序设置都必须指向另一台机器 **在共享子网里** 的地址；这个案例里的做法见[[vlan3032-case-report_zh#7. 遗留事项|IV-G-02 案例报告第 7 节]]。
+只有共享子网里的目的地址才走直连路由。另一台机器的任何其他 IP 地址（比如它在另一个网络里的地址）只能匹配默认路由，所以发给它的流量又会经过网关和网关的防火墙。因此主机名、`/etc/hosts` 条目和程序设置都必须指向另一台机器 **在共享子网里** 的地址；这个案例里的做法见[[vlan3032-case-report_zh#7. 遗留事项|IV-E-06 案例报告第 7 节]]。

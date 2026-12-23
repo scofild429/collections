@@ -6,7 +6,9 @@ permalink: ai/ai_engineering/langchain_agent_middleware_zh
 
 [[langchain-agent-middleware_en|I-F-02 English]] · [[artificial-intelligence/ai-agents/index|I-F AI 智能体]] · [[ai-engineering-overview_zh|I-C-01 AI 工程总览]]
 
-**中间件**（middleware）是夹在 LangChain 智能体和它所调用的东西之间的代码，有点像前台的保安加接待员。它决定每次调用模型或工具时周围发生什么：一个用户能用哪些工具，失败时怎样重试或报告，以及往日志里写什么。这一篇讲钩子的种类、写中间件的两种方式、各层的运行顺序，以及一个有七层中间件的客服示例。智能体、工具和状态见 [[langchain-agents-tools-and-state_zh|I-F-01 LangChain 智能体、工具与状态]]。
+**中间件**（middleware）是夹在 LangChain 智能体和它所调用的东西之间的代码，有点像前台的保安加接待员。它决定每次调用模型或工具时周围发生什么：一个用户能用哪些工具，失败时怎样重试或报告，以及往日志里写什么。
+
+这一篇讲钩子的种类、写中间件的两种方式、各层的运行顺序，以及一个有七层中间件的客服示例。智能体、工具和状态见 [[langchain-agents-tools-and-state_zh|I-F-01 LangChain 智能体、工具与状态]]。
 
 示例脚本没有放进这些笔记。下面按当时记下来的内容描述它们；我没有再运行一遍。
 

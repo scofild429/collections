@@ -5,7 +5,9 @@ permalink: ai/llm_training/llm_training_overview_en
 
 [[llm-training-overview_zh|I-B-01 中文版]] · [[artificial-intelligence/llm-training/index|I-B LLM training]]
 
-A **large language model** (LLM) writes text by guessing, again and again, what the next small piece of text (the next **token**) should be. These notes explain how it turns text into that guess, how the huge amount of arithmetic is made fast, and how the model is improved afterwards using scores or human preferences. This page follows one token through the model, compares the methods used after the main training, and suggests an order to read the notes in. The background on learning from rewards (reinforcement learning) is in [[artificial-intelligence/reinforcement-learning/index|I-A Reinforcement Learning]].
+A **large language model** (LLM) writes text by guessing, again and again, what the next small piece of text (the next **token**) should be.
+
+These notes explain how it turns text into that guess, how the huge amount of arithmetic is made fast, and how the model is improved afterwards using scores or human preferences. This page follows one token through the model, compares the methods used after the main training, and suggests an order to read the notes in. The background on learning from rewards (reinforcement learning) is in [[artificial-intelligence/reinforcement-learning/index|I-A Reinforcement Learning]].
 
 ## 1. The path from text to prediction
 
@@ -42,8 +44,20 @@ After the main training (pretraining), a model can be tuned further with scores 
 
 ### 2.1 On-policy distillation (open topic)
 
-This is a topic I still want to study. The idea: let the student model start some answers, then train it to match what a teacher model would write next, or the teacher's probabilities for each token, at those points. That way the teacher gives advice in exactly the situations the student really gets itself into. A complete method has to pin down several choices: how the student's text is sampled, which way round the difference between the two models is measured, how tokens or whole answers are weighted, what access there is to the teacher, and whether the effect of the sampling on training is estimated or ignored. This section doesn't describe a particular published method or a tested training recipe.
+This is a topic I still want to study. The idea: let the student model start some answers, then train it to match what a teacher model would write next, or the teacher's probabilities for each token, at those points. That way the teacher gives advice in exactly the situations the student really gets itself into.
+
+A complete method has to pin down several choices:
+
+- how the student's text is sampled;
+- which way round the difference between the two models is measured;
+- how tokens or whole answers are weighted;
+- what access there is to the teacher;
+- whether the effect of the sampling on training is estimated or ignored.
+
+This section doesn't describe a particular published method or a tested training recipe.
 
 ## 3. Reading order
 
-Read the notes on how the model is built in the order of the table in section 1. The Tensor Core note can be read at any point. For the tuning methods, start with [[rl-policy-gradient-and-actor-critic_en|I-A-04 Policy Gradient and Actor-Critic]], then PPO, then GRPO (a variation on PPO), and finally DPO, which swaps the whole reward-learning loop for a simpler preference score.
+The table in section 1 follows the path of a token through the model. To read the notes, follow their codes instead. [[llm-tokenizers-and-embeddings_en|I-B-02 Tokenizers and Token Embeddings]] to [[llm-multi-token-prediction_en|I-B-05 Multi-Token Prediction]] explain how the model is built. [[llm-flashattention-and-online-softmax_en|I-B-06 FlashAttention]] and [[llm-tensor-cores-and-mixed-precision_en|I-B-07 Tensor Cores]] explain how a GPU runs it fast, and you can read these two at any point.
+
+For the tuning methods, start with [[rl-policy-gradient-and-actor-critic_en|I-A-04 Policy Gradient and Actor-Critic]], then PPO, then GRPO (a variation on PPO), and finally DPO, which swaps the whole reward-learning loop for a simpler preference score.

@@ -100,6 +100,15 @@ cache_credentials = true
 | `ldap_access_filter` | 谁能登录：这里只有 linux-users 组的成员 |
 | `cache_credentials` | 目录连不上时，能不能靠本地副本继续登录 |
 
+用这份设置时，SSSD 的每个连接都要过两道独立的检查：
+
+| 检查 | 回答什么问题 | 靠哪些设置 |
+|---|---|---|
+| TLS | 这真的是我们的 LDAP 服务器吗？ | `ldap_uri` 里是证书上必须有的名字，`ldap_tls_cacert` 里是签发证书的 CA |
+| 绑定（Bind） | 是哪个 LDAP 账号在请求？它的密码对吗？ | 查询用 `ldap_default_bind_dn` 和 `ldap_default_authtok`。检查登录时，SSSD 用这个用户自己的 DN 和密码绑定 |
+
+两道检查都要有。服务器证书有效，并不会让谁登录；密码正确，也不能证明 SSSD 连到的是真服务器。证书检查包括什么，见[[tls-handshake-and-verification_zh#3. 客户端在每次连接时检查什么|VI-B-01 TLS 握手与证书验证第 3 节]]；有哪几种绑定方式，见[[ldap-security_zh#2. 认证与绑定方式|VI-G-10 安全 §2]]。
+
 ## 5. 检查是否生效
 
 ```bash

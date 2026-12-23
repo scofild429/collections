@@ -5,7 +5,9 @@ permalink: infra/ansible/ansible_variables_jinja2_and_vault_en
 
 [[ansible-variables-jinja2-and-vault_zh|III-A-09 中文版]] · [[infrastructure/ansible/index|III-A Ansible]] · [[ansible-overview_en|III-A-01 Ansible Overview]]
 
-One playbook usually manages many machines that differ in small ways: names, addresses, sizes. **Variables** hold those differences. **Jinja2**, a fill-in-the-blanks language, puts them into module settings, conditions and configuration files. **Ansible Vault** keeps the secret ones (passwords, keys) encrypted. This page covers where variables come from and which source wins, the kinds you'll meet, the Jinja2 you need and how to work with Vault. It follows panels K, L and M of the poster (the DATA column) and the variable strip at the bottom of panel C.
+One playbook usually manages many machines that differ in small ways: names, addresses, sizes. **Variables** hold those differences. **Jinja2**, a fill-in-the-blanks language, puts them into module settings, conditions and configuration files. **Ansible Vault** keeps the secret ones (passwords, keys) encrypted.
+
+This page covers where variables come from and which source wins, the kinds you'll meet, the Jinja2 you need and how to work with Vault. It follows panels K, L and M of the poster (the DATA column) and the variable strip at the bottom of panel C.
 
 ![III-A-07 Panels K–M of the poster: variables, Jinja2 templating and Ansible Vault](ansible_summary_a3_page2.svg)
 

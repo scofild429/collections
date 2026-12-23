@@ -6,7 +6,9 @@ permalink: infra/rdma_and_roce/roce_configuration_and_troubleshooting_zh
 
 [[roce-configuration-and-troubleshooting_en|IV-L-06 English]] · [[networking/rdma/index|IV-L 以太网上的 RDMA]] · [[rdma-roce-overview_zh|IV-L-01 RDMA 与 RoCE 总览]]
 
-这一篇是动手的部分：一个永不丢包（**无损**，lossless）的 RoCE 流量类别的参考设置、服务器和交换机两边必须一致的设置、一个给新环境一步步测试的验证阶梯，以及出问题时先看哪里。例子用的是 NVIDIA ConnectX 网卡（`mlx5` 驱动）和 FS N9550-64D 交换机，和 A3 海报（[IV-L-07 rdma_network_a3.pdf](rdma_network_a3.pdf)）一样。海报上的标签 S1–S8 和检查项 1–13 与下面的表格一一对应。命令、计数器名字，以及 CNP DSCP 48 / Priority 6、MTU 9000 / 9216 和 GID Index 这些取值，是常见的 NVIDIA RoCE 默认设置；请按你自己的驱动版本、网卡和交换机核对。
+这一篇是动手的部分：一个永不丢包（**无损**，lossless）的 RoCE 流量类别的参考设置、服务器和交换机两边必须一致的设置、一个给新环境一步步测试的验证阶梯，以及出问题时先看哪里。
+
+例子用的是 NVIDIA ConnectX 网卡（`mlx5` 驱动）和 FS N9550-64D 交换机，和 A3 海报（[IV-L-07 rdma_network_a3.pdf](rdma_network_a3.pdf)）一样。海报上的标签 S1–S8 和检查项 1–13 与下面的表格一一对应。命令、计数器名字，以及 CNP DSCP 48 / Priority 6、MTU 9000 / 9216 和 GID Index 这些取值，是常见的 NVIDIA RoCE 默认设置；请按你自己的驱动版本、网卡和交换机核对。
 
 ## 1. 参考设计
 
@@ -33,7 +35,10 @@ PCIe                                            主机内存与网卡之间的 D
 ConnectX 网卡                                   一张卡，两种身份：RNIC + Ethernet 网卡
 ```
 
-在发送端，网卡直接从内存读数据（DMA），生成 RoCEv2 包，打上 DSCP 26 + ECT，控制发送节奏（它是 DCQCN 的“Reaction Point”），并遵守 Priority 3 上的 PFC 暂停。在接收端，同样的网卡把包拆开（Ethernet → IP / UDP 4791 → BTH + RETH），检查 QP、包的顺序和 `rkey`，把数据直接写进已注册的内存；作为 DCQCN 的“Notification Point”，它看到 CE 标记时就把 CNP 发回去。任何一项检查不通过，它就回复一个 NAK（否定确认），什么都不写。对单边 WRITE 来说，B 的 CPU 不用为每个包做任何事。
+- **在发送端**，网卡直接从内存读数据（DMA），生成 RoCEv2 包，打上 DSCP 26 + ECT。它控制发送节奏（它是 DCQCN 的“Reaction Point”），并遵守 Priority 3 上的 PFC 暂停。
+- **在接收端**，同样的网卡把包拆开（Ethernet → IP / UDP 4791 → BTH + RETH），检查 QP、包的顺序和 `rkey`，再把数据直接写进已注册的内存。作为 DCQCN 的“Notification Point”，它看到 CE 标记时就把 CNP 发回去。任何一项检查不通过，它就回复一个 NAK（否定确认），什么都不写。
+
+对单边 WRITE 来说，B 的 CPU 不用为每个包做任何事。
 
 同一块网卡也负责普通的 Linux 网络：内核的 socket、ARP 和路由。**`ping` 和 `iperf3` 测的是这条普通的 TCP/IP 路，不是 RDMA。**它们仍然是验证阶梯里有用的低层台阶（§5），因为 RoCEv2 靠的是同样的 IP 地址、路由、VLAN 和 MTU。
 

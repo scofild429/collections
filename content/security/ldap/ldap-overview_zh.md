@@ -6,7 +6,9 @@ permalink: ldap/ldap_overview_zh
 
 [[ldap-overview_en|VI-G-01 English]] · [[security/ldap/index|VI-G LDAP]]
 
-**目录服务**（directory service）是公司里集中存放人、组、电脑和服务账号的名单，有点像一本每个系统都能来查的电子电话簿。**LDAP** 是程序和目录通信的标准方式。几乎每个需要回答“你是谁、你在哪些组里？”的系统，最后都会来读它。这组笔记讲 LDAP 的来历和设计、它的用途和日常用法、怎样接入你自己的应用，以及 LDAP 怎样和 Kerberos、RADIUS、SAML、OIDC、SCIM 分工。这篇总览给出全景图、要记住的五个要点和阅读顺序。
+**目录服务**（directory service）是公司里集中存放人、组、电脑和服务账号的名单，有点像一本每个系统都能来查的电子电话簿。**LDAP** 是程序和目录通信的标准方式。几乎每个需要回答“你是谁、你在哪些组里？”的系统，最后都会来读它。
+
+这组笔记讲 LDAP 的来历和设计、它的用途和日常用法、怎样接入你自己的应用，以及 LDAP 怎样和 Kerberos、RADIUS、SAML、OIDC、SCIM 分工。这篇总览给出全景图、要记住的五个要点和阅读顺序。
 
 ## 1. LDAP 在公司 IT 里的位置
 
@@ -72,9 +74,25 @@ flowchart TD
   REF["参考<br/>学习路线、术语表"] -.-> F
 ```
 
-每个主题只在一篇笔记里讲透。其他笔记最多用一句话带过，并链接到写着细节的那一节。所有例子都用同一个[[ldap-sample-directory_zh|VI-G-11 示例目录]]，每个术语都在[[ldap-glossary_zh|VI-G-28 术语表]]里定义一次。FreeIPA 把一个 LDAP 目录和 Kerberos、证书颁发机构（CA）合在一起，它的搭建和运行见[[freeipa-overview-and-planning_zh|VI-E-01 Rocky Linux 10 上的 FreeIPA：总览与规划]]；目录里的身份怎样到达网页应用和 Linux（OAuth 2.0、OIDC、Keycloak、SSSD），以及底下的 TLS，都画在[[identity-and-pki-overview_zh|VI-A-01 身份与 PKI 总览]]。
+每个主题只在一篇笔记里讲透。其他笔记最多用一句话带过，并链接到写着细节的那一节。所有例子都用同一个[[ldap-sample-directory_zh|VI-G-11 示例目录]]，每个术语都在[[ldap-glossary_zh|VI-G-28 术语表]]里定义一次。
+
+还有两个相邻的主题，各有自己的笔记。FreeIPA 把一个 LDAP 目录和 Kerberos、证书颁发机构（CA）合在一起，它的搭建和运行见[[freeipa-overview-and-planning_zh|VI-E-01 Rocky Linux 10 上的 FreeIPA：总览与规划]]。目录里的身份怎样到达网页应用和 Linux（OAuth 2.0、OIDC、Keycloak、SSSD），以及底下的 TLS，都画在[[identity-and-pki-overview_zh|VI-A-01 身份与 PKI 总览]]。
 
 ## 4. 阅读顺序
+
+### 4.1 如果你只需要做一件事
+
+读这些笔记就够了：
+
+| 如果你想 | 读 |
+|---|---|
+| 理解 LDAP 是什么 | [[ldap-directory-concepts_zh\|VI-G-02 LDAP 与目录是什么]]，然后 [[ldap-data-model_zh\|VI-G-12 数据模型]] |
+| 让用户登录你自己的应用 | [[ldap-app-integration_zh\|VI-G-16 把应用接入 LDAP]]、[[ldap-code-examples_zh\|VI-G-17 代码示例]]、[[ldap-go-live-checklist_zh\|VI-G-19 上线检查清单]] |
+| 接入现成软件或 Linux 服务器 | [[ldap-software-integration_zh\|VI-G-25 常见软件怎样接 LDAP]]、[[ldap-linux-integration_zh\|VI-G-24 Linux 接入 LDAP]] |
+| 在目录前面加上单点登录 | [[ldap-identity-ecosystem_zh\|VI-G-21 LDAP 在身份生态中的位置]]、[[ldap-identity-providers_zh\|VI-G-22 身份提供方]] |
+| 查一个陌生术语 | [[ldap-glossary_zh\|VI-G-28 术语表]] |
+
+### 4.2 全部笔记的顺序
 
 **基础**
 
@@ -120,16 +138,6 @@ flowchart TD
 
 26. [[ldap-learning-path-and-references_zh|VI-G-27 学习路线与参考资料]]：五个阶段，每个阶段都有一项检查，以及原始资料。
 27. [[ldap-glossary_zh|VI-G-28 术语表]]：每个术语一句话，并链接到细节。
-
-**捷径。**如果你只需要做一件事，读这些笔记就够了：
-
-| 如果你想 | 读 |
-|---|---|
-| 理解 LDAP 是什么 | [[ldap-directory-concepts_zh\|VI-G-02 LDAP 与目录是什么]]，然后 [[ldap-data-model_zh\|VI-G-12 数据模型]] |
-| 让用户登录你自己的应用 | [[ldap-app-integration_zh\|VI-G-16 把应用接入 LDAP]]、[[ldap-code-examples_zh\|VI-G-17 代码示例]]、[[ldap-go-live-checklist_zh\|VI-G-19 上线检查清单]] |
-| 接入现成软件或 Linux 服务器 | [[ldap-software-integration_zh\|VI-G-25 常见软件怎样接 LDAP]]、[[ldap-linux-integration_zh\|VI-G-24 Linux 接入 LDAP]] |
-| 在目录前面加上单点登录 | [[ldap-identity-ecosystem_zh\|VI-G-21 LDAP 在身份生态中的位置]]、[[ldap-identity-providers_zh\|VI-G-22 身份提供方]] |
-| 查一个陌生术语 | [[ldap-glossary_zh\|VI-G-28 术语表]] |
 
 ## 5. 本组笔记的约定
 

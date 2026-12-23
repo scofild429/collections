@@ -5,7 +5,15 @@ permalink: ldap/ldap_app_integration_en
 
 [[ldap-app-integration_zh|VI-G-16 中文版]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_en|VI-G-01 LDAP Overview]]
 
-Connecting an application to the company's LDAP comes down to three steps. First, find the user's full name in the directory (their **DN**) using a read-only account that belongs to the application (a **service account**). Then log in once (**bind**) with that DN and the password the user typed; if that works, the password is right. Finally, look up the user's groups and turn them into roles in the application. The application never reads or stores the user's password. This page covers choosing an approach, the full login flow, why you shouldn't build the DN by hand, turning groups into roles, an account's life from start to finish, and connection settings. Working code is in [[ldap-code-examples_en|VI-G-17 Code Examples]], commands for exploring a real directory are in [[ldap-exploring-a-directory_en|VI-G-18 Exploring a Company Directory]], and the checks before launch are in [[ldap-go-live-checklist_en|VI-G-19 Go-Live Checklist]].
+Connecting an application to the company's LDAP comes down to three steps:
+
+1. Find the user's full name in the directory (their **DN**), using a read-only account that belongs to the application (a **service account**).
+2. Log in once (**bind**) with that DN and the password the user typed. If that works, the password is right.
+3. Look up the user's groups and turn them into roles in the application.
+
+The application never reads or stores the user's password.
+
+This page covers choosing an approach, the full login flow, why you shouldn't build the DN by hand, turning groups into roles, an account's life from start to finish, and connection settings. Working code is in [[ldap-code-examples_en|VI-G-17 Code Examples]], commands for exploring a real directory are in [[ldap-exploring-a-directory_en|VI-G-18 Exploring a Company Directory]], and the checks before launch are in [[ldap-go-live-checklist_en|VI-G-19 Go-Live Checklist]].
 
 ## 1. Choose the approach first
 
@@ -41,15 +49,15 @@ sequenceDiagram
   App-->>B: ⑦ The application's own session
 ```
 
-| Step | What happens | More |
-|---|---|---|
-| ① | Check what was typed straight away: the user name mustn't be empty and must be a sensible length, and the password mustn't be empty, which stops an unauthenticated bind. | [[ldap-security_en#3. The empty-password trap\|VI-G-10 Security §3]] |
-| ② | Log in as the service account. This is a read-only account set up just for the application. Keep its password in a password vault (secrets manager) or an environment variable, never in the code repository. | |
-| ③ | Search the users' branch. Escape the user name, narrow the filter by objectClass, and leave out switched-off accounts if needed. There must be exactly one result: zero means no such user, and more than one means something's set up wrong; treat both as a failed login. Fetch `entryUUID`, `cn` and `mail` at the same time. | [[ldap-search-filters_en#4. Filter injection\|VI-G-14 Search Filters §4]] |
-| ④ | On a new connection, log in with the user's DN and the password they typed. Only result 0 counts as success. The server checks the password, so the company's password rules, lockout and expiry apply automatically. | [[ldap-operations-and-search_en#5. Result codes\|VI-G-13 Operations and Search §5]] |
-| ⑤ | Look up the groups as the service account again. If you reuse the same connection, log it back in as the service account first. | [[ldap-users-and-groups_en#3. Finding a user's groups\|VI-G-15 Users and Groups §3]] |
-| ⑥ | Turn the groups into application roles, and create or update the local user, keyed by `entryUUID`. Creating the account automatically at the first login is called just-in-time (JIT) provisioning. | §4; [[ldap-users-and-groups_en#7. A permanent ID for each user\|VI-G-15 Users and Groups §7]] |
-| ⑦ | Start the application's own session or token. Later requests rely on the session alone and don't touch LDAP again. | §5 |
+Each number matches a step in the diagram:
+
+- **① Check the input.** The user name mustn't be empty and must be a sensible length. The password mustn't be empty either, which stops an unauthenticated bind ([[ldap-security_en#3. The empty-password trap|VI-G-10 Security §3]]).
+- **② Log in as the service account.** This is a read-only account set up just for the application. Keep its password in a password vault (secrets manager) or an environment variable, never in the code repository.
+- **③ Find the user.** Search the users' branch. Escape the user name, narrow the filter by objectClass, and leave out switched-off accounts if needed. There must be exactly one result: zero means no such user, and more than one means something's set up wrong. Treat both as a failed login. Fetch `entryUUID`, `cn` and `mail` at the same time ([[ldap-search-filters_en#4. Filter injection|VI-G-14 Search Filters §4]]).
+- **④ Check the password.** On a new connection, log in with the user's DN and the password they typed. Only result 0 counts as success. The server checks the password, so the company's password rules, lockout and expiry apply automatically ([[ldap-operations-and-search_en#5. Result codes|VI-G-13 Operations and Search §5]]).
+- **⑤ Look up the groups.** Do this as the service account again. If you reuse the same connection, log it back in as the service account first ([[ldap-users-and-groups_en#3. Finding a user's groups|VI-G-15 Users and Groups §3]]).
+- **⑥ Turn groups into roles.** Create or update the local user at the same time, keyed by `entryUUID`. Creating the account automatically at the first login is called just-in-time (JIT) provisioning (§4; [[ldap-users-and-groups_en#7. A permanent ID for each user|VI-G-15 Users and Groups §7]]).
+- **⑦ Start a session.** The application starts its own session or token. Later requests rely on the session alone and don't touch LDAP again (§5).
 
 ## 3. Why not build the DN and bind
 
@@ -94,12 +102,11 @@ Pushing accounts into other systems, instead of having each system pull them fro
 
 ## 6. Connections and operations
 
-| Topic | What to do |
-|---|---|
-| Encryption | Use `ldaps://` or StartTLS and check the certificate. For a certificate issued by the company's own CA, add the CA to the application's list of trusted CAs rather than switching checking off ([[ldap-security_en#4. Encryption in transit\|VI-G-10 Security §4]]). |
-| Time limits | Set both a time limit for connecting (about 5 seconds) and one for each operation (about 10 seconds). Otherwise, as soon as LDAP slows down, every login hangs. |
-| Keep working if a server fails | Set up several server addresses. AD domain controllers can be found through the DNS SRV record `_ldap._tcp.dc._msdcs.<domain>`. |
-| Connection pool | Keep the service account's connections open and reuse them. Check user passwords on separate short-lived connections, so no reused connection ends up logged in as an ordinary user. |
-| Paging and referrals | Read in pages for a full sync ([[ldap-operations-and-search_en#4. Size limits and paging\|VI-G-13 Operations and Search §4]]). A search from the top of an AD domain returns referrals; usually turn off automatically following them, or use the Global Catalog ([[ldap-distribution-and-replication_en#3. Active Directory partitions and the Global Catalog\|VI-G-09 Distribution §3]]). |
-| Read after write | Send a change, and any read that has to see it, to the same server ([[ldap-distribution-and-replication_en#6. What replication means for applications\|VI-G-09 Distribution §6]]). |
-| Caching and limits on attempts | Group information can be kept for a few minutes; never keep a "password correct" result. Failed logins count toward locking the employee's account, so limit login attempts by IP address and by user name, and never let a health check log in with a wrong password. |
+- **Encryption.** Use `ldaps://` or StartTLS and check the certificate. For a certificate issued by the company's own CA, add the CA to the application's list of trusted CAs rather than switching checking off ([[ldap-security_en#4. Encryption in transit|VI-G-10 Security §4]]).
+- **Time limits.** Set both a time limit for connecting (about 5 seconds) and one for each operation (about 10 seconds). Otherwise, as soon as LDAP slows down, every login hangs.
+- **Keep working if a server fails.** Set up several server addresses. AD domain controllers can be found through the DNS SRV record `_ldap._tcp.dc._msdcs.<domain>`.
+- **Connection pool.** Keep the service account's connections open and reuse them. Check user passwords on separate short-lived connections, so no reused connection ends up logged in as an ordinary user.
+- **Paging and referrals.** Read in pages for a full sync ([[ldap-operations-and-search_en#4. Size limits and paging|VI-G-13 Operations and Search §4]]). A search from the top of an AD domain returns referrals; usually turn off automatically following them, or use the Global Catalog ([[ldap-distribution-and-replication_en#3. Active Directory partitions and the Global Catalog|VI-G-09 Distribution §3]]).
+- **Read after write.** Send a change, and any read that has to see it, to the same server ([[ldap-distribution-and-replication_en#6. What replication means for applications|VI-G-09 Distribution §6]]).
+- **Caching.** Group information can be kept for a few minutes; never keep a "password correct" result.
+- **Limits on attempts.** Failed logins count toward locking the employee's account, so limit login attempts by IP address and by user name, and never let a health check log in with a wrong password.

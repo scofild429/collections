@@ -1,9 +1,9 @@
 ---
-title: "VII-F-06 Lid Close Suspend"
+title: "VII-F-05 Lid Close Suspend"
 permalink: notes/linux_handbook/ubuntu_lid_close_suspend_external_monitor_en
 ---
 
-[[ubuntu-lid-close-suspend-external-monitor_zh|VII-F-06 中文版]] · [[systems/gnome/index|VII-F GNOME desktop]] · [[linux-handbook-overview_en|VII-A-01 Linux Handbook]]
+[[ubuntu-lid-close-suspend-external-monitor_zh|VII-F-05 中文版]] · [[systems/gnome/index|VII-F GNOME desktop]] · [[linux-handbook-overview_en|VII-A-01 Linux Handbook]]
 
 On Ubuntu 26.04, if an external monitor is plugged in, closing the laptop lid doesn't put the laptop to sleep. This page explains why and shows a small `acpid` rule that makes the lid put the laptop to sleep anyway. It also covers what to check if it doesn't work and how to undo it.
 

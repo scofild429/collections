@@ -20,7 +20,7 @@ This machine runs **Ubuntu 26.04 LTS, GNOME 50, Wayland**. Most commands also wo
 | ⚠️ | Commands that **erase data**, or lock you out, if you point them at the wrong thing |
 | **(personal)** | My own shortcuts or setup, not what the system does by default |
 
-On Ubuntu 26.04, GNOME **only runs on Wayland**, the newer display system. The older X11 session (Xorg) is gone. Tools that only work with X11 (`xinput`, `setxkbmap`, `xscreensaver`) are collected in [[linux-legacy-x11-tips_en|VII-F-05 Legacy X11 Tips]].
+On Ubuntu 26.04, GNOME **only runs on Wayland**, the newer display system. The older X11 session (Xorg) is gone. Tools that only work with X11 (`xinput`, `setxkbmap`, `xscreensaver`) are collected in [[linux-legacy-x11-tips_en|VII-F-06 Legacy X11 Tips]].
 
 ## 2. Map of the handbook
 
@@ -40,10 +40,10 @@ The handbook runs from setting up the computer to using apps on it. Each group b
 | Group | Notes |
 |---|---|
 | Install and boot | [[linux-disks-and-bootable-usb_en\|VII-B-01 Disks and Bootable USB]], [[linux-system-backup-and-restore_en\|VII-B-02 Backup and Restore]], [[linux-grub-repair-and-boot-keys_en\|VII-B-03 GRUB Repair and Boot Keys]] |
-| GNOME desktop | [[gnome-keyboard-and-touchpad_en\|VII-F-01 Keyboard and Touchpad]], [[ubuntu-chinese-language-support_en\|VII-F-02 Chinese Language Support]], [[gnome-desktop-entries_en\|VII-F-03 Desktop Entries]], [[gnome-wayland-app-fixes_en\|VII-F-04 Wayland App Fixes]], [[linux-legacy-x11-tips_en\|VII-F-05 Legacy X11 Tips]], [[ubuntu-lid-close-suspend-external-monitor_en\|VII-F-06 Lid Close with External Monitor]] |
-| System administration | [[ubuntu-apt-package-management_en\|VII-D-01 APT]], [[ubuntu-pipx-python-applications_en\|VII-D-02 pipx]], [[ubuntu-nvidia-drivers_en\|VII-C-02 NVIDIA Drivers]], [[linux-hardware-devices-and-drivers_en\|VII-C-01 PCIe Devices and NPU]], [[linux-hostname-and-users_en\|VII-A-02 Hostname and Users]], [[linux-firewall-ufw-and-firewalld_en\|IV-H-02 Firewall]], [[linux-memory-and-system-monitoring_en\|VII-A-03 Memory and Monitoring]], [[linux-inotify-watch-limit_en\|VII-A-04 inotify Limit]] |
+| GNOME desktop | [[gnome-keyboard-and-touchpad_en\|VII-F-01 Keyboard and Touchpad]], [[ubuntu-chinese-language-support_en\|VII-F-02 Chinese Language Support]], [[gnome-desktop-entries_en\|VII-F-03 Desktop Entries]], [[gnome-wayland-app-fixes_en\|VII-F-04 Wayland App Fixes]], [[ubuntu-lid-close-suspend-external-monitor_en\|VII-F-05 Lid Close with External Monitor]], [[linux-legacy-x11-tips_en\|VII-F-06 Legacy X11 Tips]] |
+| System administration | [[ubuntu-apt-package-management_en\|VII-D-01 APT]], [[ubuntu-pipx-python-applications_en\|VII-D-02 pipx]], [[ubuntu-nvidia-drivers_en\|VII-C-02 NVIDIA Drivers]], [[linux-hardware-devices-and-drivers_en\|VII-C-01 PCIe Devices and NPU]], [[linux-hostname-and-users_en\|VII-A-02 Hostname and Users]], [[linux-firewall-ufw-and-firewalld_en\|IV-F-02 Firewall]], [[linux-memory-and-system-monitoring_en\|VII-A-03 Memory and Monitoring]], [[linux-inotify-watch-limit_en\|VII-A-04 inotify Limit]] |
 | Shell and command line | [[linux-file-management_en\|VII-E-01 Files, Links and Archives]], [[linux-text-processing_en\|VII-E-02 Text Processing]], [[linux-shell-redirection-and-terminal_en\|VII-E-03 Redirection and Terminal]], [[linux-processes-and-ports_en\|VII-E-04 Processes and Ports]], [[linux-dropbox-ignore-with-attr_en\|VII-E-05 Dropbox Ignore Flag]] |
-| Networking and servers | [[ubuntu-dns-resolver-configuration_en\|IV-I-02 DNS Resolver]], [[linux-ssh-client-and-server_en\|VI-D-02 SSH]], [[linux-tls-certificates-in-practice_en\|VI-B-02 TLS Certificates]], [[django-deployment-uwsgi-nginx_en\|V-E-01 Django Deployment]]; Docker is in [[docker-engine-setup-and-usage_en\|III-B-02 Docker Engine Setup]] |
+| Networking and servers | [[ubuntu-dns-resolver-configuration_en\|IV-I-02 DNS Resolver]], [[linux-ssh-client-and-server_en\|VI-D-02 SSH]], [[linux-tls-certificates-in-practice_en\|VI-B-02 TLS Certificates]], [[django-deployment-uwsgi-nginx_en\|V-E-01 Django Deployment]]; Docker is in [[docker-engine-setup-and-usage_en\|III-B-01 Docker Engine Setup]] |
 | C and systems programming | [[c-gcc-and-libraries_en\|V-A-01 GCC and Libraries]], [[c-makefiles_en\|V-A-02 Makefiles]], [[linux-ipc-mechanisms_en\|V-A-03 IPC and Signals]], [[c-posix-threads_en\|V-A-04 POSIX Threads]] |
 | Git | [[git-workflow-and-undo_en\|V-D-01 Git Workflow and Undo]], [[github-tips-and-actions-triggers_en\|V-D-02 GitHub and Actions]] |
 | Applications | [[linux-pdf-tools_en\|VII-G-01 PDF Tools]], [[linux-media-playback-and-recording_en\|VII-G-02 Media]], [[linux-desktop-utilities_en\|VII-G-03 Desktop Utilities]], [[gpg-encryption-and-signing_en\|VI-C-01 GPG]], [[linux-encrypted-folder-gocryptfs_en\|VI-C-02 gocryptfs]], [[ipfs-kubo-basics_en\|III-F-01 IPFS]] |
@@ -64,11 +64,11 @@ Find what you're seeing in the left column, then follow the link to the fix.
 | "Could not get lock /var/lib/dpkg/lock-frontend" | [[ubuntu-apt-package-management_en#2. Lock errors\|VII-D-01 APT §2]] |
 | The NVIDIA driver doesn't load when Secure Boot is on | [[ubuntu-nvidia-drivers_en#2. Secure Boot and MOK enrollment\|VII-C-02 NVIDIA §2]] |
 | `sudo` warns "unable to resolve host" | [[linux-hostname-and-users_en#1. Hostname\|VII-A-02 Hostname §1]] |
-| A Docker port can be reached even though the UFW firewall blocks it | [[linux-firewall-ufw-and-firewalld_en#4. Docker bypasses UFW\|IV-H-02 Firewall §4]] |
+| A Docker port can be reached even though the UFW firewall blocks it | [[linux-firewall-ufw-and-firewalld_en#4. Docker bypasses UFW\|IV-F-02 Firewall §4]] |
 | `getent` and `dig` give different addresses for the same name | [[ubuntu-dns-resolver-configuration_en#4. Inspect and troubleshoot\|IV-I-02 DNS §4]] |
 | Logging in with an SSH key fails without saying why | [[linux-ssh-client-and-server_en#1. Keys and passwordless login\|VI-D-02 SSH §1]] |
 | A port is already in use | [[linux-processes-and-ports_en#2. Which process uses a port\|VII-E-04 Processes §2]] |
-| The laptop stays on when you close the lid with an external monitor plugged in | [[ubuntu-lid-close-suspend-external-monitor_en#1. Problem\|VII-F-06 Lid Close §1]] |
+| The laptop stays on when you close the lid with an external monitor plugged in | [[ubuntu-lid-close-suspend-external-monitor_en#1. Problem\|VII-F-05 Lid Close §1]] |
 | No network connection | [[linux-network-troubleshooting_en#3. Narrowing down a fault\|IV-J-01 Network Troubleshooting §3]] |
 
 ## 4. Not yet written

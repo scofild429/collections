@@ -5,7 +5,9 @@ permalink: ceph/ceph_failure_and_recovery_en
 
 [[ceph-failure-and-recovery_zh|III-E-06 中文版]] · [[infrastructure/ceph/index|III-E Ceph]] · [[ceph-overview_en|III-E-01 Ceph Overview]]
 
-Ceph keeps several copies of your data on different machines. When a disk or a whole machine dies, Ceph keeps reading and writing from the copies that are left, and quietly makes new copies elsewhere. All repair work happens one **placement group** (PG, a bucket of objects) at a time. This page explains what happens over time after a failure, how many copies a PG needs to keep working, why one failed machine only affects its own PGs, what each kind of event repairs and what the cluster, OSD and PG states mean. It follows panels ④ and ⑥ of the *Ceph at a glance* poster and the state tables of the *Ceph administration* sheet. The placement concepts (PG, CRUSH, size, min_size) are in [[ceph-data-placement_en|III-E-05 Data Placement]].
+Ceph keeps several copies of your data on different machines. When a disk or a whole machine dies, Ceph keeps reading and writing from the copies that are left, and quietly makes new copies elsewhere. All repair work happens one **placement group** (PG, a bucket of objects) at a time.
+
+This page explains what happens over time after a failure, how many copies a PG needs to keep working, why one failed machine only affects its own PGs, what each kind of event repairs and what the cluster, OSD and PG states mean. It follows panels ④ and ⑥ of the *Ceph at a glance* poster and the state tables of the *Ceph administration* sheet. The placement concepts (PG, CRUSH, size, min_size) are in [[ceph-data-placement_en|III-E-05 Data Placement]].
 
 ![III-E-02 Ceph at a glance, panel ④: one host down, only its PGs are affected](ceph_structure.svg)
 
@@ -29,7 +31,7 @@ For a pool with size 3 and min_size 2:
 | 3 | active+clean | normal |
 | 2 | active+degraded | Reading and writing work; the missing copy is rebuilt |
 | 1 | inactive | Reading and writing in this PG stop until a copy returns |
-| 0 | down / incomplete | The data in this PG is lost |
+| 0 | down / incomplete | Nothing in this PG can be reached. The data is lost only if none of its OSDs can be brought back |
 
 ## 3. One host down: only its PGs are affected
 

@@ -5,7 +5,9 @@ permalink: ai/ai_engineering/vector_search_and_vector_databases_en
 
 [[vector-search-and-vector-databases_zh|I-D-02 中文版]] · [[artificial-intelligence/semantic-search/index|I-D Semantic search]] · [[ai-engineering-overview_en|I-C-01 AI Engineering Overview]]
 
-**Vector search** finds the stored items whose meaning is closest to a question. Each item and the question are turned into vectors (embeddings), and the items are ranked by how close their vectors are to the question's. This page walks through two examples: a movie recommender built with FAISS, and a Milvus database that can also filter by labels such as subject. It then compares the ways these notes store vectors and lists how the common vector search systems differ. Embeddings themselves are covered in [[embeddings-and-semantic-similarity_en|I-D-01 Embeddings and Semantic Similarity]]. Running Milvus and Qdrant yourself is covered in [[milvus-labs_en|I-E-01 Milvus Labs]] and [[qdrant-distributed-labs_en|I-E-02 Qdrant Distributed Labs]]. To add exact keyword matching to vector search, see [[hybrid-search-bm25-and-rrf_en|I-D-03 Hybrid Search]].
+**Vector search** finds the stored items whose meaning is closest to a question. Each item and the question are turned into vectors (embeddings), and the items are ranked by how close their vectors are to the question's.
+
+This page walks through two examples: a movie recommender built with FAISS, and a Milvus database that can also filter by labels such as subject. It then compares the ways these notes store vectors and lists how the common vector search systems differ. Embeddings themselves are covered in [[embeddings-and-semantic-similarity_en|I-D-01 Embeddings and Semantic Similarity]]. Running Milvus and Qdrant yourself is covered in [[milvus-labs_en|I-E-01 Milvus Labs]] and [[qdrant-distributed-labs_en|I-E-02 Qdrant Distributed Labs]]. To add exact keyword matching to vector search, see [[hybrid-search-bm25-and-rrf_en|I-D-03 Hybrid Search]].
 
 ## 1. FAISS movie recommendation
 

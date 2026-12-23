@@ -6,7 +6,9 @@ permalink: ai/ai_engineering/embeddings_and_semantic_similarity_zh
 
 [[embeddings-and-semantic-similarity_en|I-D-01 English]] · [[artificial-intelligence/semantic-search/index|I-D 语义检索]] · [[ai-engineering-overview_zh|I-C-01 AI 工程总览]]
 
-“外面阳光真好”和“今天天气很好”一个字都不一样，电脑怎么知道它们说的几乎是一回事？**嵌入模型**（embedding model）把每段文字变成一串数字，也就是一个 **向量**（vector），让意思相近的文字得到相近的向量。你可以把每个向量想成一张“意思地图”上的一个点：相关的文字挨在一起。这一篇用 Sentence Transformers 在你自己的电脑上跑一个小例子，解释余弦相似度（比较向量的常用方法），并列出这些笔记用到的嵌入模型。在大量向量中搜索见 [[vector-search-and-vector-databases_zh|I-D-02 向量搜索与向量数据库]]，把向量存进数据库见 [[embeddings-in-sqlite_zh|I-D-04 在 SQLite 中存储嵌入]]。
+“外面阳光真好”和“今天天气很好”一个字都不一样，电脑怎么知道它们说的几乎是一回事？**嵌入模型**（embedding model）把每段文字变成一串数字，也就是一个 **向量**（vector），让意思相近的文字得到相近的向量。你可以把每个向量想成一张“意思地图”上的一个点：相关的文字挨在一起。
+
+这一篇用 Sentence Transformers 在你自己的电脑上跑一个小例子，解释余弦相似度（比较向量的常用方法），并列出这些笔记用到的嵌入模型。在大量向量中搜索见 [[vector-search-and-vector-databases_zh|I-D-02 向量搜索与向量数据库]]，把向量存进数据库见 [[embeddings-in-sqlite_zh|I-D-04 在 SQLite 中存储嵌入]]。
 
 ## 1. 文本变成数值表示
 

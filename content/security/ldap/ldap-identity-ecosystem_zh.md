@@ -6,7 +6,9 @@ permalink: ldap/ldap_identity_ecosystem_zh
 
 [[ldap-identity-ecosystem_en|VI-G-21 English]] · [[security/ldap/index|VI-G LDAP]] · [[ldap-overview_zh|VI-G-01 LDAP 总览]]
 
-一家公司的登录系统用到好几种协议，各有各的分工。LDAP 存数据、核对密码；Kerberos 在公司网络里提供单点登录；RADIUS 管网络接入（VPN、Wi-Fi）；SAML 和 OIDC 负责登录网站和在线服务；SCIM 在别的系统里建账号。它们几乎都把目录当作“谁是谁”的最终答案。这一篇画出通向目录的四条路径，列出每种协议的用途，并比较接入一个系统的几种方式。
+一家公司的登录系统用到好几种协议，各有各的分工。LDAP 存数据、核对密码；Kerberos 在公司网络里提供单点登录；RADIUS 管网络接入（VPN、Wi-Fi）；SAML 和 OIDC 负责登录网站和在线服务；SCIM 在别的系统里建账号。它们几乎都把目录当作“谁是谁”的最终答案。
+
+这一篇画出通向目录的四条路径，列出每种协议的用途，并比较接入一个系统的几种方式。
 
 ## 1. 汇到目录的四条路径
 

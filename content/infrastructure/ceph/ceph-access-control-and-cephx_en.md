@@ -5,7 +5,9 @@ permalink: ceph/ceph_access_control_and_cephx_en
 
 [[ceph-access-control-and-cephx_zh|III-E-07 中文版]] · [[infrastructure/ceph/index|III-E Ceph]] · [[ceph-overview_en|III-E-01 Ceph Overview]]
 
-Anything that uses Ceph (a command, a mounted folder, a Kubernetes driver) has to log in first. Ceph's login system is called **CephX**. Each user, or **identity**, proves it holds a secret key, much like a door code. The permissions attached to that identity, called **caps** (short for capabilities), then decide what it may do on each Ceph service. This page covers identities, caps, rules and ready-made permission sets (auth profiles); who talks to which service; the six-step CephX login; typical identities; the commands that manage them; and all the layers of permission a request has to pass. It follows panel ⑦ of *Ceph at a glance*, sections 06, 07, 08, 09 A and 14 of the *Ceph Overview* poster, and section 14 of the *Ceph administration* sheet.
+Anything that uses Ceph (a command, a mounted folder, a Kubernetes driver) has to log in first. Ceph's login system is called **CephX**. Each user, or **identity**, proves it holds a secret key, much like a door code. The permissions attached to that identity, called **caps** (short for capabilities), then decide what it may do on each Ceph service.
+
+This page covers identities, caps, rules and ready-made permission sets (auth profiles); who talks to which service; the six-step CephX login; typical identities; the commands that manage them; and all the layers of permission a request has to pass. It follows panel ⑦ of *Ceph at a glance*, sections 06, 07, 08, 09 A and 14 of the *Ceph Overview* poster, and section 14 of the *Ceph administration* sheet.
 
 ![III-E-02 Ceph at a glance, panel ⑦: access control](ceph_structure.svg)
 

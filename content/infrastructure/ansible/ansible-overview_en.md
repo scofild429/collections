@@ -5,7 +5,9 @@ permalink: infra/ansible/ansible_overview_en
 
 [[ansible-overview_zh|III-A-01 中文版]] · [[infrastructure/ansible/index|III-A Ansible]]
 
-Setting up ten servers by hand means typing the same commands ten times, and making ten chances for a mistake. **Ansible** sets up many machines from one computer, the **control node**. You write down in YAML how each machine should end up, and Ansible sends small programs (**modules**) to the machines over SSH, runs them and collects the results. This page explains how the pieces fit together and where each one is covered in detail. It also maps every panel of the two-page **Ansible Usage Summary** poster to the note that explains it.
+Setting up ten servers by hand means typing the same commands ten times, and making ten chances for a mistake. **Ansible** sets up many machines from one computer, the **control node**. You write down in YAML how each machine should end up, and Ansible sends small programs (**modules**) to the machines over SSH, runs them and collects the results.
+
+This page explains how the pieces fit together and where each one is covered in detail. It also maps every panel of the two-page **Ansible Usage Summary** poster to the note that explains it.
 
 ![III-A-02 Ansible Usage Summary, page 1: panels A–E](ansible_summary_a3_page1.svg)
 
@@ -138,6 +140,14 @@ Both pages are also in one PDF for printing: [[ansible_summary.pdf|III-A-14 ansi
 
 SSH keys for the control node are prepared in [[ssh-key-mesh-for-ansible-and-hpc_en|VI-D-03 SSH Key Mesh for Ansible and HPC]]. Helm releases can be driven from Ansible too: [[helm-automation-with-ansible_en|III-D-09 Helm Automation with Ansible]], part of the [[helm-overview_en|III-D-01 Helm notes]].
 
+If you're new to Ansible, learn the building blocks in this order as you read:
+
+1. **Modules:** what goes in, what comes out, idempotence and full names (FQCNs).
+2. **Tasks and playbooks:** `hosts`, `become`, the inventory, `when`, `register` and handlers.
+3. **Roles:** turn repeated tasks into reusable pieces.
+4. **Collections:** install what you need, understand namespaces and package your own content.
+5. **Putting it together:** role dependencies, `include_role`, `import_role` and testing.
+
 ## 6. When to create each building block
 
 | You need to… | Create/use… | Reason |
@@ -147,14 +157,6 @@ SSH keys for the control node are prepared in [[ssh-key-mesh-for-ansible-and-hpc
 | Do something no existing module can | **Your own module** | Adds a new, clearly defined job |
 | Share several related roles or modules between projects | **Collection** | A name, version numbers, dependencies, publishing |
 | Apply roles to chosen groups of machines, in order | **Playbook** | Coordinates the whole setup |
-
-A suggested order for learning:
-
-1. **Modules:** what goes in, what comes out, idempotence and full names (FQCNs).
-2. **Tasks and playbooks:** `hosts`, `become`, the inventory, `when`, `register` and handlers.
-3. **Roles:** turn repeated tasks into reusable pieces.
-4. **Collections:** install what you need, understand namespaces and package your own content.
-5. **Putting it together:** role dependencies, `include_role`, `import_role` and testing.
 
 ## 7. Common misunderstandings
 
@@ -190,5 +192,3 @@ COLLECTION = a package/namespace that can provide ROLES + MODULES + PLUGINS
 ```
 
 **In one sentence:** **modules do the jobs; roles organize the jobs; collections package reusable Ansible content; playbooks put it all to work across your machines.**
-
-The diagrams in these notes are written in Mermaid, a text format for diagrams, so you can still edit them as text; Quartz and Obsidian draw them.

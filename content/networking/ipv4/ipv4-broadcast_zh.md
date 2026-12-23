@@ -44,7 +44,7 @@ flowchart LR
     R -.->|广播到此为止| X["其他网络、互联网"]
 ```
 
-- Ethernet 广播会被复制到每个端口，但只在它自己的 VLAN 里，见 [[vlans-and-inter-vlan-routing_zh#1. VLAN 是什么|IV-G-01 VLAN 第 1 节]]和[[ethernet-switching-and-mac-tables_zh#3. 转发与泛洪|IV-C-04 交换第 3 节]]。
+- Ethernet 广播会被复制到每个端口，但只在它自己的 VLAN 里，见 [[vlans-and-inter-vlan-routing_zh#1. VLAN 是什么|IV-E-01 VLAN 第 1 节]]和[[ethernet-switching-and-mac-tables_zh#3. 转发与泛洪|IV-C-03 交换第 3 节]]。
 - 普通的 IP 路由不会把一个 VLAN 的 Ethernet 广播带进另一个 VLAN。
 - 默认情况下，路由器不应该转发 IPv4 子网广播，除非有人专门设置让它转发；有限广播则永远不转发。
 
@@ -54,10 +54,10 @@ flowchart LR
 
 | 协议 | 为什么要广播 | 广播类型 | 详见 |
 |---|---|---|---|
-| ARP | 电脑知道下一台设备的 IPv4 地址，但不知道它的硬件（MAC）地址 | Ethernet 广播；不是 IPv4 包 | [[arp-and-neighbor-table_zh#3. ARP 的作用范围\|IV-C-03 ARP 第 3 节]] |
-| DHCP 发现 | 一台刚接入网络的电脑还没有地址，得先在附近找一台 DHCP 服务器 | 第一声“有人在吗？”以广播发出 | [[host-network-configuration-and-dhcp_zh#3. DHCP：自动领取配置\|IV-F-01 主机配置第 3 节]] |
+| ARP | 电脑知道下一台设备的 IPv4 地址，但不知道它的硬件（MAC）地址 | Ethernet 广播；不是 IPv4 包 | [[arp-and-neighbor-table_zh#3. ARP 的作用范围\|IV-C-02 ARP 第 3 节]] |
+| DHCP 发现 | 一台刚接入网络的电脑还没有地址，得先在附近找一台 DHCP 服务器 | 第一声“有人在吗？”以广播发出 | [[host-network-configuration-and-dhcp_zh#3. DHCP：自动领取配置\|IV-D-01 主机配置第 3 节]] |
 
-因为广播只留在本地，在另一个子网里的 DHCP 服务器需要一个中间人（**中继**，relay），见 [[host-network-configuration-and-dhcp_zh#4. DHCP 中继|IV-F-01 DHCP 中继]]。
+因为广播只留在本地，在另一个子网里的 DHCP 服务器需要一个中间人（**中继**，relay），见 [[host-network-configuration-and-dhcp_zh#4. DHCP 中继|IV-D-01 DHCP 中继]]。
 
 ## 5. 易错点
 

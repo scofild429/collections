@@ -6,7 +6,9 @@ permalink: ai/reinforcement_learning/rl_policy_gradient_and_actor_critic_zh
 
 [[rl-policy-gradient-and-actor-critic_en|I-A-04 English]] · [[artificial-intelligence/reinforcement-learning/index|I-A 强化学习]]
 
-前面的方法都是先学价值，再挑看起来最好的动作。**策略梯度**（policy gradient）方法跳过这一步。策略 $\pi_\theta$ 是一个带可调数字 $\theta$ 的函数（比如一个神经网络），这些方法直接朝着让期望回报变大的方向调这些数字。这一篇依次讲：到底在最大化什么；精确的梯度是什么，又怎样从整条运行的概率推出来；带基线的 REINFORCE 方法；最后是 **actor-critic** 方法，它还会学一个价值估计，让更新的噪声更小。价值函数和优势的定义见 [[rl-mdp-and-bellman-equations_zh#3. 价值函数与优势|I-A-01 价值函数与优势]]。用这些方法微调语言模型，见 [[llm-rl-fine-tuning-with-ppo_zh|I-B-08 用 PPO 对 LLM 做强化学习微调]]。
+前面的方法都是先学价值，再挑看起来最好的动作。**策略梯度**（policy gradient）方法跳过这一步。策略 $\pi_\theta$ 是一个带可调数字 $\theta$ 的函数（比如一个神经网络），这些方法直接朝着让期望回报变大的方向调这些数字。
+
+这一篇依次讲：到底在最大化什么；精确的梯度是什么，又怎样从整条运行的概率推出来；带基线的 REINFORCE 方法；最后是 **actor-critic** 方法，它还会学一个价值估计，让更新的噪声更小。价值函数和优势的定义见 [[rl-mdp-and-bellman-equations_zh#3. 价值函数与优势|I-A-01 价值函数与优势]]。用这些方法微调语言模型，见 [[llm-rl-fine-tuning-with-ppo_zh|I-B-08 用 PPO 对 LLM 做强化学习微调]]。
 
 ## 1. 折扣目标与平均奖励目标
 

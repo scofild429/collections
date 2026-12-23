@@ -10,7 +10,9 @@ permalink: notes/hpc/hpc_overview_en
 
 [[hpc-overview_zh|II-A-01 中文版]] · [[computing/hpc/index|II-A HPC]]
 
-**HPC** (high-performance computing) means using many powerful computers together to solve big calculations, such as weather forecasts, physics simulations or training AI models. Such a system is called a **cluster**, and each computer in it is a **node**. How fast a cluster really runs depends on three things. **Compute**: how many calculations the processor cores can do per second. **Memory**: whether memory can hand them data fast enough. **Storage**: whether thousands of programs can read and write files at the same time. This page links each of these limits to the note that explains it and suggests an order to read them in. The notes describe how such systems work in general, not any particular computing center.
+**HPC** (high-performance computing) means using many powerful computers together to solve big calculations, such as weather forecasts, physics simulations or training AI models. Such a system is called a **cluster**, and each computer in it is a **node**. How fast a cluster really runs depends on three things. **Compute**: how many calculations the processor cores can do per second. **Memory**: whether memory can hand them data fast enough. **Storage**: whether thousands of programs can read and write files at the same time.
+
+This page links each of these limits to the note that explains it and suggests an order to read them in. The notes describe how such systems work in general, not any particular computing center.
 
 ## 1. Three limits on speed
 

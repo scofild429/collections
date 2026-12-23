@@ -99,6 +99,15 @@ cache_credentials = true
 | `ldap_access_filter` | Who may log in: here only members of the linux-users group |
 | `cache_credentials` | Whether logins keep working from the local copy while the directory can't be reached |
 
+With these settings, every connection SSSD makes goes through two separate checks:
+
+| Check | Question it answers | Settings behind it |
+|---|---|---|
+| TLS | Is this really our LDAP server? | `ldap_uri` holds the name the certificate must show, and `ldap_tls_cacert` the CA it must come from |
+| Bind | Which LDAP account is asking, and is its password right? | `ldap_default_bind_dn` and `ldap_default_authtok` for looking things up. To check a login, SSSD binds with the user's own DN and password |
+
+You need both. A valid server certificate doesn't log anyone in, and a correct password doesn't prove that SSSD reached the real server. What the certificate check covers is in [[tls-handshake-and-verification_en#3. What the client checks on every connection|VI-B-01 TLS Handshake and Verification, section 3]], and the ways to bind are in [[ldap-security_en#2. Authentication and bind methods|VI-G-10 Security §2]].
+
 ## 5. Checking that it works
 
 ```bash

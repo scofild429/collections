@@ -79,7 +79,7 @@ spec:
 | `IfNotPresent` | Download only if the image isn't already on the machine |
 | `Never` | Only use what's already on the machine; fail if it isn't there |
 
-If you don't set it, a `:latest` tag or no tag means `Always`, and any other tag or a digest means `IfNotPresent`. That default is fixed when the object is created; it doesn't change by itself if you later change the image name. See [container images](https://kubernetes.io/docs/concepts/containers/images/). How image names and tags are formed is in [[docker-images-and-dockerfiles_en#1. Image names|III-B-01 Docker Images §1]].
+If you don't set it, a `:latest` tag or no tag means `Always`, and any other tag or a digest means `IfNotPresent`. That default is fixed when the object is created; it doesn't change by itself if you later change the image name. See [container images](https://kubernetes.io/docs/concepts/containers/images/). How image names and tags are formed is in [[docker-images-and-dockerfiles_en#1. Image names|III-B-02 Docker Images §1]].
 
 ## 5. Health probes
 

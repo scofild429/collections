@@ -6,7 +6,11 @@ permalink: infra/web_and_cross_system_identity/linux_identity_sssd_nss_pam_zh
 
 [[linux-identity-sssd-nss-pam_en|VI-I-01 English]] · [[security/unix-identity/index|VI-I Unix 身份]] · [[identity-and-pki-overview_zh|VI-A-01 身份与 PKI 总览]]
 
-Keycloak 为**网页应用**提供一个集中管理账号的地方；SSSD 为 **Linux** 做同样的事。这一篇讲 FreeIPA 域里每台 Linux 机器上发生了什么：**NSS** 怎样回答“这个用户是谁？”，**PAM** 怎样回答“这个用户能登录吗？”，以及 **SSSD** 怎样把两者都连接到 FreeIPA，并在本地缓存结果。SSSD 和 IdM 服务器之间在网络上传输的内容（LDAP 查询、Kerberos 交换）见 [[freeipa-ldap-and-kerberos_zh#11.1 在 Kubernetes 节点上用密码 SSH 登录|VI-E-07 LDAP 与 Kerberos 第 11.1 节]]；SSSD 执行的 HBAC 和 sudo 规则在[[freeipa-users-groups-and-policy_zh|VI-E-06 用户、组与策略]]里定义。要让 SSSD 改为连接普通的 LDAP 目录（OpenLDAP、389 DS）或 Active Directory，见[[ldap-linux-integration_zh#4. 配置 SSSD|VI-G-24 Linux 接入 LDAP 第 4 节]]。
+Keycloak 为**网页应用**提供一个集中管理账号的地方；SSSD 为 **Linux** 做同样的事。
+
+这一篇讲 FreeIPA 域里每台 Linux 机器上发生了什么：**NSS** 怎样回答“这个用户是谁？”，**PAM** 怎样回答“这个用户能登录吗？”，以及 **SSSD** 怎样把两者都连接到 FreeIPA，并在本地缓存结果。
+
+SSSD 和 IdM 服务器之间在网络上传输的内容（LDAP 查询、Kerberos 交换）见 [[freeipa-ldap-and-kerberos_zh#11.1 在 Kubernetes 节点上用密码 SSH 登录|VI-E-07 LDAP 与 Kerberos 第 11.1 节]]；SSSD 执行的 HBAC 和 sudo 规则在[[freeipa-users-groups-and-policy_zh|VI-E-06 用户、组与策略]]里定义。要让 SSSD 改为连接普通的 LDAP 目录（OpenLDAP、389 DS）或 Active Directory，见[[ldap-linux-integration_zh#4. 配置 SSSD|VI-G-24 Linux 接入 LDAP 第 4 节]]。
 
 ![VI-I-02 统一身份工作流程（A3，英文）。B 区（Linux 路径）是本篇的主题：步骤 B1–B15 跟随一次 SSH 密码登录，依次经过 sshd、NSS、PAM、SSSD 和 FreeIPA](identity_workflow_a3.svg)
 

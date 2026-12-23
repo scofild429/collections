@@ -1,11 +1,13 @@
 ---
-title: "IV-E-01 Site Network Design"
+title: "IV-G-01 Site Network Design"
 permalink: network/site_network_design_en
 ---
 
-[[site-network-design_zh|IV-E-01 中文版]] · [[networking/site-design/index|IV-E Site network design]] · [[network-overview_en|IV-A-01 Networking Overview]]
+[[site-network-design_zh|IV-G-01 中文版]] · [[networking/site-design/index|IV-G Site network design]] · [[network-overview_en|IV-A-01 Networking Overview]]
 
-This page looks at a whole site through the eyes of the person who designs it, for example a company network or a cluster of computers for supercomputing and AI (an **HPC/AI cluster**). It covers how internal addresses are planned, how the pieces are wired together into one layout (**topology**) and in what order a site is brought online. Each building block it uses has its own note: [[vlans-and-inter-vlan-routing_en|IV-G-01 VLANs]], [[host-network-configuration-and-dhcp_en|IV-F-01 host configuration and DHCP]], [[firewalls-and-dmz_en|IV-H-01 firewalls and DMZs]], [[nat-and-pat_en|IV-D-02 NAT]] and [[public-ip-allocation_en|IV-D-01 public IP allocation]]. Subnet arithmetic is in [[ipv4-subnetting-and-cidr_en|IV-B-02 IPv4 Subnetting and CIDR]].
+This page looks at a whole site through the eyes of the person who designs it, for example a company network or a cluster of computers for supercomputing and AI (an **HPC/AI cluster**). It covers how internal addresses are planned, how the pieces are wired together into one layout (**topology**) and in what order a site is brought online.
+
+Each building block it uses has its own note: [[vlans-and-inter-vlan-routing_en|IV-E-01 VLANs]], [[host-network-configuration-and-dhcp_en|IV-D-01 host configuration and DHCP]], [[firewalls-and-dmz_en|IV-F-01 firewalls and DMZs]], [[nat-and-pat_en|IV-H-02 NAT]] and [[public-ip-allocation_en|IV-H-01 public IP allocation]]. Subnet arithmetic is in [[ipv4-subnetting-and-cidr_en|IV-B-02 IPv4 Subnetting and CIDR]].
 
 ## 1. Four planning questions
 
@@ -36,7 +38,7 @@ The plan should also write down:
 - DHCP ranges,
 - DNS servers.
 
-Keep fixed addresses and DHCP ranges apart so that no address is given to two devices; see [[host-network-configuration-and-dhcp_en|IV-F-01 Host Configuration and DHCP]]. Services the public can reach can sit in a separate DMZ and be made reachable through public addresses or NAT; see [[firewalls-and-dmz_en#4. The DMZ|IV-H-01 Firewalls, section 4]].
+Keep fixed addresses and DHCP ranges apart so that no address is given to two devices; see [[host-network-configuration-and-dhcp_en|IV-D-01 Host Configuration and DHCP]]. Services the public can reach can sit in a separate DMZ and be made reachable through public addresses or NAT; see [[firewalls-and-dmz_en#4. The DMZ|IV-F-01 Firewalls, section 4]].
 
 ## 3. Topology
 
@@ -59,13 +61,13 @@ flowchart TD
 
 | Element | Role in this design | Detail |
 |---|---|---|
-| Internet provider and other ASes | Carry traffic between this site and the rest of the Internet | [[internet-routing-isps-as-and-bgp_en\|IV-D-03 Internet Routing]] |
-| Edge router | Connects the site to outside networks | [[ip-forwarding-hop-by-hop_en\|IV-C-06 IP Forwarding]] |
-| Firewall / NAT | Shows where those jobs happen; they can be in one device or spread over several | [[firewalls-and-dmz_en\|IV-H-01 Firewalls]], [[nat-and-pat_en\|IV-D-02 NAT]] |
-| DMZ | A separate zone for services the public can reach | [[firewalls-and-dmz_en#4. The DMZ\|IV-H-01 Firewalls, section 4]] |
-| Routing switch (L3) with SVIs | Routes between the VLANs and gives each VLAN its gateway | [[vlans-and-inter-vlan-routing_en#3. Routing between VLANs: L3 switches and SVIs\|IV-G-01 VLANs, section 3]] |
-| VLANs 10 / 20 / 30 | One VLAN per subnet, as is usual | [[vlans-and-inter-vlan-routing_en#2. VLAN and subnet are different concepts\|IV-G-01 VLANs, section 2]] |
-| Access switches below each VLAN | Pass frames on by MAC address | [[ethernet-switching-and-mac-tables_en\|IV-C-04 Ethernet Switching]] |
+| Internet provider and other ASes | Carry traffic between this site and the rest of the Internet | [[internet-routing-isps-as-and-bgp_en\|IV-H-03 Internet Routing]] |
+| Edge router | Connects the site to outside networks | [[ip-forwarding-hop-by-hop_en\|IV-C-05 IP Forwarding]] |
+| Firewall / NAT | Shows where those jobs happen; they can be in one device or spread over several | [[firewalls-and-dmz_en\|IV-F-01 Firewalls]], [[nat-and-pat_en\|IV-H-02 NAT]] |
+| DMZ | A separate zone for services the public can reach | [[firewalls-and-dmz_en#4. The DMZ\|IV-F-01 Firewalls, section 4]] |
+| Routing switch (L3) with SVIs | Routes between the VLANs and gives each VLAN its gateway | [[vlans-and-inter-vlan-routing_en#3. Routing between VLANs: L3 switches and SVIs\|IV-E-01 VLANs, section 3]] |
+| VLANs 10 / 20 / 30 | One VLAN per subnet, as is usual | [[vlans-and-inter-vlan-routing_en#2. VLAN and subnet are different concepts\|IV-E-01 VLANs, section 2]] |
+| Access switches below each VLAN | Pass frames on by MAC address | [[ethernet-switching-and-mac-tables_en\|IV-C-03 Ethernet Switching]] |
 
 The compute `/16` block from section 2 can be split into more compute VLANs; the diagram shows only one `/24`, and the management and storage blocks work the same way.
 
@@ -92,6 +94,6 @@ flowchart TD
 
 | Step | Who is responsible | Detail |
 |---|---|---|
-| Public addresses | The IANA / RIR / Internet provider system | [[public-ip-allocation_en\|IV-D-01 Public IP Allocation]] |
+| Public addresses | The IANA / RIR / Internet provider system | [[public-ip-allocation_en\|IV-H-01 Public IP Allocation]] |
 | Internal address plan, VLANs, routes, DHCP, DNS, firewall, NAT | The admin | Sections 1–3, and the notes linked there |
-| Using the settings | The computers, which only start talking by these rules once they've received them | [[packet-delivery_en\|IV-C-05 Packet Delivery]] |
+| Using the settings | The computers, which only start talking by these rules once they've received them | [[packet-delivery_en\|IV-C-04 Packet Delivery]] |

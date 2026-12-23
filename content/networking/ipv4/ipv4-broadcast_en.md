@@ -43,7 +43,7 @@ flowchart LR
     R -.->|broadcasts stop here| X["Other networks, Internet"]
 ```
 
-- An Ethernet broadcast is copied to every port, but only within its own VLAN; see [[vlans-and-inter-vlan-routing_en#1. What a VLAN is|IV-G-01 VLANs, section 1]] and [[ethernet-switching-and-mac-tables_en#3. Forwarding and flooding|IV-C-04 Switching, section 3]].
+- An Ethernet broadcast is copied to every port, but only within its own VLAN; see [[vlans-and-inter-vlan-routing_en#1. What a VLAN is|IV-E-01 VLANs, section 1]] and [[ethernet-switching-and-mac-tables_en#3. Forwarding and flooding|IV-C-03 Switching, section 3]].
 - Normal IP routing doesn't carry one VLAN's Ethernet broadcast into another VLAN.
 - By default, routers shouldn't pass on IPv4 subnet broadcasts unless someone has set them up to, and they never pass on the limited broadcast.
 
@@ -53,10 +53,10 @@ So a broadcast is never "sent to the whole Internet". See [RFC 919](https://www.
 
 | Protocol | Why it broadcasts | Kind of broadcast | Detail |
 |---|---|---|---|
-| ARP | The computer knows the next device's IPv4 address but not its hardware (MAC) address | Ethernet broadcast; not an IPv4 packet | [[arp-and-neighbor-table_en#3. How far ARP reaches\|IV-C-03 ARP, section 3]] |
-| DHCP discovery | A computer that's just joined a network has no address yet and has to find a DHCP server nearby | The first "is anyone there?" goes out as a broadcast | [[host-network-configuration-and-dhcp_en#3. DHCP: automatic configuration\|IV-F-01 Host Configuration, section 3]] |
+| ARP | The computer knows the next device's IPv4 address but not its hardware (MAC) address | Ethernet broadcast; not an IPv4 packet | [[arp-and-neighbor-table_en#3. How far ARP reaches\|IV-C-02 ARP, section 3]] |
+| DHCP discovery | A computer that's just joined a network has no address yet and has to find a DHCP server nearby | The first "is anyone there?" goes out as a broadcast | [[host-network-configuration-and-dhcp_en#3. DHCP: automatic configuration\|IV-D-01 Host Configuration, section 3]] |
 
-Because broadcasts stay local, a DHCP server in another subnet needs a go-between (a **relay**); see [[host-network-configuration-and-dhcp_en#4. DHCP relay|IV-F-01 DHCP relay]].
+Because broadcasts stay local, a DHCP server in another subnet needs a go-between (a **relay**); see [[host-network-configuration-and-dhcp_en#4. DHCP relay|IV-D-01 DHCP relay]].
 
 ## 5. Common misconceptions
 

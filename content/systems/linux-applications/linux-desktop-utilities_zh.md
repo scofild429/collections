@@ -49,7 +49,7 @@ flowchart LR
 1. 在手机上安装 **KDE Connect**。
 2. 在 GNOME 上安装 **GSConnect**（`gnome-shell-extension-gsconnect`），它是同一个应用的 GNOME 版本。在 KDE 上安装 KDE Connect。
 3. 两边连接到同一个网络时进行配对。
-4. 如果它们找不到对方，可能是被防火墙拦截了。打开下面的端口（UFW 防火墙的讲解见 [[linux-firewall-ufw-and-firewalld_zh#2. UFW|IV-H-02 防火墙 §2]]）。另外也检查一下，是不是 VPN 或访客 Wi-Fi 把设备隔开了：
+4. 如果它们找不到对方，可能是被防火墙拦截了。打开下面的端口（UFW 防火墙的讲解见 [[linux-firewall-ufw-and-firewalld_zh#2. UFW|IV-F-02 防火墙 §2]]）。另外也检查一下，是不是 VPN 或访客 Wi-Fi 把设备隔开了：
 
    ```bash
    sudo ufw allow 1714:1764/udp

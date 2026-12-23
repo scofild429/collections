@@ -6,7 +6,9 @@ permalink: notes/quantum_computation/quantum_computation_overview_zh
 
 [[quantum-computation-overview_en|II-B-01 English]] · [[computing/quantum-computing/index|II-B 量子计算]]
 
-普通电脑用 **比特**（bit）存信息，每个比特不是 0 就是 1。量子计算机用的是 **量子比特**（qubit），在你去看它之前，它可以同时处于 0 和 1 的某种混合状态。再加上量子比特之间一种叫 **纠缠**（entanglement）的联系，有些问题就能用更少的步骤解决。这组笔记从单个量子比特讲起，一直讲到第一个量子算法：量子比特的状态、改变状态的操作（量子门）、测量、纠缠、量子隐形传态、预言机（oracle），以及 Deutsch–Jozsa 算法。这一篇说明各篇之间怎么一步步搭起来，以及该按什么顺序读。
+普通电脑用 **比特**（bit）存信息，每个比特不是 0 就是 1。量子计算机用的是 **量子比特**（qubit），在你去看它之前，它可以同时处于 0 和 1 的某种混合状态。再加上量子比特之间一种叫 **纠缠**（entanglement）的联系，有些问题就能用更少的步骤解决。
+
+这组笔记从单个量子比特讲起，一直讲到第一个量子算法：量子比特的状态、改变状态的操作（量子门）、测量、纠缠、量子隐形传态、预言机（oracle），以及 Deutsch–Jozsa 算法。这一篇说明各篇之间怎么一步步搭起来，以及该按什么顺序读。
 
 ## 1. 笔记地图
 

@@ -6,7 +6,9 @@ permalink: notes/linux_handbook/linux_ssh_client_and_server_zh
 
 [[linux-ssh-client-and-server_en|VI-D-02 English]] · [[security/ssh/index|VI-D SSH]] · [[linux-handbook-overview_zh|VII-A-01 Linux 手册]]
 
-**SSH** 让你通过网络登录另一台电脑，像坐在它面前一样输入命令。这一篇讲在 Ubuntu 上日常怎样使用 SSH：用密钥代替密码登录、给服务器起简短的别名、替你保管已解锁密钥的 agent、让 SSH 服务器（`sshd`）更安全，以及我当年怎样申请到一台 GWDG 云主机。SSH 为什么有主机密钥和用户密钥、SSH 证书怎样工作，见 [[ssh-host-and-user-keys_zh|VI-D-01 SSH 主机密钥与用户密钥]]。
+**SSH** 让你通过网络登录另一台电脑，像坐在它面前一样输入命令。
+
+这一篇讲在 Ubuntu 上日常怎样使用 SSH：用密钥代替密码登录、给服务器起简短的别名、替你保管已解锁密钥的 agent、让 SSH 服务器（`sshd`）更安全，以及我当年怎样申请到一台 GWDG 云主机。SSH 为什么有主机密钥和用户密钥、SSH 证书怎样工作，见 [[ssh-host-and-user-keys_zh|VI-D-01 SSH 主机密钥与用户密钥]]。
 
 ## 1. 密钥与免密登录
 
@@ -69,7 +71,7 @@ sudo systemctl reload ssh
 ```
 
 - Ubuntu 只在有人连接时才启动 sshd（**套接字激活**，socket activation，`ssh.socket`）。改了 `Port` 或 `ListenAddress` 后，运行 `sudo systemctl daemon-reload && sudo systemctl restart ssh.socket`。
-- 如果使用 UFW 防火墙，先放行 SSH，再启用防火墙：[[linux-firewall-ufw-and-firewalld_zh#2. UFW|IV-H-02 防火墙 §2]]。
+- 如果使用 UFW 防火墙，先放行 SSH，再启用防火墙：[[linux-firewall-ufw-and-firewalld_zh#2. UFW|IV-F-02 防火墙 §2]]。
 
 ## 5. 示例：GWDG 云服务器（历史记录）
 

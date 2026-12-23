@@ -27,12 +27,10 @@ permalink: notes/hpc/hpc_storage_devices_hdd_ssd_nvme_zh
 
 ## 3. NVMe 为什么比 SATA 快
 
-不只是因为连接更快：
+不只是因为连接更快，还有两个原因：
 
-| 原因 | 说明 |
-|---|---|
-| **队列** | SATA（用它的 AHCI 规则）只有一条请求队伍，长 32 个位置。NVMe 允许最多约 64 K 条队伍，每条最多约 64 K 个位置，通常每个处理器核心一条。所以各个核心交请求时不用互相等。 |
-| **更简单的规则** | 每个请求需要和硬盘来回沟通的次数更少。参见 [为什么 NVMe 延迟更低](https://nvmexpress.org/faq-items/why-does-nvme-technology-have-lower-latency-than-sata-or-sas/)。 |
+- **队列更多。**SATA（用它的 AHCI 规则）只有一条请求队伍，长 32 个位置。NVMe 允许最多约 64 K 条队伍，每条最多约 64 K 个位置，通常每个处理器核心一条。所以各个核心交请求时不用互相等。
+- **规则更简单。**每个请求需要和硬盘来回沟通的次数更少。参见 [为什么 NVMe 延迟更低](https://nvmexpress.org/faq-items/why-does-nvme-technology-have-lower-latency-than-sata-or-sas/)。
 
 硬盘自己就能把数据直接复制进内存，不需要处理器帮忙（**DMA**，直接内存访问）。但它仍然是 **块存储**（block storage）：数据按固定大小的块来读写，而不是像内存那样一个数一个数地读写。它也仍然需要驱动程序，以及处理器做一些工作。
 

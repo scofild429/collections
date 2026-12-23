@@ -5,7 +5,9 @@ permalink: infra/rdma_and_roce/roce_configuration_and_troubleshooting_en
 
 [[roce-configuration-and-troubleshooting_zh|IV-L-06 中文版]] · [[networking/rdma/index|IV-L RDMA over Ethernet]] · [[rdma-roce-overview_en|IV-L-01 RDMA and RoCE Overview]]
 
-This page is the hands-on part: a sample setup for one RoCE traffic class that never drops packets (**lossless**), the settings that must match on the servers and the switches, a step-by-step test ladder for a new setup, and where to look when something goes wrong. The examples use NVIDIA ConnectX network cards with the `mlx5` driver and an FS N9550-64D switch, as on the A3 poster ([IV-L-07 rdma_network_a3.pdf](rdma_network_a3.pdf)), whose tags S1–S8 and checks 1–13 match the tables below. Commands, counter names and values such as CNP DSCP 48 / priority 6, MTU 9000 / 9216 and the GID index are common NVIDIA RoCE defaults; check them for your driver version, network card and switch.
+This page is the hands-on part: a sample setup for one RoCE traffic class that never drops packets (**lossless**), the settings that must match on the servers and the switches, a step-by-step test ladder for a new setup, and where to look when something goes wrong.
+
+The examples use NVIDIA ConnectX network cards with the `mlx5` driver and an FS N9550-64D switch, as on the A3 poster ([IV-L-07 rdma_network_a3.pdf](rdma_network_a3.pdf)), whose tags S1–S8 and checks 1–13 match the tables below. Commands, counter names and values such as CNP DSCP 48 / priority 6, MTU 9000 / 9216 and the GID index are common NVIDIA RoCE defaults; check them for your driver version, network card and switch.
 
 ## 1. Reference design
 
@@ -32,7 +34,10 @@ PCIe                                           doorbells + DMA between host memo
 ConnectX NIC                                   one card, two faces: RNIC + Ethernet NIC
 ```
 
-On the sender, the network card reads the data straight from memory (DMA), builds RoCEv2 packets, marks them DSCP 26 + ECT, paces them (it's the DCQCN "reaction point") and obeys PFC pauses on priority 3. On the receiver, the same kind of card unpacks the packet (Ethernet → IP / UDP 4791 → BTH + RETH), checks the QP, the packet order and the `rkey`, writes the data straight into the registered memory and, as the DCQCN "notification point", sends CNPs back when it sees CE marks. If a check fails, it answers with a NAK ("no") and writes nothing. For a one-sided WRITE, B's CPU doesn't do anything for each packet.
+- **On the sender**, the network card reads the data straight from memory (DMA), builds RoCEv2 packets and marks them DSCP 26 + ECT. It paces them (it's the DCQCN "reaction point") and obeys PFC pauses on priority 3.
+- **On the receiver**, the same kind of card unpacks the packet (Ethernet → IP / UDP 4791 → BTH + RETH), checks the QP, the packet order and the `rkey`, and writes the data straight into the registered memory. As the DCQCN "notification point", it sends CNPs back when it sees CE marks. If a check fails, it answers with a NAK ("no") and writes nothing.
+
+For a one-sided WRITE, B's CPU doesn't do anything for each packet.
 
 The same card also handles ordinary Linux networking: the kernel's sockets, ARP and routing. **`ping` and `iperf3` test that ordinary TCP/IP path, not RDMA.** They're still useful lower rungs of the ladder (§5), because RoCEv2 relies on the same IP addresses, routes, VLANs and MTU.
 

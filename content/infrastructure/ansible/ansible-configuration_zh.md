@@ -6,7 +6,7 @@ permalink: infra/ansible/ansible_configuration_zh
 
 [[ansible-configuration_en|III-A-10 English]] · [[infrastructure/ansible/index|III-A Ansible]] · [[ansible-overview_zh|III-A-01 Ansible 总览]]
 
-`ansible.cfg` 保存 Ansible 自己的设置：默认用哪个清单、以哪个用户登录、同时处理多少台机器、怎样变成 root，以及 SSH 选项。这一篇讲 Ansible 读哪个设置文件；同一件事在命令行、playbook 或变量里也设了时，谁说了算；以及怎样查看 Ansible 真正在用的设置。这一篇对应海报面板 N。
+`ansible.cfg` 保存 Ansible 自己的设置：默认用哪个清单、以哪个用户登录、同时处理多少台机器、怎样变成 root，以及 SSH 选项。这一篇讲 Ansible 读哪个设置文件；同一件事在命令行、playbook 或变量里也设了时，以哪个为准；以及怎样查看 Ansible 真正在用的设置。这一篇对应海报面板 N。
 
 ![III-A-07 海报面板 N：项目级 ansible.cfg 设置（英文）](ansible_summary_a3_page2.svg)
 

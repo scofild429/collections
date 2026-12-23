@@ -84,7 +84,7 @@ Encryption only helps if the program checks the server's certificate, the way yo
 - Some libraries don't check by default. Python's ldap3 is one, and you have to switch checking on yourself ([[ldap-code-examples_en#1. Python with ldap3|VI-G-17 Code Examples §1]]).
 - The `ldapsearch` that comes with macOS checks certificates against the system keychain ([[ldap-exploring-a-directory_en#7. TLS on macOS|VI-G-18 Exploring §7]]).
 
-What a TLS program checks on every connection is in [[tls-handshake-and-verification_en#3. What the client checks on every connection|VI-B-01 TLS Handshake and Verification, section 3]]; how to test an LDAPS or StartTLS endpoint with `openssl s_client` is in [[tls-handshake-and-verification_en#5. Testing a TLS endpoint|VI-B-01 its section 5]].
+What a TLS program checks on every connection is in [[tls-handshake-and-verification_en#3. What the client checks on every connection|VI-B-01 TLS Handshake and Verification, section 3]]; how to test an LDAPS or StartTLS endpoint with `openssl s_client` is in [[tls-handshake-and-verification_en#5. Testing a TLS endpoint|VI-B-01 TLS Handshake §5]].
 
 ## 5. Password storage and policy
 

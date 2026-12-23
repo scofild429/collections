@@ -9,7 +9,9 @@ permalink: infra/web_and_cross_system_identity/oauth2_oidc_and_jwt_en
 
 [[oauth2-oidc-and-jwt_zh|VI-H-01 中文版]] · [[security/web-sso/index|VI-H Web single sign-on]] · [[identity-and-pki-overview_en|VI-A-01 Identity and PKI Overview]]
 
-When you click "Log in with your university account", a web application hands the login to a central login service (an **identity provider**) and then has to trust the answer it gets back. This page explains how that works, and how the APIs behind the application can trust it too. It covers three standards: **OAuth 2.0** (letting an app act for you with limited rights), **OpenID Connect** (a "who logged in" layer on top of it) and **JWT** (the format of the tokens they pass around). The identity provider in the examples is Keycloak; Keycloak itself and single sign-on are in [[sso-and-keycloak_en|VI-H-02 SSO and Keycloak]], and the Linux side of identity is in [[linux-identity-sssd-nss-pam_en|VI-I-01 Linux Identity]].
+When you click "Log in with your university account", a web application hands the login to a central login service (an **identity provider**) and then has to trust the answer it gets back.
+
+This page explains how that works, and how the APIs behind the application can trust it too. It covers three standards: **OAuth 2.0** (letting an app act for you with limited rights), **OpenID Connect** (a "who logged in" layer on top of it) and **JWT** (the format of the tokens they pass around). The identity provider in the examples is Keycloak; Keycloak itself and single sign-on are in [[sso-and-keycloak_en|VI-H-02 SSO and Keycloak]], and the Linux side of identity is in [[linux-identity-sssd-nss-pam_en|VI-I-01 Linux Identity]].
 
 ![VI-I-02 Unified identity workflow (A3). Band A, the web path, is the subject of this note: steps A1–A15 are the login of section 4, A16–A18 the API call, A25–A27 refresh and logout. The table at the bottom right lists every token and its lifetime](identity_workflow_a3.svg)
 
@@ -299,7 +301,7 @@ Before trusting the ID token (OIDC Core §3.1.3.7):
 6. `nonce` equals the stored value.
 7. If `max_age` or `acr_values` were asked for, check `auth_time` and `acr`.
 
-The application then knows the user by **`(iss, sub)`** ([[sso-and-keycloak_en#7. Application user records|VI-H-02 why]]), creates a **new** session ID (so an attacker can't plant one in advance, session fixation), keeps the tokens on the server and only gives the browser a random ID:
+The application then knows the user by **`(iss, sub)`** (the reason is in [[sso-and-keycloak_en#7. Application user records|VI-H-02 SSO and Keycloak §7]]), creates a **new** session ID (so an attacker can't plant one in advance, session fixation), keeps the tokens on the server and only gives the browser a random ID:
 
 ```http
 Set-Cookie: __Host-portal_session=<random_id>; Path=/; Secure; HttpOnly; SameSite=Lax
@@ -343,7 +345,11 @@ Access tokens that carry everything inside them stay valid until `exp` once issu
 
 ## 5. JWT: the token format
 
-A JWT (RFC 7519, often said "jot") is a compact set of statements (claims), like a signed note. It's either a **JWS** (signed or protected with a MAC; three parts) or a **JWE** (encrypted; five parts). Signed:
+A JWT (RFC 7519, often said "jot") is a compact set of statements (claims), like a signed note.
+
+### 5.1 Three parts, readable by anyone
+
+A JWT is either a **JWS** (signed or protected with a MAC; three parts) or a **JWE** (encrypted; five parts). Signed:
 
 ```text
 BASE64URL(Header) . BASE64URL(Payload) . BASE64URL(Signature)
@@ -355,6 +361,8 @@ Signature = Sign( private_key, ASCII( BASE64URL(Header) + "." + BASE64URL(Payloa
 ```
 
 Header and payload are only **written in a different form (encoded), not encrypted**: anyone holding the token can read them, like a postcard. Never put passwords, secrets or personal data you don't need into claims, and don't log tokens. The signature lets anyone with the public key check that header and payload came from the key owner and weren't changed ([[cryptography-fundamentals_en|VI-A-02 digital signatures]]).
+
+### 5.2 An ID token and an access token
 
 ID token issued to `portal` (`iat` = 2026-11-25 14:00:00 UTC):
 
@@ -388,6 +396,8 @@ Access token from the same login, with Keycloak's role and group structure:
   "preferred_username": "alice"
 }
 ```
+
+### 5.3 What the claims mean
 
 | Claim | Meaning |
 |---|---|
